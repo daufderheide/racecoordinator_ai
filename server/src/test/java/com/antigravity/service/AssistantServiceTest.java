@@ -2,6 +2,7 @@ package com.antigravity.service;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.antigravity.models.AssistantDtos.AllowedFieldSpec;
@@ -723,5 +724,407 @@ public class AssistantServiceTest {
             });
     AssistantStatusResponse offlineStatus = offline.getStatus("en");
     assertFalse(offlineStatus.communityOnline);
+  }
+
+  @Test
+  public void testHowToConfigureTrackOnRaceEditorNavigatesToTrackEditorInsteadOfEditButton()
+      throws Exception {
+    UiTargetSpec editBtn = new UiTargetSpec();
+    editBtn.id = "edit-track-btn";
+    editBtn.sectionId = "toolbar-container";
+    editBtn.label = "Edit";
+    editBtn.keywords = "edit read-only readonly locked unlock pencil toggle disabled";
+
+    UiTargetSpec trackSelect = new UiTargetSpec();
+    trackSelect.id = "track-select";
+    trackSelect.sectionId = "general-section";
+    trackSelect.label = "Track";
+    trackSelect.path = "track_oid";
+    trackSelect.keywords = "track circuit";
+
+    UiTargetSpec generalSection = new UiTargetSpec();
+    generalSection.id = "general-section";
+    generalSection.sectionId = "general-section";
+    generalSection.label = "General";
+
+    List<UiTargetSpec> raceTargets = Arrays.asList(editBtn, trackSelect, generalSection);
+
+    // Hybrid response where LLM mistakenly returned edit-track-btn without navigateTo
+    AssistantService hybridBadEdit =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) ->
+                new HttpResult(
+                    200,
+                    "{\"answer\":\"Configure tracks in the Track Editor.\",\"proposedChanges\":[],\"helpStepIds\":[\"edit-track-btn\"]}"));
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.page = "race-editor";
+    req.question = "How do I configure my track?";
+    req.uiTargets = raceTargets;
+
+    AssistantAskResponse hybridResp = hybridBadEdit.ask(req);
+    assertTrue(
+        "Cross-page track configuration should not point to edit-track-btn or race fields",
+        hybridResp.helpStepIds.isEmpty());
+    assertEquals("/track-editor", hybridResp.navigateTo);
+
+    // Local fallback mode should also transition to /track-editor with no edit-track-btn step
+    AssistantService local =
+        new AssistantService(
+            kbService, configService, settingsPath, (url, h, b) -> new HttpResult(500, "{}"));
+    AssistantAskResponse localResp = local.ask(req);
+    assertTrue(localResp.helpStepIds.isEmpty());
+    assertEquals("/track-editor", localResp.navigateTo);
+
+    // Genuine read-only / unlock question on race-editor still highlights edit-track-btn
+    AssistantAskRequest lockedReq = new AssistantAskRequest();
+    lockedReq.page = "race-editor";
+    lockedReq.question = "Why can't I edit the race configuration?";
+    lockedReq.uiTargets = raceTargets;
+    AssistantAskResponse lockedResp = local.ask(lockedReq);
+    assertTrue(lockedResp.helpStepIds.contains("edit-track-btn"));
+    assertNull(lockedResp.navigateTo);
+  }
+
+  @Test
+  public void testPageOverviewQuestionsReturnFullTourWithoutPartialSteps() throws Exception {
+    UiTargetSpec trackName = new UiTargetSpec();
+    trackName.id = "track-name-input";
+    trackName.label = "Track Name";
+    trackName.keywords = "track editor name";
+
+    UiTargetSpec lanes = new UiTargetSpec();
+    lanes.id = "lane-editor-section";
+    lanes.label = "Lanes";
+    lanes.keywords = "track editor lanes";
+
+    UiTargetSpec interfaces = new UiTargetSpec();
+    interfaces.id = "interface-list-section";
+    interfaces.label = "Interfaces";
+    interfaces.keywords = "track editor hardware interfaces";
+
+    // Even if remote LLM emits 3 partial helpStepIds, server converts overview question to fullTour
+    AssistantService hybrid =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) ->
+                new HttpResult(
+                    200,
+                    "{\"answer\":\"The Track Editor configures tracks, lanes, and interfaces.\","
+                        + "\"proposedChanges\":[],"
+                        + "\"helpStepIds\":[\"track-name-input\",\"lane-editor-section\",\"interface-list-section\"]}"));
+
+    AssistantAskRequest trackReq = new AssistantAskRequest();
+    trackReq.page = "track-editor";
+    trackReq.question = "How does the track editor work?";
+    trackReq.uiTargets = Arrays.asList(trackName, lanes, interfaces);
+
+    AssistantAskResponse hybridTrackResp = hybrid.ask(trackReq);
+    assertTrue(hybridTrackResp.fullTour);
+    assertTrue(hybridTrackResp.helpStepIds.isEmpty());
+    assertNull(hybridTrackResp.navigateTo);
+
+    // Local fallback on race-editor also emits fullTour with no partial steps
+    AssistantService local =
+        new AssistantService(
+            kbService, configService, settingsPath, (url, h, b) -> new HttpResult(500, "{}"));
+    AssistantAskRequest raceReq = new AssistantAskRequest();
+    raceReq.page = "race-editor";
+    raceReq.question = "How does the race editor work?";
+    AssistantAskResponse localRaceResp = local.ask(raceReq);
+    assertTrue(localRaceResp.fullTour);
+    assertTrue(localRaceResp.helpStepIds.isEmpty());
+    assertNull(localRaceResp.navigateTo);
+
+    // Specific feature question must NOT trigger fullTour
+    AssistantAskRequest driftReq = new AssistantAskRequest();
+    driftReq.page = "race-editor";
+    driftReq.question = "How does drift time work?";
+    AssistantAskResponse driftResp = local.ask(driftReq);
+    assertFalse(driftResp.fullTour);
+  }
+
+  @Test
+  public void testTrackInterfaceMainConfigurationBreakdownAndTargetingAcrossAllInterfaces()
+      throws Exception {
+    UiTargetSpec interfaceList =
+        uiTarget("interface-list-section", "interface-list-section", "Hardware Interfaces", null);
+    interfaceList.keywords =
+        "arduino phidget trakmate trackmate ds bart sensor debounce hardware pin interface";
+
+    List<UiTargetSpec> allInterfaceTargets =
+        Arrays.asList(
+            interfaceList,
+            buildInterfaceParent("interface-arduino-0", "Arduino", "arduino hardware interface"),
+            buildInterfaceMainConfig(
+                "arduino-main-config-0",
+                "interface-arduino-0",
+                "Arduino — Main Configuration",
+                "board type uno mega com port debounce normally closed sensors relays active low analog leds lap pin pit behavior"),
+            buildInterfaceParent(
+                "interface-trackmate-0", "Trackmate", "trakmate trackmate hardware interface"),
+            buildInterfaceMainConfig(
+                "trakmate-main-config-0",
+                "interface-trackmate-0",
+                "Trackmate — Main Configuration",
+                "trakmate com port debounce normally closed sensors relays per lane relays lap pin pit behavior"),
+            buildInterfaceParent("interface-phidget-0", "Phidget", "phidget hardware interface"),
+            buildInterfaceMainConfig(
+                "phidget-main-config-0",
+                "interface-phidget-0",
+                "Phidget — Main Configuration",
+                "device serial hub port lap pin pit behavior normally closed sensors relays active low analog leds"),
+            buildInterfaceParent("interface-bart-0", "BART", "bart policar ble hardware interface"),
+            buildInterfaceMainConfig(
+                "bart-main-config-0",
+                "interface-bart-0",
+                "BART — Main Configuration",
+                "policar bluetooth ble device name min lap time ms lap pin pit behavior"),
+            buildInterfaceParent("interface-ds-0", "DS", "ds timing hardware interface"),
+            buildInterfaceMainConfig(
+                "ds-main-config-0",
+                "interface-ds-0",
+                "DS — Main Configuration",
+                "com port type model ds-030 ds-200 ds-200b ds-300 ds-300rc"));
+
+    // Simulate an online LLM that wrongly returned generic interface-list-section
+    AssistantService hybrid =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) ->
+                new HttpResult(
+                    200,
+                    "{\"answer\":\"Configure options under Main Configuration.\",\"proposedChanges\":[],\"helpStepIds\":[\"interface-list-section\"]}"));
+
+    // Broad interface explanation prefers the added Arduino card
+    AssistantAskRequest explainReq = new AssistantAskRequest();
+    explainReq.page = "track-editor";
+    explainReq.question = "Explain the arduino interface to me";
+    explainReq.uiTargets = allInterfaceTargets;
+    AssistantAskResponse explainResp = hybrid.ask(explainReq);
+    assertEquals(Collections.singletonList("interface-arduino-0"), explainResp.helpStepIds);
+
+    // Main Configuration question on each of the 5 added interfaces jumps straight to its main
+    // expander
+    Map<String, String> questionToTarget = new HashMap<>();
+    questionToTarget.put(
+        "What do the arduino interface main configuration options do?", "arduino-main-config-0");
+    questionToTarget.put(
+        "What do the trackmate interface main configuration options do?", "trakmate-main-config-0");
+    questionToTarget.put(
+        "What do the phidget interface main configuration options do?", "phidget-main-config-0");
+    questionToTarget.put(
+        "What do the bart interface main configuration options do?", "bart-main-config-0");
+    questionToTarget.put(
+        "What do the ds interface main configuration options do?", "ds-main-config-0");
+
+    AssistantService local =
+        new AssistantService(
+            kbService, configService, settingsPath, (url, h, b) -> new HttpResult(500, "{}"));
+
+    for (Map.Entry<String, String> entry : questionToTarget.entrySet()) {
+      AssistantAskRequest mainReq = new AssistantAskRequest();
+      mainReq.page = "track-editor";
+      mainReq.question = entry.getKey();
+      mainReq.uiTargets = allInterfaceTargets;
+
+      AssistantAskResponse hybridMainResp = hybrid.ask(mainReq);
+      assertEquals(
+          entry.getKey(), Collections.singletonList(entry.getValue()), hybridMainResp.helpStepIds);
+
+      AssistantAskResponse localMainResp = local.ask(mainReq);
+      assertEquals(
+          entry.getKey(), Collections.singletonList(entry.getValue()), localMainResp.helpStepIds);
+    }
+
+    // Verify local Arduino Main Configuration response breaks down all options cleanly
+    AssistantAskRequest arduinoLocalReq = new AssistantAskRequest();
+    arduinoLocalReq.page = "track-editor";
+    arduinoLocalReq.question = "What do the arduino interface main configuration options do?";
+    arduinoLocalReq.uiTargets = allInterfaceTargets;
+    AssistantAskResponse arduinoLocalResp = local.ask(arduinoLocalReq);
+    assertTrue(arduinoLocalResp.answer.contains("Board Type"));
+    assertTrue(arduinoLocalResp.answer.contains("COM Port"));
+    assertTrue(arduinoLocalResp.answer.contains("Debounce"));
+    assertTrue(arduinoLocalResp.answer.contains("Lap Pin Pit Behavior"));
+    assertTrue(arduinoLocalResp.answer.contains("Normally Closed Sensors"));
+    assertTrue(arduinoLocalResp.answer.contains("Normally Closed Relays"));
+    assertTrue(arduinoLocalResp.answer.contains("Active Low Analog LEDs"));
+
+    // When Arduino is NOT added to the track yet, fall back to interface-list-section
+    AssistantAskRequest notAddedReq = new AssistantAskRequest();
+    notAddedReq.page = "track-editor";
+    notAddedReq.question = "What do the arduino interface main configuration options do?";
+    notAddedReq.uiTargets = Collections.singletonList(interfaceList);
+    AssistantAskResponse notAddedResp = local.ask(notAddedReq);
+    assertEquals(Collections.singletonList("interface-list-section"), notAddedResp.helpStepIds);
+  }
+
+  @Test
+  public void testTrackInterfaceSpecificFieldTargetsBeatMainContainerAcrossInterfaces()
+      throws Exception {
+    List<UiTargetSpec> targets =
+        Arrays.asList(
+            buildInterfaceParent(
+                "interface-arduino-0", "Arduino", "arduino interface configuration"),
+            buildInterfaceMainConfig(
+                "arduino-main-config-0",
+                "interface-arduino-0",
+                "Arduino — Main Configuration",
+                "main settings overview options"),
+            buildInterfaceMainConfig(
+                "arduino-board-type-0",
+                "arduino-main-config-0",
+                "Arduino — Board Type",
+                "uno mega pins"),
+            buildInterfaceMainConfig(
+                "trakmate-main-config-0",
+                "interface-trackmate-0",
+                "Trackmate — Main Configuration",
+                "trakmate trackmate main settings overview options"),
+            buildInterfaceMainConfig(
+                "trakmate-per-lane-relays-0",
+                "trakmate-main-config-0",
+                "Trackmate — Has Per-Lane Relays",
+                "trakmate trackmate per lane relay board"),
+            buildInterfaceMainConfig(
+                "phidget-main-config-0",
+                "interface-phidget-0",
+                "Phidget — Main Configuration",
+                "main settings overview options"),
+            buildInterfaceMainConfig(
+                "device-0", "phidget-main-config-0", "Phidget — Device", "serial vint hub port"),
+            buildInterfaceMainConfig(
+                "bart-main-config-0",
+                "interface-bart-0",
+                "BART — Main Configuration",
+                "policar bluetooth ble main settings overview options"),
+            buildInterfaceMainConfig(
+                "minLapMs-0",
+                "bart-main-config-0",
+                "BART — Minimum Lap Time (ms)",
+                "policar minimum lap time ms filter"),
+            buildInterfaceMainConfig(
+                "ds-main-config-0",
+                "interface-ds-0",
+                "DS — Main Configuration",
+                "main settings overview options"),
+            buildInterfaceMainConfig(
+                "dsType-0",
+                "ds-main-config-0",
+                "DS — DS Type",
+                "model ds-030 ds-200 ds-200b ds-300 ds-300rc baud"));
+
+    // Even if remote LLM returned the parent Main Configuration expander, override with leaf
+    // control
+    AssistantService hybridReturnedMain =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) ->
+                new HttpResult(
+                    200,
+                    "{\"answer\":\"Board Type selects Arduino Uno (2-4 lanes) or Mega (6-8 lanes).\",\"proposedChanges\":[],\"helpStepIds\":[\"arduino-main-config-0\"]}"));
+
+    AssistantAskRequest boardReq = new AssistantAskRequest();
+    boardReq.page = "track-editor";
+    boardReq.question = "What is the board type in the arduino config?";
+    boardReq.uiTargets = targets;
+    AssistantAskResponse hybridBoardResp = hybridReturnedMain.ask(boardReq);
+    assertEquals(Collections.singletonList("arduino-board-type-0"), hybridBoardResp.helpStepIds);
+
+    AssistantService local =
+        new AssistantService(
+            kbService, configService, settingsPath, (url, h, b) -> new HttpResult(500, "{}"));
+    AssistantAskResponse localBoardResp = local.ask(boardReq);
+    assertEquals(Collections.singletonList("arduino-board-type-0"), localBoardResp.helpStepIds);
+    assertTrue(localBoardResp.answer.contains("Board Type"));
+    assertTrue(localBoardResp.answer.contains("Uno"));
+    assertTrue(localBoardResp.answer.contains("Mega"));
+
+    Map<String, String> fieldQueries = new HashMap<>();
+    fieldQueries.put(
+        "What does Has Per-Lane Relays do in Trackmate?", "trakmate-per-lane-relays-0");
+    fieldQueries.put("What does the Phidget Device selector do?", "device-0");
+    fieldQueries.put("What is Minimum Lap Time in BART?", "minLapMs-0");
+    fieldQueries.put("What does DS Type do in DS config?", "dsType-0");
+    for (Map.Entry<String, String> entry : fieldQueries.entrySet()) {
+      AssistantAskRequest q = new AssistantAskRequest();
+      q.page = "track-editor";
+      q.question = entry.getKey();
+      q.uiTargets = targets;
+      AssistantAskResponse r = local.ask(q);
+      assertEquals(entry.getKey(), Collections.singletonList(entry.getValue()), r.helpStepIds);
+    }
+  }
+
+  @Test
+  public void testSpecificFieldTargetsOnOtherPagesOverrideContainerAndResolveLeaf() {
+    List<UiTargetSpec> driverTargets =
+        Arrays.asList(
+            buildInterfaceMainConfig(
+                "driver-nickname-section",
+                "driver-nickname-section",
+                "Driver Nickname Section",
+                "nickname callout"),
+            buildInterfaceMainConfig(
+                "driver-nickname-input",
+                "driver-nickname-section",
+                "Nickname",
+                "nickname callout alias handle"));
+    AssistantService hybridDriver =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) ->
+                new HttpResult(
+                    200,
+                    "{\"answer\":\"The Nickname field sets the spoken or displayed short name for a driver.\",\"proposedChanges\":[],\"helpStepIds\":[\"driver-nickname-section\"]}"));
+    AssistantAskRequest driverReq = new AssistantAskRequest();
+    driverReq.page = "driver-editor";
+    driverReq.question = "What is a driver nickname?";
+    driverReq.uiTargets = driverTargets;
+    AssistantAskResponse driverResp = hybridDriver.ask(driverReq);
+    assertEquals(Collections.singletonList("driver-nickname-input"), driverResp.helpStepIds);
+
+    List<UiTargetSpec> uiTargets =
+        Arrays.asList(
+            buildInterfaceMainConfig(
+                "audio-settings-section",
+                "audio-settings-section",
+                "Audio Settings",
+                "audio tts voice pitch volume"),
+            buildInterfaceMainConfig(
+                "help-tts-pitch", "audio-settings-section", "Speech Pitch", "tts pitch tone"));
+    AssistantService local =
+        new AssistantService(
+            kbService, configService, settingsPath, (url, h, b) -> new HttpResult(500, "{}"));
+    AssistantAskRequest uiReq = new AssistantAskRequest();
+    uiReq.page = "ui-editor";
+    uiReq.question = "What does Speech Pitch do in audio settings?";
+    uiReq.uiTargets = uiTargets;
+    AssistantAskResponse uiResp = local.ask(uiReq);
+    assertEquals(Collections.singletonList("help-tts-pitch"), uiResp.helpStepIds);
+  }
+
+  private UiTargetSpec buildInterfaceParent(String id, String label, String keywords) {
+    UiTargetSpec t = uiTarget(id, id, label, null);
+    t.keywords = keywords;
+    return t;
+  }
+
+  private UiTargetSpec buildInterfaceMainConfig(
+      String id, String sectionId, String label, String keywords) {
+    UiTargetSpec t = uiTarget(id, sectionId, label, null);
+    t.keywords = keywords;
+    return t;
   }
 }

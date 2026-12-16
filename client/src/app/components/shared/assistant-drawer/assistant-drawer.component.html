@@ -379,7 +379,18 @@
                 }
 
                 <div class="msg-actions">
-                  @if (assistant.canShowInUi(msg)) {
+                  @if (assistant.canStartFullTour(msg)) {
+                    <button
+                      type="button"
+                      class="action-chip-btn"
+                      (click)="assistant.startFullTour()"
+                    >
+                      <span class="material-icons">tour</span>
+                      <span>{{
+                        "ASSISTANT_START_GUIDED_TOUR" | translate
+                      }}</span>
+                    </button>
+                  } @else if (assistant.canShowInUi(msg)) {
                     <button
                       type="button"
                       class="action-chip-btn"

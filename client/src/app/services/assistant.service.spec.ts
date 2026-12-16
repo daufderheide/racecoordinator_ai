@@ -13,6 +13,7 @@ import { TranslationService } from "@app/services/translation.service";
 
 import {
   AssistantService,
+  createToolbarEditUiTarget,
   extractAssistantStepExcerpt,
 } from "./assistant.service";
 
@@ -22,14 +23,18 @@ describe("AssistantService", () => {
   let helpServiceSpy: jasmine.SpyObj<HelpService>;
   let helpLinkSpy: jasmine.SpyObj<HelpLinkService>;
   let analyticsSpy: jasmine.SpyObj<AnalyticsService>;
+  let currentRouterUrl = "/race-editor?id=1";
   let routerSpy: jasmine.SpyObj<Router>;
 
   beforeEach(() => {
+    currentRouterUrl = "/race-editor?id=1";
     helpServiceSpy = jasmine.createSpyObj("HelpService", ["startGuide"]);
     helpLinkSpy = jasmine.createSpyObj("HelpLinkService", ["openHelp"]);
     analyticsSpy = jasmine.createSpyObj("AnalyticsService", ["trackClick"]);
-    routerSpy = jasmine.createSpyObj("Router", ["navigateByUrl"], {
-      url: "/race-editor?id=1",
+    routerSpy = jasmine.createSpyObj("Router", ["navigateByUrl"]);
+    Object.defineProperty(routerSpy, "url", {
+      configurable: true,
+      get: () => currentRouterUrl,
     });
 
     TestBed.configureTestingModule({
@@ -453,5 +458,204 @@ describe("AssistantService", () => {
     expect(service.status()?.remainingQuota).toBe(0);
     expect(service.status()?.communityOnline).toBeTrue();
     expect(service.status()?.quotaUnlimited).toBeFalse();
+  });
+
+  it("prefers navigating to /track-editor over showing race-editor fallback steps when asking how to configure a track", async () => {
+    const toolbarEdit = createToolbarEditUiTarget();
+    expect(toolbarEdit.keywords).not.toContain("configuration");
+
+    service.registerContext({
+      page: "race-editor",
+      getEditorState: () => ({}),
+      allowedFields: [],
+      getUiTargets: () => [
+        {
+          id: "track-select",
+          sectionId: "general-section",
+          label: "Track",
+          path: "track_oid",
+          keywords: "track circuit",
+        },
+        toolbarEdit,
+      ],
+      resolveHelpSteps: () => [
+        {
+          targetId: "track-select",
+          selector: "#track-select",
+          title: "Track",
+          content: "Select a track",
+        },
+      ],
+    });
+
+    const p = service.ask("How do I configure my track?");
+    const req = httpMock.expectOne("http://localhost:7070/api/assistant/ask");
+    const editTarget = req.request.body.uiTargets.find(
+      (t: any) => t.id === "edit-track-btn",
+    );
+    expect(editTarget).toBeDefined();
+    expect(editTarget.keywords).not.toContain("configuration");
+
+    req.flush({
+      answer: "Open the Track Editor to configure lanes and sensors.",
+      helpStepIds: [],
+      navigateTo: "/track-editor",
+    });
+    await p;
+
+    const msg = service.messages()[1];
+    expect(service.shouldShowNavigate(msg.navigateTo)).toBeTrue();
+    expect(service.canShowInUi(msg)).toBeFalse();
+  });
+
+  it("launches the full page guided tour for fullTour responses and hides Show me where when no tour exists", async () => {
+    const fullSteps = [
+      { title: "Welcome", content: "Overview" },
+      { targetId: "lane-editor-section", title: "Lanes", content: "Lanes" },
+    ];
+    service.registerContext({
+      page: "track-editor",
+      getEditorState: () => ({}),
+      allowedFields: [],
+      getHelpSteps: () => fullSteps,
+      getUiTargets: () => [
+        {
+          id: "lane-editor-section",
+          label: "Lanes",
+          keywords: "track editor lanes",
+        },
+      ],
+    });
+
+    const p1 = service.ask("How does the track editor work?");
+    httpMock.expectOne("http://localhost:7070/api/assistant/ask").flush({
+      answer: "The Track Editor configures lanes and hardware interfaces.",
+      fullTour: true,
+      helpStepIds: [],
+    });
+    await p1;
+
+    const overviewMsg = service.messages()[1];
+    expect(service.canStartFullTour(overviewMsg)).toBeTrue();
+    expect(service.canShowInUi(overviewMsg)).toBeFalse();
+    expect(service.startFullTour()).toBeTrue();
+    expect(helpServiceSpy.startGuide).toHaveBeenCalledWith(fullSteps);
+
+    // Falls back to toolbar-registered help steps when active context is unregistered
+    service.unregisterContext("track-editor");
+    const toolbarSteps = [
+      { title: "Driver Editor", content: "Section overview" },
+    ];
+    const owner = {};
+    service.registerToolbarHelp(owner, () => toolbarSteps);
+    expect(service.canStartFullTour(overviewMsg)).toBeTrue();
+    expect(service.startFullTour()).toBeTrue();
+    expect(helpServiceSpy.startGuide).toHaveBeenCalledWith(toolbarSteps);
+
+    // Guardrail: when a page defines no guided tour, both buttons stay hidden
+    service.unregisterToolbarHelp(owner);
+    expect(service.canStartFullTour(overviewMsg)).toBeFalse();
+    expect(service.canShowInUi(overviewMsg)).toBeFalse();
+  });
+
+  it("targets specific controls with answer content and section/tab expansion across non-race/track pages", async () => {
+    // Driver Editor: specific control + collapsed Personal Lap Sounds section header click
+    currentRouterUrl = "/driver-editor?id=7";
+    const audioSectionEl = document.createElement("div");
+    audioSectionEl.id = "driver-audio-section";
+    const audioHeaderEl = document.createElement("div");
+    audioHeaderEl.className = "section-header";
+    const audioClickSpy = jasmine.createSpy("audioHeaderClick");
+    audioHeaderEl.addEventListener("click", audioClickSpy);
+    audioSectionEl.appendChild(audioHeaderEl);
+    document.body.appendChild(audioSectionEl);
+
+    try {
+      const p1 = service.ask("How do Personal Lap Sounds work?");
+      const req1 = httpMock.expectOne(
+        "http://localhost:7070/api/assistant/ask",
+      );
+      expect(
+        req1.request.body.uiTargets.some(
+          (t: any) => t.id === "driver-nickname-input",
+        ),
+      ).toBeTrue();
+      expect(
+        req1.request.body.uiTargets.some(
+          (t: any) => t.id === "driver-personal-lap-group",
+        ),
+      ).toBeTrue();
+      req1.flush({
+        answer:
+          "Personal Lap Sounds play announcements for your laps and best laps.",
+        helpStepIds: [],
+      });
+      await p1;
+
+      const msg1 = service.messages()[1];
+      expect(service.canShowInUi(msg1)).toBeTrue();
+      expect(service.showMessageInUi(msg1)).toBeTrue();
+      const firstCallArgs =
+        helpServiceSpy.startGuide.calls.mostRecent().args[0];
+      expect(firstCallArgs.length).toBe(1);
+      expect(firstCallArgs[0].selector).toBe("#driver-personal-lap-group");
+      expect(firstCallArgs[0].content).toContain(
+        "Personal Lap Sounds play announcements",
+      );
+      firstCallArgs[0].onEnter?.();
+      expect(audioClickSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      audioSectionEl.remove();
+    }
+
+    // ELO Explorer: always clicks tab trigger when targeting selector inside a tab
+    currentRouterUrl = "/elo-explorer";
+    const tabDriverBtn = document.createElement("button");
+    tabDriverBtn.id = "tab-driver";
+    const tabClickSpy = jasmine.createSpy("tabDriverClick");
+    tabDriverBtn.addEventListener("click", tabClickSpy);
+    const compareSelect = document.createElement("div");
+    compareSelect.id = "driver-compare-select";
+    document.body.appendChild(tabDriverBtn);
+    document.body.appendChild(compareSelect);
+
+    try {
+      const p2 = service.ask("What does the Compare Driver Selector do?");
+      httpMock.expectOne("http://localhost:7070/api/assistant/ask").flush({
+        answer:
+          "Compare Driver Selector overlays a second driver on the trend chart.",
+        helpStepIds: [],
+      });
+      await p2;
+
+      const msg2 = service.messages()[3];
+      expect(service.canShowInUi(msg2)).toBeTrue();
+      expect(service.showMessageInUi(msg2)).toBeTrue();
+      const secondCallArgs =
+        helpServiceSpy.startGuide.calls.mostRecent().args[0];
+      expect(secondCallArgs[0].selector).toBe("#driver-compare-select");
+      expect(secondCallArgs[0].content).toContain("overlays a second driver");
+      secondCallArgs[0].onEnter?.();
+      expect(tabClickSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      tabDriverBtn.remove();
+      compareSelect.remove();
+    }
+
+    // UI Editor: leaf TTS selector resolves cleanly with answer content
+    currentRouterUrl = "/ui-editor";
+    const p3 = service.ask("What does TTS Voice do?");
+    httpMock.expectOne("http://localhost:7070/api/assistant/ask").flush({
+      answer: "TTS Voice picks the speech synthesis voice used for callouts.",
+      helpStepIds: [],
+    });
+    await p3;
+
+    const msg3 = service.messages()[5];
+    expect(service.canShowInUi(msg3)).toBeTrue();
+    expect(service.showMessageInUi(msg3)).toBeTrue();
+    const thirdCallArgs = helpServiceSpy.startGuide.calls.mostRecent().args[0];
+    expect(thirdCallArgs[0].selector).toBe("#help-tts-voice");
+    expect(thirdCallArgs[0].content).toContain("speech synthesis voice");
   });
 });

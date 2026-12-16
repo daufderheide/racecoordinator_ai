@@ -203,6 +203,14 @@
     "expectedNavigateTo": "/track-editor"
   },
   {
+    "id": "race-how-configure-track",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "How do I configure my track?",
+    "topKbChunksInclude": ["Track"],
+    "expectedNavigateTo": "/track-editor"
+  },
+  {
     "id": "assistant-gemini-free-tier-setup",
     "page": "race-editor",
     "locale": "en",
@@ -210,5 +218,55 @@
     "topKbChunksInclude": ["aistudio.google.com", "gemini-2.5-flash"],
     "expectedNavigateTo": null,
     "answerMustContainAny": ["aistudio.google.com", "Google AI Studio", "gemini-2.5-flash"]
+  },
+  {
+    "id": "track-overview-how-works",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "How does the track editor work?",
+    "topKbChunksInclude": ["Track"],
+    "expectedFullTour": true,
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "race-overview-how-works",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "How does the race editor work?",
+    "topKbChunksInclude": ["Race"],
+    "expectedFullTour": true,
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "track-arduino-main-config",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "What do the arduino interface main configuration options do?",
+    "topKbChunksInclude": ["Board Type", "COM Port", "Debounce", "Normally Closed Sensors", "Active Low Analog LEDs"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "track-arduino-board-type",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "What is the board type in the arduino config?",
+    "topKbChunksInclude": ["Board Type", "Uno", "Mega"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "driver-nickname-selector",
+    "page": "driver-editor",
+    "locale": "en",
+    "question": "What does the driver nickname field do?",
+    "topKbChunksInclude": ["Driver", "Nickname"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "ui-tts-voice-selector",
+    "page": "ui-editor",
+    "locale": "en",
+    "question": "What does the TTS Voice setting do?",
+    "topKbChunksInclude": ["UI", "TTS"],
+    "expectedNavigateTo": null
   }
 ]

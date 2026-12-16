@@ -57,6 +57,7 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
+import { GuideStep } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
 import { RaceService } from "@app/services/race.service";
@@ -123,6 +124,7 @@ import {
   addHeatToState,
   AvailableGroup,
   AvailableStep,
+  buildModifyHeatsHelpSteps,
   canEnterDriverDropListPredicate,
   canEnterHeatsGridPredicate,
   cloneInitialHeats,
@@ -517,6 +519,13 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
         this.logger.debug("Modify heats finalized successfully on server"),
       error: (err) =>
         this.logger.error("Failed to finalize modify heats on server", err),
+    });
+  }
+
+  getHelpSteps(): GuideStep[] {
+    return buildModifyHeatsHelpSteps(this.translationService, () => {
+      this.laneChoice.setViewMode("grid");
+      this.cdr.detectChanges();
     });
   }
 

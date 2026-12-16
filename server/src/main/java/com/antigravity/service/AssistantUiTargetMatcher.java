@@ -20,6 +20,29 @@ import java.util.regex.Pattern;
 public final class AssistantUiTargetMatcher {
 
   private static final Pattern WORD_PATTERN = Pattern.compile("[a-z0-9]+");
+  private static final Pattern CROSS_PAGE_TRACK_CONFIG_PATTERN =
+      Pattern.compile(
+          "\\b(?:configure|config|set\\s*up|setup|edit|calibrate|wire|wiring|build|change)\\s+(?:my|the|a|your)?\\s*(?:slot\\s+)?tracks?\\b");
+  private static final Pattern TRACK_HARDWARE_PATTERN =
+      Pattern.compile("\\b(?:arduino|phidget|debounce|voltage divider|lap sensor|track editor)\\b");
+  private static final Pattern TRACK_SELECTION_PATTERN =
+      Pattern.compile("\\b(?:select|choose|pick|switch)\\s+(?:my|the|a)?\\s*tracks?\\b");
+  private static final Pattern EDIT_BLOCKED_PATTERN =
+      Pattern.compile(
+          "\\b(?:can't|cannot|can\\s+not|unable\\s+to|won't|not\\s+able\\s+to)\\b[^.?!]*\\bedit\\b");
+  private static final Pattern OVERVIEW_INTENT_PATTERN =
+      Pattern.compile(
+          "\\b(?:how\\s+(?:does|do)\\b[^.?!]*\\bwork\\b"
+              + "|how\\s+do\\s+(?:i|you)\\s+use\\b"
+              + "|what\\s+(?:is|does)\\b"
+              + "|what\\s+can\\s+(?:i|you)\\s+do\\b"
+              + "|(?:give|show|walk)\\s+me\\b[^.?!]*\\b(?:tour|overview|walkthrough|around)\\b"
+              + "|show\\s+me\\s+around\\b"
+              + "|guided\\s+(?:tour|flow)\\b)");
+  private static final Pattern GENERIC_PAGE_REF_PATTERN =
+      Pattern.compile(
+          "\\b(?:this\\s+(?:page|editor|screen|view|tab|manager|explorer|tool)|here)\\b"
+              + "|\\b(?:guided\\s+(?:tour|flow)|walkthrough|show\\s+me\\s+around)\\b");
   private static final Set<String> STOP_WORDS =
       new HashSet<>(
           Arrays.asList(
@@ -62,8 +85,22 @@ public final class AssistantUiTargetMatcher {
       return new ArrayList<>();
     }
     List<UiTargetSpec> targets = req.uiTargets != null ? req.uiTargets : CollectionsHelper.empty();
+    boolean editUnlockIntent = isEditUnlockIntent(req.question, resp.answer);
+    boolean hasProposedChanges = resp.proposedChanges != null && !resp.proposedChanges.isEmpty();
+    if (!hasProposedChanges && isCrossPageTrackQuestion(req.page, req.question)) {
+      return new ArrayList<>();
+    }
     if (targets.isEmpty()) {
-      return resp.helpStepIds != null ? resp.helpStepIds : new ArrayList<>();
+      List<String> direct = new ArrayList<>();
+      if (resp.helpStepIds != null) {
+        for (String raw : resp.helpStepIds) {
+          String clean = stripHash(raw);
+          if (!clean.isEmpty() && (!"edit-track-btn".equals(clean) || editUnlockIntent)) {
+            direct.add(clean);
+          }
+        }
+      }
+      return direct;
     }
 
     Set<String> validIds = new HashSet<>();
@@ -84,6 +121,9 @@ public final class AssistantUiTargetMatcher {
     if (resp.helpStepIds != null) {
       for (String raw : resp.helpStepIds) {
         String clean = stripHash(raw);
+        if ("edit-track-btn".equals(clean) && !editUnlockIntent) {
+          continue;
+        }
         if (validIds.contains(clean)) {
           resolved.add(clean);
           if (resolved.size() >= 3) {
@@ -93,7 +133,18 @@ public final class AssistantUiTargetMatcher {
       }
     }
     if (!resolved.isEmpty()) {
-      return collapseRedundantSectionChildren(new ArrayList<>(resolved), targetById, req.question);
+      List<String> collapsed =
+          collapseRedundantSectionChildren(new ArrayList<>(resolved), targetById, req.question);
+      List<String> textMatched = matchByText(targets, req.question, resp.answer, editUnlockIntent);
+      if (!textMatched.isEmpty()
+          && !collapsed.equals(textMatched)
+          && ((allTargetsWeakInQuestion(collapsed, targetById, req.question)
+                  && anyTargetStrongInQuestion(textMatched, targetById, req.question, 20.0))
+              || (allTargetsContainers(collapsed, targetById)
+                  && anyLeafStrongInQuestion(textMatched, targetById, req.question, 20.0)))) {
+        return collapseRedundantSectionChildren(textMatched, targetById, req.question);
+      }
+      return collapsed;
     }
 
     if (resp.proposedChanges != null) {
@@ -113,7 +164,87 @@ public final class AssistantUiTargetMatcher {
       return new ArrayList<>(resolved);
     }
 
-    return matchByText(targets, req.question, resp.answer);
+    List<String> textMatched = matchByText(targets, req.question, resp.answer, editUnlockIntent);
+    return collapseRedundantSectionChildren(textMatched, targetById, req.question);
+  }
+
+  static boolean isCrossPageTrackQuestion(String currentPage, String question) {
+    if ("track-editor".equals(currentPage) || question == null) {
+      return false;
+    }
+    String qLower = question.toLowerCase(Locale.ROOT);
+    if (TRACK_SELECTION_PATTERN.matcher(qLower).find()) {
+      return false;
+    }
+    return CROSS_PAGE_TRACK_CONFIG_PATTERN.matcher(qLower).find()
+        || TRACK_HARDWARE_PATTERN.matcher(qLower).find();
+  }
+
+  static boolean isPageOverviewQuestion(String currentPage, String question) {
+    if (question == null || question.trim().isEmpty()) {
+      return false;
+    }
+    String qLower = question.toLowerCase(Locale.ROOT).trim();
+    if (!OVERVIEW_INTENT_PATTERN.matcher(qLower).find()) {
+      return false;
+    }
+    if (GENERIC_PAGE_REF_PATTERN.matcher(qLower).find()) {
+      return true;
+    }
+    if (currentPage == null || currentPage.trim().isEmpty()) {
+      return false;
+    }
+    for (String alias : pageAliases(currentPage.trim().toLowerCase(Locale.ROOT))) {
+      if (qLower.contains(alias)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static List<String> pageAliases(String slug) {
+    List<String> aliases = new ArrayList<>();
+    aliases.add(slug.replace('-', ' '));
+    switch (slug) {
+      case "car-editor":
+        aliases.add("slotcar editor");
+        aliases.add("slot car editor");
+        break;
+      case "raceday-setup":
+        aliases.add("race day setup");
+        break;
+      case "custom-rotation-editor":
+        aliases.add("rotation editor");
+        break;
+      case "modify-heats":
+        aliases.add("modify heats");
+        break;
+      case "default-raceday":
+      case "raceday":
+        aliases.add("race day");
+        aliases.add("raceday");
+        break;
+      default:
+        break;
+    }
+    return aliases;
+  }
+
+  static boolean isEditUnlockIntent(String question, String answer) {
+    String combined =
+        ((question != null ? question : "") + " " + (answer != null ? answer : ""))
+            .toLowerCase(Locale.ROOT);
+    return combined.contains("read-only")
+        || combined.contains("read only")
+        || combined.contains("readonly")
+        || combined.contains("locked")
+        || combined.contains("unlock")
+        || combined.contains("pencil")
+        || EDIT_BLOCKED_PATTERN.matcher(combined).find()
+        || combined.contains("edit button")
+        || combined.contains("edit icon")
+        || combined.contains("edit mode")
+        || combined.contains("toggle edit");
   }
 
   private static List<String> collapseRedundantSectionChildren(
@@ -121,25 +252,43 @@ public final class AssistantUiTargetMatcher {
     if (ids.size() <= 1) {
       return ids;
     }
-    Set<String> selectedSections = new HashSet<>();
+    Set<String> containerIds = collectContainerIds(targetById);
+    Set<String> selectedContainers = new HashSet<>();
     for (String id : ids) {
-      UiTargetSpec t = targetById.get(id);
-      if (t != null && isSectionTarget(t)) {
-        selectedSections.add(stripHash(t.id));
+      if (containerIds.contains(id)) {
+        selectedContainers.add(id);
       }
     }
-    if (selectedSections.isEmpty()) {
+    if (selectedContainers.isEmpty()) {
       return ids;
     }
     String qNorm = normalizePhrase(question);
     Set<String> qTokens = tokenize(qNorm);
+    Set<String> strongChildAncestors = new HashSet<>();
+    for (String id : ids) {
+      UiTargetSpec t = targetById.get(id);
+      if (t != null && !containerIds.contains(id) && t.sectionId != null) {
+        double qScore = scoreTarget(t, qNorm, "", qTokens, CollectionsHelper.emptySet()).qScore;
+        if (qScore >= 12.0) {
+          addAncestorContainers(t, targetById, strongChildAncestors);
+        }
+      } else if (t != null && isSubContainerTarget(t)) {
+        double qScore = scoreTarget(t, qNorm, "", qTokens, CollectionsHelper.emptySet()).qScore;
+        if (qScore >= 12.0) {
+          strongChildAncestors.add(stripHash(t.sectionId));
+        }
+      }
+    }
     List<String> filtered = new ArrayList<>();
     for (String id : ids) {
       UiTargetSpec t = targetById.get(id);
+      if (t != null && containerIds.contains(id) && strongChildAncestors.contains(id)) {
+        continue;
+      }
       if (t != null
-          && !isSectionTarget(t)
+          && !containerIds.contains(id)
           && t.sectionId != null
-          && selectedSections.contains(stripHash(t.sectionId))) {
+          && hasSelectedAncestor(t, targetById, selectedContainers)) {
         double qScore = scoreTarget(t, qNorm, "", qTokens, CollectionsHelper.emptySet()).qScore;
         if (qScore < 12.0) {
           continue;
@@ -150,8 +299,126 @@ public final class AssistantUiTargetMatcher {
     return filtered.isEmpty() ? ids : filtered;
   }
 
+  private static Set<String> collectContainerIds(Map<String, UiTargetSpec> targetById) {
+    Set<String> containers = new HashSet<>();
+    for (UiTargetSpec t : targetById.values()) {
+      if (t == null) {
+        continue;
+      }
+      if (isSectionTarget(t)) {
+        containers.add(stripHash(t.id));
+      } else if (t.sectionId != null && !t.sectionId.trim().isEmpty()) {
+        String parent = stripHash(t.sectionId);
+        if (targetById.containsKey(parent)) {
+          containers.add(parent);
+        }
+      }
+    }
+    return containers;
+  }
+
+  private static boolean isSubContainerTarget(UiTargetSpec t) {
+    return t.sectionId != null
+        && !t.sectionId.trim().isEmpty()
+        && !stripHash(t.id).equals(stripHash(t.sectionId));
+  }
+
+  private static void addAncestorContainers(
+      UiTargetSpec t, Map<String, UiTargetSpec> targetById, Set<String> out) {
+    UiTargetSpec cursor = t;
+    for (int depth = 0; depth < 4 && cursor != null && cursor.sectionId != null; depth++) {
+      String parentId = stripHash(cursor.sectionId);
+      if (parentId.isEmpty() || !out.add(parentId)) {
+        break;
+      }
+      cursor = targetById.get(parentId);
+    }
+  }
+
+  private static boolean hasSelectedAncestor(
+      UiTargetSpec t, Map<String, UiTargetSpec> targetById, Set<String> selectedContainers) {
+    UiTargetSpec cursor = t;
+    for (int depth = 0; depth < 4 && cursor != null && cursor.sectionId != null; depth++) {
+      String parentId = stripHash(cursor.sectionId);
+      if (parentId.isEmpty()) {
+        break;
+      }
+      if (selectedContainers.contains(parentId)) {
+        return true;
+      }
+      cursor = targetById.get(parentId);
+    }
+    return false;
+  }
+
+  private static boolean allTargetsContainers(
+      List<String> ids, Map<String, UiTargetSpec> targetById) {
+    Set<String> containerIds = collectContainerIds(targetById);
+    for (String id : ids) {
+      if (!containerIds.contains(id)) {
+        return false;
+      }
+    }
+    return !ids.isEmpty();
+  }
+
+  private static boolean anyLeafStrongInQuestion(
+      List<String> ids, Map<String, UiTargetSpec> targetById, String question, double minScore) {
+    Set<String> containerIds = collectContainerIds(targetById);
+    String qNorm = normalizePhrase(question);
+    Set<String> qTokens = tokenize(qNorm);
+    for (String id : ids) {
+      if (containerIds.contains(id)) {
+        continue;
+      }
+      UiTargetSpec t = targetById.get(id);
+      if (t == null) {
+        continue;
+      }
+      double qScore = scoreTarget(t, qNorm, "", qTokens, CollectionsHelper.emptySet()).qScore;
+      if (qScore >= minScore) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean allTargetsWeakInQuestion(
+      List<String> ids, Map<String, UiTargetSpec> targetById, String question) {
+    String qNorm = normalizePhrase(question);
+    Set<String> qTokens = tokenize(qNorm);
+    for (String id : ids) {
+      UiTargetSpec t = targetById.get(id);
+      if (t == null) {
+        continue;
+      }
+      double qScore = scoreTarget(t, qNorm, "", qTokens, CollectionsHelper.emptySet()).qScore;
+      if (qScore >= 12.0) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static boolean anyTargetStrongInQuestion(
+      List<String> ids, Map<String, UiTargetSpec> targetById, String question, double minScore) {
+    String qNorm = normalizePhrase(question);
+    Set<String> qTokens = tokenize(qNorm);
+    for (String id : ids) {
+      UiTargetSpec t = targetById.get(id);
+      if (t == null) {
+        continue;
+      }
+      double qScore = scoreTarget(t, qNorm, "", qTokens, CollectionsHelper.emptySet()).qScore;
+      if (qScore >= minScore) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private static List<String> matchByText(
-      List<UiTargetSpec> targets, String question, String answer) {
+      List<UiTargetSpec> targets, String question, String answer, boolean allowEditTrackBtn) {
     String qNorm = normalizePhrase(question);
     String aNorm = normalizePhrase(answer);
     Set<String> qTokens = tokenize(qNorm);
@@ -162,6 +429,9 @@ public final class AssistantUiTargetMatcher {
     double bestQScore = 0;
     for (UiTargetSpec t : targets) {
       if (t == null || t.id == null || t.id.trim().isEmpty()) {
+        continue;
+      }
+      if ("edit-track-btn".equals(stripHash(t.id)) && !allowEditTrackBtn) {
         continue;
       }
       ScoredTarget st = scoreTarget(t, qNorm, aNorm, qTokens, aTokens);
@@ -207,7 +477,11 @@ public final class AssistantUiTargetMatcher {
     double aScore = 0.0;
     boolean hasQuestionMatch = qTokens.isEmpty();
     if (!labelNorm.isEmpty()) {
-      if (!qNorm.isEmpty() && qNorm.contains(labelNorm)) {
+      boolean fullLabelMatch =
+          !qNorm.isEmpty()
+              && (qNorm.contains(labelNorm)
+                  || (labelTokens.size() >= 2 && qTokens.containsAll(labelTokens)));
+      if (fullLabelMatch) {
         qScore += 20.0 + labelTokens.size() * 2.0;
         hasQuestionMatch = true;
       } else if (!aNorm.isEmpty() && aNorm.contains(labelNorm) && labelTokens.size() >= 2) {

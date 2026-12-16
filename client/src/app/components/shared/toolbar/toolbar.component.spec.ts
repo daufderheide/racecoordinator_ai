@@ -14,6 +14,7 @@ import { AcknowledgementModalComponent } from "@app/components/shared/acknowledg
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { Settings } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
 import { AuthService } from "@app/services/auth.service";
 import { BugReportService } from "@app/services/bug-report.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
@@ -739,6 +740,28 @@ describe("ToolbarComponent", () => {
       await harness.clickReportBug();
       expect(bugReportServiceSpy.open).toHaveBeenCalled();
       expect(component.reportBug.emit).toHaveBeenCalled();
+    });
+
+    it("registers non-empty helpSteps with AssistantService on init and unregisters on destroy", () => {
+      const assistantService = TestBed.inject(AssistantService);
+      const registerSpy = spyOn(
+        assistantService,
+        "registerToolbarHelp",
+      ).and.callThrough();
+      const unregisterSpy = spyOn(
+        assistantService,
+        "unregisterToolbarHelp",
+      ).and.callThrough();
+
+      const steps: GuideStep[] = [
+        { selector: "#driver-profile-panel", title: "Profile", content: "Bio" },
+      ];
+      fixture.componentRef.setInput("helpSteps", steps);
+      component.ngOnInit();
+      expect(registerSpy).toHaveBeenCalled();
+
+      component.ngOnDestroy();
+      expect(unregisterSpy).toHaveBeenCalledWith(component);
     });
   });
 });

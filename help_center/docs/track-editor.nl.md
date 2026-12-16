@@ -131,126 +131,100 @@ Elke interfacekaart toont een duidelijke statusindicator:
 
 ### 1. Arduino-Interface {: #arduino-interface }
 
-De **Arduino**-interface is de meest veelzijdige oplossing in Race Coordinator AI. Met een Arduino Uno, Mega of compatibele microcontroller stuurt u rondetelling, baanstroomrelais, baantoetsen, sectortijden, gaspedaaltelemetrie en FastLED adresseerbare RGB-verlichting aan.
+De **Arduino**-interface is de meest veelzijdige oplossing in Race Coordinator AI (`115200` baud). Met een Arduino Uno, Mega of compatibel bord beheert u rondetelling, baanstroomrelais, baantoetsen, sectortijden, gaspedaaltelemetrie en FastLED RGB-verlichting.
 
-#### Bordtypen
-- **Arduino Uno**: Ideaal voor 2 tot 4 sporen (14 digitale pinnen 2–13 en 6 analoge ingangen A0–A5).
-- **Arduino Mega 2560**: Aanbevolen voor 6 tot 8 sporen, meerdere tussentijdsectoren of uitgebreide LED-installaties (54 digitale pinnen 2–53 en 16 analoge ingangen A0–A15).
+- **Sketch-Compatibiliteit**: De **Race Coordinator AI Sketch (`v2.1.0.x`)** ondersteunt FastLED RGB, spanningsdelers en live telemetrie; de **1.0 Sketch (`v1.0.0.x`)** ondersteunt ronden, relais en knoppen (RGB uitgeschakeld).
 
-#### Verbinding & Firmware-Compatibiliteit
-- **Seriële COM-Poort**: Selecteer de USB-poort van uw besturingssysteem.
-- **Baudrate**: Snelle overdracht (standaard `115200` baud).
-- **Sketch-Compatibiliteit**:
-    - **Race Coordinator AI Sketch (`v2.1.0.x`)**: Ondersteunt alle moderne opties (FastLED RGB, spanningsdelers en uitgebreide telemetrie).
-    - **Oorspronkelijke Race Coordinator 1.0 Sketch (`v1.0.0.x`)**: Volledig compatibel voor ronden, relais en toetsen. FastLED RGB-opties worden uitgeschakeld met een toelichting.
+### Arduino — Hoofdconfiguratie (Main Configuration) {: #arduino-main-config }
 
-#### Debounce / Ontdendering ($\mu\text{s}$)
-Stelt de ontdenderingstijd van ingangspinnen in in **microseconden** ($1\text{ ms} = 1000\,\mu\text{s}$). Snelle elektrische schommelingen worden genegeerd.
-- Optische infrarood- of fototransistorsensoren: **100 tot 500 $\mu\text{s}$**.
-- Mechanische reed-contacten of dead strips: **1000 tot 5000 $\mu\text{s}$**.
+De sectie **Hoofdconfiguratie** bundelt het bordtype, de seriële verbinding, ontdendering, pitstop-gedrag en signaalpolariteit:
 
-#### Inverteer-Opties (Ruststroom / Normally Closed)
-- **Normally Closed Spoorsensoren**: Inschakelen indien de sensor in rust hoog is en naar laag zakt zodra een auto passeert (standaard bij lichtsluizen). Uitschakelen bij dead strips of reed-contacten.
-- **Normally Closed Relais**: Inschakelen indien het relais bekrachtigt om stroom af te sluiten en in rust stroom doorlaat. Garandeert baanstroom, zelfs als de computer uitstaat.
-- **Actief-laag Analoge Leds (Active Low Analog LEDs)**: Inschakelen als uw analoge leds (zoals startlichten, vlaggen of heat-leaderindicatoren) AAN gaan bij LAAG (0V) en UIT bij HOOG (5V). Dit lost omgekeerd gedrag op bij bedrading met gemeenschappelijke anode op Arduino- en Phidget-interfaces.
+- **Bordtype (Board Type)**: **Arduino Uno** (14 digitale pinnen 2–13, 6 analoge ingangen A0–A5; 2–4 sporen) of **Arduino Mega** (54 digitale pinnen 2–53, 16 analoge A0–A15; 6–8 sporen of complexe setups).
+- **COM-Poort**: Selecteer de USB-COM-poort van uw Arduino (groen statuslampje bij verbinding).
+- **Debounce-Tijd ($\mu\text{s}$)**: Ontdendering in microseconden ($1\text{ ms} = 1000\,\mu\text{s}$): **100–500 $\mu\text{s}$** voor optische/IR-sensoren en **1000–5000 $\mu\text{s}$** voor mechanische contacten of dead strips.
+- **Pitstop-Gedrag op Rondepin**: Laat start/finish-sensoren pitstops registreren (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
+- **Normally Closed Sensoren**: Inschakelen als optische/IR-sensoren in rust HOOG zijn en LAAG worden bij passage; uitschakelen bij dead strips of reeds.
+- **Normally Closed Relais**: Inschakelen als relais bekrachtigen om stroom uit te schakelen en in rust stroom doorlaten.
+- **Actief-laag Analoge Leds**: Inschakelen als analoge leds (gemeenschappelijke anode) aangaan op LAAG (`0V`) in plaats van HOOG (`5V`).
 
-#### Pitstop-Gedrag op Rondepin
-Laat de start/finish-sensor fungeren als pitstop-detectie tijdens brandstofraces:
-- **Geen (None)**: Alleen reguliere rondetelling.
-- **Pit In**: Passage start het tanken.
-- **Pit Out**: Passage beëindigt het tanken.
-- **Pit In/Out**: Passage activeert tanken; na vertrek telt de eerstvolgende doorkomst weer als normale ronde.
+### Arduino — Digitale & Analoge Pinnen
 
-#### Pin-Toewijzingen (Digitaal & Analoog)
-- **Rondetelling**: Sensor per spoor.
-- **Stroombediening**: Hoofdrelays (Master Relay) en relais per spoor (Lane Relays).
-- **Baancontrole**: Baanknop (Track Call) en rijderstoetsen.
-- **Tussentijden & Pits**: Sectorsensoren en aparte pit-in/pit-out sensoren.
-- **RGB-Verlichting**: Datalijn voor adresseerbare LED-strips.
+- **Pin-Toewijzingen**: Wijs elke pin toe (`Lap Sensor`, `Master Relay`, `Lane Relay`, `Track Call Button`, `Lane Call Button`, `Sector / Split`, `Pit In / Pit Out`, `RGB LED String` of `Unused`) met live indicatorlampjes en handmatige relaistest.
 
-!!! tip "Interactief Hardware Testen"
-    Naast elke pin-kiezer staat een **Live Statusindicator**:
-    - **Ingangen (Sensoren/Knoppen)**: Bij activering licht de indicator 500 ms fel groen op.
-    - **Uitgangen (Relais)**: Klik op de indicator om het fysieke relais direct in- en uit te schakelen.
+### Arduino — Spanningsdelers & FastLED RGB
 
-#### Spanningsdelers & Gaspedaaltelemetrie
-Meet de regelaarspanning ($0\text{--}5\text{V}$) voor digitale brandstofraces:
-- **Live Indicator**: Huidige meetwaarde ($0\text{--}1023$).
-- **Maximale Spanning**: Kalibratie voor 100% volgas.
-- **„Max op Indicator Instellen”**: Neemt de piekwaarde direct over.
-- **Sporen Koppelen**: Past de kalibratie in één keer toe op alle sporen.
-
-#### Adresseerbare FastLED RGB-Verlichting
-1. **Stripconfiguratie**: Signaalpin, aantal LED's, helderheid ($0\text{--}255$), knipperfrequentie en kleurvolgorde (`GRB`, `RGB`, etc.).
-2. **Functies per LED**:
-   - **Startlichten**: Aftellampen, Groen voor start, Rood bij valse start.
-   - **Vlagstatus**: Groen (race bezig), Geel knipperend (chaos/onderbreking), Rood/Finishvlag.
-   - **Spoorstatus**: Brandt in de spoorkleur wanneer er stroom op staat.
-   - **Tankniveau**: Lichtbalk die zich vult tijdens het tanken.
-   - **Koploper**: Toont de kleur van de actuele leider in de heat.
-   - **Rondeflits**: Knippert in de spoorkleur bij elke finishdoorkomst.
+- **Spanningsdelers**: Live meting ($0\text{--}1023$) van gaspedaalspanning, **Max Voltage**, **Max op Indicator Instellen**, **Reset Max** en **Sporen Koppelen**.
+- **FastLED RGB-Verlichting**: Configureer aantal leds, helderheid ($0\text{--}255$), knippersnelheid, type (`WS2812B`, `WS2811`, `SK6812`), kleurvolgorde (`GRB`, `RGB`, `BGR`) en led-functies.
 
 ---
 
 ### 2. Trackmate-Interface {: #trackmate-interface }
 
-Directe ondersteuning voor commerciële Trackmate-tijdwaarnemingskaarten via seriële COM-poorten (USB of RS-232).
+Directe ondersteuning voor Trackmate-kaarten via seriële COM-poorten (USB of RS-232).
 
-- **Ontdenderfilter (Debounce niveaus 1–4)**: Hardwarefilter tegen dubbele pulsen (niveau 2 of 3 aanbevolen).
-- **Normally Closed Logica**: Signaalinversie voor fotocellen en relais.
-- **Aparte Relais per Spoor**: Inschakelen indien voorzien van relais per baan.
-- **8 Sensorkanalen**: Toewijzing van de 8 ingangen aan sporen of pits.
-- **Relaistest**: Schakel hoofd- en spoorrelais direct handmatig met knoppen in het scherm.
-- **Baanknop (Call Button)**: Aparte ingang met live activiteitslampje.
+### Trackmate — Hoofdconfiguratie (Main Configuration) {: #trackmate-main-config }
+
+- **COM-Poort**: Seriële poort van de Trackmate-kaart met live verbindingsindicator.
+- **Ontdenderfilter (Debounce 1–4)**: Hardwarefilter tegen dubbele pulsen (niveau `2` of `3` aanbevolen voor 1:32 en 1:24).
+- **Pitstop-Gedrag op Rondepin**: Gebruik rondesensoren voor pitstops (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
+- **Normally Closed Sensoren**: Inverteert sensorpolariteit voor lichtsluizen versus dead strips.
+- **Normally Closed Relais**: Inverteert relaispolariteit om baanstroom te onderbreken.
+- **Relais per Spoor (Per-Lane Relays)**: Inschakelen bij een externe 4- of 8-kanaals relaiskaart in plaats van één hoofdrelais.
+
+### Trackmate — Read / Write Configuratie
+
+- **8 Kanalen, Relais & Baanknop**: Wijs de 8 sensorkanalen toe, test hoofd-/spoorrelais handmatig en stel de baanknop in.
 
 ---
 
 ### 3. Phidget-Interface {: #phidget-interface }
 
-Aansturing van industriële Phidgets USB- en VINT-modules (o.a. InterfaceKit 0/16/16, 8/8/8, 1014 Relais en VINT-hubs).
+Aansturing van Phidgets USB- en VINT-modules (InterfaceKit 0/16/16, 8/8/8, 1014 Relais). Vereist **Phidget22**-drivers.
 
-- **Automatische Detectie**: Herkenning via Serienummer en Hubpoort.
-- **Digitale Ingangen**: Snelle, optisch geïsoleerde ingangen voor ronden, knoppen en sectoren.
-- **Digitale Uitgangen / Relais**: Schakelen van stroomrelais en externe sirenes.
-- **Analoge Ingangen**: Spanningsmeting voor gaspedaalposities.
-- **Inversie**: Onafhankelijke polariteitsinstelling voor sensoren en relais.
+### Phidget — Hoofdconfiguratie (Main Configuration) {: #phidget-main-config }
 
-!!! warning "Phidget22-Drivers Vereist"
-    Vereist de installatie van de officiële **Phidget22**-systeemstuurprogramma's op uw computer.
+- **Apparaat (Device)**: Kies het herkende Phidget-bord op naam, serienummer en VINT-hubpoort (met live statuslampje).
+- **Pitstop-Gedrag op Rondepin**: Pit-modus via rondesensor (`None`, `Pit In`, `Pit Out`, `Pit In/Out`) zodra digitale ingangen beschikbaar zijn.
+- **Normally Closed Sensoren**: Inverteert digitale sensoringangen.
+- **Normally Closed Relais**: Inverteert relaisuitgangen.
+- **Actief-laag Analoge Leds**: Stuurt analoge leds met gemeenschappelijke anode LAAG (`0V`) aan.
+
+### Phidget — Digitale Ingangen, Uitgangen & Analoge Sensoren
+
+- **Digitale & Analoge Kanalen**: Wijs optisch geïsoleerde ingangen, relais/sirenes en analoge gas- of brandsensoren toe.
 
 ---
 
 ### 4. BART-Interface (Policar Bluetooth Timer) {: #bart-interface }
 
-Draadloze verbinding met Policar BART Bluetooth Low Energy (BLE) sensorbruggen en transponders.
+Draadloze Bluetooth Low Energy (BLE)-verbinding met Policar BART tijdwaarnemingsbruggen.
 
-- **Draadloze BLE-Detectie**: Automatische scan naar Bluetooth LE-apparaten zonder COM-poorten.
-- **Hardware-Kanalen (tot 32)**: Dynamische kanaaltoewijzing aan sporen en pits.
-- **Minimum Rondetijdfilter (ms)**: Hardwarefilter om spookpulsen te onderdrukken.
-- **Live Activiteit**: Directe visuele bevestiging bij elke sensordoorgang.
+### BART — Hoofdconfiguratie (Main Configuration) {: #bart-main-config }
+
+- **Apparaatnaam (Device Name)**: Selecteer het automatisch gevonden BART BLE-apparaat zonder COM-poort (met statuslampje).
+- **Minimale Rondetijd (Min Lap Time ms)**: Hardwarematige drempelwaarde ter onderdrukking van stoorpulsen.
+- **Pitstop-Gedrag op Rondepin**: Bepaalt of BART-passages het tanken aansturen (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
+
+### BART — Sensorkanalen
+
+- **Tot 32 Kanalen**: Koppel gedetecteerde BART-kanalen aan sporen of pits met directe groene flitsbevestiging.
 
 ---
 
 ### 5. DS-Interface {: #ds-interface }
 
-De **DS**-interface biedt native ondersteuning voor commerciële DS-tijdmeetunits (DS-030, DS-200, DS-200B, DS-300 en DS-300RC) aangesloten via een seriële COM-poort of USB-naar-serieel adapter.
+Native ondersteuning voor DS-tijdmeetunits (`DS-030`, `DS-200`, `DS-200B`, `DS-300`, `DS-300RC`) via een seriële COM-poort.
 
-- **Ondersteunde Modellen**: Standaard ingesteld op **DS-300**.
-  - **DS-030**: Communiceert met 4800 baud via compacte 1-byte commando-events en 3-byte tijdmeetpakketten.
-  - **DS-200**: Communiceert met 4800 baud via 21-byte telemetriepakketten met automatische hardwarematige spoorhertoewijzing.
-  - **DS-200B**: Communiceert met 57600 baud via 21-byte telemetriepakketten.
-  - **DS-300**: Communiceert met 57600 baud met deduplicatie van driedubbele pakketreeksen.
-  - **DS-300RC**: Communiceert met 57600 baud met pakketfiltering.
-- **Hardwaregestuurd Racebeheer**: In tegenstelling tot softwaregestuurde interfaces regelen DS-boxen start, pauze en herstart van heats rechtstreeks via hun fysieke knoppen. Wanneer een DS-interface actief is, vergrendelt Race Coordinator AI de handmatige softwareknoppen voor start, pauze en herstart en volgt exact de statusovergangen van de DS-hardwarecontroller.
-- **Live Spoorindicatoren**: Een 8-sporen sensormatrix biedt directe controle over de spooractiviteit. Zodra een auto over de finish passeert, kleurt de corresponderende statusbadge gedurende 1 seconde groen voordat deze weer grijs wordt.
-- **Automatische Baudsnelheid-Herverbinding**: De baudsnelheid wordt automatisch beheerd voor het geselecteerde DS-model. Wisselen tussen 4800-baud modellen (DS-030, DS-200) en 57600-baud modellen (DS-200B, DS-300, DS-300RC) sluit en heropent de seriële verbinding automatisch met de juiste snelheid.
+### DS — Hoofdconfiguratie (Main Configuration) {: #ds-main-config }
 
-#### Aanbevolen Raceconfiguratie met DS-Hardware
-Omdat DS-tijdmeetunits functioneren als autonome wedstrijdleiders met hun eigen fysieke afteltimers, startlichten en hitte-eindsignalen, is de aanbevolen configuratie in Race Coordinator AI:
+- **COM-Poort**: Seriële poort verbonden met de DS-console met live statuslampje.
+- **DS-Modeltype**: Kies `DS-030` (`4800` baud), `DS-200` (`4800` baud), `DS-200B` (`57600` baud), `DS-300` (standaard, `57600` baud) of `DS-300RC` (`57600` baud) met automatische baudsnelheid-herverbinding.
+- **Hardwarematige Racebesturing**: DS-units bedienen start, pauze, reset en heateinde via fysieke knoppen en vergrendelen handmatige softwareknoppen.
 
-1. **Onbeperkte Heat-Duur (Infinite Time)**: Stel in de Race-Editor onder **Finishmethode** de heat in op **Tijdgestuurd** met **Onbeperkte Tijd** (of duur 0). Dit voorkomt dat de softwareklok van Race Coordinator AI de heat vroegtijdig beëindigt, zodat het hardwarematige heatsignaal van de DS-box (`END_HEAT`) de heat definitief en bindend afsluit.
-2. **Hardwarematige Heatvoortgang**: Wanneer de DS-eenheid een heat voltooit en het heat-eindsignaal geeft, schakelt Race Coordinator AI over naar de status «heat afgelopen». Door vervolgens op de fysieke **START**-knop op de DS-console te drukken, gaat de race door naar de volgende heat in het rotatieschema.
-3. **Hardwarematige Pauzes en Onderbrekingen**: Door op de fysieke **STOP**-knop op de DS-box te drukken, wordt het racen in Race Coordinator AI onmiddellijk gepauzeerd. Met de fysieke **RESET**-knop wordt de huidige heat herstart of een actieve startcountdown afgebroken.
+### DS — Spoorstatus & Aanbevolen Raceconfiguratie
+
+- **8-Sporen Indicatie**: Licht 1 seconde groen op bij elke passage.
+- **Onbeperkte Heatduur**: Stel **Tijdgestuurd** met `0` (**Onbeperkt**) in zodat `END_HEAT` van de DS-unit de heat beëindigt en bedien via **START**, **STOP** en **RESET**.
 
 ---
 

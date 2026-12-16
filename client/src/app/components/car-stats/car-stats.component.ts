@@ -1,5 +1,12 @@
 import { CommonModule } from "@angular/common";
-import { Component, computed, inject, OnInit, signal } from "@angular/core";
+import {
+  Component,
+  computed,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+} from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { forkJoin, of } from "rxjs";
 import { catchError } from "rxjs/operators";
@@ -21,6 +28,9 @@ import {
 } from "@app/models/car-stats";
 import { LocalDatePipe } from "@app/pipes/local-date.pipe";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
+import { GuideStep } from "@app/services/help.service";
+import { TranslationService } from "@app/services/translation.service";
 
 /** A filter choice: an id and the name to show. */
 interface Choice {
@@ -50,9 +60,11 @@ type FilterKey = "carId" | "carClass" | "trackId" | "driverId";
     CustomOptionComponent,
   ],
 })
-export class CarStatsComponent implements OnInit {
+export class CarStatsComponent implements OnInit, OnDestroy {
   private dataService = inject(DataService);
   private route = inject(ActivatedRoute);
+  private assistantService = inject(AssistantService, { optional: true });
+  private translationService = inject(TranslationService, { optional: true });
 
   protected readonly groups = signal<CarStatsGroup[]>(CAR_STATS_FIXED_GROUPS);
   protected readonly cars = signal<Choice[]>([]);
@@ -99,6 +111,41 @@ export class CarStatsComponent implements OnInit {
       this.drivers.set(byName((res.drivers || []).map(toChoice)));
     });
     this.load();
+    this.assistantService?.registerContext({
+      page: "car-stats",
+      getEditorState: () => null,
+      allowedFields: [],
+      getHelpSteps: () => this.getHelpSteps(),
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.assistantService?.unregisterContext("car-stats");
+  }
+
+  getHelpSteps(): GuideStep[] {
+    const t = (key: string) => this.translationService?.translate?.(key) || key;
+    return [
+      {
+        title: t("CS_HELP_WELCOME_TITLE"),
+        content: t("CS_HELP_WELCOME_CONTENT"),
+        position: "center",
+      },
+      {
+        targetId: "car-stats-filters",
+        selector: "#car-stats-filters",
+        title: t("CS_HELP_FILTERS_TITLE"),
+        content: t("CS_HELP_FILTERS_CONTENT"),
+        position: "bottom",
+      },
+      {
+        targetId: "car-stats-results",
+        selector: "#car-stats-results",
+        title: t("CS_HELP_RESULTS_TITLE"),
+        content: t("CS_HELP_RESULTS_CONTENT"),
+        position: "top",
+      },
+    ];
   }
 
   protected setGroup(groupBy: string): void {

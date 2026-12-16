@@ -2875,5 +2875,12 @@ describe("CustomRotationEditorComponent", () => {
       expect(component.getHeatDivider(rot, 1)).not.toBeNull();
       expect(component.getHeatDivider(rot, 2)).not.toBeNull();
     });
+
+    it("provides section-level guided tour steps for Custom Rotation Editor", () => {
+      const steps = component.getHelpSteps();
+      expect(steps.length).toBe(3);
+      expect(steps[1].selector).toBe("#driver-pool");
+      expect(steps[2].selector).toBe("#step-up-pool");
+    });
   });
 });

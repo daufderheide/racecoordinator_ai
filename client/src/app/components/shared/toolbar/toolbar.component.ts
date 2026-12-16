@@ -147,9 +147,13 @@ export class ToolbarComponent implements OnInit, OnDestroy {
         }, delay);
       }
     });
+    this.assistantService?.registerToolbarHelp?.(this, () =>
+      this.helpSteps().length > 0 ? this.buildResolvedHelpSteps() : [],
+    );
   }
 
   ngOnDestroy() {
+    this.assistantService?.unregisterToolbarHelp?.(this);
     if (this.helpService?.isVisible) {
       this.helpService.endGuide();
     }
@@ -238,7 +242,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
     return [getEditorToolbarHelpStep(this.translationService, this.showEdit())];
   }
 
-  onHelp() {
+  buildResolvedHelpSteps(): GuideStep[] {
     const hasToolbarStep = this.helpSteps().some(
       (s) =>
         s.targetId === "toolbar-container" ||
@@ -246,10 +250,13 @@ export class ToolbarComponent implements OnInit, OnDestroy {
         s.highlightTargetId === "toolbar-container" ||
         s.selector === ".toolbar-container",
     );
-    const steps = hasToolbarStep
+    return hasToolbarStep
       ? this.helpSteps()
       : [...this.helpSteps(), ...this.getToolbarHelpSteps()];
-    this.helpService.startGuide(steps);
+  }
+
+  onHelp() {
+    this.helpService.startGuide(this.buildResolvedHelpSteps());
     this.help.emit();
   }
 

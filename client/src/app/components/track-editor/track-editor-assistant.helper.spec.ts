@@ -146,4 +146,100 @@ describe("track-editor-assistant.helper", () => {
     finishTrackDiffReview(host);
     expect(host.trackName).toBe("Speedway_1");
   });
+
+  it("exposes interface sub-section targets only when added to the track and expands them onEnter across all 5 interfaces", () => {
+    const translationService: any = {
+      translate: (key: string) => {
+        const dict: Record<string, string> = {
+          AE_HEADER: "Arduino Configuration",
+          AE_MAIN_HEADER: "Main Configuration",
+          AE_BOARD_TYPE: "Board Type",
+          TME_HEADER: "Trakmate Configuration",
+          TME_MAIN_HEADER: "Main Configuration",
+          TME_HAS_PER_LANE_RELAYS: "Has Per-Lane Relays",
+          PHIDGET_HEADER: "Phidget Interface",
+          PHIDGET_MAIN_HEADER: "Main Configuration",
+          PHIDGET_DEVICE: "Device",
+          BART_HEADER: "BART (BLE) Configuration",
+          BART_MAIN_HEADER: "Main Configuration",
+          BART_MIN_LAP_MS: "Minimum Lap Time (ms)",
+          DSE_HEADER: "DS Configuration",
+          DSE_MAIN_HEADER: "Main Configuration",
+          DSE_TYPE: "DS Type",
+        };
+        return dict[key] || key;
+      },
+    };
+    const hostWithoutInterfaces: any = {
+      translationService,
+      arduinoConfigs: [],
+      trackmateConfigs: [],
+      phidgetConfigs: [],
+      bartConfigs: [],
+      dsConfigs: [],
+    };
+    const emptyTargets = buildTrackUiTargets(
+      translationService,
+      hostWithoutInterfaces,
+    );
+    expect(
+      emptyTargets.some((t) => t.id === "arduino-main-config-0"),
+    ).toBeFalse();
+    expect(emptyTargets.some((t) => t.id === "ds-main-config-0")).toBeFalse();
+
+    const makeEditor = (rootKey: string, subKey: string) => ({
+      sectionsExpanded: { [rootKey]: false, [subKey]: false } as any,
+      cdr: { detectChanges: jasmine.createSpy("detectChanges") },
+    });
+    const arduinoEd = makeEditor("arduino", "main");
+    const trakmateEd = makeEditor("trakmate", "main");
+    const phidgetEd = makeEditor("phidget", "main");
+    const bartEd = makeEditor("bart", "main");
+    const dsEd = makeEditor("ds", "main");
+
+    const hostWithAll: any = {
+      translationService,
+      sectionsExpanded: { interfaces: false },
+      cdr: { detectChanges: jasmine.createSpy("detectChanges") },
+      arduinoConfigs: [{}],
+      trackmateConfigs: [{}],
+      phidgetConfigs: [{}],
+      bartConfigs: [{}],
+      dsConfigs: [{}],
+      arduinoEditors: { first: arduinoEd },
+      trakmateEditors: { first: trakmateEd },
+      phidgetEditors: { first: phidgetEd },
+      bartEditors: { first: bartEd },
+      dsEditors: { first: dsEd },
+    };
+
+    const fullTargets = buildTrackUiTargets(translationService, hostWithAll);
+    const cases: [string, any, string][] = [
+      ["arduino-main-config-0", arduinoEd, "arduino"],
+      ["arduino-board-type-0", arduinoEd, "arduino"],
+      ["trakmate-main-config-0", trakmateEd, "trakmate"],
+      ["trakmate-per-lane-relays-0", trakmateEd, "trakmate"],
+      ["phidget-main-config-0", phidgetEd, "phidget"],
+      ["device-0", phidgetEd, "phidget"],
+      ["bart-main-config-0", bartEd, "bart"],
+      ["minLapMs-0", bartEd, "bart"],
+      ["ds-main-config-0", dsEd, "ds"],
+      ["dsType-0", dsEd, "ds"],
+    ];
+    for (const [targetId, ed, rootKey] of cases) {
+      expect(fullTargets.some((t) => t.id === targetId)).toBeTrue();
+      hostWithAll.sectionsExpanded.interfaces = false;
+      const steps = resolveTrackHelpSteps(hostWithAll, [targetId], {
+        id: targetId,
+        role: "assistant",
+        text: "Main Configuration breakdown",
+      });
+      expect(steps.length).toBe(1);
+      expect(steps[0].selector).toBe(`#${targetId}`);
+      steps[0].onEnter?.();
+      expect(hostWithAll.sectionsExpanded.interfaces).toBeTrue();
+      expect(ed.sectionsExpanded[rootKey]).toBeTrue();
+      expect(ed.sectionsExpanded.main).toBeTrue();
+    }
+  });
 });

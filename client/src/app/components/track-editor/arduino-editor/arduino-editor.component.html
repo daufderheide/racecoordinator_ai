@@ -25,7 +25,7 @@
         <div class="section-content">
           <div class="sections-wrapper">
             <!-- Main Configuration Section -->
-            <div class="config-section">
+            <div class="config-section" [id]="'arduino-main-config-' + index()">
               <div class="section-header" (click)="toggleSection('main')">
                 <span
                   class="expander-icon"
@@ -201,7 +201,10 @@
             <div class="pins-section">
               <div class="pins-config">
                 <!-- Digital Pins Section -->
-                <div class="config-section">
+                <div
+                  class="config-section"
+                  [id]="'arduino-digital-section-' + index()"
+                >
                   <div
                     class="section-header"
                     (click)="toggleSection('digital')"
@@ -365,7 +368,10 @@
                   }
                 </div>
                 <!-- Analog Pins Section -->
-                <div class="config-section">
+                <div
+                  class="config-section"
+                  [id]="'arduino-analog-section-' + index()"
+                >
                   <div class="section-header" (click)="toggleSection('analog')">
                     <span
                       class="expander-icon"

@@ -23,7 +23,10 @@
         <div class="section-content">
           <div class="sections-wrapper">
             <!-- Main Configuration Section -->
-            <div class="config-section">
+            <div
+              class="config-section"
+              [id]="'ds-main-config-' + interfaceIndex()"
+            >
               <div class="section-header" (click)="toggleSection('main')">
                 <span
                   class="expander-icon"

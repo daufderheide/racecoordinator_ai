@@ -417,15 +417,24 @@ public class AssistantService {
     aiResponse.answer =
         sanitizeEchoAnswer(
             aiResponse.answer, req.question, aiResponse.proposedChanges, aiResponse.createNew);
-    aiResponse.helpStepIds = AssistantUiTargetMatcher.resolveHelpStepIds(req, aiResponse);
-    aiResponse.navigateTo =
-        sanitizeNavigateTo(
-            aiResponse.navigateTo,
-            req.page,
-            snippets,
-            aiResponse.helpStepIds,
-            aiResponse.proposedChanges,
-            req.question);
+    boolean isOverviewTour =
+        (aiResponse.proposedChanges == null || aiResponse.proposedChanges.isEmpty())
+            && AssistantUiTargetMatcher.isPageOverviewQuestion(req.page, req.question);
+    if (isOverviewTour) {
+      aiResponse.fullTour = true;
+      aiResponse.helpStepIds = new ArrayList<>();
+      aiResponse.navigateTo = null;
+    } else {
+      aiResponse.helpStepIds = AssistantUiTargetMatcher.resolveHelpStepIds(req, aiResponse);
+      aiResponse.navigateTo =
+          sanitizeNavigateTo(
+              aiResponse.navigateTo,
+              req.page,
+              snippets,
+              aiResponse.helpStepIds,
+              aiResponse.proposedChanges,
+              req.question);
+    }
     aiResponse.citations = buildCitations(snippets);
     aiResponse.matchedRecipes = recipes;
     return aiResponse;
@@ -1346,6 +1355,10 @@ public class AssistantService {
     if (!slugTopic.isEmpty() && qLower.contains(slugTopic)) {
       return clean;
     }
+    if ("track-editor".equals(targetSlug)
+        && AssistantUiTargetMatcher.isCrossPageTrackQuestion(currentPage, question)) {
+      return clean;
+    }
     if (snippets != null) {
       for (ScoredChunk sc : snippets) {
         if (sc == null || sc.chunk == null) {
@@ -1369,9 +1382,13 @@ public class AssistantService {
       List<ProposedChange> proposedChanges,
       String qLower) {
     if ((helpStepIds != null && !helpStepIds.isEmpty())
-        || (proposedChanges != null && !proposedChanges.isEmpty())
-        || snippets == null
-        || snippets.isEmpty()) {
+        || (proposedChanges != null && !proposedChanges.isEmpty())) {
+      return null;
+    }
+    if (AssistantUiTargetMatcher.isCrossPageTrackQuestion(currentPage, qLower)) {
+      return "/track-editor";
+    }
+    if (snippets == null || snippets.isEmpty()) {
       return null;
     }
     boolean asksWhereOrConfig =
@@ -1379,6 +1396,8 @@ public class AssistantService {
             || qLower.contains("where do i")
             || qLower.contains("where can i")
             || qLower.contains("configure ")
+            || qLower.contains("set up ")
+            || qLower.contains("setup ")
             || qLower.contains("open ");
     if (!asksWhereOrConfig) {
       return null;
@@ -1528,7 +1547,7 @@ public class AssistantService {
       m.put("sourceName", sc.chunk.sourceName);
       m.put("sourceScope", sc.chunk.sourceScope);
       m.put("page", sc.chunk.page);
-      m.put("content", truncate(sc.chunk.content, 600));
+      m.put("content", truncate(sc.chunk.content, 1400));
       list.add(m);
     }
     if (!applyQuery && recipes != null) {

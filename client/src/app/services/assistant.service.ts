@@ -6,6 +6,10 @@ import { AnalyticsService } from "@app/analytics.service";
 import { DataService } from "@app/data.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
 import { HelpLinkService } from "@app/services/help-link.service";
+import {
+  findPageUiTarget,
+  getPageUiTargets,
+} from "@app/services/page-ui-targets.registry";
 import { TranslationService } from "@app/services/translation.service";
 import { CLIENT_VERSION } from "@app/version";
 
@@ -46,6 +50,7 @@ export interface AssistantAskResponse {
   modeUsed?: string;
   fallbackReason?: string;
   createNew?: boolean;
+  fullTour?: boolean;
   proposedChanges?: ProposedChange[];
   helpStepIds?: string[];
   navigateTo?: string | null;
@@ -140,8 +145,7 @@ export function createToolbarEditUiTarget(
     id: "edit-track-btn",
     sectionId: "toolbar-container",
     label: shortLabel,
-    keywords:
-      "edit read-only readonly locked unlock pencil toggle editing configuration modify change disabled",
+    keywords: "edit read-only readonly locked unlock pencil toggle disabled",
   };
 }
 
@@ -169,6 +173,7 @@ export interface AssistantMessage {
   modeUsed?: string;
   fallbackReason?: string;
   createNew?: boolean;
+  fullTour?: boolean;
   proposedChanges?: ProposedChange[];
   helpStepIds?: string[];
   navigateTo?: string | null;
@@ -214,6 +219,10 @@ export class AssistantService {
   readonly status = signal<AssistantStatus | null>(null);
   readonly settings = signal<AssistantSettingsView | null>(null);
   readonly activeContext = signal<AssistantEditorContext | null>(null);
+  private toolbarHelpProviders: {
+    owner: unknown;
+    getSteps: () => GuideStep[];
+  }[] = [];
 
   private msgSeq = 0;
 
@@ -244,6 +253,19 @@ export class AssistantService {
     if (current && current.page === page) {
       this.activeContext.set(null);
     }
+  }
+
+  registerToolbarHelp(owner: unknown, getSteps: () => GuideStep[]): void {
+    this.toolbarHelpProviders = [
+      ...this.toolbarHelpProviders.filter((p) => p.owner !== owner),
+      { owner, getSteps },
+    ];
+  }
+
+  unregisterToolbarHelp(owner: unknown): void {
+    this.toolbarHelpProviders = this.toolbarHelpProviders.filter(
+      (p) => p.owner !== owner,
+    );
   }
 
   open(source: "toolbar" | "menu" = "toolbar"): void {
@@ -399,6 +421,7 @@ export class AssistantService {
           modeUsed: resp.modeUsed,
           fallbackReason: resp.fallbackReason,
           createNew,
+          fullTour: Boolean(resp.fullTour),
           proposedChanges: effectiveChanges,
           helpStepIds: resp.helpStepIds || [],
           navigateTo: resp.navigateTo || null,
@@ -509,8 +532,41 @@ export class AssistantService {
   }
 
   canShowInUi(msg?: AssistantMessage | null): boolean {
-    if (!msg || msg.role !== "assistant") return false;
+    if (!msg || msg.role !== "assistant" || msg.fullTour) return false;
     return this.resolveStepsForMessage(msg).length > 0;
+  }
+
+  canStartFullTour(msg?: AssistantMessage | null): boolean {
+    if (!msg || msg.role !== "assistant" || !msg.fullTour) return false;
+    return this.getFullTourSteps().length > 0;
+  }
+
+  startFullTour(): boolean {
+    if (!this.helpService) return false;
+    const steps = this.getFullTourSteps();
+    if (steps.length === 0) return false;
+    this.analyticsService?.trackClick?.("assistant_action_clicked", {
+      page: this.getActivePage(),
+      action: "start_guided_tour",
+      target: "full_tour",
+    });
+    this.close();
+    this.helpService.startGuide(steps);
+    return true;
+  }
+
+  private getFullTourSteps(): GuideStep[] {
+    const ctxSteps = this.activeContext()?.getHelpSteps?.() || [];
+    if (ctxSteps.length > 0) {
+      return ctxSteps;
+    }
+    for (let i = this.toolbarHelpProviders.length - 1; i >= 0; i--) {
+      const steps = this.toolbarHelpProviders[i].getSteps() || [];
+      if (steps.length > 0) {
+        return steps;
+      }
+    }
+    return [];
   }
 
   showMessageInUi(msg?: AssistantMessage | null): boolean {
@@ -560,6 +616,8 @@ export class AssistantService {
   ): GuideStep[] {
     const collected: GuideStep[] = [];
     const covered = new Set<string>();
+    const activePage = this.getActivePage();
+    const tourSteps = ctx?.getHelpSteps?.() || this.getFullTourSteps() || [];
     const addStep = (step: GuideStep) => {
       const id = (step.selector || step.targetId || "").replace(/^#/, "");
       if (id && covered.has(id)) return;
@@ -571,17 +629,6 @@ export class AssistantService {
       for (const step of ctx.resolveHelpSteps(targetIds, msg)) {
         addStep(step);
       }
-    } else if (ctx?.getHelpSteps) {
-      const steps = ctx.getHelpSteps() || [];
-      for (const step of steps) {
-        const sel = (step.selector || step.targetId || "").replace(/^#/, "");
-        if (
-          sel &&
-          targetIds.some((t) => sel === t || sel.includes(t) || t.includes(sel))
-        ) {
-          addStep(step);
-        }
-      }
     }
 
     for (const id of targetIds) {
@@ -589,15 +636,95 @@ export class AssistantService {
       const toolbarStep = this.resolveGlobalToolbarStep(id, msg);
       if (toolbarStep) {
         addStep(toolbarStep);
+        continue;
+      }
+
+      const pageTarget = findPageUiTarget(
+        activePage,
+        id,
+        this.translationService ?? undefined,
+      );
+      if (pageTarget) {
+        addStep({
+          targetId: pageTarget.id,
+          selector: `#${pageTarget.id}`,
+          title: pageTarget.label,
+          content: extractAssistantStepExcerpt(pageTarget.label, msg),
+          position: pageTarget.position || "bottom",
+          onEnter: () => {
+            const sectionStep = tourSteps.find(
+              (s) =>
+                (s.selector || s.targetId || "").replace(/^#/, "") ===
+                pageTarget.sectionId,
+            );
+            sectionStep?.onEnter?.();
+            if (
+              pageTarget.expandSelector &&
+              typeof document !== "undefined" &&
+              (pageTarget.alwaysClickExpand ||
+                !document.getElementById(pageTarget.id))
+            ) {
+              const trigger = document.querySelector(
+                pageTarget.expandSelector,
+              ) as HTMLElement | null;
+              trigger?.click?.();
+            }
+            if (typeof document !== "undefined") {
+              document
+                .getElementById(pageTarget.id)
+                ?.scrollIntoView?.({ block: "center", behavior: "auto" });
+            }
+          },
+        });
+        continue;
+      }
+
+      const exactTourStep = tourSteps.find(
+        (s) => (s.selector || s.targetId || "").replace(/^#/, "") === id,
+      );
+      if (exactTourStep) {
+        addStep({
+          ...exactTourStep,
+          content: msg
+            ? extractAssistantStepExcerpt(exactTourStep.title || "", msg)
+            : exactTourStep.content,
+        });
       }
     }
+
+    if (
+      !ctx?.resolveHelpSteps &&
+      collected.length === 0 &&
+      tourSteps.length > 0
+    ) {
+      for (const step of tourSteps) {
+        const sel = (step.selector || step.targetId || "").replace(/^#/, "");
+        if (
+          sel &&
+          targetIds.some((t) => sel === t || sel.includes(t) || t.includes(sel))
+        ) {
+          addStep({
+            ...step,
+            content: msg
+              ? extractAssistantStepExcerpt(step.title || "", msg)
+              : step.content,
+          });
+        }
+      }
+    }
+
     return collected;
   }
 
   private getEffectiveUiTargets(
     ctx: AssistantEditorContext | null,
   ): AssistantUiTarget[] {
-    const base = ctx?.getUiTargets?.() || [];
+    const base = ctx?.getUiTargets
+      ? ctx.getUiTargets()
+      : getPageUiTargets(
+          this.getActivePage(),
+          this.translationService ?? undefined,
+        );
     const globals = this.getGlobalToolbarTargets(Boolean(ctx?.getUiTargets));
     if (globals.length === 0) return base;
     const seen = new Set(base.map((t) => t.id));
@@ -676,11 +803,21 @@ export class AssistantService {
     ctx: AssistantEditorContext | null,
     msg: AssistantMessage,
   ): string[] {
+    if (msg.fullTour) {
+      return [];
+    }
     const fromResponse = (msg.helpStepIds || [])
       .map((s) => s.replace(/^#/, "").trim())
       .filter(Boolean);
     if (fromResponse.length > 0) {
       return fromResponse;
+    }
+
+    if (
+      this.shouldShowNavigate(msg.navigateTo) &&
+      (!msg.proposedChanges || msg.proposedChanges.length === 0)
+    ) {
+      return [];
     }
 
     const targets = this.getEffectiveUiTargets(ctx);
@@ -709,7 +846,7 @@ export class AssistantService {
     const aTokens = this.tokenizeForMatch(aNorm);
 
     let bestScore = 0;
-    const scored: { id: string; score: number }[] = [];
+    const scored: { id: string; sectionId?: string; score: number }[] = [];
     for (const t of targets) {
       const labelNorm = this.normalizeForMatch(t.label);
       const labelTokens = this.tokenizeForMatch(labelNorm);
@@ -750,7 +887,7 @@ export class AssistantService {
         score -= 2;
       }
       if (score >= 6) {
-        scored.push({ id: t.id, score });
+        scored.push({ id: t.id, sectionId: t.sectionId, score });
         if (score > bestScore) bestScore = score;
       }
     }
@@ -758,9 +895,34 @@ export class AssistantService {
     if (scored.length === 0) return [];
     scored.sort((a, b) => b.score - a.score);
     const minScore = Math.max(6, bestScore * 0.65);
-    return Array.from(
-      new Set(scored.filter((s) => s.score >= minScore).map((s) => s.id)),
-    ).slice(0, 3);
+    const kept = this.collapseContainerTargets(
+      scored.filter((s) => s.score >= minScore),
+      targets,
+    );
+    return Array.from(new Set(kept.map((s) => s.id))).slice(0, 3);
+  }
+
+  private collapseContainerTargets<
+    T extends { id: string; sectionId?: string },
+  >(kept: T[], targets: AssistantUiTarget[]): T[] {
+    if (kept.length <= 1) return kept;
+    const targetById = new Map(targets.map((t) => [t.id, t]));
+    const dominatedContainers = new Set<string>();
+    for (const item of kept) {
+      let cur = item.sectionId;
+      let hops = 0;
+      while (cur && hops < 4) {
+        if (cur !== item.id) {
+          dominatedContainers.add(cur);
+        }
+        const parent = targetById.get(cur);
+        if (!parent || parent.sectionId === cur) break;
+        cur = parent.sectionId;
+        hops++;
+      }
+    }
+    const collapsed = kept.filter((s) => !dominatedContainers.has(s.id));
+    return collapsed.length > 0 ? collapsed : kept;
   }
 
   private normalizeForMatch(text: string): string {

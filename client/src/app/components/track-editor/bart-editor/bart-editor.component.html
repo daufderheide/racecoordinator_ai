@@ -27,7 +27,10 @@
         <div class="section-content">
           <div class="sections-wrapper">
             <!-- Main Configuration Section -->
-            <div class="config-section">
+            <div
+              class="config-section"
+              [id]="'bart-main-config-' + interfaceIndex()"
+            >
               <div class="section-header" (click)="toggleSection('main')">
                 <span
                   class="expander-icon"
@@ -136,7 +139,10 @@
             </div>
 
             <!-- Read / Write Channel Sensor Configuration Section -->
-            <div class="config-section">
+            <div
+              class="config-section"
+              [id]="'bart-rw-section-' + interfaceIndex()"
+            >
               <div class="section-header" (click)="toggleSection('rw')">
                 <span
                   class="expander-icon"

@@ -294,6 +294,19 @@ public class AssistantEvalTest {
         }
       }
 
+      if (c.has("expectedFullTour")) {
+        boolean expectedTour = c.path("expectedFullTour").asBoolean();
+        assertEquals("[" + id + "] Unexpected fullTour flag", expectedTour, resp.fullTour);
+        if (expectedTour) {
+          assertTrue(
+              "["
+                  + id
+                  + "] Overview tour should not emit partial helpStepIds, got "
+                  + resp.helpStepIds,
+              resp.helpStepIds.isEmpty());
+        }
+      }
+
       if (c.has("expectedNavigateTo")) {
         String expectedNav =
             c.get("expectedNavigateTo").isNull() ? null : c.get("expectedNavigateTo").asText();

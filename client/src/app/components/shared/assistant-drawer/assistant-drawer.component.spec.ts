@@ -306,4 +306,46 @@ describe("AssistantDrawerComponent", () => {
       2,
     );
   });
+
+  it("renders Start Guided Tour button instead of Show me where for fullTour responses when a tour exists", () => {
+    const startTourSpy = spyOn(assistant, "startFullTour").and.returnValue(
+      true,
+    );
+    assistant.registerContext({
+      page: "track-editor",
+      getEditorState: () => ({}),
+      allowedFields: [],
+      getHelpSteps: () => [{ title: "Welcome", content: "Overview" }],
+    });
+    assistant.isOpen.set(true);
+    assistant.messages.set([
+      { id: "u1", role: "user", text: "How does the track editor work?" },
+      {
+        id: "a1",
+        role: "assistant",
+        query: "How does the track editor work?",
+        text: "Track Editor overview.",
+        fullTour: true,
+        helpStepIds: [],
+      },
+    ]);
+    fixture.detectChanges();
+
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll(".action-chip-btn"),
+    ) as HTMLButtonElement[];
+    expect(buttons.length).toBe(1);
+    expect(buttons[0].textContent).toContain("ASSISTANT_START_GUIDED_TOUR");
+    expect(buttons[0].textContent).not.toContain("ASSISTANT_SHOW_IN_UI");
+
+    buttons[0].click();
+    expect(startTourSpy).toHaveBeenCalled();
+
+    // Hides tour button completely if page has no tour
+    assistant.unregisterContext("track-editor");
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelectorAll(".action-chip-btn").length,
+    ).toBe(0);
+  });
 });
