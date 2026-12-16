@@ -430,13 +430,13 @@ public final class AssistantUiTargetMatcher {
       return false;
     }
     Set<String> collapsedSet = new HashSet<>(collapsed);
-    boolean hasSingleStrongMatchWithWeakPadding =
+    boolean hasStrongMatchWithWeakPadding =
         (resp.proposedChanges == null || resp.proposedChanges.isEmpty())
             && collapsed.size() > 1
-            && textMatched.size() == 1
+            && !textMatched.isEmpty()
             && anyTargetStrongInQuestion(textMatched, targetById, req.question, 20.0)
             && anyTargetWeakInQuestion(collapsed, targetById, req.question, 12.0);
-    if (hasSingleStrongMatchWithWeakPadding) {
+    if (hasStrongMatchWithWeakPadding) {
       return true;
     }
     if ((allTargetsWeakInQuestionAndAnswer(collapsed, targetById, req.question, resp.answer)

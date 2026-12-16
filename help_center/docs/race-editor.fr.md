@@ -196,10 +196,18 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 L'accordéon Options de manche configure le rythme automatisé, les cycles et la séquence des manches :
 
 - **Délai d'avancement automatique (s)** : Secondes d'attente après la fin d'une manche avant de passer automatiquement à la suivante.
-- **Délai d'échauffement avant avancement (s)** : Intervalle d'attente avant l'avancement automatique.
+- **Temps de refroidissement d'avancement (s)** (`auto_advance_warmup_time`) : Période sous tension à la **fin de l'avancement automatique**, juste avant de passer à la manche suivante.
 - **Délai de départ automatique (s)** : Compte à rebours avant de démarrer automatiquement la manche suivante.
-- **Délai d'échauffement avant départ (s)** : Durée d'échauffement avant le début du compte à rebours automatique.
-- **Compter les tours pendant l'échauffement/refroidissement** (`allow_warmup_lap_counting`) : Contrôle si les tours sont enregistrés pendant l'échauffement/refroidissement (activé par défaut). Lorsqu'il est activé, les tours mettent uniquement à jour l'affichage de la manche et ne modifient pas le classement général ni les records de la course. Lorsqu'il est désactivé, aucun tour n'est enregistré pendant cette période.
+- **Temps d'échauffement de départ (s)** (`auto_start_warmup_time`) : Période sous tension au **début du départ automatique**, avant que l'alimentation ne se coupe pour le décompte de départ.
+- **Compter les tours pendant l'échauffement/refroidissement** (`allow_warmup_lap_counting`) : Contrôle l'enregistrement des tours (activé par défaut). Les tours mettent uniquement à jour l'affichage en direct et ne comptent jamais dans le score de manche, le classement général ou les records.
+
+### Temps d'échauffement et de refroidissement {: #warmup-cooldown-timing }
+
+Pendant l'**échauffement (Warmup)** et le **refroidissement (Cooldown)**, **l'alimentation de la piste reste activée** afin que les pilotes puissent s'entraîner sur la piste sans impacter leur score de manche, le classement ou les records :
+
+- Le **temps de refroidissement** intervient à la **fin de l'avancement automatique** (juste avant le passage à la manche suivante).
+- Le **temps d'échauffement** intervient au **début du départ automatique** (juste après le passage, avant la coupure de courant du décompte de départ).
+- **Séance d'essai continue :** Enchaînés l'un après l'autre, ils forment une **période continue avec piste alimentée** pour permettre aux pilotes de s'entraîner sans affecter les points de la manche.
 - **Passages de manche** : Nombre de fois où chaque pilote effectue la rotation complète des manches.
 - **Manches inversées** : Inverse l'ordre prévu des manches pour concourir dans l'ordre inverse.
 - **Les voitures restent dans leur voie (IROC)** : désactivé par défaut. Chaque voiture reste dans sa voie toute la course et les pilotes tournent sur les voies. Vous choisissez la voiture de chaque voie dans la préparation du jour de course, et les résultats montrent quel pilote a couru avec quelle voiture. Utile uniquement quand la [base de données des slotcars](car-editor.md) contient des voitures. Voir [Les voitures restent dans leur voie](car-editor.md#cars-in-lanes).

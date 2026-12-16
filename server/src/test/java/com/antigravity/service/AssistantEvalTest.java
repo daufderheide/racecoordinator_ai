@@ -117,6 +117,34 @@ public class AssistantEvalTest {
               null));
       list.add(
           target(
+              "heat-times-through-input",
+              "heats-section",
+              "Heat Times Through",
+              "heat_times_through",
+              "Heat rotation"));
+      list.add(
+          target(
+              "auto-start-warmup-time-input",
+              "heats-section",
+              "Auto-Start Warmup Time (seconds)",
+              "auto_start_warmup_time",
+              "Auto-advance / Auto-start, warmup time, warmup times, auto start warmup"));
+      list.add(
+          target(
+              "auto-advance-warmup-time-input",
+              "heats-section",
+              "Auto-Advance Cooldown Time (seconds)",
+              "auto_advance_warmup_time",
+              "Auto-advance / Auto-start, cooldown time, cooldown times, auto advance cooldown"));
+      list.add(
+          target(
+              "allow-warmup-lap-counting-input",
+              "heats-section",
+              "Count Warmup/Cooldown Laps",
+              "allow_warmup_lap_counting",
+              "Auto-advance / Auto-start"));
+      list.add(
+          target(
               "finish-method-select",
               "scoring-section",
               "Finish Method",

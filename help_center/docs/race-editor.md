@@ -194,10 +194,18 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 The Heat Options expander configures automated pacing, heat cycle counts, and rotation sequencing:
 
 - **Auto Advance Time (s)**: Seconds to wait after a heat concludes before automatically moving to the next heat in the schedule.
-- **Auto Advance Warmup / Cooldown Time (s)**: Warmup lead-in interval before auto advance takes effect.
+- **Auto Advance Cooldown Time (s)** (`auto_advance_warmup_time`): Powered cooldown duration at the **end of the Auto-Advance period**, right before automatically advancing to the next heat.
 - **Auto Start Time (s)**: Automated countdown delay before initiating the next heat once drivers are staged.
-- **Auto Start Warmup Time (s)**: Staging warmup duration before the auto start countdown begins.
-- **Count Warmup/Cooldown Laps** (`allow_warmup_lap_counting`): Controls whether laps register during warmup/cooldown (defaults to enabled). When enabled, laps update the heat data display only and do not change the overall standings or race records. When disabled, laps do not register during this period.
+- **Auto Start Warmup Time (s)** (`auto_start_warmup_time`): Powered warmup duration at the **beginning of the Auto-Start period**, before track power drops for the start countdown.
+- **Count Warmup/Cooldown Laps** (`allow_warmup_lap_counting`): Controls whether laps register during warmup/cooldown (defaults to enabled). When enabled, laps update the live heat display only and never count toward heat score, overall standings, or race records.
+
+### Warmup & Cooldown Timing {: #warmup-cooldown-timing }
+
+During both **Cooldown Time** and **Warmup Time**, **track power remains ON** so drivers can test cars, warm tires, and practice on the track without laps counting toward their official heat score, overall standings, or records:
+
+- **Auto-Advance Cooldown Time** happens at the **end of Auto-Advance** (after lane changes, immediately before advancing to the next heat).
+- **Auto-Start Warmup Time** happens at the **beginning of Auto-Start** (right after advancing, before track power shuts off for the start countdown).
+- **Continuous Powered Practice Window:** Because Cooldown ends right as Auto-Start Warmup begins, configuring both creates one **continuous period with track power ON** across heat transitions for drivers to practice on the track without affecting their heat score.
 - **Heat Times Through**: Specifies how many times each driver cycles through the entire heat rotation schedule.
 - **Reverse Heats**: Inverts the scheduled heat sequence so drivers run heats in reverse order.
 - **Cars Stay in Their Lanes (IROC)**: Off by default. Each car stays in its lane for the whole race while the drivers rotate through the lanes. You pick the car for each lane in Race Day Setup, and the results show which driver raced which car. Only useful when the [Slotcar database](car-editor.md) has cars. See [Cars Stay in Their Lanes](car-editor.md#cars-in-lanes).

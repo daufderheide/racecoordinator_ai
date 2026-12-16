@@ -1559,6 +1559,71 @@ public class AssistantServiceTest {
     assertEquals(Collections.singletonList("drift-time-input"), hybridResp.helpStepIds);
   }
 
+  @Test
+  public void testWhatAreWarmupAndCooldownTimesExplainsContinuousPowerAndTwoSteps() {
+    AssistantService local =
+        new AssistantService(
+            kbService, configService, settingsPath, (url, h, b) -> new HttpResult(500, "{}"));
+
+    List<UiTargetSpec> warmupTargets =
+        Arrays.asList(
+            buildInterfaceMainConfig(
+                "heat-times-through-input", "heats-section", "Heat Times Through", "Heat rotation"),
+            buildInterfaceMainConfig(
+                "auto-start-warmup-time-input",
+                "heats-section",
+                "Auto-Start Warmup Time (seconds)",
+                "Auto-advance / Auto-start, warmup time, warmup times, auto start warmup"),
+            buildInterfaceMainConfig(
+                "auto-advance-warmup-time-input",
+                "heats-section",
+                "Auto-Advance Cooldown Time (seconds)",
+                "Auto-advance / Auto-start, cooldown time, cooldown times, auto advance cooldown"),
+            buildInterfaceMainConfig(
+                "allow-warmup-lap-counting-input",
+                "heats-section",
+                "Count Warmup/Cooldown Laps",
+                "Auto-advance / Auto-start"));
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.page = "race-editor";
+    req.locale = "en";
+    req.appVersion = "1.2.0";
+    req.question = "What are the warmup and cooldown times?";
+    req.uiTargets = warmupTargets;
+
+    AssistantAskResponse localResp = local.ask(req);
+    assertTrue(
+        "Should explain track power remains ON",
+        localResp.answer.toLowerCase().contains("track power"));
+    assertTrue(
+        "Should explain continuous period / end of Auto-Advance & beginning of Auto-Start",
+        localResp.answer.toLowerCase().contains("end of auto-advance")
+            && localResp.answer.toLowerCase().contains("beginning of auto-start"));
+    assertTrue(
+        "Should explain practice doesn't affect heat score",
+        localResp.answer.toLowerCase().contains("heat score"));
+    assertEquals(2, localResp.helpStepIds.size());
+    assertTrue(localResp.helpStepIds.contains("auto-start-warmup-time-input"));
+    assertTrue(localResp.helpStepIds.contains("auto-advance-warmup-time-input"));
+    assertFalse(localResp.helpStepIds.contains("heat-times-through-input"));
+
+    AssistantService hybridWithHeatTimesThrough =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) ->
+                new HttpResult(
+                    200,
+                    "{\"answer\":\"Track power stays on from the end of Auto-Advance Cooldown through the beginning of Auto-Start Warmup so drivers can practice without affecting their heat score.\",\"proposedChanges\":[],\"helpStepIds\":[\"heat-times-through-input\",\"auto-advance-warmup-time-input\",\"auto-start-warmup-time-input\"]}"));
+    AssistantAskResponse hybridResp = hybridWithHeatTimesThrough.ask(req);
+    assertEquals(2, hybridResp.helpStepIds.size());
+    assertTrue(hybridResp.helpStepIds.contains("auto-start-warmup-time-input"));
+    assertTrue(hybridResp.helpStepIds.contains("auto-advance-warmup-time-input"));
+    assertFalse(hybridResp.helpStepIds.contains("heat-times-through-input"));
+  }
+
   private UiTargetSpec buildInterfaceParent(String id, String label, String keywords) {
     UiTargetSpec t = uiTarget(id, id, label, null);
     t.keywords = keywords;

@@ -196,10 +196,18 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 Het uitklapgedeelte Heat-opties regelt geautomatiseerde timing, herhalingscycli en de heat-volgorde:
 
 - **Automatische doorlooptijd (s)**: Aantal seconden wachten na het einde van een heat voordat automatisch naar de volgende heat wordt gegaan.
-- **Opwarmtijd voor doorlopen (s)**: Wachttijd voordat het automatisch doorgaan actief wordt.
+- **Afkoeltijd voor doorlopen (s)** (`auto_advance_warmup_time`): Periode met baanstroom aan het **einde van het automatisch doorlopen**, vlak voordat de volgende heat start.
 - **Automatische starttijd (s)**: Aftelvertraging voordat de volgende heat automatisch van start gaat.
-- **Opwarmtijd voor start (s)**: Opwarmduur voorafgaand aan de automatische startaftelling.
-- **Ronden tellen tijdens opwarmen/afkoelen** (`allow_warmup_lap_counting`): Bepaalt of ronden worden geregistreerd tijdens het opwarmen/afkoelen (standaard ingeschakeld). Indien ingeschakeld werken ronden alleen de heatweergave bij en veranderen ze het algemeen klassement en de racerecords niet. Indien uitgeschakeld worden er tijdens deze periode geen ronden geregistreerd.
+- **Opwarmtijd voor start (s)** (`auto_start_warmup_time`): Periode met baanstroom aan het **begin van de automatische start**, voordat de baanstroom uitgaat voor het startaftellen.
+- **Ronden tellen tijdens opwarmen/afkoelen** (`allow_warmup_lap_counting`): Bepaalt of ronden geregistreerd worden (standaard aan). Ronden werken alleen het live heatscherm bij en tellen nooit mee voor heatscore, algemeen klassement of records.
+
+### Opwarm- en afkoeltijden (Warmup & Cooldown) {: #warmup-cooldown-timing }
+
+Tijdens zowel **opwarmtijd** als **afkoeltijd** blijft de **baanstroom ingeschakeld**, zodat coureurs kunnen oefenen zonder dat dit meetelt voor hun heatscore, eindstand of records:
+
+- De **afkoeltijd** vindt plaats aan het **einde van automatisch doorlopen** (vlak voor de overgang naar de volgende heat).
+- De **opwarmtijd** vindt plaats aan het **begin van automatisch starten** (direct na de overgang, vóór het startaftellen).
+- **Doorlopende oefenperiode:** Samen vormen zij één **aaneengesloten periode met stroom op de baan** tussen heats door om vrij te oefenen zonder invloed op de score.
 - **Aantal heat-doorgangen**: Bepaalt hoe vaak elke coureur de complete heat-rotatie doorloopt.
 - **Omgekeerde heats**: Draait de volgorde van de heats om zodat coureurs in omgekeerde volgorde rijden.
 - **Auto's blijven in hun baan (IROC)**: standaard uit. Elke auto blijft de hele race in zijn baan en de coureurs rouleren door de banen. Je kiest de auto per baan in de racedag-voorbereiding, en de uitslagen tonen welke coureur met welke auto reed. Alleen nuttig als de [slotcardatabase](car-editor.md) auto's bevat. Zie [Auto's blijven in hun baan](car-editor.md#cars-in-lanes).

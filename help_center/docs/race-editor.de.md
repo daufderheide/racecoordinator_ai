@@ -196,10 +196,18 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 Der Bereich Lauf-Optionen konfiguriert automatisierte Zeitsteuerungen, Durchläufe und die Reihenfolge:
 
 - **Automatische Weiterschaltzeit (s)**: Wartezeit nach Ende eines Laufs, bevor automatisch zum nächsten Lauf gewechselt wird.
-- **Aufwärmzeit für Weiterschaltung (s)**: Vorlaufzeit vor dem automatischen Weiterschalten.
+- **Abkühlzeit für Weiterschaltung (s)** (`auto_advance_warmup_time`): Dauer am **Ende der automatischen Weiterschaltzeit**, während der der Bahnstrom eingeschaltet bleibt, bevor zum nächsten Lauf gewechselt wird.
 - **Automatische Startzeit (s)**: Automatischer Verzögerungscountdown vor dem Start des nächsten Laufs.
-- **Aufwärmzeit für Start (s)**: Vorlaufzeit vor Beginn des automatischen Start-Countdowns.
-- **Runden beim Aufwärmen/Abkühlen zählen** (`allow_warmup_lap_counting`): Steuert, ob Runden während des Aufwärmens/Abkühlens gezählt werden (standardmäßig aktiviert). Wenn aktiviert, wird nur die Laufanzeige aktualisiert; Gesamtwertung und Rennrekorde bleiben unverändert. Wenn deaktiviert, werden in diesem Zeitraum keine Runden erfasst.
+- **Aufwärmzeit für Start (s)** (`auto_start_warmup_time`): Dauer am **Anfang der automatischen Startzeit**, während der der Bahnstrom eingeschaltet bleibt, bevor der Start-Countdown beginnt.
+- **Runden beim Aufwärmen/Abkühlen zählen** (`allow_warmup_lap_counting`): Steuert, ob Runden während des Aufwärmens/Abkühlens gezählt werden (standardmäßig aktiviert). Wenn aktiviert, wird nur die Live-Anzeige aktualisiert; Laufwertung, Gesamtwertung und Rennrekorde bleiben unberührt.
+
+### Aufwärm- & Abkühlzeiten (Warmup & Cooldown) {: #warmup-cooldown-timing }
+
+Während **Abkühl- und Aufwärmzeit** bleibt der **Bahnstrom eingeschaltet**, sodass Fahrer ohne Auswirkung auf Laufwertung, Gesamtwertung oder Rekorde auf der Bahn trainieren können:
+
+- Die **Abkühlzeit** findet am **Ende der automatischen Weiterschaltzeit** statt (unmittelbar vor dem Wechsel in den nächsten Lauf).
+- Die **Aufwärmzeit** findet am **Anfang der automatischen Startzeit** statt (direkt nach dem Laufwechsel, bevor der Strom für den Start-Countdown abschaltet).
+- **Durchgehendes Training:** Beide Zeiten gehen nahtlos ineinander über und bieten so einen **zusammenhängenden Zeitraum mit eingeschaltetem Bahnstrom**, in dem Fahrer üben können, ohne dass die Runden in ihre Laufwertung einfließen.
 - **Laufdurchläufe**: Bestimmt, wie oft jeder Fahrer die gesamte Laufrotation durchläuft.
 - **Umgekehrte Läufe**: Dreht die geplante Laufreihenfolge um, sodass Läufe rückwärts ausgetragen werden.
 - **Autos bleiben auf ihrer Spur (IROC)**: Standardmäßig aus. Jedes Auto bleibt das ganze Rennen auf seiner Spur, die Fahrer wechseln durch die Spuren. Das Auto je Spur wählen Sie in der Renntag-Einrichtung, und die Ergebnisse zeigen, welcher Fahrer welches Auto gefahren ist. Nur sinnvoll, wenn die [Slotcar-Datenbank](car-editor.md) Autos enthält. Siehe [Autos bleiben auf ihrer Spur](car-editor.md#cars-in-lanes).

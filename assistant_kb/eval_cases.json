@@ -384,5 +384,15 @@
     "topKbChunksInclude": ["Drift Lap", "Drift Time"],
     "helpStepIdsInclude": ["drift-time-input"],
     "expectedNavigateTo": null
+  },
+  {
+    "id": "race-warmup-and-cooldown-times",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "What are the warmup and cooldown times?",
+    "topKbChunksInclude": ["track power", "heat score", "Warmup"],
+    "helpStepIdsInclude": ["auto-start-warmup-time-input", "auto-advance-warmup-time-input"],
+    "expectedNavigateTo": null,
+    "answerMustContainAny": ["track power", "continuous", "heat score"]
   }
 ]

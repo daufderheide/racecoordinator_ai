@@ -457,4 +457,30 @@ describe("race-editor-assistant.helper", () => {
     );
     expect(matched).toEqual(["drift-time-input"]);
   });
+
+  it("matches 'What are the warmup and cooldown times?' to the 2 warmup/cooldown inputs without heat-times-through", () => {
+    const translationService: any = {
+      translate: (key: string) => {
+        const dict: Record<string, string> = {
+          RE_HEAT_TIMES_THROUGH: "Heat Times Through",
+          RE_AUTO_START_WARMUP_TIME: "Auto-Start Warmup Time (seconds)",
+          RE_AUTO_ADVANCE_COOLDOWN_TIME: "Auto-Advance Cooldown Time (seconds)",
+          RE_ALLOW_WARMUP_LAP_COUNTING: "Count Warmup/Cooldown Laps",
+          RE_GRP_ROTATION: "Heat rotation",
+          RE_GRP_AUTO: "Auto-advance / Auto-start",
+        };
+        return dict[key] || key;
+      },
+    };
+    const targets = buildRaceUiTargets(translationService);
+    const matched = matchLocalUiTargetIds(
+      targets,
+      "What are the warmup and cooldown times?",
+      "Auto-Advance Cooldown Time and Auto-Start Warmup Time keep track power ON for continuous practice.",
+    );
+    expect(matched.length).toBe(2);
+    expect(matched).toContain("auto-start-warmup-time-input");
+    expect(matched).toContain("auto-advance-warmup-time-input");
+    expect(matched).not.toContain("heat-times-through-input");
+  });
 });

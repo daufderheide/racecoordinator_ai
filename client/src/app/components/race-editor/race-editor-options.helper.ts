@@ -119,6 +119,7 @@ const RACE_OPTION_DEFS: RaceOptionDef[] = [
     sectionId: "heats-section",
     labelKey: "RE_AUTO_START_WARMUP_TIME",
     hintKey: "RE_GRP_AUTO",
+    extraKeywords: "warmup time, warmup times, auto start warmup",
   },
   {
     id: "auto-advance-time-input",
@@ -131,6 +132,7 @@ const RACE_OPTION_DEFS: RaceOptionDef[] = [
     sectionId: "heats-section",
     labelKey: "RE_AUTO_ADVANCE_COOLDOWN_TIME",
     hintKey: "RE_GRP_AUTO",
+    extraKeywords: "cooldown time, cooldown times, auto advance cooldown",
   },
   {
     id: "allow-warmup-lap-counting-input",

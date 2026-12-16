@@ -196,10 +196,18 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 O acordeão de Opções de bateria configura os tempos automatizados, ciclos de corrida e sequência de rotação:
 
 - **Tempo de avanço automático (s)**: Segundos de espera após o término de uma bateria antes de avançar automaticamente para a próxima.
-- **Tempo de aquecimento para avanço (s)**: Intervalo de preparação antes do avanço automático entrar em vigor.
+- **Tempo de resfriamento para avanço (s)** (`auto_advance_warmup_time`): Duração com energia na pista no **final do avanço automático**, logo antes de passar para a próxima bateria.
 - **Tempo de largada automática (s)**: Atraso de contagem regressiva antes de iniciar automaticamente a próxima bateria.
-- **Tempo de aquecimento para largada (s)**: Duração do aquecimento antes de iniciar a contagem da largada automática.
-- **Contar voltas no aquecimento/resfriamento** (`allow_warmup_lap_counting`): Controla se as voltas são registradas durante o aquecimento/resfriamento (ativado por padrão). Quando ativado, as voltas atualizam apenas a exibição da bateria e não alteram a classificação geral nem os recordes da corrida. Quando desativado, nenhuma volta é registrada durante esse período.
+- **Tempo de aquecimento para largada (s)** (`auto_start_warmup_time`): Duração com energia na pista no **início da largada automática**, antes da energia ser desligada para a contagem de largada.
+- **Contar voltas no aquecimento/resfriamento** (`allow_warmup_lap_counting`): Controla se voltas são registradas (ativado por padrão). Elas atualizam apenas a tela da bateria e nunca contam para a pontuação da bateria, classificação geral ou recordes.
+
+### Tempos de aquecimento e resfriamento {: #warmup-cooldown-timing }
+
+Durante o **aquecimento (Warmup)** e o **resfriamento (Cooldown)**, a **energia da pista permanece ligada** para que os pilotos possam treinar sem que as voltas contem para a pontuação da bateria, classificação geral ou recordes:
+
+- O **tempo de resfriamento** ocorre no **final do avanço automático** (logo antes de avançar para a bateria seguinte).
+- O **tempo de aquecimento** ocorre no **início da largada automática** (logo após avançar, antes da contagem de largada).
+- **Período contínuo de treino:** Usados em conjunto, criam um **período contínuo com energia na pista** entre baterias para os pilotos praticarem sem afetar a pontuação.
 - **Passagens por bateria**: Especifica quantas vezes cada piloto completa o ciclo inteiro de baterias.
 - **Baterias invertidas**: Inverte a sequência programada das baterias para correr em ordem contrária.
 - **Os carros ficam na sua pista (IROC)**: desligado por padrão. Cada carro fica na sua pista a corrida toda e os pilotos rodam pelas pistas. Você escolhe o carro de cada pista na preparação do dia de corrida, e os resultados mostram que piloto correu com que carro. Só é útil quando a [base de dados de slotcars](car-editor.md) tem carros. Veja [Os carros ficam na sua pista](car-editor.md#cars-in-lanes).

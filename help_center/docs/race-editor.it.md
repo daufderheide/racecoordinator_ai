@@ -196,10 +196,18 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 La sezione Opzioni manche definisce la gestione automatica dei tempi, i cicli e la sequenza delle manche:
 
 - **Tempo di avanzamento automatico (s)**: Secondi di attesa al termine di una manche prima di passare automaticamente alla successiva.
-- **Tempo di riscaldamento per avanzamento (s)**: Intervallo di preparazione prima dell'avanzamento automatico.
+- **Tempo di raffreddamento per avanzamento (s)** (`auto_advance_warmup_time`): Durata con pista alimentata alla **fine dell'avanzamento automatico**, subito prima di passare alla manche successiva.
 - **Tempo di avvio automatico (s)**: Ritardo del conto alla rovescia prima di avviare automaticamente la manche successiva.
-- **Tempo di riscaldamento per avvio (s)**: Durata del riscaldamento prima dell'avvio automatico.
-- **Conta giri in riscaldamento/raffreddamento** (`allow_warmup_lap_counting`): Controlla se i giri vengono registrati durante il riscaldamento/raffreddamento (attivo per impostazione predefinita). Quando attivo, i giri aggiornano solo la schermata della manche e non modificano la classifica generale né i record di gara. Quando disattivato, nessun giro viene registrato durante questo periodo.
+- **Tempo di riscaldamento per avvio (s)** (`auto_start_warmup_time`): Durata con pista alimentata all'**inizio dell'avvio automatico**, prima che la corrente venga tolta per il conto alla rovescia di partenza.
+- **Conta giri in riscaldamento/raffreddamento** (`allow_warmup_lap_counting`): Controlla la registrazione dei giri (attivo per impostazione predefinita). I giri aggiornano solo la schermata della manche e non contano mai per il punteggio di manche, classifica generale o record.
+
+### Tempi di riscaldamento e raffreddamento {: #warmup-cooldown-timing }
+
+Durante **riscaldamento (Warmup)** e **raffreddamento (Cooldown)** la **corrente in pista rimane accesa** affinché i piloti possano provare e allenarsi senza incidere sul punteggio di manche, sulla classifica o sui record:
+
+- Il **raffreddamento** avviene alla **fine dell'avanzamento automatico** (subito prima del passaggio alla manche successiva).
+- Il **riscaldamento** avviene all'**inizio dell'avvio automatico** (subito dopo il passaggio, prima che la corrente scenda per il via).
+- **Finestra continua di prova:** Usati insieme creano un **periodo continuo con pista alimentata** tra le manche per esercitarsi senza conteggi nel punteggio ufficiale.
 - **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche.
 - **Manche invertite**: Inverte la sequenza delle manche per gareggiare in ordine inverso.
 - **Le auto restano nella loro corsia (IROC)**: disattivato per impostazione predefinita. Ogni auto resta nella sua corsia per tutta la gara e i piloti ruotano tra le corsie. Scegli l'auto di ogni corsia nella preparazione della giornata di gara, e i risultati mostrano quale pilota ha corso con quale auto. Utile solo quando il [database delle slotcar](car-editor.md) contiene auto. Vedi [Le auto restano nella loro corsia](car-editor.md#cars-in-lanes).
