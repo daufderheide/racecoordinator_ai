@@ -264,6 +264,9 @@ public class AssistantService {
         sanitizeEchoAnswer(
             aiResponse.answer, req.question, aiResponse.proposedChanges, aiResponse.createNew);
     aiResponse.helpStepIds = AssistantUiTargetMatcher.resolveHelpStepIds(req, aiResponse);
+    aiResponse.navigateTo =
+        sanitizeNavigateTo(
+            aiResponse.navigateTo, req.page, snippets, aiResponse.helpStepIds, req.question);
     aiResponse.citations = buildCitations(snippets);
     aiResponse.matchedRecipes = recipes;
     return aiResponse;
@@ -473,6 +476,7 @@ public class AssistantService {
         + "Average lap scoring uses overall_scoring.ranking_method = 'AVERAGE_LAP'. "
         + "Heat/race durations (e.g. 3 minutes = 180s) belong in heat_scoring.finish_method ('Timed') and heat_scoring.finish_value (seconds), NEVER min_lap_time. "
         + "Omit proposedChanges whose values already match editorState. "
+        + "Do NOT set navigateTo when the feature is on the top toolbar (such as Report a Bug, Edit, Help) or not backed by snippets on another page. "
         + "Return ONLY JSON with keys: answer (string), proposedChanges (array of {path,value,reason} ONLY for race-editor or track-editor using allowedFields), helpStepIds (string[] matching uiTargets id values for relevant controls/sections on the current page), navigateTo (string|null).\nContext:\n"
         + mapper.writeValueAsString(ctx)
         + "\n\nQuestion:\n"
@@ -677,6 +681,52 @@ public class AssistantService {
       return "";
     }
     return text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
+  }
+
+  private static final Set<String> TOOLBAR_STEP_IDS =
+      new HashSet<>(
+          Arrays.asList("report-bug-btn", "edit-track-btn", "help-center-btn", "help-track-btn"));
+
+  static String sanitizeNavigateTo(
+      String navigateTo,
+      String currentPage,
+      List<ScoredChunk> snippets,
+      List<String> helpStepIds,
+      String question) {
+    String clean = trimOrNull(navigateTo);
+    if (clean == null) {
+      return null;
+    }
+    String targetSlug = clean.startsWith("/") ? clean.substring(1) : clean;
+    if (currentPage != null && targetSlug.equals(currentPage)) {
+      return null;
+    }
+    if (helpStepIds != null) {
+      for (String id : helpStepIds) {
+        if (TOOLBAR_STEP_IDS.contains(id)) {
+          return null;
+        }
+      }
+    }
+    String qLower = question != null ? question.toLowerCase(Locale.ROOT) : "";
+    String slugTopic = targetSlug.replace("-", " ");
+    if (!slugTopic.isEmpty() && qLower.contains(slugTopic)) {
+      return clean;
+    }
+    if (snippets != null) {
+      for (ScoredChunk sc : snippets) {
+        if (sc == null || sc.chunk == null) {
+          continue;
+        }
+        if (targetSlug.equals(sc.chunk.page)) {
+          return clean;
+        }
+        if (sc.chunk.url != null && sc.chunk.url.contains(targetSlug)) {
+          return clean;
+        }
+      }
+    }
+    return null;
   }
 
   private static String normalizeToken(String text) {

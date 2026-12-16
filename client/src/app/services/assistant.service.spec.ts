@@ -389,4 +389,27 @@ describe("AssistantService", () => {
       }),
     ]);
   });
+
+  it("exposes global Report a Bug toolbar target on pages without editor context", async () => {
+    const p = service.ask("I found a problem, how do I report it?");
+    const req = httpMock.expectOne("http://localhost:7070/api/assistant/ask");
+    expect(
+      req.request.body.uiTargets.some((t: any) => t.id === "report-bug-btn"),
+    ).toBeTrue();
+    req.flush({
+      answer: "Use Report a Bug on the toolbar to attach logs and submit.",
+      helpStepIds: [],
+    });
+    await p;
+
+    const msg = service.messages()[1];
+    expect(service.canShowInUi(msg)).toBeTrue();
+    expect(service.showMessageInUi(msg)).toBeTrue();
+    expect(helpServiceSpy.startGuide).toHaveBeenCalledWith([
+      jasmine.objectContaining({
+        targetId: "report-bug-btn",
+        selector: "#report-bug-btn",
+      }),
+    ]);
+  });
 });

@@ -123,4 +123,31 @@ public class KnowledgeBaseServiceTest {
     assertFalse(trackRecipes.isEmpty());
     assertEquals("track-4lane-132-club", trackRecipes.get(0).id);
   }
+
+  @Test
+  public void testProblemReportQueryFindsToolbarReportBugAndRefusesOlderOnlineDowngrade()
+      throws Exception {
+    Path cacheDir = tempFolder.newFolder("kb_no_downgrade").toPath();
+    KnowledgeManifest oldManifest = new KnowledgeManifest();
+    oldManifest.generatedAt = "2020-01-01T00:00:00Z";
+    LocaleManifestEntry entry = new LocaleManifestEntry();
+    entry.file = "kb-en.json";
+    oldManifest.locales = Collections.singletonMap("en", entry);
+    String oldManifestJson = mapper.writeValueAsString(oldManifest);
+
+    KnowledgeBaseService kb = new KnowledgeBaseService(cacheDir, url -> oldManifestJson);
+    assertFalse(kb.refreshFromOnline("https://example.test/kb/", "en"));
+    assertEquals("packaged_fallback", kb.getBundle("en").source);
+
+    List<ScoredChunk> hits =
+        kb.search("I found a problem, how do I report it?", "team-editor", "en", "1.2.0", 5);
+    assertFalse(hits.isEmpty());
+    assertTrue(
+        hits.stream()
+            .anyMatch(
+                h ->
+                    h.chunk != null
+                        && h.chunk.title != null
+                        && h.chunk.title.contains("Report a Bug")));
+  }
 }

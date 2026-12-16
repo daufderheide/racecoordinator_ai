@@ -356,7 +356,7 @@ export class AssistantService {
         appVersion: CLIENT_VERSION,
         editorState: ctx?.getEditorState?.() || null,
         allowedFields: ctx?.allowedFields || [],
-        uiTargets: ctx?.getUiTargets?.() || [],
+        uiTargets: this.getEffectiveUiTargets(ctx),
       };
       const resp = this.http
         ? await firstValueFrom(
@@ -478,7 +478,7 @@ export class AssistantService {
 
   showInUi(stepIds?: string[]): boolean {
     const ctx = this.activeContext();
-    if (!ctx || !this.helpService) return false;
+    if (!this.helpService) return false;
     const targets = (stepIds || [])
       .map((s) => s.replace(/^#/, "").trim())
       .filter(Boolean);
@@ -501,34 +501,134 @@ export class AssistantService {
   }
 
   private resolveStepsForMessage(msg: AssistantMessage): GuideStep[] {
+    if (!this.helpService) return [];
     const ctx = this.activeContext();
-    if (!ctx || !this.helpService) return [];
     const targetIds = this.resolveTargetIdsForMessage(ctx, msg);
     if (targetIds.length === 0) return [];
     return this.resolveStepsFromTargetIds(ctx, targetIds, msg);
   }
 
   private resolveStepsFromTargetIds(
-    ctx: AssistantEditorContext,
+    ctx: AssistantEditorContext | null,
     targetIds: string[],
     msg?: AssistantMessage,
   ): GuideStep[] {
-    if (ctx.resolveHelpSteps) {
-      return ctx.resolveHelpSteps(targetIds, msg);
+    const collected: GuideStep[] = [];
+    const covered = new Set<string>();
+    const addStep = (step: GuideStep) => {
+      const id = (step.selector || step.targetId || "").replace(/^#/, "");
+      if (id && covered.has(id)) return;
+      if (id) covered.add(id);
+      collected.push(step);
+    };
+
+    if (ctx?.resolveHelpSteps) {
+      for (const step of ctx.resolveHelpSteps(targetIds, msg)) {
+        addStep(step);
+      }
+    } else if (ctx?.getHelpSteps) {
+      const steps = ctx.getHelpSteps() || [];
+      for (const step of steps) {
+        const sel = (step.selector || step.targetId || "").replace(/^#/, "");
+        if (
+          sel &&
+          targetIds.some((t) => sel === t || sel.includes(t) || t.includes(sel))
+        ) {
+          addStep(step);
+        }
+      }
     }
-    if (!ctx.getHelpSteps) return [];
-    const steps = ctx.getHelpSteps() || [];
-    return steps.filter((step) => {
-      const sel = (step.selector || step.targetId || "").replace(/^#/, "");
-      if (!sel) return false;
-      return targetIds.some(
-        (t) => sel === t || sel.includes(t) || t.includes(sel),
-      );
-    });
+
+    for (const id of targetIds) {
+      if (covered.has(id)) continue;
+      const toolbarStep = this.resolveGlobalToolbarStep(id, msg);
+      if (toolbarStep) {
+        addStep(toolbarStep);
+      }
+    }
+    return collected;
+  }
+
+  private getEffectiveUiTargets(
+    ctx: AssistantEditorContext | null,
+  ): AssistantUiTarget[] {
+    const base = ctx?.getUiTargets?.() || [];
+    const globals = this.getGlobalToolbarTargets(Boolean(ctx?.getUiTargets));
+    if (globals.length === 0) return base;
+    const seen = new Set(base.map((t) => t.id));
+    return [...base, ...globals.filter((t) => !seen.has(t.id))];
+  }
+
+  private getGlobalToolbarTargets(
+    hasPageTargets: boolean,
+  ): AssistantUiTarget[] {
+    const t = this.translationService;
+    const toolbarEl =
+      typeof document !== "undefined"
+        ? document.getElementById("toolbar-container")
+        : null;
+    if (!toolbarEl && hasPageTargets) {
+      return [];
+    }
+    const candidates: AssistantUiTarget[] = [
+      {
+        id: "report-bug-btn",
+        sectionId: "toolbar-container",
+        label: t?.translate?.("TOOLBAR_REPORT_BUG") || "Report a Bug",
+        keywords:
+          "report bug problem issue error crash broken defect glitch feedback github logs screenshot toolbar",
+      },
+      createToolbarEditUiTarget(t ?? undefined),
+      {
+        id: "help-center-btn",
+        sectionId: "toolbar-container",
+        label: t?.translate?.("ELO_BTN_HELP") || "Help Center",
+        keywords: "help center documentation manual docs guide",
+      },
+    ];
+    if (!toolbarEl) {
+      return [candidates[0]];
+    }
+    return candidates.filter((c) => Boolean(document.getElementById(c.id)));
+  }
+
+  private resolveGlobalToolbarStep(
+    id: string,
+    msg?: AssistantMessage,
+  ): GuideStep | null {
+    const t = this.translationService;
+    if (id === "edit-track-btn") {
+      return createToolbarEditHelpStep(t ?? undefined, msg);
+    }
+    if (id === "report-bug-btn") {
+      return {
+        targetId: "report-bug-btn",
+        selector: "#report-bug-btn",
+        title: t?.translate?.("TOOLBAR_REPORT_BUG") || "Report a Bug",
+        content: extractAssistantStepExcerpt(
+          t?.translate?.("TOOLBAR_REPORT_BUG") || "Report a Bug",
+          msg,
+        ),
+        position: "bottom",
+      };
+    }
+    if (id === "help-center-btn") {
+      return {
+        targetId: "help-center-btn",
+        selector: "#help-center-btn",
+        title: t?.translate?.("ELO_BTN_HELP") || "Help Center",
+        content: extractAssistantStepExcerpt(
+          t?.translate?.("ELO_BTN_HELP") || "Help Center",
+          msg,
+        ),
+        position: "bottom",
+      };
+    }
+    return null;
   }
 
   private resolveTargetIdsForMessage(
-    ctx: AssistantEditorContext,
+    ctx: AssistantEditorContext | null,
     msg: AssistantMessage,
   ): string[] {
     const fromResponse = (msg.helpStepIds || [])
@@ -538,7 +638,7 @@ export class AssistantService {
       return fromResponse;
     }
 
-    const targets = ctx.getUiTargets?.() || [];
+    const targets = this.getEffectiveUiTargets(ctx);
     if (targets.length === 0) {
       return [];
     }
@@ -571,24 +671,36 @@ export class AssistantService {
       const extraTokens = this.tokenizeForMatch(
         this.normalizeForMatch(`${t.keywords || ""} ${t.path || ""}`),
       );
-      let score = 0;
+      let qScore = 0;
+      let aScore = 0;
+      let hasQuestionMatch = qTokens.size === 0;
       if (labelNorm) {
         if (qNorm.includes(labelNorm)) {
-          score += 20 + labelTokens.size * 2;
+          qScore += 20 + labelTokens.size * 2;
+          hasQuestionMatch = true;
         } else if (labelTokens.size >= 2 && aNorm.includes(labelNorm)) {
-          score += 8 + labelTokens.size;
+          aScore += 8 + labelTokens.size;
         }
       }
       for (const tok of labelTokens) {
-        if (qTokens.has(tok)) score += 5;
-        else if (aTokens.has(tok)) score += 2;
+        if (qTokens.has(tok)) {
+          qScore += 5;
+          hasQuestionMatch = true;
+        } else if (aTokens.has(tok)) {
+          aScore += 2;
+        }
       }
       for (const tok of extraTokens) {
         if (!labelTokens.has(tok)) {
-          if (qTokens.has(tok)) score += 2;
-          else if (aTokens.has(tok)) score += 0.5;
+          if (qTokens.has(tok)) {
+            qScore += 2;
+            hasQuestionMatch = true;
+          } else if (aTokens.has(tok)) {
+            aScore += 0.5;
+          }
         }
       }
+      let score = hasQuestionMatch ? qScore + aScore : 0;
       if (t.sectionId && t.id === t.sectionId && score > 0) {
         score -= 2;
       }

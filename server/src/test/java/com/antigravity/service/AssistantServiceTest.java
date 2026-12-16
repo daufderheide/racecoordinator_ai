@@ -379,4 +379,33 @@ public class AssistantServiceTest {
                     "overall_scoring.ranking_method".equals(c.path)
                         && "AVERAGE_LAP".equals(c.value)));
   }
+
+  @Test
+  public void testBugReportQuestionMatchesToolbarTargetAndStripsBogusNavigateTo() {
+    String workerJson =
+        "{\"answer\":\"Click Report a Bug in the toolbar or check Help Center.\","
+            + "\"helpStepIds\":[],"
+            + "\"navigateTo\":\"/database-manager\"}";
+    AssistantService service =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, body) -> new HttpResult(200, workerJson));
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "I found a problem, how do I report it?";
+    req.page = "team-editor";
+    req.locale = "en";
+    req.appVersion = "1.2.0";
+    UiTargetSpec reportBug = uiTarget("report-bug-btn", "toolbar-container", "Report a Bug", null);
+    reportBug.keywords = "report bug problem issue error crash broken github logs";
+    UiTargetSpec helpCenter = uiTarget("help-center-btn", "toolbar-container", "Help Center", null);
+    helpCenter.keywords = "help center documentation manual";
+    req.uiTargets = Arrays.asList(reportBug, helpCenter);
+
+    AssistantAskResponse resp = service.ask(req);
+    assertEquals(Collections.singletonList("report-bug-btn"), resp.helpStepIds);
+    assertEquals(null, resp.navigateTo);
+  }
 }

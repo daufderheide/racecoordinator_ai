@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -45,8 +46,25 @@ public class KnowledgeBaseService {
   private static final Set<String> STOP_WORDS =
       new HashSet<>(
           Arrays.asList(
-              "the", "and", "for", "with", "that", "this", "how", "what", "when", "where", "can",
-              "you", "your", "are", "from", "into", "set", "use", "using", "does", "want"));
+              "the", "and", "for", "with", "that", "this", "how", "what", "when", "where", "who",
+              "why", "can", "you", "your", "are", "from", "into", "set", "use", "using", "does",
+              "want", "did", "not", "but", "all", "any", "has", "have", "had", "was", "were",
+              "will", "would", "could", "should", "found", "find", "get", "it", "do", "my", "me",
+              "in", "on", "to", "of", "is", "as", "by", "at", "or", "an", "be"));
+  private static final Map<String, List<String>> QUERY_SYNONYMS = buildSynonyms();
+
+  private static Map<String, List<String>> buildSynonyms() {
+    Map<String, List<String>> map = new HashMap<>();
+    List<String> bugGroup = Arrays.asList("bug", "report", "issue", "bug_report");
+    for (String term :
+        Arrays.asList(
+            "problem", "issue", "issues", "bugs", "crash", "broken", "defect", "glitch")) {
+      map.put(term, bugGroup);
+    }
+    map.put("bug", Arrays.asList("report", "issue", "bug_report"));
+    map.put("feedback", Arrays.asList("issue", "report", "bug"));
+    return Collections.unmodifiableMap(map);
+  }
 
   public interface HttpFetcher {
     String get(String url) throws IOException;
@@ -197,9 +215,10 @@ public class KnowledgeBaseService {
       }
       LocaleManifestEntry entry = manifest.locales.get(norm);
       LoadedBundle current = getBundle(norm);
-      if ("cached_online".equals(current.source)
+      if (current.bundle != null
+          && current.bundle.generatedAt != null
           && manifest.generatedAt != null
-          && manifest.generatedAt.equals(current.bundle.generatedAt)) {
+          && manifest.generatedAt.compareTo(current.bundle.generatedAt) <= 0) {
         lastRefreshError = null;
         return false;
       }
@@ -232,7 +251,7 @@ public class KnowledgeBaseService {
         loaded.bundle != null && loaded.bundle.chunks != null
             ? loaded.bundle.chunks
             : Collections.emptyList();
-    List<String> tokens = tokenize(query);
+    List<String> tokens = expandQueryTokens(tokenize(query));
     List<ScoredChunk> results = new ArrayList<>();
 
     for (KnowledgeChunk chunk : chunks) {
@@ -265,7 +284,7 @@ public class KnowledgeBaseService {
         loaded.bundle != null && loaded.bundle.recipes != null
             ? loaded.bundle.recipes
             : Collections.emptyList();
-    List<String> tokens = tokenize(query);
+    List<String> tokens = expandQueryTokens(tokenize(query));
     List<KnowledgeRecipe> matched = new ArrayList<>();
     List<Double> scores = new ArrayList<>();
 
@@ -339,6 +358,20 @@ public class KnowledgeBaseService {
     }
     double weight = chunk.priority > 0 ? chunk.priority : 0.5;
     return raw * weight;
+  }
+
+  private static List<String> expandQueryTokens(List<String> baseTokens) {
+    if (baseTokens.isEmpty()) {
+      return baseTokens;
+    }
+    Set<String> expanded = new HashSet<>(baseTokens);
+    for (String tok : baseTokens) {
+      List<String> syns = QUERY_SYNONYMS.get(tok);
+      if (syns != null) {
+        expanded.addAll(syns);
+      }
+    }
+    return new ArrayList<>(expanded);
   }
 
   static List<String> tokenize(String text) {

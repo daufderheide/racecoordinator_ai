@@ -162,30 +162,36 @@ public final class AssistantUiTargetMatcher {
             normalizePhrase(
                 (t.keywords != null ? t.keywords : "") + " " + (t.path != null ? t.path : "")));
 
-    double score = 0.0;
+    double qScore = 0.0;
+    double aScore = 0.0;
+    boolean hasQuestionMatch = qTokens.isEmpty();
     if (!labelNorm.isEmpty()) {
       if (!qNorm.isEmpty() && qNorm.contains(labelNorm)) {
-        score += 20.0 + labelTokens.size() * 2.0;
+        qScore += 20.0 + labelTokens.size() * 2.0;
+        hasQuestionMatch = true;
       } else if (!aNorm.isEmpty() && aNorm.contains(labelNorm) && labelTokens.size() >= 2) {
-        score += 8.0 + labelTokens.size();
+        aScore += 8.0 + labelTokens.size();
       }
     }
     for (String tok : labelTokens) {
       if (qTokens.contains(tok)) {
-        score += 5.0;
+        qScore += 5.0;
+        hasQuestionMatch = true;
       } else if (aTokens.contains(tok)) {
-        score += 2.0;
+        aScore += 2.0;
       }
     }
     for (String tok : extraTokens) {
       if (!labelTokens.contains(tok)) {
         if (qTokens.contains(tok)) {
-          score += 2.0;
+          qScore += 2.0;
+          hasQuestionMatch = true;
         } else if (aTokens.contains(tok)) {
-          score += 0.5;
+          aScore += 0.5;
         }
       }
     }
+    double score = hasQuestionMatch ? qScore + aScore : 0.0;
     boolean isSectionOnly = t.sectionId != null && stripHash(t.id).equals(stripHash(t.sectionId));
     if (isSectionOnly && score > 0) {
       score -= 2.0;
