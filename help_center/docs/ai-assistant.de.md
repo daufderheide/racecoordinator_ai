@@ -30,6 +30,13 @@ Wenn Sie den Assistenten bitten, Einstellungen im **Renn-Editor** oder **Bahn-Ed
 - **Tageslimit:** Damit der Dienst für alle kostenlos bleibt, gilt pro Installation ein Tageskontingent (standardmäßig **25 KI-Anfragen pro Tag**, anonym über die Installations-ID gezählt; Rücksetzung täglich um **00:00 UTC**).
 - **Automatischer lokaler Fallback:** Ist das Tageskontingent erschöpft oder keine Internetverbindung vorhanden, wechselt der Assistent automatisch in den **LOCAL**-Modus – Hilfe-Suche, **Zeig mir wo**, Artikellinks und Vorlagen bleiben unbegrenzt nutzbar.
 
+## Antworten bewerten & Probleme melden {: #feedback }
+
+Jede Antwort des Assistenten bietet rechts oben dezente Schaltflächen für **Hilfreich** (`thumb_up`) und **Nicht hilfreich** (`thumb_down`):
+
+- Ein Klick auf **Hilfreich** erfasst anonymes Qualitäts-Feedback.
+- Ein Klick auf **Nicht hilfreich** öffnet den Dialog **Problem melden** bereits vollständig vorausgefüllt mit Ihrer Frage, der erhaltenen Antwort, den Seiten-/Wissensdatenbank-Details, den vorgeschlagenen Aktionen und einem bereinigten Zustands-Schnappschuss – sodass Sie mit einem Klick einen vollständigen reproduzierbaren GitHub-Fehlerbericht senden können.
+
 ### Nur lokale Hilfe & Vorlagen (Offline) {: #local-only }
 
 - **100 % offline (`LOCAL_ONLY`):** Verwendet ausschließlich Ihre lokale Wissensdatenbank, Konfigurationsvorlagen und **Zeig mir wo**-Markierungen ohne Netzwerk-KI-Aufrufe.

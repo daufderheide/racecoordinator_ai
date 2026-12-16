@@ -232,7 +232,42 @@
         @for (msg of assistant.messages(); track msg.id) {
           <div class="assistant-msg" [class.user]="msg.role === 'user'">
             <div class="msg-bubble">
-              @if (msg.modeUsed) {
+              @if (msg.role === "assistant") {
+                <div class="msg-mode-row">
+                  @if (msg.modeUsed) {
+                    <span class="msg-mode-badge">{{ msg.modeUsed }}</span>
+                  }
+                  @if (msg.fallbackReason) {
+                    <span class="msg-fallback">{{ msg.fallbackReason }}</span>
+                  }
+                  @if (msg.modeUsed !== "ERROR") {
+                    <div class="msg-rating-controls">
+                      <button
+                        type="button"
+                        class="rate-btn up"
+                        [class.active]="msg.rating === 'up'"
+                        [title]="'ASSISTANT_RATE_UP' | translate"
+                        [attr.aria-label]="'ASSISTANT_RATE_UP' | translate"
+                        [attr.aria-pressed]="msg.rating === 'up'"
+                        (click)="assistant.rateMessage(msg.id, 'up')"
+                      >
+                        <span class="material-icons">thumb_up</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="rate-btn down"
+                        [class.active]="msg.rating === 'down'"
+                        [title]="'ASSISTANT_RATE_DOWN' | translate"
+                        [attr.aria-label]="'ASSISTANT_RATE_DOWN' | translate"
+                        [attr.aria-pressed]="msg.rating === 'down'"
+                        (click)="assistant.rateMessage(msg.id, 'down')"
+                      >
+                        <span class="material-icons">thumb_down</span>
+                      </button>
+                    </div>
+                  }
+                </div>
+              } @else if (msg.modeUsed) {
                 <div class="msg-mode-row">
                   <span class="msg-mode-badge">{{ msg.modeUsed }}</span>
                   @if (msg.fallbackReason) {
@@ -412,6 +447,18 @@
                     >
                       <span class="material-icons">open_in_new</span>
                       <span>{{ "ASSISTANT_OPEN_PAGE" | translate }}</span>
+                    </button>
+                  }
+                  @if (msg.rating === "down" && msg.modeUsed !== "ERROR") {
+                    <button
+                      type="button"
+                      class="action-chip-btn danger-chip"
+                      (click)="assistant.reportUnhelpfulMessage(msg)"
+                    >
+                      <span class="material-icons">bug_report</span>
+                      <span>{{
+                        "ASSISTANT_REPORT_RESPONSE_ISSUE" | translate
+                      }}</span>
                     </button>
                   }
                 </div>

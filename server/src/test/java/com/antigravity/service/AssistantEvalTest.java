@@ -161,6 +161,49 @@ public class AssistantEvalTest {
               "Hardware Interfaces",
               null,
               "arduino phidget trakmate ds bart sensor debounce hardware pin interface"));
+    } else if ("asset-manager".equals(page)) {
+      list.add(
+          target(
+              "btn-new-image-set",
+              "asset-creation-actions",
+              "New Image Set",
+              null,
+              "create new image set fuel gauge animation"));
+      list.add(
+          target(
+              "btn-new-audio-set",
+              "asset-creation-actions",
+              "New Audio Set",
+              null,
+              "create new audio set fuel callouts sounds"));
+      list.add(
+          target(
+              "btn-new-custom-rotation",
+              "asset-creation-actions",
+              "New Custom Rotation",
+              null,
+              "create new custom rotation schedule"));
+      list.add(
+          target(
+              "asset-new-set-zone",
+              "asset-creation-actions",
+              "Asset Sets",
+              null,
+              "asset set asset sets new set create image set audio set custom rotation set"));
+      list.add(
+          target(
+              "asset-creation-actions",
+              "asset-creation-actions",
+              "Upload or Create Assets",
+              null,
+              "upload new image audio set custom rotation"));
+      list.add(
+          target(
+              "asset-filter-tabs",
+              "asset-library-panel",
+              "Filter by Asset Type",
+              null,
+              "filter tabs images sounds audio sets rotations"));
     }
     return list;
   }

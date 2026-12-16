@@ -47,10 +47,10 @@ public class KnowledgeBaseService {
       new HashSet<>(
           Arrays.asList(
               "the", "and", "for", "with", "that", "this", "how", "what", "when", "where", "who",
-              "why", "can", "you", "your", "are", "from", "into", "set", "use", "using", "does",
-              "want", "did", "not", "but", "all", "any", "has", "have", "had", "was", "were",
-              "will", "would", "could", "should", "found", "find", "get", "it", "do", "my", "me",
-              "in", "on", "to", "of", "is", "as", "by", "at", "or", "an", "be"));
+              "why", "can", "you", "your", "are", "from", "into", "use", "using", "does", "want",
+              "did", "not", "but", "all", "any", "has", "have", "had", "was", "were", "will",
+              "would", "could", "should", "found", "find", "get", "it", "do", "my", "me", "in",
+              "on", "to", "of", "is", "as", "by", "at", "or", "an", "be"));
   private static final Map<String, List<String>> QUERY_SYNONYMS = buildSynonyms();
 
   private static Map<String, List<String>> buildSynonyms() {

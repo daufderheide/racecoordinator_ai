@@ -347,5 +347,15 @@
     "helpStepIdsInclude": ["interface-list-section"],
     "expectedNavigateTo": null,
     "answerMustContainAny": ["Arduino", "Trackmate", "Phidget", "DS"]
+  },
+  {
+    "id": "asset-manager-what-is-asset-set",
+    "page": "asset-manager",
+    "locale": "en",
+    "question": "What is an asset set?",
+    "topKbChunksInclude": ["Asset Set", "parameterized", "Fuel Gauge", "Countdown"],
+    "helpStepIdsInclude": ["asset-new-set-zone"],
+    "expectedNavigateTo": null,
+    "answerMustContainAny": ["parameterized", "single", "Fuel", "Countdown"]
   }
 ]

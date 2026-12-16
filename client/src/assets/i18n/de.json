@@ -204,6 +204,7 @@
   "AM_HELP_IMAGE_SET_TITLE": "Neuer Bildersatz",
   "AM_HELP_LIBRARY_CONTENT": "Durchsuchen und verwalten Sie alle visuellen und akustischen Assets in Ihrer Bibliothek. Wenn Sie mit der Maus über ein Asset fahren, werden Schnellaktionen zum Abspielen von Audio, zur Bildvorschau, zum Umbenennen oder Löschen angezeigt.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-asset-manager help-section-asset-library\">Weitere Informationen zur Asset-Bibliothek</a>",
   "AM_HELP_LIBRARY_TITLE": "Asset-Bibliothek",
+  "AM_HELP_NEW_SET_BUTTONS_TITLE": "Asset-Sets",
   "AM_HELP_STATS_CONTENT": "Dieses Panel zeigt Datenbankstatistiken einschließlich der Gesamtanzahl der Assets und der Speichernutzung. Überwachen Sie die Größe Ihrer Asset-Bibliothek und verwalten Sie den Speicher effizient.",
   "AM_HELP_STATS_TITLE": "Datenbankstatistiken",
   "AM_HELP_UPLOAD_CONTENT": "Sie können neue Bilder oder Töne hochladen, indem Sie hier klicken oder eine oder mehrere Dateien direkt in diesen Bereich ziehen.",
@@ -4881,5 +4882,8 @@
   "CS_HELP_FILTERS_TITLE": "Gruppierung & Filter",
   "CS_HELP_FILTERS_CONTENT": "Wähle aus, wie Ergebnisse gruppiert werden (Fahrzeug, Klasse, Setup-Feld, Bahn oder Fahrer) und grenze sie mit den Filtern ein.",
   "CS_HELP_RESULTS_TITLE": "Leistungsübersicht",
-  "CS_HELP_RESULTS_CONTENT": "Sieh dir Bestzeit, Durchschnittszeit, Gesamtrunden und Rennanzahl für jede Gruppe an."
+  "CS_HELP_RESULTS_CONTENT": "Sieh dir Bestzeit, Durchschnittszeit, Gesamtrunden und Rennanzahl für jede Gruppe an.",
+  "ASSISTANT_RATE_UP": "Hilfreiche Antwort",
+  "ASSISTANT_RATE_DOWN": "Nicht hilfreich — Problem auf GitHub melden",
+  "ASSISTANT_REPORT_RESPONSE_ISSUE": "Problem melden"
 }

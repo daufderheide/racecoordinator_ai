@@ -1350,6 +1350,81 @@ public class AssistantServiceTest {
     assertTrue(resp.helpStepIds.contains("interface-list-section"));
   }
 
+  @Test
+  public void testWhatIsAnAssetSetExplainsParameterizationAndExamples() {
+    AssistantService local =
+        new AssistantService(
+            kbService, configService, settingsPath, (url, h, b) -> new HttpResult(500, "{}"));
+
+    List<UiTargetSpec> assetTargets =
+        Arrays.asList(
+            buildInterfaceMainConfig(
+                "btn-new-image-set",
+                "asset-creation-actions",
+                "New Image Set",
+                "create new image set fuel gauge animation"),
+            buildInterfaceMainConfig(
+                "btn-new-audio-set",
+                "asset-creation-actions",
+                "New Audio Set",
+                "create new audio set fuel callouts sounds"),
+            buildInterfaceMainConfig(
+                "btn-new-custom-rotation",
+                "asset-creation-actions",
+                "New Custom Rotation",
+                "create new custom rotation schedule"),
+            buildInterfaceMainConfig(
+                "asset-new-set-zone",
+                "asset-creation-actions",
+                "Asset Sets",
+                "asset set asset sets new set create image set audio set custom rotation set"),
+            buildInterfaceParent(
+                "asset-creation-actions",
+                "Upload or Create Assets",
+                "upload new image audio set custom rotation"),
+            buildInterfaceMainConfig(
+                "asset-filter-tabs",
+                "asset-library-panel",
+                "Filter by Asset Type",
+                "filter tabs images sounds audio sets rotations"));
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.page = "asset-manager";
+    req.locale = "en";
+    req.appVersion = "1.2.0";
+    req.question = "What is an asset set?";
+    req.uiTargets = assetTargets;
+
+    AssistantAskResponse resp = local.ask(req);
+    assertEquals("LOCAL", resp.modeUsed);
+    assertTrue(
+        "Asset set answer should explain parameterized entries",
+        resp.answer.toLowerCase().contains("parameterized"));
+    assertTrue(
+        "Asset set answer should explain acting as one single resource",
+        resp.answer.toLowerCase().contains("single"));
+    assertTrue(
+        "Asset set answer should include race timer / countdown examples",
+        resp.answer.contains("Default Countdown") || resp.answer.contains("Default Seconds Left"));
+    assertTrue(
+        "Asset set answer should include fuel set examples",
+        resp.answer.contains("Default Fuel Gauge") || resp.answer.contains("Default Fuel Level"));
+    assertEquals(Collections.singletonList("asset-new-set-zone"), resp.helpStepIds);
+
+    AssistantService hybridWithBroadSteps =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) ->
+                new HttpResult(
+                    200,
+                    "{\"answer\":\"An asset set bundles related parameterized sounds or images into one resource.\",\"proposedChanges\":[],\"helpStepIds\":[\"asset-filter-tabs\",\"asset-creation-actions\"]}"));
+    AssistantAskResponse hybridResp = hybridWithBroadSteps.ask(req);
+    assertEquals("HYBRID", hybridResp.modeUsed);
+    assertEquals(Collections.singletonList("asset-new-set-zone"), hybridResp.helpStepIds);
+  }
+
   private UiTargetSpec buildInterfaceParent(String id, String label, String keywords) {
     UiTargetSpec t = uiTarget(id, id, label, null);
     t.keywords = keywords;

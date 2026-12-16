@@ -30,6 +30,13 @@ Apri **Impostazioni assistente** (`tune`) per aggiornare la base di conoscenza o
 - **Limite giornaliero:** Per mantenere disponibile a tutti il servizio gratuito, ogni installazione dispone di una quota giornaliera (predefinita **25 richieste IA al giorno**, conteggiate in modo anonimo tramite ID installazione con azzeramento alle **00:00 UTC**).
 - **Fallback locale automatico:** Raggiunto il limite (o offline), l'assistente passa automaticamente alla modalità **LOCAL**, mantenendo ricerca nel Centro Assistenza, **Mostrami dove**, collegamenti e preimpostazioni senza limiti giornalieri.
 
+## Valutare le risposte e segnalare problemi {: #feedback }
+
+Ogni risposta dell'assistente mostra in alto a destra i pulsanti discreti **Utile** (`thumb_up`) e **Non utile** (`thumb_down`):
+
+- Fare clic su **Utile** registra un feedback anonimo sulla qualità della risposta.
+- Fare clic su **Non utile** apre la finestra **Segnala un bug** già precompilata con domanda esatta, risposta ricevuta, dettagli della base di conoscenza e stato ripulito della pagina, permettendo di aprire una segnalazione GitHub riproducibile con un clic.
+
 ### Solo guida locale e preimpostazioni (Offline) {: #local-only }
 
 - **100 % offline (`LOCAL_ONLY`):** Usa solo il Centro Assistenza locale, le preimpostazioni e **Mostrami dove** senza alcuna chiamata IA in rete.

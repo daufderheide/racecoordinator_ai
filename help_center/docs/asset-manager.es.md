@@ -7,10 +7,24 @@ El **Gestor de Recursos** le permite cargar, organizar y administrar todos sus r
 Los recursos son elementos personalizables que enriquecen la experiencia de carrera:
 
 - **Archivos de sonido:** Avisos de audio, pitidos de salida, bocinas de meta y comentarios.
-- **Conjuntos de audio:** Colecciones agrupadas de archivos de audio o frases de texto a voz (TTS) asignadas a umbrales específicos (segundos restantes, vueltas restantes o porcentaje de combustible).
+- **Conjuntos de audio:** Recursos de audio unificados cuyas entradas (clips o frases TTS) se parametrizan mediante variables de activación como segundos restantes/transcurridos, vueltas o porcentaje de combustible (`%`).
 - **Imágenes:** Gráficos de coches, avatares de pilotos, banderas personalizadas, logotipos y fondos.
-- **Series de imágenes:** Colecciones de fotogramas secuenciales para animaciones (como indicadores de combustible o luces de salida).
-- **Conjuntos de rotaciones personalizadas:** Esquemas de rotación de mangas definidos por el usuario para formatos de carrera específicos.
+- **Conjuntos de imágenes:** Recursos visuales multifotograma unificados (como indicadores progresivos de combustible) parametrizados de `0%` a `100%`.
+- **Conjuntos de rotaciones personalizadas:** Esquemas de rotación parametrizados por número de pilotos y secuencias de mangas/fases.
+
+---
+
+## ¿Qué es un conjunto de recursos (Asset Set)? {: #asset-sets }
+
+Un **conjunto de recursos (Asset Set)** agrupa elementos relacionados (clips de audio, avisos TTS, imágenes o tablas de rotación) en **un único recurso**. Cada entrada está **parametrizada** mediante variables de ejecución (segundos, vueltas, `%` de combustible, modo o número de pilotos). Usted asigna ese único conjunto en los ajustes de carrera, piloto o diseño, y RC AI selecciona automáticamente el audio, fotograma o tabla exactos durante la carrera:
+
+*   **Temporizador (`Conjunto de audio`):**
+    *   **Cuenta regresiva (`Default Countdown`):** Parametriza 6 clips (`5`–`0`s, `Restante`) y reproduce cada aviso en secuencia.
+    *   **Segundos restantes (`Default Seconds Left`):** Parametriza marcas (`300`–`5`s) en modo `Restante` o `Transcurrido` al cruzar cada umbral del cronómetro.
+*   **Combustible (`Conjunto de imágenes` y `Conjunto de audio`):**
+    *   **Medidor (`Default Fuel Gauge`):** Parametriza 11 imágenes (`100%`–`0%`). Calcula `combustible / capacidad × 100` y muestra `0%` o el fotograma más cercano al consumir o repostar.
+    *   **Alertas (`Default Fuel Level`):** Parametriza avisos a `100%` (Lleno), `10%` (Bajo) y `0%` (Vacío) desde un solo campo del piloto.
+*   **Rotaciones personalizadas:** Parametrizadas por **número de pilotos** para elegir automáticamente la tabla adecuada.
 
 ---
 
@@ -57,7 +71,16 @@ El Gestor de Recursos incluye controles superiores para localizar y organizar re
 
 ---
 
-## Conjuntos de audio y valores de activación
+## Conjuntos de imágenes y porcentajes {: #image-sets }
+
+Un **Conjunto de imágenes** agrupa múltiples fotogramas en un solo recurso donde cada imagen se parametriza con un **Porcentaje (`0%`–`100%`)**:
+
+*   **Selección dinámica de indicador:** Al asignarlo a un control como la **Imagen de medidor de combustible**, Race Coordinator AI convierte el estado de carrera a porcentaje (`combustible / capacidad × 100`) y muestra la imagen de `0%` o la coincidencia más cercana.
+*   **Recalcular porcentajes (`sync`):** Arrastre varias imágenes al Editor de conjuntos de imágenes y use el botón de recalcular para ordenar nombres numerados y calcular porcentajes `0%`–`100%` automáticamente.
+
+---
+
+## Conjuntos de audio y valores de activación {: #audio-sets }
 
 Un **Conjunto de audio** le permite programar una serie de sonidos o locuciones activadas en umbrales numéricos concretos:
 

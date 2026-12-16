@@ -7,10 +7,24 @@ La **Gestione Risorse** ti consente di caricare, organizzare e gestire tutti i f
 Le risorse sono elementi personalizzati utilizzati per rendere unica l'esperienza di gara:
 
 - **File audio:** Annunci vocali personalizzati, segnali acustici di partenza, trombe di traguardo e commenti.
-- **Set audio:** Raccolte raggruppate di suoni o frasi di sintesi vocale (TTS) mappate su soglie specifiche (secondi rimanenti, giri rimanenti o livello carburante).
+- **Set audio:** Risorse audio unificate le cui voci (clip o frasi TTS) sono parametrizzate tramite variabili di attivazione quali secondi rimanenti/trascorsi, giri o percentuale carburante (`%`).
 - **Immagini:** Grafiche delle auto, avatar dei piloti, bandiere personalizzate, loghi degli sponsor e sfondi.
-- **Set di immagini:** Sequenze di immagini collegate (come indicatori di carburante o semafori di partenza).
-- **Set di rotazioni personalizzate:** Schemi di rotazione delle corsie definiti dall'utente per formati di gara specifici.
+- **Set di immagini:** Risorse visive multi-fotogramma unificate (come gli indicatori di carburante) in cui ciascun fotogramma è parametrizzato da `0%` a `100%`.
+- **Set di rotazioni personalizzate:** Schemi di rotazione parametrizzati per numero di piloti e sequenze di manche/fasi.
+
+---
+
+## Cos'è un set di risorse (Asset Set)? {: #asset-sets }
+
+Un **set di risorse (Asset Set)** riunisce elementi correlati (clip audio, avvisi TTS, fotogrammi o tabelle di rotazione) in **un'unica risorsa**. Ogni voce è **parametrizzata** da variabili di esecuzione (secondi, giri, `%` carburante, modalità o numero di piloti). Assegni quell'unico set in gara, pilota o layout e RC AI sceglie automaticamente l'elemento giusto durante la gara:
+
+*   **Timer di gara (`Set audio`):**
+    *   **Conto alla rovescia (`Default Countdown`):** Parametrizza 6 clip (`5`–`0`s, `Rimanente`) riprodotti in sequenza fino al verde.
+    *   **Secondi rimanenti (`Default Seconds Left`):** Parametrizza soglie (`300`–`5`s) in modalità `Rimanente` o `Trascorso` attivate dal cronometro.
+*   **Carburante (`Set di immagini` e `Set audio`):**
+    *   **Indicatore (`Default Fuel Gauge`):** Parametrizza 11 immagini (`100%`–`0%`). Calcola `carburante / capacità × 100` mostrando `0%` o il fotogramma più vicino.
+    *   **Avvisi (`Default Fuel Level`):** Parametrizza suoni/TTS a `100%` (Pieno), `10%` (Basso) e `0%` (Vuoto) in un unico slot pilota.
+*   **Rotazioni personalizzate:** Parametrizzate per **numero di piloti** per caricare automaticamente la rotazione adatta.
 
 ---
 
@@ -57,7 +71,16 @@ La Gestione Risorse offre strumenti rapidi per trovare e organizzare le risorse:
 
 ---
 
-## Set audio e valori di attivazione
+## Set di immagini e mappatura percentuale {: #image-sets }
+
+Un **Set di immagini** riunisce più fotogrammi in un'unica risorsa in cui ogni immagine è parametrizzata con una **Percentuale (`0%`–`100%`)**:
+
+*   **Selezione dinamica:** Quando associato a un indicatore come **Immagine indicatore carburante**, Race Coordinator AI mappa lo stato live in percentuale (`carburante / capacità × 100`) e mostra `0%` a serbatoio vuoto oppure la percentuale più vicina.
+*   **Ricalcola percentuali (`sync`):** Trascina più file nell'Editor set di immagini e fai clic sul pulsante di ricalcolo per ordinare nomi numerati e calcolare automaticamente i valori `0%`–`100%`.
+
+---
+
+## Set audio e valori di attivazione {: #audio-sets }
 
 Un **Set audio** consente di programmare una serie di suoni o annunci vocali che si attivano al raggiungimento di determinate soglie:
 

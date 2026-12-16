@@ -348,4 +348,60 @@ describe("AssistantDrawerComponent", () => {
       fixture.nativeElement.querySelectorAll(".action-chip-btn").length,
     ).toBe(0);
   });
+
+  it("renders rating controls on non-error assistant responses and shows report chip when rated down", () => {
+    const rateSpy = spyOn(assistant, "rateMessage").and.callThrough();
+    const reportSpy = spyOn(assistant, "reportUnhelpfulMessage");
+
+    assistant.isOpen.set(true);
+    assistant.messages.set([
+      {
+        id: "a-ok",
+        role: "assistant",
+        query: "Q?",
+        text: "Helpful answer",
+        modeUsed: "HYBRID",
+      },
+      {
+        id: "a-err",
+        role: "assistant",
+        text: "Error response",
+        modeUsed: "ERROR",
+      },
+    ]);
+    fixture.detectChanges();
+
+    const rateControls = fixture.nativeElement.querySelectorAll(
+      ".msg-rating-controls",
+    );
+    expect(rateControls.length).toBe(1);
+
+    const upBtn = fixture.nativeElement.querySelector(
+      ".rate-btn.up",
+    ) as HTMLButtonElement;
+    const downBtn = fixture.nativeElement.querySelector(
+      ".rate-btn.down",
+    ) as HTMLButtonElement;
+    expect(upBtn).toBeTruthy();
+    expect(downBtn).toBeTruthy();
+
+    upBtn.click();
+    fixture.detectChanges();
+    expect(rateSpy).toHaveBeenCalledWith("a-ok", "up");
+    expect(upBtn.classList.contains("active")).toBeTrue();
+    expect(
+      fixture.nativeElement.querySelector(".action-chip-btn.danger-chip"),
+    ).toBeNull();
+
+    downBtn.click();
+    fixture.detectChanges();
+    expect(rateSpy).toHaveBeenCalledWith("a-ok", "down");
+    expect(reportSpy).toHaveBeenCalledTimes(1);
+    expect(downBtn.classList.contains("active")).toBeTrue();
+    const reportChip = fixture.nativeElement.querySelector(
+      ".action-chip-btn.danger-chip",
+    ) as HTMLButtonElement;
+    expect(reportChip).toBeTruthy();
+    expect(reportChip.textContent).toContain("ASSISTANT_REPORT_RESPONSE_ISSUE");
+  });
 });

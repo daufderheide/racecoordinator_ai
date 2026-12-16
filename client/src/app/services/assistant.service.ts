@@ -4,6 +4,13 @@ import { Router } from "@angular/router";
 import { firstValueFrom } from "rxjs";
 import { AnalyticsService } from "@app/analytics.service";
 import { DataService } from "@app/data.service";
+import {
+  AssistantReproSnapshot,
+  buildAssistantBugReportPrefill,
+  buildAssistantReproSnapshot,
+} from "@app/services/assistant-bug-report.helper";
+import { matchLocalUiTargetIds } from "@app/services/assistant-target-matching.helper";
+import { BugReportService } from "@app/services/bug-report.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import {
@@ -59,6 +66,8 @@ export interface AssistantAskResponse {
   remainingQuota?: number | null;
   dailyLimit?: number | null;
   quotaUnlimited?: boolean;
+  rating?: "up" | "down";
+  reproSnapshot?: AssistantReproSnapshot;
 }
 
 export interface AssistantStatus {
@@ -182,6 +191,8 @@ export interface AssistantMessage {
   remainingQuota?: number | null;
   dailyLimit?: number | null;
   quotaUnlimited?: boolean;
+  rating?: "up" | "down";
+  reproSnapshot?: AssistantReproSnapshot;
 }
 
 export interface AssistantEditorContext {
@@ -211,6 +222,7 @@ export class AssistantService {
   private helpService = inject(HelpService, { optional: true });
   private helpLinkService = inject(HelpLinkService, { optional: true });
   private analyticsService = inject(AnalyticsService, { optional: true });
+  private bugReportService = inject(BugReportService, { optional: true });
   private router = inject(Router, { optional: true });
 
   readonly isOpen = signal(false);
@@ -379,14 +391,18 @@ export class AssistantService {
 
     try {
       const ctx = this.activeContext();
+      const editorState = ctx?.getEditorState?.() || null;
+      const allowedFields = ctx?.allowedFields || [];
+      const uiTargets = this.getEffectiveUiTargets(ctx);
+      const locale = this.getLocale();
       const payload = {
         question: trimmed,
         page: activePage,
-        locale: this.getLocale(),
+        locale,
         appVersion: CLIENT_VERSION,
-        editorState: ctx?.getEditorState?.() || null,
-        allowedFields: ctx?.allowedFields || [],
-        uiTargets: this.getEffectiveUiTargets(ctx),
+        editorState,
+        allowedFields,
+        uiTargets,
       };
       const resp = this.http
         ? await firstValueFrom(
@@ -397,66 +413,122 @@ export class AssistantService {
           )
         : { answer: "Assistant HTTP client unavailable." };
 
-      const createNew = Boolean(resp.createNew);
-      const effectiveChanges = ctx?.filterProposedChanges
-        ? ctx.filterProposedChanges(resp.proposedChanges || [], { createNew })
-        : resp.proposedChanges || [];
-
-      this.analyticsService?.trackClick?.("assistant_question_asked", {
-        page: activePage,
-        is_quick_prompt: isQuickPrompt,
-        mode_used: resp.modeUsed || "LOCAL",
-        used_fallback: Boolean(resp.fallbackReason),
-        proposed_changes_count: effectiveChanges.length,
-        citation_count: resp.citations?.length || 0,
+      this.recordAskSuccess({
+        trimmed,
+        isQuickPrompt,
+        activePage,
+        locale,
+        ctx,
+        editorState,
+        allowedFields,
+        uiTargets,
+        resp,
       });
-
-      this.messages.update((prev) => [
-        ...prev,
-        {
-          id: `msg-${++this.msgSeq}`,
-          role: "assistant",
-          query: trimmed,
-          text: resp.answer,
-          modeUsed: resp.modeUsed,
-          fallbackReason: resp.fallbackReason,
-          createNew,
-          fullTour: Boolean(resp.fullTour),
-          proposedChanges: effectiveChanges,
-          helpStepIds: resp.helpStepIds || [],
-          navigateTo: resp.navigateTo || null,
-          citations: resp.citations || [],
-          matchedRecipes: resp.matchedRecipes || [],
-          remainingQuota: resp.remainingQuota ?? null,
-          dailyLimit: resp.dailyLimit ?? null,
-          quotaUnlimited: resp.quotaUnlimited,
-        },
-      ]);
-      this.syncStatusFromResponse(resp);
     } catch (err: any) {
-      this.analyticsService?.trackClick?.("assistant_question_asked", {
-        page: activePage,
-        is_quick_prompt: isQuickPrompt,
-        mode_used: "ERROR",
-        used_fallback: false,
-        proposed_changes_count: 0,
-        citation_count: 0,
-      });
-      this.messages.update((prev) => [
-        ...prev,
-        {
-          id: `msg-${++this.msgSeq}`,
-          role: "assistant",
-          text:
-            err?.error?.message ||
-            this.translationService?.translate?.("ASSISTANT_ERROR_REQUEST") ||
-            "Could not reach the assistant service.",
-          modeUsed: "ERROR",
-        },
-      ]);
+      this.recordAskError(activePage, isQuickPrompt, err);
     } finally {
       this.isLoading.set(false);
     }
+  }
+
+  private recordAskSuccess(params: {
+    trimmed: string;
+    isQuickPrompt: boolean;
+    activePage: string;
+    locale: string;
+    ctx: AssistantEditorContext | null;
+    editorState: Record<string, any> | null;
+    allowedFields: AllowedFieldSpec[];
+    uiTargets: AssistantUiTarget[];
+    resp: AssistantAskResponse;
+  }): void {
+    const {
+      trimmed,
+      isQuickPrompt,
+      activePage,
+      locale,
+      ctx,
+      editorState,
+      allowedFields,
+      uiTargets,
+      resp,
+    } = params;
+    const createNew = Boolean(resp.createNew);
+    const rawProposedChangesCount = resp.proposedChanges?.length || 0;
+    const effectiveChanges = ctx?.filterProposedChanges
+      ? ctx.filterProposedChanges(resp.proposedChanges || [], { createNew })
+      : resp.proposedChanges || [];
+    const reproSnapshot = buildAssistantReproSnapshot({
+      page: activePage,
+      locale,
+      appVersion: CLIENT_VERSION,
+      status: this.status(),
+      settings: this.settings(),
+      uiTargets,
+      allowedFieldPaths: allowedFields.map((f) => f.path),
+      editorState,
+      rawProposedChangesCount,
+    });
+
+    this.analyticsService?.trackClick?.("assistant_question_asked", {
+      page: activePage,
+      is_quick_prompt: isQuickPrompt,
+      mode_used: resp.modeUsed || "LOCAL",
+      used_fallback: Boolean(resp.fallbackReason),
+      proposed_changes_count: effectiveChanges.length,
+      citation_count: resp.citations?.length || 0,
+    });
+
+    this.messages.update((prev) => [
+      ...prev,
+      {
+        id: `msg-${++this.msgSeq}`,
+        role: "assistant",
+        query: trimmed,
+        text: resp.answer,
+        modeUsed: resp.modeUsed,
+        fallbackReason: resp.fallbackReason,
+        createNew,
+        fullTour: Boolean(resp.fullTour),
+        proposedChanges: effectiveChanges,
+        helpStepIds: resp.helpStepIds || [],
+        navigateTo: resp.navigateTo || null,
+        citations: resp.citations || [],
+        matchedRecipes: resp.matchedRecipes || [],
+        remainingQuota: resp.remainingQuota ?? null,
+        dailyLimit: resp.dailyLimit ?? null,
+        quotaUnlimited: resp.quotaUnlimited,
+        reproSnapshot,
+      },
+    ]);
+    this.syncStatusFromResponse(resp);
+  }
+
+  private recordAskError(
+    activePage: string,
+    isQuickPrompt: boolean,
+    err: any,
+  ): void {
+    this.analyticsService?.trackClick?.("assistant_question_asked", {
+      page: activePage,
+      is_quick_prompt: isQuickPrompt,
+      mode_used: "ERROR",
+      used_fallback: false,
+      proposed_changes_count: 0,
+      citation_count: 0,
+    });
+    this.messages.update((prev) => [
+      ...prev,
+      {
+        id: `msg-${++this.msgSeq}`,
+        role: "assistant",
+        text:
+          err?.error?.message ||
+          this.translationService?.translate?.("ASSISTANT_ERROR_REQUEST") ||
+          "Could not reach the assistant service.",
+        modeUsed: "ERROR",
+      },
+    ]);
   }
 
   private syncStatusFromResponse(resp: AssistantAskResponse): void {
@@ -839,165 +911,7 @@ export class AssistantService {
       }
     }
 
-    const qNorm = this.normalizeForMatch(msg.query || "");
-    const aNorm = this.normalizeForMatch(msg.text || "");
-    const qTokens = this.tokenizeForMatch(qNorm);
-    const aTokens = this.tokenizeForMatch(aNorm);
-    const allowBugBtn = this.isBugReportQuery(qNorm);
-
-    let bestScore = 0;
-    const scored: { id: string; sectionId?: string; score: number }[] = [];
-    for (const t of targets) {
-      if (t.id === "report-bug-btn" && !allowBugBtn) {
-        continue;
-      }
-      const score = this.scoreUiTarget(t, qNorm, aNorm, qTokens, aTokens);
-      if (score >= 6) {
-        scored.push({ id: t.id, sectionId: t.sectionId, score });
-        if (score > bestScore) bestScore = score;
-      }
-    }
-
-    if (scored.length === 0) return [];
-    scored.sort((a, b) => b.score - a.score);
-    const minScore = Math.max(6, bestScore * 0.65);
-    const kept = this.collapseContainerTargets(
-      scored.filter((s) => s.score >= minScore),
-      targets,
-    );
-    return Array.from(new Set(kept.map((s) => s.id))).slice(0, 3);
-  }
-
-  private scoreUiTarget(
-    t: AssistantUiTarget,
-    qNorm: string,
-    aNorm: string,
-    qTokens: Set<string>,
-    aTokens: Set<string>,
-  ): number {
-    const labelNorm = this.normalizeForMatch(t.label);
-    const labelTokens = this.tokenizeForMatch(labelNorm);
-    const extraTokens = this.tokenizeForMatch(
-      this.normalizeForMatch(`${t.keywords || ""} ${t.path || ""}`),
-    );
-    let qScore = 0;
-    let aScore = 0;
-    let hasQuestionMatch = qTokens.size === 0;
-    if (labelNorm) {
-      const isMultiWordMatch =
-        labelTokens.size >= 2 && qNorm.includes(labelNorm);
-      const isShortSingleWordMatch =
-        labelTokens.size === 1 &&
-        qTokens.size <= 3 &&
-        qNorm.includes(labelNorm);
-      if (isMultiWordMatch || isShortSingleWordMatch) {
-        qScore += 20 + labelTokens.size * 2;
-        hasQuestionMatch = true;
-      } else if (
-        (labelTokens.size >= 2 && aNorm.includes(labelNorm)) ||
-        (labelTokens.size === 1 &&
-          Array.from(labelTokens).every((tok) => aTokens.has(tok)))
-      ) {
-        aScore += 8 + labelTokens.size * 2;
-      }
-    }
-    for (const tok of labelTokens) {
-      if (qTokens.has(tok)) {
-        qScore += 5;
-        hasQuestionMatch = true;
-      } else if (aTokens.has(tok)) {
-        aScore += 2;
-      }
-    }
-    for (const tok of extraTokens) {
-      if (!labelTokens.has(tok)) {
-        if (qTokens.has(tok)) {
-          qScore += 2;
-          hasQuestionMatch = true;
-        } else if (aTokens.has(tok)) {
-          aScore += 0.5;
-        }
-      }
-    }
-    let score = hasQuestionMatch ? qScore + aScore : 0;
-    if (t.sectionId && t.id === t.sectionId && score > 0) {
-      score -= 2;
-    }
-    return score;
-  }
-
-  private isBugReportQuery(qNorm: string): boolean {
-    return /\b(bug|report|issue|problem|error|crash|broken|defect|glitch|feedback)\b/.test(
-      qNorm,
-    );
-  }
-
-  private collapseContainerTargets<
-    T extends { id: string; sectionId?: string },
-  >(kept: T[], targets: AssistantUiTarget[]): T[] {
-    if (kept.length <= 1) return kept;
-    const targetById = new Map(targets.map((t) => [t.id, t]));
-    const dominatedContainers = new Set<string>();
-    for (const item of kept) {
-      let cur = item.sectionId;
-      let hops = 0;
-      while (cur && hops < 4) {
-        if (cur !== item.id) {
-          dominatedContainers.add(cur);
-        }
-        const parent = targetById.get(cur);
-        if (!parent || parent.sectionId === cur) break;
-        cur = parent.sectionId;
-        hops++;
-      }
-    }
-    const collapsed = kept.filter((s) => !dominatedContainers.has(s.id));
-    return collapsed.length > 0 ? collapsed : kept;
-  }
-
-  private normalizeForMatch(text: string): string {
-    return (text || "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim();
-  }
-
-  private tokenizeForMatch(normalized: string): Set<string> {
-    const stop = new Set([
-      "a",
-      "an",
-      "and",
-      "are",
-      "can",
-      "do",
-      "does",
-      "for",
-      "how",
-      "in",
-      "is",
-      "it",
-      "me",
-      "my",
-      "of",
-      "on",
-      "or",
-      "set",
-      "the",
-      "to",
-      "use",
-      "what",
-      "when",
-      "where",
-      "which",
-      "why",
-      "with",
-      "work",
-    ]);
-    return new Set(
-      normalized
-        .split(/\s+/)
-        .filter((part) => part.length > 1 && !stop.has(part)),
-    );
+    return matchLocalUiTargetIds(targets, msg.query || "", msg.text || "");
   }
 
   navigateToPage(route: string): void {
@@ -1015,6 +929,57 @@ export class AssistantService {
     if (!route) return false;
     const target = route.replace(/^\//, "").split("?")[0];
     return Boolean(target && target !== this.getActivePage());
+  }
+
+  rateMessage(msgId: string, rating: "up" | "down"): void {
+    let ratedMsg: AssistantMessage | null = null;
+    let ratingChanged = false;
+    this.messages.update((prev) =>
+      prev.map((m) => {
+        if (m.id !== msgId || m.role !== "assistant") {
+          return m;
+        }
+        ratingChanged = m.rating !== rating;
+        ratedMsg = { ...m, rating };
+        return ratedMsg;
+      }),
+    );
+    if (!ratedMsg) {
+      return;
+    }
+    const targetMsg: AssistantMessage = ratedMsg;
+    if (ratingChanged) {
+      this.analyticsService?.trackClick?.("assistant_response_rated", {
+        page: targetMsg.reproSnapshot?.page || this.getActivePage(),
+        rating,
+        mode_used: targetMsg.modeUsed || "LOCAL",
+        used_fallback: Boolean(targetMsg.fallbackReason),
+        proposed_changes_count: targetMsg.proposedChanges?.length || 0,
+        citation_count: targetMsg.citations?.length || 0,
+        help_steps_count: targetMsg.helpStepIds?.length || 0,
+        has_navigate_to: Boolean(targetMsg.navigateTo),
+      });
+    }
+    if (rating === "down") {
+      this.reportUnhelpfulMessage(targetMsg);
+    }
+  }
+
+  reportUnhelpfulMessage(msg: AssistantMessage): void {
+    if (!msg || msg.role !== "assistant" || !this.bugReportService) {
+      return;
+    }
+    const pageSlug = msg.reproSnapshot?.page || this.getActivePage();
+    const pageDisplay =
+      this.bugReportService.resolveShortPageName?.(`/${pageSlug}`) || pageSlug;
+    const browserOs = this.bugReportService.getBrowserOsSummary?.() || "";
+    const prefill = buildAssistantBugReportPrefill(msg, browserOs, pageDisplay);
+    this.analyticsService?.trackClick?.("assistant_action_clicked", {
+      page: pageSlug,
+      action: "report_unhelpful_response",
+      target: msg.modeUsed || "LOCAL",
+    });
+    this.bugReportService.open(prefill.pageName, prefill);
   }
 
   openCitation(citation: AssistantCitation): void {

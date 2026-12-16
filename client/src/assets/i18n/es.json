@@ -202,6 +202,7 @@
   "AM_HELP_LAYOUT_TITLE": "Opciones de diseño de vista",
   "AM_HELP_LIBRARY_CONTENT": "Explore y administre todos los recursos visuales y de audio de su biblioteca. Al pasar el cursor sobre cualquier recurso se muestran controles rápidos para reproducir audio, previsualizar imágenes, renombrar elementos o eliminarlos.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-asset-manager help-section-asset-library\">Más información sobre la biblioteca de recursos</a>",
   "AM_HELP_LIBRARY_TITLE": "Biblioteca de Activos",
+  "AM_HELP_NEW_SET_BUTTONS_TITLE": "Conjuntos de Recursos",
   "AM_HELP_STATS_CONTENT": "Este panel muestra estadísticas de la base de datos, incluyendo el número total de activos y el uso de almacenamiento. Monitorea el tamaño de tu biblioteca de activos y gestiona el almacenamiento de manera eficiente.",
   "AM_HELP_STATS_TITLE": "Estadísticas de la Base de Datos",
   "AM_HELP_UPLOAD_CONTENT": "Puede subir nuevas imágenes o sonidos haciendo clic aquí o arrastrando y soltando uno o más archivos directamente en esta área.",
@@ -4881,5 +4882,8 @@
   "CS_HELP_FILTERS_TITLE": "Agrupación y filtros",
   "CS_HELP_FILTERS_CONTENT": "Elige cómo agrupar las estadísticas y acota los resultados usando los filtros.",
   "CS_HELP_RESULTS_TITLE": "Tabla de rendimiento",
-  "CS_HELP_RESULTS_CONTENT": "Consulta la mejor vuelta, vuelta media, vueltas totales y número de carreras de cada grupo."
+  "CS_HELP_RESULTS_CONTENT": "Consulta la mejor vuelta, vuelta media, vueltas totales y número de carreras de cada grupo.",
+  "ASSISTANT_RATE_UP": "Respuesta útil",
+  "ASSISTANT_RATE_DOWN": "No es útil — reportar problema en GitHub",
+  "ASSISTANT_REPORT_RESPONSE_ISSUE": "Reportar problema"
 }

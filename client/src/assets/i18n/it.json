@@ -202,6 +202,7 @@
   "AM_HELP_LAYOUT_TITLE": "Opzioni di layout visualizzazione",
   "AM_HELP_LIBRARY_CONTENT": "Esplora e gestisci tutte le risorse visive e audio nella tua libreria. Passando il cursore su una risorsa compaiono controlli rapidi per ascoltare l'anteprima audio, visualizzare immagini, rinominare o eliminare elementi.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-asset-manager help-section-asset-library\">Ulteriori informazioni sulla libreria delle risorse</a>",
   "AM_HELP_LIBRARY_TITLE": "Libreria Asset",
+  "AM_HELP_NEW_SET_BUTTONS_TITLE": "Set di Risorse",
   "AM_HELP_STATS_CONTENT": "Questo pannello mostra le statistiche del database, inclusi il numero totale di asset e l'utilizzo dello spazio. Monitora le dimensioni della tua libreria asset e gestisci lo spazio in modo efficiente.",
   "AM_HELP_STATS_TITLE": "Statistiche Database",
   "AM_HELP_UPLOAD_CONTENT": "Puoi caricare nuove immagini o suoni facendo clic qui o trascinando uno o più file direttamente in questa area.",
@@ -4881,5 +4882,8 @@
   "CS_HELP_FILTERS_TITLE": "Raggruppamento e filtri",
   "CS_HELP_FILTERS_CONTENT": "Scegli come raggruppare i dati e restringi i risultati con i filtri disponibili.",
   "CS_HELP_RESULTS_TITLE": "Tabella delle prestazioni",
-  "CS_HELP_RESULTS_CONTENT": "Esamina miglior giro, giro medio, giri totali e numero di gare per ogni gruppo."
+  "CS_HELP_RESULTS_CONTENT": "Esamina miglior giro, giro medio, giri totali e numero di gare per ogni gruppo.",
+  "ASSISTANT_RATE_UP": "Risposta utile",
+  "ASSISTANT_RATE_DOWN": "Non utile — segnala problema su GitHub",
+  "ASSISTANT_REPORT_RESPONSE_ISSUE": "Segnala problema"
 }

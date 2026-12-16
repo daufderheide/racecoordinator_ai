@@ -30,6 +30,13 @@ Open **Assistent-instellingen** (`tune`) om updates voor de kennisbank op te hal
 - **Dagelijkse limiet:** Om de gedeelde dienst gratis beschikbaar te houden, geldt per installatie een daglimiet (standaard **25 AI-vragen per dag**, anoniem geteld per installatie-ID en dagelijks gereset om **00:00 UTC**).
 - **Automatische lokale terugval:** Zodra de daglimiet is bereikt (of offline), schakelt de assistent automatisch over op **LOCAL**: zoeken in het Helpcentrum, **Laat zien waar**, artikelkoppelingen en voorinstellingen blijven onbeperkt werken.
 
+## Antwoorden beoordelen & problemen melden {: #feedback }
+
+Elk antwoord van de assistent heeft rechtsboven subtiele knoppen voor **Nuttig** (`thumb_up`) en **Niet nuttig** (`thumb_down`):
+
+- Klikken op **Nuttig** registreert anonieme kwaliteitsfeedback.
+- Klikken op **Niet nuttig** opent het venster **Een bug melden**, volledig vooraf ingevuld met je vraag, het gegeven antwoord, KB-versiegegevens en een opgeschoonde contextopname zodat je met één klik een reproduceerbaar GitHub-issue kunt aanmaken.
+
 ### Alleen lokale help & voorinstellingen (Offline) {: #local-only }
 
 - **100 % offline (`LOCAL_ONLY`):** Gebruikt alleen de lokale kennisbank, voorinstellingen en **Laat zien waar** zonder netwerkverzoeken naar een AI-dienst.

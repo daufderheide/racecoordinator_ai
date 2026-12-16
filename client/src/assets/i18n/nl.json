@@ -202,6 +202,7 @@
   "AM_HELP_LAYOUT_TITLE": "Weergave-indelingsopties",
   "AM_HELP_LIBRARY_CONTENT": "Blader door en beheer alle visuele en audio-assets in uw bibliotheek. Beweeg de muis over een asset om snelacties te zien voor het afspelen van geluid, het vergroten van afbeeldingen, het hernoemen of verwijderen van bestanden.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-asset-manager help-section-asset-library\">Meer informatie over de assetbibliotheek</a>",
   "AM_HELP_LIBRARY_TITLE": "Asset Bibliotheek",
+  "AM_HELP_NEW_SET_BUTTONS_TITLE": "Assetsets",
   "AM_HELP_STATS_CONTENT": "Dit paneel toont databasestatistieken, inclusief het totale aantal assets en het opslaggebruik. Monitor de grootte van uw asset-bibliotheek en beheer de opslag efficiënt.",
   "AM_HELP_STATS_TITLE": "Databasestatistieken",
   "AM_HELP_UPLOAD_CONTENT": "U kunt nieuwe afbeeldingen of geluiden uploaden door hier te klikken of door een of meer bestanden rechtstreeks naar dit gebied te slepen.",
@@ -4881,5 +4882,8 @@
   "CS_HELP_FILTERS_TITLE": "Groepering & filters",
   "CS_HELP_FILTERS_CONTENT": "Kies hoe statistieken worden gegroepeerd en verfijn de resultaten met de filters.",
   "CS_HELP_RESULTS_TITLE": "Prestatieoverzicht",
-  "CS_HELP_RESULTS_CONTENT": "Bekijk de snelste ronde, gemiddelde ronde, totaal aantal ronden en races per groep."
+  "CS_HELP_RESULTS_CONTENT": "Bekijk de snelste ronde, gemiddelde ronde, totaal aantal ronden en races per groep.",
+  "ASSISTANT_RATE_UP": "Nuttig antwoord",
+  "ASSISTANT_RATE_DOWN": "Niet nuttig — probleem melden op GitHub",
+  "ASSISTANT_REPORT_RESPONSE_ISSUE": "Probleem melden"
 }

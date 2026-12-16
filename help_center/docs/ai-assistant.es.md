@@ -30,6 +30,13 @@ Abre **Ajustes del asistente** (`tune`) para buscar actualizaciones de la base d
 - **Límite diario:** Para mantener disponible el servicio compartido sin coste, cada instalación tiene una asignación diaria (por defecto **25 consultas de IA al día**, contadas de forma anónima por ID de instalación y reiniciadas a las **00:00 UTC**).
 - **Respaldo local automático:** Al alcanzar el límite diario (o sin conexión), el asistente pasa automáticamente al modo **LOCAL**, manteniendo la búsqueda en el Centro de Ayuda, **Muéstrame dónde**, enlaces y ajustes predefinidos sin límite diario.
 
+## Valorar respuestas y reportar problemas {: #feedback }
+
+Cada respuesta del asistente incluye botones discretos de **Útil** (`thumb_up`) y **No útil** (`thumb_down`) en la esquina superior derecha del mensaje:
+
+- Pulsar **Útil** registra una valoración anónima de calidad.
+- Pulsar **No útil** abre el diálogo **Reportar un problema** ya prellenado con tu pregunta exacta, la respuesta devuelta, la versión de la base de conocimientos y una instantánea depurada de la página, permitiéndote enviar una incidencia reproducible en GitHub con un solo clic.
+
 ### Solo ayuda local y preajustes (Offline) {: #local-only }
 
 - **100 % sin conexión (`LOCAL_ONLY`):** Utiliza únicamente tu base local del Centro de Ayuda, preajustes y **Muéstrame dónde** sin enviar solicitudes de IA por red.

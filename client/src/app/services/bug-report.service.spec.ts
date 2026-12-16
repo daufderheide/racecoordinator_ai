@@ -124,4 +124,22 @@ describe("BugReportService", () => {
       issueUrl: "https://github.com/daufderheide/racecoordinator_ai/issues/101",
     });
   });
+
+  it("should store and clear prefill data when opened with a prefill payload", () => {
+    service.open("Ignored Page", {
+      title: "[AI Assistant] Bad reply",
+      body: "### Exact Prompt\nTest",
+      pageName: "AI Assistant (Track Editor)",
+      includeLogs: false,
+    });
+
+    expect(service.isOpen()).toBeTrue();
+    expect(service.activePageName()).toBe("AI Assistant (Track Editor)");
+    expect(service.prefillData()?.title).toBe("[AI Assistant] Bad reply");
+    expect(service.prefillData()?.includeLogs).toBeFalse();
+
+    service.close();
+    expect(service.isOpen()).toBeFalse();
+    expect(service.prefillData()).toBeNull();
+  });
 });

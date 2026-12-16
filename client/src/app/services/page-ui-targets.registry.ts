@@ -553,6 +553,14 @@ const PAGE_TARGET_TUPLES: Record<string, UiTargetTuple[]> = {
       "right",
     ],
     [
+      "asset-new-set-zone",
+      "asset-creation-actions",
+      "AM_HELP_NEW_SET_BUTTONS_TITLE",
+      "Asset Sets",
+      "asset set asset sets new set create image set audio set custom rotation set",
+      "right",
+    ],
+    [
       "asset-creation-actions",
       "asset-creation-actions",
       "AM_HELP_ADD_ASSETS_TITLE",

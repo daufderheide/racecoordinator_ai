@@ -30,6 +30,13 @@ Abra **Configurações do assistente** (`tune`) para atualizar a base de conheci
 - **Limite diário:** Para manter o serviço gratuito disponível para todos, cada instalação conta com uma cota diária (padrão de **25 perguntas de IA por dia**, contabilizadas anonimamente pelo ID da instalação e reiniciadas às **00:00 UTC**).
 - **Alternância local automática:** Ao atingir a cota diária (ou sem internet), o assistente muda automaticamente para **LOCAL** — pesquisa na Central de Ajuda, **Mostre-me onde**, links de artigos e predefinições continuam funcionando sem limite diário.
 
+## Avaliar respostas e relatar problemas {: #feedback }
+
+Cada resposta do assistente exibe botões discretos de **Útil** (`thumb_up`) e **Não útil** (`thumb_down`) no canto superior direito da mensagem:
+
+- Clicar em **Útil** registra feedback anônimo sobre a qualidade da resposta.
+- Clicar em **Não útil** abre a caixa **Relatar um bug** já preenchida com sua pergunta exata, a resposta recebida, versão da base de conhecimento e um resumo higienizado do contexto, permitindo abrir um problema reproduzível no GitHub com um clique.
+
 ### Apenas ajuda local e predefinições (Offline) {: #local-only }
 
 - **100 % offline (`LOCAL_ONLY`):** Usa apenas sua base local da Central de Ajuda, predefinições e **Mostre-me onde** sem chamadas de IA pela rede.

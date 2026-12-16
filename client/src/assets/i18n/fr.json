@@ -202,6 +202,7 @@
   "AM_HELP_LAYOUT_TITLE": "Options de disposition de l'affichage",
   "AM_HELP_LIBRARY_CONTENT": "Parcourez et gérez toutes les ressources visuelles et audio de votre bibliothèque. Survoler une ressource affiche des actions rapides pour écouter un aperçu sonore, agrandir une image, renommer ou supprimer des éléments.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-asset-manager help-section-asset-library\">En savoir plus sur la bibliothèque de ressources</a>",
   "AM_HELP_LIBRARY_TITLE": "Bibliothèque de Ressources",
+  "AM_HELP_NEW_SET_BUTTONS_TITLE": "Ensembles de Ressources",
   "AM_HELP_STATS_CONTENT": "Ce panneau montre les statistiques de la base de données, y compris le nombre total de ressources et l'utilisation du stockage. Surveillez la taille de votre bibliothèque de ressources et gérez le stockage efficacement.",
   "AM_HELP_STATS_TITLE": "Statistiques de la Base de Données",
   "AM_HELP_UPLOAD_CONTENT": "Vous pouvez télécharger de nouvelles images ou de nouveaux sons en cliquant ici ou en faisant glisser et en déposant un ou plusieurs fichiers directement dans cette zone.",
@@ -4881,5 +4882,8 @@
   "CS_HELP_FILTERS_TITLE": "Regroupement et filtres",
   "CS_HELP_FILTERS_CONTENT": "Choisissez le critère de regroupement et affinez les résultats avec les menus de filtrage.",
   "CS_HELP_RESULTS_TITLE": "Tableau des performances",
-  "CS_HELP_RESULTS_CONTENT": "Consultez le meilleur tour, la moyenne au tour, le total de tours et le nombre de courses."
+  "CS_HELP_RESULTS_CONTENT": "Consultez le meilleur tour, la moyenne au tour, le total de tours et le nombre de courses.",
+  "ASSISTANT_RATE_UP": "Réponse utile",
+  "ASSISTANT_RATE_DOWN": "Pas utile — signaler sur GitHub",
+  "ASSISTANT_REPORT_RESPONSE_ISSUE": "Signaler un problème"
 }

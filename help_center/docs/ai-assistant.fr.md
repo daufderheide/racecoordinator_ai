@@ -30,6 +30,13 @@ Ouvrez les **Paramètres de l'assistant** (`tune`) pour actualiser la base de co
 - **Limite quotidienne :** Afin de préserver l'accès gratuit pour tous, chaque installation dispose d'un quota quotidien (par défaut **25 requêtes IA par jour**, comptées de façon anonyme par identifiant d'installation et réinitialisées à **00:00 UTC**).
 - **Repli local automatique :** Une fois le quota atteint (ou hors ligne), l'assistant bascule automatiquement en mode **LOCAL** — recherche dans le Centre d'aide, **Montre-moi où**, liens d'articles et pré-configurations restent disponibles sans limite quotidienne.
 
+## Évaluer les réponses et signaler un problème {: #feedback }
+
+Chaque réponse de l'assistant affiche de discrets boutons **Utile** (`thumb_up`) et **Pas utile** (`thumb_down`) en haut à droite du message :
+
+- Cliquer sur **Utile** enregistre un retour anonyme sur la pertinence de la réponse.
+- Cliquer sur **Pas utile** ouvre la fenêtre **Signaler un bug** pré-remplie avec votre question exacte, la réponse obtenue, les métadonnées de la base de connaissances et un instantané nettoyé du contexte pour créer en un clic un ticket GitHub complet et reproductible.
+
 ### Aide locale & pré-configurations uniquement (Hors ligne) {: #local-only }
 
 - **100 % hors ligne (`LOCAL_ONLY`) :** Utilise uniquement la base locale du Centre d'aide, les pré-configurations et **Montre-moi où**, sans aucune requête réseau.

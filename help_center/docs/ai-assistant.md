@@ -30,6 +30,13 @@ Open **Assistant Settings** (`tune`) inside the drawer to **Check Updates** for 
 - **Daily limit:** To keep the shared free relay available for everyone at zero cost, each installation has a daily allowance (default **25 AI questions per day**, counted anonymously by installation ID and reset every day at **00:00 UTC**).
 - **Automatic Local Fallback:** When the daily community allowance is reached (or when you have no internet connection), the assistant automatically switches to **LOCAL** mode so Help search, citations, **Show me where**, and configuration presets keep working with no daily limit.
 
+## Rating Responses & Reporting Issues {: #feedback }
+
+Every assistant reply includes subtle **Helpful** (`thumb_up`) and **Not helpful** (`thumb_down`) buttons in the top-right corner of the message:
+
+- Clicking **Helpful** records anonymous quality feedback to help evaluate response accuracy.
+- Clicking **Not helpful** opens the **Report a Bug** dialog pre-filled with the exact question, assistant response, page/KB version metadata, returned actions, and a sanitized editor state snapshot—so you can submit a complete, reproducible GitHub issue with one click (or add an optional note/screenshot before submitting).
+
 ### Local Help & Presets Only (Offline) {: #local-only }
 
 - **100% offline (`LOCAL_ONLY`):** Uses only your local Help Center knowledge base, configuration presets, and **Show me where** UI targeting without sending any network AI requests.

@@ -47,8 +47,8 @@ public final class AssistantUiTargetMatcher {
       new HashSet<>(
           Arrays.asList(
               "a", "an", "and", "are", "can", "do", "does", "for", "how", "i", "in", "is", "it",
-              "me", "my", "of", "on", "or", "set", "the", "to", "use", "what", "when", "where",
-              "which", "why", "with", "work"));
+              "me", "my", "of", "on", "or", "the", "to", "use", "what", "when", "where", "which",
+              "why", "with", "work"));
 
   private AssistantUiTargetMatcher() {}
 
@@ -146,7 +146,8 @@ public final class AssistantUiTargetMatcher {
       Set<String> collapsedSet = new HashSet<>(collapsed);
       if (!textMatched.isEmpty()
           && !collapsed.equals(textMatched)
-          && ((allTargetsWeakInQuestionAndAnswer(collapsed, targetById, req.question, resp.answer)
+          && (((allTargetsWeakInQuestionAndAnswer(collapsed, targetById, req.question, resp.answer)
+                      || allTargetsWeakInQuestion(collapsed, targetById, req.question, 12.0))
                   && anyTargetStrongInQuestion(textMatched, targetById, req.question, 20.0))
               || (allTargetsContainers(collapsed, targetById)
                   && (anyLeafStrongInQuestion(textMatched, targetById, req.question, 20.0)
@@ -423,6 +424,23 @@ public final class AssistantUiTargetMatcher {
       }
     }
     return false;
+  }
+
+  private static boolean allTargetsWeakInQuestion(
+      List<String> ids, Map<String, UiTargetSpec> targetById, String question, double minScore) {
+    String qNorm = normalizePhrase(question);
+    Set<String> qTokens = tokenize(qNorm);
+    for (String id : ids) {
+      UiTargetSpec t = targetById.get(id);
+      if (t == null) {
+        continue;
+      }
+      double qScore = scoreTarget(t, qNorm, "", qTokens, CollectionsHelper.emptySet()).qScore;
+      if (qScore >= minScore) {
+        return false;
+      }
+    }
+    return true;
   }
 
   private static boolean allTargetsWeakInQuestionAndAnswer(

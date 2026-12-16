@@ -7,10 +7,24 @@ Le **Gestionnaire de Ressources** vous permet de téléverser, d'organiser et de
 Les ressources sont des fichiers personnalisés utilisés pour enrichir l'expérience de course :
 
 - **Fichiers audio :** Annonces vocales personnalisées, bips de départ, signaux de fin de course et commentaires.
-- **Ensembles audio :** Collections regroupées de fichiers sonores ou de phrases de synthèse vocale (TTS) associées à des seuils précis (secondes restantes, tours restants ou niveau de carburant).
+- **Ensembles audio :** Ressources audio unifiées dont les entrées (sons ou phrases TTS) sont paramétrées par des variables de déclenchement (secondes restantes/écoulées, tours ou pourcentage de carburant `%`).
 - **Images :** Graphismes de véhicules, avatars de pilotes, drapeaux, logos de sponsors et arrière-plans.
-- **Ensembles d'images :** Séries d'images séquentielles (jauges de carburant ou feux de départ).
-- **Ensembles de rotations personnalisées :** Schémas de rotation de voies définis par l'utilisateur pour des formats de course spécifiques.
+- **Ensembles d'images :** Ressources visuelles multi-images unifiées (telles que les jauges de carburant) dont chaque image est paramétrée de `0%` à `100%`.
+- **Ensembles de rotations personnalisées :** Schémas de rotation paramétrés par nombre de pilotes et séquences de manches.
+
+---
+
+## Qu'est-ce qu'un ensemble de ressources (Asset Set) ? {: #asset-sets }
+
+Un **ensemble de ressources (Asset Set)** regroupe des éléments liés (clips audio, annonces TTS, images ou schémas de rotation) en **une ressource unique**. Chaque entrée est **paramétrée** par des variables d'exécution (secondes, tours, `%` carburant, mode ou nombre de pilotes). Vous assignez cet ensemble unique dans la course, le pilote ou la mise en page, et RC AI sélectionne automatiquement le son, l'image ou le planning adapté en course :
+
+*   **Chronomètre (`Ensemble audio`) :**
+    *   **Compte à rebours (`Default Countdown`) :** Paramètre 6 clips (`5`–`0`s, `Restant`) joués dans l'ordre pendant le décompte.
+    *   **Temps restant (`Default Seconds Left`) :** Paramètre des seuils (`300`–`5`s) en mode `Restant` ou `Écoulé` lus automatiquement au passage du chrono.
+*   **Carburant (`Ensemble d'images` & `Ensemble audio`) :**
+    *   **Jauge (`Default Fuel Gauge`) :** Paramètre 11 images (`100%`–`0%`). RC AI calcule `carburant / capacité × 100` et affiche `0%` ou l'image la plus proche.
+    *   **Alertes (`Default Fuel Level`) :** Paramètre des annonces à `100%` (Plein), `10%` (Bas) et `0%` (Vide) depuis un seul champ pilote.
+*   **Rotations personnalisées :** Paramétrées par **nombre de pilotes** pour charger automatiquement la bonne grille.
 
 ---
 
@@ -57,7 +71,16 @@ Le Gestionnaire de Ressources met à disposition des outils pour retrouver vos �
 
 ---
 
-## Ensembles audio et valeurs de déclenchement
+## Ensembles d'images et mappage par pourcentage {: #image-sets }
+
+Un **Ensemble d'images** réunit plusieurs images dans une même ressource où chaque visuel est paramétré par un **Pourcentage (`0%`–`100%`)** :
+
+*   **Sélection dynamique de jauge :** Lorsqu'il est associé à une jauge de carburant, Race Coordinator AI calcule `carburant / capacité × 100` et sélectionne l'image `0%` lorsque le réservoir est vide ou le palier le plus proche.
+*   **Recalculer les pourcentages (`sync`) :** Déposez plusieurs images dans l'éditeur et cliquez sur le bouton de recalcul pour trier les fichiers numérotés et attribuer automatiquement les valeurs de `0%` à `100%`.
+
+---
+
+## Ensembles audio et valeurs de déclenchement {: #audio-sets }
 
 Un **Ensemble audio** permet de programmer des sons ou annonces vocales déclenchés à des seuils précis :
 

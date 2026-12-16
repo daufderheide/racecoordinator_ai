@@ -202,6 +202,7 @@
   "AM_HELP_LAYOUT_TITLE": "Opções de layout de visualização",
   "AM_HELP_LIBRARY_CONTENT": "Explore e faça a gestão de todos os recursos visuais e de áudio da sua biblioteca. Ao passar o cursor sobre qualquer recurso são revelados controlos rápidos para pré-visualizar áudio, ver imagens, renomear ficheiros ou eliminá-los.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-asset-manager help-section-asset-library\">Saiba mais sobre a biblioteca de recursos</a>",
   "AM_HELP_LIBRARY_TITLE": "Biblioteca de Assets",
+  "AM_HELP_NEW_SET_BUTTONS_TITLE": "Conjuntos de Recursos",
   "AM_HELP_STATS_CONTENT": "Este painel mostra estatísticas do banco de dados, incluindo o número total de assets e o uso de armazenamento. Monitore o tamanho da sua biblioteca de assets e gerencie o armazenamento de forma eficiente.",
   "AM_HELP_STATS_TITLE": "Estatísticas do Banco de Dados",
   "AM_HELP_UPLOAD_CONTENT": "Você pode carregar novas imagens ou sons clicando aqui ou arrastando e soltando um ou mais arquivos diretamente nesta área.",
@@ -4881,5 +4882,8 @@
   "CS_HELP_FILTERS_TITLE": "Agrupamento e filtros",
   "CS_HELP_FILTERS_CONTENT": "Escolha como agrupar os dados e refine os resultados com os filtros.",
   "CS_HELP_RESULTS_TITLE": "Tabela de desempenho",
-  "CS_HELP_RESULTS_CONTENT": "Consulte a melhor volta, volta média, total de voltas e quantidade de corridas por grupo."
+  "CS_HELP_RESULTS_CONTENT": "Consulte a melhor volta, volta média, total de voltas e quantidade de corridas por grupo.",
+  "ASSISTANT_RATE_UP": "Resposta útil",
+  "ASSISTANT_RATE_DOWN": "Não foi útil — relatar problema no GitHub",
+  "ASSISTANT_REPORT_RESPONSE_ISSUE": "Relatar problema"
 }

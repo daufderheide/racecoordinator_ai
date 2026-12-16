@@ -48,8 +48,8 @@ All client-side events automatically include the following configuration paramet
    - `citation_count`: Numeric count of KB citations returned.
 9. **`assistant_action_clicked`**: Fired when a user clicks an action inside an assistant response.
    - `page`: Active page slug.
-   - `action`: Action type (`review_changes`, `show_in_ui`, `navigate`, or `citation`).
-   - `target`: Target route, help step selector, change count, or citation source name.
+   - `action`: Action type (`review_changes`, `show_in_ui`, `navigate`, `citation`, or `report_unhelpful_response`).
+   - `target`: Target route, help step selector, change count, citation source name, or provider mode.
 10. **`assistant_diff_review_completed`**: Fired when a user finishes or cancels Diff-Only Review Mode in Race Editor or Track Editor.
     - `page`: Editor page slug (`race-editor` or `track-editor`).
     - `outcome`: `applied`, `applied_none`, or `cancelled`.
@@ -61,6 +61,15 @@ All client-side events automatically include the following configuration paramet
     - `auto_update_kb`: Boolean whether online KB updates are enabled.
     - `has_custom_model`: Boolean whether a custom model override is configured.
     - `has_api_key`: Boolean indicating whether a personal API key is stored *(the key itself is never sent)*.
+12. **`assistant_response_rated`**: Fired when a user clicks thumbs up (`up`) or thumbs down (`down`) on an assistant response. *(No question text or API keys are ever sent.)*
+    - `page`: Active page slug.
+    - `rating`: `"up"` or `"down"`.
+    - `mode_used`: Provider mode that produced the response.
+    - `used_fallback`: Boolean indicating whether fallback was used.
+    - `proposed_changes_count`: Number of proposed changes shown.
+    - `citation_count`: Number of KB citations shown.
+    - `help_steps_count`: Number of target help step IDs returned.
+    - `has_navigate_to`: Boolean indicating whether a cross-page navigation target was included.
 
 ### Server-Side Tracking (Java Backend)
 The backend uses Google's specialized Measurement Protocol. Because it uses direct backend HTTP calls instead of browser DOM scripts, this tracking is extremely resilient perfectly suited for application-level lifecycle tracking.

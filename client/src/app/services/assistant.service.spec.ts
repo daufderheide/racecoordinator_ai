@@ -7,6 +7,7 @@ import { TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";
 import { AnalyticsService } from "@app/analytics.service";
 import { DataService } from "@app/data.service";
+import { BugReportService } from "@app/services/bug-report.service";
 import { HelpService } from "@app/services/help.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { TranslationService } from "@app/services/translation.service";
@@ -23,6 +24,7 @@ describe("AssistantService", () => {
   let helpServiceSpy: jasmine.SpyObj<HelpService>;
   let helpLinkSpy: jasmine.SpyObj<HelpLinkService>;
   let analyticsSpy: jasmine.SpyObj<AnalyticsService>;
+  let bugReportSpy: jasmine.SpyObj<BugReportService>;
   let currentRouterUrl = "/race-editor?id=1";
   let routerSpy: jasmine.SpyObj<Router>;
 
@@ -31,6 +33,13 @@ describe("AssistantService", () => {
     helpServiceSpy = jasmine.createSpyObj("HelpService", ["startGuide"]);
     helpLinkSpy = jasmine.createSpyObj("HelpLinkService", ["openHelp"]);
     analyticsSpy = jasmine.createSpyObj("AnalyticsService", ["trackClick"]);
+    bugReportSpy = jasmine.createSpyObj("BugReportService", [
+      "open",
+      "resolveShortPageName",
+      "getBrowserOsSummary",
+    ]);
+    bugReportSpy.resolveShortPageName.and.returnValue("Track Editor");
+    bugReportSpy.getBrowserOsSummary.and.returnValue("Chrome on macOS");
     routerSpy = jasmine.createSpyObj("Router", ["navigateByUrl"]);
     Object.defineProperty(routerSpy, "url", {
       configurable: true,
@@ -55,6 +64,7 @@ describe("AssistantService", () => {
         { provide: HelpService, useValue: helpServiceSpy },
         { provide: HelpLinkService, useValue: helpLinkSpy },
         { provide: AnalyticsService, useValue: analyticsSpy },
+        { provide: BugReportService, useValue: bugReportSpy },
         { provide: Router, useValue: routerSpy },
       ],
     });
@@ -734,5 +744,111 @@ describe("AssistantService", () => {
       helpServiceSpy.startGuide.calls.mostRecent().args[0];
     expect(seventhCallArgs[0].selector).toBe("#reset-btn");
     expect(seventhCallArgs[0].content).toContain("restore all default races");
+  });
+
+  it("rates assistant responses and pre-fills reproducible GitHub bug report on thumbs down", async () => {
+    currentRouterUrl = "/track-editor";
+    service.status.set({
+      kbSource: "online",
+      kbAppVersion: "1.2.0",
+      kbGeneratedAt: "2026-12-16T00:00:00Z",
+      chunkCount: 591,
+      recipeCount: 9,
+      providerMode: "HYBRID",
+      hasApiKey: false,
+    });
+    service.registerContext({
+      page: "track-editor",
+      getEditorState: () => ({
+        name: "My Club Track",
+        secretToken: "super-secret-token",
+        largeBlob: "x".repeat(400),
+      }),
+      allowedFields: [{ path: "name", type: "string", label: "Track Name" }],
+    });
+
+    const p = service.ask("What track interfaces does RC AI support?");
+    httpMock.expectOne("http://localhost:7070/api/assistant/ask").flush({
+      answer: "Wrong OS list: Windows PCs",
+      modeUsed: "HYBRID",
+      proposedChanges: [],
+      helpStepIds: ["interface-list-section"],
+      citations: [
+        {
+          title: "Track Editor",
+          sourceName: "Help Center",
+          sourceScope: "rcai_docs",
+          url: "/help/en/track-editor/",
+        },
+      ],
+    });
+    await p;
+
+    const msg = service.messages()[1];
+    analyticsSpy.trackClick.calls.reset();
+
+    // Thumbs up records telemetry once without opening BugReportService
+    service.rateMessage(msg.id, "up");
+    service.rateMessage(msg.id, "up");
+    expect(service.messages()[1].rating).toBe("up");
+    expect(bugReportSpy.open).not.toHaveBeenCalled();
+    expect(analyticsSpy.trackClick).toHaveBeenCalledTimes(1);
+    expect(analyticsSpy.trackClick).toHaveBeenCalledWith(
+      "assistant_response_rated",
+      jasmine.objectContaining({
+        page: "track-editor",
+        rating: "up",
+        mode_used: "HYBRID",
+      }),
+    );
+
+    // Thumbs down records telemetry and opens prefilled GitHub BugReportService
+    service.rateMessage(msg.id, "down");
+    expect(service.messages()[1].rating).toBe("down");
+    expect(bugReportSpy.open).toHaveBeenCalledTimes(1);
+    const [pageArg, prefillArg] = bugReportSpy.open.calls.mostRecent().args;
+    expect(pageArg).toBe("AI Assistant (Track Editor)");
+    expect(prefillArg?.title).toContain(
+      "[AI Assistant (track-editor)] What track interfaces does RC AI support?",
+    );
+    expect(prefillArg?.body).toContain(
+      "What track interfaces does RC AI support?",
+    );
+    expect(prefillArg?.body).toContain("Wrong OS list: Windows PCs");
+    expect(prefillArg?.body).toContain("My Club Track");
+    expect(prefillArg?.body).toContain("<redacted>");
+    expect(prefillArg?.body).not.toContain("super-secret-token");
+    expect(prefillArg?.body).toContain("- Server Version: pending");
+  });
+
+  it("points What is an asset set? to the single LHS new-set button group instead of multi-step flow", async () => {
+    service.registerContext({
+      page: "asset-manager",
+      getEditorState: () => ({}),
+      allowedFields: [],
+    });
+
+    const p = service.ask("What is an asset set?");
+    const req = httpMock.expectOne("http://localhost:7070/api/assistant/ask");
+    const sentTargets = req.request.body.uiTargets || [];
+    expect(
+      sentTargets.some((t: any) => t.id === "asset-new-set-zone"),
+    ).toBeTrue();
+    req.flush({
+      answer:
+        "An Asset Set bundles related parameterized sounds or images into one resource.",
+      modeUsed: "LOCAL",
+      proposedChanges: [],
+      helpStepIds: [],
+      citations: [],
+    });
+    await p;
+
+    const msg = service.messages()[1];
+    service.showMessageInUi(msg);
+    expect(helpServiceSpy.startGuide).toHaveBeenCalledTimes(1);
+    const steps = helpServiceSpy.startGuide.calls.mostRecent().args[0];
+    expect(steps.length).toBe(1);
+    expect(steps[0].selector).toBe("#asset-new-set-zone");
   });
 });

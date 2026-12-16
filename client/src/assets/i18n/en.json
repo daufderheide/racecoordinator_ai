@@ -204,6 +204,7 @@
   "AM_HELP_IMAGE_SET_TITLE": "New Image Set",
   "AM_HELP_LIBRARY_CONTENT": "Browse, preview, and manage all visual and audio assets in your library. Hovering over an asset card reveals quick-action controls to preview audio playback, view full-size images, rename assets inline, or delete unused files.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-asset-manager help-section-asset-library\">Learn more about the asset library</a>",
   "AM_HELP_LIBRARY_TITLE": "Asset Library",
+  "AM_HELP_NEW_SET_BUTTONS_TITLE": "Asset Sets",
   "AM_HELP_STATS_CONTENT": "This panel shows database statistics including total assets count and storage usage. Monitor your asset library size and manage storage efficiently.",
   "AM_HELP_STATS_TITLE": "Database Statistics",
   "AM_HELP_UPLOAD_CONTENT": "You can upload new images or sounds by clicking here or dragging and dropping one or more files directly into this area.",
@@ -4881,5 +4882,8 @@
   "CS_HELP_FILTERS_TITLE": "Grouping & Filters",
   "CS_HELP_FILTERS_CONTENT": "Choose how statistics are grouped (by car, class, setup field, track, or driver) and narrow results with the filter dropdowns.",
   "CS_HELP_RESULTS_TITLE": "Performance Breakdown Table",
-  "CS_HELP_RESULTS_CONTENT": "Inspect best lap, average lap, total laps, and race counts for each matching group."
+  "CS_HELP_RESULTS_CONTENT": "Inspect best lap, average lap, total laps, and race counts for each matching group.",
+  "ASSISTANT_RATE_UP": "Helpful response",
+  "ASSISTANT_RATE_DOWN": "Not helpful — report issue to GitHub",
+  "ASSISTANT_REPORT_RESPONSE_ISSUE": "Report Issue"
 }
