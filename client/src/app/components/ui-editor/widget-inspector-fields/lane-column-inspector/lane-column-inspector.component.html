@@ -1901,6 +1901,7 @@
                 type="number"
                 min="0"
                 step="1"
+                class="inspector-input"
                 autocomplete="off"
                 data-dashlane-ignore="true"
                 data-1p-ignore="true"
@@ -1912,14 +1913,7 @@
                   currentSettings['timeSubsecondThreshold'] = $event;
                   onFieldChange()
                 "
-                style="
-                  flex: 1;
-                  padding: 4px;
-                  background: var(--bg-level-3);
-                  border: 1px solid var(--border-color);
-                  color: var(--text-color);
-                  border-radius: 4px;
-                "
+                style="flex: 1; padding: 4px"
               />
               <span class="inspector-label" style="margin-bottom: 0">sec</span>
             </div>
