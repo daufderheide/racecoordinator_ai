@@ -261,6 +261,48 @@ public class AssistantEvalTest {
               "menu bar file manage options help editors"));
       list.add(
           target(
+              "setup-menu-file",
+              "setup-menu-bar",
+              "File Menu",
+              null,
+              "file menu load saved race rename delete autosave history elo explorer export import settings quit"));
+      list.add(
+          target(
+              "setup-menu-manage",
+              "setup-menu-bar",
+              "Manage Menu",
+              null,
+              "manage menu drivers teams slotcars races events seasons tracks layouts assets databases"));
+      list.add(
+          target(
+              "setup-menu-options",
+              "setup-menu-bar",
+              "Options Menu",
+              null,
+              "options menu custom ui server ip port password director language updates release channel demo configuration"));
+      list.add(
+          target(
+              "setup-menu-help",
+              "setup-menu-bar",
+              "Help Menu",
+              null,
+              "help menu log levels ai assistant help center report bug about"));
+      list.add(
+          target(
+              "setup-menu-databases",
+              "setup-menu-bar",
+              "Databases",
+              null,
+              "manage database manager reset factory default races deleted missing restore recover backup"));
+      list.add(
+          target(
+              "duplicate-selected-race-btn",
+              "race-selection-section",
+              "Duplicate Selected Race",
+              null,
+              "duplicate copy read only lock warning incompatible cannot start"));
+      list.add(
+          target(
               "assistant-settings-btn",
               "assistant-drawer",
               "Assistant Settings",

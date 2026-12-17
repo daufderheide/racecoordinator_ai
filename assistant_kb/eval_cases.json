@@ -520,5 +520,21 @@
     "topKbChunkUrlsInclude": ["/help/fr/race-editor/"],
     "expectedFullTour": true,
     "expectedNavigateTo": null
+  },
+  {
+    "id": "raceday-load-saved-race",
+    "page": "raceday-setup",
+    "question": "How do I load or rename a saved race?",
+    "topKbChunkUrlsInclude": ["/help/raceday-setup/#saved-races"],
+    "helpStepIdsInclude": ["setup-menu-file"],
+    "answerMustContainAny": ["Load Race", "File"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "raceday-incompatible-race-duplicate",
+    "page": "raceday-setup",
+    "question": "Why does a race show a lock or warning badge and disable Start Race?",
+    "answerMustContainAny": ["Duplicate to Run", "duplicate", "Read-Only"],
+    "expectedNavigateTo": null
   }
 ]

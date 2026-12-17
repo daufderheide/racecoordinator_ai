@@ -187,6 +187,25 @@ const ASSET_UI_TARGETS = [
   { id: "asset-new-set-zone", sectionId: "asset-creation-actions", label: "Asset Sets", keywords: "asset set asset sets new set create image set audio set custom rotation set" },
 ];
 
+const RACEDAY_SETUP_UI_TARGETS = [
+  ...TOOLBAR_UI_TARGETS,
+  { id: "setup-menu-bar", sectionId: "setup-menu-bar", label: "Setup Menu Bar", keywords: "menu bar file manage options help editors" },
+  { id: "setup-menu-file", sectionId: "setup-menu-bar", label: "File Menu", keywords: "file menu load saved race rename delete autosave history elo explorer export import settings quit" },
+  { id: "setup-menu-manage", sectionId: "setup-menu-bar", label: "Manage Menu", keywords: "manage menu drivers teams slotcars races events seasons tracks layouts assets databases" },
+  { id: "setup-menu-options", sectionId: "setup-menu-bar", label: "Options Menu", keywords: "options menu custom ui server ip port password director language updates release channel demo configuration" },
+  { id: "setup-menu-help", sectionId: "setup-menu-bar", label: "Help Menu", keywords: "help menu log levels ai assistant help center report bug about" },
+  { id: "setup-menu-databases", sectionId: "setup-menu-bar", label: "Databases", keywords: "manage database manager reset factory default races deleted missing restore recover backup" },
+  { id: "available-drivers-section", sectionId: "available-drivers-section", label: "Available Drivers", keywords: "available drivers teams pool roster search filter labels" },
+  { id: "racing-drivers-section", sectionId: "racing-drivers-section", label: "Racing Drivers", keywords: "racing drivers lineup add remove randomize sort slotcars" },
+  { id: "racing-search-input", sectionId: "racing-drivers-section", label: "Search Racing Drivers", keywords: "search racing drivers filter enter shift remove" },
+  { id: "btn-sort-by-ranking", sectionId: "racing-drivers-section", label: "Sort by Ranking", keywords: "sort seed order ranking rating" },
+  { id: "race-selection-section", sectionId: "race-selection-section", label: "Race & Season Selection", keywords: "race season event quick start schedule selection card" },
+  { id: "duplicate-selected-race-btn", sectionId: "race-selection-section", label: "Duplicate Selected Race", keywords: "duplicate copy read only lock warning incompatible cannot start" },
+  { id: "edit-selected-race-btn", sectionId: "race-selection-section", label: "Edit Selected Race", keywords: "edit selected race format" },
+  { id: "start-race-btn", sectionId: "race-controls", label: "Start Race", keywords: "start launch live hardware join end" },
+  { id: "demo-race-btn", sectionId: "race-controls", label: "Demo Race", keywords: "demo simulated test race" },
+];
+
 const RACE_UI_TARGETS = [
   ...TOOLBAR_UI_TARGETS,
   { id: "drift-time-input", sectionId: "general-section", label: "Drift Time", path: "drift_time", keywords: "Lap Filters" },
@@ -286,7 +305,9 @@ export function buildAskPayload(evalCase) {
           ? TRACK_UI_TARGETS
           : page === "asset-manager"
             ? ASSET_UI_TARGETS
-            : TOOLBAR_UI_TARGETS,
+            : page === "raceday-setup"
+              ? RACEDAY_SETUP_UI_TARGETS
+              : TOOLBAR_UI_TARGETS,
   };
 }
 
