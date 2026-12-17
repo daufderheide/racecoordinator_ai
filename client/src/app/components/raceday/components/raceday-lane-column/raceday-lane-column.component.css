@@ -647,6 +647,7 @@
 
 .lane-col-value {
   width: 100%;
+  height: 100%;
   box-sizing: border-box;
   font-weight: 700;
   line-height: 1.1;
@@ -860,7 +861,8 @@ svg.lane-col-image {
 }
 
 .drift-indicator,
-.min-lap-time-indicator {
+.min-lap-time-indicator,
+.false-start-indicator {
   font-size: 10px;
   font-weight: bold;
   padding: 2px 6px;
@@ -876,8 +878,13 @@ svg.lane-col-image {
 }
 
 .inset-cell .drift-indicator,
-.inset-cell .min-lap-time-indicator {
-  position: static;
+.inset-cell .min-lap-time-indicator,
+.inset-cell .false-start-indicator {
+  position: relative;
+  left: var(--inset-h-offset, 0px);
+  top: var(--inset-v-offset, 0px);
+  bottom: auto;
+  transform: none;
   margin-top: 0;
   font-size: inherit;
   font-family: inherit;
@@ -885,7 +892,12 @@ svg.lane-col-image {
 
 .lane-col-main-content .drift-indicator,
 .lane-col-main-content .min-lap-time-indicator,
+.lane-col-main-content .false-start-indicator,
 .lane-col-main-content .last-lap-time-indicator {
+  position: static;
+  left: auto;
+  bottom: auto;
+  transform: none;
   margin-top: 0;
   font-size: var(--lane-col-value-font-size, 36px);
 }

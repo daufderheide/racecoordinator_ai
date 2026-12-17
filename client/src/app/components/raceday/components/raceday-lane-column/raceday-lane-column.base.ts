@@ -1,14 +1,25 @@
 import {
+  getPartFontWeight,
   getPartHorizontalOffset,
   getPartVerticalOffset,
+  normalizeHorizontalAlign,
 } from "@app/directives/part-text-style.directive";
-import { LaneColumnWidgetSettings } from "@app/models/settings";
+import {
+  AbsoluteWidgetNode,
+  LaneColumnWidgetSettings,
+} from "@app/models/settings";
+import { resolveBadgeIndicatorSpec } from "@app/utils/badge-indicator.utils";
 
 import { LaneColumnAnchorHelper } from "./raceday-lane-column-anchor.helper";
 import {
+  getEffectiveMainDriftFontSize,
+  getInsetBadgeDisplayText,
   getInsetDriftDisplayText,
+  getInsetFalseStartDisplayText,
   getInsetMinLapTimeDisplayText,
+  isDriftImageMode,
   isDriftIndicatorProperty,
+  isFalseStartIndicatorProperty,
   isInsetDriftImageMode,
   isMinLapTimeIndicatorProperty,
 } from "./raceday-lane-column-drift.helper";
@@ -21,18 +32,17 @@ export abstract class RacedayLaneColumnBase {
   abstract get effectiveInsetTextColor(): string;
   abstract get isExtraGridRow(): boolean;
   abstract get emptyRowsMode(): "remove" | "empty" | "blank";
+  abstract widget(): AbsoluteWidgetNode | null;
   protected abstract readonly translationService: {
     translate: (k: string) => string;
   };
 
   readonly isDriftIndicatorProperty = isDriftIndicatorProperty;
   readonly isMinLapTimeIndicatorProperty = isMinLapTimeIndicatorProperty;
+  readonly isFalseStartIndicatorProperty = isFalseStartIndicatorProperty;
 
   isBadgeIndicatorProperty(key: string | undefined): boolean {
-    return (
-      this.isDriftIndicatorProperty(key) ||
-      this.isMinLapTimeIndicatorProperty(key)
-    );
+    return Boolean(resolveBadgeIndicatorSpec(key));
   }
 
   getInsetKey(anchor: string): string | undefined {
@@ -55,28 +65,30 @@ export abstract class RacedayLaneColumnBase {
     );
   }
 
+  getInsetFalseStartDisplayText(anchor: string): string {
+    return getInsetFalseStartDisplayText(this.settings, anchor, (k) =>
+      this.translationService.translate(k),
+    );
+  }
+
   getInsetBadgeDisplayText(anchor: string): string {
-    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
-      ? this.getInsetMinLapTimeDisplayText(anchor)
-      : this.getInsetDriftDisplayText(anchor);
+    const spec = resolveBadgeIndicatorSpec(this.getInsetKey(anchor));
+    if (!spec) return "";
+    return getInsetBadgeDisplayText(spec, this.settings, anchor, (k) =>
+      this.translationService.translate(k),
+    );
   }
 
   getInsetBadgeClass(anchor: string): string {
-    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
-      ? "min-lap-time-indicator"
-      : "drift-indicator";
+    return resolveBadgeIndicatorSpec(this.getInsetKey(anchor))?.cssClass || "";
   }
 
   getInsetBadgeTestId(anchor: string): string {
-    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
-      ? "min-lap-time-badge"
-      : "drift-badge";
+    return resolveBadgeIndicatorSpec(this.getInsetKey(anchor))?.testId || "";
   }
 
   getInsetBadgeAlt(anchor: string): string {
-    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
-      ? "Min Lap Time Indicator"
-      : "Drift Indicator";
+    return resolveBadgeIndicatorSpec(this.getInsetKey(anchor))?.altText || "";
   }
 
   getInsetFontFamily(anchor: string): string | null {
@@ -163,6 +175,26 @@ export abstract class RacedayLaneColumnBase {
 
   get valueVerticalOffset(): number | null {
     return getPartVerticalOffset(this.settings, "value");
+  }
+
+  get mainBadgeFontWeight(): string | null {
+    return getPartFontWeight(this.settings, "value");
+  }
+
+  get valueHorizontalAlignNormalized(): "left" | "center" | "right" | null {
+    return normalizeHorizontalAlign(this.settings.valueAlignment);
+  }
+
+  get isDriftImageMode(): boolean {
+    return isDriftImageMode(this.settings);
+  }
+
+  isScaleAuto(): boolean {
+    return this.widget()?.scaleMode === "auto";
+  }
+
+  get effectiveMainDriftFontSize(): number | null {
+    return getEffectiveMainDriftFontSize(this.settings, this.isScaleAuto());
   }
 
   get effectiveSelectedAnchor(): string | null {

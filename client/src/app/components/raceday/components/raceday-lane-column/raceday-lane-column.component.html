@@ -7,6 +7,9 @@
   [class.min-lap-time-inactive]="
     isMinLapTimeIndicatorColumn && !isMinLapTimeActive() && !settings.gridId
   "
+  [class.false-start-inactive]="
+    isFalseStartIndicatorColumn && !isFalseStartActive() && !settings.gridId
+  "
   [class.clickable-lap-card]="isLapCountClickable"
   [class.clickable-team-card]="isTeamDriverSwapActive"
   [class.orientation-vertical]="layoutOrientation === 'vertical'"
@@ -408,40 +411,12 @@
                   ></span>
                 }
               } @else if (isBadgeIndicatorProperty(getInsetKey("top-left")!)) {
-                @if (isInsetBadgeActive("top-left")) {
-                  @if (isInsetDriftImageMode("top-left")) {
-                    @if (getInsetDriftImageUrl("top-left")) {
-                      <img
-                        [src]="getInsetDriftImageUrl('top-left')"
-                        class="lane-col-inset-image"
-                        [style.object-position]="
-                          getInsetObjectPosition('top-left')
-                        "
-                        [alt]="getInsetBadgeAlt('top-left')"
-                      />
-                    }
-                  } @else {
-                    <span
-                      [class]="getInsetBadgeClass('top-left')"
-                      [attr.data-testid]="getInsetBadgeTestId('top-left')"
-                      [style.font-size.px]="
-                        getEffectiveInsetFontSize('top-left')
-                      "
-                      [style.font-family]="getInsetFontFamily('top-left')"
-                      [style.background-color]="
-                        getEffectiveInsetTextColor('top-left') ||
-                        foregroundColor
-                      "
-                      [style.color]="
-                        getDriftBadgeTextColor(
-                          getEffectiveInsetTextColor('top-left') ||
-                            foregroundColor
-                        )
-                      "
-                      >{{ getInsetBadgeDisplayText("top-left") }}</span
-                    >
-                  }
-                }
+                <ng-container
+                  *ngTemplateOutlet="
+                    insetBadgeContent;
+                    context: { anchor: 'top-left' }
+                  "
+                />
               } @else if (isImageProperty(getInsetKey("top-left")!)) {
                 @if (
                   isPlaceholderAvatar(
@@ -565,40 +540,12 @@
               } @else if (
                 isBadgeIndicatorProperty(getInsetKey("top-center")!)
               ) {
-                @if (isInsetBadgeActive("top-center")) {
-                  @if (isInsetDriftImageMode("top-center")) {
-                    @if (getInsetDriftImageUrl("top-center")) {
-                      <img
-                        [src]="getInsetDriftImageUrl('top-center')"
-                        class="lane-col-inset-image"
-                        [style.object-position]="
-                          getInsetObjectPosition('top-center')
-                        "
-                        [alt]="getInsetBadgeAlt('top-center')"
-                      />
-                    }
-                  } @else {
-                    <span
-                      [class]="getInsetBadgeClass('top-center')"
-                      [attr.data-testid]="getInsetBadgeTestId('top-center')"
-                      [style.font-size.px]="
-                        getEffectiveInsetFontSize('top-center')
-                      "
-                      [style.font-family]="getInsetFontFamily('top-center')"
-                      [style.background-color]="
-                        getEffectiveInsetTextColor('top-center') ||
-                        foregroundColor
-                      "
-                      [style.color]="
-                        getDriftBadgeTextColor(
-                          getEffectiveInsetTextColor('top-center') ||
-                            foregroundColor
-                        )
-                      "
-                      >{{ getInsetBadgeDisplayText("top-center") }}</span
-                    >
-                  }
-                }
+                <ng-container
+                  *ngTemplateOutlet="
+                    insetBadgeContent;
+                    context: { anchor: 'top-center' }
+                  "
+                />
               } @else if (isImageProperty(getInsetKey("top-center")!)) {
                 @if (
                   isPlaceholderAvatar(
@@ -722,40 +669,12 @@
                   ></span>
                 }
               } @else if (isBadgeIndicatorProperty(getInsetKey("top-right")!)) {
-                @if (isInsetBadgeActive("top-right")) {
-                  @if (isInsetDriftImageMode("top-right")) {
-                    @if (getInsetDriftImageUrl("top-right")) {
-                      <img
-                        [src]="getInsetDriftImageUrl('top-right')"
-                        class="lane-col-inset-image"
-                        [style.object-position]="
-                          getInsetObjectPosition('top-right')
-                        "
-                        [alt]="getInsetBadgeAlt('top-right')"
-                      />
-                    }
-                  } @else {
-                    <span
-                      [class]="getInsetBadgeClass('top-right')"
-                      [attr.data-testid]="getInsetBadgeTestId('top-right')"
-                      [style.font-size.px]="
-                        getEffectiveInsetFontSize('top-right')
-                      "
-                      [style.font-family]="getInsetFontFamily('top-right')"
-                      [style.background-color]="
-                        getEffectiveInsetTextColor('top-right') ||
-                        foregroundColor
-                      "
-                      [style.color]="
-                        getDriftBadgeTextColor(
-                          getEffectiveInsetTextColor('top-right') ||
-                            foregroundColor
-                        )
-                      "
-                      >{{ getInsetBadgeDisplayText("top-right") }}</span
-                    >
-                  }
-                }
+                <ng-container
+                  *ngTemplateOutlet="
+                    insetBadgeContent;
+                    context: { anchor: 'top-right' }
+                  "
+                />
               } @else if (isImageProperty(getInsetKey("top-right")!)) {
                 @if (
                   isPlaceholderAvatar(
@@ -884,40 +803,12 @@
                 ></span>
               }
             } @else if (isBadgeIndicatorProperty(getInsetKey("center-left")!)) {
-              @if (isInsetBadgeActive("center-left")) {
-                @if (isInsetDriftImageMode("center-left")) {
-                  @if (getInsetDriftImageUrl("center-left")) {
-                    <img
-                      [src]="getInsetDriftImageUrl('center-left')"
-                      class="lane-col-inset-image"
-                      [style.object-position]="
-                        getInsetObjectPosition('center-left')
-                      "
-                      [alt]="getInsetBadgeAlt('center-left')"
-                    />
-                  }
-                } @else {
-                  <span
-                    [class]="getInsetBadgeClass('center-left')"
-                    [attr.data-testid]="getInsetBadgeTestId('center-left')"
-                    [style.font-size.px]="
-                      getEffectiveInsetFontSize('center-left')
-                    "
-                    [style.font-family]="getInsetFontFamily('center-left')"
-                    [style.background-color]="
-                      getEffectiveInsetTextColor('center-left') ||
-                      foregroundColor
-                    "
-                    [style.color]="
-                      getDriftBadgeTextColor(
-                        getEffectiveInsetTextColor('center-left') ||
-                          foregroundColor
-                      )
-                    "
-                    >{{ getInsetBadgeDisplayText("center-left") }}</span
-                  >
-                }
-              }
+              <ng-container
+                *ngTemplateOutlet="
+                  insetBadgeContent;
+                  context: { anchor: 'center-left' }
+                "
+              />
             } @else if (isImageProperty(getInsetKey("center-left")!)) {
               @if (
                 isPlaceholderAvatar(
@@ -1070,7 +961,7 @@
               ></span>
             }
           } @else if (isBadgeIndicatorColumn) {
-            <!-- Drift / Min Lap Time Indicator Column -->
+            <!-- Drift / Min Lap Time / False Start Indicator Column -->
             @if (isMainBadgeActive()) {
               @if (isDriftImageMode) {
                 <div class="lane-col-image-wrapper">
@@ -1078,38 +969,60 @@
                     <img
                       [src]="driftImageUrl"
                       class="lane-col-image"
-                      [alt]="
-                        isMinLapTimeIndicatorColumn
-                          ? 'Min Lap Time Indicator'
-                          : 'Drift Indicator'
-                      "
+                      [alt]="mainBadgeAlt"
                     />
                   }
                 </div>
               } @else {
-                <span
-                  [class]="
-                    isMinLapTimeIndicatorColumn
-                      ? 'min-lap-time-indicator'
-                      : 'drift-indicator'
+                <div
+                  class="lane-col-value"
+                  [style.height]="'100%'"
+                  [style.padding-left]="
+                    valueHorizontalAlignNormalized === 'left' ? '6px' : null
                   "
-                  [attr.data-testid]="
-                    isMinLapTimeIndicatorColumn
-                      ? 'min-lap-time-badge'
-                      : 'drift-badge'
+                  [style.padding-right]="
+                    valueHorizontalAlignNormalized === 'right' ? '6px' : null
                   "
-                  [style.margin-left]="
-                    settings.valueAlignment === 'end' ? 'auto' : null
-                  "
-                  [style.margin-right]="
-                    settings.valueAlignment === 'start' ? 'auto' : null
-                  "
-                  [style.font-size.px]="effectiveMainDriftFontSize"
                   [style.font-family]="settings.valueFontFamily || null"
-                  [style.background-color]="foregroundColor"
-                  [style.color]="getDriftBadgeTextColor(foregroundColor)"
-                  >{{ mainBadgeDisplayText }}</span
+                  [style.color]="effectiveValueTextColor"
+                  [appPartTextStyle]="settings"
+                  partPrefix="value"
+                  [partAxis]="'row'"
+                  [partOffset]="false"
                 >
+                  <span
+                    [class]="mainBadgeClass"
+                    [attr.data-testid]="mainBadgeTestId"
+                    [style.margin-left]="
+                      valueHorizontalAlignNormalized === 'right' ? 'auto' : null
+                    "
+                    [style.margin-right]="
+                      valueHorizontalAlignNormalized === 'left' ? 'auto' : null
+                    "
+                    [style.font-size.px]="effectiveMainDriftFontSize"
+                    [style.font-family]="settings.valueFontFamily || null"
+                    [style.font-weight]="mainBadgeFontWeight"
+                    [style.font-style]="
+                      settings.valueFontItalic ? 'italic' : null
+                    "
+                    [style.letter-spacing]="
+                      settings.valueLetterSpacing != null
+                        ? settings.valueLetterSpacing + 'px'
+                        : null
+                    "
+                    [style.text-transform]="settings.valueTextTransform || null"
+                    [style.position]="
+                      valueHorizontalOffset || valueVerticalOffset
+                        ? 'relative'
+                        : null
+                    "
+                    [style.left.px]="valueHorizontalOffset"
+                    [style.top.px]="valueVerticalOffset"
+                    [style.background-color]="foregroundColor"
+                    [style.color]="getDriftBadgeTextColor(foregroundColor)"
+                    >{{ mainBadgeDisplayText }}</span
+                  >
+                </div>
               }
             }
           } @else if (isLaneScoresColumn) {
@@ -1215,10 +1128,10 @@
               class="lane-col-value"
               [class.allow-wrap]="shouldAllowValueWrap()"
               [style.padding-left]="
-                settings.valueAlignment === 'start' ? '6px' : null
+                valueHorizontalAlignNormalized === 'left' ? '6px' : null
               "
               [style.padding-right]="
-                settings.valueAlignment === 'end' ? '6px' : null
+                valueHorizontalAlignNormalized === 'right' ? '6px' : null
               "
               [style.font-family]="settings.valueFontFamily || null"
               [style.color]="effectiveValueTextColor"
@@ -1417,40 +1330,12 @@
             } @else if (
               isBadgeIndicatorProperty(getInsetKey("center-right")!)
             ) {
-              @if (isInsetBadgeActive("center-right")) {
-                @if (isInsetDriftImageMode("center-right")) {
-                  @if (getInsetDriftImageUrl("center-right")) {
-                    <img
-                      [src]="getInsetDriftImageUrl('center-right')"
-                      class="lane-col-inset-image"
-                      [style.object-position]="
-                        getInsetObjectPosition('center-right')
-                      "
-                      [alt]="getInsetBadgeAlt('center-right')"
-                    />
-                  }
-                } @else {
-                  <span
-                    [class]="getInsetBadgeClass('center-right')"
-                    [attr.data-testid]="getInsetBadgeTestId('center-right')"
-                    [style.font-size.px]="
-                      getEffectiveInsetFontSize('center-right')
-                    "
-                    [style.font-family]="getInsetFontFamily('center-right')"
-                    [style.background-color]="
-                      getEffectiveInsetTextColor('center-right') ||
-                      foregroundColor
-                    "
-                    [style.color]="
-                      getDriftBadgeTextColor(
-                        getEffectiveInsetTextColor('center-right') ||
-                          foregroundColor
-                      )
-                    "
-                    >{{ getInsetBadgeDisplayText("center-right") }}</span
-                  >
-                }
-              }
+              <ng-container
+                *ngTemplateOutlet="
+                  insetBadgeContent;
+                  context: { anchor: 'center-right' }
+                "
+              />
             } @else if (isImageProperty(getInsetKey("center-right")!)) {
               @if (
                 isPlaceholderAvatar(
@@ -1588,40 +1473,12 @@
               } @else if (
                 isBadgeIndicatorProperty(getInsetKey("bottom-left")!)
               ) {
-                @if (isInsetBadgeActive("bottom-left")) {
-                  @if (isInsetDriftImageMode("bottom-left")) {
-                    @if (getInsetDriftImageUrl("bottom-left")) {
-                      <img
-                        [src]="getInsetDriftImageUrl('bottom-left')"
-                        class="lane-col-inset-image"
-                        [style.object-position]="
-                          getInsetObjectPosition('bottom-left')
-                        "
-                        [alt]="getInsetBadgeAlt('bottom-left')"
-                      />
-                    }
-                  } @else {
-                    <span
-                      [class]="getInsetBadgeClass('bottom-left')"
-                      [attr.data-testid]="getInsetBadgeTestId('bottom-left')"
-                      [style.font-size.px]="
-                        getEffectiveInsetFontSize('bottom-left')
-                      "
-                      [style.font-family]="getInsetFontFamily('bottom-left')"
-                      [style.background-color]="
-                        getEffectiveInsetTextColor('bottom-left') ||
-                        foregroundColor
-                      "
-                      [style.color]="
-                        getDriftBadgeTextColor(
-                          getEffectiveInsetTextColor('bottom-left') ||
-                            foregroundColor
-                        )
-                      "
-                      >{{ getInsetBadgeDisplayText("bottom-left") }}</span
-                    >
-                  }
-                }
+                <ng-container
+                  *ngTemplateOutlet="
+                    insetBadgeContent;
+                    context: { anchor: 'bottom-left' }
+                  "
+                />
               } @else if (isImageProperty(getInsetKey("bottom-left")!)) {
                 @if (
                   isPlaceholderAvatar(
@@ -1749,40 +1606,12 @@
               } @else if (
                 isBadgeIndicatorProperty(getInsetKey("bottom-center")!)
               ) {
-                @if (isInsetBadgeActive("bottom-center")) {
-                  @if (isInsetDriftImageMode("bottom-center")) {
-                    @if (getInsetDriftImageUrl("bottom-center")) {
-                      <img
-                        [src]="getInsetDriftImageUrl('bottom-center')"
-                        class="lane-col-inset-image"
-                        [style.object-position]="
-                          getInsetObjectPosition('bottom-center')
-                        "
-                        [alt]="getInsetBadgeAlt('bottom-center')"
-                      />
-                    }
-                  } @else {
-                    <span
-                      [class]="getInsetBadgeClass('bottom-center')"
-                      [attr.data-testid]="getInsetBadgeTestId('bottom-center')"
-                      [style.font-size.px]="
-                        getEffectiveInsetFontSize('bottom-center')
-                      "
-                      [style.font-family]="getInsetFontFamily('bottom-center')"
-                      [style.background-color]="
-                        getEffectiveInsetTextColor('bottom-center') ||
-                        foregroundColor
-                      "
-                      [style.color]="
-                        getDriftBadgeTextColor(
-                          getEffectiveInsetTextColor('bottom-center') ||
-                            foregroundColor
-                        )
-                      "
-                      >{{ getInsetBadgeDisplayText("bottom-center") }}</span
-                    >
-                  }
-                }
+                <ng-container
+                  *ngTemplateOutlet="
+                    insetBadgeContent;
+                    context: { anchor: 'bottom-center' }
+                  "
+                />
               } @else if (isImageProperty(getInsetKey("bottom-center")!)) {
                 @if (
                   isPlaceholderAvatar(
@@ -1910,40 +1739,12 @@
               } @else if (
                 isBadgeIndicatorProperty(getInsetKey("bottom-right")!)
               ) {
-                @if (isInsetBadgeActive("bottom-right")) {
-                  @if (isInsetDriftImageMode("bottom-right")) {
-                    @if (getInsetDriftImageUrl("bottom-right")) {
-                      <img
-                        [src]="getInsetDriftImageUrl('bottom-right')"
-                        class="lane-col-inset-image"
-                        [style.object-position]="
-                          getInsetObjectPosition('bottom-right')
-                        "
-                        [alt]="getInsetBadgeAlt('bottom-right')"
-                      />
-                    }
-                  } @else {
-                    <span
-                      [class]="getInsetBadgeClass('bottom-right')"
-                      [attr.data-testid]="getInsetBadgeTestId('bottom-right')"
-                      [style.font-size.px]="
-                        getEffectiveInsetFontSize('bottom-right')
-                      "
-                      [style.font-family]="getInsetFontFamily('bottom-right')"
-                      [style.background-color]="
-                        getEffectiveInsetTextColor('bottom-right') ||
-                        foregroundColor
-                      "
-                      [style.color]="
-                        getDriftBadgeTextColor(
-                          getEffectiveInsetTextColor('bottom-right') ||
-                            foregroundColor
-                        )
-                      "
-                      >{{ getInsetBadgeDisplayText("bottom-right") }}</span
-                    >
-                  }
-                }
+                <ng-container
+                  *ngTemplateOutlet="
+                    insetBadgeContent;
+                    context: { anchor: 'bottom-right' }
+                  "
+                />
               } @else if (isImageProperty(getInsetKey("bottom-right")!)) {
                 @if (
                   isPlaceholderAvatar(
@@ -2004,3 +1805,38 @@
     </div>
   }
 </div>
+
+<ng-template #insetBadgeContent let-anchor="anchor">
+  @if (isInsetBadgeActive(anchor)) {
+    @if (isInsetDriftImageMode(anchor)) {
+      @if (getInsetDriftImageUrl(anchor)) {
+        <img
+          [src]="getInsetDriftImageUrl(anchor)"
+          class="lane-col-inset-image"
+          [style.object-position]="getInsetObjectPosition(anchor)"
+          [alt]="getInsetBadgeAlt(anchor)"
+        />
+      }
+    } @else {
+      <span
+        [class]="getInsetBadgeClass(anchor)"
+        [attr.data-testid]="getInsetBadgeTestId(anchor)"
+        [style.font-size.px]="getEffectiveInsetFontSize(anchor)"
+        [style.font-family]="getInsetFontFamily(anchor)"
+        [style.font-weight]="getInsetFontWeight(anchor) || null"
+        [style.font-style]="getInsetFontStyle(anchor) || null"
+        [style.letter-spacing.px]="getInsetLetterSpacing(anchor)"
+        [style.text-transform]="getInsetTextTransform(anchor) || null"
+        [style.background-color]="
+          getEffectiveInsetTextColor(anchor) || foregroundColor
+        "
+        [style.color]="
+          getDriftBadgeTextColor(
+            getEffectiveInsetTextColor(anchor) || foregroundColor
+          )
+        "
+        >{{ getInsetBadgeDisplayText(anchor) }}</span
+      >
+    }
+  }
+</ng-template>

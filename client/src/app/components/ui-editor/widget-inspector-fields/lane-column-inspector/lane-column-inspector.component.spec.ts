@@ -3074,6 +3074,35 @@ describe("LaneColumnInspectorComponent", () => {
       expect(component.getInsetMinLapTimeText("top-left")).toBe("SLOW DOWN");
     });
 
+    it("should classify false start indicator columns and configure main and inset settings", () => {
+      component.currentSettings["columnKey"] = "falseStartIndicator";
+      component.currentSettings["displayMode"] = "text";
+      expect(component.isFalseStartIndicatorColumn).toBeTrue();
+      expect(component.isBadgeIndicatorColumn).toBeTrue();
+      expect(component.isTextColumn).toBeTrue();
+      expect(component.isImageColumn).toBeFalse();
+
+      component.falseStartText = "JUMPED";
+      expect(component.currentSettings["falseStartText"]).toBe("JUMPED");
+      expect(component.falseStartText).toBe("JUMPED");
+      expect(component.badgeIndicatorText).toBe("JUMPED");
+
+      component.badgeIndicatorText = "EARLY";
+      expect(component.currentSettings["falseStartText"]).toBe("EARLY");
+
+      component.currentSettings["displayMode"] = "image";
+      expect(component.isImageColumn).toBeTrue();
+
+      component.currentSettings["insets"] = {
+        "top-left": "falseStartIndicator",
+      };
+      expect(component.isInsetFalseStartIndicator("top-left")).toBeTrue();
+      expect(component.isInsetBadgeIndicator("top-left")).toBeTrue();
+      component.setInsetFalseStartText("top-left", "FS");
+      expect(component.getInsetFalseStartText("top-left")).toBe("FS");
+      expect(component.getInsetBadgeText("top-left")).toBe("FS");
+    });
+
     it("should configure static image widget insets, show image selector, and hide inset typography", () => {
       component.currentSettings["insets"] = { "top-left": "image" };
       component.activeScope.set("inset");

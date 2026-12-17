@@ -10,6 +10,7 @@ import {
   LastLapArrowDirection,
   LastLapComparisonType,
 } from "@app/models/settings";
+import { BadgeIndicatorSpec } from "@app/utils/badge-indicator.utils";
 
 import { LaneColumnInsetHelper } from "./lane-column-inset.helper";
 import { LaneColumnInspectorGridBase } from "./lane-column-inspector-grid.base";
@@ -468,9 +469,37 @@ export abstract class LaneColumnInspectorInsetBase extends LaneColumnInspectorGr
     );
   }
 
+  isInsetFalseStartIndicator(anchor: string): boolean {
+    return LaneColumnInsetHelper.isInsetFalseStartIndicatorColumn(
+      this.getAnchorValue(anchor),
+    );
+  }
+
   isInsetBadgeIndicator(anchor: string): boolean {
     return LaneColumnInsetHelper.isInsetBadgeIndicatorColumn(
       this.getAnchorValue(anchor),
+    );
+  }
+
+  getInsetBadgeSpec(anchor: string): BadgeIndicatorSpec | undefined {
+    return LaneColumnInsetHelper.getInsetBadgeSpec(this.getAnchorValue(anchor));
+  }
+
+  getInsetBadgeText(anchor: string): string {
+    return LaneColumnInsetHelper.getInsetBadgeText(
+      this.currentSettings,
+      anchor,
+      this.getAnchorValue(anchor),
+    );
+  }
+
+  setInsetBadgeText(anchor: string, val: string): void {
+    LaneColumnInsetHelper.setInsetBadgeText(
+      this.currentSettings,
+      anchor,
+      this.getAnchorValue(anchor),
+      val,
+      () => this.onFieldChange(),
     );
   }
 
@@ -525,6 +554,22 @@ export abstract class LaneColumnInspectorInsetBase extends LaneColumnInspectorGr
 
   setInsetMinLapTimeText(anchor: string, val: string): void {
     LaneColumnInsetHelper.setInsetMinLapTimeText(
+      this.currentSettings,
+      anchor,
+      val,
+      () => this.onFieldChange(),
+    );
+  }
+
+  getInsetFalseStartText(anchor: string): string {
+    return LaneColumnInsetHelper.getInsetFalseStartText(
+      this.currentSettings,
+      anchor,
+    );
+  }
+
+  setInsetFalseStartText(anchor: string, val: string): void {
+    LaneColumnInsetHelper.setInsetFalseStartText(
       this.currentSettings,
       anchor,
       val,

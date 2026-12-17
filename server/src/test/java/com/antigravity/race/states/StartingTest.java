@@ -232,6 +232,7 @@ public class StartingTest {
       // First false start on lane 0 is processed
       org.junit.Assert.assertTrue(starting.onLap(0, 0.1, 7, false));
       assertEquals(1, dhd0.getFalseStarts());
+      org.junit.Assert.assertTrue(dhd0.isFalseStart());
       assertEquals(2.0, dhd0.getPenaltyLaps(), 0.001);
       assertEquals(3.0, dhd0.getRemainingFalseStartTimePenalty(), 0.001);
       assertEquals(0.0, dhd0.getReactionTime(), 0.001);
@@ -294,6 +295,7 @@ public class StartingTest {
     try {
       org.junit.Assert.assertTrue(starting.onLap(0, 0.1, 7, false));
       assertEquals(1, dhd0.getFalseStarts());
+      org.junit.Assert.assertTrue(dhd0.isFalseStart());
       assertEquals(0.0, dhd0.getReactionTime(), 0.001);
       assertEquals(0.0, dhd0.getAdjustedLapCount(), 0.001);
 

@@ -69,5 +69,7 @@ message DriverHeatData {
   CarModel car = 46;
   // True when the driver's most recent crossing triggered a min lap time event (#1307).
   bool is_min_lap_time = 47;
+  // True when the driver triggered a false start and has not yet completed a counted lap (#1386).
+  bool is_false_start = 48;
 }
 

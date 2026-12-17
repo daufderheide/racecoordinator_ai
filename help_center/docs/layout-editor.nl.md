@@ -132,15 +132,18 @@ Race Coordinator AI bevat een complete collectie ingebouwde widgets:
 13. **Min. rondetijd-indicator Widget**:
     - **Doel**: Toont een indicator wanneer een coureur een gebeurtenis voor minimale rondetijd activeert tijdens de heat, en blijft zichtbaar tot de volgende geldige ronde. Ondersteunt zelfstandige widgets, tabelkolommen en inset-slots.
     - **Configuratieopties**: Weergavemodus (**Statische tekst** met aanpasbare tekst, typografie en tekstkleur, of **Asset-afbeelding** geselecteerd uit uw afbeeldingenbibliotheek), baantoewijzing, achtergrondkleur (met optionele overname van baankleur), kaders en inset-plaatsing.
-14. **Klok-widget (Clock)**:
+14. **Valse start-indicator Widget**:
+    - **Doel**: Toont een indicator wanneer een coureur een valse start veroorzaakt, en blijft zichtbaar totdat de coureur zijn volgende getelde ronde voltooit of een nieuwe heat begint. Ondersteunt zelfstandige widgets, tabelkolommen en inset-slots.
+    - **Configuratieopties**: Weergavemodus (**Statische tekst** met aanpasbare tekst, typografie en tekstkleur, of **Asset-afbeelding** geselecteerd uit uw afbeeldingenbibliotheek), baantoewijzing, achtergrondkleur (met optionele overname van baankleur), kaders en inset-plaatsing.
+15. **Klok-widget (Clock)**:
     - **Doel**: Toont de lokale pc-tijd (of elke gewenste IANA-tijdzone) in digitale, analoge of gecombineerde weergave.
     - **Configuratieopties**: Weergavestijl (**Digitaal**, **Analoog** of **Beide** gestapeld, naast elkaar of in de wijzerplaat), 12/24-uursnotatie of automatisch, seconden, voorloopnul, AM/PM, knipperend/aangepast scheidingsteken, cijfers met vaste breedte, gloed, optionele datumweergave (boven, onder of op één lijn met voorinstellingen of eigen patroon), tijdzone-label, wijzerplaatstijlen (*Klassiek*, *Modern*, *Zwitserse stationsklok*, *Motorsport-chronograaf*, *Retro vintage*), vorm, cijfers, streepjes, wijzerstijlen, tik- of vloeiende secondewijzer en afzonderlijke typografie en kleuren voor elk onderdeel.
 
-15. **Grafieken, Analyse & Elementaire Vensterwidgets**:
+16. **Grafieken, Analyse & Elementaire Vensterwidgets**:
     - **Racelijngrafiek (`race-line-graph`)**, **Rondestaafdiagram (`lap-bar-chart`)**, **ELO-historiegrafiek (`elo-history-graph`)**, **Baanrecords (`track-records`)**, **Heat-Baandetails (`heat-expanders`)**, **Rijdersresultaten (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Heatkiezer (`heat-selector`)**, **ELO-filterbalk (`elo-filter-bar`)**, **Statusbanner (`status-banner`)**, **Seizoensrace-overzicht (`season-race-breakdown`)**, **ELO-confrontaties (`elo-matchups`)**, **ELO-tabel (`elo-table`)** en **Voorspellingstabel (`prediction-table`)** (inclusief algemene en baanrecords).
     - Rasters ondersteunen **Autonaam (`car.name`)**, **Heatbron**, **Rijklikactie** (*Rijdersresultaten openen*) en **Uitbreiden met inhoud (pagina verschuiven)** voor verticale rasters en resultatentabellen (actief op Resultaten-, Seizoen-, Voorspelling- en ELO-pagina's voor één paginaschuifbalk); de **Menubalk** ondersteunt instelbare **Venstermenu-items**.
 
-16. **Laatste Rondetijd-indicator Widget (Heat- & Algemene Gegevens)**:
+17. **Laatste Rondetijd-indicator Widget (Heat- & Algemene Gegevens)**:
     - **Doel**: Toont een groene of rode richtingspijl die de laatste rondetijd van een coureur vergelijkt met een instelbare referentiewaarde (zoals persoonlijk gemiddelde, mediaan, vorige ronde, persoonlijk beste, heat-/algemeen leider, spoor-/baanrecords of een aangepaste doeltijd). Beschikbaar onder zowel **Heatgegevens** (`lastLapTimeIndicator`) als **Algemene Racegegevens** (`overallLastLapTimeIndicator`) voor losse kaarten, rasterkolommen, `lane-view` en insets.
     - **Configuratieopties**: **Vergelijkingswaarde**, **Doeltijd (s)** (voor aangepast doel), **Pijlrichting** (**Groen Omhoog / Rood Omlaag** of **Groen Omlaag / Rood Omhoog**), koppeling, uitlijning en randstijl.
 

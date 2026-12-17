@@ -132,15 +132,18 @@ O Race Coordinator AI inclui uma coleção abrangente de widgets integrados:
 13. **Widget Indicador de Volta Mínima**:
     - **Objetivo**: Exibe um indicador quando um piloto aciona um evento de tempo mínimo de volta durante a bateria, permanecendo visível até concluir a próxima volta válida. Suporta widgets independentes, colunas de tabela e inserções (insets).
     - **Opções de Configuração**: Modo de exibição (**Texto estático** com texto personalizável, tipografia e cor do texto, ou **Imagem de recurso** selecionada de sua biblioteca de imagens), vinculação de pista, cor de fundo (com herança opcional da cor da pista), bordas e posicionamento em inserções (insets).
-14. **Widget Relógio (Clock)**:
+14. **Widget Indicador de Falsa Partida**:
+    - **Objetivo**: Exibe um indicador quando um piloto comete uma queima de largada, permanecendo visível até concluir a próxima volta válida ou iniciar uma nova bateria. Suporta widgets independentes, colunas de tabela e inserções (insets).
+    - **Opções de Configuração**: Modo de exibição (**Texto estático** com texto personalizável, tipografia e cor do texto, ou **Imagem de recurso** selecionada de sua biblioteca de imagens), vinculação de pista, cor de fundo (com herança opcional da cor da pista), bordas e posicionamento em inserções (insets).
+15. **Widget Relógio (Clock)**:
     - **Objetivo**: Exibe a hora local do PC (ou qualquer fuso horário IANA) nos modos digital, analógico ou combinado.
     - **Opções de Configuração**: Estilo (**Digital**, **Analógico** ou **Ambos** empilhado, lado a lado ou dentro do mostrador), formato de 12/24 horas ou automático, segundos, zero à esquerda, AM/PM, separador piscante ou personalizado, dígitos de largura fixa, brilho digital, exibição opcional de data (acima, abaixo ou na mesma linha com formatos prontos ou padrão personalizado), rótulo de fuso horário, estilos de mostrador (*Clássico*, *Moderno*, *Ferroviário suíço*, *Cronógrafo de automobilismo*, *Retrô vintage*), formato do mostrador, números, marcações, estilos de ponteiros, movimento de pulso ou varredura contínua, e tipografia e cores independentes para cada elemento.
 
-15. **Gráficos, Análises e Widgets Elementares de Janela**:
+16. **Gráficos, Análises e Widgets Elementares de Janela**:
     - **Gráfico de Linhas (`race-line-graph`)**, **Gráfico de Barras por Volta (`lap-bar-chart`)**, **Histórico ELO (`elo-history-graph`)**, **Recordes da Pista (`track-records`)**, **Detalhes de Pista da Manga (`heat-expanders`)**, **Resultados do Piloto (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Seletor de Manga (`heat-selector`)**, **Barra de Filtros ELO (`elo-filter-bar`)**, **Faixa de Estado (`status-banner`)**, **Detalhes da Temporada (`season-race-breakdown`)**, **Confrontos ELO (`elo-matchups`)**, **Tabela ELO (`elo-table`)** e **Tabela de Previsões (`prediction-table`)** (incluindo recordes globais e por pista).
     - As grelhas suportam **Nome do Carro (`car.name`)**, **Origem da Manga**, **Ação ao Clicar** (*Abrir Resultados do Piloto*) e **Expandir com o conteúdo (empurrar página)** em grelhas verticais e tabelas de resultados (ativo nas páginas de Resultados, Temporada, Previsões e ELO para manter uma única barra de rolagem); a **Barra de Menus** permite personalizar as opções do menu **Janelas**.
 
-16. **Widget Indicador de Última Volta (Dados de Bateria & Gerais)**:
+17. **Widget Indicador de Última Volta (Dados de Bateria & Gerais)**:
     - **Objetivo**: Exibe uma seta direcional verde ou vermelha comparando o tempo da última volta de um piloto com uma métrica configurável (média pessoal, mediana, volta anterior, melhor volta pessoal, tempos do líder da bateria ou geral, recordes de pista/raia ou um tempo alvo personalizado). Disponível em **Dados da Bateria** (`lastLapTimeIndicator`) e **Dados Gerais da Corrida** (`overallLastLapTimeIndicator`), com suporte a cartões independentes, colunas de grade, `lane-view` e inserções (insets).
     - **Opções de Configuração**: **Métrica de Comparação**, **Tempo Alvo (s)** (para referência personalizada), **Direção da Seta** (**Verde Cima / Vermelho Baixo** ou **Verde Baixo / Vermelho Cima**), vinculação, alinhamento e bordas.
 

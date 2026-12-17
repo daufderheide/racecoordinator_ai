@@ -251,6 +251,7 @@ describe("RaceConnectionUtils", () => {
       );
 
       expect(targetDriver.falseStarts).toBe(1);
+      expect(targetDriver.isFalseStart).toBeTrue();
       expect(targetDriver.reactionTime).toBe(0);
       expect(targetDriver.adjustedLapCount).toBe(0);
       expect(targetDriver.flag).toBe(1);

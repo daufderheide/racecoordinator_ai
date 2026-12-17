@@ -59,6 +59,7 @@ export const LANE_VIEW_COLUMN_GROUPS: readonly ColumnGroupDefinition[] = [
       "lastLaps",
       "driftIndicator",
       "minLapTimeIndicator",
+      "falseStartIndicator",
       "lastLapTimeIndicator",
       "techFlag",
       "bestLapTime",

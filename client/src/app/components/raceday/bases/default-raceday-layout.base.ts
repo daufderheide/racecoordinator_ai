@@ -880,6 +880,10 @@ export abstract class DefaultRacedayLayoutBase {
     return RacedayLayoutUtils.isMinLapTimeIndicatorProperty(prop);
   }
 
+  public isFalseStartIndicatorProperty(prop: string | undefined): boolean {
+    return RacedayLayoutUtils.isFalseStartIndicatorProperty(prop);
+  }
+
   public shouldShowLaneColor(col: ColumnDefinition): boolean {
     return RacedayLayoutUtils.shouldShowLaneColor(col);
   }

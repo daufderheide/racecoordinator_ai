@@ -30,13 +30,16 @@ import {
 } from "@app/components/shared/custom-select/custom-select.component";
 import { LastLapIndicatorComponent } from "@app/components/shared/last-lap-indicator/last-lap-indicator.component";
 import {
+  getPartFontWeight,
   getPartHorizontalOffset,
   getPartVerticalOffset,
+  partSettingKey,
   PartTextStyleDirective,
 } from "@app/directives/part-text-style.directive";
 import { AbsoluteWidgetNode, HighlightLapStyle } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { GhostBenchmarkType } from "@app/services/ghost-pacing.service";
+import { resolveBadgeIndicatorSpec } from "@app/utils/badge-indicator.utils";
 import {
   isColorLight,
   resolveDriftBadgeTextColor,
@@ -508,6 +511,10 @@ export class RacedayLaneViewComponent implements AfterViewInit, OnDestroy {
     return RacedayLayoutUtils.isMinLapTimeIndicatorProperty(prop);
   }
 
+  isFalseStartIndicatorProperty(prop: string | undefined): boolean {
+    return RacedayLayoutUtils.isFalseStartIndicatorProperty(prop);
+  }
+
   isLastLapTimeIndicatorProperty(prop: string | undefined): boolean {
     return RacedayLayoutUtils.isLastLapTimeIndicatorProperty(prop);
   }
@@ -570,22 +577,34 @@ export class RacedayLaneViewComponent implements AfterViewInit, OnDestroy {
     return Boolean(hd?.isMinLapTime);
   }
 
+  isFalseStartActive(hd: any): boolean {
+    const p = this.parent();
+    const inEditor =
+      typeof p?.isUIEditorMode === "function"
+        ? p.isUIEditorMode()
+        : Boolean(p?.isUIEditorMode);
+    if (inEditor || Boolean(p?.isLayoutCustomizing)) return true;
+    return Boolean(hd?.isFalseStart);
+  }
+
   isBadgeActive(prop: string | undefined, hd: any): boolean {
-    return this.isMinLapTimeIndicatorProperty(prop)
-      ? this.isMinLapTimeActive(hd)
-      : this.isDriftActive(hd);
+    const spec = resolveBadgeIndicatorSpec(prop);
+    if (!spec) return false;
+    const p = this.parent();
+    const inEditor =
+      typeof p?.isUIEditorMode === "function"
+        ? p.isUIEditorMode()
+        : Boolean(p?.isUIEditorMode);
+    if (inEditor || Boolean(p?.isLayoutCustomizing)) return true;
+    return spec.isDriverActive(hd);
   }
 
   getBadgeClass(prop: string | undefined): string {
-    return this.isMinLapTimeIndicatorProperty(prop)
-      ? "min-lap-time-indicator"
-      : "drift-indicator";
+    return resolveBadgeIndicatorSpec(prop)?.cssClass || "";
   }
 
   getBadgeTestId(prop: string | undefined): string {
-    return this.isMinLapTimeIndicatorProperty(prop)
-      ? "min-lap-time-badge"
-      : "drift-badge";
+    return resolveBadgeIndicatorSpec(prop)?.testId || "";
   }
 
   isDriftImageMode(col?: any, anchor?: string): boolean {
@@ -671,6 +690,43 @@ export class RacedayLaneViewComponent implements AfterViewInit, OnDestroy {
     return this.partVerticalOffset(
       anchor?.startsWith("center-") ? "data" : "inset",
     );
+  }
+
+  private anchorPrefix(anchor?: string): string {
+    return anchor?.startsWith("center-") ? "data" : "inset";
+  }
+
+  anchorBadgeFontWeight(anchor?: string): string | null {
+    return getPartFontWeight(
+      this.widget()?.customSettings,
+      this.anchorPrefix(anchor),
+    );
+  }
+
+  anchorBadgeFontStyle(anchor?: string): string | null {
+    const s = this.widget()?.customSettings;
+    if (!s) return null;
+    const prefix = this.anchorPrefix(anchor);
+    const v = s[partSettingKey(prefix, "FontStyle")];
+    if (v === "italic" || v === "normal") return v;
+    const italic = s[partSettingKey(prefix, "FontItalic")];
+    return typeof italic === "boolean" ? (italic ? "italic" : "normal") : null;
+  }
+
+  anchorBadgeLetterSpacing(anchor?: string): string | null {
+    const s = this.widget()?.customSettings;
+    if (!s) return null;
+    const v = s[partSettingKey(this.anchorPrefix(anchor), "LetterSpacing")];
+    if (v === undefined || v === null || v === "") return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? `${n}px` : null;
+  }
+
+  anchorBadgeTextTransform(anchor?: string): string | null {
+    const s = this.widget()?.customSettings;
+    if (!s) return null;
+    const v = s[partSettingKey(this.anchorPrefix(anchor), "TextTransform")];
+    return v === "uppercase" || v === "none" ? v : null;
   }
 
   onCellClick(hd: any, col: any, event: MouseEvent): void {

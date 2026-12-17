@@ -63,6 +63,7 @@ import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid
 import { LaneGridReplicationHelper } from "@app/components/raceday/utils/lane-grid-replication.helper";
 import { LaneGridTemplateHelper } from "@app/components/raceday/utils/lane-grid-template.helper";
 import { LIFTED_Z } from "@app/components/raceday/utils/layer-order.utils";
+import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import {
   GroupStart,
   movableIds,
@@ -900,8 +901,7 @@ export class RacedayAbsoluteWidgetComponent
     if (
       widget.widgetType === "lane-column" ||
       widget.widgetType === "average-score" ||
-      widget.widgetType === "drift-indicator" ||
-      widget.widgetType === "min-lap-time-indicator" ||
+      RacedayLayoutUtils.isBadgeIndicatorProperty(widget.widgetType) ||
       widget.widgetType === "last-lap-time-indicator" ||
       widget.widgetType === "overall-last-lap-time-indicator" ||
       widget.widgetType === "step-up-status"

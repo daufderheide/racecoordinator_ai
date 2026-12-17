@@ -196,6 +196,7 @@ export class RaceConnectionUtils {
       hd.adjustedLapCount = lap.adjustedLapCount;
     }
     hd.falseStarts = Math.max(hd.falseStarts || 0, 1);
+    hd.isFalseStart = true;
     if (!restartOnFalseStart) {
       hd.reactionTime = 0;
     }

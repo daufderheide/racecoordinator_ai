@@ -4176,6 +4176,43 @@ describe("RacedayFormatUtils", () => {
       ).toBe("");
     });
 
+    it("formats falseStartIndicator using isFalseStart and falseStartText", () => {
+      const falseStartHd: any = {
+        isFalseStart: true,
+      };
+      const falseStartCtx: any = {
+        ...ctx,
+        laneViewWidgetSettings: {
+          falseStartText: "JUMPED START",
+        },
+      };
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          falseStartHd,
+          "falseStartIndicator",
+          falseStartCtx.laneViewWidgetSettings,
+        ),
+      ).toBeTrue();
+      expect(
+        RacedayFormatUtils.formatValue(
+          "falseStartIndicator",
+          true,
+          falseStartHd,
+          undefined,
+          falseStartCtx,
+        ),
+      ).toBe("JUMPED START");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "falseStartIndicator",
+          false,
+          { isFalseStart: false } as any,
+          undefined,
+          falseStartCtx,
+        ),
+      ).toBe("");
+    });
+
     it("displays 0 instead of -- for lapCount and physicalLapCount after a false start without heat restart", () => {
       const hdFalseStartNoRestart: any = {
         actualDriver: { name: "Test Driver", entity_id: "driver-1" },

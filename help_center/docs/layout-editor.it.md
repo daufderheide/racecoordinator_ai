@@ -136,15 +136,18 @@ Race Coordinator AI include una collezione completa di widget integrati:
 13. **Widget Indicatore Giro Minimo**:
     - **Scopo**: Mostra un indicatore quando un pilota attiva un evento di tempo minimo sul giro durante la manche, rimanendo visibile fino al completamento del giro valido successivo. Supporta widget autonomi, colonne di tabella e riquadri (insets).
     - **Opzioni di Configurazione**: Modalità di visualizzazione (**Testo statico** con testo personalizzabile, tipografia e colore del testo, o **Immagine risorsa** selezionata dalla libreria immagini), associazione corsia, colore di sfondo (con ereditarietà opzionale del colore corsia), bordi e posizionamento nei riquadri (insets).
-14. **Widget Orologio (Clock)**:
+14. **Widget Indicatore Falsa Partenza**:
+    - **Scopo**: Mostra un indicatore quando un pilota effettua una falsa partenza, rimanendo visibile fino al completamento del giro valido successivo o all'inizio di una nuova manche. Supporta widget autonomi, colonne di tabella e riquadri (insets).
+    - **Opzioni di Configurazione**: Modalità di visualizzazione (**Testo statico** con testo personalizzabile, tipografia e colore del testo, o **Immagine risorsa** selezionata dalla libreria immagini), associazione corsia, colore di sfondo (con ereditarietà opzionale del colore corsia), bordi e posizionamento nei riquadri (insets).
+15. **Widget Orologio (Clock)**:
     - **Scopo**: Mostra l'ora locale del PC (o qualsiasi fuso orario IANA) in modalità digitale, analogica o combinata.
     - **Opzioni di Configurazione**: Stile (**Digitale**, **Analogico** o **Entrambi** impilato, affiancato o nel quadrante), formato 12/24 ore o automatico, secondi, zero iniziale, AM/PM, separatore lampeggiante o personalizzato, cifre a larghezza fissa, bagliore digitale, data opzionale (sopra, sotto o in linea con formati predefiniti o modello personalizzato), etichetta fuso orario, stili di quadrante (*Classico*, *Moderno*, *Ferroviario svizzero*, *Cronografo motorsport*, *Retro vintage*), forma del quadrante, numeri, tacche, stili delle lancette, movimento a scatto o continuo, e tipografia e colori indipendenti per ogni elemento.
 
-15. **Grafici, Analisi e Widget Elementari di Finestra**:
+16. **Grafici, Analisi e Widget Elementari di Finestra**:
     - **Grafico a Linee (`race-line-graph`)**, **Grafico a Barre Giri (`lap-bar-chart`)**, **Storico ELO (`elo-history-graph`)**, **Record della Pista (`track-records`)**, **Dettagli Corsia Manche (`heat-expanders`)**, **Risultati Pilota (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Selettore Manche (`heat-selector`)**, **Barra Filtri ELO (`elo-filter-bar`)**, **Banner di Stato (`status-banner`)**, **Dettaglio Gare Stagione (`season-race-breakdown`)**, **Sfide ELO (`elo-matchups`)**, **Tabella ELO (`elo-table`)** e **Tabella Previsioni (`prediction-table`)** (inclusi i record globali e per corsia).
     - Le griglie supportano **Nome Auto (`car.name`)**, **Origine Manche**, **Azione al Clic** (*Apri Risultati Pilota*) ed **Espandi con il contenuto (spingi pagina)** per griglie verticali e tabelle dei risultati (attivo sulle pagine Risultati, Stagione, Previsioni ed ELO per usare un'unica barra di scorrimento); la **Barra dei Menu** consente di personalizzare le voci del menu **Finestre**.
 
-16. **Widget Indicatore Ultimo Giro (Dati Batteria & Generali)**:
+17. **Widget Indicatore Ultimo Giro (Dati Batteria & Generali)**:
     - **Scopo**: Mostra una freccia direzionale verde o rossa che confronta l'ultimo giro di un pilota con una metrica configurabile (media personale, mediana, giro precedente, miglior giro personale, riferimenti del leader di batteria o generale, record di corsia/pista o tempo obiettivo personalizzato). Disponibile sia in **Dati Batteria** (`lastLapTimeIndicator`) che in **Dati Generali Gara** (`overallLastLapTimeIndicator`), supporta schede autonome, colonne griglia, `lane-view` e slot inset.
     - **Opzioni di Configurazione**: **Metrica di confronto**, **Tempo obiettivo (s)** (per obiettivo personalizzato), **Direzione freccia** (**Verde Su / Rosso Giù** o **Verde Giù / Rosso Su**), associazione, allineamento e bordi.
 

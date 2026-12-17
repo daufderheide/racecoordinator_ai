@@ -37,6 +37,10 @@ import { CustomWidgetService } from "@app/services/custom-widget.service";
 import { GhostBenchmarkType } from "@app/services/ghost-pacing.service";
 import { TranslationService } from "@app/services/translation.service";
 import {
+  BadgeIndicatorSpec,
+  resolveBadgeIndicatorSpec,
+} from "@app/utils/badge-indicator.utils";
+import {
   isColorLight,
   resolveDriftBadgeTextColor,
 } from "@app/utils/color.utils";
@@ -60,16 +64,20 @@ import {
 import { LaneColumnAnchorHelper } from "./raceday-lane-column-anchor.helper";
 import { LaneColumnCustomWidgetHelper } from "./raceday-lane-column-custom-widget.helper";
 import {
+  getBadgeDisplayText,
   getDriftDisplayText,
   getDriftImageUrl,
-  getEffectiveMainDriftFontSize,
+  getFalseStartDisplayText,
   getInsetDriftImageUrl,
   getMinLapTimeDisplayText,
+  isBadgeIndicatorActive,
   isDriftActive,
-  isDriftImageMode,
   isDriftIndicatorColumn,
+  isFalseStartActive,
+  isFalseStartIndicatorColumn,
   isMinLapTimeActive,
   isMinLapTimeIndicatorColumn,
+  resolveColumnBadgeSpec,
   resolveLaneColumnKey,
 } from "./raceday-lane-column-drift.helper";
 import {
@@ -772,10 +780,6 @@ export class RacedayLaneColumnComponent
     fitLaneColumnText(cardEl, this.buildFitInput());
   }
 
-  isScaleAuto(): boolean {
-    return this.widget()?.scaleMode === "auto";
-  }
-
   shouldAllowValueWrap(): boolean {
     if (this.widget()?.scaleMode === "fixed") {
       return false;
@@ -888,6 +892,13 @@ export class RacedayLaneColumnComponent
     return resolvePacingBenchmarkType(this.columnKey, isOverall);
   }
 
+  private readonly translateFn = (k: string) =>
+    this.translationService.translate(k);
+
+  get mainBadgeSpec(): BadgeIndicatorSpec | undefined {
+    return resolveColumnBadgeSpec(this.columnKey, this.widget());
+  }
+
   get isDriftIndicatorColumn(): boolean {
     return isDriftIndicatorColumn(this.columnKey, this.widget());
   }
@@ -896,32 +907,36 @@ export class RacedayLaneColumnComponent
     return isMinLapTimeIndicatorColumn(this.columnKey, this.widget());
   }
 
+  get isFalseStartIndicatorColumn(): boolean {
+    return isFalseStartIndicatorColumn(this.columnKey, this.widget());
+  }
+
   get isBadgeIndicatorColumn(): boolean {
-    return this.isDriftIndicatorColumn || this.isMinLapTimeIndicatorColumn;
+    return Boolean(this.mainBadgeSpec);
   }
 
-  isDriftActive(): boolean {
-    return isDriftActive(this.isUIEditorMode, this.targetDriver);
-  }
+  isDriftActive = () => isDriftActive(this.isUIEditorMode, this.targetDriver);
 
-  isMinLapTimeActive(): boolean {
-    return isMinLapTimeActive(this.isUIEditorMode, this.targetDriver);
-  }
+  isMinLapTimeActive = () =>
+    isMinLapTimeActive(this.isUIEditorMode, this.targetDriver);
+
+  isFalseStartActive = () =>
+    isFalseStartActive(this.isUIEditorMode, this.targetDriver);
 
   isMainBadgeActive(): boolean {
-    return this.isMinLapTimeIndicatorColumn
-      ? this.isMinLapTimeActive()
-      : this.isDriftActive();
+    return isBadgeIndicatorActive(
+      this.mainBadgeSpec,
+      this.isUIEditorMode,
+      this.targetDriver,
+    );
   }
 
   isInsetBadgeActive(anchor: string): boolean {
-    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
-      ? this.isMinLapTimeActive()
-      : this.isDriftActive();
-  }
-
-  get isDriftImageMode(): boolean {
-    return isDriftImageMode(this.settings);
+    return isBadgeIndicatorActive(
+      resolveBadgeIndicatorSpec(this.getInsetKey(anchor)),
+      this.isUIEditorMode,
+      this.targetDriver,
+    );
   }
 
   get driftImageUrl(): string {
@@ -950,15 +965,12 @@ export class RacedayLaneColumnComponent
     );
   }
 
-  getLastLapIndicatorTitle(result: LastLapIndicatorResult): string {
-    return resolveLastLapIndicatorTitle(result, (k) =>
-      this.translationService.translate(k),
-    );
-  }
+  getLastLapIndicatorTitle = (result: LastLapIndicatorResult): string =>
+    resolveLastLapIndicatorTitle(result, this.translateFn);
+
   /** Shown once the heat is over (#1262); always in the UI editor, as a preview. */
-  isTechFlagActive(): boolean {
-    return this.isUIEditorMode || this.laneTechFlags.length > 0;
-  }
+  isTechFlagActive = (): boolean =>
+    this.isUIEditorMode || this.laneTechFlags.length > 0;
 
   get laneTechFlags() {
     return resolveLaneTechFlags(this.parent(), this.targetDriver);
@@ -971,29 +983,38 @@ export class RacedayLaneColumnComponent
   }
 
   get driftDisplayText(): string {
-    return getDriftDisplayText(this.settings, (k) =>
-      this.translationService.translate(k),
-    );
+    return getDriftDisplayText(this.settings, this.translateFn);
   }
 
   get minLapTimeDisplayText(): string {
-    return getMinLapTimeDisplayText(this.settings, (k) =>
-      this.translationService.translate(k),
-    );
+    return getMinLapTimeDisplayText(this.settings, this.translateFn);
+  }
+
+  get falseStartDisplayText(): string {
+    return getFalseStartDisplayText(this.settings, this.translateFn);
   }
 
   get mainBadgeDisplayText(): string {
-    return this.isMinLapTimeIndicatorColumn
-      ? this.minLapTimeDisplayText
-      : this.driftDisplayText;
+    const spec = this.mainBadgeSpec;
+    return spec
+      ? getBadgeDisplayText(spec, this.settings, this.translateFn)
+      : "";
+  }
+
+  get mainBadgeClass(): string {
+    return this.mainBadgeSpec?.cssClass || "";
+  }
+
+  get mainBadgeTestId(): string {
+    return this.mainBadgeSpec?.testId || "";
+  }
+
+  get mainBadgeAlt(): string {
+    return this.mainBadgeSpec?.altText || "";
   }
 
   getDriftBadgeTextColor(badgeBg?: string): string {
     return resolveDriftBadgeTextColor(this.backgroundColor, badgeBg);
-  }
-
-  get effectiveMainDriftFontSize(): number | null {
-    return getEffectiveMainDriftFontSize(this.settings, this.isScaleAuto());
   }
 
   getInsetDriftImageUrl(anchor: string): string {

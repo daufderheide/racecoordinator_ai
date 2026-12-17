@@ -269,6 +269,7 @@ public class Starting implements IRaceState {
     }
 
     dhd.incrementFalseStarts();
+    dhd.setFalseStart(true);
     if (!race.getRaceModel().isRestartOnFalseStart()) {
       dhd.setReactionTime(0.0);
     }

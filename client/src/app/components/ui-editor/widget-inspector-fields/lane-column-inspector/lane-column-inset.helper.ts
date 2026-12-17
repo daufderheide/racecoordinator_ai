@@ -4,6 +4,10 @@ import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout
 import { AbsoluteWidgetNode, InsetConfig } from "@app/models/settings";
 import { CustomWidgetService } from "@app/services/custom-widget.service";
 import { TranslationService } from "@app/services/translation.service";
+import {
+  BadgeIndicatorSpec,
+  resolveBadgeIndicatorSpec,
+} from "@app/utils/badge-indicator.utils";
 import { resolveCustomWidgetName } from "@app/utils/custom-widget-name.utils";
 import {
   formatTimerDisplay,
@@ -12,6 +16,10 @@ import {
 } from "@app/utils/timer-format.utils";
 
 import { LaneColumnInsetStyleHelper } from "./lane-column-inset-style.helper";
+import {
+  normalizeLaneColumnSettings,
+  sanitizeLaneColumnSettings,
+} from "./lane-column-settings-normalizer.helper";
 
 export interface InsetAnchorDef {
   key: string;
@@ -99,17 +107,9 @@ export class LaneColumnInsetHelper {
       ? key.substring("lane-col:".length)
       : key;
     if (normalizedKey.startsWith("custom:")) return "extension";
-    if (
-      normalizedKey === "driftIndicator" ||
-      normalizedKey === "drift-indicator"
-    ) {
-      return "navigation";
-    }
-    if (
-      normalizedKey === "minLapTimeIndicator" ||
-      normalizedKey === "min-lap-time-indicator"
-    ) {
-      return "timer_off";
+    const badgeSpec = resolveBadgeIndicatorSpec(normalizedKey);
+    if (badgeSpec) {
+      return badgeSpec.inspectorIcon;
     }
     if (isLastLapTimeIndicatorProperty(normalizedKey)) {
       return "swap_vert";
@@ -626,11 +626,54 @@ export class LaneColumnInsetHelper {
     return RacedayLayoutUtils.isMinLapTimeIndicatorProperty(normalizedKey);
   }
 
+  public static isInsetFalseStartIndicatorColumn(
+    key: string | undefined,
+  ): boolean {
+    if (!key) return false;
+    const normalizedKey = key.startsWith("lane-col:")
+      ? key.substring("lane-col:".length)
+      : key;
+    return RacedayLayoutUtils.isFalseStartIndicatorProperty(normalizedKey);
+  }
+
   public static isInsetBadgeIndicatorColumn(key: string | undefined): boolean {
-    return (
-      LaneColumnInsetHelper.isInsetDriftIndicatorColumn(key) ||
-      LaneColumnInsetHelper.isInsetMinLapTimeIndicatorColumn(key)
+    return Boolean(resolveBadgeIndicatorSpec(key));
+  }
+
+  public static getInsetBadgeSpec(
+    key: string | undefined,
+  ): BadgeIndicatorSpec | undefined {
+    return resolveBadgeIndicatorSpec(key);
+  }
+
+  public static getInsetBadgeText(
+    currentSettings: any,
+    anchor: string,
+    key: string | undefined,
+  ): string {
+    const spec = resolveBadgeIndicatorSpec(key);
+    if (!spec) return "";
+    const config = currentSettings["insetsConfig"]?.[anchor];
+    return config?.[spec.textProp] !== undefined
+      ? config[spec.textProp]
+      : spec.defaultText;
+  }
+
+  public static setInsetBadgeText(
+    currentSettings: any,
+    anchor: string,
+    key: string | undefined,
+    val: string,
+    onChange?: () => void,
+  ): void {
+    const spec = resolveBadgeIndicatorSpec(key);
+    if (!spec) return;
+    const config = LaneColumnInsetHelper.getOrCreateInsetConfig(
+      currentSettings,
+      anchor,
     );
+    config[spec.textProp] = val;
+    onChange?.();
   }
 
   public static getInsetDriftDisplayMode(
@@ -659,8 +702,11 @@ export class LaneColumnInsetHelper {
     currentSettings: any,
     anchor: string,
   ): string {
-    const config = currentSettings["insetsConfig"]?.[anchor];
-    return config?.driftText !== undefined ? config.driftText : "DRIFT";
+    return LaneColumnInsetHelper.getInsetBadgeText(
+      currentSettings,
+      anchor,
+      "driftIndicator",
+    );
   }
 
   public static setInsetDriftText(
@@ -681,10 +727,11 @@ export class LaneColumnInsetHelper {
     currentSettings: any,
     anchor: string,
   ): string {
-    const config = currentSettings["insetsConfig"]?.[anchor];
-    return config?.minLapTimeText !== undefined
-      ? config.minLapTimeText
-      : "MIN LAP";
+    return LaneColumnInsetHelper.getInsetBadgeText(
+      currentSettings,
+      anchor,
+      "minLapTimeIndicator",
+    );
   }
 
   public static setInsetMinLapTimeText(
@@ -693,12 +740,39 @@ export class LaneColumnInsetHelper {
     val: string,
     onChange?: () => void,
   ): void {
-    const config = LaneColumnInsetHelper.getOrCreateInsetConfig(
+    LaneColumnInsetHelper.setInsetBadgeText(
       currentSettings,
       anchor,
+      "minLapTimeIndicator",
+      val,
+      onChange,
     );
-    config.minLapTimeText = val;
-    onChange?.();
+  }
+
+  public static getInsetFalseStartText(
+    currentSettings: any,
+    anchor: string,
+  ): string {
+    return LaneColumnInsetHelper.getInsetBadgeText(
+      currentSettings,
+      anchor,
+      "falseStartIndicator",
+    );
+  }
+
+  public static setInsetFalseStartText(
+    currentSettings: any,
+    anchor: string,
+    val: string,
+    onChange?: () => void,
+  ): void {
+    LaneColumnInsetHelper.setInsetBadgeText(
+      currentSettings,
+      anchor,
+      "falseStartIndicator",
+      val,
+      onChange,
+    );
   }
 
   public static getInsetImageUrl(currentSettings: any, anchor: string): string {
@@ -742,195 +816,14 @@ export class LaneColumnInsetHelper {
   }
 
   public static normalizeSettings(s: any): any {
-    const current = s || {};
-    if (!current["layoutOrientation"]) {
-      current["layoutOrientation"] = "vertical";
-    }
-    if (!current["backgroundColor"]) {
-      current["backgroundColor"] = "#000000";
-    }
-    if (
-      !current["textColor"] ||
-      (current["textColor"] === "#000000" &&
-        current["backgroundColor"] === "#000000")
-    ) {
-      current["textColor"] = "#ffffff";
-    }
-    if (!current["bindingMode"]) {
-      current["bindingMode"] = "lane";
-    }
-
-    const colKey = current["columnKey"];
-    if (colKey && GAP_MIGRATION_MAP[colKey]) {
-      const mapping = GAP_MIGRATION_MAP[colKey];
-      current["columnKey"] = mapping.columnKey;
-      if (!current["gapTarget"]) {
-        current["gapTarget"] = mapping.gapTarget;
-      }
-      if (!current["gapMode"]) {
-        current["gapMode"] = mapping.gapMode;
-      }
-    }
-
-    if (current["insets"] && typeof current["insets"] === "object") {
-      for (const [anchor, insetVal] of Object.entries(current["insets"])) {
-        if (typeof insetVal === "string" && GAP_MIGRATION_MAP[insetVal]) {
-          const mapping = GAP_MIGRATION_MAP[insetVal];
-          current["insets"][anchor] = mapping.columnKey;
-          if (!current["insetsConfig"]) {
-            current["insetsConfig"] = {};
-          }
-          if (!current["insetsConfig"][anchor]) {
-            current["insetsConfig"][anchor] = {};
-          }
-          current["insetsConfig"][anchor].columnKey = mapping.columnKey;
-          if (!current["insetsConfig"][anchor].gapTarget) {
-            current["insetsConfig"][anchor].gapTarget = mapping.gapTarget;
-          }
-          if (!current["insetsConfig"][anchor].gapMode) {
-            current["insetsConfig"][anchor].gapMode = mapping.gapMode;
-          }
-        }
-      }
-    }
-
-    if (
-      current["insetsConfig"] &&
-      typeof current["insetsConfig"] === "object"
-    ) {
-      for (const [, cfg] of Object.entries(current["insetsConfig"])) {
-        if (
-          cfg &&
-          (cfg as any).columnKey &&
-          GAP_MIGRATION_MAP[(cfg as any).columnKey]
-        ) {
-          const mapping = GAP_MIGRATION_MAP[(cfg as any).columnKey];
-          (cfg as any).columnKey = mapping.columnKey;
-          if (!(cfg as any).gapTarget) {
-            (cfg as any).gapTarget = mapping.gapTarget;
-          }
-          if (!(cfg as any).gapMode) {
-            (cfg as any).gapMode = mapping.gapMode;
-          }
-        }
-      }
-    }
-
-    return current;
-  }
-
-  private static sanitizeDecimalSettings(
-    currentSettings: any,
-    isCustomWidget: boolean,
-  ): void {
-    if (currentSettings["timeDecimalPlaces"] !== undefined) {
-      currentSettings["timeDecimalPlaces"] = Math.min(
-        3,
-        Math.max(0, Number(currentSettings["timeDecimalPlaces"])),
-      );
-    }
-    if (currentSettings["showPartialHeats"] !== undefined) {
-      currentSettings["showPartialHeats"] = Boolean(
-        currentSettings["showPartialHeats"],
-      );
-    }
-    if (currentSettings["decimalPlaces"] !== undefined) {
-      currentSettings["decimalPlaces"] = Math.min(
-        3,
-        Math.max(0, Number(currentSettings["decimalPlaces"])),
-      );
-      if (isCustomWidget) {
-        currentSettings["lapDecimalPlaces"] = currentSettings["decimalPlaces"];
-      }
-    } else if (
-      isCustomWidget &&
-      currentSettings["lapDecimalPlaces"] !== undefined
-    ) {
-      currentSettings["lapDecimalPlaces"] = Math.min(
-        3,
-        Math.max(0, Number(currentSettings["lapDecimalPlaces"])),
-      );
-      currentSettings["decimalPlaces"] = currentSettings["lapDecimalPlaces"];
-    } else if (currentSettings["lapDecimalPlaces"] !== undefined) {
-      currentSettings["lapDecimalPlaces"] = Math.min(
-        3,
-        Math.max(0, Number(currentSettings["lapDecimalPlaces"])),
-      );
-    }
-    if (currentSettings["insetTimeDecimalPlaces"] !== undefined) {
-      currentSettings["insetTimeDecimalPlaces"] = Math.min(
-        3,
-        Math.max(0, Number(currentSettings["insetTimeDecimalPlaces"])),
-      );
-    }
-    if (currentSettings["insetLapDecimalPlaces"] !== undefined) {
-      currentSettings["insetLapDecimalPlaces"] = Math.min(
-        3,
-        Math.max(0, Number(currentSettings["insetLapDecimalPlaces"])),
-      );
-    }
-    if (currentSettings["timeSubsecondThreshold"] !== undefined) {
-      currentSettings["timeSubsecondThreshold"] = Math.max(
-        0,
-        Number(currentSettings["timeSubsecondThreshold"]),
-      );
-    }
-    if (currentSettings["timeSubsecondDecimals"] !== undefined) {
-      currentSettings["timeSubsecondDecimals"] = Math.min(
-        3,
-        Math.max(0, Number(currentSettings["timeSubsecondDecimals"])),
-      );
-    }
-  }
-
-  private static sanitizeLastLapsSettings(currentSettings: any): void {
-    if (currentSettings["lastLapsCount"] !== undefined) {
-      const parsed = Number(currentSettings["lastLapsCount"]);
-      currentSettings["lastLapsCount"] =
-        !isNaN(parsed) && parsed > 0 ? Math.max(1, Math.round(parsed)) : 5;
-    }
-    if (currentSettings["lastLapsBorderWidth"] !== undefined) {
-      const parsed = Number(currentSettings["lastLapsBorderWidth"]);
-      currentSettings["lastLapsBorderWidth"] =
-        !isNaN(parsed) && parsed >= 0
-          ? Math.min(10, Math.max(0, Math.round(parsed)))
-          : (currentSettings["borderWidth"] ?? 1);
-    }
-    if (currentSettings["lastLapsBorderRadius"] !== undefined) {
-      const parsed = Number(currentSettings["lastLapsBorderRadius"]);
-      currentSettings["lastLapsBorderRadius"] =
-        !isNaN(parsed) && parsed >= 0
-          ? Math.min(32, Math.max(0, Math.round(parsed)))
-          : (currentSettings["borderRadius"] ?? 8);
-    }
-    if (currentSettings["lastLapsBorderMargin"] !== undefined) {
-      const parsed = Number(currentSettings["lastLapsBorderMargin"]);
-      currentSettings["lastLapsBorderMargin"] = !isNaN(parsed)
-        ? Math.min(100, Math.max(-50, Math.round(parsed)))
-        : 0;
-    }
-    if (currentSettings["lastLapsBestLapBorderWidth"] !== undefined) {
-      const parsed = Number(currentSettings["lastLapsBestLapBorderWidth"]);
-      currentSettings["lastLapsBestLapBorderWidth"] =
-        !isNaN(parsed) && parsed >= 0
-          ? Math.min(10, Math.max(0, Math.round(parsed)))
-          : 1;
-    }
-    if (currentSettings["lastLapsBestLapBorderRadius"] !== undefined) {
-      const parsed = Number(currentSettings["lastLapsBestLapBorderRadius"]);
-      currentSettings["lastLapsBestLapBorderRadius"] =
-        !isNaN(parsed) && parsed >= 0
-          ? Math.min(32, Math.max(0, Math.round(parsed)))
-          : 4;
-    }
+    return normalizeLaneColumnSettings(s);
   }
 
   public static sanitizeSettings(
     currentSettings: any,
     isCustomWidget: boolean,
   ): void {
-    this.sanitizeDecimalSettings(currentSettings, isCustomWidget);
-    this.sanitizeLastLapsSettings(currentSettings);
+    sanitizeLaneColumnSettings(currentSettings, isCustomWidget);
   }
 
   public static getPlacedInsetAnchors(
