@@ -240,6 +240,7 @@ jobs:
         continue-on-error: ${{ contains(needs.check-changes.outputs.tag, 'alpha') }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SERVER_AUTO_SHUTDOWN: "false"
         run: |
           set -e
           mkdir -p data_v3/server_temp
@@ -253,7 +254,7 @@ jobs:
             -Dbuild.dist.dir="$PROTO_DEST_DIR" \
             -DskipProtobuf=true \
             -Dexec.mainClass="com.antigravity.App" \
-            -Dexec.args="--headless --port=7070" \
+            -Dexec.args="--headless --no-auto-shutdown --port=7070" \
             -DLOG_DIR="$(pwd)/../data_v3" \
             -Dapp.data.dir="$(pwd)/../data_v3" \
             -Dde.flapdoodle.embed.io.tmpdir="$(pwd)/../data_v3/server_temp" \
