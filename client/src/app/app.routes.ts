@@ -1,25 +1,7 @@
 import { inject } from "@angular/core";
 import { ActivatedRouteSnapshot, ResolveFn, Routes } from "@angular/router";
-import { AssetManagerComponent } from "@app/components/asset-manager/asset-manager.component";
-import { CustomRotationEditorComponent } from "@app/components/asset-manager/custom-rotation-editor/custom-rotation-editor.component";
-import { CarEditorComponent } from "@app/components/car-editor/car-editor.component";
-import { CarStatsComponent } from "@app/components/car-stats/car-stats.component";
-import { DatabaseManagerComponent } from "@app/components/database-manager/database-manager.component";
-import { DisplayClient } from "@app/components/display-client/display-client";
-import { DriverEditorComponent } from "@app/components/driver-editor/driver-editor.component";
-import { EloExplorerComponent } from "@app/components/elo-explorer/elo-explorer.component";
-import { EventEditorComponent } from "@app/components/event-editor/event-editor.component";
-import { LayoutEditorComponent } from "@app/components/layout-editor/layout-editor.component";
-import { RaceEditorComponent } from "@app/components/race-editor/race-editor.component";
-import { DefaultRacedayComponent } from "@app/components/raceday/default-raceday.component";
 import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
-import { ModifyHeatsModalComponent } from "@app/components/raceday/modify-heats-modal/modify-heats-modal.component";
-import { RacedayComponent } from "@app/components/raceday/raceday.component";
 import { RacedaySetupComponent } from "@app/components/raceday-setup/raceday-setup.component";
-import { SeasonEditorComponent } from "@app/components/season-editor/season-editor.component";
-import { TeamEditorComponent } from "@app/components/team-editor/team-editor.component";
-import { TrackEditorComponent } from "@app/components/track-editor/track-editor.component";
-import { UIEditorComponent } from "@app/components/ui-editor/ui-editor.component";
 import { getCustomUiDisplayNameKey } from "@app/components/ui-editor/ui-editor-crud.helper";
 import { AuthGuard } from "@app/guards/auth.guard";
 import { DirtyCheckGuard } from "@app/guards/dirty-check.guard";
@@ -71,14 +53,20 @@ export const routes: Routes = [
   { path: "", redirectTo: "raceday-setup", pathMatch: "full" },
   {
     path: "raceday",
-    component: RacedayComponent,
+    loadComponent: () =>
+      import("@app/components/raceday/raceday.component").then(
+        (m) => m.RacedayComponent,
+      ),
     canDeactivate: [RacedayGuard],
     title: racedayTitleResolver,
     data: { animation: "RacedayPage" },
   },
   {
     path: "default-raceday",
-    component: DefaultRacedayComponent,
+    loadComponent: () =>
+      import("@app/components/raceday/default-raceday.component").then(
+        (m) => m.DefaultRacedayComponent,
+      ),
     canDeactivate: [RacedayGuard],
     title: racedayTitleResolver,
     data: { animation: "RacedayPage" },
@@ -91,20 +79,29 @@ export const routes: Routes = [
   },
   {
     path: "display-client",
-    component: DisplayClient,
+    loadComponent: () =>
+      import("@app/components/display-client/display-client").then(
+        (m) => m.DisplayClient,
+      ),
     title: "Display Client",
     data: { animation: "DisplayClientPage" },
   },
   {
     path: "asset-manager",
-    component: AssetManagerComponent,
+    loadComponent: () =>
+      import("@app/components/asset-manager/asset-manager.component").then(
+        (m) => m.AssetManagerComponent,
+      ),
     canActivate: [AuthGuard],
     title: "Asset Manager",
     data: { animation: "AssetManagerPage" },
   },
   {
     path: "custom-rotation-editor",
-    component: CustomRotationEditorComponent,
+    loadComponent: () =>
+      import("@app/components/asset-manager/custom-rotation-editor/custom-rotation-editor.component").then(
+        (m) => m.CustomRotationEditorComponent,
+      ),
     canActivate: [AuthGuard],
     canDeactivate: [DirtyCheckGuard],
     runGuardsAndResolvers: "always",
@@ -113,7 +110,10 @@ export const routes: Routes = [
   },
   {
     path: "driver-editor",
-    component: DriverEditorComponent,
+    loadComponent: () =>
+      import("@app/components/driver-editor/driver-editor.component").then(
+        (m) => m.DriverEditorComponent,
+      ),
     canActivate: [AuthGuard],
     canDeactivate: [DirtyCheckGuard],
     runGuardsAndResolvers: "always",
@@ -132,7 +132,10 @@ export const routes: Routes = [
   },
   {
     path: "team-editor",
-    component: TeamEditorComponent,
+    loadComponent: () =>
+      import("@app/components/team-editor/team-editor.component").then(
+        (m) => m.TeamEditorComponent,
+      ),
     canActivate: [AuthGuard],
     canDeactivate: [DirtyCheckGuard],
     runGuardsAndResolvers: "always",
@@ -141,7 +144,10 @@ export const routes: Routes = [
   },
   {
     path: "car-editor",
-    component: CarEditorComponent,
+    loadComponent: () =>
+      import("@app/components/car-editor/car-editor.component").then(
+        (m) => m.CarEditorComponent,
+      ),
     canActivate: [AuthGuard],
     canDeactivate: [DirtyCheckGuard],
     runGuardsAndResolvers: "always",
@@ -150,7 +156,10 @@ export const routes: Routes = [
   },
   {
     path: "car-stats",
-    component: CarStatsComponent,
+    loadComponent: () =>
+      import("@app/components/car-stats/car-stats.component").then(
+        (m) => m.CarStatsComponent,
+      ),
     title: "Car Stats",
     data: { animation: "CarStatsPage" },
   },
@@ -161,7 +170,10 @@ export const routes: Routes = [
   },
   {
     path: "track-editor",
-    component: TrackEditorComponent,
+    loadComponent: () =>
+      import("@app/components/track-editor/track-editor.component").then(
+        (m) => m.TrackEditorComponent,
+      ),
     canActivate: [AuthGuard],
     canDeactivate: [DirtyCheckGuard],
     runGuardsAndResolvers: "always",
@@ -170,7 +182,10 @@ export const routes: Routes = [
   },
   {
     path: "database-manager",
-    component: DatabaseManagerComponent,
+    loadComponent: () =>
+      import("@app/components/database-manager/database-manager.component").then(
+        (m) => m.DatabaseManagerComponent,
+      ),
     canActivate: [AuthGuard],
     title: "Database Manager",
     data: { animation: "DatabaseManagerPage" },
@@ -182,7 +197,10 @@ export const routes: Routes = [
   },
   {
     path: "event-editor",
-    component: EventEditorComponent,
+    loadComponent: () =>
+      import("@app/components/event-editor/event-editor.component").then(
+        (m) => m.EventEditorComponent,
+      ),
     canActivate: [AuthGuard],
     canDeactivate: [DirtyCheckGuard],
     runGuardsAndResolvers: "always",
@@ -196,7 +214,10 @@ export const routes: Routes = [
   },
   {
     path: "season-editor",
-    component: SeasonEditorComponent,
+    loadComponent: () =>
+      import("@app/components/season-editor/season-editor.component").then(
+        (m) => m.SeasonEditorComponent,
+      ),
     canActivate: [AuthGuard],
     canDeactivate: [DirtyCheckGuard],
     runGuardsAndResolvers: "always",
@@ -210,7 +231,10 @@ export const routes: Routes = [
   },
   {
     path: "race-editor",
-    component: RaceEditorComponent,
+    loadComponent: () =>
+      import("@app/components/race-editor/race-editor.component").then(
+        (m) => m.RaceEditorComponent,
+      ),
     canActivate: [AuthGuard],
     canDeactivate: [DirtyCheckGuard],
     runGuardsAndResolvers: "always",
@@ -219,7 +243,10 @@ export const routes: Routes = [
   },
   {
     path: "ui-editor",
-    component: UIEditorComponent,
+    loadComponent: () =>
+      import("@app/components/ui-editor/ui-editor.component").then(
+        (m) => m.UIEditorComponent,
+      ),
     canActivate: [AuthGuard],
     canDeactivate: [DirtyCheckGuard],
     runGuardsAndResolvers: "always",
@@ -228,7 +255,10 @@ export const routes: Routes = [
   },
   {
     path: "layout-editor",
-    component: LayoutEditorComponent,
+    loadComponent: () =>
+      import("@app/components/layout-editor/layout-editor.component").then(
+        (m) => m.LayoutEditorComponent,
+      ),
     canActivate: [AuthGuard],
     canDeactivate: [DirtyCheckGuard],
     runGuardsAndResolvers: "always",
@@ -242,44 +272,65 @@ export const routes: Routes = [
   },
   {
     path: "driver-station/:lane",
-    component: DefaultRacedayComponent,
+    loadComponent: () =>
+      import("@app/components/raceday/default-raceday.component").then(
+        (m) => m.DefaultRacedayComponent,
+      ),
     title: "Driver Station",
     data: { animation: "DriverStationPage" },
   },
   {
     path: "driver-view/:driverId",
-    component: DefaultRacedayComponent,
+    loadComponent: () =>
+      import("@app/components/raceday/default-raceday.component").then(
+        (m) => m.DefaultRacedayComponent,
+      ),
     title: "Driver View",
     data: { animation: "DriverViewPage" },
   },
   {
     path: "heat-results",
-    component: DefaultRacedayComponent,
+    loadComponent: () =>
+      import("@app/components/raceday/default-raceday.component").then(
+        (m) => m.DefaultRacedayComponent,
+      ),
     title: racedayTitleResolver,
     data: { animation: "HeatResultsPage", windowRole: "heat-results" },
   },
   {
     path: "modify-heats",
-    component: ModifyHeatsModalComponent,
+    loadComponent: () =>
+      import("@app/components/raceday/modify-heats-modal/modify-heats-modal.component").then(
+        (m) => m.ModifyHeatsModalComponent,
+      ),
     canActivate: [AuthGuard],
     title: "Modify Heats",
     data: { animation: "ModifyHeatsPage" },
   },
   {
     path: "race-results",
-    component: DefaultRacedayComponent,
+    loadComponent: () =>
+      import("@app/components/raceday/default-raceday.component").then(
+        (m) => m.DefaultRacedayComponent,
+      ),
     title: racedayTitleResolver,
     data: { animation: "RaceResultsPage", windowRole: "race-results" },
   },
   {
     path: "season-results",
-    component: DefaultRacedayComponent,
+    loadComponent: () =>
+      import("@app/components/raceday/default-raceday.component").then(
+        (m) => m.DefaultRacedayComponent,
+      ),
     title: racedayTitleResolver,
     data: { animation: "SeasonResultsPage", windowRole: "season-results" },
   },
   {
     path: "prediction-results",
-    component: DefaultRacedayComponent,
+    loadComponent: () =>
+      import("@app/components/raceday/default-raceday.component").then(
+        (m) => m.DefaultRacedayComponent,
+      ),
     title: racedayTitleResolver,
     data: {
       animation: "PredictionResultsPage",
@@ -288,19 +339,28 @@ export const routes: Routes = [
   },
   {
     path: "elo-rankings",
-    component: DefaultRacedayComponent,
+    loadComponent: () =>
+      import("@app/components/raceday/default-raceday.component").then(
+        (m) => m.DefaultRacedayComponent,
+      ),
     title: racedayTitleResolver,
     data: { animation: "EloRankingsPage", windowRole: "elo-rankings" },
   },
   {
     path: "elo-explorer",
-    component: EloExplorerComponent,
+    loadComponent: () =>
+      import("@app/components/elo-explorer/elo-explorer.component").then(
+        (m) => m.EloExplorerComponent,
+      ),
     title: "ELO Explorer",
     data: { animation: "EloExplorerPage" },
   },
   {
     path: "driver-results/:driverId",
-    component: DefaultRacedayComponent,
+    loadComponent: () =>
+      import("@app/components/raceday/default-raceday.component").then(
+        (m) => m.DefaultRacedayComponent,
+      ),
     title: racedayTitleResolver,
     data: { animation: "DriverResultsPage", windowRole: "driver-results" },
   },
