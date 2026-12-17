@@ -425,16 +425,13 @@ public class AssistantService {
       return applyRedirect(aiResponse, route, locale, snippets, recipes);
     }
 
+    boolean isLocalMode = "LOCAL".equals(modeUsed);
     boolean createNewRequest =
         EDITABLE_PAGES.contains(req.page)
             && !NON_CREATABLE_PAGES.contains(req.page)
             && (aiResponse.createNew || wantsNewEntity(req.question));
-    boolean missingRemoteChanges =
-        aiResponse.proposedChanges == null || aiResponse.proposedChanges.isEmpty();
     boolean synthesizeLocal =
-        ("LOCAL".equals(modeUsed) || missingRemoteChanges)
-            && wantsConfigurationChange(req.question)
-            && aiResponse.navigateTo == null;
+        isLocalMode && wantsConfigurationChange(req.question) && aiResponse.navigateTo == null;
     aiResponse.proposedChanges =
         validateProposedChanges(
             aiResponse.proposedChanges,
@@ -442,17 +439,19 @@ public class AssistantService {
             req.allowedFields,
             createNewRequest ? null : req.editorState,
             req.question,
-            synthesizeLocal);
+            synthesizeLocal,
+            isLocalMode);
     aiResponse.createNew = createNewRequest && !aiResponse.proposedChanges.isEmpty();
     aiResponse.answer =
         sanitizeEchoAnswer(
             aiResponse.answer, req.question, aiResponse.proposedChanges, aiResponse.createNew);
-    resolveTargetsAndNavigation(req, snippets, recipes, aiResponse);
+    resolveTargetsAndNavigation(req, route, snippets, recipes, aiResponse);
     return aiResponse;
   }
 
   private void resolveTargetsAndNavigation(
       AssistantAskRequest req,
+      AssistantPageMap.Route route,
       List<ScoredChunk> snippets,
       List<KnowledgeRecipe> recipes,
       AssistantAskResponse aiResponse) {
@@ -472,7 +471,8 @@ public class AssistantService {
               snippets,
               aiResponse.helpStepIds,
               aiResponse.proposedChanges,
-              req.question);
+              req.question,
+              route);
       if (aiResponse.navigateTo != null
           && (aiResponse.proposedChanges == null || aiResponse.proposedChanges.isEmpty())) {
         aiResponse.helpStepIds = new ArrayList<>();
@@ -992,7 +992,8 @@ public class AssistantService {
       List<AllowedFieldSpec> allowedFields,
       Map<String, Object> editorState,
       String question) {
-    return validateProposedChanges(incoming, page, allowedFields, editorState, question, false);
+    return validateProposedChanges(
+        incoming, page, allowedFields, editorState, question, false, true);
   }
 
   static List<ProposedChange> validateProposedChanges(
@@ -1002,6 +1003,24 @@ public class AssistantService {
       Map<String, Object> editorState,
       String question,
       boolean allowDirectSynthesis) {
+    return validateProposedChanges(
+        incoming,
+        page,
+        allowedFields,
+        editorState,
+        question,
+        allowDirectSynthesis,
+        allowDirectSynthesis);
+  }
+
+  static List<ProposedChange> validateProposedChanges(
+      List<ProposedChange> incoming,
+      String page,
+      List<AllowedFieldSpec> allowedFields,
+      Map<String, Object> editorState,
+      String question,
+      boolean allowDirectSynthesis,
+      boolean allowRegexAugmentation) {
     if (!EDITABLE_PAGES.contains(page) || allowedFields == null || allowedFields.isEmpty()) {
       return new ArrayList<>();
     }
@@ -1055,7 +1074,7 @@ public class AssistantService {
         deduped.put(targetPath, new ProposedChange(targetPath, coerced, change.reason));
       }
     }
-    if (!deduped.isEmpty() || allowDirectSynthesis) {
+    if (allowRegexAugmentation && (!deduped.isEmpty() || allowDirectSynthesis)) {
       augmentPromptRequirements(question, specByPath, editorState, deduped);
     }
     return new ArrayList<>(deduped.values());
@@ -1530,6 +1549,18 @@ public class AssistantService {
       List<String> helpStepIds,
       List<ProposedChange> proposedChanges,
       String question) {
+    return sanitizeNavigateTo(
+        navigateTo, currentPage, snippets, helpStepIds, proposedChanges, question, null);
+  }
+
+  static String sanitizeNavigateTo(
+      String navigateTo,
+      String currentPage,
+      List<ScoredChunk> snippets,
+      List<String> helpStepIds,
+      List<ProposedChange> proposedChanges,
+      String question,
+      AssistantPageMap.Route route) {
     if (helpStepIds != null) {
       for (String id : helpStepIds) {
         if (TOOLBAR_STEP_IDS.contains(id)) {
@@ -1540,11 +1571,15 @@ public class AssistantService {
     String clean = trimOrNull(navigateTo);
     String qLower = question != null ? question.toLowerCase(Locale.ROOT) : "";
     if (clean == null) {
-      return inferCrossPageNavigation(currentPage, snippets, helpStepIds, proposedChanges, qLower);
+      return inferCrossPageNavigation(
+          currentPage, snippets, helpStepIds, proposedChanges, qLower, route);
     }
     String targetSlug = clean.startsWith("/") ? clean.substring(1) : clean;
     if (currentPage != null && targetSlug.equals(currentPage)) {
       return null;
+    }
+    if (route != null && route.crossPage && targetSlug.equals(route.targetPage)) {
+      return clean;
     }
     String slugTopic = targetSlug.replace("-", " ");
     if (!slugTopic.isEmpty() && qLower.contains(slugTopic)) {
@@ -1575,7 +1610,8 @@ public class AssistantService {
       List<ScoredChunk> snippets,
       List<String> helpStepIds,
       List<ProposedChange> proposedChanges,
-      String qLower) {
+      String qLower,
+      AssistantPageMap.Route route) {
     boolean onlySetupMenuTargets =
         helpStepIds != null
             && !helpStepIds.isEmpty()
@@ -1586,9 +1622,6 @@ public class AssistantService {
     }
     if (AssistantUiTargetMatcher.isCrossPageTrackQuestion(currentPage, qLower)) {
       return "/track-editor";
-    }
-    if (snippets == null || snippets.isEmpty()) {
-      return null;
     }
     boolean asksWhereOrConfig =
         qLower.startsWith("where ")
@@ -1606,6 +1639,12 @@ public class AssistantService {
             || qLower.contains("factory reset")
             || qLower.contains("reset to factory");
     if (!asksWhereOrConfig) {
+      return null;
+    }
+    if (route != null && route.crossPage && route.targetPage != null) {
+      return "/" + route.targetPage;
+    }
+    if (snippets == null || snippets.isEmpty()) {
       return null;
     }
     KnowledgeChunk top = snippets.get(0).chunk;

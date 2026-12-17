@@ -373,7 +373,12 @@ public class KnowledgeBaseService {
             ? loaded.bundle.chunks
             : Collections.emptyList();
     List<String> baseTokens = tokenize(query);
-    List<String> synonymTokens = extractSynonymOnlyTokens(baseTokens);
+    // Semantic embeddings (@cf/baai/bge-m3) handle synonyms and multilingual equivalents online,
+    // so only fall back to the English synonym table when searching without vector embeddings.
+    List<String> synonymTokens =
+        (queryVector != null && vectorIndex != null)
+            ? Collections.emptyList()
+            : extractSynonymOnlyTokens(baseTokens);
     List<ScoredChunk> results = new ArrayList<>();
 
     for (KnowledgeChunk chunk : chunks) {

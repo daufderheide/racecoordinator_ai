@@ -583,15 +583,15 @@ public class AssistantServiceTest {
   }
 
   @Test
-  public void testHybridModeEnforcesExplicitNameAndSynthesizesMissingRemoteChanges()
+  public void testOnlineHybridPreservesRemoteProposedChangesWithoutRegexOverrides()
       throws Exception {
     List<String> modelReplies =
         Arrays.asList(
-            "{\"answer\":\"Prepared race.\",\"proposedChanges\":["
-                + "{\"path\":\"name\",\"value\":\"Generic Group Race\",\"reason\":\"LLM guess\"},"
+            "{\"answer\":\"Prepared race.\",\"createNew\":true,\"proposedChanges\":["
+                + "{\"path\":\"name\",\"value\":\"Custom Track Day\",\"reason\":\"LLM choice\"},"
                 + "{\"path\":\"heat_scoring.finish_value\",\"value\":20,\"reason\":\"20 laps\"}"
                 + "],\"helpStepIds\":[],\"navigateTo\":null}",
-            "{\"answer\":\"Configuring race.\",\"proposedChanges\":[],"
+            "{\"answer\":\"Ask me to clarify what you want changed.\",\"proposedChanges\":[],"
                 + "\"helpStepIds\":[],\"navigateTo\":null}");
     AtomicInteger callIdx = new AtomicInteger(0);
     AssistantService service =
@@ -620,46 +620,84 @@ public class AssistantServiceTest {
             spec("group_options.min_advancing", "number"),
             spec("group_options.allow_empty_lanes", "boolean"));
 
-    // 1. Overwrites non-placeholder LLM-guessed name with explicit quoted name
-    AssistantAskResponse overwritten = service.ask(req);
+    // 1. Online HYBRID keeps validated LLM changes without overwriting or injecting regex fields
+    AssistantAskResponse onlinePartial = service.ask(req);
+    assertEquals("HYBRID", onlinePartial.modeUsed);
+    assertTrue(onlinePartial.createNew);
     Map<String, Object> firstByPath = new HashMap<>();
-    for (ProposedChange c : overwritten.proposedChanges) {
+    for (ProposedChange c : onlinePartial.proposedChanges) {
       firstByPath.put(c.path, c.value);
     }
-    assertEquals("Assistant", firstByPath.get("name"));
-    assertEquals(Boolean.TRUE, firstByPath.get("group_options.enabled"));
-    assertEquals(Integer.valueOf(3), firstByPath.get("group_options.max_groups"));
-    assertEquals(Boolean.TRUE, firstByPath.get("group_options.allow_empty_lanes"));
-    assertEquals(Integer.valueOf(1), firstByPath.get("group_options.min_advancing"));
+    assertEquals("Custom Track Day", firstByPath.get("name"));
+    assertEquals(Integer.valueOf(20), firstByPath.get("heat_scoring.finish_value"));
+    assertFalse(firstByPath.containsKey("group_options.enabled"));
+    assertFalse(firstByPath.containsKey("group_options.max_groups"));
+    assertFalse(firstByPath.containsKey("group_options.allow_empty_lanes"));
+    assertFalse(firstByPath.containsKey("group_options.min_advancing"));
 
-    // 2. Synthesizes requirements when HYBRID returns empty proposedChanges
-    AssistantAskResponse synthesized = service.ask(req);
+    // 2. Online HYBRID does not synthesize regex changes when remote LLM returns empty []
+    AssistantAskResponse onlineEmpty = service.ask(req);
+    assertEquals("HYBRID", onlineEmpty.modeUsed);
+    assertFalse(onlineEmpty.createNew);
+    assertTrue(onlineEmpty.proposedChanges.isEmpty());
+  }
+
+  @Test
+  public void testLocalModeSynthesizesMissingRemoteChangesAndAlternateNamePhrasings()
+      throws Exception {
+    List<AllowedFieldSpec> allowedFields =
+        Arrays.asList(
+            spec("name", "string"),
+            spec("heat_scoring.finish_method", "string", "Lap", "Timed"),
+            spec("heat_scoring.finish_value", "number"),
+            spec("overall_scoring.ranking_method", "string", "LAP_COUNT", "AVERAGE_LAP"),
+            spec("group_options.enabled", "boolean"),
+            spec("group_options.max_groups", "number"),
+            spec("group_options.min_advancing", "number"),
+            spec("group_options.allow_empty_lanes", "boolean"));
+
+    // 1. LOCAL fallback synthesizes complex configuration requirements when remote is unreachable
+    AssistantService local =
+        new AssistantService(
+            kbService, configService, settingsPath, (url, h, b) -> new HttpResult(500, "{}"));
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.page = "race-editor";
+    req.locale = "en";
+    req.appVersion = "1.2.0";
+    req.question =
+        "Create a new race named \"Assistant\" that uses groups with maximum groups set to 3, "
+            + "allow empty lanes for groups, and max advance set to 1. "
+            + "Also make it a 20 lap race using average lap time for scoring.";
+    req.allowedFields = allowedFields;
+
+    AssistantAskResponse synthesized = local.ask(req);
+    assertEquals("LOCAL", synthesized.modeUsed);
     assertTrue(synthesized.createNew);
-    Map<String, Object> secondByPath = new HashMap<>();
+    Map<String, Object> synthesizedByPath = new HashMap<>();
     for (ProposedChange c : synthesized.proposedChanges) {
-      secondByPath.put(c.path, c.value);
+      synthesizedByPath.put(c.path, c.value);
     }
-    assertEquals("Assistant", secondByPath.get("name"));
-    assertEquals(Boolean.TRUE, secondByPath.get("group_options.enabled"));
-    assertEquals(Integer.valueOf(3), secondByPath.get("group_options.max_groups"));
-    assertEquals("Lap", secondByPath.get("heat_scoring.finish_method"));
-    assertEquals(Integer.valueOf(20), secondByPath.get("heat_scoring.finish_value"));
-    assertEquals("AVERAGE_LAP", secondByPath.get("overall_scoring.ranking_method"));
+    assertEquals("Assistant", synthesizedByPath.get("name"));
+    assertEquals(Boolean.TRUE, synthesizedByPath.get("group_options.enabled"));
+    assertEquals(Integer.valueOf(3), synthesizedByPath.get("group_options.max_groups"));
+    assertEquals(Boolean.TRUE, synthesizedByPath.get("group_options.allow_empty_lanes"));
+    assertEquals(Integer.valueOf(1), synthesizedByPath.get("group_options.min_advancing"));
+    assertEquals("Lap", synthesizedByPath.get("heat_scoring.finish_method"));
+    assertEquals(Integer.valueOf(20), synthesizedByPath.get("heat_scoring.finish_value"));
+    assertEquals("AVERAGE_LAP", synthesizedByPath.get("overall_scoring.ranking_method"));
 
-    // 3. Supports alternate explicit name phrasings when LLM omits changes
+    // 2. Supports alternate explicit name phrasings in LOCAL mode
     for (String prompt :
         Arrays.asList(
             "Create a new race, name it \"Assistant\", with 20 lap heats",
             "Create a new race with the name \"Assistant\" and 20 lap heats",
             "Create a new race named: Assistant with 20 lap heats")) {
-      AssistantService local =
-          new AssistantService(
-              kbService, configService, settingsPath, (url, h, b) -> new HttpResult(500, "{}"));
       AssistantAskRequest r = new AssistantAskRequest();
       r.page = "race-editor";
       r.question = prompt;
-      r.allowedFields = req.allowedFields;
+      r.allowedFields = allowedFields;
       AssistantAskResponse resp = local.ask(r);
+      assertEquals("LOCAL", resp.modeUsed);
       assertEquals(
           prompt,
           "Assistant",
@@ -1959,5 +1997,25 @@ public class AssistantServiceTest {
             "race-editor", "Comment fonctionne cette page ?"));
     assertTrue(AssistantUiTargetMatcher.isBugReportIntent("Wie melde ich einen Fehler?"));
     assertTrue(AssistantUiTargetMatcher.isEditUnlockIntent("Warum ist das schreibgeschützt?", ""));
+  }
+
+  @Test
+  public void testWhereEloRankingsOnRacedayNavigatesToEloExplorer() throws Exception {
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "Where do I configure driver ELO rankings?";
+    req.page = "raceday-setup";
+    req.locale = "en";
+
+    AssistantAskResponse inferredResp =
+        serviceReplying("{\"answer\":\"Use the ELO Explorer.\",\"proposedChanges\":[]}", null)
+            .ask(req);
+    assertEquals("/elo-explorer", inferredResp.navigateTo);
+
+    AssistantAskResponse modelResp =
+        serviceReplying(
+                "{\"answer\":\"Open ELO Explorer.\",\"navigateTo\":\"/elo-explorer\",\"proposedChanges\":[]}",
+                null)
+            .ask(req);
+    assertEquals("/elo-explorer", modelResp.navigateTo);
   }
 }
