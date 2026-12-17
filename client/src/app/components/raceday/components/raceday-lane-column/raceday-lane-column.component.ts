@@ -38,14 +38,7 @@ import { DriverHeatData } from "@app/race/driver_heat_data";
 import { CustomWidgetService } from "@app/services/custom-widget.service";
 import { GhostBenchmarkType } from "@app/services/ghost-pacing.service";
 import { TranslationService } from "@app/services/translation.service";
-import {
-  BadgeIndicatorSpec,
-  resolveBadgeIndicatorSpec,
-} from "@app/utils/badge-indicator.utils";
-import {
-  isColorLight,
-  resolveDriftBadgeTextColor,
-} from "@app/utils/color.utils";
+import { isColorLight } from "@app/utils/color.utils";
 
 import { RacedayLaneColumnBase } from "./raceday-lane-column.base";
 import {
@@ -65,23 +58,7 @@ import {
 } from "./raceday-lane-column.utils";
 import { LaneColumnAnchorHelper } from "./raceday-lane-column-anchor.helper";
 import { LaneColumnCustomWidgetHelper } from "./raceday-lane-column-custom-widget.helper";
-import {
-  getBadgeDisplayText,
-  getDriftDisplayText,
-  getDriftImageUrl,
-  getFalseStartDisplayText,
-  getInsetDriftImageUrl,
-  getMinLapTimeDisplayText,
-  isBadgeIndicatorActive,
-  isDriftActive,
-  isDriftIndicatorColumn,
-  isFalseStartActive,
-  isFalseStartIndicatorColumn,
-  isMinLapTimeActive,
-  isMinLapTimeIndicatorColumn,
-  resolveColumnBadgeSpec,
-  resolveLaneColumnKey,
-} from "./raceday-lane-column-drift.helper";
+import { resolveLaneColumnKey } from "./raceday-lane-column-drift.helper";
 import {
   isLaneColumnExtraGridRow,
   isOverallDataSource,
@@ -135,19 +112,8 @@ import {
   resolveIsVerticalLapsFlow,
   resolveVisibleLastLaps,
 } from "./raceday-lane-column-last-laps.helper";
-import {
-  isTechFlagProperty,
-  laneTechFlagTitle,
-  resolveLaneTechFlags,
-} from "./raceday-lane-column-tech-flag.helper";
 import { isNumericalOrTimeText } from "./raceday-lane-column-text-wrap.helper";
 import { LaneColumnViewportHelper } from "./raceday-lane-column-viewport.helper";
-import {
-  isLastLapTimeIndicatorProperty,
-  LastLapIndicatorResult,
-  resolveLastLapIndicatorResult,
-  resolveLastLapIndicatorTitle,
-} from "./raceday-last-lap-indicator.helper";
 
 export { HeatDataLapItem };
 
@@ -478,29 +444,11 @@ export class RacedayLaneColumnComponent
     );
   }
 
-  onAnchorClick(anchor: string, event: MouseEvent): void {
-    this.anchorHelper.onAnchorClick(anchor, event);
-  }
-  onCenterZoneClick(event: MouseEvent): void {
-    this.anchorHelper.onCenterZoneClick(event);
-  }
   get isUIEditorMode(): boolean {
     return this.passMemo.get(
       "isUIEditorMode",
       () => this.anchorHelper.isUIEditorMode,
     );
-  }
-  get isGridCellUnselected(): boolean {
-    return this.anchorHelper.isGridCellUnselected;
-  }
-  get isWidgetInGrid(): boolean {
-    return this.anchorHelper.isWidgetInGrid;
-  }
-  get isSelectedWidget(): boolean {
-    return this.anchorHelper.isSelectedWidget;
-  }
-  get shouldRenderAnchorDropGrid(): boolean {
-    return this.anchorHelper.shouldRenderAnchorDropGrid;
   }
 
   get isLapCountClickable(): boolean {
@@ -918,140 +866,6 @@ export class RacedayLaneColumnComponent
       this.columnKey.startsWith("overallGhostPacing") ||
       isOverallDataSource(this.settings, this.parent(), this.bindingMode);
     return resolvePacingBenchmarkType(this.columnKey, isOverall);
-  }
-
-  private readonly translateFn = (k: string) =>
-    this.translationService.translate(k);
-
-  get mainBadgeSpec(): BadgeIndicatorSpec | undefined {
-    return resolveColumnBadgeSpec(this.columnKey, this.widget());
-  }
-
-  get isDriftIndicatorColumn(): boolean {
-    return isDriftIndicatorColumn(this.columnKey, this.widget());
-  }
-
-  get isMinLapTimeIndicatorColumn(): boolean {
-    return isMinLapTimeIndicatorColumn(this.columnKey, this.widget());
-  }
-
-  get isFalseStartIndicatorColumn(): boolean {
-    return isFalseStartIndicatorColumn(this.columnKey, this.widget());
-  }
-
-  get isBadgeIndicatorColumn(): boolean {
-    return Boolean(this.mainBadgeSpec);
-  }
-
-  isDriftActive = () => isDriftActive(this.isUIEditorMode, this.targetDriver);
-
-  isMinLapTimeActive = () =>
-    isMinLapTimeActive(this.isUIEditorMode, this.targetDriver);
-
-  isFalseStartActive = () =>
-    isFalseStartActive(this.isUIEditorMode, this.targetDriver);
-
-  isMainBadgeActive(): boolean {
-    return isBadgeIndicatorActive(
-      this.mainBadgeSpec,
-      this.isUIEditorMode,
-      this.targetDriver,
-    );
-  }
-
-  isInsetBadgeActive(anchor: string): boolean {
-    return isBadgeIndicatorActive(
-      resolveBadgeIndicatorSpec(this.getInsetKey(anchor)),
-      this.isUIEditorMode,
-      this.targetDriver,
-    );
-  }
-
-  get driftImageUrl(): string {
-    return getDriftImageUrl(
-      this.settings,
-      this.isUIEditorMode,
-      this.dataService?.serverUrl,
-    );
-  }
-
-  readonly isTechFlagProperty = isTechFlagProperty;
-  readonly isLastLapTimeIndicatorProperty = isLastLapTimeIndicatorProperty;
-
-  getLastLapIndicatorResult(
-    key: string = this.columnKey,
-    anchor?: string,
-  ): LastLapIndicatorResult {
-    return resolveLastLapIndicatorResult(
-      key,
-      this.targetDriver,
-      this.parent(),
-      this.settings,
-      anchor,
-      this.isUIEditorMode,
-      this.targetIndex,
-    );
-  }
-
-  getLastLapIndicatorTitle = (result: LastLapIndicatorResult): string =>
-    resolveLastLapIndicatorTitle(result, this.translateFn);
-
-  /** Shown once the heat is over (#1262); always in the UI editor, as a preview. */
-  isTechFlagActive = (): boolean =>
-    this.isUIEditorMode || this.laneTechFlags.length > 0;
-
-  get laneTechFlags() {
-    return resolveLaneTechFlags(this.parent(), this.targetDriver);
-  }
-
-  get techFlagTitle(): string {
-    return laneTechFlagTitle(this.laneTechFlags, (k, p) =>
-      this.translationService.translate(k, p),
-    );
-  }
-
-  get driftDisplayText(): string {
-    return getDriftDisplayText(this.settings, this.translateFn);
-  }
-
-  get minLapTimeDisplayText(): string {
-    return getMinLapTimeDisplayText(this.settings, this.translateFn);
-  }
-
-  get falseStartDisplayText(): string {
-    return getFalseStartDisplayText(this.settings, this.translateFn);
-  }
-
-  get mainBadgeDisplayText(): string {
-    const spec = this.mainBadgeSpec;
-    return spec
-      ? getBadgeDisplayText(spec, this.settings, this.translateFn)
-      : "";
-  }
-
-  get mainBadgeClass(): string {
-    return this.mainBadgeSpec?.cssClass || "";
-  }
-
-  get mainBadgeTestId(): string {
-    return this.mainBadgeSpec?.testId || "";
-  }
-
-  get mainBadgeAlt(): string {
-    return this.mainBadgeSpec?.altText || "";
-  }
-
-  getDriftBadgeTextColor(badgeBg?: string): string {
-    return resolveDriftBadgeTextColor(this.backgroundColor, badgeBg);
-  }
-
-  getInsetDriftImageUrl(anchor: string): string {
-    return getInsetDriftImageUrl(
-      this.settings,
-      anchor,
-      this.isUIEditorMode,
-      this.dataService?.serverUrl,
-    );
   }
 
   getCustomWidgetComponent(key: string | undefined): any {
