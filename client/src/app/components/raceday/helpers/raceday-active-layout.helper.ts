@@ -201,6 +201,7 @@ export class RacedayActiveLayoutHelper {
   static clearLayoutMemoization(host: any): void {
     if (host) {
       host._memoizedLayoutInfo = null;
+      host.layoutCheckMemo?.invalidate?.();
     }
   }
 

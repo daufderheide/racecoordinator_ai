@@ -1,9 +1,11 @@
 import { DragDropModule } from "@angular/cdk/drag-drop";
 import { NgTemplateOutlet } from "@angular/common";
 import {
+  AfterViewChecked,
   AfterViewInit,
   ChangeDetectorRef,
   Component,
+  DoCheck,
   effect,
   ElementRef,
   HostBinding,
@@ -31,6 +33,7 @@ import {
 import { Observable, Subject, Subscription } from "rxjs";
 import { debounceTime } from "rxjs/operators";
 import { LoginDialogComponent } from "@app/components/login-dialog/login-dialog.component";
+import { isRaceKeptOpenRoute } from "@app/components/raceday/helpers/raceday-exit-routes";
 import { RacedaySlotcarsHelper } from "@app/components/raceday/helpers/raceday-slotcars.helper";
 import {
   RacedaySlotcarsDialogComponent,
@@ -154,7 +157,14 @@ export type { LapDisplayInfo } from "./helpers/raceday-column-layout.helper";
 })
 export class DefaultRacedayComponent
   extends DefaultRacedayActionsBase
-  implements OnInit, AfterViewInit, OnDestroy, OnChanges, CanComponentDeactivate
+  implements
+    OnInit,
+    AfterViewInit,
+    OnDestroy,
+    OnChanges,
+    CanComponentDeactivate,
+    DoCheck,
+    AfterViewChecked
 {
   showPdfExportDialog = false;
   defaultIncludeBackground = true;
@@ -692,12 +702,13 @@ export class DefaultRacedayComponent
   requestAbout = output<void>();
   private _isLayoutCustomizing = false;
   get isLayoutCustomizing(): boolean {
-    if (this.layoutCustomizing() !== undefined) {
-      return this.layoutCustomizing()!;
-    }
-    return this._isLayoutCustomizing;
+    return this.layoutCheckMemo.get(
+      "customizing",
+      () => this.layoutCustomizing() ?? this._isLayoutCustomizing,
+    );
   }
   set isLayoutCustomizing(val: boolean) {
+    this.layoutCheckMemo.invalidate();
     this._isLayoutCustomizing = val;
   }
 
@@ -828,6 +839,14 @@ export class DefaultRacedayComponent
       }
       this.cdr.markForCheck();
     }
+  }
+
+  ngDoCheck(): void {
+    this.layoutCheckMemo.begin();
+  }
+
+  ngAfterViewChecked(): void {
+    this.layoutCheckMemo.end();
   }
 
   ngOnInit() {
@@ -1031,16 +1050,7 @@ export class DefaultRacedayComponent
     if (nextState) {
       if (
         this.childWindowManagerService?.isRacePreservingRoute(nextState.url) ||
-        nextState.url.includes("/modify-heats") ||
-        nextState.url.includes("/team-editor") ||
-        nextState.url.includes("/team-manager") ||
-        nextState.url.includes("/driver-editor") ||
-        nextState.url.includes("/driver-manager") ||
-        nextState.url.includes("/ui-editor") ||
-        nextState.url.includes("/layout-editor") ||
-        nextState.url.includes("/layout-manager") ||
-        nextState.url.includes("/driver-station") ||
-        nextState.url.includes("/driver-view")
+        isRaceKeptOpenRoute(nextState.url)
       ) {
         return true;
       }
