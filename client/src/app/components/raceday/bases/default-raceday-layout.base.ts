@@ -25,6 +25,7 @@ import {
   ToolboxTheme,
 } from "@app/components/raceday/helpers/raceday-toolbox.helper";
 import { ToolboxGroup } from "@app/components/raceday/toolbox-group.helper";
+import { CheckPassMemo } from "@app/components/raceday/utils/check-pass-memo";
 import {
   GridResizeHandle,
   LaneGridBounds,
@@ -771,22 +772,37 @@ export abstract class DefaultRacedayLayoutBase {
     );
   }
 
+  /**
+   * Race Day perf: every grid cell asks for the active layout several times
+   * per check; work it out once per check pass of this page (the page
+   * component calls begin/end from ngDoCheck/ngAfterViewChecked).
+   */
+  readonly layoutCheckMemo = new CheckPassMemo();
+
   get currentRacedayLayout(): LayoutConfig | undefined {
-    return RacedayActiveLayoutHelper.getCurrentRacedayLayout(this);
+    return this.layoutCheckMemo.get("layout", () =>
+      RacedayActiveLayoutHelper.getCurrentRacedayLayout(this),
+    );
   }
   set currentRacedayLayout(layout: LayoutConfig | undefined) {
+    this.layoutCheckMemo.invalidate();
     RacedayActiveLayoutHelper.setCurrentRacedayLayout(this, layout);
   }
 
   get currentRacedayColumns(): string[] {
-    return RacedayActiveLayoutHelper.getCurrentRacedayColumns(this);
+    return this.layoutCheckMemo.get("columns", () =>
+      RacedayActiveLayoutHelper.getCurrentRacedayColumns(this),
+    );
   }
   set currentRacedayColumns(cols: string[]) {
+    this.layoutCheckMemo.invalidate();
     RacedayActiveLayoutHelper.setCurrentRacedayColumns(this, cols);
   }
 
   get currentColumnAnchors(): { [key: string]: AnchorPoint } {
-    return RacedayActiveLayoutHelper.getCurrentColumnAnchors(this);
+    return this.layoutCheckMemo.get("anchors", () =>
+      RacedayActiveLayoutHelper.getCurrentColumnAnchors(this),
+    );
   }
   set currentColumnAnchors(anchors: { [key: string]: AnchorPoint }) {
     RacedayActiveLayoutHelper.setCurrentColumnAnchors(this, anchors);
