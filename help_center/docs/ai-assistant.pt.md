@@ -48,7 +48,7 @@ Use uma chave pessoal gratuita do Gemini fora da cota comunitária e sem cobran�
 1. Acesse o [Google AI Studio](https://aistudio.google.com) e entre com uma conta Google comum.
 2. Clique em **Get API key** → **Create API key** em um projeto **sem** cartão de crédito nem conta de faturamento vinculada. *(Sem faturamento ativo, as requisições param no limite gratuito e nunca geram cobranças.)*
 3. No Race Coordinator AI, abra **Configurações do assistente** (`tune`), selecione **Google Gemini**, cole a chave e clique em **Salvar configurações**.
-4. **Seleção de modelo:** Deixe **Modelo** em branco para usar o padrão (`gemini-2.5-flash`), ou informe outro modelo gratuito compatível (ex.: `gemini-2.5-flash-lite`).
+4. **Seleção de modelo:** Deixe **Modelo** em branco para usar o padrão (`gemini-3.5-flash-lite`), ou informe outro modelo gratuito compatível (ex.: `gemini-2.5-flash-lite`).
 
 ### Groq (Chave de API gratuita) {: #groq-setup }
 

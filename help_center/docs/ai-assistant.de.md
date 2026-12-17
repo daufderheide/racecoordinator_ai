@@ -48,7 +48,7 @@ Mit einem eigenen kostenlosen Gemini-Schlüssel erhalten Sie KI-Antworten unabh�
 1. Öffnen Sie [Google AI Studio](https://aistudio.google.com) und melden Sie sich mit einem normalen Google-Konto an.
 2. Klicken Sie auf **Get API key** → **Create API key** in einem Projekt **ohne** verknüpfte Kreditkarte oder Google-Cloud-Abrechnungskonto. *(Ohne hinterlegte Abrechnung stoppen Anfragen am kostenlosen Limit und verursachen niemals Kosten.)*
 3. Öffnen Sie in Race Coordinator AI die **Assistent-Einstellungen** (`tune`), wählen Sie **Google Gemini**, fügen Sie den API-Schlüssel ein und klicken Sie auf **Einstellungen speichern**.
-4. **Modellauswahl:** Lassen Sie **Modell** leer für den Standard (`gemini-2.5-flash`) oder geben Sie ein anderes kostenlos verfügbares Gemini-Modell an (z. B. `gemini-2.5-flash-lite`).
+4. **Modellauswahl:** Lassen Sie **Modell** leer für den Standard (`gemini-3.5-flash-lite`) oder geben Sie ein anderes kostenlos verfügbares Gemini-Modell an (z. B. `gemini-2.5-flash-lite`).
 
 ### Groq (kostenloser API-Schlüssel) {: #groq-setup }
 

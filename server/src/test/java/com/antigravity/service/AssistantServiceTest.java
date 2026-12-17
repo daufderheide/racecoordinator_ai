@@ -146,17 +146,21 @@ public class AssistantServiceTest {
 
   @Test
   public void testGeminiByokSettingsMasksApiKeyAndCallsGeminiEndpoint() {
+    List<String> capturedUrls = new ArrayList<>();
+    List<String> capturedBodies = new ArrayList<>();
     AssistantService service =
         new AssistantService(
             kbService,
             configService,
             settingsPath,
             (url, h, body) -> {
+              capturedUrls.add(url);
+              capturedBodies.add(body);
               assertTrue(url.contains("generativelanguage.googleapis.com"));
               assertTrue(url.contains("key=my-secret-key"));
               return new HttpResult(
                   200,
-                  "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"{\\\"answer\\\":\\\"Gemini says hi\\\",\\\"proposedChanges\\\":[]}\"}]}}]}");
+                  "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"{\\\"answer\\\":\\\"Gemini says hi\\\",\\\"createNew\\\":true,\\\"proposedChanges\\\":[{\\\"path\\\":\\\"name\\\",\\\"value\\\":\\\"Winterpokal\\\",\\\"reason\\\":\\\"Name\\\"}]}\"}]}}]}");
             });
 
     AssistantSettings settings = new AssistantSettings();
@@ -167,11 +171,23 @@ public class AssistantServiceTest {
     assertTrue(view.hasApiKey);
 
     AssistantAskRequest req = new AssistantAskRequest();
-    req.question = "How does drift time work?";
+    req.question = "Erstelle ein neues Rennen namens 'Winterpokal'";
     req.page = "race-editor";
+    req.locale = "de";
+    req.allowedFields = Collections.singletonList(spec("name", "string"));
     AssistantAskResponse resp = service.ask(req);
     assertEquals("GEMINI", resp.modeUsed);
+    assertTrue(resp.createNew);
     assertEquals("Gemini says hi", resp.answer);
+    assertTrue(capturedUrls.get(0).contains("/models/gemini-3.5-flash-lite:generateContent"));
+    assertTrue(capturedBodies.get(0).contains("createNew"));
+    assertTrue(capturedBodies.get(0).contains("responseMimeType"));
+
+    settings.model = "gemma-3-27b-it";
+    service.updateSettings(settings);
+    service.ask(req);
+    assertTrue(capturedUrls.get(1).contains("/models/gemma-3-27b-it:generateContent"));
+    assertFalse(capturedBodies.get(1).contains("responseMimeType"));
   }
 
   @Test

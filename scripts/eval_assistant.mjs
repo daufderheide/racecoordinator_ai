@@ -297,8 +297,13 @@ function norm(s) {
     .trim();
 }
 
-export function evaluateResponseCase(evalCase, resp) {
+export function evaluateResponseCase(evalCase, resp, expectMode = null) {
   const failures = [];
+  if (expectMode && resp?.modeUsed !== expectMode) {
+    failures.push(
+      `Expected modeUsed=${expectMode}, got ${resp?.modeUsed || "?"}${resp?.fallbackReason ? ` (${resp.fallbackReason})` : ""}`,
+    );
+  }
   if (!resp || typeof resp.answer !== "string" || !resp.answer.trim()) {
     failures.push("Empty assistant answer");
     return failures;
@@ -369,52 +374,154 @@ export function evaluateResponseCase(evalCase, resp) {
   return failures;
 }
 
-async function main() {
-  const args = process.argv.slice(2);
-  if (args.includes("--help") || args.includes("-h")) {
-    console.log(
-      "Usage: node scripts/eval_assistant.mjs [--url http://localhost:7070] [--case <id>]",
-    );
-    return;
+function sleep(ms) {
+  return ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
+}
+
+export function parseCliArgs(argv, env = process.env) {
+  const readValue = (flag, fallback = null) => {
+    const idx = argv.indexOf(flag);
+    return idx >= 0 && argv[idx + 1] ? argv[idx + 1] : fallback;
+  };
+  const readNonNegInt = (flag, envKey, fallback) => {
+    const raw = readValue(flag, env?.[envKey]);
+    if (raw === undefined || raw === null || raw === "") {
+      return fallback;
+    }
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed >= 0 ? Math.floor(parsed) : fallback;
+  };
+  return {
+    help: argv.includes("--help") || argv.includes("-h"),
+    baseUrl: String(readValue("--url", "http://localhost:7070")).replace(/\/+$/, ""),
+    filterId: readValue("--case", null),
+    delayMs: readNonNegInt("--delay-ms", "EVAL_DELAY_MS", 0),
+    retries: readNonNegInt("--retries", "EVAL_RETRIES", 2),
+    retryDelayMs: readNonNegInt("--retry-delay-ms", "EVAL_RETRY_DELAY_MS", 8000),
+    caseRetries: readNonNegInt("--case-retries", "EVAL_CASE_RETRIES", 0),
+    expectMode: readValue("--expect-mode", env?.EVAL_EXPECT_MODE || null),
+  };
+}
+
+export function isTransientFallback(resp, expectMode = null) {
+  if (!resp || resp.modeUsed !== "LOCAL") {
+    return false;
   }
-
-  const urlIdx = args.indexOf("--url");
-  const baseUrl = (urlIdx >= 0 && args[urlIdx + 1] ? args[urlIdx + 1] : "http://localhost:7070").replace(
-    /\/+$/,
-    "",
-  );
-  const caseIdx = args.indexOf("--case");
-  const filterId = caseIdx >= 0 ? args[caseIdx + 1] : null;
-
-  const casesPath = path.join(ROOT_DIR, "assistant_kb", "eval_cases.json");
-  const allCases = JSON.parse(fs.readFileSync(casesPath, "utf8"));
-  const selected = filterId ? allCases.filter((c) => c.id === filterId) : allCases;
-  if (selected.length === 0) {
-    console.error(`No matching eval cases found${filterId ? ` for '${filterId}'` : ""}.`);
-    process.exit(1);
+  const reason = String(resp.fallbackReason || "").toLowerCase();
+  if (
+    /\b429\b|http 5\d\d|rate limit|timeout|timed out|unavailable|connection reset/.test(
+      reason,
+    )
+  ) {
+    return true;
   }
+  return Boolean(expectMode && expectMode !== "LOCAL" && reason.length > 0);
+}
 
-  let passed = 0;
-  for (const evalCase of selected) {
-    const started = Date.now();
-    let resp;
+export function computeRetryDelayMs(baseDelayMs, attemptIndex, isRateLimit = false) {
+  const base = Math.max(0, Number(baseDelayMs) || 0);
+  const exp = base * Math.pow(2, Math.max(0, attemptIndex));
+  return isRateLimit ? Math.round(exp * 1.5) : exp;
+}
+
+export async function fetchEvalCaseWithRetries(evalCase, options, deps = {}) {
+  const fetchFn = deps.fetchFn || fetch;
+  const sleepFn = deps.sleepFn || sleep;
+  const maxAttempts = 1 + (options.retries || 0);
+  let lastError = null;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     try {
-      const res = await fetch(`${baseUrl}/api/assistant/ask`, {
+      const res = await fetchFn(`${options.baseUrl}/api/assistant/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildAskPayload(evalCase)),
       });
+      if (res.status === 429 || res.status >= 500) {
+        const bodyText = await res.text();
+        lastError = new Error(`HTTP ${res.status} ${bodyText}`);
+        if (attempt + 1 < maxAttempts) {
+          await sleepFn(computeRetryDelayMs(options.retryDelayMs, attempt, res.status === 429));
+          continue;
+        }
+        throw lastError;
+      }
       if (!res.ok) {
         throw new Error(`HTTP ${res.status} ${await res.text()}`);
       }
-      resp = await res.json();
+      const resp = await res.json();
+      if (attempt + 1 < maxAttempts && isTransientFallback(resp, options.expectMode)) {
+        const is429 = /\b429\b|rate limit/i.test(String(resp.fallbackReason || ""));
+        await sleepFn(computeRetryDelayMs(options.retryDelayMs, attempt, is429));
+        continue;
+      }
+      return resp;
+    } catch (err) {
+      lastError = err;
+      if (attempt + 1 < maxAttempts) {
+        const is429 = /\b429\b/i.test(String(err?.message || ""));
+        await sleepFn(computeRetryDelayMs(options.retryDelayMs, attempt, is429));
+        continue;
+      }
+      throw lastError;
+    }
+  }
+  throw lastError || new Error("Evaluation request failed");
+}
+
+export async function runEvalCase(evalCase, options, deps = {}) {
+  const sleepFn = deps.sleepFn || sleep;
+  const maxCaseAttempts = 1 + (options.caseRetries || 0);
+  let lastFailures = [];
+  let lastResp = null;
+
+  for (let attempt = 0; attempt < maxCaseAttempts; attempt++) {
+    if (attempt > 0) {
+      await sleepFn(options.delayMs || 1000);
+    }
+    lastResp = await fetchEvalCaseWithRetries(evalCase, options, deps);
+    lastFailures = evaluateResponseCase(evalCase, lastResp, options.expectMode);
+    if (lastFailures.length === 0) {
+      return { resp: lastResp, failures: [] };
+    }
+  }
+  return { resp: lastResp, failures: lastFailures };
+}
+
+async function main() {
+  const opts = parseCliArgs(process.argv.slice(2));
+  if (opts.help) {
+    console.log(
+      "Usage: node scripts/eval_assistant.mjs [--url http://localhost:7070] [--case <id>] [--delay-ms 0] [--retries 2] [--retry-delay-ms 8000] [--case-retries 0] [--expect-mode GEMINI]",
+    );
+    return;
+  }
+
+  const casesPath = path.join(ROOT_DIR, "assistant_kb", "eval_cases.json");
+  const allCases = JSON.parse(fs.readFileSync(casesPath, "utf8"));
+  const selected = opts.filterId ? allCases.filter((c) => c.id === opts.filterId) : allCases;
+  if (selected.length === 0) {
+    console.error(`No matching eval cases found${opts.filterId ? ` for '${opts.filterId}'` : ""}.`);
+    process.exit(1);
+  }
+
+  let passed = 0;
+  for (let i = 0; i < selected.length; i++) {
+    const evalCase = selected[i];
+    if (i > 0 && opts.delayMs > 0) {
+      await sleep(opts.delayMs);
+    }
+    const started = Date.now();
+    let result;
+    try {
+      result = await runEvalCase(evalCase, opts);
     } catch (err) {
       console.error(`FAIL  [${evalCase.id}] Request failed: ${err.message}`);
       continue;
     }
 
     const elapsedMs = Date.now() - started;
-    const failures = evaluateResponseCase(evalCase, resp);
+    const { resp, failures } = result;
     if (failures.length === 0) {
       passed++;
       console.log(`PASS  [${evalCase.id}] (${resp.modeUsed || "?"}, ${elapsedMs}ms)`);

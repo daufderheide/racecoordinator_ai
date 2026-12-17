@@ -41,6 +41,11 @@ on:
         type: boolean
         required: false
         default: false
+      skip_assistant_eval:
+        description: 'Emergency skip: bypass AI Assistant live eval release gate'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -173,6 +178,7 @@ jobs:
           | **Tag** | \`$TAG\` |
           | **Version** | \`$VERSION\` |
           | **Prerelease** | \`$IS_PRE\` |
+          | **Skip Assistant Eval** | \`${{ github.event.inputs.skip_assistant_eval || 'false' }}\` |
           | **Should Build & Publish** | \`$SHOULD_RUN\` |
 
           EOF
@@ -183,6 +189,147 @@ jobs:
     uses: ./.github/workflows/ci.yml
     with:
       ref: ${{ needs.check-changes.outputs.commit_sha }}
+
+  eval-assistant:
+    needs: check-changes
+    if: ${{ needs.check-changes.outputs.should_run == 'true' && github.event.inputs.skip_assistant_eval != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Gemini API Key Secret
+        id: key_check
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then
+            echo "has_key=true" >> $GITHUB_OUTPUT
+          else
+            echo "::warning::GEMINI_API_KEY secret is not configured; skipping live AI Assistant evals."
+            echo "has_key=false" >> $GITHUB_OUTPUT
+          fi
+
+      - uses: actions/checkout@v4
+        if: ${{ steps.key_check.outputs.has_key == 'true' }}
+        with:
+          fetch-depth: 0
+          ref: ${{ needs.check-changes.outputs.commit_sha }}
+
+      - name: Setup Node
+        if: ${{ steps.key_check.outputs.has_key == 'true' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up JDK 17
+        if: ${{ steps.key_check.outputs.has_key == 'true' }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Install Protoc
+        if: ${{ steps.key_check.outputs.has_key == 'true' }}
+        uses: arduino/setup-protoc@v3
+        with:
+          version: "25.1"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Live AI Assistant Evals (Gemini BYOK)
+        id: run_eval
+        if: ${{ steps.key_check.outputs.has_key == 'true' }}
+        continue-on-error: ${{ contains(needs.check-changes.outputs.tag, 'alpha') }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -e
+          mkdir -p data_v3/server_temp
+          cd server
+          chmod +x generate_protos.sh
+          export PROTO_DEST_DIR="$(pwd)/target_eval"
+          mkdir -p "$PROTO_DEST_DIR"
+          ./generate_protos.sh --server-only
+
+          mvn validate compile exec:java \
+            -Dbuild.dist.dir="$PROTO_DEST_DIR" \
+            -DskipProtobuf=true \
+            -Dexec.mainClass="com.antigravity.App" \
+            -Dexec.args="--headless --port=7070" \
+            -DLOG_DIR="$(pwd)/../data_v3" \
+            -Dapp.data.dir="$(pwd)/../data_v3" \
+            -Dde.flapdoodle.embed.io.tmpdir="$(pwd)/../data_v3/server_temp" \
+            > ../assistant_eval_server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          cd ..
+          READY=false
+          for i in $(seq 1 90); do
+            if curl -sf http://localhost:7070/api/assistant/status >/dev/null 2>&1; then
+              READY=true
+              break
+            fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+              cat assistant_eval_server.log
+              echo "Server exited prematurely before becoming ready."
+              exit 1
+            fi
+            sleep 2
+          done
+          if [ "$READY" != "true" ]; then
+            cat assistant_eval_server.log
+            echo "Timed out waiting for headless server."
+            exit 1
+          fi
+
+          node -e '
+            const body = {
+              providerMode: "GEMINI",
+              apiKey: process.env.GEMINI_API_KEY,
+              model: "gemini-3.5-flash-lite",
+              autoUpdateKb: false
+            };
+            fetch("http://localhost:7070/api/assistant/settings", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body)
+            }).then(async r => {
+              if (!r.ok) {
+                throw new Error(`HTTP ${r.status} ${await r.text()}`);
+              }
+            }).catch(e => { console.error(e); process.exit(1); });
+          '
+
+          node scripts/eval_assistant.mjs \
+            --delay-ms 4500 \
+            --retries 3 \
+            --retry-delay-ms 10000 \
+            --case-retries 1 \
+            --expect-mode GEMINI
+
+      - name: Upload Server Log on Failure
+        if: ${{ failure() && steps.key_check.outputs.has_key == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: assistant-eval-server-log
+          path: assistant_eval_server.log
+          if-no-files-found: ignore
+
+      - name: Report Assistant Eval Status
+        if: ${{ always() }}
+        run: |
+          if [ "${{ needs.check-changes.outputs.should_run }}" != "true" ]; then
+            exit 0
+          fi
+          echo "### 🤖 AI Assistant Live Eval" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ steps.key_check.outputs.has_key }}" != "true" ]; then
+            echo "- ⏭️ **Skipped:** \`GEMINI_API_KEY\` secret is not configured." >> $GITHUB_STEP_SUMMARY
+          elif [ "${{ steps.run_eval.outcome }}" == "success" ]; then
+            echo "- ✅ **Passed** via \`gemini-3.5-flash-lite\`." >> $GITHUB_STEP_SUMMARY
+          elif [[ "${{ needs.check-changes.outputs.tag }}" == *"alpha"* ]]; then
+            echo "- ⚠️ **Non-blocking failure on alpha release** (\`${{ needs.check-changes.outputs.tag }}\`). Check the \`eval-assistant\` step logs." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "- ❌ **Blocked release:** Live AI Assistant eval failed on \`${{ needs.check-changes.outputs.tag }}\`." >> $GITHUB_STEP_SUMMARY
+          fi
 
   build-artifacts:
     needs: check-changes
@@ -369,8 +516,8 @@ jobs:
           path: release/RaceCoordinatorAI-Linux-ARM64.tar.gz
 
   publish-release:
-    needs: [check-changes, run-tests, build-windows, build-mac, build-linux, build-artifacts]
-    if: ${{ needs.check-changes.outputs.should_run == 'true' && github.event.inputs.skip_release != 'true' }}
+    needs: [check-changes, run-tests, eval-assistant, build-windows, build-mac, build-linux, build-artifacts]
+    if: ${{ !failure() && !cancelled() && needs.check-changes.outputs.should_run == 'true' && github.event.inputs.skip_release != 'true' }}
     runs-on: ubuntu-latest
     outputs:
       docs_updated_on_main: ${{ steps.push_docs.outputs.docs_updated_on_main }}

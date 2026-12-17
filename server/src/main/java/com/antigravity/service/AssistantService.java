@@ -702,7 +702,7 @@ public class AssistantService {
     if (cfg.apiKey == null || cfg.apiKey.isEmpty()) {
       throw new IOException("Gemini API key is not configured.");
     }
-    String model = cfg.model != null && !cfg.model.isEmpty() ? cfg.model : "gemini-2.5-flash";
+    String model = cfg.model != null && !cfg.model.isEmpty() ? cfg.model : "gemini-3.5-flash-lite";
     String url =
         "https://generativelanguage.googleapis.com/v1beta/models/"
             + model
@@ -715,7 +715,9 @@ public class AssistantService {
     Map<String, Object> content = new HashMap<>();
     content.put("parts", Collections.singletonList(part));
     Map<String, Object> generationConfig = new HashMap<>();
-    generationConfig.put("responseMimeType", "application/json");
+    if (!model.toLowerCase(Locale.ROOT).startsWith("gemma-")) {
+      generationConfig.put("responseMimeType", "application/json");
+    }
     generationConfig.put("temperature", 0.2);
 
     Map<String, Object> payload = new HashMap<>();
@@ -828,16 +830,18 @@ public class AssistantService {
         + locale
         + "' using ONLY the provided RC AI context (community or issue snippets have lower priority than RC AI Help Center docs). "
         + "In 'answer', explain the settings clearly and NEVER repeat or echo the user's question. "
+        + "Set 'createNew': true ONLY when the user explicitly asks to create a brand new entity (in any language, e.g., new race, track, driver, team, car, event, or season); otherwise false. Keep field 'path' values and enum string constants exact (do not translate schema identifiers or enums; translate only 'answer' and 'reason'). "
         + "Never set practice to true unless the user explicitly asks for practice or qualifying. "
         + "Only set 'name' when the user gives an explicit name (e.g. named 'Assistant') or asks to rename; words that describe the kind of race, like 'practice session', are not a name. "
         + "Use the 'RC AI page map' snippet to know which page does what. If the request belongs to a different page than the current one, propose no changes, say which page to open, and set navigateTo to it. "
-        + "When configuring driver groups (e.g. maximum of two groups), set both group_options.enabled = true and group_options.max_groups. "
+        + "When configuring driver groups (e.g. maximum of two groups), set both group_options.enabled = true and group_options.max_groups, plus any requested flags (group_options.balance, group_options.allow_empty_lanes, group_options.min_advancing). "
         + "Average lap scoring uses overall_scoring.ranking_method = 'AVERAGE_LAP'. "
-        + "Heat/race durations (e.g. 3 minutes = 180s) belong in heat_scoring.finish_method ('Timed') and heat_scoring.finish_value (seconds), NEVER min_lap_time. "
-        + "Omit proposedChanges whose values already match editorState. "
+        + "For lap races (e.g. '20 lap race'), set heat_scoring.finish_method='Lap' and heat_scoring.finish_value=20. Only use 'Timed' (seconds) for timed heat durations (e.g. '3 minute' = 180). Filter fast false hits with min_lap_time. "
+        + "Follow matching Curated Recipe snippets when applicable. "
+        + "Omit proposedChanges whose values already match editorState (unless creating a new item). "
         + "Never tell users to use 'Report a Bug' to reset data or restore defaults; factory resets belong in Database Manager ('/database-manager'), and recreating default layouts uses Add Layout (+) in Layout Editor ('/layout-editor'). "
         + "Do NOT set navigateTo when the feature is on the top toolbar (such as Report a Bug, Edit, Help) or not backed by snippets on another page. "
-        + "Return ONLY JSON with keys: answer (string), proposedChanges (array of {path,value,reason} ONLY when allowedFields is non-empty and using ONLY allowedFields paths), helpStepIds (string[] matching uiTargets id values for relevant controls/sections on the current page), navigateTo (string|null).\nContext:\n"
+        + "Return ONLY JSON with keys: answer (string), createNew (boolean), proposedChanges (array of {path,value,reason} ONLY when allowedFields is non-empty and using ONLY allowedFields paths), helpStepIds (up to 3 matching uiTargets id values, preferring specific controls over broad sections), navigateTo (string|null).\nContext:\n"
         + mapper.writeValueAsString(ctx)
         + "\n\nQuestion:\n"
         + req.question;

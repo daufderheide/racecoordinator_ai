@@ -48,7 +48,7 @@ Usa una clave gratuita de Gemini para obtener respuestas de IA fuera de la cuota
 1. Entra en [Google AI Studio](https://aistudio.google.com) con una cuenta normal de Google.
 2. Haz clic en **Get API key** → **Create API key** en un proyecto **sin** tarjeta ni cuenta de facturación vinculada. *(Sin facturación activa, las peticiones se detienen en el límite gratuito y nunca generan cobros.)*
 3. En Race Coordinator AI, abre **Ajustes del asistente** (`tune`), elige **Google Gemini**, pega la clave y pulsa **Guardar ajustes**.
-4. **Selección de modelo:** Deja **Modelo** vacío para usar `gemini-2.5-flash` por defecto, o escribe otro modelo gratuito compatible (por ejemplo, `gemini-2.5-flash-lite`).
+4. **Selección de modelo:** Deja **Modelo** vacío para usar `gemini-3.5-flash-lite` por defecto, o escribe otro modelo gratuito compatible (por ejemplo, `gemini-2.5-flash-lite`).
 
 ### Groq (Clave API gratuita) {: #groq-setup }
 
