@@ -7,6 +7,13 @@ import { Router } from "@angular/router";
 import { of } from "rxjs";
 import { DataService } from "@app/data.service";
 
+import deJson from "../../assets/i18n/de.json";
+import enJson from "../../assets/i18n/en.json";
+import esJson from "../../assets/i18n/es.json";
+import frJson from "../../assets/i18n/fr.json";
+import itJson from "../../assets/i18n/it.json";
+import nlJson from "../../assets/i18n/nl.json";
+import ptJson from "../../assets/i18n/pt.json";
 import { BugReportService } from "./bug-report.service";
 
 describe("BugReportService", () => {
@@ -123,5 +130,44 @@ describe("BugReportService", () => {
       issueNumber: 101,
       issueUrl: "https://github.com/daufderheide/racecoordinator_ai/issues/101",
     });
+  });
+
+  it("should have identical Report a Bug menu labels without ellipses across Raceday Setup, Raceday, and all 7 languages", () => {
+    const i18nFiles = [
+      { lang: "en", json: enJson },
+      { lang: "de", json: deJson },
+      { lang: "es", json: esJson },
+      { lang: "fr", json: frJson },
+      { lang: "it", json: itJson },
+      { lang: "nl", json: nlJson },
+      { lang: "pt", json: ptJson },
+    ];
+
+    for (const { lang, json } of i18nFiles) {
+      const rds = (json as Record<string, string>)["RDS_MENU_REPORT_BUG"];
+      const rd = (json as Record<string, string>)["RD_MENU_REPORT_BUG"];
+      const toolbar = (json as Record<string, string>)["TOOLBAR_REPORT_BUG"];
+
+      expect(rds)
+        .withContext(`RDS_MENU_REPORT_BUG in ${lang}.json`)
+        .toBeTruthy();
+      expect(rd).withContext(`RD_MENU_REPORT_BUG in ${lang}.json`).toBeTruthy();
+      expect(rds.endsWith("..."))
+        .withContext(`RDS_MENU_REPORT_BUG ellipsis in ${lang}.json`)
+        .toBeFalse();
+      expect(rd.endsWith("..."))
+        .withContext(`RD_MENU_REPORT_BUG ellipsis in ${lang}.json`)
+        .toBeFalse();
+      expect(rds)
+        .withContext(
+          `RDS_MENU_REPORT_BUG vs RD_MENU_REPORT_BUG in ${lang}.json`,
+        )
+        .toBe(rd);
+      expect(rds)
+        .withContext(
+          `RDS_MENU_REPORT_BUG vs TOOLBAR_REPORT_BUG in ${lang}.json`,
+        )
+        .toBe(toolbar);
+    }
   });
 });
