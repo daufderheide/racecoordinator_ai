@@ -70,7 +70,9 @@ public class Racing implements IRaceState {
         && scoring.getAllowFinish() != AllowFinish.None
         && scoring.getAllowFinish() != AllowFinish.NoneAutoSegments) {
       // For timed races, show checkered flag immediately when counter reaches 0
-      if (scoring.getFinishMethod() == FinishMethod.Timed && race.getRaceTime() <= 0) {
+      if (scoring.getFinishMethod() == FinishMethod.Timed
+          && scoring.getFinishValue() > 0
+          && race.getRaceTime() <= 0) {
         return IRaceState.resolveRaceFlag(race, "flag.heat_finishing", RaceFlag.CHECKERED);
       }
       // For lap-based races, show checkered when any driver finishes

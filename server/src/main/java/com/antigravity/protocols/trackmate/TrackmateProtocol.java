@@ -326,11 +326,11 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
   public void setLanePower(boolean on, int lane) {
     if (lane < 0) {
       for (int i = 0; i < getNumLanes(); i++) {
-        setLanePower(on, i);
+        super.setLanePower(on, i);
       }
-      return;
+    } else {
+      super.setLanePower(on, lane);
     }
-    super.setLanePower(on, lane);
     int bitmask = 0;
     for (int i = 0; i < getNumLanes(); i++) {
       Boolean lanePower = lastLanePower.get(i);
@@ -339,10 +339,17 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
         bitmask |= (1 << i);
       }
     }
+    boolean normallyClosed = config.normallyClosedRelays;
     // Use the complementary command ('n' for NO, 'f' for NC) with bitwise-inverted
-    // 8-bit mask so all-off (bitmask 0) transmits 255 instead of 0.
-    byte commandPrefix = config.normallyClosedRelays ? (byte) 0x66 : (byte) 0x6E; // 'f' or 'n'
+    // 8-bit mask so all-off (bitmask 0) transmits 255 instead of 0. When all 8 lanes are ON
+    // (wireBitmask == 0), flip back to the normal command with 255 because Trackmate hardware
+    // ignores lanes 1-7 when sent 'f0' or 'n0'.
+    byte commandPrefix = normallyClosed ? (byte) 0x66 : (byte) 0x6E; // 'f' or 'n'
     int wireBitmask = (~bitmask) & 0xFF;
+    if (wireBitmask == 0) {
+      commandPrefix = normallyClosed ? (byte) 0x6E : (byte) 0x66;
+      wireBitmask = 0xFF;
+    }
 
     String bitmaskStr = Integer.toString(wireBitmask);
     byte[] bitmaskBytes = bitmaskStr.getBytes(StandardCharsets.US_ASCII);
@@ -351,7 +358,7 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
         "Setting lane power. Requested ON: {}, 0-based LaneIndex: {}, NC: {}, Command: {}, Bitmask: {} (0x{}, bin: {})",
         on,
         lane,
-        config.normallyClosedRelays,
+        normallyClosed,
         (char) commandPrefix,
         bitmaskStr,
         String.format("%02X", wireBitmask),

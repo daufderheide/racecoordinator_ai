@@ -510,4 +510,23 @@ public class RacingTest {
     tickAt(System.nanoTime());
     verify(race, times(1)).broadcastTime();
   }
+
+  @Test
+  public void testGetFlagType_InfiniteTimedRaceAtZeroTimeIsGreen() {
+    racing.exit(race);
+    com.antigravity.models.Race infiniteTimedRace =
+        new com.antigravity.models.Race.Builder()
+            .withHeatScoring(
+                new HeatScoring(
+                    FinishMethod.Timed,
+                    0,
+                    HeatRanking.LAP_COUNT,
+                    HeatRankingTiebreaker.FASTEST_LAP_TIME,
+                    AllowFinish.Allow))
+            .build();
+    org.mockito.Mockito.doReturn(infiniteTimedRace).when(race).getRaceModel();
+    org.mockito.Mockito.doReturn(0.0f).when(race).getRaceTime();
+
+    assertEquals(RaceFlag.GREEN, racing.getFlagType(race));
+  }
 }
