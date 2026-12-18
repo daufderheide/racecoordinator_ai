@@ -9,12 +9,22 @@ import {
   viewChild,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { AssistantGuidedSetupComponent } from "@app/components/shared/assistant-guided-setup/assistant-guided-setup.component";
 import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
-import { AssistantService } from "@app/services/assistant.service";
+import {
+  AssistantMessage,
+  AssistantService,
+} from "@app/services/assistant.service";
+import {
+  detectGuidedSetupIntent,
+  detectGuidedSetupTopic,
+  GuidedFlowId,
+} from "@app/services/assistant-guided-setup";
+import { AssistantGuidedSetupService } from "@app/services/assistant-guided-setup.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import {
@@ -33,10 +43,12 @@ import {
     TranslatePipe,
     CustomSelectComponent,
     CustomOptionComponent,
+    AssistantGuidedSetupComponent,
   ],
 })
 export class AssistantDrawerComponent {
   readonly assistant = inject(AssistantService);
+  readonly guided = inject(AssistantGuidedSetupService);
   private readonly translationService = inject(TranslationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly markdownCache = new Map<string, MarkdownBlock[]>();
@@ -69,12 +81,18 @@ export class AssistantDrawerComponent {
       const settingsOpen = this.showSettings();
       const msgs = this.assistant.messages();
       const loading = this.assistant.isLoading();
+      const guidedKey = `${this.guided.flow() ?? ""}:${this.guided.stepIndex()}`;
       const container = this.messagesContainerEl()?.nativeElement;
-      if (!open || settingsOpen || !container || msgs.length === 0) {
+      if (
+        !open ||
+        settingsOpen ||
+        !container ||
+        (msgs.length === 0 && !this.guided.isActive())
+      ) {
         return;
       }
       const lastId = msgs[msgs.length - 1]?.id || "";
-      const stateKey = `${msgs.length}:${lastId}:${loading}`;
+      const stateKey = `${msgs.length}:${lastId}:${loading}:${guidedKey}`;
       if (stateKey === this.lastScrolledStateKey) {
         return;
       }
@@ -92,6 +110,10 @@ export class AssistantDrawerComponent {
   scrollMessagesIntoView(): void {
     const container = this.messagesContainerEl()?.nativeElement;
     const msgs = this.assistant.messages();
+    if (container && this.guided.isActive()) {
+      container.scrollTop = container.scrollHeight;
+      return;
+    }
     if (!container || msgs.length === 0) {
       return;
     }
@@ -226,6 +248,7 @@ export class AssistantDrawerComponent {
   communityHubUrlInput = "";
   kbBaseUrlInput = "";
   autoUpdateKb = true;
+  suggestGuided = true;
 
   getQuickPrompts(): string[] {
     const page = this.assistant.getActivePage();
@@ -248,11 +271,82 @@ export class AssistantDrawerComponent {
     ];
   }
 
+  /** The guided-setup chips shown first in an empty panel, per page. */
+  getGuidedChips(): { flow: GuidedFlowId; labelKey: string }[] {
+    const page = this.assistant.getActivePage();
+    if (page === "track-editor") {
+      return [
+        { flow: "track", labelKey: "ASSISTANT_GUIDE_START_TRACK" },
+        { flow: "hardware", labelKey: "ASSISTANT_GUIDE_START_HARDWARE" },
+        { flow: "laps", labelKey: "ASSISTANT_GUIDE_START_LAPS" },
+      ];
+    }
+    if (page === "car-editor") {
+      return [{ flow: "car", labelKey: "ASSISTANT_GUIDE_START_CAR" }];
+    }
+    if (page === "season-editor") {
+      return [{ flow: "season", labelKey: "ASSISTANT_GUIDE_START_SEASON" }];
+    }
+    if (page === "team-editor") {
+      return [{ flow: "team", labelKey: "ASSISTANT_GUIDE_START_TEAM" }];
+    }
+    return [
+      { flow: "race", labelKey: "ASSISTANT_GUIDE_START_RACE" },
+      { flow: "firstnight", labelKey: "ASSISTANT_GUIDE_START_FIRSTNIGHT" },
+    ];
+  }
+
+  startGuided(flow: GuidedFlowId): void {
+    this.guided.start(flow);
+  }
+
+  /**
+   * The guided setup to offer under an AI answer to a set-up question, or
+   * null. Not offered when the answer already proposes changes.
+   */
+  getGuidedOffer(msg: AssistantMessage): GuidedFlowId | null {
+    if (!this.canOfferUnder(msg) || this.guided.isActive()) return null;
+    const flow = detectGuidedSetupTopic(msg.query || "");
+    if (!flow || !this.guided.canSuggest(flow)) return null;
+    // Offer each setup once per chat: only under the first answer about it.
+    const first = this.assistant
+      .messages()
+      .find(
+        (m) =>
+          this.canOfferUnder(m) &&
+          detectGuidedSetupTopic(m.query || "") === flow,
+      );
+    return first?.id === msg.id ? flow : null;
+  }
+
+  private canOfferUnder(msg: AssistantMessage): boolean {
+    return (
+      msg.role === "assistant" &&
+      msg.modeUsed !== "ERROR" &&
+      !msg.proposedChanges?.length
+    );
+  }
+
+  /** Clears the chat; guided setups the user stopped may be offered again. */
+  clearChat(): void {
+    this.assistant.clearMessages();
+    this.guided.resetSuggestions();
+  }
+
   async sendQuestion(prompt?: string): Promise<void> {
     const text = (prompt ?? this.questionInput).trim();
     if (!text) return;
     if (!prompt) {
       this.questionInput = "";
+    }
+    const flow = prompt ? null : detectGuidedSetupIntent(text);
+    if (flow && this.guided.canSuggest(flow)) {
+      this.assistant.messages.update((msgs) => [
+        ...msgs,
+        { id: `guided-${Date.now()}`, role: "user", text },
+      ]);
+      this.guided.start(flow, text);
+      return;
     }
     await this.assistant.ask(text, Boolean(prompt));
     if (this.assistant.isOpen() && !this.showSettings()) {
@@ -264,6 +358,7 @@ export class AssistantDrawerComponent {
     const next = !this.showSettings();
     this.showSettings.set(next);
     this.settingsMessage.set(null);
+    this.suggestGuided = this.guided.suggestionsEnabled();
     if (next) {
       await Promise.all([
         this.assistant.loadSettings(),
@@ -301,6 +396,7 @@ export class AssistantDrawerComponent {
   async onSaveSettings(): Promise<void> {
     this.isSavingSettings.set(true);
     this.settingsMessage.set(null);
+    this.guided.setSuggestionsEnabled(this.suggestGuided);
     const ok = await this.assistant.saveSettings({
       providerMode: this.providerMode,
       apiKey: this.clearStoredApiKey

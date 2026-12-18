@@ -491,7 +491,16 @@ public class AssistantService {
     if (route == null || !route.crossPage || route.targetPage == null) {
       return false;
     }
-    return wantsConfigurationChange(question) || (proposed != null && !proposed.isEmpty());
+    return isChangeRequest(question) || (proposed != null && !proposed.isEmpty());
+  }
+
+  /**
+   * True when the user asks for something to be changed, used to decide whether a request that
+   * belongs to another page is redirected there. Questions ("What's the difference between a custom
+   * rotation set and a custom rotation?") are answered where they are asked.
+   */
+  static boolean isChangeRequest(String question) {
+    return AssistantPageMap.isChangeRequest(question);
   }
 
   /**

@@ -433,6 +433,50 @@ To share a layout with another club, export it here and send them the file; they
 
 Page: `layout-editor`
 
+### What is a layout? What happened to themes?
+
+A layout is the design of a race screen: which widgets are shown (lane columns, leaderboard, timer, heat list, flags) and where. Every race uses one layout, chosen in the Race Editor under General > Track and look > LAYOUT, for example RC AI, RC AI (Practice), RC AI (Fuel) or one you made.
+
+Themes are gone. What a theme used to do is now split: the screen design is the layout (Manage > Layouts), and the flag, start lamp and fuel images and the race sounds are set per race in the Race Editor under Images and Audio.
+
+Page: `layout-editor`
+
+### Can you make me a layout? I want a cool 4 lane layout
+
+I can't build a layout for you yet, but it's quick to do yourself in the Layout Editor (Manage > Layouts):
+1. Click Add (+) and pick a template: RC AI, Practice, Fuel, Driver Station or Empty Layout. The templates already fit your track's lanes.
+2. Or copy a layout you like with Copy (two squares) and change the copy.
+3. Click Edit (pencil), drag widgets from the Widget Library onto the canvas, and change a selected widget in Widget Configuration.
+4. Click Done Editing, then choose the layout for your race in the Race Editor under General > Track and look > LAYOUT.
+
+Got a layout file from someone else? Click Edit, then Import (arrow pointing down).
+
+Page: `layout-editor`
+
+### Does RC AI support a parallel port track interface?
+
+No. RC AI doesn't support parallel port interfaces. It works with these lap counters, added in the Track Editor under Interfaces: Arduino (Uno or Mega boards, home-built or bought), Trackmate, Phidget and DS timing systems. If your old setup used a parallel port, an Arduino wired to your existing sensors is the usual replacement.
+
+Page: `track-editor`
+
+### What exactly does Drift Time do?
+
+Drift Time (Race Editor > General, in seconds, 0.5 by default) is how long after the track power goes off (a pause, a yellow flag or the end of a heat) a car coasting over the start/finish sensor still gets its lap counted. Such a lap gets a DRIFT mark in the lap column and plays the drift sound. Make it longer if your cars often coast over the line just after the power is cut, shorter if laps are counted that shouldn't be.
+
+Page: `race-editor`
+
+### My timing hardware (lap counter) doesn't work. What do I check?
+
+Open the Track Editor (Manage > Tracks) and check in this order:
+1. Under Interfaces, is your lap counter there and does it show Connected? If not, check the USB cable and pick the right COM Port.
+2. Drive a car over a sensor and watch that lane's pin light up. No flash: check the wiring and that the pin is set to the right lane (Lap L1, L2…).
+3. It flashes but no lap counts? Check in the Race Editor under General that the race uses this track.
+4. Laps count twice or not at all on one lane: try the Normally Closed sensor switch and the Debounce time.
+
+On the Track Editor, the assistant's "Laps not counting? Fix it with me" and "Connect my lap counter with me" buttons walk you through this step by step.
+
+Page: `track-editor`
+
 ### Why does a race show a lock or warning icon on Race Day Setup, and why is Start Race disabled? (read-only, ignored settings, duplicate to run)
 
 A lock icon (`Read-Only`) means the race is locked against direct edits, and a warning icon (`Ignored Settings`) means some saved options aren't supported on the current track or database setup.

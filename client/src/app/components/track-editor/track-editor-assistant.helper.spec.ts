@@ -6,7 +6,10 @@ import {
   buildTrackUiTargets,
   cancelTrackDiffReview,
   finishTrackDiffReview,
+  formatTrackScale,
   resolveTrackHelpSteps,
+  startNewTrackWithReview,
+  withExistingLaneColors,
 } from "./track-editor-assistant.helper";
 
 describe("track-editor-assistant.helper", () => {
@@ -241,5 +244,110 @@ describe("track-editor-assistant.helper", () => {
       expect(ed.sectionsExpanded[rootKey]).toBeTrue();
       expect(ed.sectionsExpanded.main).toBeTrue();
     }
+  });
+
+  describe("guided setup for a new track", () => {
+    function guidedHost(): any {
+      return {
+        editingTrack: { entity_id: "t1", name: "Old Track" },
+        allTracks: [{ entity_id: "t1", name: "Old Track" }],
+        trackName: "Old Track",
+        numTrackSections: 100,
+        trackScale: 1 / 32,
+        lanes: [
+          {
+            entity_id: "a",
+            foreground_color: "#000",
+            background_color: "#fff",
+            length: 40,
+          },
+        ],
+        sectionsExpanded: { lanes: false },
+        diffReview: new DiffReviewController(),
+        getHelpSteps: () => [],
+      };
+    }
+
+    it("creates the track first and opens the review once it exists", () => {
+      const host = guidedHost();
+      host.startNewTrack = jasmine
+        .createSpy("startNewTrack")
+        .and.callFake(() => {
+          host.editingTrack = { entity_id: "t2", name: "New Track" };
+          host.lanes = [
+            {
+              entity_id: "f1",
+              foreground_color: "#111",
+              background_color: "#e00",
+              length: 100,
+            },
+          ];
+        });
+      const ctx = buildTrackEditorContext(host);
+      const lanes = [
+        {
+          entity_id: "lane-1",
+          foreground_color: "#fff",
+          background_color: "#e53935",
+          length: 32.8,
+        },
+        {
+          entity_id: "lane-2",
+          foreground_color: "#000",
+          background_color: "#ffffff",
+          length: 32.8,
+        },
+      ];
+      ctx.startReview!([{ path: "lanes", value: lanes }], { createNew: true });
+      expect(host.startNewTrack).toHaveBeenCalled();
+      expect(host.diffReview.items.length).toBe(0);
+
+      host._afterNewTrackCreated();
+      const item = host.diffReview.items.find((i: any) => i.path === "lanes");
+      expect(item.proposedValue[0].entity_id).toBe("f1");
+      expect(item.proposedValue[0].background_color).toBe("#e00");
+      expect(item.proposedValue[0].length).toBe(32.8);
+      expect(item.proposedValue[1].entity_id).toBe("lane-2");
+    });
+
+    it("shows track scales by their usual name in the review", () => {
+      expect(formatTrackScale(1 / 32)).toBe("1/32");
+      expect(formatTrackScale(1)).toBe("1/1");
+      expect(formatTrackScale(0.5)).toBe("0.5");
+      expect(formatTrackScale(undefined)).toBe("—");
+    });
+
+    it("does nothing when the editor cannot start a new track", () => {
+      expect(startNewTrackWithReview({}, [])).toBeFalse();
+    });
+
+    it("only merges lane colours into lane proposals", () => {
+      const host = guidedHost();
+      const out = withExistingLaneColors(host, [
+        { path: "name", value: "X" },
+        { path: "lanes", value: [{ background_color: "#123", length: 9 }] },
+      ]);
+      expect(out[0]).toEqual({ path: "name", value: "X" });
+      expect(out[1].value[0]).toEqual({
+        entity_id: "a",
+        foreground_color: "#000",
+        background_color: "#fff",
+        length: 9,
+      });
+      expect(
+        withExistingLaneColors({}, [{ path: "lanes", value: [{ x: 1 }] }])[0]
+          .value[0],
+      ).toEqual({ x: 1 });
+    });
+
+    it("does not drop unchanged values when the changes are for a new track", () => {
+      const host = guidedHost();
+      const ctx = buildTrackEditorContext(host);
+      const changes = [{ path: "track_scale", value: 1 / 32 }];
+      expect(
+        ctx.filterProposedChanges!(changes, { createNew: true }).length,
+      ).toBe(1);
+      expect(ctx.filterProposedChanges!(changes).length).toBe(0);
+    });
   });
 });

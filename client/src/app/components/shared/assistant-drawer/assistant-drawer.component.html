@@ -43,7 +43,7 @@
           class="ghost-icon-btn danger"
           [title]="'ASSISTANT_CLEAR_CHAT' | translate"
           [attr.aria-label]="'ASSISTANT_CLEAR_CHAT' | translate"
-          (click)="assistant.clearMessages()"
+          (click)="clearChat()"
         >
           <span class="material-icons">delete_sweep</span>
         </button>
@@ -192,6 +192,15 @@
           <span>{{ "ASSISTANT_AUTO_UPDATE_KB" | translate }}</span>
         </label>
 
+        <label class="setting-checkbox">
+          <input
+            type="checkbox"
+            id="assistant-suggest-guided"
+            [(ngModel)]="suggestGuided"
+          />
+          <span>{{ "ASSISTANT_GUIDE_SETTING_SUGGEST" | translate }}</span>
+        </label>
+
         @if (settingsMessage(); as msgKey) {
           <div class="settings-status-msg">{{ msgKey | translate }}</div>
         }
@@ -212,10 +221,23 @@
         id="assistant-messages"
         #messagesContainerEl
       >
-        @if (assistant.messages().length === 0) {
+        @if (assistant.messages().length === 0 && !guided.isActive()) {
           <div class="assistant-empty">
             <p>{{ "ASSISTANT_WELCOME" | translate }}</p>
             <div class="quick-prompts">
+              @for (chip of getGuidedChips(); track chip.flow) {
+                <button
+                  type="button"
+                  class="quick-prompt-chip guided-chip"
+                  [attr.data-flow]="chip.flow"
+                  (click)="startGuided(chip.flow)"
+                >
+                  <span class="material-icons" aria-hidden="true"
+                    >checklist</span
+                  >
+                  <span>{{ chip.labelKey | translate }}</span>
+                </button>
+              }
               @for (prompt of getQuickPrompts(); track prompt) {
                 <button
                   type="button"
@@ -414,6 +436,16 @@
                 }
 
                 <div class="msg-actions">
+                  @if (getGuidedOffer(msg); as offerFlow) {
+                    <button
+                      type="button"
+                      class="action-chip-btn guided-offer-btn"
+                      (click)="startGuided(offerFlow)"
+                    >
+                      <span class="material-icons">checklist</span>
+                      <span>{{ "ASSISTANT_GUIDE_OFFER" | translate }}</span>
+                    </button>
+                  }
                   @if (assistant.canStartFullTour(msg)) {
                     <button
                       type="button"
@@ -494,6 +526,10 @@
               }
             </div>
           </div>
+        }
+
+        @if (guided.isActive()) {
+          <app-assistant-guided-setup></app-assistant-guided-setup>
         }
 
         @if (assistant.isLoading()) {

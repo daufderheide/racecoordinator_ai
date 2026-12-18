@@ -1890,6 +1890,41 @@ public class AssistantServiceTest {
   }
 
   @Test
+  public void testQuestionsAreNotChangeRequests() {
+    assertFalse(
+        AssistantService.isChangeRequest(
+            "What's the difference between a custom rotation set and a custom rotation?"));
+    assertFalse(AssistantService.isChangeRequest("What is an audio set?"));
+    assertFalse(AssistantService.isChangeRequest("Is drift time in seconds?"));
+    assertFalse(AssistantService.isChangeRequest("Which interfaces can I set up"));
+    assertFalse(AssistantService.isChangeRequest("I have a question about image sets"));
+    assertFalse(AssistantService.isChangeRequest(null));
+  }
+
+  @Test
+  public void testRequestsAreChangeRequests() {
+    assertTrue(AssistantService.isChangeRequest("Set up a practice race"));
+    assertTrue(AssistantService.isChangeRequest("Can you set up a practice race?"));
+    assertTrue(AssistantService.isChangeRequest("I'd like to set up a practice session"));
+    assertTrue(AssistantService.isChangeRequest("Please create a new race named Club"));
+    assertTrue(AssistantService.isChangeRequest("add a custom rotation set"));
+  }
+
+  @Test
+  public void testDefinitionQuestionFromAnotherPageIsNotRedirected() {
+    AssistantPageMap.Route route =
+        new AssistantPageMap.Route("asset-manager", "Rotations live in the Asset Manager.", true);
+    assertFalse(
+        AssistantService.shouldRedirect(
+            route,
+            "What's the difference between a custom rotation set and a custom rotation?",
+            Collections.emptyList()));
+    assertTrue(
+        AssistantService.shouldRedirect(
+            route, "Create a custom rotation set", Collections.emptyList()));
+  }
+
+  @Test
   public void testHybridUsesCachedQueryEmbedOnlyWhenVectorIndexExistsAndNeverForByoProviders()
       throws Exception {
     Path cacheDir = tempFolder.newFolder("kb_hybrid_vec").toPath();

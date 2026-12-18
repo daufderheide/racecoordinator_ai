@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { DataService } from "@app/data.service";
 import { AssistantService } from "@app/services/assistant.service";
+import { GuidedFlowId } from "@app/services/assistant-guided-setup";
 import { TranslationService } from "@app/services/translation.service";
 
 import { AssistantDrawerComponent } from "./assistant-drawer.component";
@@ -403,5 +404,253 @@ describe("AssistantDrawerComponent", () => {
     ) as HTMLButtonElement;
     expect(reportChip).toBeTruthy();
     expect(reportChip.textContent).toContain("ASSISTANT_REPORT_RESPONSE_ISSUE");
+  });
+});
+
+describe("AssistantDrawerComponent guided setup", () => {
+  let fixture: ComponentFixture<AssistantDrawerComponent>;
+  let component: AssistantDrawerComponent;
+  let assistant: AssistantService;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AssistantDrawerComponent, NoopAnimationsModule],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: DataService, useValue: { baseUrl: "" } },
+        {
+          provide: TranslationService,
+          useValue: {
+            translate: (k: string) => k,
+            getCurrentLanguageValue: () => "en",
+          },
+        },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(AssistantDrawerComponent);
+    component = fixture.componentInstance;
+    assistant = TestBed.inject(AssistantService);
+    assistant.registerContext({
+      page: "race-editor",
+      getEditorState: () => ({}),
+      allowedFields: [],
+      startReview: () => {},
+    });
+    assistant.isOpen.set(true);
+  });
+
+  afterEach(() => {
+    component.guided.cancel();
+    component.guided.resetSuggestions();
+    localStorage.removeItem("rcai.assistant.suggestGuidedSetups");
+    component.guided.suggestionsEnabled.set(true);
+  });
+
+  it("shows the guided chip first and starts the race setup from it", () => {
+    fixture.detectChanges();
+    const chip = fixture.nativeElement.querySelector(
+      '.guided-chip[data-flow="race"]',
+    ) as HTMLButtonElement;
+    expect(chip.textContent).toContain("ASSISTANT_GUIDE_START_RACE");
+    chip.click();
+    fixture.detectChanges();
+    expect(component.guided.flow()).toBe("race");
+    expect(
+      fixture.nativeElement.querySelector("#assistant-guided-setup"),
+    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector(".assistant-empty")).toBeNull();
+  });
+
+  it("offers the track and lap counter setups on the track editor", () => {
+    assistant.registerContext({
+      page: "track-editor",
+      getEditorState: () => ({}),
+      allowedFields: [],
+    });
+    expect(component.getGuidedChips().map((c) => c.flow)).toEqual([
+      "track",
+      "hardware",
+      "laps",
+    ]);
+  });
+
+  it("offers the season and team walkthroughs on their pages", () => {
+    const pages: [string, GuidedFlowId][] = [
+      ["season-editor", "season"],
+      ["team-editor", "team"],
+    ];
+    for (const [page, flow] of pages) {
+      assistant.registerContext({
+        page,
+        getEditorState: () => ({}),
+        allowedFields: [],
+      });
+      expect(component.getGuidedChips().map((c) => c.flow)).toEqual([flow]);
+    }
+    assistant.registerContext({
+      page: "raceday-setup",
+      getEditorState: () => ({}),
+      allowedFields: [],
+    });
+    expect(component.getGuidedChips().map((c) => c.flow)).toEqual([
+      "race",
+      "firstnight",
+    ]);
+  });
+
+  it("offers the slotcar setup on the slotcar editor", () => {
+    assistant.registerContext({
+      page: "car-editor",
+      getEditorState: () => ({}),
+      allowedFields: [],
+    });
+    expect(component.getGuidedChips()).toEqual([
+      { flow: "car", labelKey: "ASSISTANT_GUIDE_START_CAR" },
+    ]);
+  });
+
+  it("answers a typed set-up request with the guided setup instead of the AI", async () => {
+    const askSpy = spyOn(assistant, "ask").and.resolveTo();
+    component.questionInput = "I want to set up a new race";
+    await component.sendQuestion();
+    expect(askSpy).not.toHaveBeenCalled();
+    expect(component.guided.flow()).toBe("race");
+    expect(assistant.messages().at(-1)?.text).toBe(
+      "I want to set up a new race",
+    );
+    expect(component.questionInput).toBe("");
+  });
+
+  it("still sends questions and quick prompts to the AI", async () => {
+    const askSpy = spyOn(assistant, "ask").and.resolveTo();
+    component.questionInput = "How do I set up a new race?";
+    await component.sendQuestion();
+    await component.sendQuestion("Set up a new race");
+    expect(askSpy).toHaveBeenCalledTimes(2);
+    expect(component.guided.isActive()).toBeFalse();
+  });
+
+  it("offers the guided setup under an AI answer to a set-up question", () => {
+    assistant.messages.set([
+      { id: "u1", role: "user", text: "How do I set up a new race?" },
+      {
+        id: "a1",
+        role: "assistant",
+        query: "How do I set up a new race?",
+        text: "Open the Race Editor and press Add.",
+        modeUsed: "HYBRID",
+      },
+    ]);
+    fixture.detectChanges();
+    const offer = fixture.nativeElement.querySelector(
+      ".guided-offer-btn",
+    ) as HTMLButtonElement;
+    expect(offer.textContent).toContain("ASSISTANT_GUIDE_OFFER");
+    offer.click();
+    fixture.detectChanges();
+    expect(component.guided.flow()).toBe("race");
+    expect(fixture.nativeElement.querySelector(".guided-offer-btn")).toBeNull();
+  });
+
+  it("does not offer it for other answers, errors or answers with changes", () => {
+    const base = { id: "a", role: "assistant" as const, text: "x" };
+    expect(
+      component.getGuidedOffer({ ...base, query: "How does drift time work?" }),
+    ).toBeNull();
+    expect(
+      component.getGuidedOffer({
+        ...base,
+        query: "Create a race",
+        modeUsed: "ERROR",
+      }),
+    ).toBeNull();
+    expect(
+      component.getGuidedOffer({
+        ...base,
+        query: "Create a race with 10 minute heats",
+        proposedChanges: [{ path: "name", value: "x" }],
+      }),
+    ).toBeNull();
+    expect(
+      component.getGuidedOffer({
+        id: "u",
+        role: "user",
+        text: "Create a race",
+      }),
+    ).toBeNull();
+    const track = { ...base, id: "t1", query: "How do I set up my track?" };
+    assistant.messages.set([track]);
+    expect(component.getGuidedOffer(track)).toBe("track");
+  });
+
+  it("sends a typed request to the AI once that setup was stopped", async () => {
+    const askSpy = spyOn(assistant, "ask").and.resolveTo();
+    component.questionInput = "I want to set up a new race";
+    await component.sendQuestion();
+    component.guided.stop();
+    component.questionInput = "I want to set up a new race";
+    await component.sendQuestion();
+    expect(askSpy).toHaveBeenCalledWith("I want to set up a new race", false);
+    expect(component.guided.isActive()).toBeFalse();
+  });
+
+  it("offers each setup once per chat and not after it was stopped", () => {
+    const answer = (id: string) => ({
+      id,
+      role: "assistant" as const,
+      query: "How do I set up a new race?",
+      text: "x",
+    });
+    assistant.messages.set([answer("a1"), answer("a2")]);
+    expect(component.getGuidedOffer(answer("a1"))).toBe("race");
+    expect(component.getGuidedOffer(answer("a2"))).toBeNull();
+    component.guided.start("race");
+    component.guided.stop();
+    expect(component.getGuidedOffer(answer("a1"))).toBeNull();
+    component.clearChat();
+    expect(assistant.messages()).toEqual([]);
+    expect(component.guided.canSuggest("race")).toBeTrue();
+  });
+
+  it("suggests nothing by itself when the switch is off", async () => {
+    const askSpy = spyOn(assistant, "ask").and.resolveTo();
+    component.guided.setSuggestionsEnabled(false);
+    component.questionInput = "I want to set up a new race";
+    await component.sendQuestion();
+    expect(askSpy).toHaveBeenCalled();
+    const answer = {
+      id: "a1",
+      role: "assistant" as const,
+      query: "How do I set up a new race?",
+      text: "x",
+    };
+    assistant.messages.set([answer]);
+    expect(component.getGuidedOffer(answer)).toBeNull();
+    // The chips stay: they only start a setup when someone taps them.
+    assistant.messages.set([]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector(".guided-chip")).not.toBeNull();
+  });
+
+  it("shows and saves the suggestions switch in the settings", async () => {
+    spyOn(assistant, "loadSettings").and.resolveTo();
+    spyOn(assistant, "loadStatus").and.resolveTo();
+    spyOn(assistant, "saveSettings").and.resolveTo(true);
+    await component.toggleSettings();
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector("#assistant-suggest-guided"),
+    ).not.toBeNull();
+    expect(component.suggestGuided).toBeTrue();
+    component.suggestGuided = false;
+    await component.onSaveSettings();
+    expect(component.guided.suggestionsEnabled()).toBeFalse();
+  });
+
+  it("scrolls to the guided card while it is open", () => {
+    component.guided.start("race");
+    fixture.detectChanges();
+    expect(() => component.scrollMessagesIntoView()).not.toThrow();
   });
 });
