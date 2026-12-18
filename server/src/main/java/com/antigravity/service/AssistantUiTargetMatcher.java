@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 /** Maps assistant questions, answers, and schema changes to concrete UI element IDs. */
 public final class AssistantUiTargetMatcher {
 
-  private static final Pattern WORD_PATTERN = Pattern.compile("[a-z0-9]+");
+  private static final Pattern WORD_PATTERN = Pattern.compile("[\\p{L}\\p{N}]+");
   private static final Pattern CROSS_PAGE_TRACK_CONFIG_PATTERN =
       Pattern.compile(
           "\\b(?:configure|config|set\\s*up|setup|edit|calibrate|wire|wiring|build|change)\\s+(?:my|the|a|your)?\\s*(?:slot\\s+)?tracks?\\b");
@@ -33,20 +33,37 @@ public final class AssistantUiTargetMatcher {
           "\\b(?:can't|cannot|can\\s+not|unable\\s+to|won't|not\\s+able\\s+to)\\b[^.?!]*\\bedit\\b");
   private static final Pattern ASSISTANT_CONFIG_PATTERN =
       Pattern.compile(
-          "\\b(?:ollama|gemini|groq|api\\s*key|apikey|provider\\s*mode|daily\\s*(?:quota|limit)|assistant\\s*settings|refresh\\s*kb|knowledge\\s*base|community\\s*(?:relay|hub)|workers\\s*ai|dev\\s*bypass)\\b");
+          "(?:\\b(?:ollama|gemini|groq|api[\\s-]*key|apikey|provider\\s*mode|daily\\s*(?:quota|limit)|assistant\\s*settings|refresh\\s*kb|knowledge\\s*base|community\\s*(?:relay|hub)|workers\\s*ai|dev\\s*bypass)\\b"
+              + "|(?:assistant|assistent|asistente|assistente).{0,24}(?:einstellung|konfigur|configur|param[eè]tr|impostazion|instelling|kontingent|cuota|limite)"
+              + "|(?:ollama|gemini|groq))",
+          Pattern.UNICODE_CASE);
   private static final Pattern OVERVIEW_INTENT_PATTERN =
       Pattern.compile(
-          "\\b(?:how\\s+(?:does|do)\\b[^.?!]*\\bwork\\b"
+          "(?:\\b(?:how\\s+(?:does|do)\\b[^.?!]*\\bwork\\b"
               + "|how\\s+do\\s+(?:i|you)\\s+use\\b"
               + "|what\\s+(?:is|does)\\b"
               + "|what\\s+can\\s+(?:i|you)\\s+do\\b"
               + "|(?:give|show|walk)\\s+me\\b[^.?!]*\\b(?:tour|overview|walkthrough|around)\\b"
               + "|show\\s+me\\s+around\\b"
-              + "|guided\\s+(?:tour|flow)\\b)");
+              + "|guided\\s+(?:tour|flow)\\b)\\b"
+              + "|wie\\s+funktioniert|wofür\\s+ist|überblick"
+              + "|c[oó]mo\\s+funciona|qu[eé]\\s+hace|vista\\s+general"
+              + "|comment\\s+fonctionne|[aà]\\s+quoi\\s+sert|visite\\s+guid[eé]e"
+              + "|come\\s+funziona|panoramica"
+              + "|hoe\\s+werkt|wat\\s+doet|overzicht"
+              + "|como\\s+funciona|vis[aã]o\\s+geral)",
+          Pattern.UNICODE_CASE);
   private static final Pattern GENERIC_PAGE_REF_PATTERN =
       Pattern.compile(
-          "\\b(?:this\\s+(?:page|editor|screen|view|tab|manager|explorer|tool)|here)\\b"
-              + "|\\b(?:guided\\s+(?:tour|flow)|walkthrough|show\\s+me\\s+around)\\b");
+          "(?:\\b(?:this\\s+(?:page|editor|screen|view|tab|manager|explorer|tool)|here)\\b"
+              + "|\\b(?:guided\\s+(?:tour|flow)|walkthrough|show\\s+me\\s+around)\\b"
+              + "|diese(?:r|s)?\\s+(?:seite|editor|ansicht|bereich)"
+              + "|est[ae]\\s+(?:p[aá]gina|editor|pantalla|vista)"
+              + "|cette\\s+page|cet\\s+[eé]diteur|cet\\s+[eé]cran"
+              + "|quest[ao]\\s+(?:pagina|editor|schermata)"
+              + "|deze\\s+pagina|deze\\s+editor|dit\\s+scherm"
+              + "|est[ae]\\s+(?:p[aá]gina|editor|tela))",
+          Pattern.UNICODE_CASE);
   private static final Set<String> CORE_LABEL_STRIP_PREFIXES =
       new HashSet<>(Arrays.asList("new", "add", "create", "manage", "select", "open"));
   private static final Set<String> STOP_WORDS =
@@ -258,7 +275,18 @@ public final class AssistantUiTargetMatcher {
         || qLower.contains("broken")
         || qLower.contains("defect")
         || qLower.contains("glitch")
-        || qLower.contains("feedback");
+        || qLower.contains("feedback")
+        || qLower.contains("fehler")
+        || qLower.contains("melde")
+        || qLower.contains("informar")
+        || qLower.contains("signaler")
+        || qLower.contains("problème")
+        || qLower.contains("segnal")
+        || qLower.contains("errore")
+        || qLower.contains("fout")
+        || qLower.contains("melden")
+        || qLower.contains("erro")
+        || qLower.contains("relatar");
   }
 
   static boolean isEditUnlockIntent(String question, String answer) {
@@ -275,7 +303,22 @@ public final class AssistantUiTargetMatcher {
         || combined.contains("edit button")
         || combined.contains("edit icon")
         || combined.contains("edit mode")
-        || combined.contains("toggle edit");
+        || combined.contains("toggle edit")
+        || combined.contains("schreibgeschützt")
+        || combined.contains("gesperrt")
+        || combined.contains("entsperren")
+        || combined.contains("solo lectura")
+        || combined.contains("bloquead")
+        || combined.contains("desbloqu")
+        || combined.contains("lecture seule")
+        || combined.contains("verrouill")
+        || combined.contains("déverrouill")
+        || combined.contains("sola lettura")
+        || combined.contains("bloccat")
+        || combined.contains("alleen-lezen")
+        || combined.contains("vergrendeld")
+        || combined.contains("ontgrendel")
+        || combined.contains("somente leitura");
   }
 
   private static List<String> collapseRedundantSectionChildren(

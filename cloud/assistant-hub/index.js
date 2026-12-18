@@ -5,8 +5,12 @@
  * so RC AI users get zero-setup conversational help and config suggestions.
  */
 
+const WORKER_VERSION = "2026-12-16.2";
 const DEFAULT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
+const DEFAULT_EMBED_MODEL = "@cf/baai/bge-m3";
 const DEFAULT_DAILY_LIMIT = 25;
+const DEFAULT_EMBED_DAILY_LIMIT = 150;
+const MAX_EMBED_BATCH_SIZE = 64;
 
 const VALID_ROUTES = [
   "/raceday-setup",
@@ -30,15 +34,16 @@ function jsonResponse(body, status = 200, extraHeaders = {}) {
       "Content-Type": "application/json; charset=utf-8",
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, X-RCAI-Installation-Id",
+      "Access-Control-Allow-Headers":
+        "Content-Type, X-RCAI-Installation-Id, X-RCAI-Dev-Token, X-RCAI-Embed-Token",
       ...extraHeaders,
     },
   });
 }
 
-function todayKey(clientKey) {
+function todayKey(clientKey, prefix = "rl") {
   const day = new Date().toISOString().slice(0, 10);
-  return `rl:${day}:${clientKey}`;
+  return `${prefix}:${day}:${clientKey}`;
 }
 
 export function extractJsonFromModelOutput(rawText) {
@@ -49,7 +54,12 @@ export function extractJsonFromModelOutput(rawText) {
   if (typeof rawText !== "string") {
     return null;
   }
-  const trimmed = rawText.trim();
+  const stripped = rawText
+    .replace(/<think>[\s\S]*?<\/think>/gi, "")
+    .replace(/<thought>[\s\S]*?<\/thought>/gi, "")
+    .replace(/<\|thought\|>[\s\S]*?(?:<\|\/thought\|>|<\|thought\|>)/gi, "")
+    .trim();
+  const trimmed = stripped || rawText.trim();
   try {
     return JSON.parse(trimmed);
   } catch {
@@ -74,39 +84,72 @@ export function extractJsonFromModelOutput(rawText) {
   }
 }
 
+function textFromCandidate(candidate) {
+  if (typeof candidate === "string") {
+    return candidate;
+  }
+  if (Array.isArray(candidate)) {
+    return candidate
+      .map((part) =>
+        typeof part === "string"
+          ? part
+          : typeof part?.text === "string"
+            ? part.text
+            : "",
+      )
+      .filter(Boolean)
+      .join("\n");
+  }
+  return "";
+}
+
 export function extractStructuredAiReply(aiResult) {
   if (!aiResult) {
     return { parsed: null, rawText: "" };
   }
 
   // Workers AI may return:
-  // 1) aiResult.response as an already-parsed object ({ answer, ... })
-  // 2) aiResult.response as a JSON/plain string
-  // 3) OpenAI-compatible aiResult.choices[0].message.content
-  // 4) Top-level { answer, ... } directly
+  // 1) aiResult.response as an already-parsed object ({ answer, ... }) or string
+  // 2) OpenAI-compatible aiResult.choices[0].message.content (string or parts array)
+  // 3) Top-level { answer, ... } directly
+  const msg = aiResult.choices?.[0]?.message;
   let candidate = null;
-  if (aiResult.response !== undefined && aiResult.response !== null) {
+  if (aiResult.response !== undefined && aiResult.response !== null && aiResult.response !== "") {
     candidate = aiResult.response;
-  } else if (aiResult.choices?.[0]?.message?.content !== undefined) {
-    candidate = aiResult.choices[0].message.content;
+  } else if (msg?.content !== undefined && msg?.content !== null && msg?.content !== "") {
+    candidate = msg.content;
   } else if (typeof aiResult.answer === "string") {
     candidate = aiResult;
   } else if (typeof aiResult === "string") {
     candidate = aiResult;
   }
 
-  const parsed = extractJsonFromModelOutput(candidate);
+  const candidateText = textFromCandidate(candidate);
+  const parsed = extractJsonFromModelOutput(
+    candidateText ? candidateText : candidate,
+  );
   if (parsed && typeof parsed.answer === "string") {
     return { parsed, rawText: parsed.answer };
   }
 
-  const rawText =
-    typeof candidate === "string"
-      ? candidate
-      : typeof aiResult.choices?.[0]?.message?.content === "string"
-        ? aiResult.choices[0].message.content
-        : "";
-  return { parsed: null, rawText };
+  if (candidateText) {
+    return { parsed: null, rawText: candidateText };
+  }
+
+  const reasoningFallback =
+    typeof msg?.reasoning_content === "string"
+      ? msg.reasoning_content
+      : typeof msg?.reasoning === "string"
+        ? msg.reasoning
+        : typeof aiResult.reasoning === "string"
+          ? aiResult.reasoning
+          : "";
+  const reasoningParsed = extractJsonFromModelOutput(reasoningFallback);
+  if (reasoningParsed && typeof reasoningParsed.answer === "string") {
+    return { parsed: reasoningParsed, rawText: reasoningParsed.answer };
+  }
+
+  return { parsed: null, rawText: "" };
 }
 
 function timingSafeEqualStrings(a, b) {
@@ -122,16 +165,13 @@ function timingSafeEqualStrings(a, b) {
   return diff === 0;
 }
 
-export function hasDevBypassAccess(request, env) {
-  const rawList = [env?.DEV_BYPASS_TOKENS, env?.DEV_BYPASS_TOKEN]
-    .filter((v) => typeof v === "string" && v.trim())
-    .join(",");
-  const tokens = rawList
+function matchHeaderTokenList(providedValue, rawList) {
+  const tokens = String(rawList || "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
   if (tokens.length === 0) return false;
-  const provided = String(request?.headers?.get("X-RCAI-Dev-Token") || "").trim();
+  const provided = String(providedValue || "").trim();
   if (!provided) return false;
   let matched = false;
   for (const token of tokens) {
@@ -140,6 +180,23 @@ export function hasDevBypassAccess(request, env) {
     }
   }
   return matched;
+}
+
+export function hasDevBypassAccess(request, env) {
+  const rawList = [env?.DEV_BYPASS_TOKENS, env?.DEV_BYPASS_TOKEN]
+    .filter((v) => typeof v === "string" && v.trim())
+    .join(",");
+  return matchHeaderTokenList(request?.headers?.get("X-RCAI-Dev-Token"), rawList);
+}
+
+export function hasEmbedAdminAccess(request, env) {
+  return (
+    hasDevBypassAccess(request, env) ||
+    matchHeaderTokenList(
+      request?.headers?.get("X-RCAI-Embed-Token"),
+      env?.EMBED_ADMIN_TOKEN,
+    )
+  );
 }
 
 export function resolveDailyLimit(env, clientKey) {
@@ -178,12 +235,22 @@ export async function readQuotaStatus(request, env, clientKey) {
   };
 }
 
-export async function checkAndIncrementQuota(env, clientKey) {
-  const limit = resolveDailyLimit(env, clientKey);
+export async function checkAndIncrementQuota(
+  env,
+  clientKey,
+  {
+    prefix = "rl",
+    overrideLimit = null,
+  } = {},
+) {
+  const limit =
+    overrideLimit !== null
+      ? overrideLimit
+      : resolveDailyLimit(env, clientKey);
   if (!env.ASSISTANT_LIMITS || !Number.isFinite(limit) || limit <= 0) {
     return { allowed: true, unlimited: true, remaining: null, limit: null };
   }
-  const key = todayKey(clientKey);
+  const key = todayKey(clientKey, prefix);
   const currentRaw = await env.ASSISTANT_LIMITS.get(key);
   const current = currentRaw ? Number(currentRaw) : 0;
   if (current >= limit) {
@@ -213,12 +280,14 @@ export function buildSystemPrompt(payload) {
     "Return ONLY valid JSON with this exact shape:",
     "{",
     '  "answer": "Clear, helpful response in the user\'s language.",',
+    '  "createNew": false,',
     '  "proposedChanges": [ { "path": "field.path", "value": <newValue>, "reason": "short why" } ],',
     '  "helpStepIds": [],',
     '  "navigateTo": null',
     "}",
     "Rules:",
-    "- Write a helpful, natural explanation of what the settings do in 'answer' — NEVER repeat or echo the user's question.",
+    "- Write a helpful, natural explanation of what the settings do in 'answer' in the preferred response language — NEVER repeat or echo the user's question.",
+    "- Set 'createNew': true ONLY when the user explicitly asks to create a brand new entity (in any language, e.g., new race, track, driver, team, car, event, or season); otherwise false. Keep field 'path' values and enum string constants exact (do not translate schema identifiers or enums; translate only 'answer' and 'reason').",
     "- Only emit proposedChanges when allowedFields is non-empty for the current page (race-editor, track-editor, driver-editor, team-editor, car-editor, event-editor, season-editor, or ui-editor) and the user asks you to configure, create, or change settings, using ONLY allowed schema paths.",
     "- Only include { \"path\": \"name\", ... } when the user gives an explicit name (e.g. a race named \"Assistant\") or asks to rename. Words that describe the kind of race, like \"practice session\", are not a name.",
     "- Use the \"RC AI page map\" snippet to know which page does what. If the request belongs to a different page than the current one, emit NO proposedChanges, say which page to open, and set navigateTo to that page.",
@@ -247,7 +316,9 @@ export async function handleRequest(request, env) {
     return jsonResponse({
       status: "ok",
       service: "rcai-assistant-hub",
+      version: WORKER_VERSION,
       model: env.AI_MODEL || DEFAULT_MODEL,
+      embedModel: env.EMBED_MODEL || DEFAULT_EMBED_MODEL,
     });
   }
 
@@ -264,6 +335,10 @@ export async function handleRequest(request, env) {
       remaining: status.remaining,
       limit: status.limit,
     });
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/assistant/embed") {
+    return handleEmbedRequest(request, env);
   }
 
   if (request.method !== "POST" || url.pathname !== "/api/assistant/ask") {
@@ -328,7 +403,7 @@ export async function handleRequest(request, env) {
   });
 
   const model = env.AI_MODEL || DEFAULT_MODEL;
-  const aiResult = await env.AI.run(model, {
+  const runOptions = {
     messages: [
       { role: "system", content: systemPrompt },
       {
@@ -336,9 +411,13 @@ export async function handleRequest(request, env) {
         content: `Context:\n${contextText}\n\nUser Question:\n${question}`,
       },
     ],
-    max_tokens: 900,
+    max_tokens: 1200,
     temperature: 0.2,
-  });
+  };
+  if (/gemma-4|qwen3/i.test(model)) {
+    runOptions.chat_template_kwargs = { enable_thinking: false };
+  }
+  const aiResult = await env.AI.run(model, runOptions);
 
   const { parsed, rawText } = extractStructuredAiReply(aiResult);
   if (parsed) {
@@ -350,6 +429,7 @@ export async function handleRequest(request, env) {
         : null;
     return jsonResponse({
       answer: parsed.answer,
+      createNew: parsed.createNew === true,
       proposedChanges: Array.isArray(parsed.proposedChanges)
         ? parsed.proposedChanges
         : [],
@@ -361,11 +441,134 @@ export async function handleRequest(request, env) {
     });
   }
 
-  return jsonResponse({
+  const fallbackBody = {
     answer: rawText || "Sorry, I could not generate a structured response.",
+    createNew: false,
     proposedChanges: [],
     helpStepIds: [],
     navigateTo: null,
+    remainingQuota: quota.remaining,
+    dailyLimit: quota.limit ?? null,
+    quotaUnlimited: Boolean(quota.unlimited),
+  };
+  if (
+    !rawText &&
+    hasDevBypassAccess(request, env) &&
+    url.searchParams.get("debug") === "1"
+  ) {
+    fallbackBody.debugRaw = JSON.stringify(aiResult).slice(0, 600);
+  }
+  return jsonResponse(fallbackBody);
+}
+
+function extractEmbeddingVectors(embedResult) {
+  if (!embedResult) return [];
+  if (Array.isArray(embedResult.data)) {
+    if (embedResult.data.length === 0) return [];
+    if (Array.isArray(embedResult.data[0])) {
+      return embedResult.data;
+    }
+    if (typeof embedResult.data[0] === "number") {
+      return [embedResult.data];
+    }
+    if (Array.isArray(embedResult.data[0]?.embedding)) {
+      return embedResult.data.map((d) => d.embedding);
+    }
+  }
+  if (Array.isArray(embedResult.embeddings)) {
+    return embedResult.embeddings;
+  }
+  return [];
+}
+
+async function handleEmbedRequest(request, env) {
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return jsonResponse({ error: "Invalid JSON body" }, 400);
+  }
+
+  const installId =
+    request.headers.get("X-RCAI-Installation-Id") ||
+    payload?.installationId ||
+    request.headers.get("CF-Connecting-IP") ||
+    "anonymous";
+  const blocked = String(env.BLOCKED_INSTALLATIONS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (blocked.includes(installId)) {
+    return jsonResponse({ error: "Installation blocked" }, 403);
+  }
+
+  const isAdmin = hasEmbedAdminAccess(request, env);
+  const isBatch = Array.isArray(payload?.texts);
+  if (isBatch) {
+    if (!isAdmin) {
+      return jsonResponse(
+        { error: "Batch embeddings require valid admin token" },
+        403,
+      );
+    }
+    const texts = payload.texts
+      .map((t) => (typeof t === "string" ? t.trim() : ""))
+      .filter((t) => t.length > 0 && t.length <= 4000);
+    if (texts.length === 0 || texts.length > MAX_EMBED_BATCH_SIZE) {
+      return jsonResponse(
+        {
+          error: `texts must contain 1-${MAX_EMBED_BATCH_SIZE} non-empty strings (<=4000 chars each)`,
+        },
+        400,
+      );
+    }
+    if (!env.AI || typeof env.AI.run !== "function") {
+      return jsonResponse({ error: "Workers AI binding not configured" }, 503);
+    }
+    const embedModel = env.EMBED_MODEL || DEFAULT_EMBED_MODEL;
+    const raw = await env.AI.run(embedModel, { text: texts });
+    const vectors = extractEmbeddingVectors(raw);
+    return jsonResponse({
+      model: embedModel,
+      vectors,
+      dimensions: vectors[0]?.length || 0,
+    });
+  }
+
+  const text = typeof payload?.text === "string" ? payload.text.trim() : "";
+  if (!text || text.length > 1500) {
+    return jsonResponse({ error: "text is required (1-1500 chars)" }, 400);
+  }
+  const embedLimit = Number(env.EMBED_DAILY_LIMIT || DEFAULT_EMBED_DAILY_LIMIT);
+  const quota = isAdmin
+    ? { allowed: true, unlimited: true, remaining: null, limit: null }
+    : await checkAndIncrementQuota(env, installId, {
+        prefix: "eb",
+        overrideLimit: embedLimit,
+      });
+  if (!quota.allowed) {
+    return jsonResponse(
+      {
+        error: "DAILY_EMBED_QUOTA_EXCEEDED",
+        message: "Daily query embedding limit reached; falling back to keyword search.",
+        remaining: 0,
+        dailyLimit: quota.limit ?? null,
+      },
+      429,
+    );
+  }
+  if (!env.AI || typeof env.AI.run !== "function") {
+    return jsonResponse({ error: "Workers AI binding not configured" }, 503);
+  }
+
+  const embedModel = env.EMBED_MODEL || DEFAULT_EMBED_MODEL;
+  const raw = await env.AI.run(embedModel, { text: [text] });
+  const vectors = extractEmbeddingVectors(raw);
+  const vector = vectors[0] || [];
+  return jsonResponse({
+    model: embedModel,
+    vector,
+    dimensions: vector.length,
     remainingQuota: quota.remaining,
     dailyLimit: quota.limit ?? null,
     quotaUnlimited: Boolean(quota.unlimited),

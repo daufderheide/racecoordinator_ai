@@ -527,5 +527,64 @@
     "locale": "en",
     "question": "How do I set up my timing hardware, it doesn't work!",
     "topKbChunksInclude": ["does it show Connected"]
+  },
+  {
+    "id": "de-race-create-20laps-named",
+    "page": "race-editor",
+    "locale": "de",
+    "question": "Erstelle ein neues Rennen namens \"Winterpokal\" mit 20 Runden",
+    "topKbChunkUrlsInclude": ["/help/de/race-editor/"],
+    "expectedCreateNew": true,
+    "proposedChangesInclude": {
+      "name": "Winterpokal",
+      "heat_scoring.finish_method": "Lap",
+      "heat_scoring.finish_value": 20
+    },
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "es-race-practice-session",
+    "page": "race-editor",
+    "locale": "es",
+    "question": "Configura una carrera de práctica sin puntuación",
+    "topKbChunkUrlsInclude": ["/help/es/race-editor/"],
+    "proposedChangesInclude": {
+      "practice": true
+    },
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "de-race-drift-time",
+    "page": "race-editor",
+    "locale": "de",
+    "question": "Wie funktioniert Driftzeit?",
+    "topKbChunkUrlsInclude": ["/help/de/race-editor/"],
+    "expectedFullTour": false,
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "fr-race-overview-tour",
+    "page": "race-editor",
+    "locale": "fr",
+    "question": "Comment fonctionne cette page ?",
+    "topKbChunkUrlsInclude": ["/help/fr/race-editor/"],
+    "expectedFullTour": true,
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "raceday-load-saved-race",
+    "page": "raceday-setup",
+    "question": "How do I load or rename a saved race?",
+    "topKbChunkUrlsInclude": ["/help/raceday-setup/#saved-races"],
+    "helpStepIdsInclude": ["setup-menu-file"],
+    "answerMustContainAny": ["Load Race", "File"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "raceday-incompatible-race-duplicate",
+    "page": "raceday-setup",
+    "question": "Why does a race show a lock or warning badge and disable Start Race?",
+    "answerMustContainAny": ["Duplicate to Run", "duplicate", "Read-Only"],
+    "expectedNavigateTo": null
   }
 ]

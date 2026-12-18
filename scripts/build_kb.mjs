@@ -353,7 +353,191 @@ export function checkKnowledgeBaseFreshness({
   return { fresh: staleLocales.length === 0, staleLocales };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+export function quantizeVectorToInt8Base64(vector) {
+  if (!Array.isArray(vector) || vector.length === 0) {
+    return "";
+  }
+  let normSq = 0;
+  for (let i = 0; i < vector.length; i++) {
+    const v = Number(vector[i]) || 0;
+    normSq += v * v;
+  }
+  const norm = Math.sqrt(normSq);
+  const bytes = new Int8Array(vector.length);
+  if (norm <= 0) {
+    return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("base64");
+  }
+  let maxAbs = 0;
+  const normalized = new Float64Array(vector.length);
+  for (let i = 0; i < vector.length; i++) {
+    const u = (Number(vector[i]) || 0) / norm;
+    normalized[i] = u;
+    const abs = Math.abs(u);
+    if (abs > maxAbs) maxAbs = abs;
+  }
+  if (maxAbs <= 0) {
+    return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("base64");
+  }
+  const scale = 127 / maxAbs;
+  for (let i = 0; i < vector.length; i++) {
+    bytes[i] = Math.max(-127, Math.min(127, Math.round(normalized[i] * scale)));
+  }
+  return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("base64");
+}
+
+export async function embedTextBatches(
+  texts,
+  {
+    embedUrl = "https://rcai-assistant-hub.daufderh.workers.dev/api/assistant/embed",
+    adminToken = process.env.EMBED_ADMIN_TOKEN || "",
+    fetchImpl = globalThis.fetch,
+    batchSize = 64,
+  } = {},
+) {
+  if (!adminToken) {
+    throw new Error("Missing EMBED_ADMIN_TOKEN for batch embedding");
+  }
+  if (typeof fetchImpl !== "function") {
+    throw new Error("fetch is not available in this runtime");
+  }
+  const endpoint = embedUrl.endsWith("/api/assistant/embed")
+    ? embedUrl
+    : `${embedUrl.replace(/\/+$/, "")}/api/assistant/embed`;
+  const vectors = [];
+  let model = "@cf/baai/bge-m3";
+  let dimensions = 0;
+  for (let start = 0; start < texts.length; start += batchSize) {
+    const slice = texts.slice(start, start + batchSize);
+    const res = await fetchImpl(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-RCAI-Embed-Token": adminToken,
+      },
+      body: JSON.stringify({ texts: slice }),
+    });
+    if (!res.ok) {
+      throw new Error(`Embed endpoint HTTP ${res.status}: ${await res.text()}`);
+    }
+    const data = await res.json();
+    if (data.model) model = data.model;
+    if (Number(data.dimensions) > 0) dimensions = Number(data.dimensions);
+    const batch = Array.isArray(data.vectors) ? data.vectors : [];
+    if (batch.length !== slice.length) {
+      throw new Error(
+        `Embed endpoint returned ${batch.length} vectors for ${slice.length} inputs`,
+      );
+    }
+    for (const vec of batch) {
+      if (!dimensions && Array.isArray(vec)) dimensions = vec.length;
+      vectors.push(vec);
+    }
+  }
+  return { model, dimensions, vectors };
+}
+
+export async function buildKnowledgeBaseWithVectors({
+  rootDir = ROOT_DIR,
+  outDirs = [
+    path.join(ROOT_DIR, "assistant_kb", "dist"),
+    path.join(ROOT_DIR, "server", "src", "main", "resources", "assistant_kb"),
+  ],
+  vectorOutDirs = [path.join(ROOT_DIR, "assistant_kb", "dist")],
+  embedUrl = process.env.EMBED_HUB_URL || "https://rcai-assistant-hub.daufderh.workers.dev",
+  adminToken = process.env.EMBED_ADMIN_TOKEN || "",
+  fetchImpl = globalThis.fetch,
+  write = true,
+} = {}) {
+  const built = buildKnowledgeBase({ rootDir, outDirs, write });
+  if (!adminToken) {
+    return { ...built, vectorsBuilt: false };
+  }
+
+  const textHashToBase64 = new Map();
+  let model = "@cf/baai/bge-m3";
+  let dimensions = 0;
+
+  if (write) {
+    for (const dir of vectorOutDirs) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+  }
+
+  for (const locale of SUPPORTED_LOCALES) {
+    const bundle = built.bundlesByLocale[locale];
+    const pending = [];
+    for (const chunk of bundle.chunks) {
+      const rawText = `${chunk.title || ""}\n\n${chunk.content || ""}`.trim().slice(0, 3800);
+      const key = crypto.createHash("sha256").update(rawText).digest("hex");
+      if (!textHashToBase64.has(key) && rawText.length > 0) {
+        textHashToBase64.set(key, "");
+        pending.push({ key, text: rawText });
+      }
+    }
+    if (pending.length > 0) {
+      const embedded = await embedTextBatches(
+        pending.map((p) => p.text),
+        { embedUrl, adminToken, fetchImpl },
+      );
+      model = embedded.model || model;
+      dimensions = embedded.dimensions || dimensions;
+      for (let i = 0; i < pending.length; i++) {
+        textHashToBase64.set(pending[i].key, quantizeVectorToInt8Base64(embedded.vectors[i]));
+      }
+    }
+
+    const vectorMap = {};
+    for (const chunk of bundle.chunks) {
+      const rawText = `${chunk.title || ""}\n\n${chunk.content || ""}`.trim().slice(0, 3800);
+      const key = crypto.createHash("sha256").update(rawText).digest("hex");
+      const encoded = textHashToBase64.get(key);
+      if (encoded) {
+        vectorMap[chunk.id] = encoded;
+      }
+    }
+
+    const vectorPayload = {
+      schemaVersion: 1,
+      locale,
+      model,
+      dimensions,
+      generatedAt: built.generatedAt,
+      vectors: vectorMap,
+    };
+    const vectorJson = JSON.stringify(vectorPayload);
+    const vectorSha256 = crypto.createHash("sha256").update(vectorJson).digest("hex");
+    const vectorFilename = `kb-vectors-${locale}.json`;
+
+    if (built.locales[locale]) {
+      built.locales[locale].vectorFile = vectorFilename;
+      built.locales[locale].vectorSha256 = vectorSha256;
+      built.locales[locale].embedModel = model;
+    }
+
+    if (write) {
+      for (const dir of vectorOutDirs) {
+        fs.writeFileSync(path.join(dir, vectorFilename), vectorJson, "utf8");
+      }
+    }
+  }
+
+  const manifestWithVectors = {
+    schemaVersion: built.schemaVersion,
+    generatedAt: built.generatedAt,
+    appVersion: built.appVersion,
+    locales: built.locales,
+  };
+  const manifestJson = JSON.stringify(manifestWithVectors, null, 2) + "\n";
+  if (write) {
+    for (const dir of vectorOutDirs) {
+      fs.writeFileSync(path.join(dir, "kb-manifest.json"), manifestJson, "utf8");
+    }
+  }
+
+  return { ...manifestWithVectors, bundlesByLocale: built.bundlesByLocale, vectorsBuilt: true };
+}
+
+async function runCli() {
   if (process.argv.includes("--check")) {
     const res = checkKnowledgeBaseFreshness();
     if (!res.fresh) {
@@ -363,10 +547,33 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
       process.exit(1);
     }
     console.log("Assistant KB bundles are up to date.");
-  } else {
-    const manifest = buildKnowledgeBase();
-    console.log(
-      `Built Assistant KB v${manifest.appVersion} (${Object.keys(manifest.locales).length} locales, en chunks=${manifest.locales.en?.chunkCount})`,
-    );
+    return;
   }
+
+  if (process.argv.includes("--with-vectors")) {
+    const hasToken = Boolean(process.env.EMBED_ADMIN_TOKEN);
+    const manifest = await buildKnowledgeBaseWithVectors();
+    if (!hasToken) {
+      console.log(
+        `Built Assistant KB v${manifest.appVersion} (EMBED_ADMIN_TOKEN not set; skipped vector generation).`,
+      );
+    } else {
+      console.log(
+        `Built Assistant KB + vectors v${manifest.appVersion} (${Object.keys(manifest.locales).length} locales, en chunks=${manifest.locales.en?.chunkCount}).`,
+      );
+    }
+    return;
+  }
+
+  const manifest = buildKnowledgeBase();
+  console.log(
+    `Built Assistant KB v${manifest.appVersion} (${Object.keys(manifest.locales).length} locales, en chunks=${manifest.locales.en?.chunkCount})`,
+  );
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  runCli().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
 }

@@ -2,6 +2,7 @@ package com.antigravity.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -68,6 +69,19 @@ public final class AssistantDtos {
     public String sha256;
     public int chunkCount;
     public int recipeCount;
+    public String vectorFile;
+    public String vectorSha256;
+    public String embedModel;
+  }
+
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public static class KnowledgeVectorBundle {
+    public int schemaVersion = 1;
+    public String locale = "en";
+    public String model;
+    public int dimensions;
+    public String generatedAt;
+    public Map<String, String> vectors = new HashMap<>();
   }
 
   @JsonIgnoreProperties(ignoreUnknown = true)

@@ -48,7 +48,7 @@ Use a personal Gemini key to get full AI answers outside the shared community qu
 1. Open [Google AI Studio](https://aistudio.google.com) and sign in with a standard Google account.
 2. Click **Get API key** → **Create API key** in a project **without** a linked credit card or Google Cloud billing account. *(Without billing linked, Google stops at free-tier rate limits rather than ever charging you.)*
 3. In Race Coordinator AI, open **Assistant Settings** (`tune`), set **Provider Mode** to **Google Gemini**, paste your API key, and click **Save Settings**.
-4. **Model selection:** Leave **Model** blank to use the built-in default (`gemini-2.5-flash`), or enter another Gemini model supported on your free key (for example `gemini-2.5-flash-lite`).
+4. **Model selection:** Leave **Model** blank to use the built-in default (`gemini-3.5-flash-lite`), or enter another Gemini model supported on your free key (for example `gemini-2.5-flash-lite`).
 
 ### Groq (Free-Tier API Key) {: #groq-setup }
 

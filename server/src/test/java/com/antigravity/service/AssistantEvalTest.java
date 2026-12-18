@@ -261,6 +261,48 @@ public class AssistantEvalTest {
               "menu bar file manage options help editors"));
       list.add(
           target(
+              "setup-menu-file",
+              "setup-menu-bar",
+              "File Menu",
+              null,
+              "file menu load saved race rename delete autosave history elo explorer export import settings quit"));
+      list.add(
+          target(
+              "setup-menu-manage",
+              "setup-menu-bar",
+              "Manage Menu",
+              null,
+              "manage menu drivers teams slotcars races events seasons tracks layouts assets databases"));
+      list.add(
+          target(
+              "setup-menu-options",
+              "setup-menu-bar",
+              "Options Menu",
+              null,
+              "options menu custom ui server ip port password director language updates release channel demo configuration"));
+      list.add(
+          target(
+              "setup-menu-help",
+              "setup-menu-bar",
+              "Help Menu",
+              null,
+              "help menu log levels ai assistant help center report bug about"));
+      list.add(
+          target(
+              "setup-menu-databases",
+              "setup-menu-bar",
+              "Databases",
+              null,
+              "manage database manager reset factory default races deleted missing restore recover backup"));
+      list.add(
+          target(
+              "duplicate-selected-race-btn",
+              "race-selection-section",
+              "Duplicate Selected Race",
+              null,
+              "duplicate copy read only lock warning incompatible cannot start"));
+      list.add(
+          target(
               "assistant-settings-btn",
               "assistant-drawer",
               "Assistant Settings",
@@ -377,6 +419,25 @@ public class AssistantEvalTest {
         assertTrue(
             "[" + id + "] Top KB chunks missed expected keywords: " + expectedSubstrings,
             foundMatch);
+      }
+
+      if (c.has("topKbChunkUrlsInclude")) {
+        List<ScoredChunk> chunks = kb.search(question, page, locale, "1.2.0", 6);
+        assertFalse("[" + id + "] Expected non-empty KB search hits", chunks.isEmpty());
+        List<String> expectedUrls = new ArrayList<>();
+        for (JsonNode u : c.path("topKbChunkUrlsInclude")) {
+          expectedUrls.add(u.asText().toLowerCase());
+        }
+        boolean foundUrl =
+            chunks.stream()
+                .anyMatch(
+                    sc -> {
+                      String url = sc.chunk != null && sc.chunk.url != null ? sc.chunk.url : "";
+                      String lowerUrl = url.toLowerCase();
+                      return expectedUrls.stream().anyMatch(lowerUrl::contains);
+                    });
+        assertTrue(
+            "[" + id + "] Top KB chunks missed expected URL fragments: " + expectedUrls, foundUrl);
       }
 
       AssistantAskRequest req = new AssistantAskRequest();

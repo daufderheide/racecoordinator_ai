@@ -5,22 +5,25 @@
     "raceday-setup": {
       "title": "Race Day Setup",
       "openFrom": "The start screen of the app.",
-      "purpose": "Pick the race (or event), the season and the drivers, then start a real race or a demo race. Its menu bar (File, Manage, Options, Help) opens every other page.",
+      "purpose": "Pick a race (or multi-race event), optional season, and the drivers/slotcars, then start a real, demo, or saved race. Its top menus (File, Manage, Options, Help) open every manager and app setting.",
       "sections": [
-        "Available",
-        "Racing",
-        "Race selector",
-        "Season selector",
-        "Start Race",
-        "Demo Race"
+        "Available Drivers (Search, Label Filter, Teams & Drivers managers)",
+        "Racing Drivers (Seeding, Roster, Add/Remove All, Randomize, Sort by ELO, Slotcars)",
+        "Quick Start Races",
+        "Race & Event Selector (Summary, Event Schedule, Compatibility Badges, Duplicate to Run)",
+        "Season Selector & ELO Rankings",
+        "Start Race / Demo Race / Join or End Race",
+        "Menu Bar (File, Manage, Options, Help)"
       ],
       "commonTasks": [
-        "Run a race: pick it in the race selector, add drivers to Racing (double-click or drag), click Start Race",
+        "Run a race: pick a Quick Start card or race/event in the race selector, add drivers to Racing (double-click, drag, or Enter/Shift+Enter in search), click Start Race",
         "Practice now: pick the Practice race, add yourself to Racing, click Start Race",
         "Count points for a season: choose the season in the season selector before starting",
-        "Test without a track: click Demo Race",
-        "Change the seeding: drag drivers in the Racing list, or use Randomize / Sort by Ranking",
-        "Load a saved or auto-saved race: File > Load Race"
+        "Test without a track: click Demo Race (configure behavior in Options > Demo Configuration)",
+        "Change the seeding: drag drivers in the Racing list, or use Randomize / Sort by Ranking (ELO)",
+        "Fix an incompatible race with a lock/warning badge: click Duplicate to Run to create an editable copy",
+        "Load a saved or auto-saved race: File > Load Race (supports Rename and Delete); view completed results in File > Race History",
+        "Change server IP/port, enter Director password, switch language, or check Alpha/Beta/Official updates: Options menu"
       ],
       "notHere": [
         "Race rules (laps, time, scoring, practice) are set in race-editor",
@@ -649,6 +652,9 @@
     {
       "keywords": [
         "elo explorer",
+        "elo rankings",
+        "driver elo rankings",
+        "configure driver elo",
         "skill rating",
         "reset ratings",
         "see elo rankings",
@@ -693,6 +699,9 @@
     {
       "keywords": [
         "deleted default race",
+        "deleted default races",
+        "deleted my default races",
+        "default races back",
         "restore default races",
         "factory reset",
         "missing practice race",

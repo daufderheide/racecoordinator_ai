@@ -37,9 +37,12 @@ Note the deployed URL (e.g. `https://rcai-assistant-hub.<your-subdomain>.workers
 - Update `AssistantService.DEFAULT_COMMUNITY_HUB_URL` in `server/src/main/java/com/antigravity/service/AssistantService.java` (or override at runtime via `-Drcai.assistantHubUrl=...` / `RCAI_ASSISTANT_HUB_URL`).
 - Users can also override the Worker URL or switch to their own free Gemini / Groq API key or local Ollama server directly inside the Assistant Settings panel.
 
-### 4. Tuning Free-Tier Limits
-- `AI_MODEL` in `wrangler.toml`: defaults to `@cf/meta/llama-3.1-8b-instruct-fast` (low neuron usage, fast JSON responses).
-- `DAILY_LIMIT` in `wrangler.toml`: defaults to `25` AI turns per installation per day.
+### 4. Tuning Free-Tier Limits & Embeddings
+- `AI_MODEL` in `wrangler.toml`: defaults to `@cf/meta/llama-3.1-8b-instruct-fast` (or set to `@cf/google/gemma-4-26b-a4b-it` for stronger multilingual JSON outputs at ~16.9 Neurons/question).
+- `EMBED_MODEL`: defaults to `@cf/baai/bge-m3` for multilingual semantic search via `POST /api/assistant/embed`.
+- `DAILY_LIMIT` in `wrangler.toml`: defaults to `25` AI `/ask` turns per installation per day.
+- `EMBED_DAILY_LIMIT`: defaults to `150` single-query embeddings per installation per day (separate from `/ask`).
+- `EMBED_ADMIN_TOKEN` *(Secret)*: authenticates batch `{ texts: [...] }` calls to `/api/assistant/embed` for GitHub Actions KB vector builds.
 - `BLOCKED_INSTALLATIONS`: comma-separated installation IDs if abuse ever occurs.
 
 ---

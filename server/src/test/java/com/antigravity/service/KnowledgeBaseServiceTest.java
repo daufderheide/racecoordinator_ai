@@ -8,6 +8,7 @@ import com.antigravity.models.AssistantDtos.KnowledgeBundle;
 import com.antigravity.models.AssistantDtos.KnowledgeChunk;
 import com.antigravity.models.AssistantDtos.KnowledgeManifest;
 import com.antigravity.models.AssistantDtos.KnowledgeRecipe;
+import com.antigravity.models.AssistantDtos.KnowledgeVectorBundle;
 import com.antigravity.models.AssistantDtos.LocaleManifestEntry;
 import com.antigravity.service.KnowledgeBaseService.LoadedBundle;
 import com.antigravity.service.KnowledgeBaseService.ScoredChunk;
@@ -15,6 +16,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -175,5 +177,142 @@ public class KnowledgeBaseServiceTest {
                     h.chunk != null
                         && h.chunk.title != null
                         && h.chunk.title.contains("Canvas Background")));
+  }
+
+  @Test
+  public void testTokenizePreservesUnicodeCharactersAcrossLanguages() {
+    List<String> tokens = KnowledgeBaseService.tokenize("Präsentationsmodus für Anfänger ñ ç café");
+    assertTrue(tokens.contains("präsentationsmodus"));
+    assertTrue(tokens.contains("anfänger"));
+    assertTrue(tokens.contains("café"));
+  }
+
+  @Test
+  public void testOnlineVectorRefreshAndHybridSemanticSearch() throws Exception {
+    Path cacheDir = tempFolder.newFolder("kb_vectors").toPath();
+
+    KnowledgeChunk practiceChunk = new KnowledgeChunk();
+    practiceChunk.id = "help_center:de:race-editor:0";
+    practiceChunk.title = "Renn-Editor — Trainingsmodus";
+    practiceChunk.content = "Ungewertetes Training ohne Wertung.";
+    practiceChunk.sourceType = "help_center";
+    practiceChunk.sourceName = "Help Center";
+    practiceChunk.sourceScope = "rcai_docs";
+    practiceChunk.page = "race-editor";
+    practiceChunk.priority = 1.0;
+
+    KnowledgeBundle bundle = new KnowledgeBundle();
+    bundle.locale = "de";
+    bundle.appVersion = "1.2.0";
+    bundle.generatedAt = "2099-01-01T00:00:00Z";
+    bundle.chunks = Collections.singletonList(practiceChunk);
+
+    KnowledgeVectorBundle vecBundle = new KnowledgeVectorBundle();
+    vecBundle.locale = "de";
+    vecBundle.model = "@cf/baai/bge-m3";
+    vecBundle.dimensions = 4;
+    vecBundle.generatedAt = bundle.generatedAt;
+    vecBundle.vectors.put(
+        practiceChunk.id, Base64.getEncoder().encodeToString(new byte[] {120, 40, 0, 0}));
+
+    KnowledgeManifest manifest = new KnowledgeManifest();
+    manifest.generatedAt = bundle.generatedAt;
+    manifest.appVersion = "1.2.0";
+    LocaleManifestEntry entry = new LocaleManifestEntry();
+    entry.file = "kb-de.json";
+    entry.vectorFile = "kb-vectors-de.json";
+    manifest.locales = Collections.singletonMap("de", entry);
+
+    String manifestJson = mapper.writeValueAsString(manifest);
+    String bundleJson = mapper.writeValueAsString(bundle);
+    String vecJson = mapper.writeValueAsString(vecBundle);
+
+    KnowledgeBaseService kb =
+        new KnowledgeBaseService(
+            cacheDir,
+            url -> {
+              if (url.endsWith("kb-manifest.json")) return manifestJson;
+              if (url.endsWith("kb-de.json")) return bundleJson;
+              if (url.endsWith("kb-vectors-de.json")) return vecJson;
+              throw new IOException("Unexpected URL: " + url);
+            });
+
+    assertTrue(kb.refreshFromOnline("https://example.test/kb/", "de"));
+    assertTrue(kb.hasVectorIndex("de"));
+
+    // Query with ZERO overlapping keywords matches solely via semantic cosine similarity
+    float[] queryVec = new float[] {0.95f, 0.30f, 0.0f, 0.0f};
+    List<ScoredChunk> hits =
+        kb.search("freie fahrt ohne rennergebnis", "race-editor", "de", "1.2.0", 5, queryVec);
+    assertEquals(1, hits.size());
+    assertEquals(practiceChunk.id, hits.get(0).chunk.id);
+    assertTrue(hits.get(0).score > 5.0);
+
+    // Persists across service restart from cacheDir
+    KnowledgeBaseService reloaded = new KnowledgeBaseService(cacheDir);
+    assertTrue(reloaded.hasVectorIndex("de"));
+  }
+
+  @Test
+  public void testVectorSearchSkipsEnglishSynonymExpansionWhileOfflineKeepsIt() throws Exception {
+    Path cacheDir = Files.createTempDirectory("rcai-kb-syn-gate-test");
+    ObjectMapper mapper = new ObjectMapper();
+
+    KnowledgeChunk bugChunk = new KnowledgeChunk();
+    bugChunk.id = "help_center:en:raceday-setup:0";
+    bugChunk.title = "Bug Report";
+    bugChunk.content = "Send issue logs from the toolbar.";
+    bugChunk.sourceType = "help_center";
+    bugChunk.sourceName = "Help Center";
+    bugChunk.sourceScope = "rcai_docs";
+    bugChunk.page = "raceday-setup";
+    bugChunk.priority = 1.0;
+
+    KnowledgeBundle bundle = new KnowledgeBundle();
+    bundle.locale = "en";
+    bundle.appVersion = "1.2.0";
+    bundle.generatedAt = "2099-01-01T00:00:00Z";
+    bundle.chunks = Collections.singletonList(bugChunk);
+
+    KnowledgeVectorBundle vecBundle = new KnowledgeVectorBundle();
+    vecBundle.locale = "en";
+    vecBundle.model = "@cf/baai/bge-m3";
+    vecBundle.dimensions = 4;
+    vecBundle.generatedAt = bundle.generatedAt;
+    vecBundle.vectors.put(
+        bugChunk.id, Base64.getEncoder().encodeToString(new byte[] {127, 0, 0, 0}));
+
+    KnowledgeManifest manifest = new KnowledgeManifest();
+    manifest.generatedAt = bundle.generatedAt;
+    manifest.appVersion = "1.2.0";
+    LocaleManifestEntry entry = new LocaleManifestEntry();
+    entry.file = "kb-en.json";
+    entry.vectorFile = "kb-vectors-en.json";
+    manifest.locales = Collections.singletonMap("en", entry);
+
+    String manifestJson = mapper.writeValueAsString(manifest);
+    String bundleJson = mapper.writeValueAsString(bundle);
+    String vecJson = mapper.writeValueAsString(vecBundle);
+
+    KnowledgeBaseService kb =
+        new KnowledgeBaseService(
+            cacheDir,
+            url -> {
+              if (url.endsWith("kb-manifest.json")) return manifestJson;
+              if (url.endsWith("kb-en.json")) return bundleJson;
+              if (url.endsWith("kb-vectors-en.json")) return vecJson;
+              throw new IOException("Unexpected URL: " + url);
+            });
+    assertTrue(kb.refreshFromOnline("https://example.test/kb/", "en"));
+    assertTrue(kb.hasVectorIndex("en"));
+
+    // Offline (no query vector): "feedback" matches "Bug Report" via QUERY_SYNONYMS expansion
+    List<ScoredChunk> offlineHits = kb.search("feedback", null, "en", "1.2.0", 5, null);
+    assertEquals(1, offlineHits.size());
+
+    // Online (vector index + orthogonal query vector): English QUERY_SYNONYMS does NOT fire
+    float[] orthogonalVec = new float[] {0.0f, 0.0f, 1.0f, 0.0f};
+    List<ScoredChunk> vectorHits = kb.search("feedback", null, "en", "1.2.0", 5, orthogonalVec);
+    assertTrue(vectorHits.isEmpty());
   }
 }

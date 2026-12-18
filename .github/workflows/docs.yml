@@ -39,7 +39,9 @@ jobs:
           node-version: '20'
       - run: pip install mkdocs-material mkdocs-static-i18n
       - run: mkdocs build --config-file help_center/mkdocs.yml
-      - run: node scripts/build_kb.mjs && mkdir -p help_center/site/assistant-kb && cp -r assistant_kb/dist/* help_center/site/assistant-kb/
+      - env:
+          EMBED_ADMIN_TOKEN: ${{ secrets.EMBED_ADMIN_TOKEN }}
+        run: node scripts/build_kb.mjs --with-vectors && mkdir -p help_center/site/assistant-kb && cp -r assistant_kb/dist/* help_center/site/assistant-kb/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: help_center/site

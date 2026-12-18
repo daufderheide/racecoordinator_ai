@@ -103,11 +103,11 @@ Page: `raceday-setup`
 
 Everything starts on Race Day Setup, the first screen of the app.
 
-1. Pick the race (or event) in the race selector.
-2. Pick a season in the season selector if the race counts for a season. Otherwise leave None (No Season).
-3. Move drivers from Available to Racing. Double-click a driver or drag them. The Add all and Remove all buttons move everyone.
-4. The order of the Racing list is the seeding. Drag drivers to change it, or use Randomize or Sort by Ranking.
-5. Click Start Race. Start Race needs a working track interface. To test without a track, click Demo Race.
+1. Pick the race (or multi-race event) in the race selector, or click one of the two Quick Start cards at the top right for your most recently run races.
+2. Pick a season in the season selector if the race counts for a season. Otherwise leave None (no season) to view live ELO rankings instead.
+3. Move drivers or teams from Available to Racing: double-click or drag them, or type in the search box and press Enter (Shift+Enter adds all matches). You can also filter by labels (All / Any). Add All (+) and Remove All (-) move everyone.
+4. The order of the Racing list is the starting seeding. Drag drivers to change it, or use Randomize or Sort by Ranking (ELO). Click the car icon next to a racer to pick their slotcar (or pick one per lane when Cars Stay in Their Lanes is enabled).
+5. Click Start Race (requires active track hardware), or click Demo Race to simulate without sensors. If a race is already active on the server, use Join Race or End Race.
 
 Page: `raceday-setup`
 
@@ -476,3 +476,19 @@ Open the Track Editor (Manage > Tracks) and check in this order:
 On the Track Editor, the assistant's "Laps not counting? Fix it with me" and "Connect my lap counter with me" buttons walk you through this step by step.
 
 Page: `track-editor`
+
+### Why does a race show a lock or warning icon on Race Day Setup, and why is Start Race disabled? (read-only, ignored settings, duplicate to run)
+
+A lock icon (`Read-Only`) means the race is locked against direct edits, and a warning icon (`Ignored Settings`) means some saved options aren't supported on the current track or database setup.
+
+If a race cannot be launched directly as configured (`can_run = false`), **Start Race** and **Demo Race** are disabled and RC AI shows a **Duplicate to Run** button (`content_copy`) in the race summary header and bottom footer. Click **Duplicate to Run** to make an editable, runnable copy.
+
+Page: `raceday-setup`
+
+### How do I switch release channels (Alpha / Beta / Official), change the Server IP/Port, or enter the Director Password?
+
+On **Race Day Setup**:
+- **Server connection & Director login:** Open **Options > Server** (or click **Server** on the startup splash screen if disconnected) to change the server IP/port or enter the **Director Password** when server authentication is turned on.
+- **Updates & channels:** Open **Options > Check for Updates** to switch between **Alpha**, **Beta**, and **Official** channels or check manually. When an update is found, the top banner lets you **Install Now**, **Install Later**, or **Skip Version** (or confirm a downgrade if moving from Alpha/Beta back to Official).
+
+Page: `raceday-setup`

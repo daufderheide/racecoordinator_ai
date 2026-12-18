@@ -4,7 +4,14 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkKnowledgeBaseFreshness } from "./build_kb.mjs";
-import { buildAskPayload, evaluateResponseCase } from "./eval_assistant.mjs";
+import {
+  buildAskPayload,
+  computeRetryDelayMs,
+  evaluateResponseCase,
+  isTransientFallback,
+  parseCliArgs,
+  runEvalCase,
+} from "./eval_assistant.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -196,4 +203,125 @@ test("Race Editor allowed enumValues and UI target IDs match HTML templates", ()
   for (const trackId of ["track-name-input", "num-track-sections-input", "track-scale-select"]) {
     assert.ok(trackHtml.includes(`id="${trackId}"`), `Track ID '${trackId}' missing`);
   }
+});
+
+test("parseCliArgs parses pacing, retry, and expect-mode flags", () => {
+  const opts = parseCliArgs(
+    [
+      "--url",
+      "http://127.0.0.1:7070/",
+      "--case",
+      "race-drift",
+      "--delay-ms",
+      "4500",
+      "--retries",
+      "3",
+      "--retry-delay-ms",
+      "10000",
+      "--case-retries",
+      "1",
+      "--expect-mode",
+      "GEMINI",
+    ],
+    {},
+  );
+  assert.equal(opts.baseUrl, "http://127.0.0.1:7070");
+  assert.equal(opts.filterId, "race-drift");
+  assert.equal(opts.delayMs, 4500);
+  assert.equal(opts.retries, 3);
+  assert.equal(opts.retryDelayMs, 10000);
+  assert.equal(opts.caseRetries, 1);
+  assert.equal(opts.expectMode, "GEMINI");
+});
+
+test("evaluateResponseCase enforces expected provider mode when requested", () => {
+  const evalCase = { id: "c1", question: "What is drift time?", answerMustContainAny: ["drift"] };
+  assert.deepEqual(
+    evaluateResponseCase(evalCase, { modeUsed: "GEMINI", answer: "Drift window" }, "GEMINI"),
+    [],
+  );
+  const wrongMode = evaluateResponseCase(
+    evalCase,
+    { modeUsed: "LOCAL", fallbackReason: "Gemini returned HTTP 429", answer: "Drift window" },
+    "GEMINI",
+  );
+  assert.equal(wrongMode.length, 1);
+  assert.match(wrongMode[0], /Expected modeUsed=GEMINI, got LOCAL \(Gemini returned HTTP 429\)/);
+});
+
+test("isTransientFallback and computeRetryDelayMs handle rate limits cleanly", () => {
+  assert.equal(
+    isTransientFallback({ modeUsed: "LOCAL", fallbackReason: "Gemini returned HTTP 429" }, "GEMINI"),
+    true,
+  );
+  assert.equal(
+    isTransientFallback({ modeUsed: "LOCAL", fallbackReason: "Gemini returned HTTP 503" }, "GEMINI"),
+    true,
+  );
+  assert.equal(isTransientFallback({ modeUsed: "GEMINI", fallbackReason: null }, "GEMINI"), false);
+  assert.equal(computeRetryDelayMs(8000, 0, false), 8000);
+  assert.equal(computeRetryDelayMs(8000, 1, false), 16000);
+  assert.equal(computeRetryDelayMs(8000, 0, true), 12000);
+});
+
+test("runEvalCase retries transient HTTP 429 and LOCAL fallback responses", async () => {
+  const replies = [
+    { status: 429, body: "rate limit" },
+    { status: 200, json: { modeUsed: "LOCAL", fallbackReason: "Gemini returned HTTP 429", answer: "Local" } },
+    { status: 200, json: { modeUsed: "GEMINI", answer: "Drift time allows coasting across the finish line." } },
+  ];
+  const delays = [];
+  let idx = 0;
+
+  const result = await runEvalCase(
+    { id: "race-explain-drift-time", page: "race-editor", question: "What is drift time?", answerMustContainAny: ["drift"] },
+    { baseUrl: "http://localhost:7070", retries: 2, retryDelayMs: 1000, caseRetries: 0, expectMode: "GEMINI" },
+    {
+      sleepFn: async (ms) => {
+        delays.push(ms);
+      },
+      fetchFn: async () => {
+        const next = replies[idx++];
+        return {
+          status: next.status,
+          ok: next.status >= 200 && next.status < 300,
+          text: async () => next.body || "",
+          json: async () => next.json,
+        };
+      },
+    },
+  );
+
+  assert.equal(idx, 3);
+  assert.deepEqual(delays, [1500, 3000]);
+  assert.deepEqual(result.failures, []);
+  assert.equal(result.resp.modeUsed, "GEMINI");
+});
+
+test("runEvalCase retries assertion failure when caseRetries > 0", async () => {
+  const replies = [
+    { modeUsed: "GEMINI", answer: "Wrong answer missing keyword" },
+    { modeUsed: "GEMINI", answer: "Drift time keeps counting laps while coasting." },
+  ];
+  let idx = 0;
+  const delays = [];
+
+  const result = await runEvalCase(
+    { id: "c2", page: "race-editor", question: "What is drift time?", answerMustContainAny: ["drift"] },
+    { baseUrl: "http://localhost:7070", delayMs: 250, retries: 0, retryDelayMs: 1000, caseRetries: 1, expectMode: "GEMINI" },
+    {
+      sleepFn: async (ms) => {
+        delays.push(ms);
+      },
+      fetchFn: async () => ({
+        status: 200,
+        ok: true,
+        json: async () => replies[idx++],
+      }),
+    },
+  );
+
+  assert.equal(idx, 2);
+  assert.deepEqual(delays, [250]);
+  assert.deepEqual(result.failures, []);
 });

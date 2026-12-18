@@ -113,6 +113,47 @@ const TRACK_ALLOWED_FIELDS = [
   { path: "lanes", type: "array", label: "Lanes" },
 ];
 
+const DRIVER_ALLOWED_FIELDS = [
+  { path: "name", type: "string", label: "Driver Name" },
+  { path: "nickname", type: "string", label: "Driver Nickname" },
+  { path: "lapAudio.type", type: "string", label: "Lap Audio Mode", enumValues: ["preset", "tts"] },
+  { path: "lapAudio.text", type: "string", label: "Lap TTS Text" },
+  { path: "bestLapAudio.type", type: "string", label: "Personal Best Lap Audio Mode", enumValues: ["preset", "tts"] },
+  { path: "bestLapAudio.text", type: "string", label: "Personal Best Lap TTS Text" },
+  { path: "penaltyAudio.type", type: "string", label: "False Start Audio Mode", enumValues: ["preset", "tts"] },
+  { path: "penaltyAudio.text", type: "string", label: "False Start TTS Text" },
+  { path: "driftLapAudio.type", type: "string", label: "Drift Lap Audio Mode", enumValues: ["preset", "tts"] },
+  { path: "driftLapAudio.text", type: "string", label: "Drift Lap TTS Text" },
+];
+
+const CAR_ALLOWED_FIELDS = [
+  { path: "name", type: "string", label: "Slotcar Name" },
+  { path: "brand", type: "string", label: "Brand / Maker" },
+  { path: "carClass", type: "string", label: "Car Class" },
+  { path: "scale", type: "string", label: "Car Scale", enumValues: ["", "1/24", "1/32", "1/43", "1/64", "other"] },
+  { path: "motor", type: "string", label: "Motor" },
+  { path: "magnet", type: "string", label: "Magnet" },
+  { path: "chassis", type: "string", label: "Chassis" },
+  { path: "gears", type: "string", label: "Gears" },
+  { path: "tyres", type: "string", label: "Tyres / Tires" },
+  { path: "modified", type: "boolean", label: "Modified / Stock" },
+  { path: "notes", type: "string", label: "Notes" },
+];
+
+const SEASON_ALLOWED_FIELDS = [
+  { path: "name", type: "string", label: "Season Name" },
+  { path: "drops", type: "number", label: "Dropped Races", min: 0 },
+];
+
+const UI_ALLOWED_FIELDS = [
+  { path: "pageTransition", type: "string", label: "Page Transition", enumValues: ["none", "random", "slide", "zoom", "blur", "fade"] },
+  { path: "masterVolume", type: "number", label: "Master Volume (%)", min: 0, max: 100 },
+  { path: "urgentQueueTtl", type: "number", label: "Urgent Queue Lifetime (ms)", min: 3000, max: 10000 },
+  { path: "calloutSpacing", type: "number", label: "Callout Spacing (ms)", min: 0, max: 1500 },
+  { path: "ttsVoice", type: "string", label: "TTS Voice" },
+  { path: "ttsRate", type: "number", label: "TTS Speech Rate", min: 0.5, max: 2.0 },
+];
+
 const TOOLBAR_UI_TARGETS = [
   {
     id: "report-bug-btn",
@@ -132,6 +173,37 @@ const TOOLBAR_UI_TARGETS = [
     label: "Help Center",
     keywords: "help center documentation manual docs guide",
   },
+  {
+    id: "assistant-settings-btn",
+    sectionId: "assistant-drawer",
+    label: "Assistant Settings",
+    keywords: "assistant settings ollama gemini groq ai provider model api key quota",
+  },
+];
+
+const ASSET_UI_TARGETS = [
+  ...TOOLBAR_UI_TARGETS,
+  { id: "btn-new-image-set", sectionId: "asset-creation-actions", label: "New Image Set", keywords: "create new image set fuel gauge animation" },
+  { id: "asset-new-set-zone", sectionId: "asset-creation-actions", label: "Asset Sets", keywords: "asset set asset sets new set create image set audio set custom rotation set" },
+];
+
+const RACEDAY_SETUP_UI_TARGETS = [
+  ...TOOLBAR_UI_TARGETS,
+  { id: "setup-menu-bar", sectionId: "setup-menu-bar", label: "Setup Menu Bar", keywords: "menu bar file manage options help editors" },
+  { id: "setup-menu-file", sectionId: "setup-menu-bar", label: "File Menu", keywords: "file menu load saved race rename delete autosave history elo explorer export import settings quit" },
+  { id: "setup-menu-manage", sectionId: "setup-menu-bar", label: "Manage Menu", keywords: "manage menu drivers teams slotcars races events seasons tracks layouts assets databases" },
+  { id: "setup-menu-options", sectionId: "setup-menu-bar", label: "Options Menu", keywords: "options menu custom ui server ip port password director language updates release channel demo configuration" },
+  { id: "setup-menu-help", sectionId: "setup-menu-bar", label: "Help Menu", keywords: "help menu log levels ai assistant help center report bug about" },
+  { id: "setup-menu-databases", sectionId: "setup-menu-bar", label: "Databases", keywords: "manage database manager reset factory default races deleted missing restore recover backup" },
+  { id: "available-drivers-section", sectionId: "available-drivers-section", label: "Available Drivers", keywords: "available drivers teams pool roster search filter labels" },
+  { id: "racing-drivers-section", sectionId: "racing-drivers-section", label: "Racing Drivers", keywords: "racing drivers lineup add remove randomize sort slotcars" },
+  { id: "racing-search-input", sectionId: "racing-drivers-section", label: "Search Racing Drivers", keywords: "search racing drivers filter enter shift remove" },
+  { id: "btn-sort-by-ranking", sectionId: "racing-drivers-section", label: "Sort by Ranking", keywords: "sort seed order ranking rating" },
+  { id: "race-selection-section", sectionId: "race-selection-section", label: "Race & Season Selection", keywords: "race season event quick start schedule selection card" },
+  { id: "duplicate-selected-race-btn", sectionId: "race-selection-section", label: "Duplicate Selected Race", keywords: "duplicate copy read only lock warning incompatible cannot start" },
+  { id: "edit-selected-race-btn", sectionId: "race-selection-section", label: "Edit Selected Race", keywords: "edit selected race format" },
+  { id: "start-race-btn", sectionId: "race-controls", label: "Start Race", keywords: "start launch live hardware join end" },
+  { id: "demo-race-btn", sectionId: "race-controls", label: "Demo Race", keywords: "demo simulated test race" },
 ];
 
 const RACE_UI_TARGETS = [
@@ -139,6 +211,8 @@ const RACE_UI_TARGETS = [
   { id: "drift-time-input", sectionId: "general-section", label: "Drift Time", path: "drift_time", keywords: "Lap Filters" },
   { id: "min-lap-time-input", sectionId: "general-section", label: "Min Lap Time", path: "min_lap_time", keywords: "Lap Filters" },
   { id: "heat-rotation-select", sectionId: "heats-section", label: "Heat Rotation", path: "heat_rotation_type" },
+  { id: "auto-start-warmup-time-input", sectionId: "heats-section", label: "Auto-Start Warmup Time (seconds)", path: "auto_start_warmup_time", keywords: "warmup start power practice" },
+  { id: "auto-advance-warmup-time-input", sectionId: "heats-section", label: "Auto-Advance Cooldown Time (seconds)", path: "auto_advance_warmup_time", keywords: "cooldown auto advance power practice" },
   { id: "finish-method-select", sectionId: "scoring-section", label: "Finish Method", path: "heat_scoring.finish_method" },
   { id: "finish-value-input", sectionId: "scoring-section", label: "Lap Count / Time (s)", path: "heat_scoring.finish_value" },
   { id: "overall-ranking-select", sectionId: "scoring-section", label: "Overall Ranking", path: "overall_scoring.ranking_method" },
@@ -215,13 +289,25 @@ export function buildAskPayload(evalCase) {
         ? RACE_ALLOWED_FIELDS
         : page === "track-editor"
           ? TRACK_ALLOWED_FIELDS
-          : [],
+          : page === "driver-editor"
+            ? DRIVER_ALLOWED_FIELDS
+            : page === "car-editor"
+              ? CAR_ALLOWED_FIELDS
+              : page === "season-editor"
+                ? SEASON_ALLOWED_FIELDS
+                : page === "ui-editor"
+                  ? UI_ALLOWED_FIELDS
+                  : [],
     uiTargets:
       page === "race-editor"
         ? RACE_UI_TARGETS
         : page === "track-editor"
           ? TRACK_UI_TARGETS
-          : TOOLBAR_UI_TARGETS,
+          : page === "asset-manager"
+            ? ASSET_UI_TARGETS
+            : page === "raceday-setup"
+              ? RACEDAY_SETUP_UI_TARGETS
+              : TOOLBAR_UI_TARGETS,
   };
 }
 
@@ -232,8 +318,13 @@ function norm(s) {
     .trim();
 }
 
-export function evaluateResponseCase(evalCase, resp) {
+export function evaluateResponseCase(evalCase, resp, expectMode = null) {
   const failures = [];
+  if (expectMode && resp?.modeUsed !== expectMode) {
+    failures.push(
+      `Expected modeUsed=${expectMode}, got ${resp?.modeUsed || "?"}${resp?.fallbackReason ? ` (${resp.fallbackReason})` : ""}`,
+    );
+  }
   if (!resp || typeof resp.answer !== "string" || !resp.answer.trim()) {
     failures.push("Empty assistant answer");
     return failures;
@@ -304,52 +395,154 @@ export function evaluateResponseCase(evalCase, resp) {
   return failures;
 }
 
-async function main() {
-  const args = process.argv.slice(2);
-  if (args.includes("--help") || args.includes("-h")) {
-    console.log(
-      "Usage: node scripts/eval_assistant.mjs [--url http://localhost:7070] [--case <id>]",
-    );
-    return;
+function sleep(ms) {
+  return ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
+}
+
+export function parseCliArgs(argv, env = process.env) {
+  const readValue = (flag, fallback = null) => {
+    const idx = argv.indexOf(flag);
+    return idx >= 0 && argv[idx + 1] ? argv[idx + 1] : fallback;
+  };
+  const readNonNegInt = (flag, envKey, fallback) => {
+    const raw = readValue(flag, env?.[envKey]);
+    if (raw === undefined || raw === null || raw === "") {
+      return fallback;
+    }
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed >= 0 ? Math.floor(parsed) : fallback;
+  };
+  return {
+    help: argv.includes("--help") || argv.includes("-h"),
+    baseUrl: String(readValue("--url", "http://localhost:7070")).replace(/\/+$/, ""),
+    filterId: readValue("--case", null),
+    delayMs: readNonNegInt("--delay-ms", "EVAL_DELAY_MS", 0),
+    retries: readNonNegInt("--retries", "EVAL_RETRIES", 2),
+    retryDelayMs: readNonNegInt("--retry-delay-ms", "EVAL_RETRY_DELAY_MS", 8000),
+    caseRetries: readNonNegInt("--case-retries", "EVAL_CASE_RETRIES", 0),
+    expectMode: readValue("--expect-mode", env?.EVAL_EXPECT_MODE || null),
+  };
+}
+
+export function isTransientFallback(resp, expectMode = null) {
+  if (!resp || resp.modeUsed !== "LOCAL") {
+    return false;
   }
-
-  const urlIdx = args.indexOf("--url");
-  const baseUrl = (urlIdx >= 0 && args[urlIdx + 1] ? args[urlIdx + 1] : "http://localhost:7070").replace(
-    /\/+$/,
-    "",
-  );
-  const caseIdx = args.indexOf("--case");
-  const filterId = caseIdx >= 0 ? args[caseIdx + 1] : null;
-
-  const casesPath = path.join(ROOT_DIR, "assistant_kb", "eval_cases.json");
-  const allCases = JSON.parse(fs.readFileSync(casesPath, "utf8"));
-  const selected = filterId ? allCases.filter((c) => c.id === filterId) : allCases;
-  if (selected.length === 0) {
-    console.error(`No matching eval cases found${filterId ? ` for '${filterId}'` : ""}.`);
-    process.exit(1);
+  const reason = String(resp.fallbackReason || "").toLowerCase();
+  if (
+    /\b429\b|http 5\d\d|rate limit|timeout|timed out|unavailable|connection reset/.test(
+      reason,
+    )
+  ) {
+    return true;
   }
+  return Boolean(expectMode && expectMode !== "LOCAL" && reason.length > 0);
+}
 
-  let passed = 0;
-  for (const evalCase of selected) {
-    const started = Date.now();
-    let resp;
+export function computeRetryDelayMs(baseDelayMs, attemptIndex, isRateLimit = false) {
+  const base = Math.max(0, Number(baseDelayMs) || 0);
+  const exp = base * Math.pow(2, Math.max(0, attemptIndex));
+  return isRateLimit ? Math.round(exp * 1.5) : exp;
+}
+
+export async function fetchEvalCaseWithRetries(evalCase, options, deps = {}) {
+  const fetchFn = deps.fetchFn || fetch;
+  const sleepFn = deps.sleepFn || sleep;
+  const maxAttempts = 1 + (options.retries || 0);
+  let lastError = null;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     try {
-      const res = await fetch(`${baseUrl}/api/assistant/ask`, {
+      const res = await fetchFn(`${options.baseUrl}/api/assistant/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildAskPayload(evalCase)),
       });
+      if (res.status === 429 || res.status >= 500) {
+        const bodyText = await res.text();
+        lastError = new Error(`HTTP ${res.status} ${bodyText}`);
+        if (attempt + 1 < maxAttempts) {
+          await sleepFn(computeRetryDelayMs(options.retryDelayMs, attempt, res.status === 429));
+          continue;
+        }
+        throw lastError;
+      }
       if (!res.ok) {
         throw new Error(`HTTP ${res.status} ${await res.text()}`);
       }
-      resp = await res.json();
+      const resp = await res.json();
+      if (attempt + 1 < maxAttempts && isTransientFallback(resp, options.expectMode)) {
+        const is429 = /\b429\b|rate limit/i.test(String(resp.fallbackReason || ""));
+        await sleepFn(computeRetryDelayMs(options.retryDelayMs, attempt, is429));
+        continue;
+      }
+      return resp;
+    } catch (err) {
+      lastError = err;
+      if (attempt + 1 < maxAttempts) {
+        const is429 = /\b429\b/i.test(String(err?.message || ""));
+        await sleepFn(computeRetryDelayMs(options.retryDelayMs, attempt, is429));
+        continue;
+      }
+      throw lastError;
+    }
+  }
+  throw lastError || new Error("Evaluation request failed");
+}
+
+export async function runEvalCase(evalCase, options, deps = {}) {
+  const sleepFn = deps.sleepFn || sleep;
+  const maxCaseAttempts = 1 + (options.caseRetries || 0);
+  let lastFailures = [];
+  let lastResp = null;
+
+  for (let attempt = 0; attempt < maxCaseAttempts; attempt++) {
+    if (attempt > 0) {
+      await sleepFn(options.delayMs || 1000);
+    }
+    lastResp = await fetchEvalCaseWithRetries(evalCase, options, deps);
+    lastFailures = evaluateResponseCase(evalCase, lastResp, options.expectMode);
+    if (lastFailures.length === 0) {
+      return { resp: lastResp, failures: [] };
+    }
+  }
+  return { resp: lastResp, failures: lastFailures };
+}
+
+async function main() {
+  const opts = parseCliArgs(process.argv.slice(2));
+  if (opts.help) {
+    console.log(
+      "Usage: node scripts/eval_assistant.mjs [--url http://localhost:7070] [--case <id>] [--delay-ms 0] [--retries 2] [--retry-delay-ms 8000] [--case-retries 0] [--expect-mode GEMINI]",
+    );
+    return;
+  }
+
+  const casesPath = path.join(ROOT_DIR, "assistant_kb", "eval_cases.json");
+  const allCases = JSON.parse(fs.readFileSync(casesPath, "utf8"));
+  const selected = opts.filterId ? allCases.filter((c) => c.id === opts.filterId) : allCases;
+  if (selected.length === 0) {
+    console.error(`No matching eval cases found${opts.filterId ? ` for '${opts.filterId}'` : ""}.`);
+    process.exit(1);
+  }
+
+  let passed = 0;
+  for (let i = 0; i < selected.length; i++) {
+    const evalCase = selected[i];
+    if (i > 0 && opts.delayMs > 0) {
+      await sleep(opts.delayMs);
+    }
+    const started = Date.now();
+    let result;
+    try {
+      result = await runEvalCase(evalCase, opts);
     } catch (err) {
       console.error(`FAIL  [${evalCase.id}] Request failed: ${err.message}`);
       continue;
     }
 
     const elapsedMs = Date.now() - started;
-    const failures = evaluateResponseCase(evalCase, resp);
+    const { resp, failures } = result;
     if (failures.length === 0) {
       passed++;
       console.log(`PASS  [${evalCase.id}] (${resp.modeUsed || "?"}, ${elapsedMs}ms)`);

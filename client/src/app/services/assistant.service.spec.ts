@@ -17,6 +17,11 @@ import {
   createToolbarEditUiTarget,
   extractAssistantStepExcerpt,
 } from "./assistant.service";
+import {
+  isBugReportQueryText,
+  matchLocalUiTargetIds,
+  normalizeTargetMatchText,
+} from "./assistant-target-matching.helper";
 
 describe("AssistantService", () => {
   let service: AssistantService;
@@ -964,5 +969,38 @@ describe("AssistantService", () => {
     } finally {
       settingsBtn.remove();
     }
+  });
+
+  it("preserves Unicode letters for localized target matching across non-English locales", () => {
+    const norm = normalizeTargetMatchText(
+      "Temps de dérive pour débutants: 0,5s",
+    );
+    expect(norm).toContain("dérive");
+    expect(norm).toContain("débutant");
+    expect(
+      isBugReportQueryText(
+        normalizeTargetMatchText("Wie melde ich einen Fehler?"),
+      ),
+    ).toBeTrue();
+
+    const matched = matchLocalUiTargetIds(
+      [
+        {
+          id: "drift-time-input",
+          sectionId: "general-section",
+          label: "Temps de dérive",
+          path: "drift_time",
+        },
+        {
+          id: "min-lap-time-input",
+          sectionId: "general-section",
+          label: "Temps au tour minimum",
+          path: "min_lap_time",
+        },
+      ],
+      "Comment fonctionne le Temps de dérive ?",
+      "Le Temps de dérive prolonge la détection après coupure.",
+    );
+    expect(matched).toEqual(["drift-time-input"]);
   });
 });

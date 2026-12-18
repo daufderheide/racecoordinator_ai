@@ -5,11 +5,13 @@ import path from "node:path";
 import test from "node:test";
 import {
   buildKnowledgeBase,
+  buildKnowledgeBaseWithVectors,
   checkKnowledgeBaseFreshness,
   chunkMarkdown,
   detectDocLocale,
   guidePriority,
   pageFromSectionFooter,
+  quantizeVectorToInt8Base64,
   SUPPORTED_LOCALES,
   withFooterPage,
 } from "./build_kb.mjs";
@@ -105,4 +107,65 @@ test("FAQ entries rank above other guides and raw docs", () => {
   assert.equal(guidePriority("faq"), 1.25);
   assert.equal(guidePriority("walkthroughs"), 0.95);
   assert.equal(guidePriority("track-hardware-guide"), 0.95);
+});
+
+test("quantizeVectorToInt8Base64 normalizes and encodes signed int8 vectors", () => {
+  const b64 = quantizeVectorToInt8Base64([0, 3, -4]);
+  const buf = Buffer.from(b64, "base64");
+  assert.equal(buf.length, 3);
+  const ints = new Int8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+  assert.equal(ints[0], 0);
+  assert.equal(ints[1], 95);
+  assert.equal(ints[2], -127);
+});
+
+test("buildKnowledgeBaseWithVectors deduplicates identical texts and updates dist manifest", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rcai-kb-vec-"));
+  const out = path.join(tmp, "out");
+  const distOut = path.join(tmp, "dist");
+  fs.mkdirSync(path.join(tmp, "help_center", "docs"), { recursive: true });
+  fs.mkdirSync(path.join(tmp, "assistant_kb", "guides"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "VERSION"), "1.2.0\n");
+  fs.writeFileSync(
+    path.join(tmp, "help_center", "docs", "race-editor.md"),
+    "# Race Editor\n\nConfigure practice mode and heat rotation options.",
+  );
+
+  const seenBatches = [];
+  const fakeFetch = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    seenBatches.push(body.texts);
+    return {
+      ok: true,
+      async json() {
+        return {
+          model: "@cf/baai/bge-m3",
+          dimensions: 4,
+          vectors: body.texts.map(() => [0.5, 0.5, 0.5, 0.5]),
+        };
+      },
+    };
+  };
+
+  const result = await buildKnowledgeBaseWithVectors({
+    rootDir: tmp,
+    outDirs: [out, distOut],
+    vectorOutDirs: [distOut],
+    adminToken: "test-admin-secret",
+    fetchImpl: fakeFetch,
+  });
+
+  assert.equal(result.vectorsBuilt, true);
+  // English race-editor fallback chunk is identical across all 7 locales -> embedded once!
+  assert.equal(seenBatches.length, 1);
+  assert.equal(seenBatches[0].length, 1);
+
+  const distManifest = JSON.parse(fs.readFileSync(path.join(distOut, "kb-manifest.json"), "utf8"));
+  assert.equal(distManifest.locales.en.vectorFile, "kb-vectors-en.json");
+  assert.ok(distManifest.locales.en.vectorSha256);
+
+  const vecBundle = JSON.parse(fs.readFileSync(path.join(distOut, "kb-vectors-en.json"), "utf8"));
+  assert.equal(vecBundle.model, "@cf/baai/bge-m3");
+  assert.equal(vecBundle.dimensions, 4);
+  assert.equal(Object.keys(vecBundle.vectors).length, result.bundlesByLocale.en.chunks.length);
 });

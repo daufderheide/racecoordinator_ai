@@ -47,20 +47,6 @@ import org.slf4j.LoggerFactory;
  */
 public class AssistantService {
 
-  private static final Pattern POLITE_REQUEST_LEAD =
-      Pattern.compile("^(please|can you|could you|would you|will you)\\b\\s*");
-  private static final Pattern QUESTION_LEAD =
-      Pattern.compile(
-          "^(how|what|what's|whats|why|where|when|which|who|is|are|does|do|did|should"
-              + "|explain|tell me)\\b");
-  /** "rotation set", "audio set"... are things, not the verb "to set". */
-  private static final Pattern SET_AS_NOUN =
-      Pattern.compile("\\b(rotation|audio|image|asset|sound|color|colour)\\s+sets?\\b");
-  private static final Pattern CHANGE_VERB =
-      Pattern.compile(
-          "\\b(set|set up|setup|configure|make|create|build|enable|disable|change|turn on"
-              + "|turn off|add)\\b");
-
   private static final Logger logger = LoggerFactory.getLogger(AssistantService.class);
 
   public static final String DEFAULT_COMMUNITY_HUB_URL =
@@ -109,6 +95,8 @@ public class AssistantService {
   private final HttpPostTransport transport;
   private final HttpGetTransport getTransport;
   private AssistantSettings settings;
+  private final KnowledgeVectorIndex.QueryVectorCache queryVectorCache =
+      new KnowledgeVectorIndex.QueryVectorCache(64);
   private boolean cachedHubOnline;
   private Integer cachedRemainingQuota;
   private Integer cachedDailyQuotaLimit;
@@ -391,15 +379,16 @@ public class AssistantService {
             ? req.appVersion.trim()
             : App.SERVER_VERSION;
     String locale = KnowledgeBaseService.normalizeLocale(req.locale);
-    AssistantPageMap.Route route = pageMap.route(req.question, req.page);
-    String searchPage = route.crossPage ? route.targetPage : req.page;
-    List<ScoredChunk> snippets = kbService.search(req.question, searchPage, locale, appVersion, 5);
-    List<KnowledgeRecipe> recipes = matchRecipes(req, locale, appVersion, route);
-
     AssistantSettings cfg;
     synchronized (this) {
       cfg = copySettings(settings);
     }
+    AssistantPageMap.Route route = pageMap.route(req.question, req.page);
+    String searchPage = route.crossPage ? route.targetPage : req.page;
+    float[] queryVector = resolveQueryVector(cfg, req.question, locale);
+    List<ScoredChunk> snippets =
+        kbService.search(req.question, searchPage, locale, appVersion, 5, queryVector);
+    List<KnowledgeRecipe> recipes = matchRecipes(req, locale, appVersion, route);
 
     AssistantAskResponse aiResponse = null;
     String fallbackReason = null;
@@ -436,16 +425,13 @@ public class AssistantService {
       return applyRedirect(aiResponse, route, locale, snippets, recipes);
     }
 
+    boolean isLocalMode = "LOCAL".equals(modeUsed);
     boolean createNewRequest =
         EDITABLE_PAGES.contains(req.page)
             && !NON_CREATABLE_PAGES.contains(req.page)
-            && wantsNewEntity(req.question);
-    boolean missingRemoteChanges =
-        aiResponse.proposedChanges == null || aiResponse.proposedChanges.isEmpty();
+            && (aiResponse.createNew || wantsNewEntity(req.question));
     boolean synthesizeLocal =
-        ("LOCAL".equals(modeUsed) || missingRemoteChanges)
-            && wantsConfigurationChange(req.question)
-            && aiResponse.navigateTo == null;
+        isLocalMode && wantsConfigurationChange(req.question) && aiResponse.navigateTo == null;
     aiResponse.proposedChanges =
         validateProposedChanges(
             aiResponse.proposedChanges,
@@ -453,11 +439,22 @@ public class AssistantService {
             req.allowedFields,
             createNewRequest ? null : req.editorState,
             req.question,
-            synthesizeLocal);
+            synthesizeLocal,
+            isLocalMode);
     aiResponse.createNew = createNewRequest && !aiResponse.proposedChanges.isEmpty();
     aiResponse.answer =
         sanitizeEchoAnswer(
             aiResponse.answer, req.question, aiResponse.proposedChanges, aiResponse.createNew);
+    resolveTargetsAndNavigation(req, route, snippets, recipes, aiResponse);
+    return aiResponse;
+  }
+
+  private void resolveTargetsAndNavigation(
+      AssistantAskRequest req,
+      AssistantPageMap.Route route,
+      List<ScoredChunk> snippets,
+      List<KnowledgeRecipe> recipes,
+      AssistantAskResponse aiResponse) {
     boolean isOverviewTour =
         (aiResponse.proposedChanges == null || aiResponse.proposedChanges.isEmpty())
             && AssistantUiTargetMatcher.isPageOverviewQuestion(req.page, req.question);
@@ -474,7 +471,8 @@ public class AssistantService {
               snippets,
               aiResponse.helpStepIds,
               aiResponse.proposedChanges,
-              req.question);
+              req.question,
+              route);
       if (aiResponse.navigateTo != null
           && (aiResponse.proposedChanges == null || aiResponse.proposedChanges.isEmpty())) {
         aiResponse.helpStepIds = new ArrayList<>();
@@ -482,7 +480,6 @@ public class AssistantService {
     }
     aiResponse.citations = buildCitations(snippets);
     aiResponse.matchedRecipes = recipes;
-    return aiResponse;
   }
 
   /**
@@ -499,23 +496,11 @@ public class AssistantService {
 
   /**
    * True when the user asks for something to be changed, used to decide whether a request that
-   * belongs to another page is redirected there. Questions ("What's the difference between a
-   * custom rotation set and a custom rotation?") are answered where they are asked.
+   * belongs to another page is redirected there. Questions ("What's the difference between a custom
+   * rotation set and a custom rotation?") are answered where they are asked.
    */
   static boolean isChangeRequest(String question) {
-    if (question == null) {
-      return false;
-    }
-    String lower = question.trim().toLowerCase(Locale.ROOT).replace('\u2019', '\'');
-    Matcher polite = POLITE_REQUEST_LEAD.matcher(lower);
-    if (polite.find()) {
-      lower = lower.substring(polite.end());
-    } else if (QUESTION_LEAD.matcher(lower).find()
-        || lower.contains("difference")
-        || lower.endsWith("?")) {
-      return false;
-    }
-    return CHANGE_VERB.matcher(SET_AS_NOUN.matcher(lower).replaceAll("")).find();
+    return AssistantPageMap.isChangeRequest(question);
   }
 
   /**
@@ -576,6 +561,42 @@ public class AssistantService {
       sb.append("\n\n").append(modelAnswer.trim());
     }
     return sb.toString();
+  }
+
+  private float[] resolveQueryVector(AssistantSettings cfg, String question, String locale) {
+    if (question == null || question.trim().isEmpty()) {
+      return null;
+    }
+    String mode = cfg.providerMode != null ? cfg.providerMode : "HYBRID";
+    // Keep BYO Gemini/Groq and local Ollama at zero Cloudflare Neurons, and skip network
+    // requests whenever no vector index has been downloaded for this locale.
+    if (!"HYBRID".equals(mode) || !kbService.hasVectorIndex(locale) || transport == null) {
+      return null;
+    }
+    String cacheKey = locale + "\n" + question.trim().toLowerCase(Locale.ROOT);
+    float[] cached = queryVectorCache.get(cacheKey);
+    if (cached != null) {
+      return cached;
+    }
+    String hubUrl = resolveCommunityHubUrl(cfg.communityHubUrl);
+    String endpoint = (hubUrl.endsWith("/") ? hubUrl : hubUrl + "/") + "api/assistant/embed";
+    try {
+      Map<String, Object> body = Collections.singletonMap("text", question.trim());
+      HttpResult res =
+          transport.post(endpoint, buildCommunityHubHeaders(), mapper.writeValueAsString(body));
+      if (res.status < 200 || res.status >= 300) {
+        return null;
+      }
+      float[] parsed = KnowledgeVectorIndex.parseEmbedVector(res.body, mapper);
+      if (parsed != null) {
+        queryVectorCache.put(cacheKey, parsed);
+      }
+      return parsed;
+    } catch (Exception e) {
+      logger.debug(
+          "Query embedding unavailable, falling back to keyword search: {}", e.getMessage());
+      return null;
+    }
   }
 
   private AssistantAskResponse callRemoteProvider(
@@ -690,7 +711,7 @@ public class AssistantService {
     if (cfg.apiKey == null || cfg.apiKey.isEmpty()) {
       throw new IOException("Gemini API key is not configured.");
     }
-    String model = cfg.model != null && !cfg.model.isEmpty() ? cfg.model : "gemini-2.5-flash";
+    String model = cfg.model != null && !cfg.model.isEmpty() ? cfg.model : "gemini-3.5-flash-lite";
     String url =
         "https://generativelanguage.googleapis.com/v1beta/models/"
             + model
@@ -703,7 +724,9 @@ public class AssistantService {
     Map<String, Object> content = new HashMap<>();
     content.put("parts", Collections.singletonList(part));
     Map<String, Object> generationConfig = new HashMap<>();
-    generationConfig.put("responseMimeType", "application/json");
+    if (!model.toLowerCase(Locale.ROOT).startsWith("gemma-")) {
+      generationConfig.put("responseMimeType", "application/json");
+    }
     generationConfig.put("temperature", 0.2);
 
     Map<String, Object> payload = new HashMap<>();
@@ -816,16 +839,18 @@ public class AssistantService {
         + locale
         + "' using ONLY the provided RC AI context (community or issue snippets have lower priority than RC AI Help Center docs). "
         + "In 'answer', explain the settings clearly and NEVER repeat or echo the user's question. "
+        + "Set 'createNew': true ONLY when the user explicitly asks to create a brand new entity (in any language, e.g., new race, track, driver, team, car, event, or season); otherwise false. Keep field 'path' values and enum string constants exact (do not translate schema identifiers or enums; translate only 'answer' and 'reason'). "
         + "Never set practice to true unless the user explicitly asks for practice or qualifying. "
         + "Only set 'name' when the user gives an explicit name (e.g. named 'Assistant') or asks to rename; words that describe the kind of race, like 'practice session', are not a name. "
         + "Use the 'RC AI page map' snippet to know which page does what. If the request belongs to a different page than the current one, propose no changes, say which page to open, and set navigateTo to it. "
-        + "When configuring driver groups (e.g. maximum of two groups), set both group_options.enabled = true and group_options.max_groups. "
+        + "When configuring driver groups (e.g. maximum of two groups), set both group_options.enabled = true and group_options.max_groups, plus any requested flags (group_options.balance, group_options.allow_empty_lanes, group_options.min_advancing). "
         + "Average lap scoring uses overall_scoring.ranking_method = 'AVERAGE_LAP'. "
-        + "Heat/race durations (e.g. 3 minutes = 180s) belong in heat_scoring.finish_method ('Timed') and heat_scoring.finish_value (seconds), NEVER min_lap_time. "
-        + "Omit proposedChanges whose values already match editorState. "
+        + "For lap races (e.g. '20 lap race'), set heat_scoring.finish_method='Lap' and heat_scoring.finish_value=20. Only use 'Timed' (seconds) for timed heat durations (e.g. '3 minute' = 180). Filter fast false hits with min_lap_time. "
+        + "Follow matching Curated Recipe snippets when applicable. "
+        + "Omit proposedChanges whose values already match editorState (unless creating a new item). "
         + "Never tell users to use 'Report a Bug' to reset data or restore defaults; factory resets belong in Database Manager ('/database-manager'), and recreating default layouts uses Add Layout (+) in Layout Editor ('/layout-editor'). "
         + "Do NOT set navigateTo when the feature is on the top toolbar (such as Report a Bug, Edit, Help) or not backed by snippets on another page. "
-        + "Return ONLY JSON with keys: answer (string), proposedChanges (array of {path,value,reason} ONLY when allowedFields is non-empty and using ONLY allowedFields paths), helpStepIds (string[] matching uiTargets id values for relevant controls/sections on the current page), navigateTo (string|null).\nContext:\n"
+        + "Return ONLY JSON with keys: answer (string), createNew (boolean), proposedChanges (array of {path,value,reason} ONLY when allowedFields is non-empty and using ONLY allowedFields paths), helpStepIds (up to 3 matching uiTargets id values, preferring specific controls over broad sections), navigateTo (string|null).\nContext:\n"
         + mapper.writeValueAsString(ctx)
         + "\n\nQuestion:\n"
         + req.question;
@@ -980,7 +1005,8 @@ public class AssistantService {
       List<AllowedFieldSpec> allowedFields,
       Map<String, Object> editorState,
       String question) {
-    return validateProposedChanges(incoming, page, allowedFields, editorState, question, false);
+    return validateProposedChanges(
+        incoming, page, allowedFields, editorState, question, false, true);
   }
 
   static List<ProposedChange> validateProposedChanges(
@@ -990,6 +1016,24 @@ public class AssistantService {
       Map<String, Object> editorState,
       String question,
       boolean allowDirectSynthesis) {
+    return validateProposedChanges(
+        incoming,
+        page,
+        allowedFields,
+        editorState,
+        question,
+        allowDirectSynthesis,
+        allowDirectSynthesis);
+  }
+
+  static List<ProposedChange> validateProposedChanges(
+      List<ProposedChange> incoming,
+      String page,
+      List<AllowedFieldSpec> allowedFields,
+      Map<String, Object> editorState,
+      String question,
+      boolean allowDirectSynthesis,
+      boolean allowRegexAugmentation) {
     if (!EDITABLE_PAGES.contains(page) || allowedFields == null || allowedFields.isEmpty()) {
       return new ArrayList<>();
     }
@@ -1043,7 +1087,7 @@ public class AssistantService {
         deduped.put(targetPath, new ProposedChange(targetPath, coerced, change.reason));
       }
     }
-    if (!deduped.isEmpty() || allowDirectSynthesis) {
+    if (allowRegexAugmentation && (!deduped.isEmpty() || allowDirectSynthesis)) {
       augmentPromptRequirements(question, specByPath, editorState, deduped);
     }
     return new ArrayList<>(deduped.values());
@@ -1276,12 +1320,12 @@ public class AssistantService {
 
   private static final Pattern QUOTED_NAME_PATTERN =
       Pattern.compile(
-          "(?:\\b(?:named|called|titled)\\s*(?:is|=|:)?|\\bname\\s*(?:is|=|:|it|(?:the|this)\\s+(?:race|track|driver|team|car|slotcar|event|season))|\\bwith\\s+(?:the\\s+)?name\\s*(?:of|is|=|:)?|\\b(?:race|track|driver|team|car|slotcar|event|season)\\s+name\\s*(?:is|=|:)?)\\s*[\"']([^\"']{1,60})[\"']",
-          Pattern.CASE_INSENSITIVE);
+          "(?:\\b(?:named|called|titled|namens|hei[ßs]t|llamad[oa]|nomm[ée]e?|appel[ée]e?|chiamat[oa]|genaamd|chamad[oa])\\s*(?:is|=|:)?|\\bname\\s*(?:is|=|:|it|(?:the|this)\\s+(?:race|track|driver|team|car|slotcar|event|season))|\\bwith\\s+(?:the\\s+)?name\\s*(?:of|is|=|:)?|\\b(?:race|track|driver|team|car|slotcar|event|season)\\s+name\\s*(?:is|=|:)?)\\s*[\"']([^\"']{1,60})[\"']",
+          Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
   private static final Pattern UNQUOTED_NAME_PATTERN =
       Pattern.compile(
-          "(?:\\b(?:named|called|titled)\\s*(?:is|=|:)?|\\bname\\s*(?:is|=|:|it|(?:the|this)\\s+(?:race|track|driver|team|car|slotcar|event|season))|\\bwith\\s+(?:the\\s+)?name\\s*(?:of|is|=|:)?|\\b(?:race|track|driver|team|car|slotcar|event|season)\\s+name\\s*(?:is|=|:)?)\\s+([A-Za-z0-9][A-Za-z0-9 _-]{0,40}?)(?=\\s+(?:that|with|which|using|for|and|where|when|if|in|on|at|to|from)\\b|[,.!?]|$)",
-          Pattern.CASE_INSENSITIVE);
+          "(?:\\b(?:named|called|titled|namens|hei[ßs]t|llamad[oa]|nomm[ée]e?|appel[ée]e?|chiamat[oa]|genaamd|chamad[oa])\\s*(?:is|=|:)?|\\bname\\s*(?:is|=|:|it|(?:the|this)\\s+(?:race|track|driver|team|car|slotcar|event|season))|\\bwith\\s+(?:the\\s+)?name\\s*(?:of|is|=|:)?|\\b(?:race|track|driver|team|car|slotcar|event|season)\\s+name\\s*(?:is|=|:)?)\\s+([\\p{L}\\p{N}][\\p{L}\\p{N} _-]{0,40}?)(?=\\s+(?:that|with|which|using|for|and|where|when|if|in|on|at|to|from|mit|und|für|con|et|avec|con|met|com)\\b|[,.!?]|$)",
+          Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
   private static final Pattern GROUPS_COUNT_BEFORE_PATTERN =
       Pattern.compile(
           "(?:\\bmax(?:imum)?(?:\\s+of)?\\s+|\\bup\\s+to\\s+|\\bat\\s+most\\s+)?(\\d+|one|two|three|four|five|six|seven|eight|nine|ten)\\s+groups?\\b",
@@ -1337,7 +1381,9 @@ public class AssistantService {
   }
 
   private static final Pattern RENAME_PATTERN =
-      Pattern.compile("\\b(?:rename|re-name)\\b|\\bname\\b", Pattern.CASE_INSENSITIVE);
+      Pattern.compile(
+          "\\b(?:rename|re-name|umbenennen|renombrar|renommer|rinomina|hernoemen|renomear|nom)\\b|\\bname\\b",
+          Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
   /** True when the question gives an explicit name ("named X", "called X") or asks to rename. */
   static boolean namesSomething(String question) {
@@ -1460,7 +1506,18 @@ public class AssistantService {
         || lower.contains("unranked")
         || lower.contains("non-ranking")
         || lower.contains("warm up")
-        || lower.contains("warmup");
+        || lower.contains("warmup")
+        || lower.contains("übung")
+        || lower.contains("training")
+        || lower.contains("práctica")
+        || lower.contains("entrenamiento")
+        || lower.contains("entraînement")
+        || lower.contains("essais")
+        || lower.contains("allenamento")
+        || lower.contains("prove")
+        || lower.contains("oefen")
+        || lower.contains("treino")
+        || lower.contains("prática");
   }
 
   private static String sanitizeEchoAnswer(
@@ -1505,6 +1562,18 @@ public class AssistantService {
       List<String> helpStepIds,
       List<ProposedChange> proposedChanges,
       String question) {
+    return sanitizeNavigateTo(
+        navigateTo, currentPage, snippets, helpStepIds, proposedChanges, question, null);
+  }
+
+  static String sanitizeNavigateTo(
+      String navigateTo,
+      String currentPage,
+      List<ScoredChunk> snippets,
+      List<String> helpStepIds,
+      List<ProposedChange> proposedChanges,
+      String question,
+      AssistantPageMap.Route route) {
     if (helpStepIds != null) {
       for (String id : helpStepIds) {
         if (TOOLBAR_STEP_IDS.contains(id)) {
@@ -1515,11 +1584,15 @@ public class AssistantService {
     String clean = trimOrNull(navigateTo);
     String qLower = question != null ? question.toLowerCase(Locale.ROOT) : "";
     if (clean == null) {
-      return inferCrossPageNavigation(currentPage, snippets, helpStepIds, proposedChanges, qLower);
+      return inferCrossPageNavigation(
+          currentPage, snippets, helpStepIds, proposedChanges, qLower, route);
     }
     String targetSlug = clean.startsWith("/") ? clean.substring(1) : clean;
     if (currentPage != null && targetSlug.equals(currentPage)) {
       return null;
+    }
+    if (route != null && route.crossPage && targetSlug.equals(route.targetPage)) {
+      return clean;
     }
     String slugTopic = targetSlug.replace("-", " ");
     if (!slugTopic.isEmpty() && qLower.contains(slugTopic)) {
@@ -1550,7 +1623,8 @@ public class AssistantService {
       List<ScoredChunk> snippets,
       List<String> helpStepIds,
       List<ProposedChange> proposedChanges,
-      String qLower) {
+      String qLower,
+      AssistantPageMap.Route route) {
     boolean onlySetupMenuTargets =
         helpStepIds != null
             && !helpStepIds.isEmpty()
@@ -1561,9 +1635,6 @@ public class AssistantService {
     }
     if (AssistantUiTargetMatcher.isCrossPageTrackQuestion(currentPage, qLower)) {
       return "/track-editor";
-    }
-    if (snippets == null || snippets.isEmpty()) {
-      return null;
     }
     boolean asksWhereOrConfig =
         qLower.startsWith("where ")
@@ -1581,6 +1652,12 @@ public class AssistantService {
             || qLower.contains("factory reset")
             || qLower.contains("reset to factory");
     if (!asksWhereOrConfig) {
+      return null;
+    }
+    if (route != null && route.crossPage && route.targetPage != null) {
+      return "/" + route.targetPage;
+    }
+    if (snippets == null || snippets.isEmpty()) {
       return null;
     }
     KnowledgeChunk top = snippets.get(0).chunk;
