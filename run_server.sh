@@ -357,14 +357,14 @@ fi
 if [ "$(uname)" = "Darwin" ]; then
   mkdir -p "$PROTO_DEST_DIR/bin"
   JAVA_BIN="$(command -v java)"
-  ln -sf "$JAVA_BIN" "$PROTO_DEST_DIR/bin/Race Coordinator AI"
-  MACOS_JAVA="$PROTO_DEST_DIR/bin/Race Coordinator AI"
+  ln -sf "$JAVA_BIN" "$PROTO_DEST_DIR/bin/Race Coordinator 2"
+  MACOS_JAVA="$PROTO_DEST_DIR/bin/Race Coordinator 2"
 
   mvn compile exec:exec \
     -Dbuild.dist.dir="$PROTO_DEST_DIR" \
     -Dmaven.repo.local="$(pwd)/.m2/repository" \
     -Dexec.executable="$MACOS_JAVA" \
-    -Dexec.args="-Xdock:name=\"Race Coordinator AI\" -Dapple.awt.application.name=\"Race Coordinator AI\" -Djava.library.path=\"$(pwd)/lib/macos\" -DLOG_DIR=\"$(pwd)/../data_v3\" -Dapp.data.dir=\"$(pwd)/../data_v3\" -Dde.flapdoodle.embed.io.tmpdir=\"$(pwd)/../data_v3/server_temp\" $REPLAY_FLAG -classpath %classpath com.antigravity.App --headless --port=$SERVER_PORT"
+    -Dexec.args="-Xdock:name=\"Race Coordinator 2\" -Dapple.awt.application.name=\"Race Coordinator 2\" -Djava.library.path=\"$(pwd)/lib/macos\" -DLOG_DIR=\"$(pwd)/../data_v3\" -Dapp.data.dir=\"$(pwd)/../data_v3\" -Dde.flapdoodle.embed.io.tmpdir=\"$(pwd)/../data_v3/server_temp\" $REPLAY_FLAG -classpath %classpath com.antigravity.App --headless --port=$SERVER_PORT"
 else
   mvn compile exec:java \
     -Dbuild.dist.dir="$PROTO_DEST_DIR" \

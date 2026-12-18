@@ -279,6 +279,60 @@ describe("RacedaySetupComponent", () => {
       expect(component.connectionVerified).toBeFalse();
     });
 
+    it("should render fallback splash title when APP_TITLE translation is not loaded", () => {
+      fixture.detectChanges();
+      const titleEl = fixture.nativeElement.querySelector(".splash-title");
+      expect(titleEl).toBeTruthy();
+      expect(
+        titleEl.querySelector(".splash-title-prefix")?.textContent?.trim(),
+      ).toBe("Race Coordinator");
+      expect(
+        titleEl.querySelector(".splash-title-accent")?.textContent?.trim(),
+      ).toBe("2");
+      const wingEl = fixture.nativeElement.querySelector(".splash-wing-title");
+      expect(
+        wingEl?.querySelector(".splash-title-prefix")?.textContent?.trim(),
+      ).toBe("Race Coordinator");
+      expect(
+        wingEl?.querySelector(".splash-title-accent")?.textContent?.trim(),
+      ).toBe("2");
+    });
+
+    it("should render translated APP_TITLE with trailing accent token on splash screen", () => {
+      mockTranslationService.translate.and.callFake((key: string) =>
+        key === "APP_TITLE" ? "Custom Club 3" : key,
+      );
+      component.translationsLoaded = true;
+      fixture.detectChanges();
+      const titleEl = fixture.nativeElement.querySelector(".splash-title");
+      expect(
+        titleEl.querySelector(".splash-title-prefix")?.textContent?.trim(),
+      ).toBe("Custom Club");
+      expect(
+        titleEl.querySelector(".splash-title-accent")?.textContent?.trim(),
+      ).toBe("3");
+      const wingEl = fixture.nativeElement.querySelector(".splash-wing-title");
+      expect(
+        wingEl?.querySelector(".splash-title-prefix")?.textContent?.trim(),
+      ).toBe("Custom Club");
+      expect(
+        wingEl?.querySelector(".splash-title-accent")?.textContent?.trim(),
+      ).toBe("3");
+    });
+
+    it("should render single-word APP_TITLE without accent span", () => {
+      mockTranslationService.translate.and.callFake((key: string) =>
+        key === "APP_TITLE" ? "RaceCoordinator" : key,
+      );
+      component.translationsLoaded = true;
+      fixture.detectChanges();
+      const titleEl = fixture.nativeElement.querySelector(".splash-title");
+      expect(
+        titleEl.querySelector(".splash-title-prefix")?.textContent?.trim(),
+      ).toBe("RaceCoordinator");
+      expect(titleEl.querySelector(".splash-title-accent")).toBeNull();
+    });
+
     it("should bypass splash screen if returning from a non-race screen", fakeAsync(() => {
       mockNavigationService.getPreviousUrl.and.returnValue("/driver-editor");
       component.ngOnInit();

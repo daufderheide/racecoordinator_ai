@@ -96,8 +96,7 @@
 .splash-content {
   width: 100%;
   height: 100%;
-  background: url('../../../assets/images/splash_screen.png') no-repeat center center;
-  background-size: cover;
+  background: #000;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -105,6 +104,94 @@
   padding-bottom: 80px;
   position: relative;
   box-sizing: border-box;
+  overflow: hidden;
+}
+
+.splash-backdrop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100vw, 177.7778vh);
+  height: max(100vh, 56.25vw);
+  background: url('../../../assets/images/splash_screen.png') no-repeat center center;
+  background-size: 100% 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.splash-wing-title {
+  position: absolute;
+  left: 74.6%;
+  top: 59.5%;
+  line-height: 0.72;
+  transform: translate(-50%, -50%) perspective(700px) rotateZ(-3.45deg) rotateY(15deg) skewX(-12deg) scaleX(1.1);
+  transform-origin: center center;
+  display: inline-flex;
+  align-items: baseline;
+  font-family: "Eurostile", "Microgramma", "Bank Gothic", "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: calc(max(1vw, 1.7778vh) * 0.62);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+.splash-wing-title .splash-title-prefix {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9))
+    drop-shadow(0 0 5px rgba(0, 240, 255, 0.4));
+}
+
+.splash-wing-title .splash-title-accent {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9))
+    drop-shadow(0 0 6px rgba(0, 240, 255, 0.8));
+}
+
+.splash-title {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%) skewX(-12deg) scaleX(1.14);
+  margin: 0;
+  z-index: 20005;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  max-width: calc(88vw - 40px);
+  font-family: "Eurostile", "Microgramma", "Bank Gothic", "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(1.4rem, 3.8vw, 3.85rem);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  line-height: 1;
+}
+
+.splash-title-prefix {
+  background: linear-gradient(180deg, #e8faff 0%, #c0e4f0 42%, #7da9ba 70%, #a4d6e6 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(4, 20, 36, 0.95))
+    drop-shadow(0 5px 10px rgba(0, 0, 0, 0.92))
+    drop-shadow(0 0 12px rgba(0, 240, 255, 0.55));
+}
+
+.splash-title-accent {
+  margin-left: 0.24em;
+  padding-right: 0.08em;
+  background: linear-gradient(180deg, #b8fbff 0%, #33f3ff 38%, #00d8f0 74%, #008eb3 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 28, 44, 0.95))
+    drop-shadow(0 5px 10px rgba(0, 0, 0, 0.92))
+    drop-shadow(0 0 14px rgba(0, 240, 255, 0.95))
+    drop-shadow(0 0 28px rgba(0, 240, 255, 0.5));
 }
 
 .progress-bar-container {
@@ -118,6 +205,7 @@
   transform: translateX(-50%);
   padding: 4px;
   box-sizing: border-box;
+  z-index: 1;
 }
 
 .progress-bar-fill {

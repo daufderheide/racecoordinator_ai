@@ -134,12 +134,12 @@ public class App {
     PortConflictReport report = PortConflictInspector.inspect(port);
     logger.error("Port conflict diagnostic analysis:\n{}", report.toDiagnosticString());
     showPortConflictDialog(
-        "Race Coordinator AI - Web Server Port Conflict", report.toDialogMessage(), headless);
+        "Race Coordinator 2 - Web Server Port Conflict", report.toDialogMessage(), headless);
     System.exit(1);
   }
 
   /** Application name shown by the OS (system tray tooltip, macOS Dock tooltip and app menu). */
-  static final String APP_DISPLAY_NAME = "Race Coordinator AI";
+  static final String APP_DISPLAY_NAME = "Race Coordinator 2";
 
   /**
    * Without this, macOS shows the process name "java" in the Dock tooltip and app menu, because the
@@ -157,7 +157,7 @@ public class App {
     applyApplicationName();
     triggerLogRollover();
     try {
-      logger.info("Race Coordinator AI Server {}", SERVER_VERSION);
+      logger.info("Race Coordinator 2 Server {}", SERVER_VERSION);
       serverPort = parseServerPort(args);
       logger.info("Configured Server Port: {}", serverPort);
 
@@ -279,7 +279,7 @@ public class App {
       trayIcon.setImageAutoSize(true);
 
       PopupMenu popup = new PopupMenu();
-      MenuItem openItem = new MenuItem("Open RaceCoordinator AI");
+      MenuItem openItem = new MenuItem("Open Race Coordinator 2");
       openItem.addActionListener(e -> openBrowser("http://localhost:" + port));
 
       MenuItem exitItem = new MenuItem("Quit Server");

@@ -261,3 +261,25 @@ export function getTrackName(
   const track = tracks.find((t: any) => t.entity_id === race.track_entity_id);
   return track?.name || race.track_entity_id;
 }
+
+/**
+ * Splits the localized application title into main text and trailing accent token
+ * for splash screen rendering, falling back cleanly before translations load.
+ */
+export function getSplashTitleParts(
+  translationsLoaded: boolean,
+  translationService: TranslationService,
+): { prefix: string; accent: string } {
+  const raw = translationsLoaded
+    ? translationService.translate("APP_TITLE")
+    : "";
+  const title = !raw || raw === "APP_TITLE" ? "Race Coordinator 2" : raw.trim();
+  const lastSpace = title.lastIndexOf(" ");
+  if (lastSpace > 0) {
+    return {
+      prefix: title.slice(0, lastSpace),
+      accent: title.slice(lastSpace + 1),
+    };
+  }
+  return { prefix: title, accent: "" };
+}
