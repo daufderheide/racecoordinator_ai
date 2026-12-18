@@ -1,45 +1,75 @@
 <div class="wire-grid">
   @for (group of groups(); track group.key) {
-    <div class="wire-group" [attr.data-testid]="'arduino-wiring-' + group.key">
-      <h5>
-        <span class="material-icons" aria-hidden="true">{{ group.icon }}</span
-        >{{ group.titleKey | translate }}
-      </h5>
-      @for (row of group.rows; track row.job) {
-        <div class="wire-row">
-          <span
-            class="wire-badge"
-            [style.background]="row.color || null"
-            [style.color]="row.fg || null"
-            >{{ row.badge }}</span
-          >
-          <span class="wire-name">
-            @if (row.name) {
-              {{ row.name }}
+    <div
+      class="wire-group"
+      [class.folded]="isFolded(group)"
+      [id]="'arduino-wiring-' + group.key + '-' + host().index()"
+      [attr.data-testid]="'arduino-wiring-' + group.key"
+    >
+      @if (group.optional) {
+        <button
+          type="button"
+          class="wire-group-toggle"
+          [attr.aria-expanded]="!isFolded(group)"
+          [attr.data-testid]="'arduino-wiring-toggle-' + group.key"
+          (click)="toggleFold(group)"
+        >
+          <h5>
+            <span class="material-icons" aria-hidden="true">{{
+              group.icon
+            }}</span
+            >{{ group.titleKey | translate }}
+            @if (group.used > 0) {
+              <span class="wire-used">{{ group.used }}</span>
             }
-            @if (row.current) {
-              <span
-                class="wire-live"
-                [class.on]="isLive(row)"
-                [title]="'AE_WIRING_LIVE' | translate"
-              ></span>
-            }
-          </span>
-          <app-custom-select
-            class="wire-pin"
-            [class.none]="!row.current"
-            [disabled]="!host().isEditMode()"
-            [ngModel]="row.current"
-            (ngModelChange)="setPin(row, $event)"
-            [attr.data-testid]="'arduino-wiring-pin-' + row.job"
-          >
-            @for (opt of row.options; track opt.value) {
-              <app-custom-option [value]="opt.value">{{
-                opt.label
-              }}</app-custom-option>
-            }
-          </app-custom-select>
-        </div>
+            <span class="material-icons wire-chevron" aria-hidden="true">{{
+              isFolded(group) ? "expand_more" : "expand_less"
+            }}</span>
+          </h5>
+        </button>
+      } @else {
+        <h5>
+          <span class="material-icons" aria-hidden="true">{{ group.icon }}</span
+          >{{ group.titleKey | translate }}
+        </h5>
+      }
+      @if (!isFolded(group)) {
+        @for (row of group.rows; track row.key) {
+          <div class="wire-row">
+            <span
+              class="wire-badge"
+              [style.background]="row.color || null"
+              [style.color]="row.fg || null"
+              >{{ row.badge }}</span
+            >
+            <span class="wire-name">
+              @if (row.name) {
+                {{ row.name }}
+              }
+              @if (row.current && row.job !== "reserved") {
+                <span
+                  class="wire-live"
+                  [class.on]="isLive(row)"
+                  [title]="'AE_WIRING_LIVE' | translate"
+                ></span>
+              }
+            </span>
+            <app-custom-select
+              class="wire-pin"
+              [class.none]="!row.current"
+              [disabled]="!host().isEditMode()"
+              [ngModel]="row.current"
+              (ngModelChange)="setPin(row, $event)"
+              [attr.data-testid]="'arduino-wiring-pin-' + row.key"
+            >
+              @for (opt of row.options; track opt.value) {
+                <app-custom-option [value]="opt.value">{{
+                  opt.label
+                }}</app-custom-option>
+              }
+            </app-custom-select>
+          </div>
+        }
       }
     </div>
   }

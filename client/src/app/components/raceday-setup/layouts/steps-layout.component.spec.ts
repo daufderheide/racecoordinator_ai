@@ -270,12 +270,47 @@ describe("StepsLayoutComponent", () => {
     it("flags missing drivers and race", () => {
       render();
       const items = states();
-      expect(items.length).toBe(2);
+      expect(items.length).toBe(3);
       expect(items[0].state).toContain("bad");
       expect(items[0].text).toContain("RDL_CHECK_NO_DRIVERS");
       expect(items[0].text).toContain("cancel");
       expect(items[1].state).toContain("bad");
       expect(items[1].text).toContain("RDL_PICK_A_RACE");
+      // The season is optional: a grey circle, not a red cross.
+      expect(items[2].state).toContain("info");
+      expect(items[2].text).toContain("RDL_CHECK_NO_SEASON");
+    });
+
+    it("shows the picked season", () => {
+      render({ selectedSeason: { entity_id: "s", name: "Winter" } });
+      const season = states().find((i) => i.text.includes("SEASON"))!;
+      expect(season.state).toContain("ok");
+      expect(season.text).toContain("RDL_CHECK_SEASON name=Winter");
+    });
+
+    it("shows a picked event, its race count and the driver limit", () => {
+      render({
+        selectedParticipants: [ann, bob, cat],
+        isEventMode: true,
+        selectedEvent: {
+          name: "Club",
+          races: [{ raceId: "r1" }, { raceId: "r2" }],
+        },
+        getEventDriverLimitWarning: () => "only 2 in the final",
+      });
+      const items = states();
+      expect(items[1].state).toContain("ok");
+      expect(items[1].text).toContain("RDL_CHECK_EVENT count=2 name=Club");
+      expect(items[2].state).toContain("warn");
+      expect(items[2].text).toContain("only 2 in the final");
+    });
+
+    it("flags an event without races", () => {
+      render({
+        isEventMode: true,
+        selectedEvent: { name: "Empty", races: [] },
+      });
+      expect(states()[1].state).toContain("bad");
     });
 
     it("ticks drivers, race and track when ready", () => {
@@ -289,6 +324,7 @@ describe("StepsLayoutComponent", () => {
         true,
         true,
         true,
+        false,
       ]);
       expect(items[0].text).toContain("RDL_CHECK_DRIVERS count=2");
       expect(items[1].text).toContain("RDL_CHECK_RACE name=Sprint");
@@ -319,7 +355,7 @@ describe("StepsLayoutComponent", () => {
 
     it("skips the car line with no drivers", () => {
       render({ showCarPick: () => true });
-      expect(component.checklist().length).toBe(2);
+      expect(component.checklist().length).toBe(3);
     });
 
     it("has the Start buttons and standings", () => {

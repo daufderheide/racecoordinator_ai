@@ -31,6 +31,11 @@ export interface EditorCardNavConfig {
   closedByDefault?: string[];
   /** Searchable options; when given, the menu's search box finds them. */
   options?: () => EditorNavOption[];
+  /**
+   * CSS selector of the box lit up around an option found by the search (its nearest match, such
+   * as the field with its label); without it the option's own element is lit up.
+   */
+  highlightClosest?: string;
 }
 
 /**
@@ -131,7 +136,11 @@ export class EditorCardNav {
         target,
         optionEl ? 96 : 24,
       );
-      if (target) EditorNavScroll.flashHighlight(target);
+      const box =
+        optionEl && this.cfg.highlightClosest
+          ? (optionEl.closest(this.cfg.highlightClosest) ?? optionEl)
+          : target;
+      if (box) EditorNavScroll.flashHighlight(box);
     });
   }
 

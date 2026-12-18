@@ -9,6 +9,7 @@ import {
   OnInit,
   output,
   untracked,
+  ViewChild,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Subject, Subscription, timer } from "rxjs";
@@ -1083,6 +1084,19 @@ export class ArduinoEditorComponent implements OnInit, OnDestroy {
   closeDropdowns() {
     this.openPinDropdown = null;
     this.dropdownOpenUp = {};
+  }
+
+  @ViewChild("wiring") private wiringView?: ArduinoWiringComponent;
+
+  /**
+   * Makes a setting found by the Track Editor's search visible: opens the sub-sections, a folded
+   * wiring group, or the pin-by-pin grid.
+   */
+  revealOption(id: string): void {
+    const group = /^arduino-wiring-([a-z]+)-\d+$/.exec(id);
+    if (group) this.wiringView?.unfold(group[1]);
+    if (id.startsWith("arduino-all-pins-")) this.showAllPins = true;
+    this.ensureSectionsExpanded();
   }
 
   ensureSectionsExpanded(): void {

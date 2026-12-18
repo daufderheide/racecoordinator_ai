@@ -1,4 +1,11 @@
-import { Participant } from "@app/components/raceday-setup/raceday-setup-participant.helper";
+import { getItemRaceId } from "@app/components/raceday-setup/raceday-setup-formatting.helper";
+import {
+  filterParticipants,
+  Participant,
+} from "@app/components/raceday-setup/raceday-setup-participant.helper";
+import { Driver } from "@app/models/driver";
+import { DriverLabel } from "@app/models/driver-label";
+import { Event as RaceEvent } from "@app/models/event";
 import { Lane } from "@app/models/lane";
 import { Race } from "@app/models/race";
 import { Season, SeasonStandingItem } from "@app/models/season";
@@ -60,7 +67,28 @@ export interface RacedayLayoutHost {
   tracks: Track[];
   isRaceRunning: boolean;
   isEventMode: boolean;
-  toggleParticipantSelection(p: Participant, isSelected: boolean): void;
+  events?: RaceEvent[];
+  selectedEvent?: RaceEvent;
+  selectEvent?(event: RaceEvent): void;
+  getRaceName?(raceId: string): string;
+  getEventDriverLimitWarning?(): string | null;
+  editParticipant?(p?: Participant | null): void;
+  removeAllParticipants?(): void;
+  randomizeParticipants?(): void;
+  addAllParticipants?(): void;
+  sortByRanking?(): void;
+  openRacingRosterDialog?(): void;
+  allDrivers?: Driver[];
+  driverLabels?: DriverLabel[];
+  selectedAvailableLabelIds?: string[];
+  availableLabelMatchMode?: "any" | "all";
+  onAvailableLabelFilterChange?(ids: string[] | string): void;
+  toggleAvailableLabelMatchMode?(): void;
+  toggleParticipantSelection(
+    p: Participant,
+    isSelected: boolean,
+    keepFocusOn?: HTMLInputElement,
+  ): void;
   getParticipantAvatarUrl(p: Participant): string;
   getLocalizedName(p: Participant): string;
   getLocalizedNickname(p: Participant): string;
@@ -98,23 +126,56 @@ export function matchesSearch(
     .includes(q);
 }
 
+/**
+ * The drivers that can still be added: those not racing, matching the
+ * search and the label filter (the same label filter Classic uses).
+ */
+export function poolOf(
+  host: RacedayLayoutHost,
+  search: string,
+  t: TranslationService,
+): Participant[] {
+  const list = host.unselectedParticipants.filter((p) =>
+    matchesSearch(host, p, search),
+  );
+  const labels = host.selectedAvailableLabelIds ?? [];
+  if (labels.length === 0 || !host.allDrivers) return list;
+  return filterParticipants(
+    list,
+    labels,
+    host.availableLabelMatchMode ?? "any",
+    "",
+    host.allDrivers,
+    t,
+  );
+}
+
 /** A participant's id for tracking in lists. */
 export function idOf(p: Participant): string {
   return (p as any)?.entity_id ?? (p as any)?.objectId ?? "";
 }
 
-/** The selected race's track, if any. */
-export function trackOf(
-  host: Pick<RacedayLayoutHost, "tracks" | "selectedRace">,
-): Track | undefined {
-  const id = (host.selectedRace as any)?.track_entity_id;
+type TrackHost = Pick<RacedayLayoutHost, "tracks" | "selectedRace"> &
+  Partial<Pick<RacedayLayoutHost, "selectedEvent" | "races">>;
+
+/**
+ * The race that sets the track: the selected race, or with an event picked,
+ * the event's first race.
+ */
+export function activeRace(host: TrackHost): Race | undefined {
+  if (host.selectedRace) return host.selectedRace;
+  const id = getItemRaceId(host.selectedEvent?.races?.[0]);
+  return id ? host.races?.find((r) => r.entity_id === id) : undefined;
+}
+
+/** The selected race's (or event's first race's) track, if any. */
+export function trackOf(host: TrackHost): Track | undefined {
+  const id = (activeRace(host) as any)?.track_entity_id;
   return host.tracks.find((t) => t.entity_id === id);
 }
 
 /** How many lanes the selected race's track has (4 when unknown). */
-export function laneCount(
-  host: Pick<RacedayLayoutHost, "tracks" | "selectedRace">,
-): number {
+export function laneCount(host: TrackHost): number {
   return trackOf(host)?.lanes?.length || 4;
 }
 
@@ -153,6 +214,9 @@ export function raceFacts(
   host: RacedayLayoutHost,
   t: TranslationService,
 ): RaceFact[] {
+  if (host.isEventMode && host.selectedEvent) {
+    return eventFacts(host, t);
+  }
   const race: any = host.selectedRace;
   if (!race) return [];
   const facts: RaceFact[] = [];
@@ -211,6 +275,51 @@ export function raceFacts(
   return facts;
 }
 
+/** "What happens" for an event: its races in order, then the track. */
+function eventFacts(
+  host: RacedayLayoutHost,
+  t: TranslationService,
+): RaceFact[] {
+  const ev = host.selectedEvent!;
+  const items = ev.races || [];
+  const facts: RaceFact[] = [
+    {
+      icon: "event",
+      text: t.translate("RDL_FACT_EVENT", {
+        name: ev.name,
+        count: items.length,
+      }),
+    },
+  ];
+  items.forEach((item: any, i: number) => {
+    const id = getItemRaceId(item);
+    const name = host.getRaceName?.(id) || id;
+    facts.push({
+      icon: "flag",
+      text: t.translate("RDL_FACT_EVENT_RACE", { n: i + 1, name }),
+    });
+  });
+  if ((ev.auto_advance_time || 0) > 0) {
+    facts.push({
+      icon: "fast_forward",
+      text: t.translate("RDL_FACT_AUTO_ADVANCE", {
+        seconds: ev.auto_advance_time,
+      }),
+    });
+  }
+  const race = activeRace(host);
+  if (race) {
+    facts.push({
+      icon: "route",
+      text: t.translate("RDL_FACT_TRACK", {
+        track: host.getTrackName(race),
+        lanes: laneCount(host),
+      }),
+    });
+  }
+  return facts;
+}
+
 /** Why Start is greyed out, or "" when it can start. */
 export function startBlocker(
   host: RacedayLayoutHost,
@@ -218,6 +327,12 @@ export function startBlocker(
 ): string {
   if (host.selectedParticipants.length === 0) {
     return t.translate("RDL_WHY_NO_DRIVERS");
+  }
+  if (host.isEventMode && !(host.selectedEvent?.races?.length ?? 0)) {
+    return t.translate("RDL_EVENT_NO_RACES");
+  }
+  if (!host.isEventMode && !host.selectedRace) {
+    return t.translate("RDL_PICK_A_RACE");
   }
   if (
     !host.isEventMode &&

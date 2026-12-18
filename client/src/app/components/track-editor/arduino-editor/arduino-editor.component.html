@@ -719,6 +719,13 @@
                             </div>
                           }
                         </div>
+                      } @else {
+                        <p
+                          class="section-empty-hint"
+                          [id]="'arduino-voltage-empty-' + index()"
+                        >
+                          {{ "AE_VOLTAGE_EMPTY" | translate }}
+                        </p>
                       }
                     </div>
                   }
@@ -738,6 +745,14 @@
                   </div>
                   @if (sectionsExpanded.leds) {
                     <div class="section-content">
+                      @if (!config()?.ledStrings?.length) {
+                        <p
+                          class="section-empty-hint"
+                          [id]="'arduino-led-empty-' + index()"
+                        >
+                          {{ "AE_LED_EMPTY" | translate }}
+                        </p>
+                      }
                       <div class="led-strings-list">
                         @for (
                           ls of config()?.ledStrings;

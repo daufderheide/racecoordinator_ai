@@ -9,13 +9,16 @@ import {
   idOf,
   laneColor,
   laneCount,
-  matchesSearch,
   onAvatarError,
+  poolOf,
   RacedayLayoutHost,
   trackOf,
 } from "./raceday-layout";
 import { RdlDrag } from "./rdl-drag";
+import { RdlKeys } from "./rdl-keys";
 import {
+  RdlLabelFilterComponent,
+  RdlLineupToolsComponent,
   RdlRaceFactsComponent,
   RdlRacePickerComponent,
   RdlStandingsComponent,
@@ -23,7 +26,7 @@ import {
 } from "./rdl-parts.component";
 
 interface CheckItem {
-  state: "ok" | "warn" | "bad";
+  state: "ok" | "warn" | "bad" | "info";
   text: string;
 }
 
@@ -43,6 +46,8 @@ interface CheckItem {
     RdlRaceFactsComponent,
     RdlStartComponent,
     RdlStandingsComponent,
+    RdlLineupToolsComponent,
+    RdlLabelFilterComponent,
   ],
 })
 export class StepsLayoutComponent {
@@ -54,7 +59,15 @@ export class StepsLayoutComponent {
   private readonly t = inject(TranslationService);
 
   search = "";
+  /** Whether the "Find a driver" box has the keyboard. */
+  searchFocused = false;
   readonly idOf = idOf;
+  /** Up/Down/Enter in the search box, Delete on a lane: like Classic. */
+  readonly keys = new RdlKeys(
+    () => this.host(),
+    () => this.available(),
+    () => (this.search = ""),
+  );
 
   lanes(): number {
     return laneCount(this.host());
@@ -75,9 +88,7 @@ export class StepsLayoutComponent {
   }
 
   available(): Participant[] {
-    return this.host().unselectedParticipants.filter((p) =>
-      matchesSearch(this.host(), p, this.search),
-    );
+    return poolOf(this.host(), this.search, this.t);
   }
 
   add(p: Participant): void {
@@ -99,16 +110,9 @@ export class StepsLayoutComponent {
           }
         : { state: "bad", text: this.t.translate("RDL_CHECK_NO_DRIVERS") },
     ];
-    items.push(
-      h.selectedRace
-        ? {
-            state: "ok",
-            text: this.t.translate("RDL_CHECK_RACE", {
-              name: h.selectedRace.name,
-            }),
-          }
-        : { state: "bad", text: this.t.translate("RDL_PICK_A_RACE") },
-    );
+    items.push(this.raceItem());
+    const limit = h.isEventMode ? h.getEventDriverLimitWarning?.() : null;
+    if (limit) items.push({ state: "warn", text: limit });
     const track = trackOf(h);
     if (track) {
       items.push({
@@ -119,6 +123,16 @@ export class StepsLayoutComponent {
         }),
       });
     }
+    items.push(
+      h.selectedSeason
+        ? {
+            state: "ok",
+            text: this.t.translate("RDL_CHECK_SEASON", {
+              name: h.selectedSeason.name,
+            }),
+          }
+        : { state: "info", text: this.t.translate("RDL_CHECK_NO_SEASON") },
+    );
     if (h.showCarPick() && n > 0) {
       const without = h.selectedParticipants.filter(
         (p) => !h.carSummary(p),
@@ -137,11 +151,38 @@ export class StepsLayoutComponent {
     return items;
   }
 
+  /** The race (or event) line of the checklist. */
+  private raceItem(): CheckItem {
+    const h = this.host();
+    if (h.isEventMode && h.selectedEvent) {
+      return {
+        state: h.selectedEvent.races?.length ? "ok" : "bad",
+        text: this.t.translate("RDL_CHECK_EVENT", {
+          name: h.selectedEvent.name,
+          count: h.selectedEvent.races?.length ?? 0,
+        }),
+      };
+    }
+    return h.selectedRace
+      ? {
+          state: "ok",
+          text: this.t.translate("RDL_CHECK_RACE", {
+            name: h.selectedRace.name,
+          }),
+        }
+      : { state: "bad", text: this.t.translate("RDL_PICK_A_RACE") };
+  }
+
   icon(state: CheckItem["state"]): string {
-    return state === "ok"
-      ? "check_circle"
-      : state === "warn"
-        ? "error"
-        : "cancel";
+    switch (state) {
+      case "ok":
+        return "check_circle";
+      case "warn":
+        return "error";
+      case "info":
+        return "radio_button_unchecked";
+      default:
+        return "cancel";
+    }
   }
 }

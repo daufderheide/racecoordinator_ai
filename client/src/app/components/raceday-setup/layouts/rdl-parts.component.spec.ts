@@ -5,6 +5,8 @@ import { TranslationService } from "@app/services/translation.service";
 
 import { RacedayLayoutHost } from "./raceday-layout";
 import {
+  RdlLabelFilterComponent,
+  RdlLineupToolsComponent,
   RdlRaceFactsComponent,
   RdlRacePickerComponent,
   RdlStandingsComponent,
@@ -88,6 +90,8 @@ describe("Race Day layout parts", () => {
         RdlRaceFactsComponent,
         RdlStartComponent,
         RdlStandingsComponent,
+        RdlLineupToolsComponent,
+        RdlLabelFilterComponent,
       ],
       providers: [{ provide: TranslationService, useValue: translations }],
     });
@@ -233,7 +237,10 @@ describe("Race Day layout parts", () => {
     });
 
     it("starts a real or demo race when ready", () => {
-      const host = makeHost({ selectedParticipants: [{ entity_id: "d1" }] });
+      const host = makeHost({
+        selectedParticipants: [{ entity_id: "d1" }],
+        selectedRace: race("r1"),
+      });
       const f = create(RdlStartComponent, host);
       const start = f.nativeElement.querySelector(
         "#start-race-btn",
@@ -263,7 +270,131 @@ describe("Race Day layout parts", () => {
     });
   });
 
+  describe("RdlLineupToolsComponent", () => {
+    it("shows nothing without drivers", () => {
+      const f = create(RdlLineupToolsComponent, {
+        ...makeHost(),
+        randomizeParticipants: jasmine.createSpy("shuffle"),
+        removeAllParticipants: jasmine.createSpy("clear"),
+      });
+      expect(all(f, ".rdl-tool").length).toBe(0);
+    });
+
+    it("offers Remove all for one driver, Shuffle too for more", () => {
+      const host = {
+        ...makeHost({ selectedParticipants: [{ entity_id: "d1" }] }),
+        randomizeParticipants: jasmine.createSpy("shuffle"),
+        removeAllParticipants: jasmine.createSpy("clear"),
+      };
+      const f = create(RdlLineupToolsComponent, host);
+      expect(f.nativeElement.querySelector("#rdl-shuffle")).toBeNull();
+      f.nativeElement.querySelector("#rdl-remove-all").click();
+      expect(host.removeAllParticipants).toHaveBeenCalled();
+
+      host.selectedParticipants = [{ entity_id: "d1" }, { entity_id: "d2" }];
+      f.componentRef.setInput("host", { ...host });
+      f.detectChanges();
+      f.nativeElement.querySelector("#rdl-shuffle").click();
+      expect(host.randomizeParticipants).toHaveBeenCalled();
+    });
+  });
+
+  describe("more line-up buttons", () => {
+    it("adds all, sorts by ELO and opens the roster", () => {
+      const host = {
+        ...makeHost({
+          selectedParticipants: [{ entity_id: "d1" }, { entity_id: "d2" }],
+          unselectedParticipants: [{ entity_id: "d3" }],
+          eloRankings: [{ id: "d1" }],
+        }),
+        addAllParticipants: jasmine.createSpy("addAll"),
+        sortByRanking: jasmine.createSpy("sort"),
+        openRacingRosterDialog: jasmine.createSpy("roster"),
+      };
+      const f = create(RdlLineupToolsComponent, host);
+      f.nativeElement.querySelector("#rdl-add-all").click();
+      f.nativeElement.querySelector("#rdl-sort-elo").click();
+      f.nativeElement.querySelector("#rdl-roster").click();
+      expect(host.addAllParticipants).toHaveBeenCalled();
+      expect(host.sortByRanking).toHaveBeenCalled();
+      expect(host.openRacingRosterDialog).toHaveBeenCalled();
+    });
+
+    it("hides Sort by ELO without rankings and Add all with nobody left", () => {
+      const host = {
+        ...makeHost({
+          selectedParticipants: [{ entity_id: "d1" }, { entity_id: "d2" }],
+          eloRankings: [],
+        }),
+        addAllParticipants: jasmine.createSpy("addAll"),
+        sortByRanking: jasmine.createSpy("sort"),
+      };
+      const f = create(RdlLineupToolsComponent, host);
+      expect(f.nativeElement.querySelector("#rdl-sort-elo")).toBeNull();
+      expect(f.nativeElement.querySelector("#rdl-add-all")).toBeNull();
+    });
+  });
+
+  describe("RdlLabelFilterComponent", () => {
+    it("shows nothing without driver labels", () => {
+      const f = create(RdlLabelFilterComponent, makeHost());
+      expect(f.nativeElement.querySelector("#rdl-label-filter")).toBeNull();
+    });
+
+    it("filters by label and toggles Any/All with two or more", () => {
+      const host = makeHost({
+        driverLabels: [
+          { entity_id: "l1", name: "Fast", color: "#f00" },
+          { entity_id: "l2", name: "Kids", color: "#0f0" },
+        ],
+        selectedAvailableLabelIds: ["l1", "l2"],
+        availableLabelMatchMode: "all",
+        onAvailableLabelFilterChange: jasmine.createSpy("labels"),
+        toggleAvailableLabelMatchMode: jasmine.createSpy("mode"),
+      });
+      const f = create(RdlLabelFilterComponent, host);
+      const select = f.debugElement.query(By.directive(CustomSelectComponent))
+        .componentInstance as CustomSelectComponent;
+      expect(select).toBeTruthy();
+      const mode = f.nativeElement.querySelector("#rdl-label-match-mode");
+      expect(mode.textContent).toContain("RDS_MATCH_ALL");
+      mode.click();
+      expect(host.toggleAvailableLabelMatchMode).toHaveBeenCalled();
+    });
+  });
+
   describe("RdlStandingsComponent", () => {
+    beforeEach(() => localStorage.removeItem("rcai.raceday.rankTab"));
+    afterEach(() => localStorage.removeItem("rcai.raceday.rankTab"));
+
+    it("switches between the season and ELO tabs and remembers it", () => {
+      const host = makeHost({
+        selectedSeason: { entity_id: "s1", name: "Winter", race_ids: [] },
+      });
+      const f = create(RdlStandingsComponent, host);
+      expect(f.componentInstance.tab()).toBe("season");
+      f.nativeElement.querySelector("#rdl-tab-elo").click();
+      f.detectChanges();
+      expect(f.nativeElement.querySelector("app-elo-summary")).not.toBeNull();
+      expect(localStorage.getItem("rcai.raceday.rankTab")).toBe("elo");
+      // A new page keeps the choice, even with a season picked.
+      expect(create(RdlStandingsComponent, host).componentInstance.tab()).toBe(
+        "elo",
+      );
+    });
+
+    it("offers a season picker on the season tab when none is picked", () => {
+      const host = makeHost();
+      const f = create(RdlStandingsComponent, host);
+      f.nativeElement.querySelector("#rdl-tab-season").click();
+      f.detectChanges();
+      expect(f.nativeElement.textContent).toContain("RDL_NO_SEASON_NOTE");
+      const select = f.debugElement.query(By.directive(CustomSelectComponent))
+        .componentInstance as CustomSelectComponent;
+      select.change.emit("s2");
+      expect(host.selectSeason).toHaveBeenCalledWith(host.seasons[1]);
+    });
+
     it("shows the ELO list without a season, with Explore", () => {
       const host = makeHost();
       const f = create(RdlStandingsComponent, host);

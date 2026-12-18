@@ -4,7 +4,11 @@
     <div class="rdl-hero-head">
       <div class="rdl-hero-text">
         <h2 class="rdl-hero-name">
-          {{ host().selectedRace?.name || ("RDL_PICK_A_RACE" | translate) }}
+          {{
+            host().selectedEvent?.name ||
+              host().selectedRace?.name ||
+              ("RDL_PICK_A_RACE" | translate)
+          }}
         </h2>
         @if (host().selectedRace; as race) {
           <div class="rdl-hero-sub">
@@ -69,6 +73,10 @@
             class="rdl-card rdl-draggable"
             [class.rdl-drop-over]="drag.overSlot === slot.index"
             [style.--lc]="color(slot.index)"
+            tabindex="0"
+            [attr.data-rdl-lane]="slot.index"
+            [attr.aria-label]="host().getLocalizedName(p)"
+            (keydown)="keys.onLaneKey($event, slot.index, p)"
             draggable="true"
             (dragstart)="drag.slot($event, slot.index)"
             (dragend)="drag.end()"
@@ -84,6 +92,7 @@
               class="rdl-x rdl-card-x"
               [title]="'RDL_REMOVE_DRIVER' | translate"
               [attr.aria-label]="'RDL_REMOVE_DRIVER' | translate"
+              tabindex="-1"
               (click)="remove(p)"
             >
               <span class="material-icons">close</span>
@@ -134,6 +143,10 @@
       }
     </div>
     <div class="rdl-card-go">
+      <app-rdl-lineup-tools
+        class="rdl-card-tools"
+        [host]="host()"
+      ></app-rdl-lineup-tools>
       <app-rdl-start [host]="host()"></app-rdl-start>
     </div>
   </div>
@@ -149,11 +162,18 @@
         <input
           class="rdl-search rdl-garage-search"
           type="search"
+          id="rdl-driver-search"
           [(ngModel)]="search"
+          (ngModelChange)="keys.onSearchChanged()"
+          (keydown)="keys.onSearchKey($event)"
+          (focus)="searchFocused = true"
+          (blur)="searchFocused = false"
           [placeholder]="'RDL_FIND_DRIVER' | translate"
+          [title]="'RDL_KEYS_HINT' | translate"
           autocomplete="off"
         />
       </h3>
+      <app-rdl-label-filter [host]="host()"></app-rdl-label-filter>
       <div
         class="rdl-shelf rdl-scroll"
         [class.rdl-list-drop]="drag.overPool"
@@ -184,10 +204,12 @@
             <span class="rdl-nick">{{ host().getLocalizedNickname(p) }}</span>
           </button>
         }
-        @for (p of garage(); track idOf(p)) {
+        @for (p of garage(); track idOf(p); let i = $index) {
           <button
             type="button"
             class="rdl-card small rdl-draggable"
+            [class.kb-active]="searchFocused && keys.isActive(i)"
+            [attr.data-rdl-pool-index]="i"
             draggable="true"
             (dragstart)="drag.pool($event, p)"
             (dragend)="drag.end()"
@@ -236,7 +258,7 @@
     <!-- ELO or season standings -->
     <section class="rdl-panel rdl-cards-standings">
       <app-rdl-standings
-        class="rdl-standings rdl-scroll"
+        class="rdl-standings"
         [host]="host()"
       ></app-rdl-standings>
     </section>

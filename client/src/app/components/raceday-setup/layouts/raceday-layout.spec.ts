@@ -1,6 +1,7 @@
 import { TranslationService } from "@app/services/translation.service";
 
 import {
+  activeRace,
   avatarOf,
   DEFAULT_RACEDAY_LAYOUT,
   eloOf,
@@ -10,6 +11,7 @@ import {
   laneCount,
   matchesSearch,
   onAvatarError,
+  poolOf,
   RACE_CARD_IMAGES,
   raceChoices,
   RACEDAY_LAYOUTS,
@@ -305,13 +307,133 @@ describe("raceday-layout helpers", () => {
         selectedParticipants: [{}] as any,
         selectedRace: { compatibility: { can_run: false } } as any,
         isEventMode: true,
+        selectedEvent: { name: "E", races: [{ raceId: "r1" }] } as any,
       });
       expect(startBlocker(host, t)).toBe("");
     });
 
-    it("is empty when the race can start", () => {
+    it("asks for a race when none is picked", () => {
       const host = makeHost({ selectedParticipants: [{}] as any });
+      expect(startBlocker(host, t)).toBe("RDL_PICK_A_RACE");
+    });
+
+    it("blocks an event without races", () => {
+      const host = makeHost({
+        selectedParticipants: [{}] as any,
+        isEventMode: true,
+        selectedEvent: { name: "E", races: [] } as any,
+      });
+      expect(startBlocker(host, t)).toBe("RDL_EVENT_NO_RACES");
+    });
+
+    it("is empty when the race can start", () => {
+      const host = makeHost({
+        selectedParticipants: [{}] as any,
+        selectedRace: { entity_id: "r1" } as any,
+      });
       expect(startBlocker(host, t)).toBe("");
+    });
+  });
+
+  describe("poolOf", () => {
+    const ann = { entity_id: "a", name: "Ann", labelIds: ["fast"] } as any;
+    const bob = { entity_id: "b", name: "Bob", labelIds: [] } as any;
+
+    it("filters the drivers to add by search", () => {
+      const host = makeHost({ unselectedParticipants: [ann, bob] });
+      expect(poolOf(host, "bo", t)).toEqual([bob]);
+      expect(poolOf(host, "", t)).toEqual([ann, bob]);
+    });
+
+    it("ignores the label filter without labels picked or driver data", () => {
+      const host = makeHost({
+        unselectedParticipants: [ann, bob],
+        selectedAvailableLabelIds: ["fast"],
+      });
+      expect(poolOf(host, "", t).length).toBe(2);
+    });
+
+    it("applies Classic's label filter", () => {
+      const drivers = [
+        { entity_id: "a", name: "Ann", labelIds: ["fast"] },
+        { entity_id: "b", name: "Bob", labelIds: [] },
+      ] as any;
+      const host = makeHost({
+        unselectedParticipants: [ann, bob],
+        allDrivers: drivers,
+        selectedAvailableLabelIds: ["fast"],
+        availableLabelMatchMode: "any",
+      });
+      expect(poolOf(host, "", t).map((p: any) => p.entity_id)).toEqual(["a"]);
+    });
+  });
+
+  describe("events", () => {
+    const races = [
+      { entity_id: "r1", name: "Heat race", track_entity_id: "t1" },
+      { entity_id: "r2", name: "Final", track_entity_id: "t2" },
+    ] as any;
+    const tracks = [
+      { entity_id: "t1", name: "Oval", lanes: [{}, {}, {}, {}, {}, {}] },
+    ] as any;
+
+    it("takes the track from the event's first race (server or editor shape)", () => {
+      for (const item of [{ raceId: "r1" }, { race_id: "r1" }]) {
+        const host = makeHost({
+          races,
+          tracks,
+          isEventMode: true,
+          selectedEvent: { name: "Club", races: [item] } as any,
+        });
+        expect(activeRace(host)?.entity_id).toBe("r1");
+        expect(trackOf(host)?.name).toBe("Oval");
+        expect(laneCount(host)).toBe(6);
+      }
+    });
+
+    it("prefers a selected race, and has none for an empty event", () => {
+      expect(
+        activeRace(makeHost({ races, selectedRace: races[1] }))?.entity_id,
+      ).toBe("r2");
+      expect(
+        activeRace(
+          makeHost({ races, selectedEvent: { name: "E", races: [] } as any }),
+        ),
+      ).toBeUndefined();
+    });
+
+    it("lists the event's races in order, auto-advance and the track", () => {
+      const host = makeHost({
+        races,
+        tracks,
+        isEventMode: true,
+        selectedEvent: {
+          name: "Club",
+          auto_advance_time: 30,
+          races: [{ raceId: "r1" }, { race_id: "r2" }],
+        } as any,
+        getRaceName: (id: string) =>
+          races.find((r: any) => r.entity_id === id)?.name ?? "",
+      });
+      expect(raceFacts(host, t).map((f) => f.text)).toEqual([
+        "RDL_FACT_EVENT count=2 name=Club",
+        "RDL_FACT_EVENT_RACE n=1 name=Heat race",
+        "RDL_FACT_EVENT_RACE n=2 name=Final",
+        "RDL_FACT_AUTO_ADVANCE seconds=30",
+        "RDL_FACT_TRACK lanes=6 track=Oval",
+      ]);
+    });
+
+    it("leaves out auto-advance when it is off and uses ids without names", () => {
+      const host = makeHost({
+        races,
+        isEventMode: true,
+        selectedEvent: { name: "Club", races: [{ raceId: "rX" }] } as any,
+      });
+      expect(raceFacts(host, t).map((f) => f.text)).toEqual([
+        "RDL_FACT_EVENT count=1 name=Club",
+        "RDL_FACT_EVENT_RACE n=1 name=rX",
+      ]);
     });
   });
 

@@ -177,7 +177,10 @@
             </div>
 
             <!-- Read / Write Section -->
-            <div class="config-section">
+            <div
+              class="config-section"
+              [id]="'trakmate-pins-' + interfaceIndex()"
+            >
               <div class="section-header" (click)="toggleSection('rw')">
                 <span
                   class="expander-icon"
