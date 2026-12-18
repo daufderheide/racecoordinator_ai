@@ -392,7 +392,7 @@
             <div
               class="raceday-preview-scaler"
               [style.width.px]="getLayoutBaseWidth()"
-              [style.height.px]="getLayoutBaseHeight()"
+              [style.height.px]="getPreviewCanvasHeight()"
               [style.transform]="getPreviewScale()"
             >
               <app-default-raceday
@@ -534,7 +534,7 @@
                       (keydown.enter)="$any($event.target).blur()"
                       min="0"
                       [max]="
-                        getLayoutBaseHeight() - currentSelectedWidget.height
+                        getLayoutEditableHeight() - currentSelectedWidget.height
                       "
                       autocomplete="off"
                     />
@@ -575,7 +575,7 @@
                       (change)="onWidgetHeightChange($event)"
                       (keydown.enter)="$any($event.target).blur()"
                       min="20"
-                      [max]="getLayoutBaseHeight()"
+                      [max]="getLayoutEditableHeight()"
                       autocomplete="off"
                     />
                   </div>

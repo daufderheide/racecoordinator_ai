@@ -114,7 +114,8 @@ app-default-raceday {
   .scalable-content.fixed-header-stage,
   .scalable-content.scrollable-body-stage,
   .scalable-content:has(.diagnostic-card-popover),
-  .scalable-content.edit-mode {
+  .scalable-content.edit-mode,
+  .dashboard-wrapper.ui-editor-mode .scalable-content {
     overflow: visible;
   }
 
@@ -240,6 +241,10 @@ app-default-raceday {
     background-color: rgba(15, 23, 42, 0.2);
     border: 2px dashed rgba(59, 130, 246, 0.3);
     border-radius: 8px;
+    overflow: visible;
+  }
+
+  .dashboard-wrapper.ui-editor-mode .raceday-absolute-layout-root-wrapper {
     overflow: visible;
   }
 

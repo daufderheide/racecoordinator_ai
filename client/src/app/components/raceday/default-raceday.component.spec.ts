@@ -58,6 +58,7 @@ import { AuthService } from "@app/services/auth.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import * as _audio from "@app/utils/audio";
 
+import { RacedayGridColumnHelper } from "./helpers/raceday-grid-column.helper";
 import { RacedayInitSetupHelper } from "./helpers/raceday-init-setup.helper";
 import { RacedayTimedAudioHelper } from "./helpers/raceday-timed-audio.helper";
 import {
@@ -15057,7 +15058,6 @@ describe("DefaultRacedayComponent", () => {
       fixture.componentRef.setInput("isUIEditorMode", true);
       fixture.componentRef.setInput("uiScale", 1);
       fixture.componentRef.setInput("gridSession", session);
-      fixture.detectChanges();
       component.layout = { baseWidth: 1920, baseHeight: 1080, widgets: [] };
 
       const layoutSpy = spyOn(component.layoutChanged, "emit");
@@ -18873,6 +18873,108 @@ describe("DefaultRacedayComponent", () => {
       expect(
         fixture.nativeElement.querySelector("app-raceday-absolute-widget"),
       ).toBeTruthy();
+    });
+
+    it("sizes editor canvas to full scrollable height in UI editor mode without changing runtime sizing", () => {
+      const scrollableLayout: any = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        widgets: [
+          {
+            id: "w-bottom",
+            widgetType: "label",
+            x: 40,
+            y: 1200,
+            width: 300,
+            height: 480,
+            customSettings: { text: "Bottom" },
+          },
+        ],
+      };
+      fixture.componentRef.setInput("isUIEditorMode", true);
+      fixture.detectChanges();
+      component.syncLayoutFromEditor(scrollableLayout);
+      fixture.detectChanges();
+
+      expect(component.editorCanvasHeight).toBe(1720);
+      const scalableContent = fixture.nativeElement.querySelector(
+        ".scalable-content",
+      ) as HTMLElement;
+      expect(scalableContent.style.height).toBe("1720px");
+
+      const widgetWrapper = fixture.nativeElement.querySelector(
+        "app-raceday-absolute-widget .widget-wrapper",
+      ) as HTMLElement;
+      expect(parseFloat(widgetWrapper.style.top)).toBeCloseTo(
+        (1200 / 1720) * 100,
+        2,
+      );
+      expect(parseFloat(widgetWrapper.style.height)).toBeCloseTo(
+        (480 / 1720) * 100,
+        2,
+      );
+
+      // Runtime mode (isUIEditorMode=false) remains completely unaffected
+      fixture.componentRef.setInput("isUIEditorMode", false);
+      fixture.detectChanges();
+      expect(component.editorCanvasHeight).toBeNull();
+    });
+
+    it("preserves tall grid bounds (> baseHeight) during grid move and resize on scrollable layouts", () => {
+      const boundsChanges: any[] = [];
+      const host: any = {
+        visualScale: 1,
+        layout: {
+          baseWidth: 1920,
+          baseHeight: 1080,
+          scaleMode: "fit-width",
+          dynamicHeight: true,
+          widgets: [
+            {
+              id: "g1",
+              x: 40,
+              y: 122,
+              width: 1840,
+              height: 2760,
+              customSettings: { gridId: "grid-heat-cards" },
+            },
+          ],
+        },
+        gridSession: () => ({
+          gridId: "grid-heat-cards",
+          bounds: { x: 40, y: 122, width: 1840, height: 2760 },
+        }),
+        gridBoundsChange: { emit: (b: any) => boundsChanges.push(b) },
+      };
+
+      RacedayGridColumnHelper.onGridResizeStart(
+        host,
+        new PointerEvent("pointerdown", { clientX: 100, clientY: 100 }),
+        "s",
+      );
+      document.dispatchEvent(
+        new PointerEvent("pointermove", { clientX: 100, clientY: 120 }),
+      );
+      document.dispatchEvent(new PointerEvent("pointerup"));
+
+      expect(boundsChanges.length).toBeGreaterThan(0);
+      expect(boundsChanges[boundsChanges.length - 1].height).toBe(2780);
+
+      boundsChanges.length = 0;
+      RacedayGridColumnHelper.onGridMoveStart(
+        host,
+        new PointerEvent("pointerdown", { clientX: 100, clientY: 100 }),
+      );
+      document.dispatchEvent(
+        new PointerEvent("pointermove", { clientX: 100, clientY: 130 }),
+      );
+      document.dispatchEvent(new PointerEvent("pointerup"));
+
+      expect(boundsChanges.length).toBeGreaterThan(0);
+      expect(boundsChanges[boundsChanges.length - 1].y).toBe(152);
+      expect(boundsChanges[boundsChanges.length - 1].height).toBe(2760);
     });
   });
 });

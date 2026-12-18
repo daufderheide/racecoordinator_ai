@@ -8,6 +8,7 @@ import {
   LaneGridReplicationHelper,
 } from "@app/components/raceday/utils/lane-grid-replication.helper";
 import { LIFTED_Z } from "@app/components/raceday/utils/layer-order.utils";
+import { getEditableCanvasHeight } from "@app/components/ui-editor/ui-editor-resolution.helper";
 
 export class RacedayGridColumnHelper {
   static onColumnDrop(host: any, event: CdkDragDrop<string[]>): void {
@@ -295,7 +296,10 @@ export class RacedayGridColumnHelper {
     const initialBounds = { ...session.bounds };
     const scale = host.visualScale || 1;
     const baseWidth = host.layout?.baseWidth || 1920;
-    const baseHeight = host.layout?.baseHeight || 1080;
+    const baseHeight = getEditableCanvasHeight(
+      host.layout,
+      initialBounds.y + initialBounds.height,
+    );
 
     const nonGridWidgets = (host.layout?.widgets || []).filter(
       (w: any) => w.customSettings?.["gridId"] !== session.gridId,
@@ -360,7 +364,10 @@ export class RacedayGridColumnHelper {
     const initialBounds = { ...session.bounds };
     const scale = host.visualScale || 1;
     const baseWidth = host.layout?.baseWidth || 1920;
-    const baseHeight = host.layout?.baseHeight || 1080;
+    const baseHeight = getEditableCanvasHeight(
+      host.layout,
+      initialBounds.y + initialBounds.height,
+    );
 
     const nonGridWidgets = (host.layout?.widgets || []).filter(
       (w: any) => w.customSettings?.["gridId"] !== session.gridId,

@@ -591,7 +591,13 @@
           class="scalable-content"
           [class.edit-mode]="isLayoutCustomizing"
           [style.width.px]="isPrinting ? 1920 : dashboardWidth"
-          [style.height.px]="isPrinting ? 1080 : dashboardHeight"
+          [style.height.px]="
+            isPrinting
+              ? 1080
+              : isUIEditorMode()
+                ? (editorCanvasHeight ?? dashboardHeight)
+                : dashboardHeight
+          "
           [style.position]="'absolute'"
           [style.top.px]="isPrinting || isUIEditorMode() ? 0 : contentTop"
           [style.left.px]="isPrinting || isUIEditorMode() ? 0 : contentLeft"
@@ -632,7 +638,13 @@
               @for (gy of g.y; track $index) {
                 <div
                   class="snap-guide snap-guide-h"
-                  [style.top.%]="(gy / (layout.baseHeight || 1080)) * 100"
+                  [style.top.%]="
+                    (gy /
+                      ((isUIEditorMode() ? editorCanvasHeight : null) ||
+                        layout.baseHeight ||
+                        1080)) *
+                    100
+                  "
                 ></div>
               }
             }
@@ -640,9 +652,21 @@
               <div
                 class="selection-box"
                 [style.left.%]="(b.x / (layout.baseWidth || 1920)) * 100"
-                [style.top.%]="(b.y / (layout.baseHeight || 1080)) * 100"
+                [style.top.%]="
+                  (b.y /
+                    ((isUIEditorMode() ? editorCanvasHeight : null) ||
+                      layout.baseHeight ||
+                      1080)) *
+                  100
+                "
                 [style.width.%]="(b.w / (layout.baseWidth || 1920)) * 100"
-                [style.height.%]="(b.h / (layout.baseHeight || 1080)) * 100"
+                [style.height.%]="
+                  (b.h /
+                    ((isUIEditorMode() ? editorCanvasHeight : null) ||
+                      layout.baseHeight ||
+                      1080)) *
+                  100
+                "
               ></div>
             }
             @if (isLayoutCustomizing && canvasNote(); as note) {
@@ -655,7 +679,11 @@
                 class="drag-readout"
                 [style.left.%]="(r.x / (layout.baseWidth || 1920)) * 100"
                 [style.top.%]="
-                  ((r.y + r.h) / (layout.baseHeight || 1080)) * 100
+                  ((r.y + r.h) /
+                    ((isUIEditorMode() ? editorCanvasHeight : null) ||
+                      layout.baseHeight ||
+                      1080)) *
+                  100
                 "
               >
                 {{ r.x }}, {{ r.y }} · {{ r.w }} × {{ r.h }}

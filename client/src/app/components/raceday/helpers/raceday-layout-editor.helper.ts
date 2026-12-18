@@ -15,7 +15,10 @@ import {
   boxFromPoints,
   widgetsInBox,
 } from "@app/components/ui-editor/multi-select.utils";
-import { getEditableCanvasHeight } from "@app/components/ui-editor/ui-editor-resolution.helper";
+import {
+  getEditableCanvasHeight,
+  getEffectiveCanvasHeight,
+} from "@app/components/ui-editor/ui-editor-resolution.helper";
 import { WIDGET_REGISTRY } from "@app/components/ui-editor/widget-registry";
 import {
   AbsoluteWidgetNode,
@@ -511,7 +514,9 @@ export class RacedayLayoutEditorHelper {
     const rect = root.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const baseW = host.layout?.baseWidth || 1920;
-    const baseH = host.layout?.baseHeight || 1080;
+    const baseH = host.isUIEditorMode?.()
+      ? getEffectiveCanvasHeight(host.layout)
+      : host.layout?.baseHeight || 1080;
     const toLayout = (e: PointerEvent) => ({
       x: ((e.clientX - rect.left) / rect.width) * baseW,
       y: ((e.clientY - rect.top) / rect.height) * baseH,

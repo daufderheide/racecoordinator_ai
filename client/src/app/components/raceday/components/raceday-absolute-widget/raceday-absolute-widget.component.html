@@ -43,7 +43,13 @@
   [style.top]="
     gridContentOffset()
       ? widget().y - gridContentOffset()!.y + 'px'
-      : (widget().y / (parentComponent().layout?.baseHeight || 1080)) * 100 +
+      : (widget().y /
+          ((parentComponent()?.isUIEditorMode?.()
+            ? parentComponent()?.editorCanvasHeight
+            : null) ||
+            parentComponent().layout?.baseHeight ||
+            1080)) *
+          100 +
         '%'
   "
   [style.width]="
@@ -57,7 +63,12 @@
       ? 'auto'
       : gridContentOffset()
         ? widget().height + 'px'
-        : (widget().height / (parentComponent().layout?.baseHeight || 1080)) *
+        : (widget().height /
+            ((parentComponent()?.isUIEditorMode?.()
+              ? parentComponent()?.editorCanvasHeight
+              : null) ||
+              parentComponent().layout?.baseHeight ||
+              1080)) *
             100 +
           '%'
   "

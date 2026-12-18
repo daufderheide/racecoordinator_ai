@@ -1,8 +1,5 @@
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
-import {
-  LaneGridReplicationHelper,
-  LaneGridSession,
-} from "@app/components/raceday/utils/lane-grid-replication.helper";
+import { LaneGridReplicationHelper } from "@app/components/raceday/utils/lane-grid-replication.helper";
 import {
   LaneReplicationHelper,
   LaneReplicationOptions,
@@ -33,8 +30,26 @@ import { CustomUI } from "@app/models/custom-ui";
 import { LayoutConfig, Settings } from "@app/models/settings";
 import { resolveCustomWidgetName } from "@app/utils/custom-widget-name.utils";
 
+import {
+  handleWidgetHeightChange,
+  handleWidgetWidthChange,
+  handleWidgetXChange,
+  handleWidgetYChange,
+  isWidgetHeightAutoCalculated,
+  isWidgetWidthAutoCalculated,
+  resolveEditableHeight,
+} from "./ui-editor-geometry.helper";
 import { handleGridWidgetInspectorSync } from "./ui-editor-grid-sync.helper";
 import { WIDGET_REGISTRY } from "./widget-registry";
+
+export {
+  handleWidgetHeightChange,
+  handleWidgetWidthChange,
+  handleWidgetXChange,
+  handleWidgetYChange,
+  isWidgetHeightAutoCalculated,
+  isWidgetWidthAutoCalculated,
+};
 
 export function findDefaultWidgetId(
   layout: LayoutConfig | undefined,
@@ -650,7 +665,7 @@ export function handleArrange(
     selected,
     action,
     comp.getLayoutBaseWidth(targetUi),
-    comp.getLayoutBaseHeight(targetUi),
+    resolveEditableHeight(comp, targetUi),
   );
   if (!result.changed) return result;
   updateLayoutOnModel(
@@ -717,7 +732,7 @@ export function handleDuplicateWidgets(
     layout.widgets,
     ids,
     comp.getLayoutBaseWidth(targetUi),
-    comp.getLayoutBaseHeight(targetUi),
+    resolveEditableHeight(comp, targetUi),
   );
   if (!newIds.length) return [];
   updateLayoutOnModel(
@@ -731,40 +746,6 @@ export function handleDuplicateWidgets(
   comp.captureState();
   comp.cdr?.markForCheck();
   return newIds;
-}
-
-export function isWidgetHeightAutoCalculated(
-  widget: any,
-  session?: LaneGridSession | null,
-): boolean {
-  if (!widget?.customSettings?.["gridId"]) return false;
-  const isMirrored =
-    session && session.gridId === widget.customSettings["gridId"]
-      ? session.mirrorRows !== false
-      : widget.customSettings["mirrorRows"] !== false;
-  if (!isMirrored) return false;
-  const dir =
-    session && session.gridId === widget.customSettings["gridId"]
-      ? session.direction
-      : widget.customSettings["gridDirection"] || "vertical";
-  return dir === "vertical";
-}
-
-export function isWidgetWidthAutoCalculated(
-  widget: any,
-  session?: LaneGridSession | null,
-): boolean {
-  if (!widget?.customSettings?.["gridId"]) return false;
-  const isMirrored =
-    session && session.gridId === widget.customSettings["gridId"]
-      ? session.mirrorRows !== false
-      : widget.customSettings["mirrorRows"] !== false;
-  if (!isMirrored) return false;
-  const dir =
-    session && session.gridId === widget.customSettings["gridId"]
-      ? session.direction
-      : widget.customSettings["gridDirection"] || "vertical";
-  return dir === "horizontal";
 }
 
 /**
@@ -815,7 +796,7 @@ export function handleNudgeSelectedWidget(
       dx,
       dy,
       comp.getLayoutBaseWidth(targetUi),
-      comp.getLayoutBaseHeight(targetUi),
+      resolveEditableHeight(comp, targetUi),
     );
     if (!d.dx && !d.dy) return;
     for (const w of starts) {
@@ -855,7 +836,11 @@ export function handleNudgeSelectedWidget(
   if (effDx === 0 && effDy === 0) return;
 
   const baseWidth = comp.getLayoutBaseWidth(targetUi);
-  const baseHeight = comp.getLayoutBaseHeight(targetUi);
+  const baseHeight = resolveEditableHeight(
+    comp,
+    targetUi,
+    (widget.y || 0) + (widget.height || 0),
+  );
 
   const newX = Math.max(
     0,
@@ -870,134 +855,6 @@ export function handleNudgeSelectedWidget(
     widget.x = newX;
     widget.y = newY;
     comp.onWidgetInspectorChange(widget, targetUi);
-  }
-}
-
-export function handleWidgetXChange(
-  comp: any,
-  value: any,
-  widget: any,
-  ui?: CustomUI,
-): void {
-  if (!widget || isWidgetWidthAutoCalculated(widget, comp.activeGridSession))
-    return;
-  const baseWidth = comp.getLayoutBaseWidth
-    ? comp.getLayoutBaseWidth(ui)
-    : 1920;
-  const rawVal =
-    value && typeof value === "object" && "target" in value
-      ? value.target.value
-      : value;
-  const num = Number(rawVal);
-  const max = Math.max(0, baseWidth - (widget.width || 50));
-  const val =
-    rawVal === "" || rawVal === null || rawVal === undefined
-      ? widget.x || 0
-      : Math.max(0, Math.min(max, isNaN(num) ? 0 : Math.round(num)));
-  if (value && typeof value === "object" && "target" in value && value.target) {
-    value.target.value = String(val);
-  }
-  const hasChanged = widget.x !== val;
-  widget.x = val;
-  if (hasChanged) {
-    comp.onWidgetInspectorChange(widget, ui);
-  }
-}
-
-export function handleWidgetYChange(
-  comp: any,
-  value: any,
-  widget: any,
-  ui?: CustomUI,
-): void {
-  if (!widget || isWidgetHeightAutoCalculated(widget, comp.activeGridSession))
-    return;
-  const baseHeight = comp.getLayoutBaseHeight
-    ? comp.getLayoutBaseHeight(ui)
-    : 1080;
-  const rawVal =
-    value && typeof value === "object" && "target" in value
-      ? value.target.value
-      : value;
-  const num = Number(rawVal);
-  const max = Math.max(0, baseHeight - (widget.height || 50));
-  const val =
-    rawVal === "" || rawVal === null || rawVal === undefined
-      ? widget.y || 0
-      : Math.max(0, Math.min(max, isNaN(num) ? 0 : Math.round(num)));
-  if (value && typeof value === "object" && "target" in value && value.target) {
-    value.target.value = String(val);
-  }
-  const hasChanged = widget.y !== val;
-  widget.y = val;
-  if (hasChanged) {
-    comp.onWidgetInspectorChange(widget, ui);
-  }
-}
-
-export function handleWidgetWidthChange(
-  comp: any,
-  value: any,
-  widget: any,
-  ui?: CustomUI,
-): void {
-  if (!widget || isWidgetWidthAutoCalculated(widget, comp.activeGridSession))
-    return;
-  const baseWidth = comp.getLayoutBaseWidth
-    ? comp.getLayoutBaseWidth(ui)
-    : 1920;
-  const rawVal =
-    value && typeof value === "object" && "target" in value
-      ? value.target.value
-      : value;
-  const num = Number(rawVal);
-  const val =
-    rawVal === "" || rawVal === null || rawVal === undefined
-      ? widget.width || 50
-      : isNaN(num)
-        ? 50
-        : Math.round(num);
-  const clamped = Math.max(50, Math.min(baseWidth - (widget.x || 0), val));
-  if (value && typeof value === "object" && "target" in value && value.target) {
-    value.target.value = String(clamped);
-  }
-  const hasChanged = widget.width !== clamped;
-  widget.width = clamped;
-  if (hasChanged) {
-    comp.onWidgetInspectorChange(widget, ui);
-  }
-}
-
-export function handleWidgetHeightChange(
-  comp: any,
-  value: any,
-  widget: any,
-  ui?: CustomUI,
-): void {
-  if (!widget || isWidgetHeightAutoCalculated(widget, comp.activeGridSession))
-    return;
-  const baseHeight = comp.getLayoutBaseHeight
-    ? comp.getLayoutBaseHeight(ui)
-    : 1080;
-  const rawVal =
-    value && typeof value === "object" && "target" in value
-      ? value.target.value
-      : value;
-  const num = Number(rawVal);
-  const val =
-    rawVal === "" || rawVal === null || rawVal === undefined
-      ? widget.height || 20
-      : isNaN(num)
-        ? 50
-        : Math.round(num);
-  const clamped = Math.max(20, Math.min(baseHeight - (widget.y || 0), val));
-  if (value && typeof value === "object" && "target" in value && value.target) {
-    value.target.value = String(clamped);
-  }
-  const hasChanged = widget.height !== clamped;
-  widget.height = clamped;
-  if (hasChanged) {
-    comp.onWidgetInspectorChange(widget, ui);
   }
 }
 

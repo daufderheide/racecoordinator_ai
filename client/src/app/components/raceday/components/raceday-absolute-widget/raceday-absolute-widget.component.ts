@@ -255,11 +255,8 @@ export class RacedayAbsoluteWidgetComponent
   }
   get isEditorMode(): boolean {
     if (this.isCustomizing()) return true;
-    const parent = this.parentComponent();
-    return Boolean(
-      (typeof parent?.isUIEditorMode === "function"
-        ? parent.isUIEditorMode()
-        : parent?.isUIEditorMode) || parent?.isLayoutCustomizing,
+    return RacedayWidgetVisibilityHelper.isParentEditorMode(
+      this.parentComponent(),
     );
   }
 

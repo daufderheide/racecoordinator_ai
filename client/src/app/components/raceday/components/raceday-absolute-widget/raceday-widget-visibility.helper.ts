@@ -196,4 +196,22 @@ export class RacedayWidgetVisibilityHelper {
       sel.customSettings["gridLane"] ?? sel.customSettings["targetIndex"];
     return myRow != null && selRow != null && myRow === selRow;
   }
+
+  static isParentEditorMode(parent: any): boolean {
+    return Boolean(
+      (typeof parent?.isUIEditorMode === "function"
+        ? parent.isUIEditorMode()
+        : parent?.isUIEditorMode) || parent?.isLayoutCustomizing,
+    );
+  }
+
+  static isExpandWithContentRuntime(
+    widget: AbsoluteWidgetNode | null | undefined,
+    parent: any,
+  ): boolean {
+    return (
+      !this.isParentEditorMode(parent) &&
+      Boolean(widget?.customSettings?.["expandWithContent"])
+    );
+  }
 }

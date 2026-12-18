@@ -7,6 +7,7 @@ import {
   input,
   ViewEncapsulation,
 } from "@angular/core";
+import { RacedayWidgetVisibilityHelper } from "@app/components/raceday/components/raceday-absolute-widget/raceday-widget-visibility.helper";
 import { DriverResultsLookupHelper } from "@app/components/raceday/utils/driver-results-lookup.helper";
 import {
   GhostTrajectoryDialogComponent,
@@ -71,7 +72,10 @@ export class RacedayDriverHeatParticipationsComponent {
   );
 
   get isExpandWithContent(): boolean {
-    return Boolean(this.widget()?.customSettings?.["expandWithContent"]);
+    return RacedayWidgetVisibilityHelper.isExpandWithContentRuntime(
+      this.widget(),
+      this.parent(),
+    );
   }
 
   private ensureMockData() {

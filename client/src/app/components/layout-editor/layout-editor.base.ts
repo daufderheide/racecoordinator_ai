@@ -29,10 +29,12 @@ import {
   getLayoutAspectRatioOptions,
   getLayoutBaseHeight,
   getLayoutBaseWidth,
+  getLayoutEditableHeight,
   getLayoutScaleMode,
   getLayoutWidgets,
   getLayoutZoom,
   getMinLayoutZoom,
+  getPreviewCanvasHeight,
   getPreviewContainerHeight,
   getPreviewContainerWidth,
   getPreviewScale,
@@ -197,6 +199,16 @@ export abstract class LayoutEditorBase {
   getLayoutBaseHeight(ui?: CustomUI): number {
     const target = ui || this.editingLayout;
     return target ? getLayoutBaseHeight(target) : 1080;
+  }
+
+  getPreviewCanvasHeight(ui?: CustomUI): number {
+    const target = ui || this.editingLayout;
+    return target ? getPreviewCanvasHeight(target) : 1080;
+  }
+
+  getLayoutEditableHeight(ui?: CustomUI, minRequiredHeight = 0): number {
+    const target = ui || this.editingLayout;
+    return target ? getLayoutEditableHeight(target, minRequiredHeight) : 1080;
   }
 
   getPreviewContainerWidth(): number {

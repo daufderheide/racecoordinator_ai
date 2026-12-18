@@ -162,4 +162,19 @@ describe("RacedayDriverHeatParticipationsComponent", () => {
       fixture.nativeElement.querySelector(".no-heat-data-container"),
     ).not.toBeNull();
   });
+
+  it("disables expand-with-content class in UI editor mode", () => {
+    fixture.componentRef.setInput("widget", baseWidget);
+    fixture.componentRef.setInput("parent", {
+      isUIEditorMode: () => true,
+      heats: [],
+    });
+    fixture.detectChanges();
+
+    expect(component.isExpandWithContent).toBeFalse();
+    expect(
+      fixture.nativeElement.querySelector(".driver-heat-participations-widget")
+        ?.classList,
+    ).not.toContain("expand-with-content");
+  });
 });

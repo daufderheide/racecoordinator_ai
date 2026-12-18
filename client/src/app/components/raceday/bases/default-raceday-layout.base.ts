@@ -108,6 +108,14 @@ export abstract class DefaultRacedayLayoutBase {
     return Math.round(this.scrollableBodyHeight * scale);
   }
 
+  get editorCanvasHeight(): number | null {
+    const self = this as any;
+    if (!self.isUIEditorMode?.()) {
+      return null;
+    }
+    return getEffectiveCanvasHeight(self.layout);
+  }
+
   get editorBackgroundHeight(): number | null {
     const self = this as any;
     if (!self.isUIEditorMode?.()) {

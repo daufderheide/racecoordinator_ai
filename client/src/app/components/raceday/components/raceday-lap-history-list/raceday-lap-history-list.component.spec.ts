@@ -150,4 +150,28 @@ describe("RacedayLapHistoryListComponent", () => {
 
     expect(component.laps.length).toBe(3);
   });
+
+  it("disables expand-with-content class in UI editor mode so list does not overflow adjacent widgets", () => {
+    fixture.componentRef.setInput("parent", {
+      isUIEditorMode: () => true,
+    });
+    fixture.componentRef.setInput("widget", {
+      id: "lhl-4",
+      widgetType: "lap-history-list",
+      x: 0,
+      y: 0,
+      width: 600,
+      height: 184,
+      customSettings: {
+        expandWithContent: true,
+      },
+    });
+    fixture.detectChanges();
+
+    expect(component.isExpandWithContent).toBeFalse();
+    expect(
+      fixture.nativeElement.querySelector(".lap-history-list-widget")
+        ?.classList,
+    ).not.toContain("expand-with-content");
+  });
 });

@@ -3384,5 +3384,63 @@ describe("LayoutEditorComponent", () => {
         ).toBeGreaterThan(widgetCompactWidth);
       });
     });
+
+    it("sizes scaler to full scrollable height and allows editing widgets below baseHeight without clamping", () => {
+      const scrollableLayout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        widgets: [
+          {
+            id: "w-top",
+            widgetType: "label",
+            x: 40,
+            y: 40,
+            width: 300,
+            height: 60,
+          },
+          {
+            id: "w-bottom",
+            widgetType: "elo-history-graph",
+            x: 40,
+            y: 1200,
+            width: 1840,
+            height: 480,
+          },
+        ],
+      };
+      component.editingLayout!.layoutJson = JSON.stringify(scrollableLayout);
+      component.syncRacedayPreview(scrollableLayout as any);
+      fixture.detectChanges();
+
+      // Effective height is 1200 + 480 + 40 = 1720 while baseHeight stays 1080
+      expect(component.getLayoutBaseHeight()).toBe(1080);
+      expect(component.getPreviewCanvasHeight()).toBe(1720);
+      expect(component.getLayoutEditableHeight()).toBe(2120);
+      expect(component.getPreviewContainerHeight()).toBeCloseTo(
+        1720 * component.getPreviewScaleNumber(),
+        1,
+      );
+
+      const scaler = fixture.nativeElement.querySelector(
+        ".raceday-preview-scaler",
+      ) as HTMLElement;
+      expect(scaler.style.height).toBe("1720px");
+
+      // Enter edit mode and verify widget below y=1080 can be moved, resized, and nudged without clamping to 1080
+      component.onToggleEditMode();
+      component.onWidgetSelected("w-bottom");
+      fixture.detectChanges();
+
+      component.onWidgetYChange(1300);
+      expect(component.currentSelectedWidget.y).toBe(1300);
+
+      component.onWidgetHeightChange(520);
+      expect(component.currentSelectedWidget.height).toBe(520);
+
+      component.nudgeSelectedWidget(0, 25);
+      expect(component.currentSelectedWidget.y).toBe(1325);
+    });
   });
 });
