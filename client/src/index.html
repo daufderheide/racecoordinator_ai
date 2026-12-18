@@ -16,6 +16,33 @@
       as="image"
       href="assets/images/progress_bar_fill.png"
     />
+    <link rel="preload" as="image" href="/assets/images/race_results_bg.png" />
+    <script>
+      (function () {
+        var path = (window.location && window.location.pathname) || "";
+        var resultsPrefixes = [
+          "/heat-results",
+          "/race-results",
+          "/season-results",
+          "/prediction-results",
+          "/elo-rankings",
+          "/driver-results",
+        ];
+        var isResults = resultsPrefixes.some(function (prefix) {
+          return path.indexOf(prefix) === 0;
+        });
+        if (isResults) {
+          document.documentElement.classList.add("rc-results-preload");
+        } else if (path === "/raceday" || path === "/default-raceday") {
+          var search = (window.location && window.location.search) || "";
+          if (search.indexOf("layoutId=") !== -1) {
+            document.documentElement.classList.add("rc-layout-preload");
+          } else {
+            document.documentElement.classList.add("rc-raceday-preload");
+          }
+        }
+      })();
+    </script>
     <script>
       (function () {
         var SKIP_TYPES = {
@@ -96,6 +123,40 @@
       })();
     </script>
     <style>
+      html.rc-results-preload,
+      html.rc-results-preload body {
+        background-color: #06090e;
+        background-image:
+          radial-gradient(
+            ellipse at center,
+            transparent 38%,
+            rgba(0, 0, 0, 0.6) 100%
+          ),
+          linear-gradient(rgba(8, 13, 20, 0.38), rgba(8, 13, 20, 0.38)),
+          url("/assets/images/race_results_bg.png");
+        background-size: cover;
+        background-position: center top;
+        background-repeat: no-repeat;
+      }
+      html.rc-raceday-preload,
+      html.rc-raceday-preload body {
+        background-color: #17253d;
+        background-image: linear-gradient(
+          90deg,
+          #17253d 35%,
+          #2a3d61 50%,
+          #17253d 65%
+        );
+      }
+      html.rc-layout-preload,
+      html.rc-layout-preload body {
+        background-color: #0b111c;
+        background-image: radial-gradient(
+          circle at 50% 35%,
+          #17253d 0%,
+          #0b111c 100%
+        );
+      }
       #rc-unsupported-browser-overlay {
         position: fixed;
         top: 0;

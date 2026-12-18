@@ -18,6 +18,46 @@ body {
   overscroll-behavior: none;
 }
 
+html.rc-results-preload,
+html.rc-results-preload body {
+  background-color: #06090e;
+  background-image:
+    radial-gradient(
+      ellipse at center,
+      transparent 38%,
+      rgba(0, 0, 0, 0.6) 100%
+    ),
+    linear-gradient(
+      rgba(8, 13, 20, 0.38),
+      rgba(8, 13, 20, 0.38)
+    ),
+    url("/assets/images/race_results_bg.png");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+html.rc-raceday-preload,
+html.rc-raceday-preload body {
+  background-color: #17253d;
+  background-image: linear-gradient(
+    90deg,
+    #17253d 35%,
+    #2a3d61 50%,
+    #17253d 65%
+  );
+}
+
+html.rc-layout-preload,
+html.rc-layout-preload body {
+  background-color: #0b111c;
+  background-image: radial-gradient(
+    circle at 50% 35%,
+    #17253d 0%,
+    #0b111c 100%
+  );
+}
+
 app-root {
   display: block;
   width: 100%;

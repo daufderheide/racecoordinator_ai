@@ -903,6 +903,7 @@ export class DefaultRacedayComponent
     );
 
     this.initLayoutAndTranslationSubscriptions();
+    RacedayWindowContextHelper.startInitialDataSafetyTimer(this);
   }
 
   ngAfterViewInit(): void {
@@ -934,6 +935,7 @@ export class DefaultRacedayComponent
   }
 
   ngOnDestroy() {
+    RacedayWindowContextHelper.clearInitialDataSafetyTimer(this);
     RacedayLongTaskMonitor.stop(this);
     RacedayRaceLifecycleHelper.cancelScheduledGo(this);
     if (this.countdownOverlayTimeout) {

@@ -24,6 +24,7 @@ import {
   readToolboxTheme,
   ToolboxTheme,
 } from "@app/components/raceday/helpers/raceday-toolbox.helper";
+import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
 import { ToolboxGroup } from "@app/components/raceday/toolbox-group.helper";
 import { CheckPassMemo } from "@app/components/raceday/utils/check-pass-memo";
 import {
@@ -783,6 +784,14 @@ export abstract class DefaultRacedayLayoutBase {
     return this.layoutCheckMemo.get("layout", () =>
       RacedayActiveLayoutHelper.getCurrentRacedayLayout(this),
     );
+  }
+
+  get isWaitingForTargetLayout(): boolean {
+    return RacedayActiveLayoutHelper.isWaitingForTargetLayout(this);
+  }
+
+  get isWaitingForWindowData(): boolean {
+    return RacedayWindowContextHelper.isWaitingForWindowData(this);
   }
   set currentRacedayLayout(layout: LayoutConfig | undefined) {
     this.layoutCheckMemo.invalidate();

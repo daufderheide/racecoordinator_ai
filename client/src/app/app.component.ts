@@ -54,7 +54,7 @@ import { SettingsService } from "./services/settings.service";
         height: 100dvh;
         min-height: 100dvh;
         overflow: hidden;
-        background-color: #000;
+        background-color: transparent;
       }
     `,
   ],
@@ -176,6 +176,10 @@ export class AppComponent implements OnInit {
       // Removed forced navigation to /raceday to allow other components to handle updates
     });
 
+    this.initRouteTransitions();
+  }
+
+  private initRouteTransitions() {
     // Pick a random transition once per navigation to stabilize the animation
     let isInitialNavigation = true;
     let lastPath = this.router.url.split("?")[0];
@@ -192,6 +196,14 @@ export class AppComponent implements OnInit {
           isInitialNavigation = false;
           lastPath = newPath;
           return;
+        }
+
+        if (typeof document !== "undefined") {
+          document.documentElement.classList.remove(
+            "rc-results-preload",
+            "rc-raceday-preload",
+            "rc-layout-preload",
+          );
         }
 
         if (newPath !== lastPath) {

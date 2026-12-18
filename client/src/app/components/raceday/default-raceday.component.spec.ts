@@ -18697,4 +18697,182 @@ describe("DefaultRacedayComponent", () => {
       expect(component.isDriverStation).toBeFalse();
     });
   });
+
+  describe("Secondary window initial load isolation (#1389)", () => {
+    it("should show loading overlay instead of drawing racedayLayout while CustomUiService initializes for a windowRole", () => {
+      const customUiSvc = TestBed.inject(CustomUiService) as any;
+      const route = TestBed.inject(ActivatedRoute) as any;
+      const customUIsSubject = new BehaviorSubject<any[]>([]);
+      customUiSvc.customUIs$ = customUIsSubject.asObservable();
+
+      let initialized = false;
+      let loadedEloUi: any = undefined;
+      customUiSvc.isInitialized.and.callFake(() => initialized);
+      customUiSvc.getCustomUI.and.callFake((id: string) =>
+        id === "elo_rankings_ui_layout_rc_ai" ? loadedEloUi : undefined,
+      );
+      customUiSvc.ensureInitialized = jasmine
+        .createSpy("ensureInitialized")
+        .and.returnValue(Promise.resolve());
+
+      mockSettings.racedayLayout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: [
+          {
+            id: "raceday-timer-w",
+            widgetType: "timer",
+            x: 10,
+            y: 10,
+            width: 200,
+            height: 100,
+            zIndex: 1,
+          },
+        ],
+      };
+
+      route.snapshot.data = { windowRole: "elo-rankings" };
+      route.data = of({ windowRole: "elo-rankings" });
+
+      fixture.detectChanges();
+
+      expect(customUiSvc.ensureInitialized).toHaveBeenCalled();
+      expect(component.windowRole).toBe("elo-rankings");
+      expect(component.isWaitingForTargetLayout).toBeTrue();
+      expect((component as any).layout?.widgets).toEqual([]);
+      expect(
+        fixture.nativeElement.querySelector(
+          "[data-testid='target-layout-loading-overlay']",
+        ),
+      ).toBeTruthy();
+      expect(
+        fixture.nativeElement.querySelector("app-layout-background"),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector("app-raceday-absolute-widget"),
+      ).toBeNull();
+
+      loadedEloUi = {
+        entity_id: "elo_rankings_ui_layout_rc_ai",
+        name: "ELO Rankings",
+        is_default: true,
+        layoutJson: JSON.stringify({
+          baseWidth: 1920,
+          baseHeight: 1080,
+          widgets: [
+            {
+              id: "elo-title-w",
+              widgetType: "label",
+              x: 40,
+              y: 40,
+              width: 300,
+              height: 50,
+              customSettings: { text: "ELO RANKINGS" },
+            },
+          ],
+        }),
+      };
+      initialized = true;
+      customUIsSubject.next([loadedEloUi]);
+      fixture.detectChanges();
+
+      expect(component.isWaitingForTargetLayout).toBeFalse();
+      expect((component as any).layout?.widgets?.[0]?.id).toBe("elo-title-w");
+      expect(
+        fixture.nativeElement.querySelector(
+          "[data-testid='target-layout-loading-overlay']",
+        ),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector("app-raceday-absolute-widget"),
+      ).toBeTruthy();
+    });
+
+    it("should show loading overlay instead of racedayLayout when layoutId queryParam is waiting for CustomUiService", () => {
+      const customUiSvc = TestBed.inject(CustomUiService) as any;
+      const route = TestBed.inject(ActivatedRoute) as any;
+      const customUIsSubject = new BehaviorSubject<any[]>([]);
+      customUiSvc.customUIs$ = customUIsSubject.asObservable();
+
+      let initialized = false;
+      let loadedCustomUi: any = undefined;
+      customUiSvc.isInitialized.and.callFake(() => initialized);
+      customUiSvc.getCustomUI.and.callFake((id: string) =>
+        id === "custom_pit_board" ? loadedCustomUi : undefined,
+      );
+      customUiSvc.ensureInitialized = jasmine
+        .createSpy("ensureInitialized")
+        .and.returnValue(Promise.resolve());
+
+      mockSettings.racedayLayout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: [
+          {
+            id: "raceday-timer-w",
+            widgetType: "timer",
+            x: 10,
+            y: 10,
+            width: 200,
+            height: 100,
+            zIndex: 1,
+          },
+        ],
+      };
+
+      route.snapshot.queryParams = { layoutId: "custom_pit_board" };
+      route.queryParams = of({ layoutId: "custom_pit_board" });
+
+      fixture.detectChanges();
+
+      expect(customUiSvc.ensureInitialized).toHaveBeenCalled();
+      expect(component.isWaitingForTargetLayout).toBeTrue();
+      expect((component as any).layout?.widgets).toEqual([]);
+      expect(
+        fixture.nativeElement.querySelector(
+          "[data-testid='target-layout-loading-overlay']",
+        ),
+      ).toBeTruthy();
+      expect(
+        fixture.nativeElement.querySelector("app-raceday-absolute-widget"),
+      ).toBeNull();
+
+      loadedCustomUi = {
+        entity_id: "custom_pit_board",
+        name: "Custom Pit Board",
+        is_default: false,
+        layoutJson: JSON.stringify({
+          baseWidth: 1920,
+          baseHeight: 1080,
+          widgets: [
+            {
+              id: "pit-board-label-w",
+              widgetType: "label",
+              x: 20,
+              y: 20,
+              width: 250,
+              height: 40,
+              customSettings: { text: "PIT BOARD" },
+            },
+          ],
+        }),
+      };
+      initialized = true;
+      customUIsSubject.next([loadedCustomUi]);
+      fixture.detectChanges();
+
+      expect(component.isWaitingForTargetLayout).toBeFalse();
+      expect((component as any).layout?.widgets?.[0]?.id).toBe(
+        "pit-board-label-w",
+      );
+      expect(
+        fixture.nativeElement.querySelector(
+          "[data-testid='target-layout-loading-overlay']",
+        ),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector("app-raceday-absolute-widget"),
+      ).toBeTruthy();
+    });
+  });
 });

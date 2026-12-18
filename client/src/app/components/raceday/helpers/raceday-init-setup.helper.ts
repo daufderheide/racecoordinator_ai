@@ -1,3 +1,4 @@
+import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
 import { createMockEditorData } from "@app/components/raceday/utils/raceday-mock.utils";
 import { DriverConverter } from "@app/converters/driver.converter";
 import { HeatConverter } from "@app/converters/heat.converter";
@@ -99,12 +100,17 @@ export class RacedayInitSetupHelper {
 
   static initLayoutAndTranslationSubscriptions(host: any): void {
     if (host.translationService?.getTranslationsLoaded) {
+      host._translationsReady = false;
       host.subscriptions.push(
         host.translationService
           .getTranslationsLoaded()
           .subscribe((loaded: boolean) => {
             if (loaded) {
+              host._translationsReady = true;
               host.updateTabTitle();
+              if (!host.isDestroyed) {
+                host.cdr?.markForCheck?.();
+              }
             }
           }),
       );
@@ -128,6 +134,22 @@ export class RacedayInitSetupHelper {
     if (host.route?.snapshot?.params?.["driverId"]) {
       host.routeDriverId = host.route.snapshot.params["driverId"];
       host.checkDriverStatus();
+    }
+    RacedayWindowContextHelper.applyRouteContext(
+      host,
+      host.route?.snapshot?.data,
+      host.route?.snapshot?.queryParams,
+    );
+    if (
+      !host.isUIEditorMode?.() &&
+      host.customUiService &&
+      typeof host.customUiService.isInitialized === "function" &&
+      !host.customUiService.isInitialized()
+    ) {
+      const initPromise = host.customUiService.ensureInitialized
+        ? host.customUiService.ensureInitialized()
+        : host.customUiService.initialize?.();
+      initPromise?.catch?.(() => {});
     }
     host.viewerRaceEndedHandler = new ViewerRaceEndedHandler(
       host.dataService,
