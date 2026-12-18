@@ -61,7 +61,7 @@ Cuando la alineación y el formato estén listos, use los botones inferiores:
 
 La barra superior centraliza el acceso a toda la aplicación:
 
-- **Archivo**: Cargar carreras, ver historial, exportar/importar configuraciones o salir.
-- **Configuración**: Gestores para pilotos, equipos, pistas, carreras, eventos, temporadas, temas y diseños.
+- **Archivo**: Cargar carreras, exportar/importar configuraciones o salir.
+- **Administrar**: Gestores para pilotos, equipos, pistas, carreras, historial de carreras, Explorador ELO, eventos, temporadas y diseños.
 - **Opciones**: Ajustar interfaz, servidor, idioma, buscar actualizaciones y modo demo.
 - **Ayuda**: Niveles de registro, diálogo Acerca de y Centro de Ayuda.

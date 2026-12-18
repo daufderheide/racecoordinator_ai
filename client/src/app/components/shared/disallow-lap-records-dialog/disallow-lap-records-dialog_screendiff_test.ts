@@ -2,13 +2,11 @@ import { expect, Page, test } from "@playwright/test";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 async function openDisallowDialog(page: Page) {
-  const fileMenu = page.locator(".setup-menu-item").filter({ hasText: "File" });
-  await expect(fileMenu).toBeVisible();
-  await fileMenu.click();
+  const manageMenu = page.locator(".config-menu-container .setup-menu-item");
+  await expect(manageMenu).toBeVisible();
+  await manageMenu.click();
 
-  const historyMenuItem = page
-    .locator(".setup-menu-dropdown-item")
-    .filter({ hasText: "Race History" });
+  const historyMenuItem = page.locator("#setup-menu-race-history");
   await expect(historyMenuItem).toBeVisible();
   await historyMenuItem.click();
 

@@ -1,6 +1,6 @@
 # ELO Rankings Explorer
 
-The **ELO Rankings Explorer** lets you inspect, audit, simulate, and manage ELO ratings **outside of a live race**. Open it anytime from **Race Day Setup → File → ELO Explorer**, directly from the **Race Day ELO Rankings** header, or straight from **Season Editor**, **Season Results**, **Driver Editor**, or **Race Editor**.
+The **ELO Rankings Explorer** lets you inspect, audit, simulate, and manage ELO ratings **outside of a live race**. Open it anytime from **Race Day Setup → Manage → ELO Explorer**, directly from the **Race Day ELO Rankings** header, or straight from **Season Editor**, **Season Results**, **Driver Editor**, or **Race Editor**.
 
 ---
 

@@ -93,8 +93,8 @@ async function openImportDialog(page: Page, preview: object) {
     }),
   );
 
-  await page.locator(".setup-menu-item").first().click();
-  await page.locator(".setup-menu-dropdown-item").nth(1).click();
+  await page.locator(".config-menu-container .setup-menu-item").click();
+  await page.locator("#setup-menu-race-history").click();
   const history = page.locator(
     "app-race-history-dialog .race-history-container",
   );

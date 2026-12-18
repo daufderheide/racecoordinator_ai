@@ -1,6 +1,6 @@
 # Explorateur de Classement ELO
 
-L'**Explorateur ELO** permet d'analyser, auditer, simuler et réinitialiser les classements ELO **en dehors d'une course en direct**. Ouvrez-le depuis **Configuration → Fichier → Explorateur ELO**, depuis **Classement ELO**, ou directement depuis **Éditeur de Saison**, **Résultats de Saison**, **Éditeur de Pilotes** et **Éditeur de Courses**.
+L'**Explorateur ELO** permet d'analyser, auditer, simuler et réinitialiser les classements ELO **en dehors d'une course en direct**. Ouvrez-le depuis **Configuration → Gérer → Explorateur ELO**, depuis **Classement ELO**, ou directement depuis **Éditeur de Saison**, **Résultats de Saison**, **Éditeur de Pilotes** et **Éditeur de Courses**.
 
 ---
 

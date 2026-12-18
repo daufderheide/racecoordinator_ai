@@ -3316,7 +3316,7 @@ describe("DefaultRacedaySetupComponent", () => {
       const items = fixture.nativeElement.querySelectorAll(
         ".setup-menu-dropdown-item",
       );
-      expect(items.length).toBeGreaterThanOrEqual(8);
+      expect(items.length).toBeGreaterThanOrEqual(10);
       const itemTexts = Array.from(items).map((el: any) =>
         el.textContent.trim(),
       );
@@ -3329,6 +3329,16 @@ describe("DefaultRacedaySetupComponent", () => {
         itemTexts.some((text: string) => text.includes("RDS_MENU_CAR_MANAGER")),
       ).toBeTrue();
       expect(
+        itemTexts.some((text: string) =>
+          text.includes("RDS_MENU_RACE_HISTORY"),
+        ),
+      ).toBeTrue();
+      expect(
+        itemTexts.some((text: string) =>
+          text.includes("RDS_MENU_ELO_EXPLORER"),
+        ),
+      ).toBeTrue();
+      expect(
         itemTexts.some((text: string) => text.includes("RDS_MENU_EVENT")),
       ).toBeTrue();
       expect(
@@ -3337,6 +3347,35 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(
         itemTexts.some((text: string) => text.includes("RDS_MENU_TRACK")),
       ).toBeTrue();
+
+      const dropdown: HTMLElement = fixture.nativeElement.querySelector(
+        ".setup-menu-dropdown",
+      );
+      const children = Array.from(dropdown.children).map((el) => ({
+        tag: el.tagName,
+        className: el.className,
+        text: (el.textContent || "").trim(),
+      }));
+      const raceIndex = children.findIndex((c) => c.text === "RDS_MENU_RACE");
+      expect(raceIndex).toBeGreaterThan(-1);
+      expect(children[raceIndex + 1]).toEqual(
+        jasmine.objectContaining({ tag: "DIV", text: "RDS_MENU_RACE_HISTORY" }),
+      );
+      expect(children[raceIndex + 2]).toEqual(
+        jasmine.objectContaining({ tag: "DIV", text: "RDS_MENU_ELO_EXPLORER" }),
+      );
+      expect(children[raceIndex + 3]).toEqual(
+        jasmine.objectContaining({
+          tag: "HR",
+          className: "setup-menu-dropdown-divider",
+        }),
+      );
+      expect(children[raceIndex + 4]).toEqual(
+        jasmine.objectContaining({ tag: "DIV", text: "RDS_MENU_EVENT" }),
+      );
+      expect(children[raceIndex + 5]).toEqual(
+        jasmine.objectContaining({ tag: "DIV", text: "RDS_MENU_SEASON" }),
+      );
 
       // Ensure no stylesheet contains an nth-of-type(even) rule that suppresses background
       const styleSheets = Array.from(document.styleSheets);
@@ -3382,12 +3421,21 @@ describe("DefaultRacedaySetupComponent", () => {
         }),
       );
       expect(children[2]).toEqual(
-        jasmine.objectContaining({ tag: "DIV", text: "RDS_MENU_RACE_HISTORY" }),
+        jasmine.objectContaining({
+          tag: "DIV",
+          text: "RDS_MENU_EXPORT_SETTINGS",
+        }),
       );
+      expect(
+        children.some((c) => c.text.includes("RDS_MENU_RACE_HISTORY")),
+      ).toBeFalse();
+      expect(
+        children.some((c) => c.text.includes("RDS_MENU_ELO_EXPLORER")),
+      ).toBeFalse();
       let items = fixture.nativeElement.querySelectorAll(
         ".setup-menu-dropdown-item",
       );
-      expect(items.length).toBeGreaterThanOrEqual(5);
+      expect(items.length).toBe(4);
 
       component.isFileDropdownOpen = false;
       component.isOptionsDropdownOpen = true;
@@ -5387,15 +5435,26 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(component.isDropdownOpen).toBeFalse();
     });
 
-    it("should close File menu and navigate to ELO Explorer", () => {
-      component.isFileDropdownOpen = true;
+    it("should close Manage menu and navigate to ELO Explorer", () => {
+      component.isConfigDropdownOpen = true;
+      fixture.detectChanges();
       const router = (component as any).router;
       if (!jasmine.isSpy(router.navigate)) {
         spyOn(router, "navigate");
       }
-      component.openEloExplorer();
-      expect(component.isFileDropdownOpen).toBeFalse();
+      fixture.nativeElement.querySelector("#setup-menu-elo-explorer").click();
+      expect(component.isConfigDropdownOpen).toBeFalse();
       expect(router.navigate).toHaveBeenCalledWith(["/elo-explorer"]);
+    });
+
+    it("should close Manage menu and open Race History dialog", () => {
+      component.isConfigDropdownOpen = true;
+      component.showRaceHistoryDialog = false;
+      fixture.detectChanges();
+
+      fixture.nativeElement.querySelector("#setup-menu-race-history").click();
+      expect(component.isConfigDropdownOpen).toBeFalse();
+      expect(component.showRaceHistoryDialog).toBeTrue();
     });
   });
 });

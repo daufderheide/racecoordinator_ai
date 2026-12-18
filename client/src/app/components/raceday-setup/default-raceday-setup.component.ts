@@ -1183,13 +1183,13 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   openRaceHistory(): void {
-    this.isFileDropdownOpen = false;
+    this.closeConfigDropdown();
     this.showRaceHistoryDialog = true;
     this.cdr.markForCheck();
   }
 
   openEloExplorer(): void {
-    this.isFileDropdownOpen = false;
+    this.closeConfigDropdown();
     this.router.navigate(["/elo-explorer"]);
   }
 

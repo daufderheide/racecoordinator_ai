@@ -61,7 +61,7 @@ Quando a escalação e a configuração estiverem prontas, use os botões no can
 
 A barra superior centraliza todas as funcionalidades do sistema:
 
-- **Arquivo**: Carregar corridas, ver histórico, exportar/importar configurações ou sair.
-- **Configuração**: Gerenciadores para pilotos, equipes, pistas, corridas, temporadas, temas e layouts.
+- **Arquivo**: Carregar corridas, exportar/importar configurações ou sair.
+- **Gerenciar**: Gerenciadores para pilotos, equipes, pistas, corridas, histórico de corridas, Explorador ELO, temporadas e layouts.
 - **Opções**: Interface de usuário, servidor, idioma, atualizações e modo de demonstração.
 - **Ajuda**: Níveis de log, janela Sobre e Central de Ajuda.
