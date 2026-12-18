@@ -7,6 +7,11 @@ import { Track } from "@app/models/track";
 import { RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import {
+  BadgeIndicatorSpec,
+  resolveBadgeIndicatorDisplayText,
+  resolveBadgeIndicatorSpec,
+} from "@app/utils/badge-indicator.utils";
+import {
   formatTimerDisplay,
   TimerFormatOptions,
 } from "@app/utils/timer-format.utils";
@@ -231,11 +236,9 @@ export class RacedayFormatUtils {
         parent,
       );
     }
-    if (baseKey === "driftIndicator") {
-      return heatDriver.isLastLapDrift;
-    }
-    if (baseKey === "minLapTimeIndicator") {
-      return heatDriver.isMinLapTime;
+    const badgeSpec = resolveBadgeIndicatorSpec(baseKey);
+    if (badgeSpec) {
+      return badgeSpec.isDriverActive(heatDriver);
     }
     if (RacedayLayoutUtils.isLastLapTimeIndicatorProperty(baseKey)) {
       return "";
@@ -540,8 +543,9 @@ export class RacedayFormatUtils {
     if (baseKey === "recordLapTime") {
       return this.formatRecordLapTime(hd, ctx, timeDecimals, timePlaceholder);
     }
-    if (baseKey === "driftIndicator" || baseKey === "minLapTimeIndicator") {
-      return this.formatBadgeIndicatorByKey(baseKey, hd, value, ctx, anchor);
+    const badgeSpec = resolveBadgeIndicatorSpec(baseKey);
+    if (badgeSpec) {
+      return this.formatBadgeIndicatorBySpec(badgeSpec, hd, value, ctx, anchor);
     }
     if (RacedayLayoutUtils.isLastLapTimeIndicatorProperty(baseKey)) return "";
     if (baseKey === "techFlag") return "";
@@ -615,23 +619,25 @@ export class RacedayFormatUtils {
     );
   }
 
-  private static formatBadgeIndicatorByKey(
-    baseKey: string,
+  private static formatBadgeIndicatorBySpec(
+    spec: BadgeIndicatorSpec,
     hd: DriverHeatData,
     value: any,
     ctx: FormatContext,
     anchor?: string,
   ): string {
-    const isMinLap = baseKey === "minLapTimeIndicator";
-    return this.formatBadgeIndicator(
-      Boolean(isMinLap ? hd?.isMinLapTime : hd?.isLastLapDrift),
-      value,
-      ctx,
-      anchor,
-      isMinLap ? "minLapTimeText" : "driftText",
-      isMinLap ? "RD_MIN_LAP_TIME" : "RD_DRIFT_LAP",
-      isMinLap ? "MIN LAP" : "DRIFT",
-    );
+    const inEditor =
+      (typeof ctx?.isUIEditorMode === "function"
+        ? ctx.isUIEditorMode()
+        : Boolean(ctx?.isUIEditorMode)) || Boolean(ctx?.isLayoutCustomizing);
+    if (!inEditor && !spec.isDriverActive(hd) && value !== true) return "";
+    const cfg =
+      anchor &&
+      anchor !== "center-center" &&
+      ctx?.laneViewWidgetSettings?.insetsConfig?.[anchor]
+        ? ctx.laneViewWidgetSettings.insetsConfig[anchor]
+        : ctx?.laneViewWidgetSettings;
+    return resolveBadgeIndicatorDisplayText(spec, cfg, null, ctx?.translate);
   }
 
   private static formatAverageScoreColumn(
@@ -716,30 +722,6 @@ export class RacedayFormatUtils {
       return `${timeStr} (${nickname}, ${dateStr})`;
     }
     return `${timePlaceholder} (---, ---)`;
-  }
-
-  private static formatBadgeIndicator(
-    driverActive: boolean,
-    value: any,
-    ctx: FormatContext,
-    anchor: string | undefined,
-    textProp: "driftText" | "minLapTimeText",
-    translateKey: string,
-    fallbackText: string,
-  ): string {
-    const inEditor =
-      (typeof ctx?.isUIEditorMode === "function"
-        ? ctx.isUIEditorMode()
-        : Boolean(ctx?.isUIEditorMode)) || Boolean(ctx?.isLayoutCustomizing);
-    const isActive = inEditor || driverActive || value === true;
-    if (!isActive) return "";
-    const cfg =
-      anchor &&
-      anchor !== "center-center" &&
-      ctx?.laneViewWidgetSettings?.insetsConfig?.[anchor]
-        ? ctx.laneViewWidgetSettings.insetsConfig[anchor]
-        : ctx?.laneViewWidgetSettings;
-    return cfg?.[textProp] || ctx?.translate?.(translateKey) || fallbackText;
   }
 
   private static formatConsistencyScore(

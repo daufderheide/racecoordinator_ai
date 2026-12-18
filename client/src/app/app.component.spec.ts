@@ -1,3 +1,4 @@
+import { HttpClientTestingModule } from "@angular/common/http/testing";
 import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
@@ -92,7 +93,7 @@ describe("AppComponent", () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [NoopAnimationsModule, AppComponent],
+      imports: [NoopAnimationsModule, HttpClientTestingModule, AppComponent],
       providers: [
         { provide: Router, useValue: mockRouter },
         { provide: DataService, useValue: mockDataService },
@@ -315,6 +316,33 @@ describe("AppComponent", () => {
         "app-audio-unlock-prompt",
       );
       expect(promptElement).toBeTruthy();
+    });
+  });
+
+  describe("Preload Class Cleanup", () => {
+    it("should clear preload classes on subsequent NavigationEnd events", () => {
+      document.documentElement.classList.add(
+        "rc-results-preload",
+        "rc-raceday-preload",
+        "rc-layout-preload",
+      );
+      // Initial navigation keeps the preload class active during bootstrap
+      routerEvents.next(new NavigationEnd(0, "/elo-rankings", "/elo-rankings"));
+      expect(
+        document.documentElement.classList.contains("rc-results-preload"),
+      ).toBeTrue();
+
+      // Subsequent SPA navigation removes preload classes
+      routerEvents.next(new NavigationEnd(1, "/elo-explorer", "/elo-explorer"));
+      expect(
+        document.documentElement.classList.contains("rc-results-preload"),
+      ).toBeFalse();
+      expect(
+        document.documentElement.classList.contains("rc-raceday-preload"),
+      ).toBeFalse();
+      expect(
+        document.documentElement.classList.contains("rc-layout-preload"),
+      ).toBeFalse();
     });
   });
 });

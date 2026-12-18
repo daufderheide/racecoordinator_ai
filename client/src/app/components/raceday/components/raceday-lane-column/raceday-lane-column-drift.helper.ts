@@ -3,6 +3,11 @@ import {
   LaneColumnWidgetSettings,
 } from "@app/models/settings";
 import { DriverHeatData } from "@app/race/driver_heat_data";
+import {
+  BadgeIndicatorSpec,
+  resolveBadgeIndicatorDisplayText,
+  resolveBadgeIndicatorSpec,
+} from "@app/utils/badge-indicator.utils";
 
 const WIDGET_COLUMN_KEY_ALIASES: Record<string, string> = {
   "average-score": "averageScore",
@@ -11,6 +16,8 @@ const WIDGET_COLUMN_KEY_ALIASES: Record<string, string> = {
   driftIndicator: "driftIndicator",
   "min-lap-time-indicator": "minLapTimeIndicator",
   minLapTimeIndicator: "minLapTimeIndicator",
+  "false-start-indicator": "falseStartIndicator",
+  falseStartIndicator: "falseStartIndicator",
   "last-lap-time-indicator": "lastLapTimeIndicator",
   lastLapTimeIndicator: "lastLapTimeIndicator",
   "overall-last-lap-time-indicator": "overallLastLapTimeIndicator",
@@ -31,57 +38,91 @@ export function resolveLaneColumnKey(
   return type && type.startsWith("custom:") ? type : "lastLapTime";
 }
 
+export function resolveColumnBadgeSpec(
+  columnKey: string | undefined,
+  widget: AbsoluteWidgetNode | null | undefined,
+): BadgeIndicatorSpec | undefined {
+  return resolveBadgeIndicatorSpec(columnKey, widget?.widgetType);
+}
+
 export function isDriftIndicatorColumn(
   columnKey: string,
   widget: AbsoluteWidgetNode | null | undefined,
 ): boolean {
-  return (
-    columnKey === "driftIndicator" || widget?.widgetType === "drift-indicator"
-  );
+  return resolveColumnBadgeSpec(columnKey, widget)?.kind === "drift";
 }
 
 export function isDriftIndicatorProperty(key: string | undefined): boolean {
-  return Boolean(
-    key &&
-    (key.split("_")[0] === "driftIndicator" ||
-      key.split("_")[0] === "drift-indicator"),
-  );
+  return resolveBadgeIndicatorSpec(key)?.kind === "drift";
 }
 
 export function isMinLapTimeIndicatorColumn(
   columnKey: string,
   widget: AbsoluteWidgetNode | null | undefined,
 ): boolean {
-  return (
-    columnKey === "minLapTimeIndicator" ||
-    widget?.widgetType === "min-lap-time-indicator"
-  );
+  return resolveColumnBadgeSpec(columnKey, widget)?.kind === "minLapTime";
 }
 
 export function isMinLapTimeIndicatorProperty(
   key: string | undefined,
 ): boolean {
-  return Boolean(
-    key &&
-    (key.split("_")[0] === "minLapTimeIndicator" ||
-      key.split("_")[0] === "min-lap-time-indicator"),
-  );
+  return resolveBadgeIndicatorSpec(key)?.kind === "minLapTime";
+}
+
+export function isFalseStartIndicatorColumn(
+  columnKey: string,
+  widget: AbsoluteWidgetNode | null | undefined,
+): boolean {
+  return resolveColumnBadgeSpec(columnKey, widget)?.kind === "falseStart";
+}
+
+export function isFalseStartIndicatorProperty(
+  key: string | undefined,
+): boolean {
+  return resolveBadgeIndicatorSpec(key)?.kind === "falseStart";
+}
+
+export function isBadgeIndicatorActive(
+  spec: BadgeIndicatorSpec | undefined,
+  isUIEditorMode: boolean,
+  targetDriver: DriverHeatData | null | undefined,
+): boolean {
+  if (!spec) return false;
+  if (isUIEditorMode) return true;
+  return spec.isDriverActive(targetDriver);
 }
 
 export function isDriftActive(
   isUIEditorMode: boolean,
   targetDriver: DriverHeatData | null | undefined,
 ): boolean {
-  if (isUIEditorMode) return true;
-  return Boolean(targetDriver?.isLastLapDrift);
+  return isBadgeIndicatorActive(
+    resolveBadgeIndicatorSpec("driftIndicator"),
+    isUIEditorMode,
+    targetDriver,
+  );
 }
 
 export function isMinLapTimeActive(
   isUIEditorMode: boolean,
   targetDriver: DriverHeatData | null | undefined,
 ): boolean {
-  if (isUIEditorMode) return true;
-  return Boolean(targetDriver?.isMinLapTime);
+  return isBadgeIndicatorActive(
+    resolveBadgeIndicatorSpec("minLapTimeIndicator"),
+    isUIEditorMode,
+    targetDriver,
+  );
+}
+
+export function isFalseStartActive(
+  isUIEditorMode: boolean,
+  targetDriver: DriverHeatData | null | undefined,
+): boolean {
+  return isBadgeIndicatorActive(
+    resolveBadgeIndicatorSpec("falseStartIndicator"),
+    isUIEditorMode,
+    targetDriver,
+  );
 }
 
 export function isDriftImageMode(settings: LaneColumnWidgetSettings): boolean {
@@ -109,18 +150,45 @@ export function getDriftImageUrl(
   return resolveAssetUrl(raw, serverUrl);
 }
 
+export function getBadgeDisplayText(
+  spec: BadgeIndicatorSpec,
+  settings: LaneColumnWidgetSettings,
+  translate: (key: string) => string,
+): string {
+  return resolveBadgeIndicatorDisplayText(spec, settings, null, translate);
+}
+
 export function getDriftDisplayText(
   settings: LaneColumnWidgetSettings,
   translate: (key: string) => string,
 ): string {
-  return settings.driftText || translate("RD_DRIFT_LAP") || "DRIFT";
+  return getBadgeDisplayText(
+    resolveBadgeIndicatorSpec("driftIndicator")!,
+    settings,
+    translate,
+  );
 }
 
 export function getMinLapTimeDisplayText(
   settings: LaneColumnWidgetSettings,
   translate: (key: string) => string,
 ): string {
-  return settings.minLapTimeText || translate("RD_MIN_LAP_TIME") || "MIN LAP";
+  return getBadgeDisplayText(
+    resolveBadgeIndicatorSpec("minLapTimeIndicator")!,
+    settings,
+    translate,
+  );
+}
+
+export function getFalseStartDisplayText(
+  settings: LaneColumnWidgetSettings,
+  translate: (key: string) => string,
+): string {
+  return getBadgeDisplayText(
+    resolveBadgeIndicatorSpec("falseStartIndicator")!,
+    settings,
+    translate,
+  );
 }
 
 export function getEffectiveMainDriftFontSize(
@@ -166,14 +234,26 @@ export function getInsetDriftImageUrl(
   return resolveInsetImageAssetUrl(cfg?.imageUrl, isUIEditorMode, serverUrl);
 }
 
-export function getInsetDriftDisplayText(
+export function getInsetBadgeDisplayText(
+  spec: BadgeIndicatorSpec,
   settings: LaneColumnWidgetSettings,
   anchor: string,
   translate: (key: string) => string,
 ): string {
   const cfg = settings.insetsConfig?.[anchor];
-  return (
-    cfg?.driftText || settings.driftText || translate("RD_DRIFT_LAP") || "DRIFT"
+  return resolveBadgeIndicatorDisplayText(spec, cfg, settings, translate);
+}
+
+export function getInsetDriftDisplayText(
+  settings: LaneColumnWidgetSettings,
+  anchor: string,
+  translate: (key: string) => string,
+): string {
+  return getInsetBadgeDisplayText(
+    resolveBadgeIndicatorSpec("driftIndicator")!,
+    settings,
+    anchor,
+    translate,
   );
 }
 
@@ -182,11 +262,23 @@ export function getInsetMinLapTimeDisplayText(
   anchor: string,
   translate: (key: string) => string,
 ): string {
-  const cfg = settings.insetsConfig?.[anchor];
-  return (
-    cfg?.minLapTimeText ||
-    settings.minLapTimeText ||
-    translate("RD_MIN_LAP_TIME") ||
-    "MIN LAP"
+  return getInsetBadgeDisplayText(
+    resolveBadgeIndicatorSpec("minLapTimeIndicator")!,
+    settings,
+    anchor,
+    translate,
+  );
+}
+
+export function getInsetFalseStartDisplayText(
+  settings: LaneColumnWidgetSettings,
+  anchor: string,
+  translate: (key: string) => string,
+): string {
+  return getInsetBadgeDisplayText(
+    resolveBadgeIndicatorSpec("falseStartIndicator")!,
+    settings,
+    anchor,
+    translate,
   );
 }

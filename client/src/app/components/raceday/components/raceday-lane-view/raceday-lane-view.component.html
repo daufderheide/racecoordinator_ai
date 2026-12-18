@@ -700,6 +700,28 @@
                           <span
                             [class]="getBadgeClass(entry.property)"
                             [attr.data-testid]="getBadgeTestId(entry.property)"
+                            [style.position]="
+                              anchorHorizontalOffset(entry.anchor) ||
+                              anchorVerticalOffset(entry.anchor)
+                                ? 'relative'
+                                : null
+                            "
+                            [style.left.px]="
+                              anchorHorizontalOffset(entry.anchor)
+                            "
+                            [style.top.px]="anchorVerticalOffset(entry.anchor)"
+                            [style.font-weight]="
+                              anchorBadgeFontWeight(entry.anchor)
+                            "
+                            [style.font-style]="
+                              anchorBadgeFontStyle(entry.anchor)
+                            "
+                            [style.letter-spacing]="
+                              anchorBadgeLetterSpacing(entry.anchor)
+                            "
+                            [style.text-transform]="
+                              anchorBadgeTextTransform(entry.anchor)
+                            "
                             [style.background-color]="
                               widget()?.customSettings?.['dataTextColor'] ||
                               parent().getLaneColor(hd, 'foreground_color')

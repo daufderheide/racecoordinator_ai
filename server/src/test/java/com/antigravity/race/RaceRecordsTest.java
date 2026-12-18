@@ -104,9 +104,9 @@ public class RaceRecordsTest {
 
   @After
   public void tearDown() {
-    if (race != null && race.getState() != null) {
+    if (race != null) {
       try {
-        race.getState().exit(race);
+        race.stop();
       } catch (Exception ignored) {
       }
     }
@@ -397,20 +397,23 @@ public class RaceRecordsTest {
             .build();
     minLapRace.injectProtocols(mock(ProtocolDelegate.class));
     minLapRace.changeState(new Racing());
+    try {
+      minLapRace.onLap(0, 1.0, 0, 0);
+      minLapRace.onLap(0, 2.9, 0, 0);
+      assertEquals(0, minLapRace.getCurrentHeat().getDrivers().get(0).getLapCount());
 
-    minLapRace.onLap(0, 1.0, 0, 0);
-    minLapRace.onLap(0, 2.9, 0, 0);
-    assertEquals(0, minLapRace.getCurrentHeat().getDrivers().get(0).getLapCount());
+      minLapRace.onLap(0, 0.2, 0, 0);
 
-    minLapRace.onLap(0, 0.2, 0, 0);
+      DriverHeatData dhd = minLapRace.getCurrentHeat().getDrivers().get(0);
+      assertEquals(1, dhd.getLapCount());
+      assertEquals(4.1, dhd.getLastLapTime(), 0.01);
 
-    DriverHeatData dhd = minLapRace.getCurrentHeat().getDrivers().get(0);
-    assertEquals(1, dhd.getLapCount());
-    assertEquals(4.1, dhd.getLastLapTime(), 0.01);
-
-    RecordData recordData = minLapRace.getRecordData();
-    assertEquals(4.1, recordData.getCurrent().getFastestLap().getValue(), 0.01);
-    assertEquals(4.1, recordData.getCurrent().getLaneFastestLap(0).getValue(), 0.01);
+      RecordData recordData = minLapRace.getRecordData();
+      assertEquals(4.1, recordData.getCurrent().getFastestLap().getValue(), 0.01);
+      assertEquals(4.1, recordData.getCurrent().getLaneFastestLap(0).getValue(), 0.01);
+    } finally {
+      minLapRace.stop();
+    }
   }
 
   @Test
@@ -433,23 +436,26 @@ public class RaceRecordsTest {
             .build();
     minLapRace.injectProtocols(mock(ProtocolDelegate.class));
     minLapRace.changeState(new Racing());
+    try {
+      minLapRace.onLap(0, 1.0, 0, 0);
+      minLapRace.onLap(0, 4.0, 0, 0);
+      assertEquals(1, minLapRace.getCurrentHeat().getDrivers().get(0).getLapCount());
 
-    minLapRace.onLap(0, 1.0, 0, 0);
-    minLapRace.onLap(0, 4.0, 0, 0);
-    assertEquals(1, minLapRace.getCurrentHeat().getDrivers().get(0).getLapCount());
+      minLapRace.onLap(0, 2.0, 0, 0);
+      assertEquals(1, minLapRace.getCurrentHeat().getDrivers().get(0).getLapCount());
 
-    minLapRace.onLap(0, 2.0, 0, 0);
-    assertEquals(1, minLapRace.getCurrentHeat().getDrivers().get(0).getLapCount());
+      minLapRace.onLap(0, 1.5, 0, 0);
+      assertEquals(2, minLapRace.getCurrentHeat().getDrivers().get(0).getLapCount());
 
-    minLapRace.onLap(0, 1.5, 0, 0);
-    assertEquals(2, minLapRace.getCurrentHeat().getDrivers().get(0).getLapCount());
+      DriverHeatData dhd = minLapRace.getCurrentHeat().getDrivers().get(0);
+      assertEquals(3.5, dhd.getLastLapTime(), 0.001);
 
-    DriverHeatData dhd = minLapRace.getCurrentHeat().getDrivers().get(0);
-    assertEquals(3.5, dhd.getLastLapTime(), 0.001);
-
-    RecordData recordData = minLapRace.getRecordData();
-    assertEquals(3.5, recordData.getCurrent().getFastestLap().getValue(), 0.001);
-    assertEquals(3.5, recordData.getCurrent().getLaneFastestLap(0).getValue(), 0.001);
+      RecordData recordData = minLapRace.getRecordData();
+      assertEquals(3.5, recordData.getCurrent().getFastestLap().getValue(), 0.001);
+      assertEquals(3.5, recordData.getCurrent().getLaneFastestLap(0).getValue(), 0.001);
+    } finally {
+      minLapRace.stop();
+    }
   }
 
   @Test
@@ -514,29 +520,32 @@ public class RaceRecordsTest {
 
     timeRace.injectProtocols(mock(ProtocolDelegate.class));
     timeRace.changeState(new Racing());
+    try {
+      timeRace.onLap(0, 1.0, 0, 0);
+      timeRace.onLap(0, 5.0, 0, 0);
+      timeRace.onLap(0, 4.5, 0, 0);
 
-    timeRace.onLap(0, 1.0, 0, 0);
-    timeRace.onLap(0, 5.0, 0, 0);
-    timeRace.onLap(0, 4.5, 0, 0);
+      RecordData recordData = timeRace.getRecordData();
+      assertEquals(4.5, recordData.getCurrent().getFastestLap().getValue(), 0.001);
+      assertEquals("D0", recordData.getCurrent().getFastestLap().getHolderName());
+      assertEquals(4.5, recordData.getOverall().getFastestLap().getValue(), 0.001);
+      assertEquals("D0", recordData.getOverall().getFastestLap().getHolderName());
 
-    RecordData recordData = timeRace.getRecordData();
-    assertEquals(4.5, recordData.getCurrent().getFastestLap().getValue(), 0.001);
-    assertEquals("D0", recordData.getCurrent().getFastestLap().getHolderName());
-    assertEquals(4.5, recordData.getOverall().getFastestLap().getValue(), 0.001);
-    assertEquals("D0", recordData.getOverall().getFastestLap().getHolderName());
+      assertEquals(4.5, recordData.getCurrent().getHighestScore().getValue(), 0.001);
+      assertEquals("D0", recordData.getCurrent().getHighestScore().getHolderName());
+      assertEquals(4.5, recordData.getOverall().getHighestScore().getValue(), 0.001);
+      assertEquals("D0", recordData.getOverall().getHighestScore().getHolderName());
 
-    assertEquals(4.5, recordData.getCurrent().getHighestScore().getValue(), 0.001);
-    assertEquals("D0", recordData.getCurrent().getHighestScore().getHolderName());
-    assertEquals(4.5, recordData.getOverall().getHighestScore().getValue(), 0.001);
-    assertEquals("D0", recordData.getOverall().getHighestScore().getHolderName());
+      timeRace.changeState(new RaceOver());
 
-    timeRace.changeState(new RaceOver());
-
-    recordData = timeRace.getRecordData();
-    assertEquals(4.5, recordData.getOverall().getFastestLap().getValue(), 0.001);
-    assertEquals("D0", recordData.getOverall().getFastestLap().getHolderName());
-    assertEquals(4.5, recordData.getOverall().getHighestScore().getValue(), 0.001);
-    assertEquals("D0", recordData.getOverall().getHighestScore().getHolderName());
+      recordData = timeRace.getRecordData();
+      assertEquals(4.5, recordData.getOverall().getFastestLap().getValue(), 0.001);
+      assertEquals("D0", recordData.getOverall().getFastestLap().getHolderName());
+      assertEquals(4.5, recordData.getOverall().getHighestScore().getValue(), 0.001);
+      assertEquals("D0", recordData.getOverall().getHighestScore().getHolderName());
+    } finally {
+      timeRace.stop();
+    }
   }
 
   @Test

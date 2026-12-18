@@ -1,5 +1,6 @@
 import { Location } from "@angular/common";
 import { ActivatedRoute, Router } from "@angular/router";
+import { forkJoin } from "rxjs";
 import { DriverConverter } from "@app/converters/driver.converter";
 import { AssetType, normalizeAssetType } from "@app/models/asset";
 import { Driver } from "@app/models/driver";
@@ -329,5 +330,92 @@ export function mapRawDrivers(rawDrivers: any[]): Driver[] {
     const driver = toDriver(d);
     DriverConverter.register(driver);
     return driver;
+  });
+}
+
+/** Deletes a driver via DataService and updates the host editor state. */
+export function executeDeleteDriver(host: any): void {
+  host.showDeleteConfirm = false;
+  if (!host.editingDriver || host.editingDriver.entity_id === "new") return;
+  host.isSaving = true;
+  const idToDelete = host.editingDriver.entity_id;
+  host.dataService.deleteDriver(idToDelete).subscribe({
+    next: () => {
+      host.isSaving = false;
+      host.isEditMode = false;
+      const { nextDriver, updatedDrivers } = removeDriverFromList(
+        host.allDrivers,
+        idToDelete,
+      );
+      host.allDrivers = updatedDrivers;
+      host.updateDriverSelectItems();
+      if (nextDriver) {
+        host.selectDriver(nextDriver);
+        host.router.navigate([], {
+          relativeTo: host.route,
+          queryParams: { id: nextDriver.entity_id },
+          queryParamsHandling: "merge",
+          replaceUrl: true,
+        });
+      } else {
+        host.startNewDriver();
+      }
+      host.cdr.detectChanges();
+    },
+    error: (err: any) => {
+      host.logger.error("Failed to delete driver", err);
+      host.isSaving = false;
+      host.cdr.detectChanges();
+    },
+  });
+}
+
+/** Redirects to Race Day Setup if connection stays lost past 5 seconds. */
+export function startDriverConnectionLossWatch(host: any): void {
+  const startTime = Date.now();
+  const intervalId = setInterval(() => {
+    if (!host.isConnectionLost) {
+      clearInterval(intervalId);
+      return;
+    }
+    if (Date.now() - startTime > 5000) {
+      clearInterval(intervalId);
+      host.router.navigate(["/raceday-setup"]);
+    }
+  }, 1000);
+}
+
+/** Reloads drivers, assets, and labels, optionally selecting targetIdToSelect. */
+export function refreshDriverEditorList(
+  host: any,
+  targetIdToSelect?: string,
+): void {
+  host.dataSubscription = forkJoin({
+    drivers: host.dataService.getDrivers(),
+    assets: host.dataService.listAssets(),
+    labels: host.dataService.getDriverLabels(),
+  }).subscribe({
+    next: ({ drivers, assets, labels }: any) => {
+      host.allDrivers = mapRawDrivers(drivers);
+      host.allLabels = labels || [];
+      host.updateDriverSelectItems();
+
+      const processed = processImportedAssets(assets);
+      host.avatarAssets = processed.avatarAssets;
+      host.soundAssets = processed.soundAssets;
+
+      if (targetIdToSelect) {
+        const found = host.allDrivers.find(
+          (d: Driver) => d.entity_id === targetIdToSelect,
+        );
+        if (found) {
+          host.isEditMode = false;
+          host.selectDriver(found);
+        }
+      }
+      host.cdr.detectChanges();
+    },
+    error: (err: any) =>
+      host.logger.error("Failed to refresh driver list", err),
   });
 }

@@ -1226,6 +1226,57 @@ app-inspector-multi:has(.modal-backdrop),
   }
 }
 
+/* ---------- embedded image selector & legacy colour pickers ---------- */
+.kit-panel app-image-selector .image-preview {
+  background: var(--k-fbody);
+  border-color: var(--k-input-line);
+}
+
+.kit-panel app-image-selector .image-preview:not(.disabled):hover {
+  background: var(--k-hit);
+  border-color: var(--k-focus);
+}
+
+.kit-panel app-image-selector .image-preview.disabled {
+  background: var(--k-fbody);
+  border-color: var(--k-line);
+}
+
+.kit-panel app-image-selector .drop-hint,
+.kit-panel app-image-selector .drop-hint.disabled-hint {
+  color: var(--k-muted);
+}
+
+.kit-panel app-image-selector .image-error-message {
+  color: var(--k-danger);
+}
+
+.kit-panel .kit-embed .color-picker-wrapper {
+  background: var(--k-input);
+  border-color: var(--k-input-line);
+}
+
+.kit-panel .kit-embed .color-picker-wrapper.is-null {
+  background: var(--k-part);
+  border-color: var(--k-input-line);
+}
+
+.kit-panel .kit-embed .color-picker-wrapper .color-picker-placeholder {
+  color: var(--k-muted);
+}
+
+.kit-panel .kit-embed .color-picker-wrapper .color-value-badge {
+  color: var(--k-input-text);
+}
+
+.kit-panel .kit-embed .color-picker-wrapper .color-reset-btn {
+  color: var(--k-muted);
+}
+
+.kit-panel .kit-embed .color-picker-wrapper .color-reset-btn:hover {
+  color: var(--k-danger);
+}
+
 /* ---------- embedded parts (Lane View column manager) ----------
    The column manager is the old inspector in "columns only" mode; its markup
    is unchanged. These rules give it the panel's theme colours. The Available
@@ -1235,44 +1286,120 @@ app-inspector-multi:has(.modal-backdrop),
   min-width: 0;
 }
 
-.kit-panel .kit-lane-view-columns .inspector-column-item {
+.kit-panel .kit-embed .kit-lane-view-columns .inspector-column-item {
   background: var(--k-part);
   border: 1px solid var(--k-part-line);
   border-radius: 6px;
   color: var(--k-text);
 }
 
-.kit-panel .kit-lane-view-columns .col-label,
-.kit-panel .kit-lane-view-columns .inspector-label,
-.kit-panel .kit-lane-view-columns .inspector-section-title,
-.kit-panel .kit-lane-view-columns .toolbox-subtitle,
-.kit-panel .kit-lane-view-columns .col-width-unit,
-.kit-panel .kit-lane-view-columns .col-decimals-unit {
+.kit-panel
+  .kit-embed
+  .kit-lane-view-columns
+  .inspector-column-item
+  .col-label,
+.kit-panel .kit-embed .kit-lane-view-columns .inspector-label,
+.kit-panel .kit-embed .kit-lane-view-columns .inspector-section-title,
+.kit-panel
+  .kit-embed
+  .kit-lane-view-columns
+  .inspector-section
+  .toolbox-subtitle,
+.kit-panel
+  .kit-embed
+  .kit-lane-view-columns
+  .inspector-column-item
+  .col-width-unit,
+.kit-panel
+  .kit-embed
+  .kit-lane-view-columns
+  .inspector-column-item
+  .col-decimals-unit {
   color: var(--k-label);
 }
 
-.kit-panel .kit-lane-view-columns .col-drag-handle,
-.kit-panel .kit-lane-view-columns .col-format-toggle-btn {
+.kit-panel
+  .kit-embed
+  .kit-lane-view-columns
+  .inspector-column-item
+  .col-drag-handle,
+.kit-panel
+  .kit-embed
+  .kit-lane-view-columns
+  .inspector-column-item
+  .col-format-toggle-btn {
   color: var(--k-muted);
 }
 
-.kit-panel .kit-lane-view-columns .delete-btn {
+.kit-panel
+  .kit-embed
+  .kit-lane-view-columns
+  .inspector-column-item
+  .col-drag-handle:hover {
+  color: var(--k-text);
+}
+
+.kit-panel
+  .kit-embed
+  .kit-lane-view-columns
+  .inspector-column-item
+  .col-format-toggle-btn:hover,
+.kit-panel
+  .kit-embed
+  .kit-lane-view-columns
+  .inspector-column-item
+  .col-format-toggle-btn.active {
+  background: var(--k-hit);
+  color: var(--k-text);
+}
+
+.kit-panel
+  .kit-embed
+  .kit-lane-view-columns
+  .inspector-column-item
+  .delete-btn {
   color: var(--k-danger);
 }
 
-.kit-panel .kit-lane-view-columns .inspector-input,
-.kit-panel .kit-lane-view-columns .inspector-number-input {
+.kit-panel
+  .kit-embed
+  .kit-lane-view-columns
+  .inspector-column-item
+  .delete-btn:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--k-danger);
+}
+
+.kit-panel .kit-embed .kit-lane-view-columns .inspector-input,
+.kit-panel .kit-embed .kit-lane-view-columns .inspector-number-input {
   background: var(--k-input);
   color: var(--k-input-text);
   border: 1px solid var(--k-input-line);
   border-radius: 4px;
 }
 
-.kit-panel .kit-lane-view-columns .inspector-input:focus,
-.kit-panel .kit-lane-view-columns .inspector-number-input:focus {
+.kit-panel .kit-embed .kit-lane-view-columns .inspector-input:focus,
+.kit-panel .kit-embed .kit-lane-view-columns .inspector-number-input:focus {
   outline: none;
   border-color: var(--k-focus);
   box-shadow: 0 0 0 2px var(--k-focus-ring);
+}
+
+.kit-panel
+  .kit-embed
+  .kit-lane-view-columns
+  .toolbox-widget-item
+  .drag-indicator-icon,
+.kit-panel
+  .kit-embed
+  .kit-lane-view-columns
+  .toolbox-widget-item
+  .toolbox-widget-icon {
+  color: #475569;
+}
+
+.kit-panel .kit-embed .kit-lane-view-columns .toolbox-empty-msg {
+  color: var(--k-muted);
 }
 
 /* Available Columns tree in the dark panel: the editor's section look */
@@ -1298,9 +1425,13 @@ app-inspector-multi:has(.modal-backdrop),
 }
 
 .kit-panel[data-panel-theme="dark"] .kit-lane-view-columns .toolbox-folder-icon,
-.kit-panel[data-panel-theme="dark"] .kit-lane-view-columns .toolbox-widget-icon,
 .kit-panel[data-panel-theme="dark"]
   .kit-lane-view-columns
+  .toolbox-widget-item
+  .toolbox-widget-icon,
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-view-columns
+  .toolbox-widget-item
   .drag-indicator-icon {
   color: var(--k-folder-icon);
 }
@@ -1325,6 +1456,55 @@ app-inspector-multi:has(.modal-backdrop),
   .kit-lane-view-columns
   .toolbox-widget-item:hover {
   border-color: var(--k-focus);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-view-columns
+  .col-time-format-panel {
+  background: var(--k-fbody);
+  border-color: var(--k-fbody-line);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-view-columns
+  .timer-preview-grid {
+  background: var(--k-fbody);
+  border-color: var(--k-part-line);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-view-columns
+  .timer-preview-item {
+  background: var(--k-part);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-view-columns
+  .timer-preview-label {
+  color: var(--k-muted);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-view-columns
+  .timer-preview-val {
+  color: var(--k-text);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-view-columns
+  .inspector-val-badge {
+  background: var(--k-badge-bg);
+  color: var(--k-badge-text);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-view-columns .inspector-slider {
+  background: var(--k-input-line);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-view-columns
+  .inspector-slider::-webkit-slider-thumb {
+  background: var(--k-focus);
 }
 
 /* The Widget Library's sub-folder icon and search box use !important in
@@ -1354,9 +1534,15 @@ app-inspector-multi:has(.modal-backdrop),
   color: var(--k-placeholder);
 }
 
-/* ---------- embedded Lane Column inspector, dark panel ----------
+/* ---------- embedded Lane Column inspector ----------
    The inspector is shown whole (grid sync depends on it). In yellow it keeps
-   the look it had in the old panel; in dark it gets the editor colours. */
+   the look it had in the old panel with accessible contrast; in dark it gets
+   the editor colours. */
+.kit-panel .kit-lane-column .inspector-geometry-title {
+  color: var(--k-label);
+  border-bottom-color: var(--k-line);
+}
+
 .kit-panel[data-panel-theme="dark"] .kit-lane-column {
   color: var(--k-text);
 }
@@ -1380,9 +1566,137 @@ app-inspector-multi:has(.modal-backdrop),
   color: var(--k-folder-icon);
 }
 
-.kit-panel[data-panel-theme="dark"] .kit-lane-column .inspector-section-group {
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  :is(.form-check-label, .inspector-checkbox-label) {
+  color: var(--k-text);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  :is(
+    .inspector-hint,
+    .inspector-hint-text,
+    .inspector-field-hint,
+    .widget-description,
+    .inspector-empty-settings
+  ) {
+  color: var(--k-muted);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .widget-description,
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .inspector-divider {
+  border-color: var(--k-line);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .inspector-section-group,
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .inspector-section-group:is(
+    .title-bar-group,
+    .header-row-group,
+    .layout-group,
+    .actions-group
+  ) {
   background: var(--k-part);
   border-color: var(--k-part-line);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .grid-indicator-card {
+  background: var(--k-fbody);
+  border-color: var(--k-folder-line);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .grid-card-title {
+  color: var(--k-text);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .grid-card-badge {
+  background: var(--k-badge-bg);
+  color: var(--k-badge-text);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .custom-widget-column-info {
+  background: var(--k-part);
+  border-color: var(--k-part-line);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .custom-widget-column-info
+  .custom-widget-name {
+  color: var(--k-text);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .custom-widget-column-info
+  .custom-widget-icon {
+  color: var(--k-folder-icon);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .custom-widget-badge {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #93c5fd;
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .custom-widget-badge
+  .custom-widget-icon {
+  color: #38bdf8;
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .custom-widget-badge
+  .custom-widget-name {
+  color: #f1f5f9;
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .scope-hint-banner.widget-banner {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #fcd34d;
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .scope-hint-banner.grid-banner {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.38);
+  color: #7dd3fc;
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .scope-hint-banner.column-banner {
+  background: rgba(168, 85, 247, 0.16);
+  border-color: rgba(168, 85, 247, 0.4);
+  color: #d8b4fe;
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .scope-hint-banner.cell-banner {
+  background: rgba(34, 197, 94, 0.15);
+  border-color: rgba(34, 197, 94, 0.38);
+  color: #86efac;
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .scope-hint-banner.inset-banner {
+  background: rgba(14, 165, 233, 0.15);
+  border-color: rgba(14, 165, 233, 0.38);
+  color: #7dd3fc;
 }
 
 /* scope navigation: breadcrumbs and Widget / Grid / Column tabs */
@@ -1431,10 +1745,28 @@ app-inspector-multi:has(.modal-backdrop),
 }
 
 .kit-panel[data-panel-theme="dark"] .kit-lane-column .btn-secondary,
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .btn-outline-primary,
 .kit-panel[data-panel-theme="dark"] .kit-lane-column .ghost-icon-btn {
   background: var(--k-btn-bg);
   border-color: var(--k-btn-line);
   color: var(--k-btn-text);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .btn-outline-primary:hover:not(:disabled),
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .btn-secondary:hover:not(:disabled) {
+  background: var(--k-on-bg);
+  border-color: var(--k-on-line);
+  color: var(--k-text);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .ghost-icon-btn.text-danger {
+  color: var(--k-danger);
 }
 
 .kit-panel[data-panel-theme="dark"] .kit-lane-column .btn-primary {
@@ -1443,11 +1775,69 @@ app-inspector-multi:has(.modal-backdrop),
   color: var(--k-on-text);
 }
 
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .inset-map-grid {
+  background: var(--k-fbody);
+  border-color: var(--k-fbody-line);
+}
+
 .kit-panel[data-panel-theme="dark"] .kit-lane-column .inset-map-cell,
-.kit-panel[data-panel-theme="dark"] .kit-lane-column .hero-inset-dropzone {
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .inset-map-cell.filled-anchor,
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .hero-inset-dropzone,
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .hero-inset-dropzone.has-widget {
   background: var(--k-seg);
   border-color: var(--k-seg-line);
   color: var(--k-seg-text);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .inset-map-cell.active-anchor {
+  background: var(--k-on-bg);
+  border-color: var(--k-on-line);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .inset-map-cell.active-anchor
+  .inset-map-label {
+  color: var(--k-on-text);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .inset-map-center-cell {
+  background: var(--k-part-body);
+  border-color: var(--k-part-line);
+  color: var(--k-muted);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .inset-map-center-icon,
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .hero-drop-subtitle,
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .hero-drop-hint,
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .hero-hint-icon {
+  color: var(--k-muted);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .hero-drop-hint {
+  border-top-color: var(--k-line);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .inset-map-icon,
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .hero-anchor-badge,
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .hero-drop-icon {
+  color: var(--k-folder-icon);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .hero-widget-icon {
+  background: var(--k-on-bg);
+  color: var(--k-folder-icon);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .hero-inset-container {
+  background: var(--k-part);
+  border-color: var(--k-part-line);
 }
 
 .kit-panel[data-panel-theme="dark"]
@@ -1458,6 +1848,43 @@ app-inspector-multi:has(.modal-backdrop),
     .hero-drop-title,
     .hero-widget-label
   ) {
+  color: var(--k-text);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .inspector-val-badge {
+  background: var(--k-badge-bg);
+  color: var(--k-badge-text);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .inspector-slider {
+  background: var(--k-input-line);
+}
+
+.kit-panel[data-panel-theme="dark"]
+  .kit-lane-column
+  .inspector-slider::-webkit-slider-thumb {
+  background: var(--k-focus);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .col-time-format-panel {
+  background: var(--k-fbody);
+  border-color: var(--k-fbody-line);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .timer-preview-grid {
+  background: var(--k-fbody);
+  border-color: var(--k-part-line);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .timer-preview-item {
+  background: var(--k-part);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .timer-preview-label {
+  color: var(--k-muted);
+}
+
+.kit-panel[data-panel-theme="dark"] .kit-lane-column .timer-preview-val {
   color: var(--k-text);
 }
 

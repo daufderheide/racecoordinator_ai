@@ -65,6 +65,8 @@ describe("MainMenuService", () => {
     expect(mainMenuPlace("/track-editor?id=t1")?.menu).toBe("setup");
     expect(mainMenuPlace("/car-editor")?.action).toBe("cars");
     expect(mainMenuPlace("/layout-editor#x")?.menu).toBe("customize");
+    expect(mainMenuPlace("/ui-editor")?.menu).toBe("settings");
+    expect(mainMenuPlace("/ui-editor")?.action).toBe("customize-ui");
     expect(mainMenuPlace("/unknown")).toBeNull();
   });
 });

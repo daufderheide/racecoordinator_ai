@@ -959,7 +959,10 @@ export class RacedaySubscriptionsHelper {
           RacedayWindowContextHelper.ensureSeasonDataLoaded(host, true);
         }
         if (params["layoutId"]) {
-          host.customUiService?.initialize?.().then(() => {
+          const initPromise = host.customUiService?.ensureInitialized
+            ? host.customUiService.ensureInitialized()
+            : host.customUiService?.initialize?.();
+          initPromise?.then?.(() => {
             host.updateRacedayLayout();
             host.updateTabTitle();
           });

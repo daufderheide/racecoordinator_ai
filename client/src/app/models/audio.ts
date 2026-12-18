@@ -1,12 +1,13 @@
 import { AudioConfig } from "@app/models/driver";
 
-export type AudioPriority = "low" | "normal" | "high" | "urgent";
+export type AudioPriority = "low" | "normal" | "high" | "urgent" | "critical";
 
 export const AUDIO_PRIORITY_WEIGHT: Record<AudioPriority, number> = {
   low: 1,
   normal: 2,
   high: 3,
   urgent: 4,
+  critical: 5,
 };
 
 export interface AudioAssociation {

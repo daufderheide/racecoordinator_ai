@@ -5,6 +5,7 @@ import {
   UrgentQueueItem,
 } from "@app/models/audio";
 import { AudioConfig } from "@app/models/driver";
+import { isGlobalAudioUnlocked, isMobileDevice } from "@app/utils/audio";
 
 /**
  * Returns a human-readable description for an AudioConfig.
@@ -124,6 +125,48 @@ export function setupAudioWatchdog(
       }
     },
   };
+}
+
+/**
+ * Validates whether a callout config is enabled, non-empty, and playable on the current device state.
+ */
+export function isCalloutPlayable(
+  config: AudioConfig | undefined,
+  resolvedUrl?: string,
+): config is AudioConfig {
+  if (!config || config.type === "none") return false;
+
+  if (isMobileDevice()) {
+    if (
+      typeof document !== "undefined" &&
+      document.visibilityState === "hidden"
+    ) {
+      return false;
+    }
+    if (config.type === "tts" && !isGlobalAudioUnlocked()) return false;
+  }
+
+  if (config.type === "preset" && !(resolvedUrl || config.url?.trim())) {
+    return false;
+  }
+  if (config.type === "tts" && !config.text?.trim()) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Inserts an item into the urgent queue ordered by priority descending (preserving FIFO for equal priorities).
+ */
+export function enqueueUrgentCallout(
+  queue: UrgentQueueItem[],
+  item: UrgentQueueItem,
+): void {
+  queue.push(item);
+  queue.sort(
+    (a, b) =>
+      AUDIO_PRIORITY_WEIGHT[b.priority] - AUDIO_PRIORITY_WEIGHT[a.priority],
+  );
 }
 
 /**

@@ -328,9 +328,27 @@
               }
             </app-editor-section>
 
-            <div class="group-band" id="driver-sounds-group-band">
+            <div
+              class="group-band sounds-group-band"
+              id="driver-sounds-group-band"
+            >
               <h2>{{ "DE_GROUP_SOUNDS" | translate }}</h2>
               <p>{{ "DE_GROUP_SOUNDS_BLURB" | translate }}</p>
+              @if (isEditMode) {
+                <button
+                  id="driver-audio-set-all-none"
+                  type="button"
+                  class="btn-set-all-none"
+                  [disabled]="!canSetAllDriverAudioToNone()"
+                  (click)="onSetAllDriverAudioToNone()"
+                  [title]="'DAC_SET_ALL_NONE_TOOLTIP' | translate"
+                >
+                  <span class="material-icons" aria-hidden="true"
+                    >volume_off</span
+                  >
+                  <span>{{ "THM_SET_ALL_AUDIO_NONE" | translate }}</span>
+                </button>
+              }
             </div>
 
             <div id="driver-audio-section">
@@ -352,6 +370,7 @@
                     [ttsContext]="ttsContext"
                     [groupIds]="[card.group.groupId]"
                     [showGroupTitles]="false"
+                    [showSetAllNone]="false"
                     (driverAudioChange)="onDriverAudioConfigChange($event)"
                     (assetSelected)="onAssetSelected($event)"
                   >

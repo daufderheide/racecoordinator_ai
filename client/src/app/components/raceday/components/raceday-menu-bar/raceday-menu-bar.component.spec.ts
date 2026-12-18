@@ -664,7 +664,7 @@ describe("RacedayMenuBarComponent", () => {
   });
 
   describe("Options Menu", () => {
-    it("should toggle options menu and render language selector without deprecated customize UI, automatic updates, layout, or theme editors", () => {
+    it("should toggle options menu and render customize UI and language selector without automatic updates, layout, or theme editors", () => {
       expect(component.isOptionsMenuOpen).toBeFalse();
 
       component.toggleOptionsMenu();
@@ -681,7 +681,7 @@ describe("RacedayMenuBarComponent", () => {
 
       expect(
         items.some((text: string) => text.includes("RD_MENU_CUSTOMIZE_UI")),
-      ).toBeFalse();
+      ).toBeTrue();
       expect(
         items.some((text: string) => text.includes("RDS_MENU_LAYOUT_EDITOR")),
       ).toBeFalse();
@@ -703,6 +703,26 @@ describe("RacedayMenuBarComponent", () => {
           text.includes("RDS_MENU_AUTOMATIC_UPDATES"),
         ),
       ).toBeFalse();
+    });
+
+    it("should emit optionsMenuSelect with CUSTOMIZE_UI when Customize UI is clicked", () => {
+      spyOn(component.optionsMenuSelect, "emit");
+      component.isOptionsMenuOpen = true;
+      fixture.detectChanges();
+
+      const customizeItem = Array.from(
+        fixture.nativeElement.querySelectorAll(".menu-item"),
+      ).find((el: any) =>
+        el.textContent.includes("RD_MENU_CUSTOMIZE_UI"),
+      ) as HTMLElement;
+
+      expect(customizeItem).toBeTruthy();
+      customizeItem.click();
+
+      expect(component.optionsMenuSelect.emit).toHaveBeenCalledWith(
+        "CUSTOMIZE_UI",
+      );
+      expect(component.isOptionsMenuOpen).toBeFalse();
     });
 
     it("should emit languageSelected when language is selected", () => {

@@ -4,6 +4,7 @@ import {
   AfterViewInit,
   ChangeDetectorRef,
   Component,
+  DoCheck,
   ElementRef,
   inject,
   input,
@@ -16,6 +17,7 @@ import {
 import { FormsModule } from "@angular/forms";
 import { Subscription } from "rxjs";
 import { RacedayGhostPacingComponent } from "@app/components/raceday/components/raceday-ghost-pacing/raceday-ghost-pacing.component";
+import { CheckPassMemo } from "@app/components/raceday/utils/check-pass-memo";
 import { RacedayFormatUtils } from "@app/components/raceday/utils/raceday-format.utils";
 import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import {
@@ -36,10 +38,7 @@ import { DriverHeatData } from "@app/race/driver_heat_data";
 import { CustomWidgetService } from "@app/services/custom-widget.service";
 import { GhostBenchmarkType } from "@app/services/ghost-pacing.service";
 import { TranslationService } from "@app/services/translation.service";
-import {
-  isColorLight,
-  resolveDriftBadgeTextColor,
-} from "@app/utils/color.utils";
+import { isColorLight } from "@app/utils/color.utils";
 
 import { RacedayLaneColumnBase } from "./raceday-lane-column.base";
 import {
@@ -59,19 +58,7 @@ import {
 } from "./raceday-lane-column.utils";
 import { LaneColumnAnchorHelper } from "./raceday-lane-column-anchor.helper";
 import { LaneColumnCustomWidgetHelper } from "./raceday-lane-column-custom-widget.helper";
-import {
-  getDriftDisplayText,
-  getDriftImageUrl,
-  getEffectiveMainDriftFontSize,
-  getInsetDriftImageUrl,
-  getMinLapTimeDisplayText,
-  isDriftActive,
-  isDriftImageMode,
-  isDriftIndicatorColumn,
-  isMinLapTimeActive,
-  isMinLapTimeIndicatorColumn,
-  resolveLaneColumnKey,
-} from "./raceday-lane-column-drift.helper";
+import { resolveLaneColumnKey } from "./raceday-lane-column-drift.helper";
 import {
   isLaneColumnExtraGridRow,
   isOverallDataSource,
@@ -87,6 +74,7 @@ import {
   LaneColumnFitHelper,
   LaneColumnFitInput,
 } from "./raceday-lane-column-fit.helper";
+import { buildLaneColumnFitInputForCell } from "./raceday-lane-column-fit-input.helper";
 import {
   LaneScorePillItem,
   resolveLaneColumnOverallLaneScores,
@@ -124,19 +112,8 @@ import {
   resolveIsVerticalLapsFlow,
   resolveVisibleLastLaps,
 } from "./raceday-lane-column-last-laps.helper";
-import {
-  isTechFlagProperty,
-  laneTechFlagTitle,
-  resolveLaneTechFlags,
-} from "./raceday-lane-column-tech-flag.helper";
 import { isNumericalOrTimeText } from "./raceday-lane-column-text-wrap.helper";
 import { LaneColumnViewportHelper } from "./raceday-lane-column-viewport.helper";
-import {
-  isLastLapTimeIndicatorProperty,
-  LastLapIndicatorResult,
-  resolveLastLapIndicatorResult,
-  resolveLastLapIndicatorTitle,
-} from "./raceday-last-lap-indicator.helper";
 
 export { HeatDataLapItem };
 
@@ -160,7 +137,7 @@ export { HeatDataLapItem };
 })
 export class RacedayLaneColumnComponent
   extends RacedayLaneColumnBase
-  implements AfterViewInit, AfterViewChecked, OnDestroy
+  implements AfterViewInit, AfterViewChecked, DoCheck, OnDestroy
 {
   parent = input<any>(undefined);
   widget = input<AbsoluteWidgetNode | null>(null);
@@ -203,6 +180,8 @@ export class RacedayLaneColumnComponent
   private fitHelper = new LaneColumnFitHelper();
   private lastFittedValueSnapshot?: string;
   private lastWidgetRef?: AbsoluteWidgetNode | null;
+  /** Values worked out once per change-detection pass (Race Day perf). */
+  private readonly passMemo = new CheckPassMemo();
 
   constructor() {
     super();
@@ -239,7 +218,19 @@ export class RacedayLaneColumnComponent
     );
   }
 
+  ngDoCheck(): void {
+    this.passMemo.begin();
+  }
+
   ngAfterViewChecked(): void {
+    try {
+      this.fitAfterCheck();
+    } finally {
+      this.passMemo.end();
+    }
+  }
+
+  private fitAfterCheck(): void {
     if (
       this.isImageProperty() ||
       this.isPacingProperty() ||
@@ -282,10 +273,12 @@ export class RacedayLaneColumnComponent
   }
 
   get settings(): LaneColumnWidgetSettings {
-    return (
-      (this.widget()?.customSettings as LaneColumnWidgetSettings) ||
-      ({} as LaneColumnWidgetSettings)
-    );
+    return this.passMemo.get("settings", () => {
+      return (
+        (this.widget()?.customSettings as LaneColumnWidgetSettings) ||
+        ({} as LaneColumnWidgetSettings)
+      );
+    });
   }
 
   get isHeaderWidget(): boolean {
@@ -293,17 +286,21 @@ export class RacedayLaneColumnComponent
   }
 
   get isHighlighted(): boolean {
-    return isLaneColumnHighlighted(
-      this.settings,
-      this.isHeaderWidget,
-      this.highlightLapStyle,
-      this.targetDriver,
-      this.parent(),
-    );
+    return this.passMemo.get("isHighlighted", () => {
+      return isLaneColumnHighlighted(
+        this.settings,
+        this.isHeaderWidget,
+        this.highlightLapStyle,
+        this.targetDriver,
+        this.parent(),
+      );
+    });
   }
 
   get highlightLapStyle(): HighlightLapStyle {
-    return resolveLaneColumnHighlightLapStyle(this.settings, this.parent());
+    return this.passMemo.get("highlightLapStyle", () =>
+      resolveLaneColumnHighlightLapStyle(this.settings, this.parent()),
+    );
   }
 
   get isLightBackground(): boolean {
@@ -311,7 +308,9 @@ export class RacedayLaneColumnComponent
   }
 
   get columnKey(): string {
-    return resolveLaneColumnKey(this.settings, this.widget());
+    return this.passMemo.get("columnKey", () =>
+      resolveLaneColumnKey(this.settings, this.widget()),
+    );
   }
 
   get bindingMode():
@@ -343,32 +342,40 @@ export class RacedayLaneColumnComponent
   }
 
   get targetDriver(): DriverHeatData | undefined {
-    return this.driverCache.resolve(
-      this.settings,
-      this.columnKey,
-      this.parent(),
-    );
+    return this.passMemo.get("targetDriver", () => {
+      return this.driverCache.resolve(
+        this.settings,
+        this.columnKey,
+        this.parent(),
+      );
+    });
   }
 
   get emptyRowsMode(): "remove" | "empty" | "blank" {
-    return resolveLaneColumnEmptyRowsMode(
-      this.settings,
-      this.parent(),
-      this.bindingMode,
-    );
+    return this.passMemo.get("emptyRowsMode", () => {
+      return resolveLaneColumnEmptyRowsMode(
+        this.settings,
+        this.parent(),
+        this.bindingMode,
+      );
+    });
   }
 
   get isExtraGridRow(): boolean {
-    return isLaneColumnExtraGridRow(
-      this.parent(),
-      this.settings,
-      this.targetDriver,
-    );
+    return this.passMemo.get("isExtraGridRow", () => {
+      return isLaneColumnExtraGridRow(
+        this.parent(),
+        this.settings,
+        this.targetDriver,
+      );
+    });
   }
 
   get isEmptyDriver(): boolean {
-    const targetDriver = this.targetDriver;
-    return !targetDriver || RacedayFormatUtils.isEmptyDriver(targetDriver);
+    return this.passMemo.get("isEmptyDriver", () => {
+      const targetDriver = this.targetDriver;
+      return !targetDriver || RacedayFormatUtils.isEmptyDriver(targetDriver);
+    });
   }
 
   get isOverallNoDataRow(): boolean {
@@ -376,27 +383,31 @@ export class RacedayLaneColumnComponent
   }
 
   get backgroundColor(): string {
-    return this.isHeaderWidget
-      ? this.effectiveHeaderBackgroundColor
-      : resolveLaneColumnBackgroundColor(
-          this.settings,
-          this.targetDriver,
-          this.parent(),
-          this.bindingMode,
-          this.targetIndex,
-        );
+    return this.passMemo.get("backgroundColor", () => {
+      return this.isHeaderWidget
+        ? this.effectiveHeaderBackgroundColor
+        : resolveLaneColumnBackgroundColor(
+            this.settings,
+            this.targetDriver,
+            this.parent(),
+            this.bindingMode,
+            this.targetIndex,
+          );
+    });
   }
 
   get foregroundColor(): string {
-    return this.isHeaderWidget
-      ? this.effectiveHeaderTextColor
-      : resolveLaneColumnForegroundColor(
-          this.settings,
-          this.targetDriver,
-          this.parent(),
-          this.bindingMode,
-          this.targetIndex,
-        );
+    return this.passMemo.get("foregroundColor", () => {
+      return this.isHeaderWidget
+        ? this.effectiveHeaderTextColor
+        : resolveLaneColumnForegroundColor(
+            this.settings,
+            this.targetDriver,
+            this.parent(),
+            this.bindingMode,
+            this.targetIndex,
+          );
+    });
   }
 
   get effectiveHeaderTextColor(): string {
@@ -433,52 +444,41 @@ export class RacedayLaneColumnComponent
     );
   }
 
-  onAnchorClick(anchor: string, event: MouseEvent): void {
-    this.anchorHelper.onAnchorClick(anchor, event);
-  }
-  onCenterZoneClick(event: MouseEvent): void {
-    this.anchorHelper.onCenterZoneClick(event);
-  }
   get isUIEditorMode(): boolean {
-    return this.anchorHelper.isUIEditorMode;
-  }
-  get isGridCellUnselected(): boolean {
-    return this.anchorHelper.isGridCellUnselected;
-  }
-  get isWidgetInGrid(): boolean {
-    return this.anchorHelper.isWidgetInGrid;
-  }
-  get isSelectedWidget(): boolean {
-    return this.anchorHelper.isSelectedWidget;
-  }
-  get shouldRenderAnchorDropGrid(): boolean {
-    return this.anchorHelper.shouldRenderAnchorDropGrid;
+    return this.passMemo.get(
+      "isUIEditorMode",
+      () => this.anchorHelper.isUIEditorMode,
+    );
   }
 
   get isLapCountClickable(): boolean {
-    return (
-      !this.isExtraGridRow &&
-      isLaneColumnLapCountClickable(
-        this.parent(),
-        this.targetDriver,
-        this.columnKey,
-        this.isUIEditorMode,
-      )
-    );
+    return this.passMemo.get("isLapCountClickable", () => {
+      return (
+        !this.isExtraGridRow &&
+        isLaneColumnLapCountClickable(
+          this.parent(),
+          this.targetDriver,
+          this.columnKey,
+          this.isUIEditorMode,
+        )
+      );
+    });
   }
 
   get isTeamDriverSwapActive(): boolean {
-    return (
-      !this.isExtraGridRow &&
-      isLaneColumnTeamDriverSwapActive(
-        this.parent(),
-        this.targetDriver,
-        this.columnKey,
-        this.isUIEditorMode,
-        this.settings.insets,
-        this.settings.rowClickAction,
-      )
-    );
+    return this.passMemo.get("isTeamDriverSwapActive", () => {
+      return (
+        !this.isExtraGridRow &&
+        isLaneColumnTeamDriverSwapActive(
+          this.parent(),
+          this.targetDriver,
+          this.columnKey,
+          this.isUIEditorMode,
+          this.settings.insets,
+          this.settings.rowClickAction,
+        )
+      );
+    });
   }
 
   get isTeamColumn(): boolean {
@@ -502,15 +502,19 @@ export class RacedayLaneColumnComponent
   }
 
   get isOverallData(): boolean {
-    return isOverallDataSource(this.settings, this.parent(), this.bindingMode);
+    return this.passMemo.get("isOverallData", () =>
+      isOverallDataSource(this.settings, this.parent(), this.bindingMode),
+    );
   }
 
   get isOverallOrSeedData(): boolean {
-    return isOverallOrSeedDataSource(
-      this.settings,
-      this.parent(),
-      this.bindingMode,
-    );
+    return this.passMemo.get("isOverallOrSeedData", () => {
+      return isOverallOrSeedDataSource(
+        this.settings,
+        this.parent(),
+        this.bindingMode,
+      );
+    });
   }
 
   get isCenterTeamName(): boolean {
@@ -546,14 +550,16 @@ export class RacedayLaneColumnComponent
   }
 
   get cardTooltip(): string | null {
-    if (this.isExtraGridRow) return null;
-    return resolveLaneColumnCardTooltip(
-      this.translationService,
-      this.isLapCountClickable,
-      this.isTeamDriverSwapActive,
-      this.parent(),
-      this.isUIEditorMode,
-    );
+    return this.passMemo.get("cardTooltip", () => {
+      if (this.isExtraGridRow) return null;
+      return resolveLaneColumnCardTooltip(
+        this.translationService,
+        this.isLapCountClickable,
+        this.isTeamDriverSwapActive,
+        this.parent(),
+        this.isUIEditorMode,
+      );
+    });
   }
 
   onCardClick(event: MouseEvent): void {
@@ -629,35 +635,39 @@ export class RacedayLaneColumnComponent
   }
 
   get headerLabel(): string {
-    return resolveColumnHeaderLabel(
-      this.columnKey,
-      this.settings,
-      this.parent(),
-      (k) => this.translationService.translate(k),
-      this.translationService,
-    );
+    return this.passMemo.get("headerLabel", () => {
+      return resolveColumnHeaderLabel(
+        this.columnKey,
+        this.settings,
+        this.parent(),
+        (k) => this.translationService.translate(k),
+        this.translationService,
+      );
+    });
   }
 
   get formattedValue(): string {
-    if (this.isExtraGridRow) {
-      const fallback = resolveExtraGridRowFallback(
+    return this.passMemo.get("formattedValue", () => {
+      if (this.isExtraGridRow) {
+        const fallback = resolveExtraGridRowFallback(
+          this.columnKey,
+          this.emptyRowsMode,
+          this.settings,
+          this.parent(),
+          this.bindingMode,
+          this.translationService,
+          RacedayLayoutUtils.isNonDriverColumnWidget(this.settings),
+        );
+        if (fallback !== null) return fallback;
+      }
+      return resolveLaneColumnFormattedValue(
+        this.targetDriver,
         this.columnKey,
-        this.emptyRowsMode,
-        this.settings,
         this.parent(),
+        this.settings,
         this.bindingMode,
-        this.translationService,
-        RacedayLayoutUtils.isNonDriverColumnWidget(this.settings),
       );
-      if (fallback !== null) return fallback;
-    }
-    return resolveLaneColumnFormattedValue(
-      this.targetDriver,
-      this.columnKey,
-      this.parent(),
-      this.settings,
-      this.bindingMode,
-    );
+    });
   }
 
   isLastLaps(): boolean {
@@ -665,10 +675,8 @@ export class RacedayLaneColumnComponent
   }
 
   getLastLaps(): HeatDataLapItem[] {
-    return computeHeatDataLastLaps(
-      this.targetDriver,
-      this.settings,
-      this.parent(),
+    return this.passMemo.get("getLastLaps", () =>
+      computeHeatDataLastLaps(this.targetDriver, this.settings, this.parent()),
     );
   }
 
@@ -735,31 +743,7 @@ export class RacedayLaneColumnComponent
   }
 
   private buildFitInput(): LaneColumnFitInput {
-    return {
-      columnKey: this.columnKey,
-      isHeaderWidget: this.isHeaderWidget,
-      isLastLaps: this.isLastLaps(),
-      isImageProperty: this.isImageProperty(),
-      isBadgeImageMode: this.isBadgeIndicatorColumn && this.isDriftImageMode,
-      isPacingProperty: this.isPacingProperty(),
-      isBadgeIndicatorColumn: this.isBadgeIndicatorColumn,
-      mainBadgeDisplayText: this.mainBadgeDisplayText,
-      formattedValue: this.formattedValue,
-      cachedWidth: this.cachedWidth,
-      cachedHeight: this.cachedHeight,
-      settings: this.settings,
-      widget: this.widget(),
-      headerLabel: this.headerLabel,
-      lastLapsLength: this.getLastLaps().length,
-      isVerticalLapsFlow: this.isVerticalLapsFlow,
-      hasTeamName: this.hasTeamName,
-      layoutOrientation: this.layoutOrientation,
-      hasLeftInsets: this.hasLeftInsets(),
-      hasRightInsets: this.hasRightInsets(),
-      hasInset: (anchor) => this.hasInset(anchor),
-      effectiveInsetFontSize: this.effectiveInsetFontSize,
-      setMaxVisibleLaps: (count) => this.maxVisibleLaps.set(count),
-    };
+    return buildLaneColumnFitInputForCell(this);
   }
 
   private buildFitContext(): LaneColumnFitContext {
@@ -770,10 +754,6 @@ export class RacedayLaneColumnComponent
 
   private fitTextValue(cardEl: HTMLElement): void {
     fitLaneColumnText(cardEl, this.buildFitInput());
-  }
-
-  isScaleAuto(): boolean {
-    return this.widget()?.scaleMode === "auto";
   }
 
   shouldAllowValueWrap(): boolean {
@@ -886,123 +866,6 @@ export class RacedayLaneColumnComponent
       this.columnKey.startsWith("overallGhostPacing") ||
       isOverallDataSource(this.settings, this.parent(), this.bindingMode);
     return resolvePacingBenchmarkType(this.columnKey, isOverall);
-  }
-
-  get isDriftIndicatorColumn(): boolean {
-    return isDriftIndicatorColumn(this.columnKey, this.widget());
-  }
-
-  get isMinLapTimeIndicatorColumn(): boolean {
-    return isMinLapTimeIndicatorColumn(this.columnKey, this.widget());
-  }
-
-  get isBadgeIndicatorColumn(): boolean {
-    return this.isDriftIndicatorColumn || this.isMinLapTimeIndicatorColumn;
-  }
-
-  isDriftActive(): boolean {
-    return isDriftActive(this.isUIEditorMode, this.targetDriver);
-  }
-
-  isMinLapTimeActive(): boolean {
-    return isMinLapTimeActive(this.isUIEditorMode, this.targetDriver);
-  }
-
-  isMainBadgeActive(): boolean {
-    return this.isMinLapTimeIndicatorColumn
-      ? this.isMinLapTimeActive()
-      : this.isDriftActive();
-  }
-
-  isInsetBadgeActive(anchor: string): boolean {
-    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
-      ? this.isMinLapTimeActive()
-      : this.isDriftActive();
-  }
-
-  get isDriftImageMode(): boolean {
-    return isDriftImageMode(this.settings);
-  }
-
-  get driftImageUrl(): string {
-    return getDriftImageUrl(
-      this.settings,
-      this.isUIEditorMode,
-      this.dataService?.serverUrl,
-    );
-  }
-
-  readonly isTechFlagProperty = isTechFlagProperty;
-  readonly isLastLapTimeIndicatorProperty = isLastLapTimeIndicatorProperty;
-
-  getLastLapIndicatorResult(
-    key: string = this.columnKey,
-    anchor?: string,
-  ): LastLapIndicatorResult {
-    return resolveLastLapIndicatorResult(
-      key,
-      this.targetDriver,
-      this.parent(),
-      this.settings,
-      anchor,
-      this.isUIEditorMode,
-      this.targetIndex,
-    );
-  }
-
-  getLastLapIndicatorTitle(result: LastLapIndicatorResult): string {
-    return resolveLastLapIndicatorTitle(result, (k) =>
-      this.translationService.translate(k),
-    );
-  }
-  /** Shown once the heat is over (#1262); always in the UI editor, as a preview. */
-  isTechFlagActive(): boolean {
-    return this.isUIEditorMode || this.laneTechFlags.length > 0;
-  }
-
-  get laneTechFlags() {
-    return resolveLaneTechFlags(this.parent(), this.targetDriver);
-  }
-
-  get techFlagTitle(): string {
-    return laneTechFlagTitle(this.laneTechFlags, (k, p) =>
-      this.translationService.translate(k, p),
-    );
-  }
-
-  get driftDisplayText(): string {
-    return getDriftDisplayText(this.settings, (k) =>
-      this.translationService.translate(k),
-    );
-  }
-
-  get minLapTimeDisplayText(): string {
-    return getMinLapTimeDisplayText(this.settings, (k) =>
-      this.translationService.translate(k),
-    );
-  }
-
-  get mainBadgeDisplayText(): string {
-    return this.isMinLapTimeIndicatorColumn
-      ? this.minLapTimeDisplayText
-      : this.driftDisplayText;
-  }
-
-  getDriftBadgeTextColor(badgeBg?: string): string {
-    return resolveDriftBadgeTextColor(this.backgroundColor, badgeBg);
-  }
-
-  get effectiveMainDriftFontSize(): number | null {
-    return getEffectiveMainDriftFontSize(this.settings, this.isScaleAuto());
-  }
-
-  getInsetDriftImageUrl(anchor: string): string {
-    return getInsetDriftImageUrl(
-      this.settings,
-      anchor,
-      this.isUIEditorMode,
-      this.dataService?.serverUrl,
-    );
   }
 
   getCustomWidgetComponent(key: string | undefined): any {

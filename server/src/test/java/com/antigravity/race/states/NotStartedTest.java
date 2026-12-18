@@ -26,6 +26,7 @@ import com.antigravity.race.RaceHardwareManager;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -51,6 +52,13 @@ public class NotStartedTest {
     when(race.getHeatExecutionManager()).thenReturn(executionManager);
     when(race.resolveFlag(anyString(), any())).thenAnswer(inv -> inv.getArgument(1));
     notStarted = new NotStarted();
+  }
+
+  @After
+  public void tearDown() {
+    if (notStarted != null && race != null) {
+      notStarted.exit(race);
+    }
   }
 
   @Test
@@ -505,5 +513,26 @@ public class NotStartedTest {
 
     verify(race).setAutoStartFired(true);
     verify(race).startRace();
+  }
+
+  @Test
+  public void testTicker_SkipsWhenStoppedOrTransitionInProgress() throws Exception {
+    when(race.getAutoStartRemaining()).thenReturn(5.0);
+    Runnable ticker = notStarted.createTicker(race);
+
+    when(race.isStopped()).thenReturn(true);
+    ticker.run();
+    verify(race, never()).broadcastTime();
+
+    when(race.isStopped()).thenReturn(false);
+    when(race.isStateTransitionInProgress()).thenReturn(true);
+    ticker.run();
+    verify(race, never()).broadcastTime();
+
+    when(race.isStateTransitionInProgress()).thenReturn(false);
+    ticker.run();
+    Thread.sleep(10);
+    ticker.run();
+    verify(race).broadcastTime();
   }
 }

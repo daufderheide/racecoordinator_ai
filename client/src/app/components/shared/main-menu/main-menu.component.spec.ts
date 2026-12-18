@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NavigationEnd, Router } from "@angular/router";
 import { of, Subject } from "rxjs";
 import { DataService } from "@app/data.service";
+import { BugReportService } from "@app/services/bug-report.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { KeyboardShortcutsService } from "@app/services/keyboard-shortcuts.service";
 import { SettingsService } from "@app/services/settings.service";
@@ -16,6 +17,7 @@ describe("MainMenuComponent", () => {
   let component: MainMenuComponent;
   let menuService: jasmine.SpyObj<MainMenuService>;
   let helpLink: jasmine.SpyObj<HelpLinkService>;
+  let bugReport: jasmine.SpyObj<BugReportService>;
   let shortcuts: jasmine.SpyObj<KeyboardShortcutsService>;
   let settings: any;
   let routerEvents: Subject<any>;
@@ -28,6 +30,7 @@ describe("MainMenuComponent", () => {
     settings = { clientLogLevel: "WARN", serverLogLevel: "INFO" };
     menuService = jasmine.createSpyObj("MainMenuService", ["run"]);
     helpLink = jasmine.createSpyObj("HelpLinkService", ["openHelp"]);
+    bugReport = jasmine.createSpyObj("BugReportService", ["open"]);
     shortcuts = jasmine.createSpyObj("KeyboardShortcutsService", ["open"]);
     await TestBed.configureTestingModule({
       imports: [MainMenuComponent],
@@ -35,6 +38,7 @@ describe("MainMenuComponent", () => {
         provideMockAuthService(),
         { provide: MainMenuService, useValue: menuService },
         { provide: HelpLinkService, useValue: helpLink },
+        { provide: BugReportService, useValue: bugReport },
         { provide: KeyboardShortcutsService, useValue: shortcuts },
         { provide: Router, useValue: router },
         {
@@ -194,6 +198,20 @@ describe("MainMenuComponent", () => {
       el().querySelector("#setup-menu-keyboard-shortcuts") as HTMLElement
     ).click();
     expect(shortcuts.open).toHaveBeenCalled();
+  });
+
+  it("opens Report a Bug from the help menu", () => {
+    open("help");
+    (el().querySelector("#setup-menu-report-bug") as HTMLElement).click();
+    expect(bugReport.open).toHaveBeenCalled();
+    expect(menuService.run).not.toHaveBeenCalled();
+  });
+
+  it("opens Customize UI from the settings menu", () => {
+    open("settings");
+    (el().querySelector("#setup-menu-customize-ui") as HTMLElement).click();
+    expect(menuService.run).toHaveBeenCalledWith("customize-ui");
+    expect(component.openMenu).toBeNull();
   });
 
   it("marks the menu and entry of the current page", () => {

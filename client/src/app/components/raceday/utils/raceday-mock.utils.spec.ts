@@ -83,6 +83,36 @@ describe("raceday-mock.utils", () => {
       expect(nextHd.participant.medianLapTime).toBeGreaterThan(0);
       expect((nextHd.participant as any).stepUpStatus).toBe("Pending");
     });
+
+    it("should populate driver analysis and consistency stats across heat drivers, next heat drivers, and participants", () => {
+      const data = createMockEditorData();
+      const firstHd = data.heat.heatDrivers[0];
+      const nextHd = data.heats[1].heatDrivers[0];
+      const leader = data.participants[0];
+
+      for (const target of [
+        firstHd,
+        firstHd.participant,
+        nextHd,
+        nextHd.participant,
+        leader,
+      ] as any[]) {
+        expect(target.consistencyScore).toBeGreaterThan(0);
+        expect(target.standardDeviation).toBeGreaterThan(0);
+        expect(target.averageTop5).toBeGreaterThan(0);
+        expect(target.averageTop10).toBeGreaterThan(0);
+        expect(target.averageTop15).toBeGreaterThan(0);
+        expect(target.top2Consecutive).toBeGreaterThan(0);
+        expect(target.top3Consecutive).toBeGreaterThan(0);
+        expect(target.overallConsistencyScore).toBe(target.consistencyScore);
+        expect(target.overallStandardDeviation).toBe(target.standardDeviation);
+        expect(target.overallAverageTop5).toBe(target.averageTop5);
+        expect(target.overallAverageTop10).toBe(target.averageTop10);
+        expect(target.overallAverageTop15).toBe(target.averageTop15);
+        expect(target.overallTop2Consecutive).toBe(target.top2Consecutive);
+        expect(target.overallTop3Consecutive).toBe(target.top3Consecutive);
+      }
+    });
   });
 
   describe("createMockRecordData", () => {

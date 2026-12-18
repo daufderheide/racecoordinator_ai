@@ -288,5 +288,16 @@ describe("DriverHeatData", () => {
       heatData.reset();
       expect(heatData.falseStarts).toBe(0);
     });
+
+    it("should initialize isFalseStart to false, clear it on counted lap, and reset it on reset()", () => {
+      expect(heatData.isFalseStart).toBeFalse();
+      heatData.isFalseStart = true;
+      heatData.addLapTime(1, 5.2, 5.2, 5.2, 5.2, 1);
+      expect(heatData.isFalseStart).toBeFalse();
+
+      heatData.isFalseStart = true;
+      heatData.reset();
+      expect(heatData.isFalseStart).toBeFalse();
+    });
   });
 });

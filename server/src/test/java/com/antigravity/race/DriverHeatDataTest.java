@@ -1,6 +1,8 @@
 package com.antigravity.race;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import com.antigravity.models.Driver;
 import org.junit.Test;
@@ -290,18 +292,21 @@ public class DriverHeatDataTest {
     assertEquals(5.0, dhd.getBestLapTime(), 0.001);
     assertEquals(6.0, dhd.getMedianLapTime(), 0.001);
 
-    // resetForFalseStart preserves userTime and userLaps
+    // resetForFalseStart preserves userTime, userLaps, and isFalseStart
     dhd.setUserLaps(0.5);
+    dhd.setFalseStart(true);
     dhd.resetForFalseStart();
     assertEquals(2.0, dhd.getUserTime(), 0.001);
     assertEquals(0.5, dhd.getUserLaps(), 0.001);
+    assertTrue(dhd.isFalseStart());
 
-    // reset clears userTime and userLaps
+    // reset clears userTime, userLaps, and isFalseStart
     dhd.reset();
     assertEquals(0.0, dhd.getUserTime(), 0.001);
     assertEquals(0.0, dhd.getUserLaps(), 0.001);
     assertEquals(0.0, dhd.getTotalTime(), 0.001);
     assertEquals(0.0, dhd.getAverageLapTime(), 0.001);
+    assertFalse(dhd.isFalseStart());
   }
 
   @Test

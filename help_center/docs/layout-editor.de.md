@@ -132,17 +132,20 @@ Race Coordinator AI enthält eine umfangreiche Sammlung integrierter Widgets:
 13. **Mindestrundenzeit-Anzeige-Widget (Min Lap Time Indicator)**:
     - **Zweck**: Zeigt eine Anzeige an, wenn ein Fahrer ein Mindestrundenzeit-Ereignis auslöst, und bleibt sichtbar, bis der Fahrer seine nächste gültige Runde beendet. Unterstützt eigenständige Widgets, Tabellenspalten und Inset-Slots.
     - **Konfigurationsoptionen**: Anzeigemodus (**Statischer Text** mit anpassbarem Text, Typografie und Textfarbe oder **Asset-Bild** aus der Bildbibliothek), Spurenzuordnung, Hintergrundfarbe (mit optionaler Spurfarbenübernahme), Rahmen und Inset-Platzierung.
-14. **Uhr-Widget (Clock)**:
+14. **Fehlstart-Anzeige-Widget (False Start Indicator)**:
+    - **Zweck**: Zeigt eine Anzeige an, wenn ein Fahrer einen Fehlstart auslöst, und bleibt sichtbar, bis der Fahrer seine nächste gezählte Runde beendet oder ein neuer Lauf gestartet wird. Unterstützt eigenständige Widgets, Tabellenspalten und Inset-Slots.
+    - **Konfigurationsoptionen**: Anzeigemodus (**Statischer Text** mit anpassbarem Text, Typografie und Textfarbe oder **Asset-Bild** aus der Bildbibliothek), Spurenzuordnung, Hintergrundfarbe (mit optionaler Spurfarbenübernahme), Rahmen und Inset-Platzierung.
+15. **Uhr-Widget (Clock)**:
     - **Zweck**: Zeigt die lokale PC-Zeit (oder eine beliebige IANA-Zeitzone) digital, analog oder kombiniert an.
     - **Konfigurationsoptionen**: Anzeigestil (**Digital**, **Analog** oder **Beide** gestapelt, nebeneinander oder im Zifferblatt), 12/24-Stunden- oder Auto-Format, Sekunden, führende Nullen, AM/PM, blinkendes/benutzerdefiniertes Trennzeichen, feste Ziffernbreite, Leuchteffekt, optionale Datumsanzeige (oben, unten oder in einer Zeile mit Vorlagen oder eigenem Muster), Zeitzonenlabel, analoge Zifferblatt-Vorlagen (*Klassisch*, *Modern*, *Bahnhofsuhr*, *Motorsport-Chronograph*, *Retro-Vintage*), Zifferblattform, Ziffern, Skalenstriche, Zeigerstile, tickender oder gleitender Sekundenzeiger sowie individuelle Typografie- und Farboptionen für alle Elemente.
 
 Ausführliche Informationen zur Widget-Gestaltung und Entwicklung eigener Widgets finden Sie im [UI-Editor-Leitfaden](ui-editor.de.md) und im [Leitfaden für benutzerdefinierte Widgets](custom-widgets.de.md).
 
-15. **Diagramme, Analysen & Elementare Fenster-Widgets**:
+16. **Diagramme, Analysen & Elementare Fenster-Widgets**:
     - **Renn-Liniendiagramm (`race-line-graph`)**, **Runden-Balkendiagramm (`lap-bar-chart`)**, **ELO-Verlaufsdiagramm (`elo-history-graph`)**, **Streckenrekorde (`track-records`)**, **Lauf-Spurdetails (`heat-expanders`)**, **Fahrerergebnisse (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Laufauswahl (`heat-selector`)**, **ELO-Filterleiste (`elo-filter-bar`)**, **Statusbanner (`status-banner`)**, **Saisonrennen-Aufschlüsselung (`season-race-breakdown`)**, **ELO-Direktvergleiche (`elo-matchups`)**, **ELO-Tabelle (`elo-table`)** und **Prognosetabelle (`prediction-table`)** ermöglichen vollständig frei konfigurierbare Ergebnis- und Analysefenster (einschließlich Gesamt- und Spurrekorden).
     - **Erweiterungen**: Raster unterstützen die Spalte **Fahrzeugname (`car.name`)**, **Laufquelle**, **Klick auf Zeile** (*Fahrerergebnisse öffnen*) und **Mit Inhalt erweitern (Seite verschieben)** für vertikale Raster und Ergebnistabellen (auf Ergebnis-, Saison-, Prognose- und ELO-Seiten aktiviert, sodass nur eine Seitenbildlaufleiste benötigt wird); die **Menüleiste** erlaubt eigene **Einträge im Ansicht-Menü**.
 
-16. **Letzte-Rundenzeit-Anzeige-Widget (Lauf- & Gesamtdaten)**:
+17. **Letzte-Rundenzeit-Anzeige-Widget (Lauf- & Gesamtdaten)**:
     - **Zweck**: Zeigt einen grünen oder roten Richtungspfeil an, der die letzte Rundenzeit eines Fahrers mit einem konfigurierbaren Vergleichswert vergleicht (z. B. persönlicher Durchschnitt, Median, vorherige Runde, persönliche Bestzeit, Werte des Lauf- oder Gesamtführenden, Spur-/Streckenrekorde oder eine benutzerdefinierte Zielzeit). Verfügbar unter **Heat Data** (`lastLapTimeIndicator`) und **Overall Race Data** (`overallLastLapTimeIndicator`), unterstützt eigenständige Karten, Rasterspalten, `lane-view`-Spalten und Inset-Slots.
     - **Konfigurationsoptionen**: **Vergleichswert**, **Zielzeit (s)** (bei benutzerdefiniertem Ziel), **Pfeilrichtung** (**Grün hoch / Rot runter** oder **Grün runter / Rot hoch**), Zuordnung, Ausrichtung und Rahmenstil.
 
@@ -171,4 +174,5 @@ Im Standardbetrieb verwendet jeder Fahrer die im [Fahrer-Editor](driver-editor.d
 
 - **Standardmäßig Vererbung**: Standardmäßig erbt jeder Slot das individuelle Profil des jeweiligen Fahrers.
 - **Slot-Überschreibung**: Aktivieren Sie im Bearbeitungsmodus beliebige Slots für Preset-Sounds, hochgeladene Audio-Assets, Sprachansagen (Text-to-Speech) oder **Keine** (Stumm).
+- **Alle auf „Keine“ setzen**: Klicken Sie im Bearbeitungsmodus auf **Alle auf „Keine“ setzen**, um alle Fahrer-Audio-Slots für dieses Layout in einem Schritt stummzuschalten. Mit **Rückgängig** stellen Sie die vorherigen Überschreibungen wieder her.
 - **Alle zurücksetzen**: Mit **Alle Überschreibungen zurücksetzen** erben wieder alle Slots die Fahrerprofile.

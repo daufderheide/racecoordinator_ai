@@ -88,6 +88,13 @@ export class RacedayActionsMenuHelper {
     host.cdr?.markForCheck();
   }
 
+  static navigateToUiEditor(host: any): void {
+    const returnUrl = host.router.url.split("?")[0];
+    host.router.navigate(["/ui-editor"], {
+      queryParams: { returnUrl },
+    });
+  }
+
   static navigateToLayoutEditor(host: any): void {
     const returnUrl = host.router.url.split("?")[0];
     host.router.navigate(["/layout-editor"], {
@@ -106,7 +113,9 @@ export class RacedayActionsMenuHelper {
   static onOptionsSelect(host: any, action: string): void {
     host.logger?.debug("Options menu action:", action);
     host.isOptionsMenuOpen = false;
-    if (action === "CUSTOMIZE_LAYOUT") {
+    if (action === "CUSTOMIZE_UI") {
+      RacedayActionsMenuHelper.navigateToUiEditor(host);
+    } else if (action === "CUSTOMIZE_LAYOUT") {
       RacedayActionsMenuHelper.navigateToLayoutEditor(host);
     }
   }
@@ -176,6 +185,10 @@ export class RacedayActionsMenuHelper {
 
   static openHelpCenter(host: any): void {
     host.helpLinkService?.openHelp("raceday-operation");
+  }
+
+  static openBugReport(host: any): void {
+    host.bugReportService?.open("Raceday");
   }
 
   static handleStartResumeAction(host: any): void {
@@ -259,6 +272,10 @@ export class RacedayActionsMenuHelper {
   static executeMenuAction(host: any, action: string): void {
     if (action === "HELP_CENTER") {
       RacedayActionsMenuHelper.openHelpCenter(host);
+      return;
+    }
+    if (action === "REPORT_BUG") {
+      RacedayActionsMenuHelper.openBugReport(host);
       return;
     }
     if (action === "ABOUT") {
@@ -611,6 +628,8 @@ export class RacedayActionsMenuHelper {
       host.exportToXls();
     } else if (action === "EXPORT_PDF") {
       host.exportToPdf();
+    } else if (action === "CUSTOMIZE_UI") {
+      RacedayActionsMenuHelper.navigateToUiEditor(host);
     } else if (action === "SAVE") {
       host.saveRace();
     } else if (action === "RACE_HISTORY") {

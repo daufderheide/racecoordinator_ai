@@ -13,6 +13,10 @@ import {
   LastLapArrowDirection,
   LastLapComparisonType,
 } from "@app/models/settings";
+import {
+  BadgeIndicatorSpec,
+  resolveBadgeIndicatorSpec,
+} from "@app/utils/badge-indicator.utils";
 
 import { LaneColumnGridHelper } from "./lane-column-grid.helper";
 
@@ -816,18 +820,25 @@ export abstract class LaneColumnInspectorGridBase {
     this.onFieldChange();
   }
 
-  get isDriftIndicatorColumn(): boolean {
+  get badgeIndicatorSpec(): BadgeIndicatorSpec | undefined {
     const key = this.currentSettings["columnKey"] || "";
-    return RacedayLayoutUtils.isDriftIndicatorProperty(key);
+    return resolveBadgeIndicatorSpec(key);
+  }
+
+  get isDriftIndicatorColumn(): boolean {
+    return this.badgeIndicatorSpec?.kind === "drift";
   }
 
   get isMinLapTimeIndicatorColumn(): boolean {
-    const key = this.currentSettings["columnKey"] || "";
-    return RacedayLayoutUtils.isMinLapTimeIndicatorProperty(key);
+    return this.badgeIndicatorSpec?.kind === "minLapTime";
+  }
+
+  get isFalseStartIndicatorColumn(): boolean {
+    return this.badgeIndicatorSpec?.kind === "falseStart";
   }
 
   get isBadgeIndicatorColumn(): boolean {
-    return this.isDriftIndicatorColumn || this.isMinLapTimeIndicatorColumn;
+    return Boolean(this.badgeIndicatorSpec);
   }
 
   readonly lastLapComparisonOptions = LAST_LAP_COMPARISON_OPTIONS;
@@ -883,10 +894,25 @@ export abstract class LaneColumnInspectorGridBase {
     this.onFieldChange();
   }
 
+  get badgeIndicatorText(): string {
+    const spec = this.badgeIndicatorSpec;
+    if (!spec) return "";
+    return this.currentSettings[spec.textProp] !== undefined
+      ? this.currentSettings[spec.textProp]
+      : spec.defaultText;
+  }
+
+  set badgeIndicatorText(value: string) {
+    const spec = this.badgeIndicatorSpec;
+    if (!spec) return;
+    this.currentSettings[spec.textProp] = value;
+    this.onFieldChange();
+  }
+
   get driftText(): string {
     return this.currentSettings["driftText"] !== undefined
       ? this.currentSettings["driftText"]
-      : "DRIFT";
+      : "Drift";
   }
 
   set driftText(value: string) {
@@ -897,11 +923,22 @@ export abstract class LaneColumnInspectorGridBase {
   get minLapTimeText(): string {
     return this.currentSettings["minLapTimeText"] !== undefined
       ? this.currentSettings["minLapTimeText"]
-      : "MIN LAP";
+      : "Min Lap";
   }
 
   set minLapTimeText(value: string) {
     this.currentSettings["minLapTimeText"] = value;
+    this.onFieldChange();
+  }
+
+  get falseStartText(): string {
+    return this.currentSettings["falseStartText"] !== undefined
+      ? this.currentSettings["falseStartText"]
+      : "False Start";
+  }
+
+  set falseStartText(value: string) {
+    this.currentSettings["falseStartText"] = value;
     this.onFieldChange();
   }
 

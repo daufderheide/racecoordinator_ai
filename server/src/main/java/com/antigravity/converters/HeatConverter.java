@@ -129,6 +129,7 @@ public class HeatConverter {
         .setDqScorePercentage(data.getDqScorePercentage())
         .setPoints(data.getPoints())
         .setIsMinLapTime(data.isMinLapTime())
+        .setIsFalseStart(data.isFalseStart())
         .build();
   }
 }

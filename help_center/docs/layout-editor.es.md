@@ -132,15 +132,18 @@ Race Coordinator AI incluye una completa gama de widgets integrados:
 13. **Widget Indicador de Vuelta Mínima**:
     - **Propósito**: Muestra un indicador cuando un piloto activa un evento de tiempo mínimo de vuelta durante la manga, permaneciendo visible hasta que complete su siguiente vuelta válida. Compatible con widgets independientes, columnas de tabla y recuadros (insets).
     - **Opciones de Configuración**: Modo de visualización (**Texto estático** con texto personalizable, tipografía y color de texto, o **Imagen de recurso** seleccionada de su biblioteca de imágenes), asignación de carril, color de fondo (con herencia opcional del color del carril), bordes y ubicación en recuadros (insets).
-14. **Widget de Reloj (Clock)**:
+14. **Widget Indicador de Salida en Falso**:
+    - **Propósito**: Muestra un indicador cuando un piloto provoca una salida en falso, permaneciendo visible hasta que complete su siguiente vuelta válida o comience una nueva manga. Compatible con widgets independientes, columnas de tabla y recuadros (insets).
+    - **Opciones de Configuración**: Modo de visualización (**Texto estático** con texto personalizable, tipografía y color de texto, o **Imagen de recurso** seleccionada de su biblioteca de imágenes), asignación de carril, color de fondo (con herencia opcional del color del carril), bordes y ubicación en recuadros (insets).
+15. **Widget de Reloj (Clock)**:
     - **Propósito**: Muestra la hora local del PC (o cualquier zona horaria IANA) en modo digital, analógico o combinado.
     - **Opciones de Configuración**: Estilo (**Digital**, **Analógico** o **Ambos** apilado, lado a lado o dentro de la esfera), formato de 12/24 horas o automático, segundos, cero inicial, AM/PM, separador parpadeante o personalizado, dígitos de ancho fijo, brillo de dígitos, visualización opcional de fecha (arriba, abajo o en línea con formatos predefinidos o patrón personalizado), etiqueta de zona horaria, estilos de esfera analógica (*Clásico*, *Moderno*, *Ferroviario suizo*, *Cronógrafo de automovilismo*, *Retro vintage*), forma de esfera, números, marcas, estilos de manecillas, movimiento de salto o barrido continuo, y tipografía y colores independientes para cada parte.
 
-15. **Gráficos, Analítica y Widgets Elementales de Ventana**:
+16. **Gráficos, Analítica y Widgets Elementales de Ventana**:
     - **Gráfico de Líneas de Carrera (`race-line-graph`)**, **Gráfico de Barras por Vuelta (`lap-bar-chart`)**, **Historial ELO (`elo-history-graph`)**, **Récords de Pista (`track-records`)**, **Detalles de Carril (`heat-expanders`)**, **Resultados del Piloto (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Selector de Manga (`heat-selector`)**, **Filtros ELO (`elo-filter-bar`)**, **Banner de Estado (`status-banner`)**, **Desglose de Carreras (`season-race-breakdown`)**, **Enfrentamientos ELO (`elo-matchups`)**, **Tabla ELO (`elo-table`)** y **Tabla de Predicciones (`prediction-table`)** (incluyendo récords globales y por carril).
     - Las cuadrículas admiten **Nombre del Coche (`car.name`)**, **Origen de Manga**, **Acción al Clicar Fila** (*Abrir Resultados del Piloto*) y **Expandir con el contenido (empujar página)** en cuadrículas verticales y tablas de resultados (activado en Resultados, Temporada, Predicciones y ELO para desplazar toda la página con una sola barra); la **Barra de Menú** permite configurar **Entradas del menú Ver** personalizadas.
 
-16. **Widget Indicador de Última Vuelta (Datos de Serie y Generales)**:
+17. **Widget Indicador de Última Vuelta (Datos de Serie y Generales)**:
     - **Propósito**: Muestra una flecha direccional verde o roja que compara el tiempo de la última vuelta de un piloto con una métrica de referencia configurable (promedio personal, mediana, vuelta anterior, mejor vuelta personal, tiempos del líder de serie o general, récords de carril/pista o un tiempo objetivo personalizado). Disponible en **Datos de Serie** (`lastLapTimeIndicator`) y **Datos Generales de Carrera** (`overallLastLapTimeIndicator`), compatible con tarjetas independientes, columnas de cuadrícula, `lane-view` y recuadros (insets).
     - **Opciones de Configuración**: **Métrica de Comparación**, **Tiempo Objetivo (s)** (para referencia personalizada), **Dirección de Flecha** (**Verde Arriba / Rojo Abajo** o **Verde Abajo / Rojo Arriba**), vinculación, alineación y bordes.
 
@@ -171,4 +174,5 @@ Por defecto, cada piloto usa los sonidos configurados en el [Editor de pilotos](
 
 - **Herencia por defecto**: Todas las ranuras están desmarcadas de inicio y heredan el perfil de cada piloto.
 - **Anulación por ranura**: En modo de edición, active cualquier ranura para asignar un sonido predefinido, recurso subido, texto a voz (TTS) o **Ninguno** (silenciar).
+- **Establecer todo en Ninguno**: En el modo de edición, haga clic en **Establecer todo en Ninguno** para anular y silenciar todas las ranuras de audio del piloto de este diseño en un solo paso. Use **Deshacer** para restaurar las anulaciones anteriores.
 - **Restablecer**: Use **Restablecer todo** para volver a heredar los perfiles de los pilotos.

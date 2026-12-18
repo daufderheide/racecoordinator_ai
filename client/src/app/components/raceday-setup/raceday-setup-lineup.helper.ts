@@ -60,6 +60,7 @@ const MENU_METHODS: Partial<Record<MainMenuAction, string>> = {
   seasons: "openSeasonManager",
   demo: "configureDemo",
   "layout-editor": "openLayoutEditor",
+  "customize-ui": "configureCustomUI",
   assets: "openAssetManager",
   server: "openServerSettings",
   databases: "openDatabaseManager",

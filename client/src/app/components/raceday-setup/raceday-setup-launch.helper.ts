@@ -672,4 +672,27 @@ export class RacedaySetupLaunchHelper {
       },
     });
   }
+
+  static handleInitializeRaceError(host: any, response: any): void {
+    const err = RacedaySetupLaunchHelper.parseInitializeRaceError(
+      response,
+      host.selectedRace?.name || "",
+      host.selectedEvent?.name || "",
+      host.translationService,
+    );
+    host.errorTitle = err.errorTitle;
+    host.errorMessage = err.errorMessage;
+    host.errorMessageParams = err.errorMessageParams;
+    host.showErrorModal = true;
+    host.cdr.detectChanges();
+  }
+
+  static updateQuickStartRaces(host: any, recentRaceIds: string[] = []): void {
+    host.quickStartRaces = RacedaySetupLaunchHelper.computeQuickStartRaces(
+      recentRaceIds,
+      host.settingsService?.getSettings(),
+      host.races,
+      host.events,
+    ) as Race[];
+  }
 }

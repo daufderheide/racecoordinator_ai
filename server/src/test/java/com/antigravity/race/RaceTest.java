@@ -981,12 +981,15 @@ public class RaceTest {
               .track(track2)
               .isDemoMode(true)
               .build();
-
-      RaceData snapshot = twoLaneRace.createSnapshot();
-      assertEquals(2, snapshot.getRace().getDriversCount());
-      assertEquals("Test Driver", snapshot.getRace().getDrivers(0).getDriver().getName());
-      assertEquals(1, snapshot.getRace().getDrivers(0).getRank());
-      assertEquals(99, snapshot.getRace().getDrivers(1).getRank());
+      try {
+        RaceData snapshot = twoLaneRace.createSnapshot();
+        assertEquals(2, snapshot.getRace().getDriversCount());
+        assertEquals("Test Driver", snapshot.getRace().getDrivers(0).getDriver().getName());
+        assertEquals(1, snapshot.getRace().getDrivers(0).getRank());
+        assertEquals(99, snapshot.getRace().getDrivers(1).getRank());
+      } finally {
+        twoLaneRace.stop();
+      }
     }
 
     @Test
@@ -1142,27 +1145,31 @@ public class RaceTest {
               .build();
       ClientSubscriptionManager.getInstance().setRace(fsRace);
 
-      Starting st = new Starting();
-      fsRace.changeState(st);
-      boolean handled = st.onLap(0, 0.5, 1, false);
+      try {
+        Starting st = new Starting();
+        fsRace.changeState(st);
+        boolean handled = st.onLap(0, 0.5, 1, false);
 
-      assertTrue("onLap should return true for false start", handled);
-      assertTrue(fsRace.getState() instanceof NotStarted);
+        assertTrue("onLap should return true for false start", handled);
+        assertTrue(fsRace.getState() instanceof NotStarted);
 
-      DriverHeatData dhd = fsRace.getCurrentHeat().getDrivers().get(0);
-      assertEquals(1, dhd.getFalseStarts());
-      assertEquals(1.0, dhd.getPenaltyLaps(), 0.001);
-      assertEquals(3.0, dhd.getRemainingFalseStartTimePenalty(), 0.001);
-      assertEquals(
-          "Reaction time should remain -1.0 when restart on false start is enabled",
-          -1.0,
-          dhd.getReactionTime(),
-          0.001);
-      assertEquals(
-          "Adjusted lap count should reflect false start penalty even after restart",
-          -1.0,
-          dhd.getAdjustedLapCount(),
-          0.001);
+        DriverHeatData dhd = fsRace.getCurrentHeat().getDrivers().get(0);
+        assertEquals(1, dhd.getFalseStarts());
+        assertEquals(1.0, dhd.getPenaltyLaps(), 0.001);
+        assertEquals(3.0, dhd.getRemainingFalseStartTimePenalty(), 0.001);
+        assertEquals(
+            "Reaction time should remain -1.0 when restart on false start is enabled",
+            -1.0,
+            dhd.getReactionTime(),
+            0.001);
+        assertEquals(
+            "Adjusted lap count should reflect false start penalty even after restart",
+            -1.0,
+            dhd.getAdjustedLapCount(),
+            0.001);
+      } finally {
+        fsRace.stop();
+      }
     }
 
     @Test
@@ -1498,20 +1505,23 @@ public class RaceTest {
               .build();
       ClientSubscriptionManager.getInstance().setRace(testRace);
 
-      testRace.setHasRacedInCurrentHeat(false);
-      testRace.changeState(new Starting());
+      try {
+        testRace.setHasRacedInCurrentHeat(false);
+        testRace.changeState(new Starting());
 
-      Thread.sleep(150);
-      double rem1 = testRace.getAutoStartRemaining();
-      Thread.sleep(200);
-      double rem2 = testRace.getAutoStartRemaining();
+        Thread.sleep(150);
+        double rem1 = testRace.getAutoStartRemaining();
+        Thread.sleep(200);
+        double rem2 = testRace.getAutoStartRemaining();
 
-      assertTrue("Countdown should start around 2.0s, was: " + rem1, rem1 <= 2.0 && rem1 > 1.5);
-      assertTrue(
-          "Countdown should decrease monotonically, rem1=" + rem1 + ", rem2=" + rem2, rem2 < rem1);
-      assertTrue("rem2 should be around 1.6s, was: " + rem2, rem2 > 1.2 && rem2 < 1.8);
-
-      testRace.stop();
+        assertTrue("Countdown should start around 2.0s, was: " + rem1, rem1 <= 2.0 && rem1 > 1.5);
+        assertTrue(
+            "Countdown should decrease monotonically, rem1=" + rem1 + ", rem2=" + rem2,
+            rem2 < rem1);
+        assertTrue("rem2 should be around 1.6s, was: " + rem2, rem2 > 1.2 && rem2 < 1.8);
+      } finally {
+        testRace.stop();
+      }
     }
 
     @Test
@@ -4452,9 +4462,9 @@ public class RaceTest {
 
     @After
     public void tearDown() {
-      if (race != null && race.getState() != null) {
+      if (race != null) {
         try {
-          race.getState().exit(race);
+          race.stop();
         } catch (Exception ignored) {
         }
       }
@@ -4532,13 +4542,16 @@ public class RaceTest {
 
       Racing racingState = new Racing();
       racingState.enter(mockRace);
+      try {
+        racingState.onLap(1, 10.5, 1, false);
+        verify(mockExecutionManager, times(1)).onLap(1, 10.5, 1, false, true, false);
 
-      racingState.onLap(1, 10.5, 1, false);
-      verify(mockExecutionManager, times(1)).onLap(1, 10.5, 1, false, true, false);
-
-      when(mockRaceModel.getDriftTime()).thenReturn(100.0);
-      racingState.onLap(2, 11.5, 1, false);
-      verify(mockExecutionManager, times(1)).onLap(2, 11.5, 1, false, true, false);
+        when(mockRaceModel.getDriftTime()).thenReturn(100.0);
+        racingState.onLap(2, 11.5, 1, false);
+        verify(mockExecutionManager, times(1)).onLap(2, 11.5, 1, false, true, false);
+      } finally {
+        racingState.exit(mockRace);
+      }
     }
 
     @Test
@@ -4983,8 +4996,12 @@ public class RaceTest {
 
       race.injectProtocols(mockProtocols);
 
-      race.startRace();
-      assertTrue(race.getState() instanceof Starting);
+      try {
+        race.startRace();
+        assertTrue(race.getState() instanceof Starting);
+      } finally {
+        race.stop();
+      }
     }
 
     @Test
@@ -5800,48 +5817,50 @@ public class RaceTest {
               .isDemoMode(true)
               .build();
       race.setAutoStartRemaining(8.0); // elapsed = 2.0 <= 5.0 -> warmup active
-      race.getState().enter(race);
-      race.setAutoStartRemaining(8.0);
       return race;
     }
 
     @Test
     public void testWarmupLaps_Enabled_UpdatesHeatOnlyNotOverallStandingsOrRecords() {
       com.antigravity.race.Race race = buildWarmupRace(true);
-      ProtocolDelegate mockProtocols = mock(ProtocolDelegate.class);
-      race.injectProtocols(mockProtocols);
+      try {
+        ProtocolDelegate mockProtocols = mock(ProtocolDelegate.class);
+        race.injectProtocols(mockProtocols);
 
-      race.onLap(0, 4.5, 1, 0);
+        race.onLap(0, 4.5, 1, 0);
 
-      // Heat data display updated
-      DriverHeatData d0 = race.getCurrentHeat().getDrivers().get(0);
-      assertEquals(1, d0.getLapCount());
-      assertEquals(4.5, d0.getLastLapTime(), 0.001);
-      verify(mockProtocols).triggerLap(0);
+        // Heat data display updated
+        DriverHeatData d0 = race.getCurrentHeat().getDrivers().get(0);
+        assertEquals(1, d0.getLapCount());
+        assertEquals(4.5, d0.getLastLapTime(), 0.001);
+        verify(mockProtocols).triggerLap(0);
 
-      // Overall standings and session records remain untouched
-      assertEquals(0.0, race.getDrivers().get(0).getTotalLaps(), 0.001);
-      assertEquals(0.0, race.getDrivers().get(0).getBestLapTime(), 0.001);
-      assertEquals(0.0, race.getRecordData().getCurrent().getFastestLap().getValue(), 0.001);
-      assertEquals(0.0, race.getRecordData().getCurrent().getLaneFastestLap(0).getValue(), 0.001);
-
-      race.getState().exit(race);
+        // Overall standings and session records remain untouched
+        assertEquals(0.0, race.getDrivers().get(0).getTotalLaps(), 0.001);
+        assertEquals(0.0, race.getDrivers().get(0).getBestLapTime(), 0.001);
+        assertEquals(0.0, race.getRecordData().getCurrent().getFastestLap().getValue(), 0.001);
+        assertEquals(0.0, race.getRecordData().getCurrent().getLaneFastestLap(0).getValue(), 0.001);
+      } finally {
+        race.stop();
+      }
     }
 
     @Test
     public void testWarmupLaps_Disabled_IgnoresLaps() {
       com.antigravity.race.Race race = buildWarmupRace(false);
-      ProtocolDelegate mockProtocols = mock(ProtocolDelegate.class);
-      race.injectProtocols(mockProtocols);
+      try {
+        ProtocolDelegate mockProtocols = mock(ProtocolDelegate.class);
+        race.injectProtocols(mockProtocols);
 
-      race.onLap(0, 4.5, 1, 0);
+        race.onLap(0, 4.5, 1, 0);
 
-      DriverHeatData d0 = race.getCurrentHeat().getDrivers().get(0);
-      assertEquals(0, d0.getLapCount());
-      assertEquals(0.0, race.getDrivers().get(0).getTotalLaps(), 0.001);
-      verify(mockProtocols, never()).triggerLap(anyInt());
-
-      race.getState().exit(race);
+        DriverHeatData d0 = race.getCurrentHeat().getDrivers().get(0);
+        assertEquals(0, d0.getLapCount());
+        assertEquals(0.0, race.getDrivers().get(0).getTotalLaps(), 0.001);
+        verify(mockProtocols, never()).triggerLap(anyInt());
+      } finally {
+        race.stop();
+      }
     }
   }
 }

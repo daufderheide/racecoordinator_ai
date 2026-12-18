@@ -119,6 +119,7 @@ describe("DriverEditorHelpHelper", () => {
     expect(steps[3].content).toContain("help-section-driver-profile");
     expect(steps[4].content).toContain("help-article-driver-editor");
     expect(steps[4].content).toContain("help-section-personal-lap-sounds");
+    expect(steps[4].content).toContain("Set All to None");
     expect(steps[5].content).toContain("help-article-driver-editor");
     expect(steps[5].content).toContain("help-section-race-lap-sounds");
     expect(steps[6].content).toContain("help-article-driver-editor");

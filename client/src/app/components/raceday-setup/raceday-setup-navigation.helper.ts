@@ -262,6 +262,26 @@ export class RacedaySetupNavigationHelper {
     });
   }
 
+  static configureCustomUI(host: any): void {
+    host.closeOptionsDropdown();
+    host.router.navigate(["/ui-editor"]);
+  }
+
+  static openHelpCenter(host: any): void {
+    host.closeHelpDropdown();
+    host.helpLinkService.openHelp("");
+  }
+
+  static openBugReport(host: any): void {
+    host.closeHelpDropdown();
+    host.bugReportService?.open("Raceday Setup");
+  }
+
+  static openAbout(host: any): void {
+    host.closeHelpDropdown();
+    host.requestAbout.emit();
+  }
+
   static onConfirmTrackEditor(host: any): void {
     host.showTrackEditorPrompt = false;
     host.dataService.endRace().subscribe({
@@ -366,6 +386,12 @@ export class RacedaySetupNavigationHelper {
       });
     }
     host.saveSettings();
+  }
+
+  static compareSeasons(s1?: Season, s2?: Season): boolean {
+    if (!s1 && !s2) return true;
+    if (!s1 || !s2) return false;
+    return s1.entity_id === s2.entity_id;
   }
 
   static openSeasonManager(host: any): void {

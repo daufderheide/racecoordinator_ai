@@ -18,6 +18,7 @@ import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/prev
 import { UpdateSelectorComponent } from "@app/components/shared/update-selector/update-selector.component";
 import { DataService } from "@app/data.service";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { BugReportService } from "@app/services/bug-report.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { KeyboardShortcutsService } from "@app/services/keyboard-shortcuts.service";
 import { LoggerService } from "@app/services/logger.service";
@@ -68,6 +69,9 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   private readonly dataService = inject(DataService);
   private readonly logger = inject(LoggerService);
   private readonly helpLinkService = inject(HelpLinkService);
+  private readonly bugReportService = inject(BugReportService, {
+    optional: true,
+  });
   private readonly router = inject(Router);
   private readonly shortcuts = inject(KeyboardShortcutsService);
 
@@ -235,6 +239,10 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     this.cdr.detectChanges();
     if (action === "help-center") {
       this.helpLinkService.openHelp("");
+      return;
+    }
+    if (action === "report-bug") {
+      this.bugReportService?.open();
       return;
     }
     if (action === "keyboard-shortcuts") {

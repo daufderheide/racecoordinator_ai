@@ -3,6 +3,7 @@ import { By } from "@angular/platform-browser";
 import { AudioConfig } from "@app/models/driver";
 
 import { DriverAudioConfigComponent } from "./driver-audio-config.component";
+import { DRIVER_AUDIO_GROUPS } from "./driver-audio-config.constants";
 
 describe("DriverAudioConfigComponent", () => {
   let component: DriverAudioConfigComponent;
@@ -62,6 +63,46 @@ describe("DriverAudioConfigComponent", () => {
         By.css(".driver-audio-toolbar"),
       );
       expect(toolbar).toBeNull();
+    });
+
+    it("should render Set All to None button only when not readonly and mute all driver audio slots in one call", () => {
+      fixture.componentRef.setInput("readonly", true);
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector("#driver-audio-set-all-none"),
+      ).toBeNull();
+      expect(component.canSetAllToNone()).toBeFalse();
+
+      fixture.componentRef.setInput("readonly", false);
+      fixture.detectChanges();
+      const btn = fixture.nativeElement.querySelector(
+        "#driver-audio-set-all-none",
+      ) as HTMLButtonElement;
+      expect(btn).not.toBeNull();
+      expect(btn.disabled).toBeFalse();
+
+      const localDriver = JSON.parse(JSON.stringify(mockDriver));
+      localDriver.driftLapAudio = {
+        type: "tts",
+        text: "Drift {driver.nickname}",
+      };
+      fixture.componentRef.setInput("driver", localDriver);
+      fixture.detectChanges();
+
+      spyOn(component.setAllDriverAudioToNone, "emit");
+      btn.click();
+      fixture.detectChanges();
+
+      expect(component.setAllDriverAudioToNone.emit).toHaveBeenCalledTimes(1);
+      for (const group of DRIVER_AUDIO_GROUPS) {
+        for (const item of group.items) {
+          expect(localDriver[item.key].type).withContext(item.key).toBe("none");
+        }
+      }
+      expect(localDriver.lapAudio.url).toBe("beep.wav");
+      expect(localDriver.driftLapAudio.text).toBe("Drift {driver.nickname}");
+      expect(component.canSetAllToNone()).toBeFalse();
+      expect(btn.disabled).toBeTrue();
     });
 
     it("should emit driverAudioChange when a property changes", () => {
@@ -161,6 +202,56 @@ describe("DriverAudioConfigComponent", () => {
       spyOn(component.resetAllOverrides, "emit");
       component.onResetAll();
       expect(component.resetAllOverrides.emit).toHaveBeenCalled();
+    });
+
+    it("should mute every override slot at once in override mode without mutating input overrides", () => {
+      fixture.componentRef.setInput("readonly", true);
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector("#driver-audio-set-all-none"),
+      ).toBeNull();
+      expect(component.canSetAllToNone()).toBeFalse();
+
+      const initialOverrides: { [key: string]: AudioConfig } = {
+        lapAudio: { type: "preset", url: "custom_lap.wav", text: "" },
+        bestLapAudio: { type: "none", url: "default_driveby", text: "" },
+        driftLapAudio: { type: "tts", text: "Drift lap" },
+      };
+      fixture.componentRef.setInput("overrides", initialOverrides);
+      fixture.componentRef.setInput("readonly", false);
+      fixture.detectChanges();
+
+      const btn = fixture.nativeElement.querySelector(
+        "#driver-audio-set-all-none",
+      ) as HTMLButtonElement;
+      expect(btn).not.toBeNull();
+      expect(btn.disabled).toBeFalse();
+
+      let emittedOverrides: { [key: string]: AudioConfig } | undefined;
+      component.setAllOverridesToNone.subscribe((val) => {
+        emittedOverrides = val;
+      });
+
+      btn.click();
+
+      expect(emittedOverrides).toBeDefined();
+      const allItems = DRIVER_AUDIO_GROUPS.flatMap((g) => g.items);
+      expect(Object.keys(emittedOverrides!).length).toBe(allItems.length);
+      for (const item of allItems) {
+        expect(emittedOverrides![item.key].type)
+          .withContext(item.key)
+          .toBe("none");
+      }
+      expect(emittedOverrides!["lapAudio"].url).toBe("custom_lap.wav");
+      expect(emittedOverrides!["driftLapAudio"].text).toBe("Drift lap");
+      // Ensure original input object was not mutated
+      expect(initialOverrides["lapAudio"].type).toBe("preset");
+      expect(initialOverrides["penaltyAudio"]).toBeUndefined();
+
+      fixture.componentRef.setInput("overrides", emittedOverrides!);
+      fixture.detectChanges();
+      expect(component.canSetAllToNone()).toBeFalse();
+      expect(btn.disabled).toBeTrue();
     });
   });
 });

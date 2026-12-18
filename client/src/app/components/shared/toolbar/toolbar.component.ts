@@ -16,6 +16,7 @@ import { Role } from "@app/models/role";
 import { Settings } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AuthService } from "@app/services/auth.service";
+import { BugReportService } from "@app/services/bug-report.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
@@ -45,6 +46,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   showRedo = input(false);
   isSaving = input(false);
   showAnalytics = input(true);
+  showReportBug = input(true);
   disabledAdd = input(false);
   disabledEdit = input(false);
   disabledDelete = input(false);
@@ -114,6 +116,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   analyticsModalMessage = "";
 
   public authService = inject(AuthService);
+  private bugReportService = inject(BugReportService, { optional: true });
   public Role = Role;
 
   constructor(
@@ -160,6 +163,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   copy = output<void>();
   help = output<void>();
   helpCenter = output<void>();
+  reportBug = output<void>();
   delete = output<void>();
 
   activate = output<void>();
@@ -253,6 +257,11 @@ export class ToolbarComponent implements OnInit, OnDestroy {
 
   onHelpCenter() {
     this.helpCenter.emit();
+  }
+
+  onReportBug() {
+    this.bugReportService?.open();
+    this.reportBug.emit();
   }
 
   onDelete() {

@@ -61,7 +61,7 @@ L'ID n'est pas un mot de passe : il figure aussi dans les fichiers de courses sy
 
 ## Annonces audio et sons {: #audio-callouts-sounds }
 
-Configurez des effets sonores ou des annonces vocales personnalisés pour ce pilote. Le groupe **Sons** comporte quatre cartes ; chaque en-tête indique combien de ses sons sont activés :
+Configurez des effets sonores ou des annonces vocales personnalisés pour ce pilote. Le groupe **Sons** comporte quatre cartes ; chaque en-tête indique combien de ses sons sont activés. En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les emplacements audio du pilote en une seule fois, et utilisez **Annuler** pour rétablir les réglages précédents en une seule étape :
 
 ### Sons de tour personnel {: #personal-lap-sounds }
 

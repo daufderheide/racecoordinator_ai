@@ -3,6 +3,10 @@ import {
   ColumnDefinition,
 } from "@app/components/raceday/column_definition";
 import { LayoutConfig } from "@app/models/settings";
+import {
+  BadgeIndicatorSpec,
+  resolveBadgeIndicatorSpec,
+} from "@app/utils/badge-indicator.utils";
 
 export class RacedayLayoutUtils {
   static getColumnX(columns: ColumnDefinition[], columnIndex: number): number {
@@ -375,16 +379,22 @@ export class RacedayLayoutUtils {
     );
   }
 
+  static resolveBadgeIndicatorSpec(
+    prop: string | undefined,
+  ): BadgeIndicatorSpec | undefined {
+    return resolveBadgeIndicatorSpec(prop);
+  }
+
   static isDriftIndicatorProperty(prop: string | undefined): boolean {
-    if (!prop) return false;
-    const base = prop.split("_")[0];
-    return base === "driftIndicator" || base === "drift-indicator";
+    return resolveBadgeIndicatorSpec(prop)?.kind === "drift";
   }
 
   static isMinLapTimeIndicatorProperty(prop: string | undefined): boolean {
-    if (!prop) return false;
-    const base = prop.split("_")[0];
-    return base === "minLapTimeIndicator" || base === "min-lap-time-indicator";
+    return resolveBadgeIndicatorSpec(prop)?.kind === "minLapTime";
+  }
+
+  static isFalseStartIndicatorProperty(prop: string | undefined): boolean {
+    return resolveBadgeIndicatorSpec(prop)?.kind === "falseStart";
   }
 
   static isLastLapTimeIndicatorProperty(prop: string | undefined): boolean {
@@ -399,58 +409,36 @@ export class RacedayLayoutUtils {
   }
 
   static isBadgeIndicatorProperty(prop: string | undefined): boolean {
-    return (
-      this.isDriftIndicatorProperty(prop) ||
-      this.isMinLapTimeIndicatorProperty(prop)
-    );
+    return Boolean(resolveBadgeIndicatorSpec(prop));
   }
 
   static hasDriftIndicatorWidget(
     layout: LayoutConfig | undefined,
     columns?: string[],
   ): boolean {
-    if (
-      Array.isArray(columns) &&
-      columns.some((c) => c && c.split("_")[0] === "driftIndicator")
-    ) {
-      return true;
-    }
-    if (!layout?.widgets || !Array.isArray(layout.widgets)) {
-      return false;
-    }
-    for (const w of layout.widgets) {
+    const isDrift = (v: unknown) =>
+      typeof v === "string" && v.split("_")[0] === "driftIndicator";
+    if (Array.isArray(columns) && columns.some(isDrift)) return true;
+    for (const w of layout?.widgets || []) {
       if (!w) continue;
       if (w.widgetType === "drift-indicator") return true;
       if (w.widgetType === "lane-column") {
+        if (isDrift(w.customSettings?.["columnKey"])) return true;
+        const insets = w.customSettings?.["insets"];
         if (
-          w.customSettings?.["columnKey"] &&
-          w.customSettings["columnKey"].split("_")[0] === "driftIndicator"
+          insets &&
+          typeof insets === "object" &&
+          Object.values(insets).some(isDrift)
         ) {
           return true;
-        }
-        const insets = w.customSettings?.["insets"];
-        if (insets && typeof insets === "object") {
-          for (const key of Object.values(insets)) {
-            if (
-              typeof key === "string" &&
-              key.split("_")[0] === "driftIndicator"
-            ) {
-              return true;
-            }
-          }
         }
       }
-      if (w.widgetType === "lane-view") {
-        const laneViewCols = w.customSettings?.["columns"];
-        if (
-          Array.isArray(laneViewCols) &&
-          laneViewCols.some(
-            (c: any) =>
-              typeof c === "string" && c.split("_")[0] === "driftIndicator",
-          )
-        ) {
-          return true;
-        }
+      if (
+        w.widgetType === "lane-view" &&
+        Array.isArray(w.customSettings?.["columns"]) &&
+        w.customSettings["columns"].some(isDrift)
+      ) {
+        return true;
       }
     }
     return false;
@@ -479,6 +467,7 @@ export class RacedayLayoutUtils {
     lastLaps: "RD_COL_LAST_LAPS",
     driftIndicator: "RD_COL_DRIFT_INDICATOR",
     minLapTimeIndicator: "RD_COL_MIN_LAP_TIME_INDICATOR",
+    falseStartIndicator: "RD_COL_FALSE_START_INDICATOR",
     lastLapTimeIndicator: "RD_COL_LAST_LAP_TIME_INDICATOR",
     "last-lap-time-indicator": "RD_COL_LAST_LAP_TIME_INDICATOR",
     overallLastLapTimeIndicator: "RD_COL_OVERALL_LAST_LAP_TIME_INDICATOR",
@@ -618,6 +607,7 @@ export class RacedayLayoutUtils {
     lastLaps: 1650,
     driftIndicator: 330,
     minLapTimeIndicator: 330,
+    falseStartIndicator: 330,
     lastLapTimeIndicator: 140,
     "last-lap-time-indicator": 140,
     overallLastLapTimeIndicator: 140,

@@ -202,6 +202,10 @@ describe("ChildWindowManagerService", () => {
     it("should return true for race-preserving routes", () => {
       expect(service.isRacePreservingRoute("/raceday")).toBeTrue();
       expect(service.isRacePreservingRoute("/default-raceday")).toBeTrue();
+      expect(service.isRacePreservingRoute("/ui-editor")).toBeTrue();
+      expect(
+        service.isRacePreservingRoute("/ui-editor?returnUrl=%2Fraceday"),
+      ).toBeTrue();
       expect(service.isRacePreservingRoute("/layout-editor")).toBeTrue();
       expect(service.isRacePreservingRoute("/layout-manager")).toBeTrue();
       expect(

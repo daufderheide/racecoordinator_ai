@@ -6,6 +6,7 @@ import {
   getCachedSortedHeatDriversByRank,
   getCachedSortedHeatDriversBySeed,
   getDriverOverallRank,
+  getParentGridHeatSource,
   getParticipantHeatLane,
   getParticipantHeatRank,
   isOverallDataSource,
@@ -711,6 +712,61 @@ describe("raceday-lane-column-driver.helper", () => {
       expect(cache.resolve(settings, "driver.name", parent)?.objectId).toBe(
         "h1_d1",
       );
+    });
+
+    it("remembers an empty grid row too (#1367)", () => {
+      const cache = new LaneColumnDriverCache();
+      const parent: any = {
+        sortedHeatDrivers: [{ objectId: "d1", laneIndex: 0 }],
+        heat: { standings: ["d1"] },
+      };
+      const settings = {
+        bindingMode: "position",
+        targetIndex: 5,
+      } as any;
+      const heatDrivers = jasmine
+        .createSpy("sortedHeatDrivers")
+        .and.returnValue(parent.sortedHeatDrivers);
+      Object.defineProperty(parent, "sortedHeatDrivers", { get: heatDrivers });
+
+      expect(cache.resolve(settings, "driver.name", parent)).toBeUndefined();
+      const reads = heatDrivers.calls.count();
+      expect(cache.resolve(settings, "driver.name", parent)).toBeUndefined();
+      // Second call: only the cache key is read again, no new lookup.
+      expect(heatDrivers.calls.count()).toBe(reads + 1);
+    });
+  });
+
+  describe("getParentGridHeatSource (#1367)", () => {
+    const parentWith = (heatSource?: string) => ({
+      layout: {
+        widgets: [
+          { customSettings: { gridId: "g1", heatSource } },
+          { customSettings: { gridId: "g2" } },
+        ],
+      },
+    });
+
+    it("reads the grid's heat source", () => {
+      expect(getParentGridHeatSource(parentWith("selected"), "g1")).toBe(
+        "selected",
+      );
+      expect(getParentGridHeatSource(parentWith(), "g2")).toBe("current");
+      expect(getParentGridHeatSource(null, "g1")).toBe("current");
+    });
+
+    it("scans the widgets once per redraw, and again after it", async () => {
+      const parent = parentWith("selected");
+      const filter = spyOn(parent.layout.widgets, "filter").and.callThrough();
+      getParentGridHeatSource(parent, "g1");
+      getParentGridHeatSource(parent, "g1");
+      expect(filter).toHaveBeenCalledTimes(1);
+
+      // A layout edit after the redraw is seen at once.
+      await Promise.resolve();
+      parent.layout.widgets[0].customSettings.heatSource = undefined;
+      expect(getParentGridHeatSource(parent, "g1")).toBe("current");
+      expect(filter).toHaveBeenCalledTimes(2);
     });
   });
 });

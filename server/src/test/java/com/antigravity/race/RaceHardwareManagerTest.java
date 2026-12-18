@@ -37,6 +37,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -45,6 +46,7 @@ public class RaceHardwareManagerTest {
   private com.antigravity.race.Race race;
   private ProtocolDelegate mockProtocols;
   private RaceHardwareManager hardwareManager;
+  private final List<com.antigravity.race.Race> createdRaces = new ArrayList<>();
 
   @Before
   public void setUp() throws Exception {
@@ -101,6 +103,7 @@ public class RaceHardwareManagerTest {
             .track(realTrack)
             .isDemoMode(false)
             .build();
+    createdRaces.add(race);
 
     mockProtocols = mock(ProtocolDelegate.class);
     when(mockProtocols.isHealthy()).thenReturn(true);
@@ -108,6 +111,18 @@ public class RaceHardwareManagerTest {
     race.init();
 
     hardwareManager = race.getHardwareManager();
+  }
+
+  @After
+  public void tearDown() {
+    for (com.antigravity.race.Race r : createdRaces) {
+      try {
+        r.stop();
+      } catch (Exception ignored) {
+      }
+    }
+    createdRaces.clear();
+    ClientSubscriptionManager.setInstance(null);
   }
 
   @Test
@@ -377,6 +392,7 @@ public class RaceHardwareManagerTest {
           public void exit(com.antigravity.race.Race race) {}
         };
     hotRace.changeState(testStarting);
+    createdRaces.add(hotRace);
     return hotRace;
   }
 
@@ -503,6 +519,7 @@ public class RaceHardwareManagerTest {
             .track(twoLaneTrack)
             .skipHardwareInterface(true)
             .build();
+    createdRaces.add(fuelRace);
 
     ProtocolDelegate fuelProtocols = mock(ProtocolDelegate.class);
     fuelRace.injectProtocols(fuelProtocols);
@@ -637,6 +654,7 @@ public class RaceHardwareManagerTest {
     ProtocolDelegate realDelegate = new ProtocolDelegate(Collections.singletonList(mockProtocol));
     testRace.injectProtocols(realDelegate);
     testRace.init();
+    createdRaces.add(testRace);
     return testRace;
   }
 

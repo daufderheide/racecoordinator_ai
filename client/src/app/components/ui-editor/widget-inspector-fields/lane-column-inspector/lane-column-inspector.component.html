@@ -1244,25 +1244,11 @@
       </div>
     }
 
-    @if (isBadgeIndicatorColumn) {
+    @if (badgeIndicatorSpec; as spec) {
       <hr class="inspector-divider" />
-      <div
-        class="inspector-geometry-title"
-        [id]="
-          isMinLapTimeIndicatorColumn
-            ? 'min-lap-time-indicator-inspector-section'
-            : 'drift-indicator-inspector-section'
-        "
-      >
-        <span class="material-icons">{{
-          isMinLapTimeIndicatorColumn ? "timer_off" : "navigation"
-        }}</span>
-        {{
-          (isMinLapTimeIndicatorColumn
-            ? "UE_INSPECTOR_MIN_LAP_TIME_INDICATOR_SECTION"
-            : "UE_INSPECTOR_DRIFT_INDICATOR_SECTION"
-          ) | translate
-        }}
+      <div class="inspector-geometry-title" [id]="spec.inspectorSectionId">
+        <span class="material-icons">{{ spec.inspectorIcon }}</span>
+        {{ spec.inspectorSectionKey | translate }}
       </div>
       <div class="inspector-section">
         <label class="inspector-label">{{
@@ -1286,40 +1272,21 @@
       @if (driftDisplayMode === "text") {
         <div class="inspector-section">
           <label class="inspector-label">{{
-            (isMinLapTimeIndicatorColumn
-              ? "UE_INSPECTOR_MIN_LAP_TIME_TEXT"
-              : "UE_INSPECTOR_DRIFT_TEXT"
-            ) | translate
+            spec.inspectorTextLabelKey | translate
           }}</label>
-          @if (isMinLapTimeIndicatorColumn) {
-            <input
-              type="text"
-              class="inspector-input"
-              autocomplete="off"
-              data-dashlane-ignore="true"
-              data-1p-ignore="true"
-              data-lpignore="true"
-              data-bwignore="true"
-              data-form-type="other"
-              [ngModel]="minLapTimeText"
-              (ngModelChange)="minLapTimeText = $event"
-              [placeholder]="'MIN LAP'"
-            />
-          } @else {
-            <input
-              type="text"
-              class="inspector-input"
-              autocomplete="off"
-              data-dashlane-ignore="true"
-              data-1p-ignore="true"
-              data-lpignore="true"
-              data-bwignore="true"
-              data-form-type="other"
-              [ngModel]="driftText"
-              (ngModelChange)="driftText = $event"
-              [placeholder]="'DRIFT'"
-            />
-          }
+          <input
+            type="text"
+            class="inspector-input"
+            autocomplete="off"
+            data-dashlane-ignore="true"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+            [ngModel]="badgeIndicatorText"
+            (ngModelChange)="badgeIndicatorText = $event"
+            [placeholder]="spec.defaultText"
+          />
         </div>
       } @else {
         <div
@@ -1934,6 +1901,7 @@
                 type="number"
                 min="0"
                 step="1"
+                class="inspector-input"
                 autocomplete="off"
                 data-dashlane-ignore="true"
                 data-1p-ignore="true"
@@ -1945,14 +1913,7 @@
                   currentSettings['timeSubsecondThreshold'] = $event;
                   onFieldChange()
                 "
-                style="
-                  flex: 1;
-                  padding: 4px;
-                  background: var(--bg-level-3);
-                  border: 1px solid var(--border-color);
-                  color: var(--text-color);
-                  border-radius: 4px;
-                "
+                style="flex: 1; padding: 4px"
               />
               <span class="inspector-label" style="margin-bottom: 0">sec</span>
             </div>
@@ -3076,20 +3037,11 @@
       </div>
     }
 
-    <!-- Drift / Min Lap Time Indicator Options for Inset -->
-    @if (isInsetBadgeIndicator(effectiveSelectedAnchor)) {
+    <!-- Drift / Min Lap Time / False Start Indicator Options for Inset -->
+    @if (getInsetBadgeSpec(effectiveSelectedAnchor); as insetSpec) {
       <div class="inspector-geometry-title">
-        <span class="material-icons">{{
-          isInsetMinLapTimeIndicator(effectiveSelectedAnchor)
-            ? "timer_off"
-            : "navigation"
-        }}</span>
-        {{
-          (isInsetMinLapTimeIndicator(effectiveSelectedAnchor)
-            ? "UE_INSPECTOR_MIN_LAP_TIME_INDICATOR_SECTION"
-            : "UE_INSPECTOR_DRIFT_INDICATOR_SECTION"
-          ) | translate
-        }}
+        <span class="material-icons">{{ insetSpec.inspectorIcon }}</span>
+        {{ insetSpec.inspectorSectionKey | translate }}
       </div>
       <div class="inspector-section">
         <label class="inspector-label">{{
@@ -3115,44 +3067,21 @@
       @if (getInsetDriftDisplayMode(effectiveSelectedAnchor) === "text") {
         <div class="inspector-section">
           <label class="inspector-label">{{
-            (isInsetMinLapTimeIndicator(effectiveSelectedAnchor)
-              ? "UE_INSPECTOR_MIN_LAP_TIME_TEXT"
-              : "UE_INSPECTOR_DRIFT_TEXT"
-            ) | translate
+            insetSpec.inspectorTextLabelKey | translate
           }}</label>
-          @if (isInsetMinLapTimeIndicator(effectiveSelectedAnchor)) {
-            <input
-              type="text"
-              class="inspector-input"
-              autocomplete="off"
-              data-dashlane-ignore="true"
-              data-1p-ignore="true"
-              data-lpignore="true"
-              data-bwignore="true"
-              data-form-type="other"
-              [ngModel]="getInsetMinLapTimeText(effectiveSelectedAnchor)"
-              (ngModelChange)="
-                setInsetMinLapTimeText(effectiveSelectedAnchor, $event)
-              "
-              [placeholder]="'MIN LAP'"
-            />
-          } @else {
-            <input
-              type="text"
-              class="inspector-input"
-              autocomplete="off"
-              data-dashlane-ignore="true"
-              data-1p-ignore="true"
-              data-lpignore="true"
-              data-bwignore="true"
-              data-form-type="other"
-              [ngModel]="getInsetDriftText(effectiveSelectedAnchor)"
-              (ngModelChange)="
-                setInsetDriftText(effectiveSelectedAnchor, $event)
-              "
-              [placeholder]="'DRIFT'"
-            />
-          }
+          <input
+            type="text"
+            class="inspector-input"
+            autocomplete="off"
+            data-dashlane-ignore="true"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+            [ngModel]="getInsetBadgeText(effectiveSelectedAnchor)"
+            (ngModelChange)="setInsetBadgeText(effectiveSelectedAnchor, $event)"
+            [placeholder]="insetSpec.defaultText"
+          />
         </div>
       } @else {
         <div

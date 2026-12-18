@@ -367,4 +367,41 @@ describe("RacedayPredictionTableComponent", () => {
         ?.textContent?.trim(),
     ).toBe("Speedy");
   });
+
+  it("enables expand-with-content in UI editor view mode and disables it when customizing", () => {
+    fixture.componentRef.setInput("parent", {
+      isUIEditorMode: () => true,
+      isLayoutCustomizing: false,
+    });
+    fixture.componentRef.setInput("widget", {
+      id: "w-pr-table-editor",
+      widgetType: "prediction-table",
+      x: 40,
+      y: 122,
+      width: 1840,
+      height: 900,
+      customSettings: {
+        expandWithContent: true,
+      },
+    } as any);
+    fixture.detectChanges();
+
+    expect(component.isExpandWithContent).toBeTrue();
+    expect(
+      fixture.nativeElement.querySelector(".prediction-table-widget")
+        ?.classList,
+    ).toContain("expand-with-content");
+
+    fixture.componentRef.setInput("parent", {
+      isUIEditorMode: () => true,
+      isLayoutCustomizing: true,
+    });
+    fixture.detectChanges();
+
+    expect(component.isExpandWithContent).toBeFalse();
+    expect(
+      fixture.nativeElement.querySelector(".prediction-table-widget")
+        ?.classList,
+    ).not.toContain("expand-with-content");
+  });
 });

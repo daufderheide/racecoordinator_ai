@@ -4,6 +4,7 @@ import {
 } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
 import { Settings } from "@app/models/settings";
+import { CLIENT_VERSION_BUILD } from "@app/version";
 
 import { LoggerService } from "./logger.service";
 import { SettingsService } from "./settings.service";
@@ -15,6 +16,7 @@ describe("TranslationService", () => {
   let settingsServiceSpy: jasmine.SpyObj<SettingsService>;
 
   beforeEach(() => {
+    TranslationService.clearSnapshot();
     const spy = jasmine.createSpyObj("SettingsService", [
       "getSettings",
       "saveSettings",
@@ -42,6 +44,10 @@ describe("TranslationService", () => {
       SettingsService,
     ) as jasmine.SpyObj<SettingsService>;
     httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    TranslationService.clearSnapshot();
   });
 
   it("should load language from settings if available", () => {
@@ -218,6 +224,71 @@ describe("TranslationService", () => {
     );
     expect(fallbackReq).toBeDefined();
     fallbackReq.flush({});
+  });
+
+  it("should seed translations synchronously from window.opener and sessionStorage for the active language", () => {
+    const openerDescriptor = Object.getOwnPropertyDescriptor(window, "opener");
+    settingsServiceSpy.getSettings.and.returnValue(
+      Object.assign(new Settings(), { language: "en" }),
+    );
+
+    try {
+      Object.defineProperty(window, "opener", {
+        configurable: true,
+        value: {
+          __rcTranslations: {
+            version: CLIENT_VERSION_BUILD,
+            language: "en",
+            translations: { ELO_PAGE_TITLE: "ELO RANKINGS" },
+          },
+        },
+      });
+
+      service = TestBed.inject(TranslationService);
+      let loadedNow = false;
+      service.getTranslationsLoaded().subscribe((v) => {
+        loadedNow = v;
+      });
+      expect(loadedNow).toBeTrue();
+      expect(service.translate("ELO_PAGE_TITLE")).toBe("ELO RANKINGS");
+
+      const req = httpMock.expectOne((request) =>
+        request.url.startsWith("assets/i18n/en.json"),
+      );
+      req.flush({ ELO_PAGE_TITLE: "ELO RANKINGS UPDATED" });
+      expect(service.translate("ELO_PAGE_TITLE")).toBe("ELO RANKINGS UPDATED");
+    } finally {
+      if (openerDescriptor) {
+        Object.defineProperty(window, "opener", openerDescriptor);
+      } else {
+        delete (window as any).opener;
+      }
+    }
+  });
+
+  it("should not seed translations synchronously when snapshot language does not match", () => {
+    httpMock = TestBed.inject(HttpTestingController);
+    settingsServiceSpy.getSettings.and.returnValue(
+      Object.assign(new Settings(), { language: "de" }),
+    );
+    window.sessionStorage.setItem(
+      "rc_translations_snapshot",
+      JSON.stringify({
+        version: CLIENT_VERSION_BUILD,
+        language: "en",
+        translations: { ELO_PAGE_TITLE: "ELO RANKINGS UPDATED" },
+      }),
+    );
+
+    const deSvc = TestBed.inject(TranslationService);
+    let deLoaded = true;
+    deSvc.getTranslationsLoaded().subscribe((v) => {
+      deLoaded = v;
+    });
+    expect(deLoaded).toBeFalse();
+    httpMock
+      .expectOne((request) => request.url.startsWith("assets/i18n/de.json"))
+      .flush({ ELO_PAGE_TITLE: "ELO RANGLISTE" });
   });
 
   afterEach(() => {

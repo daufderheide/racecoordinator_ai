@@ -16,7 +16,10 @@ if (typeof HTMLAnchorElement !== "undefined") {
   };
 }
 
+import { LayoutBackgroundComponent } from "./app/components/shared/layout-background/layout-background.component";
 import { ConverterCache } from "./app/converters/converter_cache";
+import { CustomUiService } from "./app/services/custom-ui.service";
+import { TranslationService } from "./app/services/translation.service";
 
 // First, initialize the Angular testing environment.
 getTestBed().initTestEnvironment(
@@ -27,6 +30,15 @@ getTestBed().initTestEnvironment(
 // Reset all converter caches before each test to prevent static cache pollution between tests
 beforeEach(() => {
   ConverterCache.clearAll();
+  CustomUiService.clearSnapshot();
+  TranslationService.clearSnapshot();
+  LayoutBackgroundComponent.clearDecodedCache();
+});
+
+afterEach(() => {
+  CustomUiService.clearSnapshot();
+  TranslationService.clearSnapshot();
+  LayoutBackgroundComponent.clearDecodedCache();
 });
 
 // Then we find all the tests.

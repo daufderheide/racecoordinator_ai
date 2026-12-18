@@ -62,6 +62,7 @@ class MockDefaultRacedayComponent {
   selectedAnchor = input<any>();
   isCountdownPreviewActive = input<boolean>(false);
   gridSession = input<any>();
+  editorCanvasHeight: number | null = null;
   widgetSelected = output<any>();
   anchorSelected = output<any>();
   layoutChanged = output<any>();
@@ -72,6 +73,7 @@ class MockDefaultRacedayComponent {
   selectionToggled = output<string>();
   boxSelected = output<any>();
   soleSelected = output<string>();
+  flowHeightChanged = output<void>();
   syncLayoutFromEditor(_layout: any): void {}
 }
 
@@ -3159,6 +3161,146 @@ describe("LayoutEditorComponent", () => {
         component.onResetDriverAudioOverrides();
         expect(component.editingLayout!.driver_audio_overrides).toEqual({});
       });
+
+      it("should mute all driver audio overrides in one undoable edit via the modal button", () => {
+        component.editingLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {
+            lapAudio: { type: "preset", url: "custom_lap.wav", text: "" },
+          },
+        } as any;
+        component.originalLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {
+            lapAudio: { type: "preset", url: "custom_lap.wav", text: "" },
+          },
+        } as any;
+        component.undoManager.initialize(component.editingLayout!);
+        component.isEditMode = true;
+        component.showDriverAudioModal = true;
+        fixture.detectChanges();
+
+        const btn = fixture.nativeElement.querySelector(
+          "#driver-audio-set-all-none",
+        ) as HTMLButtonElement;
+        expect(btn).not.toBeNull();
+        expect(btn.disabled).toBeFalse();
+
+        const initialUndoCount = component.undoManager.undoStackCount;
+        btn.click();
+        fixture.detectChanges();
+
+        const overrides = component.editingLayout!.driver_audio_overrides!;
+        expect(Object.keys(overrides).length).toBe(13);
+        for (const [key, cfg] of Object.entries(overrides)) {
+          expect(cfg.type).withContext(key).toBe("none");
+        }
+        expect(overrides["lapAudio"].url).toBe("custom_lap.wav");
+        expect(component.undoManager.undoStackCount).toBe(initialUndoCount + 1);
+        expect(component.isDirtyState()).toBeTrue();
+        expect(btn.disabled).toBeTrue();
+
+        component.undoManager.undo();
+        fixture.detectChanges();
+        expect(component.editingLayout!.driver_audio_overrides).toEqual({
+          lapAudio: { type: "preset", url: "custom_lap.wav", text: "" },
+        });
+        expect(component.isDirtyState()).toBeFalse();
+        expect(btn.disabled).toBeFalse();
+
+        component.undoManager.redo();
+        fixture.detectChanges();
+        expect(
+          Object.values(component.editingLayout!.driver_audio_overrides!).every(
+            (c) => c.type === "none",
+          ),
+        ).toBeTrue();
+      });
+
+      it("should keep constant modal width and avoid squeezing or overlapping override headers", () => {
+        const translations: Record<string, string> = {
+          DAC_OVERRIDE_ENABLED: "Layout Override",
+          DE_LABEL_LAP_SOUND: "Lap Sound",
+          DE_LABEL_PERSONAL_BEST_LAP_SOUND: "Personal Best Lap Sound",
+          DE_LABEL_OVERALL_LANE_BEST_LAP_SOUND: "Overall Lane Best Lap Sound",
+          AS_OPTION_PRESET: "Preset Sound",
+          AS_OPTION_AUDIO_SET: "Audio Set",
+          AS_OPTION_TTS: "Text to Speech",
+          AS_OPTION_NONE: "None",
+        };
+        mockTranslationService.translate.and.callFake(
+          (key: string) => translations[key] || key,
+        );
+
+        component.editingLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {},
+        } as any;
+        component.originalLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {},
+        } as any;
+        component.undoManager.initialize(component.editingLayout!);
+        component.isEditMode = true;
+        component.showDriverAudioModal = true;
+        fixture.detectChanges();
+
+        const modal = fixture.nativeElement.querySelector(
+          "#driver-audio-overrides-modal",
+        ) as HTMLElement;
+        expect(modal).not.toBeNull();
+        expect(getComputedStyle(modal).width).toBeTruthy();
+
+        modal.style.width = "1320px";
+        const widthBeforeOverrides = modal.getBoundingClientRect().width;
+
+        const setAllBtn = fixture.nativeElement.querySelector(
+          "#driver-audio-set-all-none",
+        ) as HTMLButtonElement;
+        setAllBtn.click();
+        fixture.detectChanges();
+
+        const widthAfterOverrides = modal.getBoundingClientRect().width;
+        expect(widthAfterOverrides).toBe(widthBeforeOverrides);
+
+        const headers = Array.from(
+          modal.querySelectorAll("app-audio-selector .audio-header"),
+        ) as HTMLElement[];
+        expect(headers.length).toBe(13);
+
+        for (const header of headers) {
+          const labelWrapper = header.querySelector(
+            ".audio-label-wrapper",
+          ) as HTMLElement;
+          const toggleGroup = header.querySelector(
+            ".toggle-group",
+          ) as HTMLElement;
+          expect(labelWrapper).not.toBeNull();
+          expect(toggleGroup).not.toBeNull();
+
+          const labelRect = labelWrapper.getBoundingClientRect();
+          const toggleRect = toggleGroup.getBoundingClientRect();
+          const sameRow =
+            labelRect.right <= toggleRect.left + 1 &&
+            Math.abs(labelRect.top - toggleRect.top) < 20;
+          const wrappedCleanly = labelRect.bottom <= toggleRect.top + 1;
+
+          expect(sameRow || wrappedCleanly)
+            .withContext(labelWrapper.textContent || "")
+            .toBeTrue();
+          expect(toggleGroup.scrollWidth).toBeLessThanOrEqual(
+            toggleGroup.clientWidth + 1,
+          );
+        }
+      });
     });
 
     describe("controls bar single-line layout", () => {
@@ -3243,6 +3385,116 @@ describe("LayoutEditorComponent", () => {
           ).getBoundingClientRect().width,
         ).toBeGreaterThan(widgetCompactWidth);
       });
+    });
+
+    it("sizes scaler to full scrollable height and allows editing widgets below baseHeight without clamping", () => {
+      const scrollableLayout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        widgets: [
+          {
+            id: "w-top",
+            widgetType: "label",
+            x: 40,
+            y: 40,
+            width: 300,
+            height: 60,
+          },
+          {
+            id: "w-bottom",
+            widgetType: "elo-history-graph",
+            x: 40,
+            y: 1200,
+            width: 1840,
+            height: 480,
+          },
+        ],
+      };
+      component.editingLayout!.layoutJson = JSON.stringify(scrollableLayout);
+      component.syncRacedayPreview(scrollableLayout as any);
+      fixture.detectChanges();
+
+      // Effective height is 1200 + 480 + 40 = 1720 while baseHeight stays 1080
+      expect(component.getLayoutBaseHeight()).toBe(1080);
+      expect(component.getPreviewCanvasHeight()).toBe(1720);
+      expect(component.getLayoutEditableHeight()).toBe(2120);
+      expect(component.getPreviewContainerHeight()).toBeCloseTo(
+        1720 * component.getPreviewScaleNumber(),
+        1,
+      );
+
+      const scaler = fixture.nativeElement.querySelector(
+        ".raceday-preview-scaler",
+      ) as HTMLElement;
+      expect(scaler.style.height).toBe("1720px");
+
+      // Enter edit mode and verify widget below y=1080 can be moved, resized, and nudged without clamping to 1080
+      component.onToggleEditMode();
+      component.onWidgetSelected("w-bottom");
+      fixture.detectChanges();
+
+      component.onWidgetYChange(1300);
+      expect(component.currentSelectedWidget.y).toBe(1300);
+
+      component.onWidgetHeightChange(520);
+      expect(component.currentSelectedWidget.height).toBe(520);
+
+      component.nudgeSelectedWidget(0, 25);
+      expect(component.currentSelectedWidget.y).toBe(1325);
+    });
+
+    it("tracks runtime flow editorCanvasHeight in view mode and reverts to authored height in edit mode", () => {
+      const flowLayout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        widgets: [
+          {
+            id: "w-flow",
+            widgetType: "lap-history-list",
+            x: 40,
+            y: 40,
+            width: 800,
+            height: 180,
+            customSettings: { expandWithContent: true },
+          },
+          {
+            id: "w-below",
+            widgetType: "label",
+            x: 40,
+            y: 260,
+            width: 800,
+            height: 200,
+          },
+        ],
+      };
+      component.editingLayout!.layoutJson = JSON.stringify(flowLayout);
+      component.syncRacedayPreview(flowLayout as any);
+      fixture.detectChanges();
+
+      const racedayComp = component.racedayComp as any;
+      expect(racedayComp).toBeTruthy();
+
+      racedayComp.editorCanvasHeight = 1850;
+      racedayComp.flowHeightChanged.emit();
+      fixture.detectChanges();
+
+      expect(component.getLayoutBaseHeight()).toBe(1080);
+      expect(component.getPreviewCanvasHeight()).toBe(1850);
+      expect(component.getPreviewContainerHeight()).toBeCloseTo(
+        1850 * component.getPreviewScaleNumber(),
+        1,
+      );
+
+      component.onToggleEditMode();
+      racedayComp.editorCanvasHeight = 1080;
+      fixture.detectChanges();
+
+      expect(component.isEditMode).toBeTrue();
+      expect(component.getPreviewCanvasHeight()).toBe(1080);
     });
   });
 });

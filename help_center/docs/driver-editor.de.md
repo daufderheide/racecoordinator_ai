@@ -61,7 +61,7 @@ Die ID ist kein Passwort: Sie steht auch in den synchronisierten Renndateien. Nu
 
 ## Audioansagen & Sounds {: #audio-callouts-sounds }
 
-Konfigurieren Sie individuelle Soundeffekte oder Text-to-Speech (TTS)-Ansagen für diesen Fahrer. Die Gruppe **Sounds** hat vier Karten; jede Kopfzeile zählt, wie viele ihrer Sounds eingeschaltet sind:
+Konfigurieren Sie individuelle Soundeffekte oder Text-to-Speech (TTS)-Ansagen für diesen Fahrer. Die Gruppe **Sounds** hat vier Karten; jede Kopfzeile zählt, wie viele ihrer Sounds eingeschaltet sind. Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Fahrer-Audio-Slots auf einmal stummzuschalten, und nutzen Sie **Rückgängig**, um vorherige Einstellungen in einem Schritt wiederherzustellen:
 
 ### Persönliche Runden-Sounds {: #personal-lap-sounds }
 

@@ -24,6 +24,9 @@ test.describe("Slotcar Editor Visuals", () => {
   async function enterEditMode(page: any) {
     await page.locator("#edit-track-btn").click();
     await expect(page.locator("#car-name-input")).toBeEnabled();
+    await page.waitForFunction(
+      () => document.activeElement?.id === "car-name-input",
+    );
   }
 
   async function settle(page: any) {
@@ -79,7 +82,11 @@ test.describe("Slotcar Editor Visuals", () => {
   test("shows a new car with example placeholders", async ({ page }) => {
     await open(page, "c1");
     await page.locator("#add-item-btn").click();
+    await page.waitForURL((url) => url.searchParams.get("id") !== "c1");
     await expect(page.locator("#car-name-input")).toHaveValue("New Slotcar");
+    await page.waitForFunction(
+      () => document.activeElement?.id === "car-name-input",
+    );
     await settle(page);
 
     await expect(page).toHaveScreenshot("car-editor-new-car.png", {

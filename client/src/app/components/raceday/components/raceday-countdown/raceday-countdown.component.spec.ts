@@ -744,4 +744,59 @@ describe("RacedayCountdownComponent", () => {
     const blur2 = component.blurBackdropStyles;
     expect(blur1).toBe(blur2);
   });
+
+  describe("timed lamp layers (#1367)", () => {
+    const live = (extra: any) => {
+      fixture.componentRef.setInput("parent", {
+        ...mockParent,
+        showCountdownOverlay: true,
+        ...extra,
+      });
+      fixture.detectChanges();
+    };
+
+    it("shows one red lamp per lamp, each revealed at its own time", () => {
+      const at = performance.now();
+      live({ redRevealAts: [at - 500, at + 500, at + 1500] });
+      expect(component.redRevealAts.length).toBe(3);
+      const reds = fixture.nativeElement.querySelectorAll(
+        ".red-reveal-layer img.start-lamp.on",
+      );
+      expect(reds.length).toBe(3);
+      expect(reds[0].getAttribute("src")).toBe("lamp.red.on.png");
+    });
+
+    it("has no red layer without one time per lamp", () => {
+      live({ redRevealAts: [performance.now()] });
+      expect(component.redRevealAts).toEqual([]);
+      expect(
+        fixture.nativeElement.querySelector(".red-reveal-layer"),
+      ).toBeNull();
+    });
+
+    it("has no timed layers while customizing", () => {
+      fixture.componentRef.setInput("isCustomizing", true);
+      live({ redRevealAts: [1, 2, 3], goRevealAt: 5 });
+      expect(component.redRevealAts).toEqual([]);
+      expect(component.goRevealAt).toBe(0);
+    });
+
+    it("reuses the red and green lamp lists between checks", () => {
+      live({ redRevealAts: [1, 2, 3], goRevealAt: 5 });
+      expect(component.redLamps).toBe(component.redLamps);
+      expect(component.goLamps).toBe(component.goLamps);
+      expect(component.goLamps[0]).toEqual({
+        url: "lamp.green.png",
+        state: "go",
+      });
+    });
+
+    it("shows the green layer when Go is scheduled", () => {
+      live({ goRevealAt: performance.now() + 1000 });
+      const greens = fixture.nativeElement.querySelectorAll(
+        ".go-reveal-layer img.start-lamp.go",
+      );
+      expect(greens.length).toBe(3);
+    });
+  });
 });

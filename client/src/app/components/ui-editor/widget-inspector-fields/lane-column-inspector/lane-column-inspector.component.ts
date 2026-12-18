@@ -30,6 +30,10 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { CustomWidgetService } from "@app/services/custom-widget.service";
 import { FontService } from "@app/services/font.service";
 import { TranslationService } from "@app/services/translation.service";
+import {
+  BadgeIndicatorSpec,
+  resolveBadgeIndicatorSpec,
+} from "@app/utils/badge-indicator.utils";
 import { resolveCustomWidgetName } from "@app/utils/custom-widget-name.utils";
 import { formatTimerDisplay } from "@app/utils/timer-format.utils";
 
@@ -530,20 +534,21 @@ export class LaneColumnInspectorComponent
     );
   }
 
-  override get isDriftIndicatorColumn(): boolean {
+  override get badgeIndicatorSpec(): BadgeIndicatorSpec | undefined {
     const key = this.currentSettings["columnKey"] || "";
-    return (
-      RacedayLayoutUtils.isDriftIndicatorProperty(key) ||
-      this.widget()?.widgetType === "drift-indicator"
-    );
+    return resolveBadgeIndicatorSpec(key, this.widget()?.widgetType);
+  }
+
+  override get isDriftIndicatorColumn(): boolean {
+    return this.badgeIndicatorSpec?.kind === "drift";
   }
 
   override get isMinLapTimeIndicatorColumn(): boolean {
-    const key = this.currentSettings["columnKey"] || "";
-    return (
-      RacedayLayoutUtils.isMinLapTimeIndicatorProperty(key) ||
-      this.widget()?.widgetType === "min-lap-time-indicator"
-    );
+    return this.badgeIndicatorSpec?.kind === "minLapTime";
+  }
+
+  override get isFalseStartIndicatorColumn(): boolean {
+    return this.badgeIndicatorSpec?.kind === "falseStart";
   }
 
   override get isLastLapIndicatorColumn(): boolean {

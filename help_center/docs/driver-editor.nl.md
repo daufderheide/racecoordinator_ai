@@ -61,7 +61,7 @@ De ID is geen wachtwoord: hij staat ook in de gesynchroniseerde racebestanden. A
 
 ## Audiomeldingen & Geluiden {: #audio-callouts-sounds }
 
-Configureer aangepaste geluidseffecten of TTS-meldingen voor deze coureur. De groep **Geluiden** heeft vier kaarten; elke kop telt hoeveel van de geluiden aan staan:
+Configureer aangepaste geluidseffecten of TTS-meldingen voor deze coureur. De groep **Geluiden** heeft vier kaarten; elke kop telt hoeveel van de geluiden aan staan. Kies in de bewerkingsmodus **Alles op Geen zetten** om alle audio-slots van de coureur in één keer te dempen en gebruik **Ongedaan maken** om eerdere instellingen in één stap te herstellen:
 
 ### Persoonlijke Ronde Geluiden {: #personal-lap-sounds }
 

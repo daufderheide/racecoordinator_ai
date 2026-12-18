@@ -15,6 +15,7 @@ import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-mana
 import { Settings } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AuthService } from "@app/services/auth.service";
+import { BugReportService } from "@app/services/bug-report.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
@@ -38,6 +39,7 @@ describe("ToolbarComponent", () => {
   let analyticsServiceSpy: jasmine.SpyObj<AnalyticsService>;
   let helpServiceSpy: jasmine.SpyObj<HelpService>;
   let settingsServiceSpy: jasmine.SpyObj<SettingsService>;
+  let bugReportServiceSpy: jasmine.SpyObj<BugReportService>;
   let mockAuthService: any;
   let mockActivatedRoute: any;
   let queryParamsSubject: BehaviorSubject<any>;
@@ -69,6 +71,8 @@ describe("ToolbarComponent", () => {
     ]);
     settingsServiceSpy.getSettings.and.returnValue(createTestSettings());
 
+    bugReportServiceSpy = jasmine.createSpyObj("BugReportService", ["open"]);
+
     mockAuthService = {
       currentRole: 1, // Role.VIEWER
       currentRole$: of(1),
@@ -93,6 +97,7 @@ describe("ToolbarComponent", () => {
         { provide: SettingsService, useValue: settingsServiceSpy },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: AuthService, useValue: mockAuthService },
+        { provide: BugReportService, useValue: bugReportServiceSpy },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -708,6 +713,32 @@ describe("ToolbarComponent", () => {
 
       component.ngOnDestroy();
       expect(helpServiceSpy.endGuide).toHaveBeenCalled();
+    });
+
+    it("should show report bug button to the left of help icons and open BugReportService on click", async () => {
+      fixture.componentRef.setInput("showHelp", true);
+      fixture.componentRef.setInput("showHelpCenter", true);
+      fixture.detectChanges();
+
+      expect(await harness.isReportBugVisible()).toBeTrue();
+
+      const buttons = Array.from(
+        fixture.nativeElement.querySelectorAll("button"),
+      ) as HTMLButtonElement[];
+      const buttonIds = buttons.map((b) => b.id).filter(Boolean);
+      const analyticsIndex = buttonIds.indexOf("analytics-btn");
+      const bugIndex = buttonIds.indexOf("report-bug-btn");
+      const helpIndex = buttonIds.indexOf("help-track-btn");
+      const helpCenterIndex = buttonIds.indexOf("help-center-btn");
+
+      expect(bugIndex).toBe(analyticsIndex + 1);
+      expect(helpIndex).toBe(bugIndex + 1);
+      expect(helpCenterIndex).toBe(helpIndex + 1);
+
+      spyOn(component.reportBug, "emit");
+      await harness.clickReportBug();
+      expect(bugReportServiceSpy.open).toHaveBeenCalled();
+      expect(component.reportBug.emit).toHaveBeenCalled();
     });
   });
 });

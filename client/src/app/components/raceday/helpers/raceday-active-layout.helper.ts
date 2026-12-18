@@ -201,7 +201,47 @@ export class RacedayActiveLayoutHelper {
   static clearLayoutMemoization(host: any): void {
     if (host) {
       host._memoizedLayoutInfo = null;
+      host.layoutCheckMemo?.invalidate?.();
     }
+  }
+
+  /**
+   * Returns true when this window targets a dedicated CustomUI layout (windowRole,
+   * explicit layoutId, or driver station/view) rather than the default raceday layout.
+   */
+  static requiresCustomUiBeforeRender(host: any): boolean {
+    if (!host || host.isUIEditorMode?.()) {
+      return false;
+    }
+    if (host._explicitRacedayLayout !== undefined) {
+      return false;
+    }
+    const windowRole = host.activeWindowRole || host.windowRole || "";
+    const explicitLayoutId =
+      host.route?.snapshot?.queryParams?.["layoutId"] || "";
+    const isDriverStation = Boolean(
+      host.isDriverStationLayout || host.isDriverStation || host.isDriverView,
+    );
+    return (
+      RacedayWindowContextHelper.isWindowRole(windowRole) ||
+      Boolean(explicitLayoutId) ||
+      isDriverStation
+    );
+  }
+
+  /**
+   * Returns true while a dedicated window is still waiting for CustomUiService
+   * to finish its initial fetch so we never flash the main raceday layout first.
+   */
+  static isWaitingForTargetLayout(host: any): boolean {
+    if (!RacedayActiveLayoutHelper.requiresCustomUiBeforeRender(host)) {
+      return false;
+    }
+    const svc = host.customUiService;
+    if (!svc || typeof svc.isInitialized !== "function") {
+      return false;
+    }
+    return !svc.isInitialized();
   }
 
   static getCurrentRacedayLayout(host: any): LayoutConfig | undefined {
@@ -211,6 +251,13 @@ export class RacedayActiveLayoutHelper {
     const editorLayout = RacedayActiveLayoutHelper.resolveEditorLayout(host);
     if (editorLayout !== undefined) {
       return editorLayout;
+    }
+    if (RacedayActiveLayoutHelper.isWaitingForTargetLayout(host)) {
+      return {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: [],
+      } as LayoutConfig;
     }
 
     const settings = RacedayActiveLayoutHelper.getSettingsReadonly(host);

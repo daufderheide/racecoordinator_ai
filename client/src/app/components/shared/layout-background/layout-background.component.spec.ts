@@ -71,4 +71,57 @@ describe("LayoutBackgroundComponent", () => {
       fixture.nativeElement.querySelector(".layout-bg-vignette"),
     ).not.toBeNull();
   });
+
+  it("defers revealing opaque image backing while preload class is active until image decodes", () => {
+    const classList = document.documentElement.classList;
+    const originalImage = window.Image;
+    let capturedImg: any;
+    class FakeImage {
+      complete = false;
+      naturalWidth = 0;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      decode = jasmine.createSpy("decode").and.returnValue(Promise.resolve());
+      private _src = "";
+      set src(value: string) {
+        this._src = value;
+      }
+      get src(): string {
+        return this._src;
+      }
+      constructor() {
+        capturedImg = this;
+      }
+    }
+
+    try {
+      LayoutBackgroundComponent.clearDecodedCache();
+      classList.add("rc-results-preload");
+      (window as any).Image = FakeImage;
+
+      fixture.componentRef.setInput("background", {
+        mode: "image",
+        imageUrl: "/assets/images/race_results_bg.png",
+        color: "#06090e",
+      });
+      fixture.detectChanges();
+
+      const root = fixture.nativeElement.querySelector(
+        ".layout-background-root",
+      ) as HTMLElement;
+      expect(root.classList.contains("is-image-pending")).toBeTrue();
+
+      capturedImg.decode.and.callFake(() => ({
+        then: (cb: () => void) => cb(),
+      }));
+      capturedImg.onload?.();
+      fixture.detectChanges();
+
+      expect(root.classList.contains("is-image-pending")).toBeFalse();
+    } finally {
+      classList.remove("rc-results-preload");
+      (window as any).Image = originalImage;
+      LayoutBackgroundComponent.clearDecodedCache();
+    }
+  });
 });

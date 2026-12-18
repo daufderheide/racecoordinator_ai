@@ -53,6 +53,7 @@ import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 import { DriverClubIdComponent } from "./driver-club-id/driver-club-id.component";
 import {
   areDriversEqual,
+  canMuteAllDriverAudio,
   cloneDriver,
   DriverAudioSlot,
   focusDriverNameInput,
@@ -62,6 +63,7 @@ import {
   isDriverNameUnique,
   isDriverNicknameUnique,
   mergeDriverAsset,
+  muteAllDriverAudio,
   syncLinkedNameAndNickname,
   toDriver,
   updateDriverAudioText,
@@ -72,6 +74,7 @@ import {
   applySavedDriver,
   buildDriverSelectItems,
   buildNewDriverTemplate,
+  executeDeleteDriver,
   formatSaveErrorMessage,
   loadLinkState,
   mapRawDrivers,
@@ -79,10 +82,11 @@ import {
   navigateNewDriver,
   prepareDriverForSaveAsNew,
   processImportedAssets,
-  removeDriverFromList,
+  refreshDriverEditorList,
   resolveInitialDriverId,
   resolveTargetDriverIdAfterImport,
   saveLinkState,
+  startDriverConnectionLossWatch,
 } from "./driver-editor-actions.helper";
 import {
   DRIVER_CARD_NAV_GROUPS,
@@ -510,18 +514,7 @@ export class DriverEditorComponent
   }
 
   handleConnectionLoss() {
-    let startTime = Date.now();
-    const intervalId = setInterval(() => {
-      if (!this.isConnectionLost) {
-        clearInterval(intervalId);
-        return;
-      }
-
-      if (Date.now() - startTime > 5000) {
-        clearInterval(intervalId);
-        this.router.navigate(["/raceday-setup"]);
-      }
-    }, 1000);
+    startDriverConnectionLossWatch(this);
   }
 
   onBack() {
@@ -751,6 +744,17 @@ export class DriverEditorComponent
     this.cdr.markForCheck();
   }
 
+  canSetAllDriverAudioToNone(): boolean {
+    return this.isEditMode && canMuteAllDriverAudio(this.editingDriver);
+  }
+
+  onSetAllDriverAudioToNone() {
+    if (!this.canSetAllDriverAudioToNone() || !this.editingDriver) return;
+    muteAllDriverAudio(this.editingDriver);
+    this.captureState();
+    this.cdr.markForCheck();
+  }
+
   onAssetSelected(asset: any) {
     if (!asset) return;
     const type = normalizeAssetType(asset.type);
@@ -974,33 +978,7 @@ export class DriverEditorComponent
   }
 
   refreshDriverList(targetIdToSelect?: string) {
-    this.dataSubscription = forkJoin({
-      drivers: this.dataService.getDrivers(),
-      assets: this.dataService.listAssets(),
-      labels: this.dataService.getDriverLabels(),
-    }).subscribe({
-      next: ({ drivers, assets, labels }) => {
-        this.allDrivers = mapRawDrivers(drivers);
-        this.allLabels = labels || [];
-        this.updateDriverSelectItems();
-
-        const processed = processImportedAssets(assets);
-        this.avatarAssets = processed.avatarAssets;
-        this.soundAssets = processed.soundAssets;
-
-        if (targetIdToSelect) {
-          const found = this.allDrivers.find(
-            (d) => d.entity_id === targetIdToSelect,
-          );
-          if (found) {
-            this.isEditMode = false;
-            this.selectDriver(found);
-          }
-        }
-        this.cdr.detectChanges();
-      },
-      error: (err) => this.logger.error("Failed to refresh driver list", err),
-    });
+    refreshDriverEditorList(this, targetIdToSelect);
   }
 
   showImportModal = false;
@@ -1039,39 +1017,7 @@ export class DriverEditorComponent
   }
 
   onConfirmDelete() {
-    this.showDeleteConfirm = false;
-    if (!this.editingDriver || this.editingDriver.entity_id === "new") return;
-    this.isSaving = true;
-    const idToDelete = this.editingDriver.entity_id;
-    this.dataService.deleteDriver(idToDelete).subscribe({
-      next: () => {
-        this.isSaving = false;
-        this.isEditMode = false;
-        const { nextDriver, updatedDrivers } = removeDriverFromList(
-          this.allDrivers,
-          idToDelete,
-        );
-        this.allDrivers = updatedDrivers;
-        this.updateDriverSelectItems();
-        if (nextDriver) {
-          this.selectDriver(nextDriver);
-          this.router.navigate([], {
-            relativeTo: this.route,
-            queryParams: { id: nextDriver.entity_id },
-            queryParamsHandling: "merge",
-            replaceUrl: true,
-          });
-        } else {
-          this.startNewDriver();
-        }
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        this.logger.error("Failed to delete driver", err);
-        this.isSaving = false;
-        this.cdr.detectChanges();
-      },
-    });
+    executeDeleteDriver(this);
   }
 
   openLabelManager() {

@@ -392,6 +392,9 @@ function createMockHeatDrivers(
     (hd as any).currentLapTime = lastLap;
     (hd as any).lapProgress = 0.65;
 
+    const analysisStats = createMockAnalysisStats(bestLap, index);
+    applyMockAnalysisStats(hd, analysisStats);
+
     if (hd.participant) {
       (hd.participant as any).bestLapTime = bestLap;
       (hd.participant as any).averageLapTime = avgLap;
@@ -403,6 +406,7 @@ function createMockHeatDrivers(
       (hd.participant as any).totalLaps = p.totalLaps ?? p.lap_count;
       (hd.participant as any).totalTime = p.totalTime ?? p.total_time;
       (hd.participant as any).stepUpStatus = p.stepUpStatus;
+      applyMockAnalysisStats(hd.participant, analysisStats);
     }
 
     (hd as any).rankHeat = p.rank;
@@ -453,6 +457,9 @@ function createMockNextHeatDrivers(): DriverHeatData[] {
     (hd as any).currentLapTime = lastLap;
     (hd as any).lapProgress = 0.5;
 
+    const analysisStats = createMockAnalysisStats(bestLap, index + 4);
+    applyMockAnalysisStats(hd, analysisStats);
+
     if (hd.participant) {
       (hd.participant as any).fuelLevel = p.fuelLevel || 100;
       (hd.participant as any).seed = p.seed || index + 5;
@@ -468,6 +475,7 @@ function createMockNextHeatDrivers(): DriverHeatData[] {
       (hd.participant as any).overallAverageLapTime = avgLap;
       (hd.participant as any).overallMedianLapTime = medianLap;
       (hd.participant as any).stepUpStatus = p.stepUpStatus;
+      applyMockAnalysisStats(hd.participant, analysisStats);
     }
     return hd;
   });
@@ -653,8 +661,9 @@ function createMockRaceParticipants(): RaceParticipant[] {
     const avgLap = bestLap + 0.3;
     const medianLap = bestLap + 0.2;
     const totalTime = 100 + index * 5;
+    const analysisStats = createMockAnalysisStats(bestLap, index);
 
-    return {
+    const participant = {
       id: `p${rank}`,
       objectId: `p${rank}`,
       driver: new Driver(
@@ -696,6 +705,8 @@ function createMockRaceParticipants(): RaceParticipant[] {
           }
         : undefined,
     } as unknown as RaceParticipant;
+    applyMockAnalysisStats(participant, analysisStats);
+    return participant;
   });
 }
 
@@ -753,8 +764,9 @@ function createMockNextHeatParticipants(): RaceParticipant[] {
     const avgLap = bestLap + 0.35;
     const medianLap = bestLap + 0.25;
     const totalTime = 85 + index * 4;
+    const analysisStats = createMockAnalysisStats(bestLap, index + 4);
 
-    return {
+    const participant = {
       id: char.id,
       objectId: char.id,
       driver: new Driver(
@@ -790,5 +802,52 @@ function createMockNextHeatParticipants(): RaceParticipant[] {
       seed: char.rank,
       team: char.team,
     } as unknown as RaceParticipant;
+    applyMockAnalysisStats(participant, analysisStats);
+    return participant;
   });
+}
+
+interface MockAnalysisStats {
+  consistencyScore: number;
+  standardDeviation: number;
+  averageTop5: number;
+  averageTop10: number;
+  averageTop15: number;
+  top2Consecutive: number;
+  top3Consecutive: number;
+}
+
+function createMockAnalysisStats(
+  bestLap: number,
+  index: number,
+): MockAnalysisStats {
+  return {
+    consistencyScore: Number(Math.max(55, 96.4 - index * 1.6).toFixed(1)),
+    standardDeviation: Number((0.115 + index * 0.028).toFixed(3)),
+    averageTop5: Number((bestLap + 0.085).toFixed(3)),
+    averageTop10: Number((bestLap + 0.145).toFixed(3)),
+    averageTop15: Number((bestLap + 0.205).toFixed(3)),
+    top2Consecutive: Number((bestLap * 2 + 0.045).toFixed(3)),
+    top3Consecutive: Number((bestLap * 3 + 0.115).toFixed(3)),
+  };
+}
+
+function applyMockAnalysisStats(target: any, stats: MockAnalysisStats): void {
+  if (!target) {
+    return;
+  }
+  target.consistencyScore = stats.consistencyScore;
+  target.standardDeviation = stats.standardDeviation;
+  target.averageTop5 = stats.averageTop5;
+  target.averageTop10 = stats.averageTop10;
+  target.averageTop15 = stats.averageTop15;
+  target.top2Consecutive = stats.top2Consecutive;
+  target.top3Consecutive = stats.top3Consecutive;
+  target.overallConsistencyScore = stats.consistencyScore;
+  target.overallStandardDeviation = stats.standardDeviation;
+  target.overallAverageTop5 = stats.averageTop5;
+  target.overallAverageTop10 = stats.averageTop10;
+  target.overallAverageTop15 = stats.averageTop15;
+  target.overallTop2Consecutive = stats.top2Consecutive;
+  target.overallTop3Consecutive = stats.top3Consecutive;
 }

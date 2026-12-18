@@ -13,7 +13,7 @@
 
 .windows-menu-subtitle {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--k-muted, #94a3b8);
   line-height: 1.3;
 }
 
@@ -29,7 +29,8 @@
   gap: 4px;
   padding: 2px 4px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--k-part, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--k-part-line, rgba(255, 255, 255, 0.1));
 }
 
 .windows-menu-separator-preview {
@@ -44,12 +45,12 @@
 .windows-menu-separator-line {
   flex: 1;
   height: 1px;
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--k-input-line, rgba(255, 255, 255, 0.22));
 }
 
 .windows-menu-separator-label {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--k-muted, #94a3b8);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -58,12 +59,23 @@
 .windows-menu-label-input {
   flex: 1;
   min-width: 0;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--k-input, rgba(15, 23, 42, 0.6));
+  border: 1px solid var(--k-input-line, rgba(148, 163, 184, 0.3));
   border-radius: 4px;
-  color: #f8fafc;
+  color: var(--k-input-text, #f8fafc);
   font-size: 12px;
   padding: 3px 6px;
+}
+
+.windows-menu-label-input::placeholder {
+  color: var(--k-muted, #94a3b8);
+  opacity: 1;
+}
+
+.windows-menu-label-input:focus {
+  outline: none;
+  border-color: var(--k-focus, #38bdf8);
+  box-shadow: 0 0 0 2px var(--k-focus-ring, rgba(56, 189, 248, 0.2));
 }
 
 .windows-menu-actions {
@@ -94,17 +106,18 @@
   background: transparent;
   border: 1px solid transparent;
   border-radius: 6px;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--k-icon-btn, #cbd5e1);
   cursor: pointer;
 }
 
 .ghost-icon-btn:hover:not(:disabled) {
-  background: rgba(56, 189, 248, 0.15);
-  color: #38bdf8;
+  background: var(--k-hit, rgba(56, 189, 248, 0.15));
+  border-color: var(--k-hit-line, transparent);
+  color: var(--k-text, #f8fafc);
 }
 
 .ghost-icon-btn:disabled {
-  opacity: 0.3;
+  opacity: 0.35;
   cursor: default;
 }
 
@@ -113,10 +126,11 @@
 }
 
 .ghost-danger-btn {
-  color: #ef4444;
+  color: var(--k-danger, #ef4444);
 }
 
 .ghost-danger-btn:hover:not(:disabled) {
   background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.35);
+  color: var(--k-danger, #ef4444);
 }

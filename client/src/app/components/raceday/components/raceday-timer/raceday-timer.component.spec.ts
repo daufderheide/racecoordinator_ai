@@ -1120,6 +1120,38 @@ describe("RacedayTimerComponent", () => {
         ".status-label",
       ) as HTMLElement;
       expect(advanceLabel.style.fontSize).toBe("35px");
+      expect(
+        advanceLabel.style.getPropertyValue("--timer-status-font-size"),
+      ).toBe("35px");
+
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          warmupFontSize: 28,
+          cooldownFontSize: 22,
+        },
+      });
+      fixture.componentRef.setInput("autoStatusLabel", "");
+      fixture.componentRef.setInput("isWarmup", true);
+      fixture.componentRef.setInput("isCooldown", false);
+      fixture.detectChanges();
+
+      const warmupLabel = fixture.nativeElement.querySelector(
+        ".warmup-label",
+      ) as HTMLElement;
+      expect(
+        warmupLabel.style.getPropertyValue("--timer-warmup-font-size"),
+      ).toBe("28px");
+
+      fixture.componentRef.setInput("isWarmup", false);
+      fixture.componentRef.setInput("isCooldown", true);
+      fixture.detectChanges();
+
+      const cooldownLabel = fixture.nativeElement.querySelector(
+        ".cooldown-label",
+      ) as HTMLElement;
+      expect(
+        cooldownLabel.style.getPropertyValue("--timer-warmup-font-size"),
+      ).toBe("22px");
     });
 
     it("applies default glow and pulse for warmup and cooldown, and glow without pulse for auto status", () => {

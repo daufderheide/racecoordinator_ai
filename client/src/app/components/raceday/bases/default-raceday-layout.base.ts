@@ -24,7 +24,9 @@ import {
   readToolboxTheme,
   ToolboxTheme,
 } from "@app/components/raceday/helpers/raceday-toolbox.helper";
+import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
 import { ToolboxGroup } from "@app/components/raceday/toolbox-group.helper";
+import { CheckPassMemo } from "@app/components/raceday/utils/check-pass-memo";
 import {
   GridResizeHandle,
   LaneGridBounds,
@@ -106,6 +108,22 @@ export abstract class DefaultRacedayLayoutBase {
     return Math.round(this.scrollableBodyHeight * scale);
   }
 
+  get editorCanvasHeight(): number | null {
+    const self = this as any;
+    if (!self.isUIEditorMode?.()) {
+      return null;
+    }
+    const flowResult = self._flowLastResult;
+    if (!self.isLayoutCustomizing && flowResult?.hasFlow) {
+      return flowResult.effectiveBaseHeight;
+    }
+    return getEffectiveCanvasHeight(self.layout);
+  }
+
+  resetRuntimeFlowBaseline(): void {
+    RacedayRuntimeFlowHelper.resetBaseline(this);
+  }
+
   get editorBackgroundHeight(): number | null {
     const self = this as any;
     if (!self.isUIEditorMode?.()) {
@@ -152,7 +170,11 @@ export abstract class DefaultRacedayLayoutBase {
     );
     this.invalidateGridCache();
     RacedayRuntimeFlowHelper.syncRuntimeFlow(this, false);
-    const cdr = (this as any).cdr;
+    const self = this as any;
+    if (self.isUIEditorMode?.()) {
+      self.flowHeightChanged?.emit?.();
+    }
+    const cdr = self.cdr;
     cdr?.markForCheck?.();
   }
 
@@ -162,7 +184,11 @@ export abstract class DefaultRacedayLayoutBase {
     ) {
       this.invalidateGridCache();
       RacedayRuntimeFlowHelper.syncRuntimeFlow(this, false);
-      const cdr = (this as any).cdr;
+      const self = this as any;
+      if (self.isUIEditorMode?.()) {
+        self.flowHeightChanged?.emit?.();
+      }
+      const cdr = self.cdr;
       if (cdr?.detectChanges) {
         cdr.detectChanges();
       } else {
@@ -771,22 +797,45 @@ export abstract class DefaultRacedayLayoutBase {
     );
   }
 
+  /**
+   * Race Day perf: every grid cell asks for the active layout several times
+   * per check; work it out once per check pass of this page (the page
+   * component calls begin/end from ngDoCheck/ngAfterViewChecked).
+   */
+  readonly layoutCheckMemo = new CheckPassMemo();
+
   get currentRacedayLayout(): LayoutConfig | undefined {
-    return RacedayActiveLayoutHelper.getCurrentRacedayLayout(this);
+    return this.layoutCheckMemo.get("layout", () =>
+      RacedayActiveLayoutHelper.getCurrentRacedayLayout(this),
+    );
+  }
+
+  get isWaitingForTargetLayout(): boolean {
+    return RacedayActiveLayoutHelper.isWaitingForTargetLayout(this);
+  }
+
+  get isWaitingForWindowData(): boolean {
+    return RacedayWindowContextHelper.isWaitingForWindowData(this);
   }
   set currentRacedayLayout(layout: LayoutConfig | undefined) {
+    this.layoutCheckMemo.invalidate();
     RacedayActiveLayoutHelper.setCurrentRacedayLayout(this, layout);
   }
 
   get currentRacedayColumns(): string[] {
-    return RacedayActiveLayoutHelper.getCurrentRacedayColumns(this);
+    return this.layoutCheckMemo.get("columns", () =>
+      RacedayActiveLayoutHelper.getCurrentRacedayColumns(this),
+    );
   }
   set currentRacedayColumns(cols: string[]) {
+    this.layoutCheckMemo.invalidate();
     RacedayActiveLayoutHelper.setCurrentRacedayColumns(this, cols);
   }
 
   get currentColumnAnchors(): { [key: string]: AnchorPoint } {
-    return RacedayActiveLayoutHelper.getCurrentColumnAnchors(this);
+    return this.layoutCheckMemo.get("anchors", () =>
+      RacedayActiveLayoutHelper.getCurrentColumnAnchors(this),
+    );
   }
   set currentColumnAnchors(anchors: { [key: string]: AnchorPoint }) {
     RacedayActiveLayoutHelper.setCurrentColumnAnchors(this, anchors);
@@ -878,6 +927,10 @@ export abstract class DefaultRacedayLayoutBase {
 
   public isMinLapTimeIndicatorProperty(prop: string | undefined): boolean {
     return RacedayLayoutUtils.isMinLapTimeIndicatorProperty(prop);
+  }
+
+  public isFalseStartIndicatorProperty(prop: string | undefined): boolean {
+    return RacedayLayoutUtils.isFalseStartIndicatorProperty(prop);
   }
 
   public shouldShowLaneColor(col: ColumnDefinition): boolean {

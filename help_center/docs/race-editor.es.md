@@ -581,4 +581,4 @@ La sección **Imágenes** configura los gráficos de carrera (banderas, luces de
 
 ## Audio {: #media-audio }
 
-La sección **Audio** configura los sonidos de sistema, avisos por voz (TTS) y conjuntos de audio de la carrera. Para anular sonidos de piloto en una ventana específica (como Estación de Piloto), use **Anulaciones de audio del piloto** en el [Editor de diseños](layout-editor.es.md#driver-audio).
+La sección **Audio** configura los sonidos de sistema, avisos por voz (TTS) y conjuntos de audio de la carrera. En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras de audio de la carrera a la vez. Para anular sonidos de piloto en una ventana específica (como Estación de Piloto), use **Anulaciones de audio del piloto** en el [Editor de diseños](layout-editor.es.md#driver-audio).

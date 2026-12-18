@@ -1,5 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, effect, input, output } from "@angular/core";
+import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import { applyWidgetDefaultSettings } from "@app/components/ui-editor/ui-editor-widget.helper";
 import { CustomUI } from "@app/models/custom-ui";
 import { AbsoluteWidgetNode, Settings } from "@app/models/settings";
@@ -90,8 +91,7 @@ export class WidgetInspectorFieldsComponent {
     if (
       widget.widgetType === "lane-column" ||
       widget.widgetType === "average-score" ||
-      widget.widgetType === "drift-indicator" ||
-      widget.widgetType === "min-lap-time-indicator" ||
+      RacedayLayoutUtils.isBadgeIndicatorProperty(widget.widgetType) ||
       widget.widgetType === "last-lap-time-indicator" ||
       widget.widgetType === "overall-last-lap-time-indicator" ||
       widget.widgetType === "step-up-status"

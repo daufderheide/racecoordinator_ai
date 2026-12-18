@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import com.antigravity.models.HeatScoring;
 import com.antigravity.proto.RaceFlag;
 import com.antigravity.race.Race;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -30,6 +31,13 @@ public class HeatOverTest {
     when(race.getRaceModel()).thenReturn(raceModel);
     when(race.resolveFlag(anyString(), any())).thenAnswer(inv -> inv.getArgument(1));
     heatOver = new HeatOver();
+  }
+
+  @After
+  public void tearDown() {
+    if (heatOver != null && race != null) {
+      heatOver.exit(race);
+    }
   }
 
   @Test
@@ -322,5 +330,26 @@ public class HeatOverTest {
 
     verify(race).broadcastFlag(RaceFlag.YELLOW);
     verify(race).updatePower();
+  }
+
+  @Test
+  public void testCreateTicker_SkipsWhenStoppedOrTransitionInProgress() throws Exception {
+    when(race.getAutoAdvanceRemaining()).thenReturn(5.0);
+    Runnable ticker = heatOver.createTicker(race);
+
+    when(race.isStopped()).thenReturn(true);
+    ticker.run();
+    verify(race, org.mockito.Mockito.never()).broadcastTime();
+
+    when(race.isStopped()).thenReturn(false);
+    when(race.isStateTransitionInProgress()).thenReturn(true);
+    ticker.run();
+    verify(race, org.mockito.Mockito.never()).broadcastTime();
+
+    when(race.isStateTransitionInProgress()).thenReturn(false);
+    ticker.run();
+    Thread.sleep(10);
+    ticker.run();
+    verify(race).broadcastTime();
   }
 }

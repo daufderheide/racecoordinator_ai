@@ -124,6 +124,7 @@ import {
   handleDriverAudioOverrideChange,
   handleResetDriverAudioOverrides,
   handleSaveCurrentLayout,
+  handleSetAllDriverAudioOverridesToNone,
 } from "./layout-editor-persistence.helper";
 import { NewLayoutModalComponent } from "./new-layout-modal/new-layout-modal.component";
 
@@ -1096,6 +1097,10 @@ export class LayoutEditorComponent
     this.racedayComp?.syncLayoutFromEditor(layout);
   }
 
+  onFlowHeightChanged(): void {
+    this.cdr.markForCheck();
+  }
+
   get driverAudioOverrideCount(): number {
     return Object.keys(this.editingLayout?.driver_audio_overrides || {}).length;
   }
@@ -1128,5 +1133,11 @@ export class LayoutEditorComponent
 
   onResetDriverAudioOverrides(): void {
     handleResetDriverAudioOverrides(this);
+  }
+
+  onSetAllDriverAudioOverridesToNone(
+    overrides: Record<string, AudioConfig>,
+  ): void {
+    handleSetAllDriverAudioOverridesToNone(this, overrides);
   }
 }

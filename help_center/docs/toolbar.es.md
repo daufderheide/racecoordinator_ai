@@ -81,6 +81,10 @@ A continuación se detalla cada icono de acción disponible en la barra de herra
 - **Icono**: `analytics` (gráfico de barras)
 - **Descripción**: Activa o desactiva el envío anónimo de estadísticas de uso y fallos.
 
+### Informar de un error {: #report-bug }
+- **Icono**: `bug_report` (insecto)
+- **Descripción**: Abre un cuadro de diálogo guiado para crear un issue público en GitHub con el nombre de la página y las versiones ya rellenadas. Permite adjuntar capturas de pantalla, indicar opcionalmente un usuario verificado de GitHub y adjuntar registros de diagnóstico depurados (con opción para desmarcar).
+
 ### Ayuda Guiada {: #help }
 - **Icono**: `lightbulb` (bombilla)
 - **Descripción**: Inicia un recorrido interactivo paso a paso por las secciones de la página.

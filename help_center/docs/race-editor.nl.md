@@ -556,4 +556,4 @@ De sectie **Afbeeldingen** configureert alle visuele race-items (vlaggen, startl
 
 ## Audio {: #media-audio }
 
-De sectie **Audio** configureert systeembrede racegeluiden, TTS-meldingen en audiosets voor deze race. Coureurspecifieke overschrijvingen per venster stelt u in binnen de betreffende lay-out in de [Layout-editor](layout-editor.nl.md#driver-audio).
+De sectie **Audio** configureert systeembrede racegeluiden, TTS-meldingen en audiosets voor deze race. Kies in de bewerkingsmodus **Alles op Geen zetten** om alle race-audio-slots in één keer te dempen. Coureurspecifieke overschrijvingen per venster stelt u in binnen de betreffende lay-out in de [Layout-editor](layout-editor.nl.md#driver-audio).

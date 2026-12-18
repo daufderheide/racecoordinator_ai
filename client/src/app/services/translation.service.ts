@@ -1,18 +1,30 @@
 import { HttpClient } from "@angular/common/http";
-import { Injectable } from "@angular/core";
-import { BehaviorSubject, Observable } from "rxjs";
+import { Injectable, OnDestroy } from "@angular/core";
+import { BehaviorSubject, Observable, Subscription } from "rxjs";
+import { CLIENT_VERSION_BUILD } from "@app/version";
 
 import { LoggerService } from "./logger.service";
 import { SettingsService } from "./settings.service";
 
+interface TranslationSnapshot {
+  version: string;
+  language: string;
+  translations: { [key: string]: any };
+}
+
+const TRANSLATION_WINDOW_KEY = "__rcTranslations";
+const TRANSLATION_SESSION_KEY = "rc_translations_snapshot";
+
 @Injectable({
   providedIn: "root",
 })
-export class TranslationService {
+export class TranslationService implements OnDestroy {
   private currentLanguage = new BehaviorSubject<string>("en");
   private translationsLoaded = new BehaviorSubject<boolean>(false);
   private translations: { [key: string]: any } = {};
   private supportedLanguages = ["en", "es", "fr", "de", "nl", "pt", "it"];
+  private activeLoadSub?: Subscription;
+  private isDestroyed = false;
 
   constructor(
     private http: HttpClient,
@@ -22,7 +34,122 @@ export class TranslationService {
     // Load from settings if available, otherwise detect browser language
     const settings = this.settingsService.getSettings();
     const language = settings.language || this.getBrowserLanguage();
-    this.loadTranslations(language);
+    const seeded = this.seedInitialSnapshot(language);
+    this.loadTranslations(language, { preserveLoadedState: seeded });
+  }
+
+  ngOnDestroy(): void {
+    this.isDestroyed = true;
+    this.activeLoadSub?.unsubscribe();
+    this.activeLoadSub = undefined;
+  }
+
+  /** Clears any in-memory/session translation snapshot used for fast startup. */
+  static clearSnapshot(): void {
+    if (typeof window === "undefined") {
+      return;
+    }
+    try {
+      delete (window as any)[TRANSLATION_WINDOW_KEY];
+    } catch {
+      (window as any)[TRANSLATION_WINDOW_KEY] = undefined;
+    }
+    try {
+      window.sessionStorage?.removeItem(TRANSLATION_SESSION_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+
+  private static parseSnapshot(
+    raw: unknown,
+    expectedLanguage: string,
+  ): { [key: string]: any } | null {
+    if (!raw || typeof raw !== "object") {
+      return null;
+    }
+    const candidate = raw as Partial<TranslationSnapshot>;
+    if (
+      candidate.version !== CLIENT_VERSION_BUILD ||
+      candidate.language !== expectedLanguage ||
+      !candidate.translations ||
+      typeof candidate.translations !== "object" ||
+      Object.keys(candidate.translations).length === 0
+    ) {
+      return null;
+    }
+    return candidate.translations;
+  }
+
+  private seedInitialSnapshot(language: string): boolean {
+    if (typeof window === "undefined") {
+      return false;
+    }
+    let seeded: { [key: string]: any } | null = null;
+    try {
+      if (window.opener && window.opener !== window) {
+        seeded = TranslationService.parseSnapshot(
+          (window.opener as Record<string, unknown>)[TRANSLATION_WINDOW_KEY],
+          language,
+        );
+      }
+    } catch {
+      // Ignore cross-origin opener errors
+    }
+
+    if (!seeded) {
+      try {
+        const stored = window.sessionStorage?.getItem(TRANSLATION_SESSION_KEY);
+        if (stored) {
+          seeded = TranslationService.parseSnapshot(
+            JSON.parse(stored),
+            language,
+          );
+        }
+      } catch {
+        // Ignore storage or JSON errors
+      }
+    }
+
+    if (!seeded) {
+      return false;
+    }
+
+    this.translations = { ...seeded };
+    this.currentLanguage.next(language);
+    this.translationsLoaded.next(true);
+    this.publishSnapshot(language, this.translations);
+    return true;
+  }
+
+  private publishSnapshot(
+    language: string,
+    translations: { [key: string]: any },
+  ): void {
+    if (typeof window === "undefined") {
+      return;
+    }
+    if (!translations || Object.keys(translations).length === 0) {
+      return;
+    }
+    const snapshot: TranslationSnapshot = {
+      version: CLIENT_VERSION_BUILD,
+      language,
+      translations,
+    };
+    try {
+      (window as any)[TRANSLATION_WINDOW_KEY] = snapshot;
+    } catch {
+      // Ignore window write errors
+    }
+    try {
+      window.sessionStorage?.setItem(
+        TRANSLATION_SESSION_KEY,
+        JSON.stringify(snapshot),
+      );
+    } catch {
+      // Ignore storage quota or private mode errors
+    }
   }
 
   /**
@@ -42,38 +169,53 @@ export class TranslationService {
   /**
    * Load translations for a specific language
    */
-  loadTranslations(language: string): void {
+  loadTranslations(
+    language: string,
+    options?: { preserveLoadedState?: boolean },
+  ): void {
     this.logger.info(
       `TranslationService: Loading translations for ${language}...`,
     );
-    this.translationsLoaded.next(false);
-    this.http.get(`assets/i18n/${language}.json?t=${Date.now()}`).subscribe({
-      next: (data: any) => {
-        this.logger.info(
-          `TranslationService: Loaded translations for ${language}:`,
-          data,
-        );
-        this.translations = data as { [key: string]: any };
-        this.currentLanguage.next(language);
-        this.translationsLoaded.next(true);
-        // Ensure Angular has finished change detection and the DOM has settled
-        requestAnimationFrame(() => {
+    if (!options?.preserveLoadedState) {
+      this.translationsLoaded.next(false);
+    }
+    this.activeLoadSub?.unsubscribe();
+    this.activeLoadSub = this.http
+      .get(`assets/i18n/${language}.json?t=${Date.now()}`)
+      .subscribe({
+        next: (data: any) => {
+          if (this.isDestroyed) {
+            return;
+          }
+          this.logger.info(
+            `TranslationService: Loaded translations for ${language}:`,
+            data,
+          );
+          this.translations = data as { [key: string]: any };
+          this.publishSnapshot(language, this.translations);
+          this.currentLanguage.next(language);
+          this.translationsLoaded.next(true);
+          // Ensure Angular has finished change detection and the DOM has settled
           requestAnimationFrame(() => {
-            (window as any).isTranslationsLoaded = true;
+            requestAnimationFrame(() => {
+              (window as any).isTranslationsLoaded = true;
+            });
           });
-        });
-      },
-      error: (error: any) => {
-        this.logger.error(
-          `Failed to load translations for language: ${language}`,
-          error,
-        );
-        // Fallback to English if loading fails
-        if (language !== "en") {
-          this.loadTranslations("en");
-        }
-      },
-    });
+        },
+        error: (error: any) => {
+          if (this.isDestroyed) {
+            return;
+          }
+          this.logger.error(
+            `Failed to load translations for language: ${language}`,
+            error,
+          );
+          // Fallback to English if loading fails
+          if (language !== "en") {
+            this.loadTranslations("en");
+          }
+        },
+      });
   }
 
   /**

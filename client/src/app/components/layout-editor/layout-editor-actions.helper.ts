@@ -30,6 +30,7 @@ import {
   applyLayoutScaleModeChange,
   AspectRatioOption,
   getDefaultAspectRatioOptions,
+  getEditableCanvasHeight,
   getEffectiveCanvasHeight,
   getLayoutAspectRatio as getResolutionLayoutAspectRatio,
   getLayoutAspectRatioOptions as getResolutionLayoutAspectRatioOptions,
@@ -218,6 +219,21 @@ export function getLayoutBaseWidth(ui: CustomUI): number {
 
 export function getLayoutBaseHeight(ui: CustomUI): number {
   return parseLayoutConfig(ui)?.baseHeight || 1080;
+}
+
+export function getPreviewCanvasHeight(ui: CustomUI): number {
+  const layout = parseLayoutConfig(ui);
+  return layout ? getEffectiveCanvasHeight(layout) : getLayoutBaseHeight(ui);
+}
+
+export function getLayoutEditableHeight(
+  ui: CustomUI,
+  minRequiredHeight = 0,
+): number {
+  const layout = parseLayoutConfig(ui);
+  return layout
+    ? getEditableCanvasHeight(layout, minRequiredHeight)
+    : getLayoutBaseHeight(ui);
 }
 
 export function getAvailableWidth(comp?: any): number {
@@ -471,7 +487,11 @@ export function onWidgetHeightChange(
         ? newH.target.value
         : newH;
     const baseHeight =
-      comp.getLayoutBaseHeight?.(ui) || layout.baseHeight || 1080;
+      comp.getLayoutEditableHeight?.(
+        ui,
+        (target.y || 0) + (target.height || 0),
+      ) ??
+      getEditableCanvasHeight(layout, (target.y || 0) + (target.height || 0));
     const num = Number(rawVal);
     const val =
       rawVal === "" || rawVal === null || rawVal === undefined

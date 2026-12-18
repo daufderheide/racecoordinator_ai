@@ -58,6 +58,7 @@ import { Team } from "@app/models/team";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { IDemoConfig } from "@app/proto/antigravity";
+import { BugReportService } from "@app/services/bug-report.service";
 import {
   EloRankingsService,
   LiveDriverRating,
@@ -329,6 +330,7 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
 
   // Modals
   public isAboutModalVisible = false;
+  private bugReportService = inject(BugReportService, { optional: true });
 
   isConfigDropdownOpen: boolean = false;
   isCustomizeDropdownOpen: boolean = false;
@@ -842,17 +844,7 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   }
 
   private handleInitializeRaceError(response: any) {
-    const err = RacedaySetupLaunchHelper.parseInitializeRaceError(
-      response,
-      this.selectedRace?.name || "",
-      this.selectedEvent?.name || "",
-      this.translationService,
-    );
-    this.errorTitle = err.errorTitle;
-    this.errorMessage = err.errorMessage;
-    this.errorMessageParams = err.errorMessageParams;
-    this.showErrorModal = true;
-    this.cdr.detectChanges();
+    RacedaySetupLaunchHelper.handleInitializeRaceError(this, response);
   }
 
   selectQuickStartItem(item: any) {
@@ -860,12 +852,7 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   }
 
   updateQuickStartRaces(recentRaceIds: string[] = []) {
-    this.quickStartRaces = RacedaySetupLaunchHelper.computeQuickStartRaces(
-      recentRaceIds,
-      this.settingsService?.getSettings(),
-      this.races,
-      this.events,
-    ) as Race[];
+    RacedaySetupLaunchHelper.updateQuickStartRaces(this, recentRaceIds);
   }
 
   getStartRaceTooltip(): string {
@@ -964,6 +951,10 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   openServerSettings() {
     this.closeOptionsDropdown();
     this.requestServerConfig.emit();
+  }
+
+  configureCustomUI() {
+    RacedaySetupNavigationHelper.configureCustomUI(this);
   }
 
   // --- File Menu Logic ---
@@ -1081,9 +1072,7 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   }
 
   compareSeasons(s1?: Season, s2?: Season): boolean {
-    if (!s1 && !s2) return true;
-    if (!s1 || !s2) return false;
-    return s1.entity_id === s2.entity_id;
+    return RacedaySetupNavigationHelper.compareSeasons(s1, s2);
   }
 
   openSeasonManager() {
@@ -1144,8 +1133,11 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   readonly hasWarmup = (race?: any): boolean => hasWarmup(race);
 
   openHelpCenter() {
-    this.closeHelpDropdown();
-    this.helpLinkService.openHelp("");
+    RacedaySetupNavigationHelper.openHelpCenter(this);
+  }
+
+  openBugReport() {
+    RacedaySetupNavigationHelper.openBugReport(this);
   }
 
   onBrandingClick() {
@@ -1159,8 +1151,7 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   isUpdateBannerVisible = input<boolean>(false);
 
   openAbout() {
-    this.closeHelpDropdown();
-    this.requestAbout.emit();
+    RacedaySetupNavigationHelper.openAbout(this);
   }
 
   requestAbout = output<void>();

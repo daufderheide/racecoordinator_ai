@@ -556,4 +556,4 @@ Der Bereich **Bilder** konfiguriert alle rennspezifischen Grafiken (Flaggen, Sta
 
 ## Audio {: #media-audio }
 
-Der Bereich **Audio** konfiguriert systemweite Rennsoundeffekte, TTS-Ansagen und Audio-Sets (Start-Countdown, GO, Gelbphase, Restzeit, Halbzeit, Restrunden, Durchgangs-/Rennende, Mindestrundenzeit). Fahrerspezifische Überschreibungen pro Fenster werden im jeweiligen Layout im [Layout-Editor](layout-editor.de.md#driver-audio) konfiguriert.
+Der Bereich **Audio** konfiguriert systemweite Rennsoundeffekte, TTS-Ansagen und Audio-Sets (Start-Countdown, GO, Gelbphase, Restzeit, Halbzeit, Restrunden, Durchgangs-/Rennende, Mindestrundenzeit). Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Renn-Audio-Slots auf einmal stummzuschalten. Fahrerspezifische Überschreibungen pro Fenster werden im jeweiligen Layout im [Layout-Editor](layout-editor.de.md#driver-audio) konfiguriert.

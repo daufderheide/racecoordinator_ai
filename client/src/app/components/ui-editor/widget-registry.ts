@@ -1,3 +1,7 @@
+import {
+  BADGE_INDICATOR_SPECS,
+  BadgeIndicatorSpec,
+} from "@app/utils/badge-indicator.utils";
 import { getDefaultBorderConfigForWidget } from "@app/utils/widget-border.utils";
 export interface WidgetRegistryEntry {
   defaultSettings?: () => Record<string, any>;
@@ -69,6 +73,25 @@ function defaultLaneColumnSettings(): Record<string, any> {
     lastLapsBestLapBorderStyle: "solid",
     lastLapsBestLapBorderWidth: 1,
     lastLapsBestLapBorderRadius: 4,
+  };
+}
+
+function defaultBadgeIndicatorSettings(
+  spec: BadgeIndicatorSpec,
+): Record<string, any> {
+  return {
+    ...defaultLaneColumnSettings(),
+    columnKey: spec.columnKey,
+    displayMode: "text",
+    [spec.textProp]: spec.defaultText,
+    imageUrl: "",
+    valueFontSize: 24,
+    valueFontBold: true,
+    valueAlignment: "center",
+    useLaneColors: false,
+    backgroundColor: "#ef4444",
+    textColor: "#ffffff",
+    ...getDefaultBorderConfigForWidget(spec.widgetType),
   };
 }
 
@@ -324,38 +347,12 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       showPartialHeats: false,
     }),
   },
-  "drift-indicator": {
-    defaultSettings: () => ({
-      ...defaultLaneColumnSettings(),
-      columnKey: "driftIndicator",
-      displayMode: "text",
-      driftText: "DRIFT",
-      imageUrl: "",
-      valueFontSize: 24,
-      valueFontBold: true,
-      valueAlignment: "center",
-      useLaneColors: false,
-      backgroundColor: "#ef4444",
-      textColor: "#ffffff",
-      ...getDefaultBorderConfigForWidget("drift-indicator"),
-    }),
-  },
-  "min-lap-time-indicator": {
-    defaultSettings: () => ({
-      ...defaultLaneColumnSettings(),
-      columnKey: "minLapTimeIndicator",
-      displayMode: "text",
-      minLapTimeText: "MIN LAP",
-      imageUrl: "",
-      valueFontSize: 24,
-      valueFontBold: true,
-      valueAlignment: "center",
-      useLaneColors: false,
-      backgroundColor: "#ef4444",
-      textColor: "#ffffff",
-      ...getDefaultBorderConfigForWidget("min-lap-time-indicator"),
-    }),
-  },
+  ...Object.fromEntries(
+    BADGE_INDICATOR_SPECS.map((spec) => [
+      spec.widgetType,
+      { defaultSettings: () => defaultBadgeIndicatorSettings(spec) },
+    ]),
+  ),
   "last-lap-time-indicator": {
     defaultSettings: () => ({
       ...defaultLaneColumnSettings(),

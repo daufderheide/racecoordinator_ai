@@ -1,9 +1,11 @@
 import { DragDropModule } from "@angular/cdk/drag-drop";
 import { NgTemplateOutlet } from "@angular/common";
 import {
+  AfterViewChecked,
   AfterViewInit,
   ChangeDetectorRef,
   Component,
+  DoCheck,
   effect,
   ElementRef,
   HostBinding,
@@ -31,6 +33,7 @@ import {
 import { Observable, Subject, Subscription } from "rxjs";
 import { debounceTime } from "rxjs/operators";
 import { LoginDialogComponent } from "@app/components/login-dialog/login-dialog.component";
+import { isRaceKeptOpenRoute } from "@app/components/raceday/helpers/raceday-exit-routes";
 import { RacedaySlotcarsHelper } from "@app/components/raceday/helpers/raceday-slotcars.helper";
 import {
   RacedaySlotcarsDialogComponent,
@@ -62,6 +65,7 @@ import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
 import { AudioService } from "@app/services/audio.service";
 import { AuthService } from "@app/services/auth.service";
+import { BugReportService } from "@app/services/bug-report.service";
 import { ChildWindowManagerService } from "@app/services/child-window-manager.service";
 import { CustomUiService } from "@app/services/custom-ui.service";
 import { CustomWidgetService } from "@app/services/custom-widget.service";
@@ -101,7 +105,7 @@ import { RacedayHeatDriversComponent } from "./components/raceday-heat-drivers/r
 import { RacedayModalsComponent } from "./components/raceday-modals/raceday-modals.component";
 import { RacedayGridDescriptor } from "./helpers/raceday-grid-descriptor.helper";
 import { RacedayInitSetupHelper } from "./helpers/raceday-init-setup.helper";
-import { RacedayRaceLifecycleHelper } from "./helpers/raceday-race-lifecycle.helper";
+import { RacedayLongTaskMonitor } from "./helpers/raceday-long-task-monitor.helper";
 import { RacedayRecordsStatsHelper } from "./helpers/raceday-records-stats.helper";
 import {
   EloRatingScope,
@@ -109,7 +113,6 @@ import {
   RacedayWindowContextHelper,
   WindowRole,
 } from "./helpers/raceday-window-context.helper";
-import { LaneGridAnimationHelper } from "./utils/lane-grid-animation.helper";
 import {
   LaneGridBounds,
   LaneGridReplicationHelper,
@@ -150,7 +153,14 @@ export type { LapDisplayInfo } from "./helpers/raceday-column-layout.helper";
 })
 export class DefaultRacedayComponent
   extends DefaultRacedayActionsBase
-  implements OnInit, AfterViewInit, OnDestroy, OnChanges, CanComponentDeactivate
+  implements
+    OnInit,
+    AfterViewInit,
+    OnDestroy,
+    OnChanges,
+    CanComponentDeactivate,
+    DoCheck,
+    AfterViewChecked
 {
   showPdfExportDialog = false;
   defaultIncludeBackground = true;
@@ -247,6 +257,8 @@ export class DefaultRacedayComponent
   countdownLamps: any[] = [];
   /** `performance.now()` time of a "Go" scheduled on the server clock, else 0 (#1367). */
   goRevealAt = 0;
+  /** #1367: page-timeline time each red lamp lights (see RacedayCountdownClockHelper). */
+  redRevealAts: number[] = [];
   countdownText: string = "";
   protected showModifyHeatsModal: boolean = false;
   protected showAddLapSectionsDialog: boolean = false;
@@ -473,8 +485,17 @@ export class DefaultRacedayComponent
     });
     effect(() => {
       const customizing = this.layoutCustomizing();
-      if (customizing && this.isUIEditorMode()) {
-        this.ensureToolboxVisible();
+      if (this.isUIEditorMode()) {
+        if (this.lastLayoutCustomizingInput !== customizing) {
+          this.lastLayoutCustomizingInput = customizing;
+          this.resetRuntimeFlowBaseline();
+          this.invalidateGridCache();
+          this.flowHeightChanged.emit();
+          this.cdr.markForCheck();
+        }
+        if (customizing) {
+          this.ensureToolboxVisible();
+        }
       }
     });
     effect(() => {
@@ -537,6 +558,8 @@ export class DefaultRacedayComponent
   isUIEditorMode = input<boolean>(false);
   isPracticeLayoutEditor = input<boolean>(false);
   layoutCustomizing = input<boolean | undefined>(undefined);
+  flowHeightChanged = output<void>();
+  private lastLayoutCustomizingInput: boolean | undefined = undefined;
   inputLaneIndex = input<number | undefined>(undefined);
   inputDriverId = input<string | undefined>(undefined);
   inputWindowRole = input<WindowRole | undefined>(undefined);
@@ -685,12 +708,13 @@ export class DefaultRacedayComponent
   requestAbout = output<void>();
   private _isLayoutCustomizing = false;
   get isLayoutCustomizing(): boolean {
-    if (this.layoutCustomizing() !== undefined) {
-      return this.layoutCustomizing()!;
-    }
-    return this._isLayoutCustomizing;
+    return this.layoutCheckMemo.get(
+      "customizing",
+      () => this.layoutCustomizing() ?? this._isLayoutCustomizing,
+    );
   }
   set isLayoutCustomizing(val: boolean) {
+    this.layoutCheckMemo.invalidate();
     this._isLayoutCustomizing = val;
   }
 
@@ -734,6 +758,7 @@ export class DefaultRacedayComponent
 
   public syncLayoutFromEditor(newLayout: LayoutConfig): void {
     if (newLayout) {
+      this.resetRuntimeFlowBaseline();
       this.invalidateGridCache();
       this.layout = JSON.parse(JSON.stringify(newLayout));
       if (this.layout.widgets) {
@@ -743,6 +768,7 @@ export class DefaultRacedayComponent
           );
       }
       this.loadColumns();
+      this.flowHeightChanged.emit();
       this.cdr.markForCheck();
     }
   }
@@ -807,6 +833,7 @@ export class DefaultRacedayComponent
           this.layoutEditorPosition = clamped;
         }
       }
+      this.resetRuntimeFlowBaseline();
       if (this.currentRacedayLayout?.widgets) {
         this.invalidateGridCache();
         this.layout = JSON.parse(JSON.stringify(this.currentRacedayLayout));
@@ -823,9 +850,18 @@ export class DefaultRacedayComponent
     }
   }
 
+  ngDoCheck(): void {
+    this.layoutCheckMemo.begin();
+  }
+
+  ngAfterViewChecked(): void {
+    this.layoutCheckMemo.end();
+  }
+
   ngOnInit() {
     RacedaySlotcarsHelper.loadCars(this);
     this.setupInitialState();
+    if (!this.isUIEditorMode()) RacedayLongTaskMonitor.start(this);
     this.subscribeToAssets();
     this.detectShortcutKey();
     this.updateScale();
@@ -876,6 +912,7 @@ export class DefaultRacedayComponent
     );
 
     this.initLayoutAndTranslationSubscriptions();
+    RacedayWindowContextHelper.startInitialDataSafetyTimer(this);
   }
 
   ngAfterViewInit(): void {
@@ -907,65 +944,7 @@ export class DefaultRacedayComponent
   }
 
   ngOnDestroy() {
-    RacedayRaceLifecycleHelper.cancelScheduledGo(this);
-    if (this.countdownOverlayTimeout) {
-      clearTimeout(this.countdownOverlayTimeout);
-      this.countdownOverlayTimeout = null;
-    }
-    RacedayInitSetupHelper.teardownVisualViewport(this);
-    LaneGridAnimationHelper.reset();
-    this.lapHighlightTimers.forEach((timer) => clearTimeout(timer));
-    this.lapHighlightTimers.clear();
-    this.highlightedDrivers.clear();
-    this.audioService.reset();
-    if (
-      typeof window !== "undefined" &&
-      window.visualViewport &&
-      typeof window.visualViewport.removeEventListener === "function" &&
-      this.visualViewportHandler
-    ) {
-      window.visualViewport.removeEventListener(
-        "resize",
-        this.visualViewportHandler,
-      );
-      window.visualViewport.removeEventListener(
-        "scroll",
-        this.visualViewportHandler,
-      );
-    }
-
-    if (this.isUIEditorMode()) {
-      this.isDestroyed = true;
-      this.subscriptions.forEach((sub) => sub.unsubscribe());
-      this.subscriptions = [];
-      return;
-    }
-
-    if (this.viewerRaceEndedHandler) {
-      this.viewerRaceEndedHandler.stopListening();
-    }
-    this.isDestroyed = true;
-    const currentNav = this.router.getCurrentNavigation();
-    let destUrl = this.pendingNavigationUrl || this.router.url || "";
-    if (currentNav && currentNav.extractedUrl) {
-      destUrl = currentNav.extractedUrl.toString();
-    }
-    const isNavigatingToSetup = destUrl.includes("raceday-setup");
-    if (
-      isNavigatingToSetup &&
-      !this.raceHasEnded &&
-      this.raceState !== RaceState.RACE_OVER
-    ) {
-      sessionStorage.setItem("skipIntro", "true");
-    }
-    this.raceConnectionService.disconnect(isNavigatingToSetup);
-
-    this.subscriptions.forEach((sub) => sub.unsubscribe());
-    this.subscriptions = [];
-
-    if (!this.childWindowManagerService.isRacePreservingRoute(destUrl)) {
-      this.childWindowManagerService.closeAllWindows();
-    }
+    RacedayInitSetupHelper.destroyComponent(this);
   }
 
   private showInterfaceError(titleKey: string, messageKey: string) {
@@ -1022,15 +1001,7 @@ export class DefaultRacedayComponent
     if (nextState) {
       if (
         this.childWindowManagerService?.isRacePreservingRoute(nextState.url) ||
-        nextState.url.includes("/modify-heats") ||
-        nextState.url.includes("/team-editor") ||
-        nextState.url.includes("/team-manager") ||
-        nextState.url.includes("/driver-editor") ||
-        nextState.url.includes("/driver-manager") ||
-        nextState.url.includes("/layout-editor") ||
-        nextState.url.includes("/layout-manager") ||
-        nextState.url.includes("/driver-station") ||
-        nextState.url.includes("/driver-view")
+        isRaceKeptOpenRoute(nextState.url)
       ) {
         return true;
       }
@@ -1074,6 +1045,7 @@ export class DefaultRacedayComponent
   private visualViewportHandler?: () => void;
   isDriversStationOpen = false;
   private helpLinkService = inject(HelpLinkService);
+  private bugReportService = inject(BugReportService, { optional: true });
 
   @HostListener("window:beforeunload", ["$event"])
   onBeforeUnload($event: any) {

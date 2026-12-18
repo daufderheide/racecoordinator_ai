@@ -1290,5 +1290,48 @@ describe("RaceConnectionService", () => {
       });
       expect(driverData.isMinLapTime).toBeFalse();
     });
+
+    it("should set isFalseStart on FALSE_START lap event, keep on MIN_LAP_TIME, and clear on next counted lap", () => {
+      const driverData = new DriverHeatData(
+        "hd1",
+        {
+          objectId: "p1",
+          driver: { entity_id: "d1", name: "Driver 1" },
+        } as any,
+        0,
+      );
+      mockRaceService.getCurrentHeat.and.returnValue({
+        objectId: "h1",
+        heatNumber: 1,
+        heatDrivers: [driverData],
+      });
+      mockRaceService.getHeats.and.returnValue([]);
+
+      (service as any).handleLapIncoming({
+        objectId: "hd1",
+        lapTime: 0,
+        type: LapType.FALSE_START,
+      });
+      expect(driverData.isFalseStart).toBeTrue();
+
+      (service as any).handleLapIncoming({
+        objectId: "hd1",
+        lapTime: 0.9,
+        type: LapType.MIN_LAP_TIME,
+      });
+      expect(driverData.isFalseStart).toBeTrue();
+
+      (service as any).handleLapIncoming({
+        objectId: "hd1",
+        lapNumber: 1,
+        lapTime: 4.5,
+        averageLapTime: 4.5,
+        medianLapTime: 4.5,
+        bestLapTime: 4.5,
+        adjustedLapCount: 1,
+        type: LapType.LAP,
+      });
+      expect(driverData.isFalseStart).toBeFalse();
+    });
   });
 });

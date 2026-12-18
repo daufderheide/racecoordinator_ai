@@ -564,4 +564,4 @@ La section **Images** configure tous les visuels de la course (drapeaux, feux de
 
 ## Audio {: #media-audio }
 
-La section **Audio** configure les effets sonores système, annonces vocales (TTS) et ensembles audio de la course. Les remplacements audio par pilote propres à une fenêtre se configurent dans sa disposition via l'[Éditeur de disposition](layout-editor.fr.md#driver-audio).
+La section **Audio** configure les effets sonores système, annonces vocales (TTS) et ensembles audio de la course. En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les emplacements audio de la course en une seule fois. Les remplacements audio par pilote propres à une fenêtre se configurent dans sa disposition via l'[Éditeur de disposition](layout-editor.fr.md#driver-audio).

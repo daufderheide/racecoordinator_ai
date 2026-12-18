@@ -307,6 +307,7 @@ public class NotStarted implements IRaceState {
   }
 
   private void startAutoStartTimer(final Race race) {
+    stopTimer();
     scheduler =
         Executors.newSingleThreadScheduledExecutor(
             r -> {
@@ -335,6 +336,9 @@ public class NotStarted implements IRaceState {
       @Override
       public void run() {
         try {
+          if (race == null || race.isStopped() || race.isStateTransitionInProgress()) {
+            return;
+          }
           long now = System.nanoTime();
           if (waitingForInitialHealth) {
             if (!isHardwareHealthy(race)) {
@@ -424,9 +428,11 @@ public class NotStarted implements IRaceState {
   private void stopTimer() {
     if (timerHandle != null) {
       timerHandle.cancel(false);
+      timerHandle = null;
     }
     if (scheduler != null) {
       scheduler.shutdown();
+      scheduler = null;
     }
   }
 

@@ -2933,4 +2933,38 @@ public class HeatExecutionManagerTest {
       r.stop();
     }
   }
+
+  @Test
+  public void testFalseStart_ClearedOnNextCountedLapNotOnMinLapOrReactionOrFalseStartRestart() {
+    com.antigravity.race.Race r = buildMinLapRace(false, false);
+    try {
+      DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
+      assertFalse(d0.isFalseStart());
+
+      // False start sets isFalseStart and preserves it across restartHeatForFalseStart()
+      d0.setFalseStart(true);
+      r.restartHeatForFalseStart();
+      assertTrue(d0.isFalseStart());
+
+      // Transition to Racing with startBehindSensor reaction time pending
+      d0.setReactionTime(-1.0);
+      r.changeState(new Racing());
+
+      // Min lap time rejection does not count a lap and must NOT clear isFalseStart
+      d0.setReactionTime(0.0);
+      assertFalse(r.getHeatExecutionManager().onLap(0, 1.0, 1, false, true, false));
+      assertTrue(d0.isFalseStart());
+
+      // Next counted lap clears isFalseStart
+      assertTrue(r.getHeatExecutionManager().onLap(0, 2.5, 1, false, true, false));
+      assertFalse(d0.isFalseStart());
+
+      // Moving to a new heat / full heat reset clears isFalseStart
+      d0.setFalseStart(true);
+      r.resetCurrentHeat();
+      assertFalse(d0.isFalseStart());
+    } finally {
+      r.stop();
+    }
+  }
 }

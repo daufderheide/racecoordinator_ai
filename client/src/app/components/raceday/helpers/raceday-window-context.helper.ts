@@ -430,6 +430,73 @@ export class RacedayWindowContextHelper {
     host.router?.navigate?.(["/elo-explorer"]);
   }
 
+  static isWaitingForWindowData(host: any): boolean {
+    if (!host || host.isUIEditorMode?.() || host._initialDataTimeoutElapsed) {
+      return false;
+    }
+    if (host.isWaitingForTargetLayout) {
+      return false;
+    }
+    const role = host.activeWindowRole || host.windowRole;
+    if (!this.isWindowRole(role)) {
+      return false;
+    }
+    if (
+      host.translationService?.getTranslationsLoaded &&
+      host._translationsReady === false
+    ) {
+      return true;
+    }
+    switch (role) {
+      case "elo-rankings":
+        return (
+          Boolean(host.eloRankingsService?.getLiveRatings) &&
+          !host._eloInitialDataSettled &&
+          !host.eloRatingsData
+        );
+      case "prediction-results":
+        return (
+          Boolean(host.predictionService?.getRacePredictions) &&
+          !host._predictionInitialDataSettled &&
+          !host.predictionRecord
+        );
+      case "season-results":
+        return (
+          Boolean(host.dataService?.getLiveSeasonStandings) &&
+          !host._seasonInitialDataSettled &&
+          !host.seasonData &&
+          !(host.loadedSeasonStandings?.length > 0)
+        );
+      case "heat-results":
+      case "race-results":
+      case "driver-results":
+        return !host.race && !host._raceIdleSettled;
+      default:
+        return false;
+    }
+  }
+
+  static startInitialDataSafetyTimer(host: any, timeoutMs = 1200): void {
+    this.clearInitialDataSafetyTimer(host);
+    if (!host || host.isDestroyed || !this.isWaitingForWindowData(host)) {
+      return;
+    }
+    host._initialDataTimer = setTimeout(() => {
+      host._initialDataTimer = undefined;
+      if (!host.isDestroyed) {
+        host._initialDataTimeoutElapsed = true;
+        host.cdr?.markForCheck?.();
+      }
+    }, timeoutMs);
+  }
+
+  static clearInitialDataSafetyTimer(host: any): void {
+    if (host?._initialDataTimer) {
+      clearTimeout(host._initialDataTimer);
+      host._initialDataTimer = undefined;
+    }
+  }
+
   static ensureSeasonDataLoaded(host: any, force = false): void {
     if (host.isUIEditorMode?.()) return;
     const race = host.race || host.raceService?.getRace?.();
@@ -442,8 +509,14 @@ export class RacedayWindowContextHelper {
       this.ensureFallbackSeasonDataLoaded(host, force);
       return;
     }
-    if (!host.dataService?.getLiveSeasonStandings) return;
-    if (!force && host._loadedSeasonId === seasonId && host.seasonData) return;
+    if (!host.dataService?.getLiveSeasonStandings) {
+      host._seasonInitialDataSettled = true;
+      return;
+    }
+    if (!force && host._loadedSeasonId === seasonId && host.seasonData) {
+      host._seasonInitialDataSettled = true;
+      return;
+    }
     this.fetchLiveSeasonStandings(host, seasonId);
   }
 
@@ -455,6 +528,7 @@ export class RacedayWindowContextHelper {
       !host.dataService?.getSeasons ||
       !host.dataService?.getLiveSeasonStandings
     ) {
+      host._seasonInitialDataSettled = true;
       return;
     }
     if (!force && (host.seasonData || host._fallbackSeasonRequested)) {
@@ -467,10 +541,15 @@ export class RacedayWindowContextHelper {
         const firstId = Array.isArray(seasons) ? seasons[0]?.entity_id : null;
         if (firstId) {
           this.fetchLiveSeasonStandings(host, firstId);
+        } else {
+          host._seasonInitialDataSettled = true;
+          host.cdr?.markForCheck?.();
         }
       },
       error: () => {
-        // Ignore transient offline errors
+        if (host.isDestroyed) return;
+        host._seasonInitialDataSettled = true;
+        host.cdr?.markForCheck?.();
       },
     });
   }
@@ -486,17 +565,23 @@ export class RacedayWindowContextHelper {
         if (Array.isArray(resp?.standings)) {
           host.loadedSeasonStandings = resp.standings;
         }
+        host._seasonInitialDataSettled = true;
         host.cdr?.markForCheck?.();
       },
       error: () => {
-        // Ignore transient offline errors
+        if (host.isDestroyed) return;
+        host._seasonInitialDataSettled = true;
+        host.cdr?.markForCheck?.();
       },
     });
   }
 
   static ensureEloDataLoaded(host: any, force = false): void {
     if (host.isUIEditorMode?.()) return;
-    if (!host.eloRankingsService?.getLiveRatings) return;
+    if (!host.eloRankingsService?.getLiveRatings) {
+      host._eloInitialDataSettled = true;
+      return;
+    }
     const expectedScope: EloRatingScope =
       host.eloRatingScope === "race" ? "race" : "overall";
     const race = host.race || host.raceService?.getRace?.();
@@ -510,6 +595,7 @@ export class RacedayWindowContextHelper {
         : undefined;
     const cacheKey = `${expectedScope}:${isDemo ?? "auto"}:${raceId || ""}`;
     if (!force && host.eloRatingsData && host._loadedEloKey === cacheKey) {
+      host._eloInitialDataSettled = true;
       return;
     }
     host._loadedEloKey = cacheKey;
@@ -537,15 +623,24 @@ export class RacedayWindowContextHelper {
             host.eloViewFilter = "all";
           }
           host.eloRatingsData = resp;
-          host.cdr?.markForCheck?.();
         }
+        host._eloInitialDataSettled = true;
+        host.cdr?.markForCheck?.();
+      },
+      error: () => {
+        if (host.isDestroyed) return;
+        host._eloInitialDataSettled = true;
+        host.cdr?.markForCheck?.();
       },
     });
   }
 
   static ensurePredictionDataLoaded(host: any, force = false): void {
     if (host.isUIEditorMode?.()) return;
-    if (!host.predictionService) return;
+    if (!host.predictionService?.getRacePredictions) {
+      host._predictionInitialDataSettled = true;
+      return;
+    }
     const race = host.race || host.raceService?.getRace?.();
     const raceId = host.reviewRaceId || race?.entity_id || "current";
     const isDemo = Boolean(
@@ -560,23 +655,34 @@ export class RacedayWindowContextHelper {
       host._loadedPredictionKey === cacheKey &&
       host.predictionRecord
     ) {
+      host._predictionInitialDataSettled = true;
       return;
     }
     host._loadedPredictionKey = cacheKey;
     host.predictionService.getRacePredictions(raceId, isDemo).subscribe({
       next: (record: any) => {
+        if (host.isDestroyed) return;
         if (record) {
           host.predictionRecord = record;
-          host.cdr?.markForCheck?.();
         }
+        host._predictionInitialDataSettled = true;
+        host.cdr?.markForCheck?.();
+      },
+      error: () => {
+        if (host.isDestroyed) return;
+        host._predictionInitialDataSettled = true;
+        host.cdr?.markForCheck?.();
       },
     });
-    host.predictionService.getPredictionEvaluation(raceId, isDemo).subscribe({
+    host.predictionService.getPredictionEvaluation?.(raceId, isDemo).subscribe({
       next: (evalRec: any) => {
-        if (evalRec) {
+        if (evalRec && !host.isDestroyed) {
           host.evaluationRecord = evalRec;
           host.cdr?.markForCheck?.();
         }
+      },
+      error: () => {
+        // Ignore transient evaluation errors
       },
     });
   }
@@ -598,15 +704,28 @@ export class RacedayWindowContextHelper {
       host?.dataService?.socketConnected$?.pipe?.(filter(Boolean)),
     ].filter(Boolean);
 
-    if (streams.length === 0 || !Array.isArray(host?.subscriptions)) {
+    if (!Array.isArray(host?.subscriptions)) {
       return;
     }
 
-    host.subscriptions.push(
-      merge(...streams).subscribe(() => {
-        this.bumpLapToken(host);
-      }),
-    );
+    if (streams.length > 0) {
+      host.subscriptions.push(
+        merge(...streams).subscribe(() => {
+          this.bumpLapToken(host);
+        }),
+      );
+    }
+
+    if (typeof host?.dataService?.getSystemState === "function") {
+      host.subscriptions.push(
+        host.dataService.getSystemState().subscribe((state: any) => {
+          if (state?.resourceLockState === "IDLE" && !host.isDestroyed) {
+            host._raceIdleSettled = true;
+            host.cdr?.markForCheck?.();
+          }
+        }),
+      );
+    }
 
     this.subscribeToPredictionRefresh(host);
     this.subscribeToEloRefresh(host);

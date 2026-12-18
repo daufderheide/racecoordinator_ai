@@ -309,12 +309,44 @@ export function isParentGridOverall(parent: any, gridId?: string): boolean {
   );
 }
 
+/** #1367: every grid cell asks this many times per redraw. On a layout with
+ * ~150 widgets and ~150 grid cells the widget scans were most of the page's
+ * work. The answers are kept only until the current redraw has finished
+ * (cleared in a microtask), so layout edits always show. */
+let heatSourceMemo: WeakMap<
+  object,
+  Map<string, "current" | "selected">
+> | null = null;
+
 export function getParentGridHeatSource(
   parent: any,
   gridId?: string,
 ): "current" | "selected" {
   if (!gridId || !parent) return "current";
-  const gridWidgets = parent?.layout?.widgets?.filter(
+  const widgets = parent?.layout?.widgets;
+  if (!Array.isArray(widgets)) return scanGridHeatSource(widgets, gridId);
+  if (!heatSourceMemo) {
+    heatSourceMemo = new WeakMap();
+    queueMicrotask(() => (heatSourceMemo = null));
+  }
+  let byGrid = heatSourceMemo.get(widgets);
+  if (!byGrid) {
+    byGrid = new Map();
+    heatSourceMemo.set(widgets, byGrid);
+  }
+  let value = byGrid.get(gridId);
+  if (value === undefined) {
+    value = scanGridHeatSource(widgets, gridId);
+    byGrid.set(gridId, value);
+  }
+  return value;
+}
+
+function scanGridHeatSource(
+  widgets: any,
+  gridId: string,
+): "current" | "selected" {
+  const gridWidgets = widgets?.filter(
     (w: any) => w.customSettings?.gridId === gridId,
   );
   if (
@@ -880,6 +912,9 @@ export function resolveTargetDriver(
 
 export class LaneColumnDriverCache {
   private cachedTargetDriver?: DriverHeatData;
+  /** #1367: also remembers "no driver" (empty grid rows), which used to be
+   * looked up again on every call. */
+  private hasCache = false;
   private lastSettings?: LaneColumnWidgetSettings;
   private lastTargetIndex?: number;
   private lastStartRowOffset?: number;
@@ -956,7 +991,7 @@ export class LaneColumnDriverCache {
     const selectedHeatIndex = parent?.selectedHeatIndex ?? 0;
 
     if (
-      this.cachedTargetDriver !== undefined &&
+      this.hasCache &&
       this.lastSettings === settings &&
       this.lastTargetIndex === targetIndex &&
       this.lastStartRowOffset === startRowOffset &&
@@ -998,6 +1033,7 @@ export class LaneColumnDriverCache {
       parent,
       (p) => this.getOrCreateSyntheticDriver(p),
     );
+    this.hasCache = true;
     return this.cachedTargetDriver;
   }
 }

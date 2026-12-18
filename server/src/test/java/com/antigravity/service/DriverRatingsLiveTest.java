@@ -25,9 +25,23 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import org.junit.After;
 import org.junit.Test;
 
 public class DriverRatingsLiveTest {
+
+  private final List<Race> createdRaces = new ArrayList<>();
+
+  @After
+  public void tearDown() {
+    for (Race r : createdRaces) {
+      try {
+        r.stop();
+      } catch (Exception ignored) {
+      }
+    }
+    createdRaces.clear();
+  }
 
   private static final Driver ANN = new Driver("Ann", "", "d1", null);
   private static final Driver BOB = new Driver("Bob", "", "d2", null);
@@ -66,7 +80,7 @@ public class DriverRatingsLiveTest {
         "t1");
   }
 
-  private static Race buildActiveRace(
+  private Race buildActiveRace(
       String id, boolean excluded, boolean demo, RaceParticipant... entries) {
     com.antigravity.models.Race model = // fqn-collision
         new com.antigravity.models.Race.Builder() // fqn-collision
@@ -89,6 +103,7 @@ public class DriverRatingsLiveTest {
             .isDemoMode(demo)
             .build();
     race.setCurrentHeat(heat1);
+    createdRaces.add(race);
     return race;
   }
 
@@ -240,6 +255,7 @@ public class DriverRatingsLiveTest {
             .drivers(Arrays.asList(ann, bob, cat))
             .heats(Arrays.asList(h1, h2))
             .build();
+    createdRaces.add(active);
     active.setCurrentHeat(h2);
     active.changeState(new HeatOver());
 

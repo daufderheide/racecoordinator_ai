@@ -35,8 +35,10 @@ import {
 } from "@app/utils/audio";
 import {
   describeAudioConfig,
+  enqueueUrgentCallout,
   findQueuedCalloutIndex,
   getOrCreateCachedAudio,
+  isCalloutPlayable,
   playHtmlAudioSfx,
   pruneUrgentQueue,
   setupAudioWatchdog,
@@ -287,23 +289,7 @@ export class AudioService implements OnDestroy {
       return false;
     }
 
-    if (!config || config.type === "none") return false;
-
-    if (isMobileDevice()) {
-      if (
-        typeof document !== "undefined" &&
-        document.visibilityState === "hidden"
-      )
-        return false;
-      if (config.type === "tts" && !isGlobalAudioUnlocked()) return false;
-    }
-
-    if (config.type === "preset" && !(resolvedUrl || config.url?.trim())) {
-      return false;
-    }
-    if (config.type === "tts" && !config.text?.trim()) {
-      return false;
-    }
+    if (!isCalloutPlayable(config, resolvedUrl)) return false;
 
     const desc = describeAudioConfig(config, resolvedUrl);
 
@@ -318,8 +304,8 @@ export class AudioService implements OnDestroy {
       return true;
     }
 
-    // Channel BUSY: urgent callout breaks through cooldown or preempts/queues
-    if (priority === "urgent") {
+    // Channel BUSY: urgent/critical callout breaks through cooldown or preempts/queues
+    if (AUDIO_PRIORITY_WEIGHT[priority] >= AUDIO_PRIORITY_WEIGHT.urgent) {
       return this.handleUrgentCalloutWhenBusy(
         config,
         priority,
@@ -395,7 +381,25 @@ export class AudioService implements OnDestroy {
     }
 
     if (this.activeVoice) {
-      if (config.type === "preset" && this.activeUtterance) {
+      const incomingWeight = AUDIO_PRIORITY_WEIGHT[priority];
+      const activeWeight = AUDIO_PRIORITY_WEIGHT[this.activeVoice.priority];
+
+      if (incomingWeight > activeWeight) {
+        // Preempt lower-priority sound immediately
+        this.logger.info(
+          `[AUDIO] '${priority}' callout preempting active '${this.activeVoice.priority}' voice: ${desc}`,
+        );
+        this.activeVoice.stop();
+        this.activeVoice = null;
+        this.executeVoiceCallout(config, priority, context, resolvedUrl);
+        return true;
+      }
+
+      if (
+        config.type === "preset" &&
+        this.activeUtterance &&
+        incomingWeight === activeWeight
+      ) {
         this.logger.info(
           `[AUDIO] Urgent preset playing concurrently with active TTS voice: ${desc}`,
         );
@@ -403,28 +407,18 @@ export class AudioService implements OnDestroy {
         return true;
       }
 
-      if (this.activeVoice.priority !== "urgent") {
-        // Preempt lower-priority sound immediately
-        this.logger.info(
-          `[AUDIO] Urgent callout preempting active '${this.activeVoice.priority}' voice: ${desc}`,
-        );
-        this.activeVoice.stop();
-        this.activeVoice = null;
-        this.executeVoiceCallout(config, priority, context, resolvedUrl);
-      } else {
-        // Another urgent sound is actively playing, queue this urgent sound
-        this.logger.info(
-          `[AUDIO] Queueing urgent callout behind active urgent voice: ${desc}`,
-        );
-        this.urgentQueue.push({
-          config,
-          priority,
-          context,
-          resolvedUrl,
-          enqueuedAt: Date.now(),
-          association,
-        });
-      }
+      // Same or higher priority sound is actively playing, queue this callout in priority order
+      this.logger.info(
+        `[AUDIO] Queueing '${priority}' callout behind active '${this.activeVoice.priority}' voice: ${desc}`,
+      );
+      enqueueUrgentCallout(this.urgentQueue, {
+        config,
+        priority,
+        context,
+        resolvedUrl,
+        enqueuedAt: Date.now(),
+        association,
+      });
       return true;
     }
     return false;
@@ -466,23 +460,7 @@ export class AudioService implements OnDestroy {
       return false;
     }
 
-    if (!config || config.type === "none") return false;
-
-    if (isMobileDevice()) {
-      if (
-        typeof document !== "undefined" &&
-        document.visibilityState === "hidden"
-      )
-        return false;
-      if (config.type === "tts" && !isGlobalAudioUnlocked()) return false;
-    }
-
-    if (config.type === "preset" && !(resolvedUrl || config.url?.trim())) {
-      return false;
-    }
-    if (config.type === "tts" && !config.text?.trim()) {
-      return false;
-    }
+    if (!isCalloutPlayable(config, resolvedUrl)) return false;
 
     const desc = describeAudioConfig(config, resolvedUrl);
 
@@ -497,8 +475,8 @@ export class AudioService implements OnDestroy {
       return true;
     }
 
-    // Channel BUSY: urgent callout breaks through cooldown or preempts/queues
-    if (priority === "urgent") {
+    // Channel BUSY: urgent/critical callout breaks through cooldown or preempts/queues
+    if (AUDIO_PRIORITY_WEIGHT[priority] >= AUDIO_PRIORITY_WEIGHT.urgent) {
       return this.handleUrgentCalloutWhenBusy(
         config,
         priority,

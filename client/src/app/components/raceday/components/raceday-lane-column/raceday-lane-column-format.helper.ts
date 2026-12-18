@@ -3,6 +3,10 @@ import { RacedayFormatUtils } from "@app/components/raceday/utils/raceday-format
 import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import { LaneColumnWidgetSettings } from "@app/models/settings";
 import { DriverHeatData } from "@app/race/driver_heat_data";
+import {
+  resolveBadgeIndicatorDisplayText,
+  resolveBadgeIndicatorSpec,
+} from "@app/utils/badge-indicator.utils";
 
 import {
   formatAdjustedLapValue,
@@ -20,23 +24,12 @@ export function resolveLaneColumnBadgeIndicatorValue(
   settings: LaneColumnWidgetSettings,
   anchorCfg?: any,
 ): string | null {
-  const isMinLap =
-    columnKey === "minLapTimeIndicator" ||
-    columnKey.startsWith("minLapTimeIndicator");
-  const isDrift =
-    !isMinLap &&
-    (columnKey === "driftIndicator" || columnKey.startsWith("driftIndicator"));
-  if (!isMinLap && !isDrift) return null;
+  const spec = resolveBadgeIndicatorSpec(columnKey);
+  if (!spec) return null;
 
-  const isActive = isMinLap ? hd?.isMinLapTime : hd?.isLastLapDrift;
-  if (!parent?.isUIEditorMode?.() && !isActive) return "";
-  const customText = isMinLap
-    ? anchorCfg?.minLapTimeText || settings.minLapTimeText
-    : anchorCfg?.driftText || settings.driftText;
-  const i18nKey = isMinLap ? "RD_MIN_LAP_TIME" : "RD_DRIFT_LAP";
-  const fallback = isMinLap ? "MIN LAP" : "DRIFT";
-  return (
-    customText || parent?.translationService?.translate?.(i18nKey) || fallback
+  if (!parent?.isUIEditorMode?.() && !spec.isDriverActive(hd)) return "";
+  return resolveBadgeIndicatorDisplayText(spec, anchorCfg, settings, (k) =>
+    parent?.translationService?.translate?.(k),
   );
 }
 

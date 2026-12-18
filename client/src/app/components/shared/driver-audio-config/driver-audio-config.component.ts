@@ -1,4 +1,10 @@
-import { Component, input, output } from "@angular/core";
+import {
+  ChangeDetectorRef,
+  Component,
+  inject,
+  input,
+  output,
+} from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import {
   DriverAudioSlot,
@@ -23,6 +29,8 @@ import {
   imports: [FormsModule, AudioSelectorComponent, TranslatePipe],
 })
 export class DriverAudioConfigComponent {
+  private cdr = inject(ChangeDetectorRef);
+
   driver = input<any>(undefined);
   overrides = input<{ [key: string]: AudioConfig }>({});
   isOverrideMode = input<boolean>(false);
@@ -34,6 +42,8 @@ export class DriverAudioConfigComponent {
   groupIds = input<readonly string[] | null>(null);
   /** The group titles above each group; off when a card around it already names the group. */
   showGroupTitles = input<boolean>(true);
+  /** Whether to show the per-component "Set All to None" action in normal mode. */
+  showSetAllNone = input<boolean>(true);
 
   driverAudioChange = output<{
     key: string;
@@ -43,13 +53,35 @@ export class DriverAudioConfigComponent {
   overrideChange = output<{ key: string; config: AudioConfig | null }>();
   assetSelected = output<any>();
   resetAllOverrides = output<void>();
+  setAllOverridesToNone = output<{ [key: string]: AudioConfig }>();
+  setAllDriverAudioToNone = output<void>();
 
   readonly groups: readonly DriverAudioConfigGroup[] = DRIVER_AUDIO_GROUPS;
 
   /** The groups to show: all of them, or the ones named in groupIds. */
   visibleGroups(): readonly DriverAudioConfigGroup[] {
     const ids = this.groupIds();
-    return ids ? this.groups.filter((g) => ids.includes(g.groupId)) : this.groups;
+    return ids
+      ? this.groups.filter((g) => ids.includes(g.groupId))
+      : this.groups;
+  }
+
+  private getAllItems(): DriverAudioConfigItem[] {
+    return this.visibleGroups().flatMap((group) => group.items);
+  }
+
+  getSetAllNoneId(): string {
+    const prefix = this.idPrefix();
+    return prefix
+      ? `${prefix}-set-all-audio-none`
+      : "driver-audio-set-all-none";
+  }
+
+  getResetOverridesId(): string {
+    const prefix = this.idPrefix();
+    return prefix
+      ? `${prefix}-reset-overrides`
+      : "driver-audio-reset-overrides";
   }
 
   getElementId(item: DriverAudioConfigItem): string {
@@ -186,5 +218,52 @@ export class DriverAudioConfigComponent {
   onResetAll(): void {
     if (this.readonly()) return;
     this.resetAllOverrides.emit();
+  }
+
+  canSetAllToNone(): boolean {
+    if (this.readonly()) return false;
+    if (this.isOverrideMode()) {
+      const ov = this.overrides();
+      return this.getAllItems().some(
+        (item) => !ov || !ov[item.key] || ov[item.key].type !== "none",
+      );
+    }
+    const d = this.driver();
+    return (
+      !!d &&
+      this.getAllItems().some((item) => this.getConfig(item).type !== "none")
+    );
+  }
+
+  onSetAllToNone(): void {
+    if (this.readonly() || !this.canSetAllToNone()) return;
+    if (this.isOverrideMode()) {
+      const nextOverrides: { [key: string]: AudioConfig } = {
+        ...(this.overrides() || {}),
+      };
+      for (const item of this.getAllItems()) {
+        const current = this.getConfig(item);
+        if (
+          !nextOverrides[item.key] ||
+          nextOverrides[item.key].type !== "none"
+        ) {
+          nextOverrides[item.key] = { ...current, type: "none" };
+        }
+      }
+      this.setAllOverridesToNone.emit(nextOverrides);
+      this.cdr.detectChanges();
+      return;
+    }
+
+    const d = this.driver();
+    if (!d) return;
+    for (const item of this.getAllItems()) {
+      const current = this.getConfig(item);
+      if (current.type !== "none") {
+        d[item.key] = { ...current, type: "none" };
+      }
+    }
+    this.setAllDriverAudioToNone.emit();
+    this.cdr.detectChanges();
   }
 }

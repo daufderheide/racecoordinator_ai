@@ -19,6 +19,7 @@ import { slideInAnimation } from "@app/utils/animations";
 import { AnalyticsService } from "./analytics.service";
 import { LockOverlayComponent } from "./components/lock-overlay/lock-overlay.component";
 import { AudioUnlockPromptComponent } from "./components/shared/audio-unlock-prompt/audio-unlock-prompt.component";
+import { BugReportModalComponent } from "./components/shared/bug-report-modal/bug-report-modal.component";
 import { HelpOverlayComponent } from "./components/shared/help-overlay/help-overlay.component";
 import { ReplayStatusComponent } from "./components/shared/replay-status/replay-status.component";
 import { ShortcutsSheetComponent } from "./components/shared/shortcuts-sheet/shortcuts-sheet.component";
@@ -43,6 +44,7 @@ import { SettingsService } from "./services/settings.service";
     <app-replay-status></app-replay-status>
     <app-audio-unlock-prompt></app-audio-unlock-prompt>
     <app-shortcuts-sheet></app-shortcuts-sheet>
+    <app-bug-report-modal></app-bug-report-modal>
   `,
   animations: [slideInAnimation],
   styles: [
@@ -54,7 +56,7 @@ import { SettingsService } from "./services/settings.service";
         height: 100dvh;
         min-height: 100dvh;
         overflow: hidden;
-        background-color: #000;
+        background-color: transparent;
       }
     `,
   ],
@@ -65,6 +67,7 @@ import { SettingsService } from "./services/settings.service";
     ReplayStatusComponent,
     AudioUnlockPromptComponent,
     ShortcutsSheetComponent,
+    BugReportModalComponent,
   ],
 })
 export class AppComponent implements OnInit {
@@ -176,6 +179,10 @@ export class AppComponent implements OnInit {
       // Removed forced navigation to /raceday to allow other components to handle updates
     });
 
+    this.initRouteTransitions();
+  }
+
+  private initRouteTransitions() {
     // Pick a random transition once per navigation to stabilize the animation
     let isInitialNavigation = true;
     let lastPath = this.router.url.split("?")[0];
@@ -192,6 +199,14 @@ export class AppComponent implements OnInit {
           isInitialNavigation = false;
           lastPath = newPath;
           return;
+        }
+
+        if (typeof document !== "undefined") {
+          document.documentElement.classList.remove(
+            "rc-results-preload",
+            "rc-raceday-preload",
+            "rc-layout-preload",
+          );
         }
 
         if (newPath !== lastPath) {

@@ -17,6 +17,7 @@ export type MainMenuAction =
   | "seasons"
   | "demo"
   | "layout-editor"
+  | "customize-ui"
   | "assets"
   | "server"
   | "databases"
@@ -24,6 +25,7 @@ export type MainMenuAction =
   | "import-settings"
   | "check-updates"
   | "help-center"
+  | "report-bug"
   | "keyboard-shortcuts"
   | "about";
 
@@ -42,6 +44,7 @@ const ROUTES: Partial<Record<MainMenuAction, string>> = {
   events: "/event-editor",
   seasons: "/season-editor",
   "layout-editor": "/layout-editor",
+  "customize-ui": "/ui-editor",
   assets: "/asset-manager",
   databases: "/database-manager",
 };
@@ -61,6 +64,7 @@ const PAGE_PLACE: Record<string, { menu: string; action?: MainMenuAction }> = {
   "/event-editor": { menu: "setup", action: "events" },
   "/season-editor": { menu: "setup", action: "seasons" },
   "/layout-editor": { menu: "customize", action: "layout-editor" },
+  "/ui-editor": { menu: "settings", action: "customize-ui" },
   "/asset-manager": { menu: "customize", action: "assets" },
   "/database-manager": { menu: "settings", action: "databases" },
 };
@@ -74,9 +78,7 @@ export function mainMenuPlace(
 }
 
 /** Editors that return to the page they were opened from. */
-const WITH_RETURN_URL = new Set<MainMenuAction>([
-  "layout-editor",
-]);
+const WITH_RETURN_URL = new Set<MainMenuAction>(["layout-editor"]);
 
 /**
  * Runs main menu actions. The Race Day Setup page registers a handler while it

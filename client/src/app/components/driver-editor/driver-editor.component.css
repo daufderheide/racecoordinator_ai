@@ -462,3 +462,40 @@
 .club-sync-empty {
   margin: 0;
 }
+
+.sounds-group-band {
+  align-items: center;
+}
+
+.sounds-group-band .btn-set-all-none {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #bae6fd;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.sounds-group-band .btn-set-all-none:not(:disabled):hover {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: #e0f2fe;
+}
+
+.sounds-group-band .btn-set-all-none:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sounds-group-band .btn-set-all-none .material-icons {
+  font-size: 18px;
+}

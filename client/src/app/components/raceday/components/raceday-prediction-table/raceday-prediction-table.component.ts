@@ -11,6 +11,7 @@ import {
   ViewEncapsulation,
 } from "@angular/core";
 import { Router } from "@angular/router";
+import { RacedayWidgetVisibilityHelper } from "@app/components/raceday/components/raceday-absolute-widget/raceday-widget-visibility.helper";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import {
@@ -94,7 +95,10 @@ export class RacedayPredictionTableComponent implements OnInit {
   );
 
   get isExpandWithContent(): boolean {
-    return Boolean(this.widget()?.customSettings?.["expandWithContent"]);
+    return RacedayWidgetVisibilityHelper.isExpandWithContentRuntime(
+      this.widget(),
+      this.parent(),
+    );
   }
 
   get isReviewingPastRace(): boolean {
