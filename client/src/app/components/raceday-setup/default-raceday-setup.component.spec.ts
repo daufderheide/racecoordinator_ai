@@ -50,6 +50,13 @@ import {
   resetMocks,
 } from "@app/testing/unit-test-mocks";
 
+import deJson from "../../../assets/i18n/de.json";
+import enJson from "../../../assets/i18n/en.json";
+import esJson from "../../../assets/i18n/es.json";
+import frJson from "../../../assets/i18n/fr.json";
+import itJson from "../../../assets/i18n/it.json";
+import nlJson from "../../../assets/i18n/nl.json";
+import ptJson from "../../../assets/i18n/pt.json";
 import { DefaultRacedaySetupComponent } from "./default-raceday-setup.component";
 import { DefaultRacedaySetupHarness } from "./testing/default-raceday-setup.harness";
 import {
@@ -2194,6 +2201,33 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(labels[7]).toBe("RM_LABEL_WARMUP_TIME:");
       expect(labels[8]).toBe("RM_LABEL_LAYOUT:");
       expect(labels[9]).toBe("RM_LABEL_TRACK:");
+    });
+
+    it("should define RM_LABEL_HEAT_RANKING across all 7 languages and use Dutch in nl.json", () => {
+      const i18nFiles = [
+        { lang: "en", json: enJson },
+        { lang: "de", json: deJson },
+        { lang: "es", json: esJson },
+        { lang: "fr", json: frJson },
+        { lang: "it", json: itJson },
+        { lang: "nl", json: nlJson },
+        { lang: "pt", json: ptJson },
+      ];
+      for (const { lang, json } of i18nFiles) {
+        const langData = json as Record<string, string>;
+        expect(langData["RM_LABEL_HEAT_RANKING"])
+          .withContext(`Missing RM_LABEL_HEAT_RANKING in ${lang}.json`)
+          .toBeDefined();
+        expect(langData["RM_LABEL_HEAT_RANKING"].trim().length)
+          .withContext(`Empty RM_LABEL_HEAT_RANKING in ${lang}.json`)
+          .toBeGreaterThan(0);
+      }
+      expect((nlJson as Record<string, string>)["RM_LABEL_HEAT_RANKING"]).toBe(
+        "Manche-puntentelling",
+      );
+      expect(
+        (nlJson as Record<string, string>)["RM_LABEL_HEAT_RANKING"],
+      ).not.toBe("Laufranking");
     });
 
     it("should render edit race button on race summary and invoke editSelectedRace when clicked", () => {

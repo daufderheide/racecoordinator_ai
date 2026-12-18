@@ -19,6 +19,13 @@ import { RaceConnectionService } from "@app/services/race-connection.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 
+import deJson from "../../../assets/i18n/de.json";
+import enJson from "../../../assets/i18n/en.json";
+import esJson from "../../../assets/i18n/es.json";
+import frJson from "../../../assets/i18n/fr.json";
+import itJson from "../../../assets/i18n/it.json";
+import nlJson from "../../../assets/i18n/nl.json";
+import ptJson from "../../../assets/i18n/pt.json";
 import { UIEditorComponent } from "./ui-editor.component";
 
 describe("UIEditorComponent", () => {
@@ -228,6 +235,12 @@ describe("UIEditorComponent", () => {
     expect(
       fixture.nativeElement.querySelector("#help-audio-urgent-ttl"),
     ).toBeTruthy();
+    const urgentTtlLabel = fixture.nativeElement.querySelector(
+      "#help-audio-urgent-ttl label",
+    );
+    expect(urgentTtlLabel?.textContent?.trim()).toBe(
+      "UE_LABEL_URGENT_QUEUE_TIMEOUT",
+    );
     expect(
       fixture.nativeElement.querySelector("#help-audio-callout-spacing"),
     ).toBeTruthy();
@@ -240,6 +253,27 @@ describe("UIEditorComponent", () => {
     expect(
       fixture.nativeElement.querySelector("#help-tts-preview"),
     ).toBeTruthy();
+  });
+
+  it("should define UE_LABEL_URGENT_QUEUE_TIMEOUT across all 7 languages", () => {
+    const i18nFiles = [
+      { lang: "en", json: enJson },
+      { lang: "de", json: deJson },
+      { lang: "es", json: esJson },
+      { lang: "fr", json: frJson },
+      { lang: "it", json: itJson },
+      { lang: "nl", json: nlJson },
+      { lang: "pt", json: ptJson },
+    ];
+    for (const { lang, json } of i18nFiles) {
+      const langData = json as Record<string, string>;
+      expect(langData["UE_LABEL_URGENT_QUEUE_TIMEOUT"])
+        .withContext(`Missing UE_LABEL_URGENT_QUEUE_TIMEOUT in ${lang}.json`)
+        .toBeDefined();
+      expect(langData["UE_LABEL_URGENT_QUEUE_TIMEOUT"].trim().length)
+        .withContext(`Empty UE_LABEL_URGENT_QUEUE_TIMEOUT in ${lang}.json`)
+        .toBeGreaterThan(0);
+    }
   });
 
   describe("Directory management", () => {
