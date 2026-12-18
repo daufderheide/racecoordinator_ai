@@ -38,7 +38,7 @@ Bepaalt in hoeveel segmenten uw baan is onderverdeeld. Dit heeft twee belangrijk
 
 1. **Gedeeltelijke Rondetelling bij Heat-Einde**:
    - De standaardwaarde **100** staat voor een procentuele verdeling, waarmee wedstrijdleiders deelrondes met twee decimalen nauwkeurig kunnen toekennen (bijv. $14{,}65$ ronden) op basis van de stilstandpositie van de auto na afloop van een tijdheat.
-   - Heeft u fysieke markeringspaaltjes of strepen langs de baan geplaatst, vul dan het exacte aantal markeringen in (bijv. 20 markeringen op een baan van 18 meter). Na de manche noteren baancommissarissen de laatst gepasseerde markering per auto.
+   - Heeft u fysieke markeringspaaltjes of strepen langs de baan geplaatst, vul dan het exacte aantal markeringen in (bijv. 20 markeringen op een baan van 18 meter). Na de heat noteren baancommissarissen de laatst gepasseerde markering per auto.
 2. **Sectortijden / Tussentijden**:
    - Indien tussentijdsensoren zijn geïnstalleerd, bepaalt deze waarde de logische sectorverdeling van het circuit.
 
