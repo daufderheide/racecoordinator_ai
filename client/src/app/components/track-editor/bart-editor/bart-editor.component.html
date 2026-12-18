@@ -136,7 +136,10 @@
             </div>
 
             <!-- Read / Write Channel Sensor Configuration Section -->
-            <div class="config-section">
+            <div
+              class="config-section"
+              [id]="'bart-sensors-' + interfaceIndex()"
+            >
               <div class="section-header" (click)="toggleSection('rw')">
                 <span
                   class="expander-icon"

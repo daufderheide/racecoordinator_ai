@@ -2,7 +2,18 @@
 .rdl-cards-page {
   display: flex;
   flex-direction: column;
-  min-height: 560px;
+}
+
+/* Shuffle and Remove all above Start. */
+.rdl-card-tools {
+  align-self: flex-end;
+  margin-bottom: 6px;
+}
+
+/* The season / ELO tabs fill their panel. */
+.rdl-cards-standings .rdl-standings {
+  flex: 1 1 0;
+  min-height: 0;
 }
 
 .rdl-hero {
@@ -252,7 +263,7 @@
 /* Bottom row: garage | race and season | standings, filling the window */
 .rdl-cards-bottom {
   flex: 1 1 0;
-  min-height: 230px;
+  min-height: 170px;
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -298,7 +309,7 @@
 
 .rdl-card.small {
   height: auto;
-  min-height: 150px;
+  min-height: 132px;
   box-shadow: none;
   cursor: pointer;
 }
@@ -362,4 +373,42 @@
 
 .rdl-card-go ::ng-deep .rdl-go .material-icons {
   font-size: 30px;
+}
+
+/* Short windows: a lower billboard and line-up, so the page still fits. */
+@media (max-height: 820px) {
+  .rdl-hero {
+    height: 150px;
+  }
+
+  .rdl-hero-name {
+    font-size: 32px;
+  }
+
+  .rdl-line-row {
+    margin-top: -48px;
+  }
+
+  .rdl-card {
+    height: 140px;
+    padding-top: 28px;
+  }
+
+  .rdl-card .rdl-card-img {
+    width: 52px;
+    height: 52px;
+  }
+
+  .rdl-cards-bottom {
+    margin-top: 12px;
+  }
+
+  .rdl-card.small {
+    min-height: 116px;
+  }
+}
+
+/* Race and season: the season picker stays reachable on short windows. */
+.rdl-cards-more {
+  overflow-y: auto;
 }

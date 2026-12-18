@@ -4,7 +4,6 @@
   grid-template-rows: minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
-  min-height: 600px;
 }
 
 /* All three steps as tall as the window, growing and shrinking together. */
@@ -26,30 +25,52 @@
   align-content: start;
 }
 
-#rdl-step-race {
+/* Step 2: the race facts take what is left and scroll. */
+#rdl-step-race app-rdl-race-facts {
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
 }
 
+/* Step 3: the season / ELO tabs take what is left. */
+#rdl-step-ready .rdl-standings {
+  flex: 1 1 0;
+  min-height: 120px;
+  margin-top: 10px;
+}
+
+/* Line-up tools sit right of the driver count. */
+#rdl-step-drivers .rdl-h .rdl-sub {
+  margin-right: 4px;
+}
+
+/*
+ * The lanes keep at most about half the column, so the drivers to add
+ * always show below them without scrolling the page.
+ */
 .rdl-lanes {
   display: grid;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.rdl-lanes-fit {
+  flex: 0 1 auto;
+  max-height: 48%;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .rdl-lane {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 56px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
   border-left: 4px solid var(--lc, #38bdf8);
-  background: linear-gradient(
-    90deg,
-    rgba(2, 132, 199, 0.22),
-    rgba(15, 23, 42, 0.7)
-  );
+  background: rgba(15, 23, 42, 0.6);
 }
 
 .rdl-lane.extra {
@@ -75,8 +96,8 @@
 }
 
 .rdl-lane .rdl-avatar {
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
 }
 
 .rdl-lane-who {
@@ -90,8 +111,8 @@
 
 .rdl-check {
   display: grid;
-  gap: 8px;
-  margin: 0 0 14px;
+  gap: 6px;
+  margin: 0 0 12px;
   padding: 0;
   list-style: none;
 }
@@ -100,8 +121,8 @@
   display: flex;
   gap: 10px;
   align-items: center;
-  padding: 9px 12px;
-  border-radius: 10px;
+  padding: 6px 12px;
+  border-radius: 8px;
   background: rgba(15, 23, 42, 0.6);
   border: 1px solid rgba(148, 163, 184, 0.15);
   font-size: 14px;
@@ -117,6 +138,10 @@
 
 .rdl-check .bad {
   color: #f87171;
+}
+
+.rdl-check .info {
+  color: #64748b;
 }
 
 @media (max-width: 1200px) {

@@ -206,7 +206,10 @@
               <div class="pins-config">
                 <!-- Digital Inputs Section -->
                 @if (availableDigitalInputPins.length > 0) {
-                  <div class="config-section">
+                  <div
+                    class="config-section"
+                    [id]="'phidget-inputs-' + interfaceIndex()"
+                  >
                     <div
                       class="section-header digital-in-section-header"
                       (click)="toggleSection('digitalIn')"
@@ -367,7 +370,10 @@
 
                 <!-- Digital Outputs Section -->
                 @if (availableDigitalOutputPins.length > 0) {
-                  <div class="config-section">
+                  <div
+                    class="config-section"
+                    [id]="'phidget-outputs-' + interfaceIndex()"
+                  >
                     <div
                       class="section-header digital-out-section-header"
                       (click)="toggleSection('digitalOut')"

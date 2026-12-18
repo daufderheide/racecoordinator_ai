@@ -4,7 +4,6 @@
   grid-template-rows: minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
-  min-height: 600px;
 }
 
 /* Three columns as tall as the window; lists scroll, the grid grows. */
@@ -21,6 +20,13 @@
 
 .rdl-grid-page .rdl-pool {
   align-content: start;
+}
+
+/* Paddock: drivers on top, the season / ELO tabs below, sharing the room. */
+#rdl-paddock .rdl-standings {
+  flex: 1 1 0;
+  min-height: 120px;
+  margin-top: 10px;
 }
 
 #rdl-grid .rdl-track {

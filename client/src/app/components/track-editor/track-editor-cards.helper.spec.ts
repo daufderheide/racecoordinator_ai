@@ -13,6 +13,7 @@ import {
   phidgetSummary,
   TRACK_CARD_ADD_INTERFACE,
   TRACK_CARD_GENERAL,
+  TRACK_SEARCH_HIGHLIGHT,
   trackGeneralSummary,
   trackInterfaceCards,
   TrackInterfaceLists,
@@ -96,6 +97,16 @@ describe("track-editor-cards.helper", () => {
       ]);
     });
 
+    it("searches the given options and lights up the field found", () => {
+      const options = [
+        { id: "track-scale-select", sectionId: TRACK_CARD_GENERAL, label: "x" },
+      ];
+      const nav = createTrackEditorNav(t, () => options);
+      expect(nav.options).toBe(options);
+      expect(TRACK_SEARCH_HIGHLIGHT).toContain(".control-group");
+      expect(TRACK_SEARCH_HIGHLIGHT).toContain(".wire-group");
+    });
+
     it("backs the old sections object with the cards", () => {
       const nav = createTrackEditorNav(t);
       const sections = navBackedSections(nav);
@@ -138,6 +149,31 @@ describe("track-editor-cards.helper", () => {
       expect(ds[1].ensureSectionsExpanded).toHaveBeenCalled();
       expect(ds[0].ensureSectionsExpanded).not.toHaveBeenCalled();
       expect(arduino[0].ensureSectionsExpanded).not.toHaveBeenCalled();
+    });
+
+    it("lets an Arduino editor open the part holding a found setting", () => {
+      const arduino = jasmine.createSpyObj("arduino", [
+        "ensureSectionsExpanded",
+        "revealOption",
+      ]);
+      const editors: any = { arduinoEditors: { get: () => arduino } };
+      expandInterfaceEditor(
+        "interface-arduino-0",
+        editors,
+        "arduino-wiring-pit-0",
+      );
+      expect(arduino.revealOption).toHaveBeenCalledWith("arduino-wiring-pit-0");
+      expect(arduino.ensureSectionsExpanded).not.toHaveBeenCalled();
+    });
+
+    it("opens the sections of editors that cannot reveal a setting", () => {
+      const ds = editor();
+      expandInterfaceEditor(
+        "interface-ds-0",
+        { dsEditors: { get: () => ds } } as any,
+        "dsType-0",
+      );
+      expect(ds.ensureSectionsExpanded).toHaveBeenCalled();
     });
 
     it("maps trackmate cards to the trakmate editors", () => {

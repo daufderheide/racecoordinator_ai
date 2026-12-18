@@ -1,4 +1,5 @@
-import { Component, inject, input } from "@angular/core";
+import { Component, inject, input, signal } from "@angular/core";
+import { FormsModule } from "@angular/forms";
 import {
   CustomOptionComponent,
   CustomSelectComponent,
@@ -25,7 +26,11 @@ import {
   styles: [":host{display:block;flex:none;padding:0;overflow:visible}"],
   imports: [TranslatePipe, CustomSelectComponent, CustomOptionComponent],
   template: `
-    <div class="rdl-formats" [style.grid-template-columns]="columns()">
+    <div
+      class="rdl-formats"
+      [class.rdl-shrink]="shrink()"
+      [style.grid-template-columns]="columns()"
+    >
       @for (race of cards(); track race.entity_id; let i = $index) {
         <button
           type="button"
@@ -89,6 +94,8 @@ export class RdlRacePickerComponent {
   count = input(4);
   /** Cards per row. */
   perRow = input(2);
+  /** On short windows, show only the first row of cards. */
+  shrink = input(false);
 
   cards(): Race[] {
     return raceChoices(this.host(), this.count());
@@ -220,31 +227,279 @@ export class RdlStartComponent {
   }
 }
 
-/** The season's standings, or the ELO top list when no season is picked. */
+/**
+ * The line-up buttons Classic has, as small icon buttons: add everyone,
+ * remove everyone, shuffle, sort by ELO, and the full roster.
+ */
+@Component({
+  standalone: true,
+  selector: "app-rdl-lineup-tools",
+  styleUrls: ["./raceday-layouts.css"],
+  styles: [
+    ":host{display:inline-flex;flex-direction:row;gap:4px;flex:none;padding:0;overflow:visible}",
+  ],
+  imports: [TranslatePipe],
+  template: `
+    @if (
+      host().unselectedParticipants.length > 0 && host().addAllParticipants
+    ) {
+      <button
+        type="button"
+        class="rdl-tool"
+        id="rdl-add-all"
+        [title]="'RDS_TOOLTIP_ADD_ALL' | translate"
+        [attr.aria-label]="'RDS_TOOLTIP_ADD_ALL' | translate"
+        (click)="host().addAllParticipants!()"
+      >
+        <span class="material-icons" aria-hidden="true">group_add</span>
+      </button>
+    }
+    @if (
+      host().selectedParticipants.length > 0 && host().removeAllParticipants
+    ) {
+      <button
+        type="button"
+        class="rdl-tool"
+        id="rdl-remove-all"
+        [title]="'RDS_TOOLTIP_REMOVE_ALL' | translate"
+        [attr.aria-label]="'RDS_BTN_REMOVE_ALL' | translate"
+        (click)="host().removeAllParticipants!()"
+      >
+        <span class="material-icons" aria-hidden="true">group_remove</span>
+      </button>
+    }
+    @if (
+      host().selectedParticipants.length > 1 && host().randomizeParticipants
+    ) {
+      <button
+        type="button"
+        class="rdl-tool"
+        id="rdl-shuffle"
+        [title]="'RDS_TOOLTIP_RANDOMIZE' | translate"
+        [attr.aria-label]="'RDS_BTN_RANDOMIZE' | translate"
+        (click)="host().randomizeParticipants!()"
+      >
+        <span class="material-icons" aria-hidden="true">shuffle</span>
+      </button>
+    }
+    @if (
+      host().selectedParticipants.length > 1 &&
+      host().eloRankings?.length &&
+      host().sortByRanking
+    ) {
+      <button
+        type="button"
+        class="rdl-tool"
+        id="rdl-sort-elo"
+        [title]="'RDS_TOOLTIP_SORT_BY_RANKING' | translate"
+        [attr.aria-label]="'RDS_TOOLTIP_SORT_BY_RANKING' | translate"
+        (click)="host().sortByRanking!()"
+      >
+        <span class="material-icons" aria-hidden="true">sort</span>
+      </button>
+    }
+    @if (host().openRacingRosterDialog) {
+      <button
+        type="button"
+        class="rdl-tool"
+        id="rdl-roster"
+        [title]="'RDS_TOOLTIP_VIEW_ROSTER' | translate"
+        [attr.aria-label]="'RDS_TOOLTIP_VIEW_ROSTER' | translate"
+        (click)="host().openRacingRosterDialog!()"
+      >
+        <span class="material-icons" aria-hidden="true">visibility</span>
+      </button>
+    }
+  `,
+})
+export class RdlLineupToolsComponent {
+  host = input.required<RacedayLayoutHost>();
+}
+
+/**
+ * Filter the drivers to add by label, like Classic (and sharing its
+ * choice). Only shown when there are driver labels.
+ */
+@Component({
+  standalone: true,
+  selector: "app-rdl-label-filter",
+  styleUrls: ["./raceday-layouts.css"],
+  styles: [
+    ":host{display:block;flex:none;padding:0;overflow:visible}",
+    ".rdl-label-row{display:flex;gap:6px;align-items:center;margin-bottom:10px}",
+  ],
+  imports: [
+    FormsModule,
+    TranslatePipe,
+    CustomSelectComponent,
+    CustomOptionComponent,
+  ],
+  template: `
+    @if (host().driverLabels?.length) {
+      <div class="rdl-label-row">
+        <app-custom-select
+          class="rdl-select rdl-label-select"
+          id="rdl-label-filter"
+          [multiple]="true"
+          [ngModel]="host().selectedAvailableLabelIds ?? []"
+          (ngModelChange)="host().onAvailableLabelFilterChange?.($event)"
+          [placeholder]="'RDS_ALL_LABELS' | translate"
+          [multiCountText]="'RDS_LABELS_SELECTED' | translate"
+          [clearTooltip]="'RDS_CLEAR_LABEL_FILTER' | translate"
+        >
+          <app-custom-option value="">{{
+            "RDS_ALL_LABELS" | translate
+          }}</app-custom-option>
+          @for (label of host().driverLabels; track label.entity_id) {
+            <app-custom-option
+              [value]="label.entity_id"
+              [color]="label.color"
+              >{{ label.name }}</app-custom-option
+            >
+          }
+        </app-custom-select>
+        @if ((host().selectedAvailableLabelIds?.length ?? 0) > 1) {
+          <button
+            type="button"
+            class="rdl-tool rdl-match-mode"
+            id="rdl-label-match-mode"
+            [title]="'RDS_MATCH_MODE' | translate"
+            (click)="host().toggleAvailableLabelMatchMode?.()"
+          >
+            {{
+              (host().availableLabelMatchMode === "all"
+                ? "RDS_MATCH_ALL"
+                : "RDS_MATCH_ANY"
+              ) | translate
+            }}
+          </button>
+        }
+      </div>
+    }
+  `,
+})
+export class RdlLabelFilterComponent {
+  host = input.required<RacedayLayoutHost>();
+}
+
+/** Which tab the standings panel shows; remembered on this PC. */
+export type RdlRankTab = "season" | "elo";
+const RANK_TAB_KEY = "rcai.raceday.rankTab";
+
+/**
+ * The season's standings and the ELO rankings, as two tabs. Season is shown
+ * by default when a season is picked; the choice is remembered.
+ */
 @Component({
   standalone: true,
   selector: "app-rdl-standings",
   styleUrls: ["./raceday-layouts.css"],
-  styles: [":host{display:block;flex:none;padding:0;overflow:visible}"],
-  imports: [SeasonSummaryComponent, EloSummaryComponent],
+  styles: [
+    ":host{display:flex;flex-direction:column;min-height:0;padding:0;overflow:hidden}",
+  ],
+  imports: [
+    TranslatePipe,
+    SeasonSummaryComponent,
+    EloSummaryComponent,
+    CustomSelectComponent,
+    CustomOptionComponent,
+  ],
   template: `
-    @if (host().selectedSeason) {
-      <app-season-summary
-        [season]="host().selectedSeason"
-        [standings]="host().seasonStandings"
-        [compact]="true"
-        [showEdit]="true"
-        (edit)="host().editSelectedSeason()"
-      ></app-season-summary>
-    } @else {
-      <app-elo-summary
-        [rankings]="host().eloRankings"
-        [compact]="true"
-        (explore)="host().openEloExplorer()"
-      ></app-elo-summary>
-    }
+    <div class="rdl-tabs" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        class="rdl-tab"
+        id="rdl-tab-season"
+        [class.active]="tab() === 'season'"
+        [attr.aria-selected]="tab() === 'season'"
+        (click)="setTab('season')"
+      >
+        <span class="material-icons" aria-hidden="true">emoji_events</span
+        >{{ "RDL_SEASON" | translate }}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="rdl-tab"
+        id="rdl-tab-elo"
+        [class.active]="tab() === 'elo'"
+        [attr.aria-selected]="tab() === 'elo'"
+        (click)="setTab('elo')"
+      >
+        <span class="material-icons" aria-hidden="true">leaderboard</span
+        >{{ "RDL_ELO_TAB" | translate }}
+      </button>
+    </div>
+    <div class="rdl-tab-body rdl-scroll" role="tabpanel">
+      @if (tab() === "season") {
+        @if (host().selectedSeason) {
+          <app-season-summary
+            [season]="host().selectedSeason"
+            [standings]="host().seasonStandings"
+            [compact]="true"
+            [showEdit]="true"
+            (edit)="host().editSelectedSeason()"
+          ></app-season-summary>
+        } @else {
+          <p class="rdl-empty-note">{{ "RDL_NO_SEASON_NOTE" | translate }}</p>
+          @if (host().seasons.length) {
+            <app-custom-select
+              class="rdl-select"
+              [value]="''"
+              [title]="'RDL_SEASON' | translate"
+              (change)="pickSeason($event)"
+            >
+              <app-custom-option value="">{{
+                "RDL_NO_SEASON" | translate
+              }}</app-custom-option>
+              @for (season of host().seasons; track season.entity_id) {
+                <app-custom-option [value]="season.entity_id">{{
+                  season.name
+                }}</app-custom-option>
+              }
+            </app-custom-select>
+          }
+        }
+      } @else {
+        <app-elo-summary
+          [rankings]="host().eloRankings"
+          [compact]="true"
+          (explore)="host().openEloExplorer()"
+        ></app-elo-summary>
+      }
+    </div>
   `,
 })
 export class RdlStandingsComponent {
   host = input.required<RacedayLayoutHost>();
+  /** The tab the user picked, or null to follow the season. */
+  private readonly picked = signal<RdlRankTab | null>(readRankTab());
+
+  tab(): RdlRankTab {
+    return this.picked() ?? (this.host().selectedSeason ? "season" : "elo");
+  }
+
+  setTab(tab: RdlRankTab): void {
+    this.picked.set(tab);
+    try {
+      localStorage.setItem(RANK_TAB_KEY, tab);
+    } catch {
+      /* private mode: just not remembered */
+    }
+  }
+
+  pickSeason(id: string): void {
+    const season = this.host().seasons.find((s) => s.entity_id === id);
+    this.host().selectSeason(season);
+  }
+}
+
+function readRankTab(): RdlRankTab | null {
+  try {
+    const v = localStorage.getItem(RANK_TAB_KEY);
+    return v === "season" || v === "elo" ? v : null;
+  } catch {
+    return null;
+  }
 }

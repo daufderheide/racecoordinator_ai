@@ -11,15 +11,18 @@ import {
   idOf,
   laneColor,
   laneCount,
-  matchesSearch,
   onAvatarError,
+  poolOf,
   raceChoices,
   RacedayLayoutHost,
   raceFacts,
   raceImage,
 } from "./raceday-layout";
 import { RdlDrag } from "./rdl-drag";
+import { RdlKeys } from "./rdl-keys";
 import {
+  RdlLabelFilterComponent,
+  RdlLineupToolsComponent,
   RdlRacePickerComponent,
   RdlStandingsComponent,
   RdlStartComponent,
@@ -40,6 +43,8 @@ import {
     RdlRacePickerComponent,
     RdlStandingsComponent,
     RdlStartComponent,
+    RdlLineupToolsComponent,
+    RdlLabelFilterComponent,
   ],
 })
 export class CardsLayoutComponent {
@@ -51,7 +56,15 @@ export class CardsLayoutComponent {
   private readonly t = inject(TranslationService);
 
   search = "";
+  /** Whether the "Find a driver" box has the keyboard. */
+  searchFocused = false;
   readonly idOf = idOf;
+  /** Up/Down/Enter in the search box, Delete on a lane card: like Classic. */
+  readonly keys = new RdlKeys(
+    () => this.host(),
+    () => this.garage(),
+    () => (this.search = ""),
+  );
 
   lanes(): number {
     return laneCount(this.host());
@@ -99,9 +112,7 @@ export class CardsLayoutComponent {
   }
 
   garage(): Participant[] {
-    return this.host().unselectedParticipants.filter((p) =>
-      matchesSearch(this.host(), p, this.search),
-    );
+    return poolOf(this.host(), this.search, this.t);
   }
 
   color(i: number): string {

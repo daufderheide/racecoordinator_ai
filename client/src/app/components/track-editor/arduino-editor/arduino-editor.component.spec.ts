@@ -1543,6 +1543,32 @@ describe("ArduinoEditorComponent", () => {
       expect(component.sectionsExpanded.leds).toBeTrue();
     });
 
+    it("reveals a folded wiring group found by the search", () => {
+      fixture.detectChanges();
+      const wiring = (component as any).wiringView;
+      expect(wiring).toBeTruthy();
+      const unfold = spyOn(wiring, "unfold").and.callThrough();
+      component.revealOption("arduino-wiring-pit-0");
+      expect(unfold).toHaveBeenCalledWith("pit");
+      expect(component.sectionsExpanded.main).toBeTrue();
+      expect(component.showAllPins).toBeFalse();
+    });
+
+    it("opens the pin-by-pin grid when the search finds it", () => {
+      component.revealOption("arduino-all-pins-0");
+      expect(component.showAllPins).toBeTrue();
+    });
+
+    it("shows hints while no pin is set for voltage dividers or LED strings", () => {
+      const config = component.config()!;
+      config.ledStrings = [];
+      config.analogIds = config.analogIds.map(() => 0);
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector("#arduino-voltage-empty-0")).not.toBeNull();
+      expect(el.querySelector("#arduino-led-empty-0")).not.toBeNull();
+    });
+
     it("should disable RGB LED option with tooltip when legacy sketch without RGB support is connected", () => {
       // Connect with supportsRgbLeds: false
       mockDataService.interfaceEvents$.next({

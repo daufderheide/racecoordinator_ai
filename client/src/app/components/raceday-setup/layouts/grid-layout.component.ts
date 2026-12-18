@@ -18,12 +18,15 @@ import {
   idOf,
   laneColor,
   laneCount,
-  matchesSearch,
   onAvatarError,
+  poolOf,
   RacedayLayoutHost,
 } from "./raceday-layout";
 import { RdlDrag } from "./rdl-drag";
+import { RdlKeys } from "./rdl-keys";
 import {
+  RdlLabelFilterComponent,
+  RdlLineupToolsComponent,
   RdlRaceFactsComponent,
   RdlRacePickerComponent,
   RdlStandingsComponent,
@@ -46,6 +49,8 @@ import {
     RdlRaceFactsComponent,
     RdlStartComponent,
     RdlStandingsComponent,
+    RdlLineupToolsComponent,
+    RdlLabelFilterComponent,
   ],
 })
 export class GridLayoutComponent implements AfterViewInit, OnDestroy {
@@ -53,7 +58,15 @@ export class GridLayoutComponent implements AfterViewInit, OnDestroy {
   private readonly t = inject(TranslationService);
 
   search = "";
+  /** Whether the "Find a driver" box has the keyboard. */
+  searchFocused = false;
   readonly idOf = idOf;
+  /** Up/Down/Enter in the search box, Delete on a grid box: like Classic. */
+  readonly keys = new RdlKeys(
+    () => this.host(),
+    () => this.available(),
+    () => (this.search = ""),
+  );
 
   lanes(): number {
     return laneCount(this.host());
@@ -110,9 +123,7 @@ export class GridLayoutComponent implements AfterViewInit, OnDestroy {
   }
 
   available(): Participant[] {
-    return this.host().unselectedParticipants.filter((p) =>
-      matchesSearch(this.host(), p, this.search),
-    );
+    return poolOf(this.host(), this.search, this.t);
   }
 
   status(): { ready: boolean; text: string } {

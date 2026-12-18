@@ -9,10 +9,17 @@
     <input
       class="rdl-search"
       type="search"
+      id="rdl-driver-search"
       [(ngModel)]="search"
+      (ngModelChange)="keys.onSearchChanged()"
+      (keydown)="keys.onSearchKey($event)"
+      (focus)="searchFocused = true"
+      (blur)="searchFocused = false"
       [placeholder]="'RDL_FIND_DRIVER' | translate"
+      [title]="'RDL_KEYS_HINT' | translate"
       autocomplete="off"
     />
+    <app-rdl-label-filter [host]="host()"></app-rdl-label-filter>
     <div
       class="rdl-pool one-col rdl-scroll"
       [class.rdl-list-drop]="drag.overPool"
@@ -20,10 +27,12 @@
       (dragleave)="drag.leaveList()"
       (drop)="drag.dropOnList($event)"
     >
-      @for (p of available(); track idOf(p)) {
+      @for (p of available(); track idOf(p); let i = $index) {
         <button
           type="button"
           class="rdl-drv"
+          [class.kb-active]="searchFocused && keys.isActive(i)"
+          [attr.data-rdl-pool-index]="i"
           draggable="true"
           (dragstart)="dragPool($event, p)"
           (dragend)="dragEnd()"
@@ -47,7 +56,7 @@
       }
     </div>
     <app-rdl-standings
-      class="rdl-standings rdl-scroll"
+      class="rdl-standings"
       [host]="host()"
     ></app-rdl-standings>
   </section>
@@ -65,6 +74,7 @@
                 lanes: lanes(),
               }
       }}</span>
+      <app-rdl-lineup-tools [host]="host()"></app-rdl-lineup-tools>
     </h2>
     <div class="rdl-track" [style.--h]="boxHeight() + 'px'">
       <div class="rdl-gstate" [class.ready]="status().ready" aria-live="polite">
@@ -82,6 +92,10 @@
                 class="rdl-slot"
                 [class.over]="overSlot === slot.index"
                 [style.--lc]="color(slot.index)"
+                tabindex="0"
+                [attr.data-rdl-lane]="slot.index"
+                [attr.aria-label]="host().getLocalizedName(p)"
+                (keydown)="keys.onLaneKey($event, slot.index, p)"
                 draggable="true"
                 (dragstart)="dragSlot($event, slot.index)"
                 (dragend)="dragEnd()"
@@ -126,6 +140,7 @@
                   class="rdl-x"
                   [title]="'RDL_REMOVE_DRIVER' | translate"
                   [attr.aria-label]="'RDL_REMOVE_DRIVER' | translate"
+                  tabindex="-1"
                   (click)="remove(p)"
                 >
                   <span class="material-icons">close</span>

@@ -245,6 +245,27 @@ describe("EditorCardNav", () => {
       expect(flashSpy).toHaveBeenCalledWith(optEl);
     });
 
+    it("lights up the option's nearest box when a selector is given", () => {
+      const box = document.createElement("div");
+      box.className = "spec-box";
+      const field = document.createElement("input");
+      field.id = "spec-field";
+      box.append(field);
+      document.body.append(box);
+      const nav = make({ highlightClosest: ".spec-box" });
+      nav.openOption({ id: "spec-field", sectionId: "c" } as EditorNavOption);
+      jasmine.clock().tick(1);
+      expect(flashSpy).toHaveBeenCalledWith(box);
+      box.remove();
+    });
+
+    it("lights up the option itself when no box matches the selector", () => {
+      const nav = make({ highlightClosest: ".spec-none" });
+      nav.openOption({ id: "spec-option", sectionId: "c" } as EditorNavOption);
+      jasmine.clock().tick(1);
+      expect(flashSpy).toHaveBeenCalledWith(optEl);
+    });
+
     it("falls back to the option's card when the option has no element", () => {
       const nav = make();
       nav.openOption({ id: "missing", sectionId: "c" } as EditorNavOption);

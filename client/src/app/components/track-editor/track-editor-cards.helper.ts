@@ -1,7 +1,9 @@
 import {
   CardNavGroup,
   EditorCardNav,
+  EditorCardNavConfig,
 } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import { EditorNavOption } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { Lane } from "@app/models/lane";
 import {
   ArduinoConfig,
@@ -82,10 +84,16 @@ export function trackInterfaceSignature(lists: TrackInterfaceLists): string {
   ].join(",");
 }
 
-export function createTrackEditorNav(
+/** The box lit up around a setting found by the search: the field with its label. */
+export const TRACK_SEARCH_HIGHLIGHT =
+  ".control-group, .editor-section, .track-lanes, .wire-group, .config-section, .hw-tile";
+
+/** The Track Editor's menu settings: its cards, where they scroll and how a found setting lights up. */
+export function trackEditorNavConfig(
   translation: TranslationService,
-): EditorCardNav {
-  return new EditorCardNav({
+  options?: () => EditorNavOption[],
+): EditorCardNavConfig {
+  return {
     groups: trackNavGroups({
       arduinoConfigs: [],
       trackmateConfigs: [],
@@ -96,7 +104,16 @@ export function createTrackEditorNav(
     container: ".track-sections-wrapper",
     storageKey: "track_editor_cards",
     translation,
-  });
+    options,
+    highlightClosest: TRACK_SEARCH_HIGHLIGHT,
+  };
+}
+
+export function createTrackEditorNav(
+  translation: TranslationService,
+  options?: () => EditorNavOption[],
+): EditorCardNav {
+  return new EditorCardNav(trackEditorNavConfig(translation, options));
 }
 
 /**
@@ -121,10 +138,14 @@ export function navBackedSections(nav: EditorCardNav): TrackEditorSections {
   return sections;
 }
 
-/** Opens every inner sub-section of an interface's editor, as the old tab strip did. */
+/**
+ * Opens every inner sub-section of an interface's editor, as the old tab strip did. With the id
+ * of a setting found by the search, an Arduino editor also opens the folded part holding it.
+ */
 export function expandInterfaceEditor(
   id: string,
   editors: TrackEditorHelpEditors,
+  optionId?: string,
 ): void {
   const match = id.match(
     /^interface-(arduino|trackmate|phidget|bart|ds)-(\d+)$/,
@@ -138,7 +159,13 @@ export function expandInterfaceEditor(
     bart: editors.bartEditors,
     ds: editors.dsEditors,
   }[match[1] as "arduino" | "trackmate" | "phidget" | "bart" | "ds"];
-  list?.get(index)?.ensureSectionsExpanded();
+  const editor = list?.get(index);
+  if (!editor) return;
+  if (optionId && "revealOption" in editor) {
+    editor.revealOption(optionId);
+  } else {
+    editor.ensureSectionsExpanded();
+  }
 }
 
 /** "6 sections · 1/32" */

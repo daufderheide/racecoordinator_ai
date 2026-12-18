@@ -254,7 +254,10 @@ describe("CardsLayoutComponent", () => {
     });
 
     it("has Start beside the line-up", () => {
-      render({ selectedParticipants: [ann] });
+      render({
+        selectedParticipants: [ann],
+        selectedRace: { entity_id: "r", name: "Sprint" },
+      });
       const start = q(".rdl-card-go #start-race-btn") as HTMLButtonElement;
       expect(start.disabled).toBeFalse();
       start.click();

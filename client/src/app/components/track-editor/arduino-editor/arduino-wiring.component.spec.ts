@@ -54,6 +54,7 @@ function makeHost(): FakeHost {
     config: () => ({ digitalIds: [1], analogIds: [2], hardwareType: 0 }) as any,
     lanes: () => host.laneList,
     isEditMode: () => host.edit,
+    index: () => 0,
     getPinBehavior: (isDigital: boolean, pin: number) =>
       host.behaviors[`${isDigital ? "d" : "a"}${pin}`] ??
       PinBehavior.BEHAVIOR_UNUSED,
@@ -140,12 +141,13 @@ describe("ArduinoWiringComponent", () => {
   });
 
   describe("groups", () => {
-    it("groups the jobs: lap, relays, call buttons, lights", () => {
+    it("groups the jobs: lap, relays, call buttons, lights, reserved", () => {
       expect(component.groups().map((g) => g.key)).toEqual([
         "lap",
         "relay",
         "call",
         "lights",
+        "reserved",
       ]);
       expect(group("lap").rows.map((r) => r.job)).toEqual(["lap_0", "lap_1"]);
       expect(group("relay").rows.map((r) => r.job)).toEqual([
@@ -260,6 +262,69 @@ describe("ArduinoWiringComponent", () => {
     });
   });
 
+  describe("folding", () => {
+    it("opens an optional group that has a pin, and folds it on request", () => {
+      const reserved = group("reserved");
+      expect(reserved.optional).toBeTrue();
+      expect(component.isFolded(reserved)).toBeFalse();
+      component.toggleFold(reserved);
+      expect(component.isFolded(reserved)).toBeTrue();
+      fixture.detectChanges();
+      const block = el.querySelector(
+        "[data-testid='arduino-wiring-reserved']",
+      )!;
+      expect(block.querySelectorAll(".wire-row").length).toBe(0);
+      expect(
+        block
+          .querySelector("[data-testid='arduino-wiring-toggle-reserved']")!
+          .getAttribute("aria-expanded"),
+      ).toBe("false");
+    });
+
+    it("folds an optional group without pins until opened", () => {
+      const empty = { optional: true, used: 0, key: "pit" } as WireGroup;
+      expect(component.isFolded(empty)).toBeTrue();
+      component.unfold("pit");
+      expect(component.isFolded(empty)).toBeFalse();
+    });
+
+    it("never folds the main groups by default", () => {
+      expect(component.isFolded(group("lap"))).toBeFalse();
+    });
+
+    it("toggles a group from its header button", () => {
+      const toggle = el.querySelector<HTMLButtonElement>(
+        "[data-testid='arduino-wiring-toggle-reserved']",
+      )!;
+      toggle.click();
+      fixture.detectChanges();
+      expect(component.isFolded(group("reserved"))).toBeTrue();
+    });
+  });
+
+  describe("RGB LED strings", () => {
+    it("keeps a string's settings when it moves to another pin", () => {
+      const ledString = { pin: 2 } as any;
+      const config = {
+        digitalIds: [],
+        analogIds: [],
+        ledStrings: [ledString],
+      } as any;
+      host.config = () => config;
+      const rgbRow = {
+        key: "led_string:d2",
+        job: "led_string",
+        current: "d2",
+      } as WireRow;
+      component.setPin(rgbRow, "a1");
+      expect(ledString.pin).toBe(1001);
+      expect(host.setPinAction.calls.allArgs()).toEqual([
+        [true, 2, ""],
+        [false, 1, "led_string"],
+      ]);
+    });
+  });
+
   describe("live state", () => {
     it("reports a set pin as live when the host says it is active", () => {
       expect(component.isLive(row("lap_0"))).toBeTrue();
@@ -280,7 +345,20 @@ describe("ArduinoWiringComponent", () => {
       expect(
         el.querySelector("[data-testid='arduino-wiring-pin-lap_0']"),
       ).not.toBeNull();
-      expect(el.querySelectorAll(".wire-row").length).toBe(15);
+      expect(el.querySelectorAll(".wire-row").length).toBe(16);
+    });
+
+    it("gives each group an id with the Arduino's number for the search", () => {
+      expect(el.querySelector("#arduino-wiring-lap-0")).not.toBeNull();
+      expect(el.querySelector("#arduino-wiring-reserved-0")).not.toBeNull();
+    });
+
+    it("shows a reserved pin without a live dot", () => {
+      const reserved = el.querySelector(
+        "[data-testid='arduino-wiring-reserved']",
+      )!;
+      expect(reserved.querySelectorAll(".wire-row").length).toBe(1);
+      expect(reserved.querySelector(".wire-live")).toBeNull();
     });
 
     it("marks the live pin and pickers without a pin", () => {

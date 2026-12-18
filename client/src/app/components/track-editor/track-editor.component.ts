@@ -45,6 +45,7 @@ import {
   TrackEditorHelpEditors,
   TrackEditorHelpHelper,
 } from "@app/components/track-editor/track-editor-help.helper";
+import { TrackEditorNav } from "@app/components/track-editor/track-editor-options.helper";
 import {
   TrackEditorPersistenceHelper,
   TrackPersistenceHost,
@@ -263,12 +264,6 @@ export class TrackEditorComponent
     return Cards.trackInterfaceCards(this.interfaceLists).length > 0;
   }
 
-  /** A menu entry: opens and scrolls to its card; an interface also opens its sub-sections. */
-  onNavItem(id: string) {
-    Cards.expandInterfaceEditor(id, this.getHelpEditors());
-    this.nav.openSection(id);
-  }
-
   constructor(
     public dataService: DataService,
     public cdr: ChangeDetectorRef,
@@ -283,7 +278,8 @@ export class TrackEditorComponent
     public logger: LoggerService,
     public navigationService: NavigationService,
   ) {
-    this.nav = Cards.createTrackEditorNav(this.translationService);
+    // Menu entries and search results also open the part of an interface's editor they point at.
+    this.nav = new TrackEditorNav(this.translationService, this);
     this.sectionsExpanded = Cards.navBackedSections(this.nav);
     this.undoManager = new UndoManager<Track>(
       {

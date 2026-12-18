@@ -76,10 +76,15 @@
         <app-editor-section-nav
           id="track-editor-nav"
           [groups]="nav.groups"
+          [options]="nav.options"
           [activeId]="nav.activeSectionId"
+          [activeOptionId]="nav.activeOptionId"
           [collapsible]="true"
+          [searchPlaceholderKey]="'RE_NAV_SEARCH'"
+          [noMatchKey]="'RE_NAV_NO_MATCH'"
           [(collapsed)]="nav.navCollapsed"
-          (itemClicked)="onNavItem($event)"
+          (itemClicked)="nav.openSection($event)"
+          (optionClicked)="nav.openOption($event)"
         ></app-editor-section-nav>
       </div>
 
@@ -330,11 +335,7 @@
               </div>
             }
 
-            @for (
-              config of arduinoConfigs;
-              track i;
-              let i = $index
-            ) {
+            @for (config of arduinoConfigs; track i; let i = $index) {
               <app-editor-section
                 [sectionId]="'interface-arduino-' + i"
                 variant="card"
@@ -372,11 +373,7 @@
               </app-editor-section>
             }
 
-            @for (
-              config of trackmateConfigs;
-              track i;
-              let i = $index
-            ) {
+            @for (config of trackmateConfigs; track i; let i = $index) {
               <app-editor-section
                 [sectionId]="'interface-trackmate-' + i"
                 variant="card"
@@ -413,11 +410,7 @@
               </app-editor-section>
             }
 
-            @for (
-              config of phidgetConfigs;
-              track i;
-              let i = $index
-            ) {
+            @for (config of phidgetConfigs; track i; let i = $index) {
               <app-editor-section
                 [sectionId]="'interface-phidget-' + i"
                 variant="card"
@@ -457,11 +450,7 @@
               </app-editor-section>
             }
 
-            @for (
-              config of bartConfigs;
-              track i;
-              let i = $index
-            ) {
+            @for (config of bartConfigs; track i; let i = $index) {
               <app-editor-section
                 [sectionId]="'interface-bart-' + i"
                 variant="card"
@@ -505,11 +494,7 @@
               </app-editor-section>
             }
 
-            @for (
-              config of dsConfigs;
-              track i;
-              let i = $index
-            ) {
+            @for (config of dsConfigs; track i; let i = $index) {
               <app-editor-section
                 [sectionId]="'interface-ds-' + i"
                 variant="card"

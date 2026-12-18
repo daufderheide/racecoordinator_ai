@@ -6,6 +6,8 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 12px;
+  /* Folded groups stay as short as their header. */
+  align-items: start;
 }
 
 .wire-group {
@@ -84,4 +86,61 @@
 
 .wire-pin.none {
   opacity: 0.7;
+}
+
+.wire-group.folded {
+  padding-bottom: 2px;
+}
+
+.wire-group-toggle {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wire-group-toggle h5 {
+  margin-bottom: 8px;
+}
+
+.wire-group-toggle:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.wire-used {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #334155;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.wire-chevron {
+  margin-left: auto;
+}
+
+.wire-group h5 .wire-chevron {
+  color: #94a3b8;
+}
+
+/* Settings search: the group found briefly lights up. */
+.wire-group.option-search-highlight {
+  box-shadow:
+    0 0 0 2px rgba(56, 189, 248, 0.85),
+    0 0 18px rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.1);
+  transition:
+    box-shadow 0.25s ease,
+    background 0.25s ease;
 }

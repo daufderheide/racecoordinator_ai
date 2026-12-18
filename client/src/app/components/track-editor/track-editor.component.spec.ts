@@ -1298,6 +1298,39 @@ describe("TrackEditorComponent", () => {
       expect(card.querySelector(".add-lane-band")).toBeTruthy();
     });
 
+    it("searches the track's settings, the interfaces' ones included", () => {
+      component.arduinoConfigs = [{} as any];
+      component.ngDoCheck();
+      const ids = component.nav.options.map((o) => o.id);
+      expect(ids).toContain("track-scale-select");
+      expect(ids).toContain("arduino-wiring-reserved-0");
+      expect(
+        component.nav.options.find((o) => o.id === "arduino-com-port-0")
+          ?.sectionId,
+      ).toBe("interface-arduino-0");
+    });
+
+    it("opens a found setting's card and the part of the editor holding it", () => {
+      jasmine.clock().install();
+      const arduino = jasmine.createSpyObj("arduino", [
+        "ensureSectionsExpanded",
+        "revealOption",
+      ]);
+      (component as any).arduinoEditors = { get: () => arduino };
+      component.nav.openOption({
+        id: "arduino-wiring-pit-0",
+        sectionId: "interface-arduino-0",
+        label: "Pits",
+      });
+      expect(arduino.revealOption).toHaveBeenCalledWith("arduino-wiring-pit-0");
+      expect(component.nav.isOpen("interface-arduino-0")).toBeTrue();
+      expect(component.nav.activeOptionId).toBe("arduino-wiring-pit-0");
+      component.nav.openSection("interface-arduino-0");
+      expect(arduino.ensureSectionsExpanded).toHaveBeenCalled();
+      jasmine.clock().tick(1);
+      jasmine.clock().uninstall();
+    });
+
     it("should allow toggling sections when in read-only mode", () => {
       component.isEditMode = false;
       component.sectionsExpanded["lanes"] = true;

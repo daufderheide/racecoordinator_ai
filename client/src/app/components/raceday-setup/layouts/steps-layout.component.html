@@ -11,8 +11,9 @@
                 lanes: lanes(),
               }
       }}</span>
+      <app-rdl-lineup-tools [host]="host()"></app-rdl-lineup-tools>
     </h2>
-    <div class="rdl-lanes">
+    <div class="rdl-lanes rdl-lanes-fit">
       @for (row of rows(); track row.index) {
         @if (row.p; as p) {
           <div
@@ -20,6 +21,10 @@
             [class.extra]="row.index >= lanes()"
             [class.rdl-drop-over]="drag.overSlot === row.index"
             [style.--lc]="color(row.index)"
+            tabindex="0"
+            [attr.data-rdl-lane]="row.index"
+            [attr.aria-label]="host().getLocalizedName(p)"
+            (keydown)="keys.onLaneKey($event, row.index, p)"
             draggable="true"
             (dragstart)="drag.slot($event, row.index)"
             (dragend)="drag.end()"
@@ -62,6 +67,7 @@
               class="rdl-x"
               [title]="'RDL_REMOVE_DRIVER' | translate"
               [attr.aria-label]="'RDL_REMOVE_DRIVER' | translate"
+              tabindex="-1"
               (click)="remove(p)"
             >
               <span class="material-icons">close</span>
@@ -86,10 +92,17 @@
     <input
       class="rdl-search"
       type="search"
+      id="rdl-driver-search"
       [(ngModel)]="search"
+      (ngModelChange)="keys.onSearchChanged()"
+      (keydown)="keys.onSearchKey($event)"
+      (focus)="searchFocused = true"
+      (blur)="searchFocused = false"
       [placeholder]="'RDL_FIND_DRIVER' | translate"
+      [title]="'RDL_KEYS_HINT' | translate"
       autocomplete="off"
     />
+    <app-rdl-label-filter [host]="host()"></app-rdl-label-filter>
     <div class="rdl-label">{{ "RDL_TAP_TO_ADD" | translate }}</div>
     <div
       class="rdl-pool rdl-scroll"
@@ -98,10 +111,12 @@
       (dragleave)="drag.leaveList()"
       (drop)="drag.dropOnList($event)"
     >
-      @for (p of available(); track idOf(p)) {
+      @for (p of available(); track idOf(p); let i = $index) {
         <button
           type="button"
           class="rdl-drv rdl-draggable"
+          [class.kb-active]="searchFocused && keys.isActive(i)"
+          [attr.data-rdl-pool-index]="i"
           draggable="true"
           (dragstart)="drag.pool($event, p)"
           (dragend)="drag.end()"
@@ -141,7 +156,11 @@
         </button>
       }
     </h2>
-    <app-rdl-race-picker [host]="host()" [count]="4"></app-rdl-race-picker>
+    <app-rdl-race-picker
+      [host]="host()"
+      [count]="4"
+      [shrink]="true"
+    ></app-rdl-race-picker>
     <div class="rdl-label">{{ "RDL_WHAT_HAPPENS" | translate }}</div>
     <app-rdl-race-facts [host]="host()"></app-rdl-race-facts>
   </section>
@@ -165,7 +184,7 @@
     </ul>
     <app-rdl-start [host]="host()"></app-rdl-start>
     <app-rdl-standings
-      class="rdl-standings rdl-scroll"
+      class="rdl-standings"
       [host]="host()"
     ></app-rdl-standings>
   </section>
