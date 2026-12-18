@@ -203,6 +203,11 @@ export abstract class LayoutEditorBase {
 
   getPreviewCanvasHeight(ui?: CustomUI): number {
     const target = ui || this.editingLayout;
+    const racedayHeight =
+      !this.isEditMode && (this as any).racedayComp?.editorCanvasHeight;
+    if (typeof racedayHeight === "number" && racedayHeight > 0) {
+      return racedayHeight;
+    }
     return target ? getPreviewCanvasHeight(target) : 1080;
   }
 
@@ -218,9 +223,13 @@ export abstract class LayoutEditorBase {
   }
 
   getPreviewContainerHeight(): number {
-    return this.editingLayout
-      ? getPreviewContainerHeight(this.editingLayout, this.layoutZoom, this)
-      : 562;
+    if (!this.editingLayout) return 562;
+    const racedayHeight =
+      !this.isEditMode && (this as any).racedayComp?.editorCanvasHeight;
+    if (typeof racedayHeight === "number" && racedayHeight > 0) {
+      return racedayHeight * this.getPreviewScaleNumber();
+    }
+    return getPreviewContainerHeight(this.editingLayout, this.layoutZoom, this);
   }
 
   getPreviewScale(): string {

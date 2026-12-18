@@ -54,7 +54,14 @@ export class RacedayRuntimeFlowHelper {
     baseHeight: number;
     dynamicHeight: boolean;
   } {
-    const source = host.currentRacedayLayout || host.layout;
+    const isUiEditor = Boolean(
+      typeof host?.isUIEditorMode === "function"
+        ? host.isUIEditorMode()
+        : host?.isUIEditorMode,
+    );
+    const source = isUiEditor
+      ? host.layout || host.currentRacedayLayout
+      : host.currentRacedayLayout || host.layout;
     if (!host._flowBaseWidgets && source?.widgets) {
       host._flowBaseWidgets = deepCopy(source.widgets);
       host._flowBaseHeight = Number(source.baseHeight) || 1080;
@@ -462,12 +469,13 @@ export class RacedayRuntimeFlowHelper {
       baseHeight,
       dynamicHeight,
     } = this.ensureBaseline(host);
-    const isEditor = Boolean(
-      (typeof host.isUIEditorMode === "function"
+    const isCustomizing = Boolean(host.isLayoutCustomizing);
+    const isUiEditor = Boolean(
+      typeof host.isUIEditorMode === "function"
         ? host.isUIEditorMode()
-        : host.isUIEditorMode) || host.isLayoutCustomizing,
+        : host.isUIEditorMode,
     );
-    if (isEditor) {
+    if (isCustomizing) {
       const noFlow: RuntimeFlowResult = {
         nonGridWidgets: baseWidgets.filter(
           (w) => !w.customSettings?.["gridId"],
@@ -491,9 +499,11 @@ export class RacedayRuntimeFlowHelper {
       return result;
     }
 
-    const needsScaleSync =
-      (host.layout && host.layout.baseHeight !== result.effectiveBaseHeight) ||
-      host.dashboardHeight !== result.effectiveBaseHeight;
+    const needsScaleSync = isUiEditor
+      ? host._flowLastResult?.effectiveBaseHeight !== result.effectiveBaseHeight
+      : (host.layout &&
+          host.layout.baseHeight !== result.effectiveBaseHeight) ||
+        host.dashboardHeight !== result.effectiveBaseHeight;
 
     if (needsScaleSync && deferScaleUpdate) {
       if (!host._flowLastResult) {
@@ -519,11 +529,19 @@ export class RacedayRuntimeFlowHelper {
     }
 
     host._flowLastResult = result;
-    if (host.layout && host.layout.baseHeight !== result.effectiveBaseHeight) {
-      host.layout.baseHeight = result.effectiveBaseHeight;
-    }
-    if (needsScaleSync) {
-      host.updateScale?.();
+    if (!isUiEditor) {
+      if (
+        host.layout &&
+        host.layout.baseHeight !== result.effectiveBaseHeight
+      ) {
+        host.layout.baseHeight = result.effectiveBaseHeight;
+      }
+      if (needsScaleSync) {
+        host.updateScale?.();
+        host.cdr?.markForCheck?.();
+      }
+    } else if (needsScaleSync) {
+      host.flowHeightChanged?.emit?.();
       host.cdr?.markForCheck?.();
     }
     return result;

@@ -107,7 +107,6 @@ import { RacedayModalsComponent } from "./components/raceday-modals/raceday-moda
 import { RacedayGridDescriptor } from "./helpers/raceday-grid-descriptor.helper";
 import { RacedayInitSetupHelper } from "./helpers/raceday-init-setup.helper";
 import { RacedayLongTaskMonitor } from "./helpers/raceday-long-task-monitor.helper";
-import { RacedayRaceLifecycleHelper } from "./helpers/raceday-race-lifecycle.helper";
 import { RacedayRecordsStatsHelper } from "./helpers/raceday-records-stats.helper";
 import {
   EloRatingScope,
@@ -115,7 +114,6 @@ import {
   RacedayWindowContextHelper,
   WindowRole,
 } from "./helpers/raceday-window-context.helper";
-import { LaneGridAnimationHelper } from "./utils/lane-grid-animation.helper";
 import {
   LaneGridBounds,
   LaneGridReplicationHelper,
@@ -490,8 +488,17 @@ export class DefaultRacedayComponent
     });
     effect(() => {
       const customizing = this.layoutCustomizing();
-      if (customizing && this.isUIEditorMode()) {
-        this.ensureToolboxVisible();
+      if (this.isUIEditorMode()) {
+        if (this.lastLayoutCustomizingInput !== customizing) {
+          this.lastLayoutCustomizingInput = customizing;
+          this.resetRuntimeFlowBaseline();
+          this.invalidateGridCache();
+          this.flowHeightChanged.emit();
+          this.cdr.markForCheck();
+        }
+        if (customizing) {
+          this.ensureToolboxVisible();
+        }
       }
     });
     effect(() => {
@@ -554,6 +561,8 @@ export class DefaultRacedayComponent
   isUIEditorMode = input<boolean>(false);
   isPracticeLayoutEditor = input<boolean>(false);
   layoutCustomizing = input<boolean | undefined>(undefined);
+  flowHeightChanged = output<void>();
+  private lastLayoutCustomizingInput: boolean | undefined = undefined;
   inputLaneIndex = input<number | undefined>(undefined);
   inputDriverId = input<string | undefined>(undefined);
   inputWindowRole = input<WindowRole | undefined>(undefined);
@@ -752,6 +761,7 @@ export class DefaultRacedayComponent
 
   public syncLayoutFromEditor(newLayout: LayoutConfig): void {
     if (newLayout) {
+      this.resetRuntimeFlowBaseline();
       this.invalidateGridCache();
       this.layout = JSON.parse(JSON.stringify(newLayout));
       if (this.layout.widgets) {
@@ -761,6 +771,7 @@ export class DefaultRacedayComponent
           );
       }
       this.loadColumns();
+      this.flowHeightChanged.emit();
       this.cdr.markForCheck();
     }
   }
@@ -825,6 +836,7 @@ export class DefaultRacedayComponent
           this.layoutEditorPosition = clamped;
         }
       }
+      this.resetRuntimeFlowBaseline();
       if (this.currentRacedayLayout?.widgets) {
         this.invalidateGridCache();
         this.layout = JSON.parse(JSON.stringify(this.currentRacedayLayout));
@@ -935,67 +947,7 @@ export class DefaultRacedayComponent
   }
 
   ngOnDestroy() {
-    RacedayWindowContextHelper.clearInitialDataSafetyTimer(this);
-    RacedayLongTaskMonitor.stop(this);
-    RacedayRaceLifecycleHelper.cancelScheduledGo(this);
-    if (this.countdownOverlayTimeout) {
-      clearTimeout(this.countdownOverlayTimeout);
-      this.countdownOverlayTimeout = null;
-    }
-    RacedayInitSetupHelper.teardownVisualViewport(this);
-    LaneGridAnimationHelper.reset();
-    this.lapHighlightTimers.forEach((timer) => clearTimeout(timer));
-    this.lapHighlightTimers.clear();
-    this.highlightedDrivers.clear();
-    this.audioService.reset();
-    if (
-      typeof window !== "undefined" &&
-      window.visualViewport &&
-      typeof window.visualViewport.removeEventListener === "function" &&
-      this.visualViewportHandler
-    ) {
-      window.visualViewport.removeEventListener(
-        "resize",
-        this.visualViewportHandler,
-      );
-      window.visualViewport.removeEventListener(
-        "scroll",
-        this.visualViewportHandler,
-      );
-    }
-
-    if (this.isUIEditorMode()) {
-      this.isDestroyed = true;
-      this.subscriptions.forEach((sub) => sub.unsubscribe());
-      this.subscriptions = [];
-      return;
-    }
-
-    if (this.viewerRaceEndedHandler) {
-      this.viewerRaceEndedHandler.stopListening();
-    }
-    this.isDestroyed = true;
-    const currentNav = this.router.getCurrentNavigation();
-    let destUrl = this.pendingNavigationUrl || this.router.url || "";
-    if (currentNav && currentNav.extractedUrl) {
-      destUrl = currentNav.extractedUrl.toString();
-    }
-    const isNavigatingToSetup = destUrl.includes("raceday-setup");
-    if (
-      isNavigatingToSetup &&
-      !this.raceHasEnded &&
-      this.raceState !== RaceState.RACE_OVER
-    ) {
-      sessionStorage.setItem("skipIntro", "true");
-    }
-    this.raceConnectionService.disconnect(isNavigatingToSetup);
-
-    this.subscriptions.forEach((sub) => sub.unsubscribe());
-    this.subscriptions = [];
-
-    if (!this.childWindowManagerService.isRacePreservingRoute(destUrl)) {
-      this.childWindowManagerService.closeAllWindows();
-    }
+    RacedayInitSetupHelper.destroyComponent(this);
   }
 
   private showInterfaceError(titleKey: string, messageKey: string) {

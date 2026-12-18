@@ -188,7 +188,7 @@ describe("RacedayRuntimeFlowHelper", () => {
     expect(grids[0].bounds.height).toBe(360 + expectedDelta);
   });
 
-  it("should keep at least 1 row height when 0 drivers exist and ignore flow in UI editor mode", () => {
+  it("should keep at least 1 row height when 0 drivers exist, allow view-mode flow without mutating baseHeight, and ignore flow when customizing", () => {
     const emptyHost = buildRaceResultsHost(0);
     const emptyResult = RacedayRuntimeFlowHelper.syncRuntimeFlow(
       emptyHost,
@@ -197,9 +197,21 @@ describe("RacedayRuntimeFlowHelper", () => {
     // Clamped to 1 row: 1 - 4 = -3 * 78 = -234px
     expect(emptyResult.effectiveBaseHeight).toBe(2300 - 3 * 78);
 
-    const editorHost = buildRaceResultsHost(12, true);
+    const viewEditorHost = buildRaceResultsHost(12, true);
+    viewEditorHost.flowHeightChanged = { emit: jasmine.createSpy("emit") };
+    const viewResult = RacedayRuntimeFlowHelper.syncRuntimeFlow(
+      viewEditorHost,
+      false,
+    );
+    expect(viewResult.hasFlow).toBeTrue();
+    expect(viewEditorHost.layout.baseHeight).toBe(2300);
+    expect(viewEditorHost.updateScale).not.toHaveBeenCalled();
+    expect(viewEditorHost.flowHeightChanged.emit).toHaveBeenCalled();
+
+    const customizingHost = buildRaceResultsHost(12, true);
+    customizingHost.isLayoutCustomizing = true;
     const editorResult = RacedayRuntimeFlowHelper.syncRuntimeFlow(
-      editorHost,
+      customizingHost,
       false,
     );
     expect(editorResult.hasFlow).toBeFalse();

@@ -205,12 +205,16 @@ export class RacedayWidgetVisibilityHelper {
     );
   }
 
+  static isParentCustomizing(parent: any): boolean {
+    return Boolean(parent?.isLayoutCustomizing);
+  }
+
   static isExpandWithContentRuntime(
     widget: AbsoluteWidgetNode | null | undefined,
     parent: any,
   ): boolean {
     return (
-      !this.isParentEditorMode(parent) &&
+      !this.isParentCustomizing(parent) &&
       Boolean(widget?.customSettings?.["expandWithContent"])
     );
   }

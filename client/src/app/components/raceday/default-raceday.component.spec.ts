@@ -18976,5 +18976,63 @@ describe("DefaultRacedayComponent", () => {
       expect(boundsChanges[boundsChanges.length - 1].y).toBe(152);
       expect(boundsChanges[boundsChanges.length - 1].height).toBe(2760);
     });
+
+    it("runs dynamic runtime flow in editor view mode and snaps back to authored coordinates in edit mode", () => {
+      const flowLayout: any = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        widgets: [
+          {
+            id: "w-flow",
+            widgetType: "lap-history-list",
+            x: 40,
+            y: 40,
+            width: 800,
+            height: 180,
+            customSettings: { expandWithContent: true },
+          },
+          {
+            id: "w-below",
+            widgetType: "label",
+            x: 40,
+            y: 260,
+            width: 800,
+            height: 200,
+            customSettings: { text: "Below" },
+          },
+        ],
+      };
+
+      const flowEmissions: number[] = [];
+      const sub = component.flowHeightChanged.subscribe(() => {
+        flowEmissions.push(flowEmissions.length + 1);
+      });
+
+      fixture.componentRef.setInput("isUIEditorMode", true);
+      fixture.componentRef.setInput("layoutCustomizing", false);
+      fixture.detectChanges();
+      component.syncLayoutFromEditor(flowLayout);
+      fixture.detectChanges();
+
+      const emissionsBefore = flowEmissions.length;
+      component.onFlowWidgetHeightChange("w-flow", 900);
+      fixture.detectChanges();
+
+      expect(component.layout?.baseHeight).toBe(1080);
+      expect(component.editorCanvasHeight).toBeGreaterThan(1080);
+      expect(flowEmissions.length).toBeGreaterThan(emissionsBefore);
+
+      // Switching to Edit Mode resets runtime flow baseline and snaps back to authored height
+      fixture.componentRef.setInput("layoutCustomizing", true);
+      fixture.detectChanges();
+
+      expect(component.editorCanvasHeight).toBe(1080);
+      expect(
+        component.getNonGridWidgets().find((w: any) => w.id === "w-below")?.y,
+      ).toBe(260);
+      sub.unsubscribe();
+    });
   });
 });

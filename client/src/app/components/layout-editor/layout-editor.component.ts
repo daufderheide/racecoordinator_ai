@@ -1087,6 +1087,10 @@ export class LayoutEditorComponent
     this.racedayComp?.syncLayoutFromEditor(layout);
   }
 
+  onFlowHeightChanged(): void {
+    this.cdr.markForCheck();
+  }
+
   get driverAudioOverrideCount(): number {
     return Object.keys(this.editingLayout?.driver_audio_overrides || {}).length;
   }

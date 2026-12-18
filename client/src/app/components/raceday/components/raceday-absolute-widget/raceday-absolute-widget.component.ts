@@ -298,8 +298,15 @@ export class RacedayAbsoluteWidgetComponent
     return Boolean(this.widget()?.customSettings?.["_hiddenByCollapse"]);
   }
 
+  get isCustomizingMode(): boolean {
+    if (this.isCustomizing()) return true;
+    return RacedayWidgetVisibilityHelper.isParentCustomizing(
+      this.parentComponent(),
+    );
+  }
+
   get isExpandWithContentRuntime(): boolean {
-    if (this.isEditorMode) return false;
+    if (this.isCustomizingMode) return false;
     const w = this.widget();
     if (this.gridContentOffset()) {
       return LaneGridTemplateHelper.isTemplateChildExpandWithContent(w);

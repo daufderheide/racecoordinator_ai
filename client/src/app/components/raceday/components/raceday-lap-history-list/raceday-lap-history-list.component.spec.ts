@@ -151,10 +151,7 @@ describe("RacedayLapHistoryListComponent", () => {
     expect(component.laps.length).toBe(3);
   });
 
-  it("disables expand-with-content class in UI editor mode so list does not overflow adjacent widgets", () => {
-    fixture.componentRef.setInput("parent", {
-      isUIEditorMode: () => true,
-    });
+  it("enables expand-with-content in view mode and disables it when customizing layout", () => {
     fixture.componentRef.setInput("widget", {
       id: "lhl-4",
       widgetType: "lap-history-list",
@@ -165,6 +162,22 @@ describe("RacedayLapHistoryListComponent", () => {
       customSettings: {
         expandWithContent: true,
       },
+    });
+    fixture.componentRef.setInput("parent", {
+      isUIEditorMode: () => true,
+      isLayoutCustomizing: false,
+    });
+    fixture.detectChanges();
+
+    expect(component.isExpandWithContent).toBeTrue();
+    expect(
+      fixture.nativeElement.querySelector(".lap-history-list-widget")
+        ?.classList,
+    ).toContain("expand-with-content");
+
+    fixture.componentRef.setInput("parent", {
+      isUIEditorMode: () => true,
+      isLayoutCustomizing: true,
     });
     fixture.detectChanges();
 

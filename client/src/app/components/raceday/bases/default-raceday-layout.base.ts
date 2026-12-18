@@ -113,7 +113,15 @@ export abstract class DefaultRacedayLayoutBase {
     if (!self.isUIEditorMode?.()) {
       return null;
     }
+    const flowResult = self._flowLastResult;
+    if (!self.isLayoutCustomizing && flowResult?.hasFlow) {
+      return flowResult.effectiveBaseHeight;
+    }
     return getEffectiveCanvasHeight(self.layout);
+  }
+
+  resetRuntimeFlowBaseline(): void {
+    RacedayRuntimeFlowHelper.resetBaseline(this);
   }
 
   get editorBackgroundHeight(): number | null {
@@ -162,7 +170,11 @@ export abstract class DefaultRacedayLayoutBase {
     );
     this.invalidateGridCache();
     RacedayRuntimeFlowHelper.syncRuntimeFlow(this, false);
-    const cdr = (this as any).cdr;
+    const self = this as any;
+    if (self.isUIEditorMode?.()) {
+      self.flowHeightChanged?.emit?.();
+    }
+    const cdr = self.cdr;
     cdr?.markForCheck?.();
   }
 
@@ -172,7 +184,11 @@ export abstract class DefaultRacedayLayoutBase {
     ) {
       this.invalidateGridCache();
       RacedayRuntimeFlowHelper.syncRuntimeFlow(this, false);
-      const cdr = (this as any).cdr;
+      const self = this as any;
+      if (self.isUIEditorMode?.()) {
+        self.flowHeightChanged?.emit?.();
+      }
+      const cdr = self.cdr;
       if (cdr?.detectChanges) {
         cdr.detectChanges();
       } else {

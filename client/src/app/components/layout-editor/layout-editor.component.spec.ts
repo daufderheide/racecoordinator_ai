@@ -62,6 +62,7 @@ class MockDefaultRacedayComponent {
   selectedAnchor = input<any>();
   isCountdownPreviewActive = input<boolean>(false);
   gridSession = input<any>();
+  editorCanvasHeight: number | null = null;
   widgetSelected = output<any>();
   anchorSelected = output<any>();
   layoutChanged = output<any>();
@@ -72,6 +73,7 @@ class MockDefaultRacedayComponent {
   selectionToggled = output<string>();
   boxSelected = output<any>();
   soleSelected = output<string>();
+  flowHeightChanged = output<void>();
   syncLayoutFromEditor(_layout: any): void {}
 }
 
@@ -3441,6 +3443,58 @@ describe("LayoutEditorComponent", () => {
 
       component.nudgeSelectedWidget(0, 25);
       expect(component.currentSelectedWidget.y).toBe(1325);
+    });
+
+    it("tracks runtime flow editorCanvasHeight in view mode and reverts to authored height in edit mode", () => {
+      const flowLayout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        widgets: [
+          {
+            id: "w-flow",
+            widgetType: "lap-history-list",
+            x: 40,
+            y: 40,
+            width: 800,
+            height: 180,
+            customSettings: { expandWithContent: true },
+          },
+          {
+            id: "w-below",
+            widgetType: "label",
+            x: 40,
+            y: 260,
+            width: 800,
+            height: 200,
+          },
+        ],
+      };
+      component.editingLayout!.layoutJson = JSON.stringify(flowLayout);
+      component.syncRacedayPreview(flowLayout as any);
+      fixture.detectChanges();
+
+      const racedayComp = component.racedayComp as any;
+      expect(racedayComp).toBeTruthy();
+
+      racedayComp.editorCanvasHeight = 1850;
+      racedayComp.flowHeightChanged.emit();
+      fixture.detectChanges();
+
+      expect(component.getLayoutBaseHeight()).toBe(1080);
+      expect(component.getPreviewCanvasHeight()).toBe(1850);
+      expect(component.getPreviewContainerHeight()).toBeCloseTo(
+        1850 * component.getPreviewScaleNumber(),
+        1,
+      );
+
+      component.onToggleEditMode();
+      racedayComp.editorCanvasHeight = 1080;
+      fixture.detectChanges();
+
+      expect(component.isEditMode).toBeTrue();
+      expect(component.getPreviewCanvasHeight()).toBe(1080);
     });
   });
 });

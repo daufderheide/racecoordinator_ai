@@ -185,12 +185,8 @@ export class RacedayGridTemplateFlowHelper {
     dataBounds: LaneGridBounds,
     contentHeight: number,
   ): TemplateGridFlowOutput {
-    const isEditor = Boolean(
-      (typeof host?.isUIEditorMode === "function"
-        ? host.isUIEditorMode()
-        : host?.isUIEditorMode) || host?.isLayoutCustomizing,
-    );
-    if (isEditor || !this.isTemplateFlowActive(allGridWidgets, session)) {
+    const isCustomizing = Boolean(host?.isLayoutCustomizing);
+    if (isCustomizing || !this.isTemplateFlowActive(allGridWidgets, session)) {
       return {
         cellWidgets: rawCellWidgets,
         contentHeight,
