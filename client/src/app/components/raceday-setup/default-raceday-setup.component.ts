@@ -753,7 +753,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   getRaceFinishMethod(raceId: string): string {
-    return getRaceFinishMethod(raceId, this.races);
+    return getRaceFinishMethod(raceId, this.races, this.translationService);
   }
 
   getRaceFinishValue(raceId: string): string {
@@ -1089,7 +1089,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   formatEnumDisplay(value: string | undefined): string {
-    return formatEnumDisplay(value);
+    return formatEnumDisplay(value, this.translationService);
   }
 
   getHeatRotationTypeDisplay(type: string | undefined): string {

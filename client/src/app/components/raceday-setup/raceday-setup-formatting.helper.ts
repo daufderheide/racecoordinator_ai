@@ -9,8 +9,32 @@ import {
 import { TranslationService } from "@app/services/translation.service";
 import { getContrastColor as utilsGetContrastColor } from "@app/utils/color.utils";
 
-export function formatEnumDisplay(value: string | undefined): string {
+const ENUM_TRANSLATION_KEYS: Record<string, string> = {
+  LAP_COUNT: "RE_LAP_COUNT",
+  FASTEST_LAP: "SS_BONUS_FASTEST_LAP",
+  TOTAL_TIME: "DR_HEADER_TOTAL",
+  AVERAGE_LAP: "UE_INSPECTOR_HEAT_LIST_SUMMARY_COL_AVG_LAP",
+  POINTS: "RE_OR_POINTS",
+  LAP: "RE_FINISH_METHOD_LAP",
+  TIMED: "RE_FINISH_METHOD_TIMED",
+};
+
+/**
+ * Formats an enum string for UI display, resolving known scoring and finish
+ * method values via TranslationService with a title-cased fallback.
+ */
+export function formatEnumDisplay(
+  value: string | undefined,
+  translationService?: TranslationService,
+): string {
   if (!value) return "";
+  const key = ENUM_TRANSLATION_KEYS[value.trim().toUpperCase()];
+  if (key && translationService) {
+    const translated = translationService.translate(key);
+    if (translated && translated !== key) {
+      return translated;
+    }
+  }
   return value
     .replace(/_/g, " ")
     .toLowerCase()
@@ -43,7 +67,10 @@ export function getHeatRankingDisplay(
   if (isPracticeRace(race)) {
     return translationService.translate("GEN_UNRANKED");
   }
-  return formatEnumDisplay(race?.heat_scoring?.heat_ranking);
+  return formatEnumDisplay(
+    race?.heat_scoring?.heat_ranking,
+    translationService,
+  );
 }
 
 export function getOverallRankingDisplay(
@@ -53,7 +80,10 @@ export function getOverallRankingDisplay(
   if (isPracticeRace(race)) {
     return translationService.translate("GEN_UNRANKED");
   }
-  return formatEnumDisplay(race?.overall_scoring?.ranking_method);
+  return formatEnumDisplay(
+    race?.overall_scoring?.ranking_method,
+    translationService,
+  );
 }
 
 export function getFinishValueDisplay(
@@ -149,12 +179,16 @@ export function getItemMaxDrivers(item: any): number {
       : 0;
 }
 
-export function getRaceFinishMethod(raceId: string, races: Race[]): string {
+export function getRaceFinishMethod(
+  raceId: string,
+  races: Race[],
+  translationService?: TranslationService,
+): string {
   const race: any = races.find((rc) => rc.entity_id === raceId);
   if (!race) return "";
   const fm =
     race.heat_scoring?.finish_method || race.heat_scoring?.finishMethod;
-  return formatEnumDisplay(fm);
+  return formatEnumDisplay(fm, translationService);
 }
 
 export function getRaceFinishValue(
