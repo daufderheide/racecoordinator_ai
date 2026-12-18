@@ -173,11 +173,11 @@ public interface IRaceState {
     }
 
     if (scoring.getFinishMethod() == FinishMethod.Lap) {
-      return hd.getLapCount() >= scoring.getFinishValue();
+      return scoring.getFinishValue() > 0 && hd.getLapCount() >= scoring.getFinishValue();
     } else if (scoring.getFinishMethod() == FinishMethod.Timed) {
       if (scoring.getAllowFinish() == AllowFinish.None
           || scoring.getAllowFinish() == AllowFinish.NoneAutoSegments) {
-        return race.getRaceTime() <= 0;
+        return scoring.getFinishValue() > 0 && race.getRaceTime() <= 0;
       }
     }
     return false;

@@ -841,4 +841,26 @@ public class RaceHardwareManagerTest {
     verify(mockProtocol, never()).setMainPower(true);
     verify(mockProtocol, never()).setLanePower(eq(true), anyInt());
   }
+
+  @Test
+  public void testUpdatePower_InfiniteTimedRaceAtZeroTimeStaysOn() {
+    Race infiniteTimedModel =
+        new Race.Builder()
+            .from(race.getRaceModel())
+            .withHeatScoring(
+                new HeatScoring(
+                    HeatScoring.FinishMethod.Timed,
+                    0,
+                    HeatScoring.HeatRanking.LAP_COUNT,
+                    HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+                    HeatScoring.AllowFinish.None))
+            .build();
+    race.setRaceModel(infiniteTimedModel);
+
+    // At initial start of an infinite timed race, raceTime is 0.0; power must turn ON.
+    race.changeState(new Racing());
+    assertEquals(0.0f, race.getRaceTime(), 0.001f);
+    assertTrue("Main power must be ON at start of infinite timed race", race.isMainPower());
+    assertTrue("Lane 0 power must be ON at start of infinite timed race", race.isLanePower(0));
+  }
 }
