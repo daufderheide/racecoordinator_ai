@@ -2223,7 +2223,7 @@ describe("DefaultRacedaySetupComponent", () => {
           .toBeGreaterThan(0);
       }
       expect((nlJson as Record<string, string>)["RM_LABEL_HEAT_RANKING"]).toBe(
-        "Manche-puntentelling",
+        "Heat Ranking",
       );
       expect(
         (nlJson as Record<string, string>)["RM_LABEL_HEAT_RANKING"],

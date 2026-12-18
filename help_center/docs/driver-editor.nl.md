@@ -55,13 +55,13 @@ Configureer aangepaste geluidseffecten of TTS-meldingen voor deze coureur. Kies 
 - **Rondemelding**: Wordt afgespeeld bij het voltooien van een standaardronde wanneer er geen prioriteitsrecord is.
 - **Persoonlijk ronderecord**: Wordt afgespeeld wanneer de coureur zijn beste ronde van de huidige sessie rijdt.
 
-### Race- en manche-rondegeluiden {: #race-lap-sounds }
+### Race- en heat-rondegeluiden {: #race-lap-sounds }
 
 - **Race ronderecord**: Wordt afgespeeld wanneer de coureur de snelste ronde van de actieve race rijdt.
 - **Baanvak ronderecord in race**: Wordt afgespeeld wanneer de coureur de snelste ronde op zijn baanvak neerzet.
-- **Manche ronderecord**: Wordt afgespeeld bij de snelste ronde in de huidige manche.
+- **Heat ronderecord**: Wordt afgespeeld bij de snelste ronde in de huidige heat.
 - **Nieuwe raceleider**: Wordt afgespeeld wanneer de coureur de leiding in het algemeen klassement overneemt.
-- **Nieuwe mancheleider**: Wordt afgespeeld wanneer de coureur de leiding in de manche pakt.
+- **Nieuwe heatleider**: Wordt afgespeeld wanneer de coureur de leiding in de heat pakt.
 
 ### Algemene ronderecordgeluiden {: #overall-best-lap-sounds }
 
