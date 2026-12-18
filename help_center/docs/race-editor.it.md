@@ -559,4 +559,4 @@ La sezione **Immagini** configura tutte le grafiche della gara (bandiere, luci d
 
 ## Audio {: #media-audio }
 
-La sezione **Audio** configura gli effetti sonori di sistema, gli annunci vocali (TTS) e i set audio della gara. Le sostituzioni audio per singolo pilota specifiche per finestra si configurano nel layout tramite l'[Editor di layout](layout-editor.it.md#driver-audio).
+La sezione **Audio** configura gli effetti sonori di sistema, gli annunci vocali (TTS) e i set audio della gara. In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot audio della gara in una sola volta. Le sostituzioni audio per singolo pilota specifiche per finestra si configurano nel layout tramite l'[Editor di layout](layout-editor.it.md#driver-audio).

@@ -294,6 +294,7 @@ describe("RaceEditorHelpHelper", () => {
     expect(steps[16].content).toContain("help-section-media-images");
     expect(steps[17].content).toContain("help-article-race-editor");
     expect(steps[17].content).toContain("help-section-media-audio");
+    expect(steps[17].content).toContain("Set All to None");
     expect(steps[18].content).toContain("help-article-race-editor");
     expect(steps[18].content).toContain("help-section-tech-inspection-flags");
     expect(steps[14].content).toContain("help-article-race-editor");

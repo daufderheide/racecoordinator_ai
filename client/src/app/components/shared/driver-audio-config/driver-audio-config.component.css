@@ -7,11 +7,57 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 16px;
   padding: 10px 14px;
   background: rgba(0, 0, 0, 0.35);
   border: 1px solid rgba(0, 255, 255, 0.15);
   border-radius: 6px;
+}
+
+.toolbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.driver-audio-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.btn-set-all-none {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #bae6fd;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-set-all-none:not(:disabled):hover {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: #e0f2fe;
+}
+
+.btn-set-all-none:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-set-all-none .material-icons {
+  font-size: 18px;
 }
 
 .toolbar-info .info-text {
@@ -34,6 +80,7 @@
   padding: 6px 12px;
   cursor: pointer;
   transition: all 0.2s ease;
+  white-space: nowrap;
 }
 
 .btn-reset-overrides:hover {
@@ -87,6 +134,10 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
+  }
+
+  .toolbar-actions {
+    flex-wrap: wrap;
   }
 }
 

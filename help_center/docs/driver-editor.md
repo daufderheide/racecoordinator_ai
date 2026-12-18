@@ -48,7 +48,7 @@ The ID isn't a password: it's also in the synced race files. Only a director can
 
 ## Audio Callouts & Sounds {: #audio-callouts-sounds }
 
-Configure personalized sound effects and Text-to-Speech (TTS) announcements for this driver across different racing events:
+Configure personalized sound effects and Text-to-Speech (TTS) announcements for this driver across different racing events. In Edit Mode, select **Set All to None** to mute every driver audio slot at once, and use **Undo** to restore previous settings in one step:
 
 ### Personal Lap Sounds {: #personal-lap-sounds }
 

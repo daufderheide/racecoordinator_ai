@@ -2220,5 +2220,62 @@ describe("DriverEditorComponent", () => {
         queryParams: { driverId: "d1", tab: "driver" },
       });
     });
+
+    it("should mute all driver audio slots in one undoable edit via Set All to None", () => {
+      const driver = new Driver("d1", "Audio Driver", "AD");
+      driver.lapAudio = { type: "preset", url: "beep.wav" };
+      driver.driftLapAudio = { type: "tts", text: "Drift lap" };
+      component.selectDriver(driver);
+      component.sectionsExpanded.audio = true;
+      component.isEditMode = false;
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector("#driver-audio-set-all-none"),
+      ).toBeNull();
+
+      component.isEditMode = true;
+      fixture.detectChanges();
+
+      const btn = fixture.nativeElement.querySelector(
+        "#driver-audio-set-all-none",
+      ) as HTMLButtonElement;
+      expect(btn).not.toBeNull();
+      expect(btn.disabled).toBeFalse();
+
+      const undoCountBefore = component.undoManager.undoStackCount;
+      dataService.updateDriver.calls.reset();
+      btn.click();
+      fixture.detectChanges();
+
+      expect(component.undoManager.undoStackCount).toBe(undoCountBefore + 1);
+      expect(dataService.updateDriver).toHaveBeenCalledTimes(1);
+      const savedMuted = dataService.updateDriver.calls.mostRecent().args[1];
+      expect(savedMuted.lapAudio.type).toBe("none");
+      expect(savedMuted.lapAudio.url).toBe("beep.wav");
+      expect(savedMuted.driftLapAudio.type).toBe("none");
+      expect(savedMuted.driftLapAudio.text).toBe("Drift lap");
+      expect(savedMuted.fuelAudio.type).toBe("none");
+      expect(component.editingDriver!.lapAudio!.type).toBe("none");
+      expect(component.editingDriver!.driftLapAudio!.type).toBe("none");
+      expect(component.editingDriver!.fuelAudio!.type).toBe("none");
+      expect(btn.disabled).toBeTrue();
+      expect(component.isDirtyState()).toBeFalse();
+
+      component.undo();
+      fixture.detectChanges();
+      expect(dataService.updateDriver).toHaveBeenCalledTimes(2);
+      expect(component.editingDriver!.lapAudio!.type).toBe("preset");
+      expect(component.editingDriver!.driftLapAudio!.type).toBe("tts");
+      expect(component.isDirtyState()).toBeFalse();
+      expect(btn.disabled).toBeFalse();
+
+      component.redo();
+      fixture.detectChanges();
+      expect(dataService.updateDriver).toHaveBeenCalledTimes(3);
+      expect(component.editingDriver!.lapAudio!.type).toBe("none");
+      expect(component.editingDriver!.driftLapAudio!.type).toBe("none");
+      expect(btn.disabled).toBeTrue();
+    });
   });
 });

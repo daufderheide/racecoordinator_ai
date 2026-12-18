@@ -122,6 +122,7 @@ describe("LayoutEditorHelpHelper", () => {
       expect(steps[5].content).toContain("help-section-canvas-and-widgets");
       expect(steps[6].content).toContain("help-section-canvas-background");
       expect(steps[7].content).toContain("help-section-driver-audio");
+      expect(steps[7].content).toContain("Set All to None");
     });
   });
 });

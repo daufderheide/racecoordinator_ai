@@ -722,6 +722,12 @@ export class DriverEditorComponent
     this.cdr.markForCheck();
   }
 
+  onSetAllDriverAudioToNone() {
+    if (!this.isEditMode || !this.editingDriver) return;
+    this.captureState();
+    this.cdr.markForCheck();
+  }
+
   onAssetSelected(asset: any) {
     if (!asset) return;
     const type = normalizeAssetType(asset.type);

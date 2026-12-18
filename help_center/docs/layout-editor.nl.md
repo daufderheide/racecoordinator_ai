@@ -174,4 +174,5 @@ Standaard gebruikt elke coureur de geluiden uit de [Coureureditor](driver-editor
 
 - **Standaard overerven**: Alle niet-aangevinkte velden erven automatisch het profiel van elke coureur.
 - **Per-slot overschrijven**: Schakel in de bewerkingsmodus een slot in voor een presetgeluid, geüpload bestand, tekst-naar-spraak (TTS) of **Geen** (dempen).
+- **Alles op Geen zetten**: Klik in de bewerkingsmodus op **Alles op Geen zetten** om alle audio-slots van de coureur voor deze lay-out in één keer te overschrijven en te dempen. Gebruik **Ongedaan maken** om eerdere overschrijvingen te herstellen.
 - **Alles resetten**: Reset alle overschrijvingen om terug te keren naar de coureurprofielen.

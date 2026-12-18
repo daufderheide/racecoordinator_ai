@@ -226,6 +226,7 @@
               [assets]="soundAssets"
               [ttsContext]="ttsContext"
               (driverAudioChange)="onDriverAudioConfigChange($event)"
+              (setAllDriverAudioToNone)="onSetAllDriverAudioToNone()"
               (assetSelected)="onAssetSelected($event)"
             >
             </app-driver-audio-config>

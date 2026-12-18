@@ -655,8 +655,9 @@ app-review-stacked-columns-modal {
 }
 
 .driver-audio-modal {
-  width: min(820px, 92vw);
+  width: min(1320px, 94vw);
   max-height: 85vh;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   background: #0f172a;

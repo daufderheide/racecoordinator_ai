@@ -180,4 +180,5 @@ In standard racing, each driver has personalized lap sounds and voice callouts c
 
 - **Default Inherit Behavior**: By default, every override slot is unchecked (unset), so it inherits each driver's configured sound profile.
 - **Per-Slot Override**: Enable any slot in Edit Mode to select a preset sound, uploaded audio asset, Text-to-Speech phrase (with `{driver}`, `{time}`, `{lane}`, `{lap}`, `{gap}` variables), or **None** (mute) for that layout.
-- **Reset All Overrides**: Click **Reset All Overrides** in the modal header to clear all overrides and revert every slot back to inheriting each driver's profile.
+- **Set All to None**: In Edit Mode, click **Set All to None** to override and mute every driver audio slot for this layout in one step. Use **Undo** to restore previous overrides.
+- **Reset All Overrides**: Click **Reset Driver Overrides** in the toolbar to clear all overrides and revert every slot back to inheriting each driver's profile.

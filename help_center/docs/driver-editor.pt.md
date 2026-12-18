@@ -48,7 +48,7 @@ O ID não é uma palavra-passe: também está nos arquivos de corridas sincroniz
 
 ## Avisos de Áudio e Sons {: #audio-callouts-sounds }
 
-Configure efeitos sonoros ou anúncios de voz (TTS) para este piloto:
+Configure efeitos sonoros ou anúncios de voz (TTS) para este piloto. No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os slots de áudio do piloto de uma só vez e use **Desfazer** para restaurar as configurações anteriores em uma única etapa:
 
 ### Sons de volta pessoal {: #personal-lap-sounds }
 

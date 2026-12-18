@@ -48,7 +48,7 @@ L'ID non è una password: si trova anche nei file delle gare sincronizzate. Solo
 
 ## Annunci Audio e Suoni {: #audio-callouts-sounds }
 
-Configura effetti sonori o annunci vocali (TTS) per questo pilota:
+Configura effetti sonori o annunci vocali (TTS) per questo pilota. In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot audio del pilota in una sola volta e usa **Annulla** per ripristinare le impostazioni precedenti in un solo passaggio:
 
 ### Suoni giro personale {: #personal-lap-sounds }
 

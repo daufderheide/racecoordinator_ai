@@ -120,6 +120,7 @@ import {
   handleDriverAudioOverrideChange,
   handleResetDriverAudioOverrides,
   handleSaveCurrentLayout,
+  handleSetAllDriverAudioOverridesToNone,
 } from "./layout-editor-persistence.helper";
 import { NewLayoutModalComponent } from "./new-layout-modal/new-layout-modal.component";
 
@@ -1118,5 +1119,11 @@ export class LayoutEditorComponent
 
   onResetDriverAudioOverrides(): void {
     handleResetDriverAudioOverrides(this);
+  }
+
+  onSetAllDriverAudioOverridesToNone(
+    overrides: Record<string, AudioConfig>,
+  ): void {
+    handleSetAllDriverAudioOverridesToNone(this, overrides);
   }
 }

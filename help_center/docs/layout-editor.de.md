@@ -174,4 +174,5 @@ Im Standardbetrieb verwendet jeder Fahrer die im [Fahrer-Editor](driver-editor.d
 
 - **Standardmäßig Vererbung**: Standardmäßig erbt jeder Slot das individuelle Profil des jeweiligen Fahrers.
 - **Slot-Überschreibung**: Aktivieren Sie im Bearbeitungsmodus beliebige Slots für Preset-Sounds, hochgeladene Audio-Assets, Sprachansagen (Text-to-Speech) oder **Keine** (Stumm).
+- **Alle auf „Keine“ setzen**: Klicken Sie im Bearbeitungsmodus auf **Alle auf „Keine“ setzen**, um alle Fahrer-Audio-Slots für dieses Layout in einem Schritt stummzuschalten. Mit **Rückgängig** stellen Sie die vorherigen Überschreibungen wieder her.
 - **Alle zurücksetzen**: Mit **Alle Überschreibungen zurücksetzen** erben wieder alle Slots die Fahrerprofile.

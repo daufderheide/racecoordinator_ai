@@ -575,4 +575,4 @@ A seção **Imagens** configura todas as imagens da corrida (bandeiras, luzes de
 
 ## Áudio {: #media-audio }
 
-A seção **Áudio** configura os efeitos sonoros globais, avisos de voz (TTS) e conjuntos de áudio desta corrida. Substituições de áudio de piloto por janela são configuradas no respectivo layout no [Editor de layouts](layout-editor.pt.md#driver-audio).
+A seção **Áudio** configura os efeitos sonoros globais, avisos de voz (TTS) e conjuntos de áudio desta corrida. No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os slots de áudio da corrida de uma só vez. Substituições de áudio de piloto por janela são configuradas no respectivo layout no [Editor de layouts](layout-editor.pt.md#driver-audio).

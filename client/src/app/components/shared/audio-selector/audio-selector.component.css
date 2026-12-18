@@ -10,6 +10,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-bottom: 8px;
 }
 
@@ -17,6 +19,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    flex: 1 1 auto;
     min-width: 0;
 }
 
@@ -24,6 +27,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    flex-shrink: 0;
     background: transparent;
     border: 1px solid rgba(0, 255, 255, 0.2);
     border-radius: 4px;
@@ -74,10 +78,14 @@
     color: #00ffff;
     font-weight: bold;
     text-transform: uppercase;
+    min-width: 0;
+    line-height: 1.25;
 }
 
 .toggle-group {
     display: flex;
+    flex-shrink: 0;
+    margin-left: auto;
     background: rgba(0, 0, 0, 0.5);
     border-radius: 4px;
     overflow: hidden;
@@ -90,6 +98,7 @@
     cursor: pointer;
     color: #888;
     transition: all 0.2s ease;
+    white-space: nowrap;
 }
 
 .toggle-group span.active {

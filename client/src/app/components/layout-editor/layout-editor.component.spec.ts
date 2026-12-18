@@ -3159,6 +3159,146 @@ describe("LayoutEditorComponent", () => {
         component.onResetDriverAudioOverrides();
         expect(component.editingLayout!.driver_audio_overrides).toEqual({});
       });
+
+      it("should mute all driver audio overrides in one undoable edit via the modal button", () => {
+        component.editingLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {
+            lapAudio: { type: "preset", url: "custom_lap.wav", text: "" },
+          },
+        } as any;
+        component.originalLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {
+            lapAudio: { type: "preset", url: "custom_lap.wav", text: "" },
+          },
+        } as any;
+        component.undoManager.initialize(component.editingLayout!);
+        component.isEditMode = true;
+        component.showDriverAudioModal = true;
+        fixture.detectChanges();
+
+        const btn = fixture.nativeElement.querySelector(
+          "#driver-audio-set-all-none",
+        ) as HTMLButtonElement;
+        expect(btn).not.toBeNull();
+        expect(btn.disabled).toBeFalse();
+
+        const initialUndoCount = component.undoManager.undoStackCount;
+        btn.click();
+        fixture.detectChanges();
+
+        const overrides = component.editingLayout!.driver_audio_overrides!;
+        expect(Object.keys(overrides).length).toBe(13);
+        for (const [key, cfg] of Object.entries(overrides)) {
+          expect(cfg.type).withContext(key).toBe("none");
+        }
+        expect(overrides["lapAudio"].url).toBe("custom_lap.wav");
+        expect(component.undoManager.undoStackCount).toBe(initialUndoCount + 1);
+        expect(component.isDirtyState()).toBeTrue();
+        expect(btn.disabled).toBeTrue();
+
+        component.undoManager.undo();
+        fixture.detectChanges();
+        expect(component.editingLayout!.driver_audio_overrides).toEqual({
+          lapAudio: { type: "preset", url: "custom_lap.wav", text: "" },
+        });
+        expect(component.isDirtyState()).toBeFalse();
+        expect(btn.disabled).toBeFalse();
+
+        component.undoManager.redo();
+        fixture.detectChanges();
+        expect(
+          Object.values(component.editingLayout!.driver_audio_overrides!).every(
+            (c) => c.type === "none",
+          ),
+        ).toBeTrue();
+      });
+
+      it("should keep constant modal width and avoid squeezing or overlapping override headers", () => {
+        const translations: Record<string, string> = {
+          DAC_OVERRIDE_ENABLED: "Layout Override",
+          DE_LABEL_LAP_SOUND: "Lap Sound",
+          DE_LABEL_PERSONAL_BEST_LAP_SOUND: "Personal Best Lap Sound",
+          DE_LABEL_OVERALL_LANE_BEST_LAP_SOUND: "Overall Lane Best Lap Sound",
+          AS_OPTION_PRESET: "Preset Sound",
+          AS_OPTION_AUDIO_SET: "Audio Set",
+          AS_OPTION_TTS: "Text to Speech",
+          AS_OPTION_NONE: "None",
+        };
+        mockTranslationService.translate.and.callFake(
+          (key: string) => translations[key] || key,
+        );
+
+        component.editingLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {},
+        } as any;
+        component.originalLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {},
+        } as any;
+        component.undoManager.initialize(component.editingLayout!);
+        component.isEditMode = true;
+        component.showDriverAudioModal = true;
+        fixture.detectChanges();
+
+        const modal = fixture.nativeElement.querySelector(
+          "#driver-audio-overrides-modal",
+        ) as HTMLElement;
+        expect(modal).not.toBeNull();
+        expect(getComputedStyle(modal).width).toBeTruthy();
+
+        modal.style.width = "1320px";
+        const widthBeforeOverrides = modal.getBoundingClientRect().width;
+
+        const setAllBtn = fixture.nativeElement.querySelector(
+          "#driver-audio-set-all-none",
+        ) as HTMLButtonElement;
+        setAllBtn.click();
+        fixture.detectChanges();
+
+        const widthAfterOverrides = modal.getBoundingClientRect().width;
+        expect(widthAfterOverrides).toBe(widthBeforeOverrides);
+
+        const headers = Array.from(
+          modal.querySelectorAll("app-audio-selector .audio-header"),
+        ) as HTMLElement[];
+        expect(headers.length).toBe(13);
+
+        for (const header of headers) {
+          const labelWrapper = header.querySelector(
+            ".audio-label-wrapper",
+          ) as HTMLElement;
+          const toggleGroup = header.querySelector(
+            ".toggle-group",
+          ) as HTMLElement;
+          expect(labelWrapper).not.toBeNull();
+          expect(toggleGroup).not.toBeNull();
+
+          const labelRect = labelWrapper.getBoundingClientRect();
+          const toggleRect = toggleGroup.getBoundingClientRect();
+          const sameRow =
+            labelRect.right <= toggleRect.left + 1 &&
+            Math.abs(labelRect.top - toggleRect.top) < 20;
+          const wrappedCleanly = labelRect.bottom <= toggleRect.top + 1;
+
+          expect(sameRow || wrappedCleanly)
+            .withContext(labelWrapper.textContent || "")
+            .toBeTrue();
+          expect(toggleGroup.scrollWidth).toBeLessThanOrEqual(
+            toggleGroup.clientWidth + 1,
+          );
+        }
+      });
     });
 
     describe("controls bar single-line layout", () => {

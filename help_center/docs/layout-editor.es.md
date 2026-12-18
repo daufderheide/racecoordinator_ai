@@ -174,4 +174,5 @@ Por defecto, cada piloto usa los sonidos configurados en el [Editor de pilotos](
 
 - **Herencia por defecto**: Todas las ranuras están desmarcadas de inicio y heredan el perfil de cada piloto.
 - **Anulación por ranura**: En modo de edición, active cualquier ranura para asignar un sonido predefinido, recurso subido, texto a voz (TTS) o **Ninguno** (silenciar).
+- **Establecer todo en Ninguno**: En el modo de edición, haga clic en **Establecer todo en Ninguno** para anular y silenciar todas las ranuras de audio del piloto de este diseño en un solo paso. Use **Deshacer** para restaurar las anulaciones anteriores.
 - **Restablecer**: Use **Restablecer todo** para volver a heredar los perfiles de los pilotos.

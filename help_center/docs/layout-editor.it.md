@@ -178,4 +178,5 @@ Normalmente ogni pilota utilizza i suoni configurati nell'[Editor piloti](driver
 
 - **Ereditarietà predefinita**: Tutti gli slot non selezionati ereditano il profilo del singolo pilota.
 - **Sostituzione per slot**: In modalità modifica, abilita qualsiasi slot per scegliere un suono preimpostato, una risorsa audio, un messaggio vocale (TTS) o **Nessuno** (muto).
+- **Imposta tutto su Nessuno**: In modalità modifica, fai clic su **Imposta tutto su Nessuno** per sostituire e silenziare tutti gli slot audio del pilota per questo layout in un solo passaggio. Usa **Annulla** per ripristinare le sostituzioni precedenti.
 - **Ripristina tutto**: Ripristina tutti gli slot ai profili dei piloti.

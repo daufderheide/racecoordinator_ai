@@ -48,7 +48,7 @@ El ID no es una contraseña: también aparece en los archivos de carreras sincro
 
 ## Avisos de Audio y Sonidos {: #audio-callouts-sounds }
 
-Configure efectos de sonido o anuncios de voz (TTS) para este piloto:
+Configure efectos de sonido o anuncios de voz (TTS) para este piloto. En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras de audio del piloto a la vez y use **Deshacer** para restaurar la configuración anterior en un solo paso:
 
 ### Sonidos de vuelta personal {: #personal-lap-sounds }
 

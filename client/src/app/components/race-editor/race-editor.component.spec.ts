@@ -3810,6 +3810,61 @@ describe("RaceEditorComponent", () => {
       });
     });
 
+    it("should mute all race audio slots in one undoable edit via Set All to None", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+
+      component.editingRace.audio_slots = {
+        "audio.yellowflag": { type: "preset", url: "sound1" },
+        "audio.min_lap_time": { type: "tts", text: "Lap too fast" },
+      };
+      component.originalRace = JSON.parse(
+        JSON.stringify(component.editingRace),
+      );
+      component.undoManager.initialize(component.editingRace);
+      component.sectionsExpanded.media_audio = true;
+      component.isEditMode = false;
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector("#race-set-all-audio-none"),
+      ).toBeNull();
+
+      component.isEditMode = true;
+      fixture.detectChanges();
+
+      const btn = fixture.nativeElement.querySelector(
+        "#race-set-all-audio-none",
+      ) as HTMLButtonElement;
+      expect(btn).not.toBeNull();
+      expect(btn.disabled).toBeFalse();
+
+      const undoCountBefore = component.undoManager.undoStackCount;
+      btn.click();
+      fixture.detectChanges();
+
+      expect(component.undoManager.undoStackCount).toBe(undoCountBefore + 1);
+      for (const def of component.audioSlotDefs) {
+        expect(component.editingRace.audio_slots[def.slot].type)
+          .withContext(def.slot)
+          .toBe("none");
+      }
+      expect(component.editingRace.audio_slots["audio.yellowflag"].url).toBe(
+        "sound1",
+      );
+      expect(component.editingRace.audio_slots["audio.min_lap_time"].text).toBe(
+        "Lap too fast",
+      );
+      expect(btn.disabled).toBeTrue();
+
+      component.undoManager.undo();
+      fixture.detectChanges();
+      expect(component.editingRace.audio_slots["audio.yellowflag"].type).toBe(
+        "preset",
+      );
+      expect(btn.disabled).toBeFalse();
+    }));
+
     it("should set defaultRaceName and focus name input when isNew is true", fakeAsync(() => {
       activatedRoute.snapshot.queryParamMap.get.and.callFake((key: string) => {
         if (key === "id") return "r1";

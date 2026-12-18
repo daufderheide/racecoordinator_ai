@@ -174,4 +174,5 @@ Por padrão, cada piloto usa os sons configurados no [Editor de pilotos](driver-
 
 - **Herança padrão**: Todos os espaços desmarcados herdam o perfil de cada piloto.
 - **Substituição por espaço**: No modo de edição, ative qualquer espaço para escolher um som predefinido, arquivo de áudio, texto para fala (TTS) ou **Nenhum** (silenciar).
+- **Definir tudo como Nenhum**: No modo de edição, clique em **Definir tudo como Nenhum** para substituir e silenciar todos os slots de áudio do piloto para este layout em uma única etapa. Use **Desfazer** para restaurar as substituições anteriores.
 - **Redefinir tudo**: Limpe todas as substituições para voltar aos perfis dos pilotos.
