@@ -1,6 +1,6 @@
 # ELO-Ranglisten-Explorer
 
-Der **ELO-Ranglisten-Explorer** ermöglicht es, ELO-Wertungen **außerhalb eines laufenden Rennens** zu analysieren, zu prüfen, zu simulieren und zurückzusetzen. Öffnen Sie ihn über **Renntag-Einrichtung → Datei → ELO-Explorer**, das **ELO-Explorer**-Symbol im Live-ELO-Fenster oder direkt aus **Saison-Editor**, **Saisonergebnisse**, **Fahrer-Editor** und **Renn-Editor**.
+Der **ELO-Ranglisten-Explorer** ermöglicht es, ELO-Wertungen **außerhalb eines laufenden Rennens** zu analysieren, zu prüfen, zu simulieren und zurückzusetzen. Öffnen Sie ihn über **Renntag-Einrichtung → Start → ELO-Explorer**, das **ELO-Explorer**-Symbol im Live-ELO-Fenster oder direkt aus **Saison-Editor**, **Saisonergebnisse**, **Fahrer-Editor** und **Renn-Editor**.
 
 ---
 

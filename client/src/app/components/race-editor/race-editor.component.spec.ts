@@ -4554,5 +4554,82 @@ describe("RaceEditorComponent", () => {
         });
       });
     });
+
+    describe("scoring dropdown localization", () => {
+      const i18nFiles = [
+        { lang: "en", json: enJson },
+        { lang: "de", json: deJson },
+        { lang: "es", json: esJson },
+        { lang: "fr", json: frJson },
+        { lang: "it", json: itJson },
+        { lang: "nl", json: nlJson },
+        { lang: "pt", json: ptJson },
+      ];
+
+      it("should translate all scoring select options using translation keys instead of hardcoded English", () => {
+        component.editingRace = deepCopy(MOCK_RACES[0]);
+        component.sectionsExpanded.scoring = true;
+        fixture.detectChanges();
+
+        const getOptions = (selectId: string) =>
+          Array.from(
+            fixture.nativeElement.querySelectorAll(
+              `#${selectId} app-custom-option`,
+            ),
+          ).map((el: any) => el.textContent?.trim());
+
+        expect(getOptions("heat-ranking-select")).toEqual([
+          "RE_LAP_COUNT",
+          "SS_BONUS_FASTEST_LAP",
+          "DR_HEADER_TOTAL",
+        ]);
+        expect(getOptions("finish-method-select")).toEqual([
+          "RE_FINISH_METHOD_LAP",
+          "RE_FINISH_METHOD_TIMED",
+        ]);
+        expect(getOptions("overall-ranking-select")).toEqual([
+          "RE_LAP_COUNT",
+          "SS_BONUS_FASTEST_LAP",
+          "DR_HEADER_TOTAL",
+          "UE_INSPECTOR_HEAT_LIST_SUMMARY_COL_AVG_LAP",
+          "RE_OR_POINTS",
+        ]);
+        expect(getOptions("overall-tiebreaker-select")).toEqual([
+          "RE_ORT_LAP_COUNT",
+          "RE_TIEBREAKER_FASTEST_LAP",
+          "RE_TIEBREAKER_MEDIAN_LAP",
+          "RE_TIEBREAKER_AVERAGE_LAP",
+          "DR_HEADER_TOTAL",
+        ]);
+      });
+
+      it("should define all scoring dropdown translation keys across all 7 languages", () => {
+        const keys = [
+          "RE_LAP_COUNT",
+          "SS_BONUS_FASTEST_LAP",
+          "DR_HEADER_TOTAL",
+          "RE_FINISH_METHOD_LAP",
+          "RE_FINISH_METHOD_TIMED",
+          "UE_INSPECTOR_HEAT_LIST_SUMMARY_COL_AVG_LAP",
+          "RE_OR_POINTS",
+          "RE_ORT_LAP_COUNT",
+          "RE_TIEBREAKER_FASTEST_LAP",
+          "RE_TIEBREAKER_MEDIAN_LAP",
+          "RE_TIEBREAKER_AVERAGE_LAP",
+        ];
+
+        for (const key of keys) {
+          for (const { lang, json } of i18nFiles) {
+            const langData = json as Record<string, string>;
+            expect(langData[key])
+              .withContext(`Missing ${key} in ${lang}.json`)
+              .toBeDefined();
+            expect(langData[key].trim().length)
+              .withContext(`Empty ${key} in ${lang}.json`)
+              .toBeGreaterThan(0);
+          }
+        }
+      });
+    });
   });
 });

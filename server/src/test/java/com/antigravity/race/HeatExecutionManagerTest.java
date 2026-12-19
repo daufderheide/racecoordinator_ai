@@ -688,7 +688,6 @@ public class HeatExecutionManagerTest {
     executionManager = race.getHeatExecutionManager();
     executionManager.initialize(track.getLanes().size());
     race.changeState(new com.antigravity.race.states.Racing());
-    race.changeState(new com.antigravity.race.states.Racing());
 
     // Initial laps
     race.addRaceTime(30.0f);
@@ -805,7 +804,6 @@ public class HeatExecutionManagerTest {
             .build();
     executionManager = race.getHeatExecutionManager();
     executionManager.initialize(track.getLanes().size());
-    race.changeState(new com.antigravity.race.states.Racing());
     race.changeState(new com.antigravity.race.states.Racing());
 
     // Initial laps

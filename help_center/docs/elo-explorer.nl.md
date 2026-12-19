@@ -1,6 +1,6 @@
 # ELO-ranglijst Verkenner
 
-Met de **ELO-verkenner** bekijk, controleer, simuleer en reset je ELO-ratings **buiten een actieve race om**. Open deze via **Racevoorbereiding → Bestand → ELO-verkenner**, vanuit het venster **ELO-ranglijst**, of rechtstreeks vanuit **Seizoenseditor**, **Seizoensresultaten**, **Coureureditor** en **Race-editor**.
+Met de **ELO-verkenner** bekijk, controleer, simuleer en reset je ELO-ratings **buiten een actieve race om**. Open deze via **Racevoorbereiding → Start → ELO-verkenner**, vanuit het venster **ELO-ranglijst**, of rechtstreeks vanuit **Seizoenseditor**, **Seizoensresultaten**, **Coureureditor** en **Race-editor**.
 
 ---
 

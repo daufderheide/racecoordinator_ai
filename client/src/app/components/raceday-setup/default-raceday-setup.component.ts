@@ -799,7 +799,7 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   }
 
   readonly getRaceFinishMethod = (raceId: string): string =>
-    getRaceFinishMethod(raceId, this.races);
+    getRaceFinishMethod(raceId, this.races, this.translationService);
 
   readonly getRaceFinishValue = (raceId: string): string =>
     getRaceFinishValue(raceId, this.races, this.translationService);
@@ -1103,7 +1103,7 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   }
 
   readonly formatEnumDisplay = (value: string | undefined): string =>
-    formatEnumDisplay(value);
+    formatEnumDisplay(value, this.translationService);
 
   readonly getHeatRotationTypeDisplay = (type: string | undefined): string =>
     getHeatRotationTypeDisplay(type, this.translationService);

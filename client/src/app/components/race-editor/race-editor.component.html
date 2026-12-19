@@ -122,7 +122,9 @@
           class="editor-section fixed-header"
           [class.invalid]="isNameInvalid"
         >
-          <label class="section-label">{{ "RE_FORMAT_NAME" | translate }}</label>
+          <label class="section-label">{{
+            "RE_FORMAT_NAME" | translate
+          }}</label>
           <input
             id="race-name-input"
             type="text"
@@ -1755,15 +1757,15 @@
                       (ngModelChange)="captureState()"
                       [title]="'RE_TOOLTIP_HEAT_RANKING' | translate"
                     >
-                      <app-custom-option value="LAP_COUNT"
-                        >Lap Count</app-custom-option
-                      >
-                      <app-custom-option value="FASTEST_LAP"
-                        >Fastest Lap</app-custom-option
-                      >
-                      <app-custom-option value="TOTAL_TIME"
-                        >Total Time</app-custom-option
-                      >
+                      <app-custom-option value="LAP_COUNT">
+                        {{ "RE_LAP_COUNT" | translate }}
+                      </app-custom-option>
+                      <app-custom-option value="FASTEST_LAP">
+                        {{ "SS_BONUS_FASTEST_LAP" | translate }}
+                      </app-custom-option>
+                      <app-custom-option value="TOTAL_TIME">
+                        {{ "DR_HEADER_TOTAL" | translate }}
+                      </app-custom-option>
                     </app-custom-select>
                   </div>
                   @if (
@@ -1807,10 +1809,12 @@
                         [(ngModel)]="editingRace.heat_scoring.finish_method"
                         (ngModelChange)="captureState()"
                       >
-                        <app-custom-option value="Lap">Lap</app-custom-option>
-                        <app-custom-option value="Timed"
-                          >Timed</app-custom-option
-                        >
+                        <app-custom-option value="Lap">
+                          {{ "RE_FINISH_METHOD_LAP" | translate }}
+                        </app-custom-option>
+                        <app-custom-option value="Timed">
+                          {{ "RE_FINISH_METHOD_TIMED" | translate }}
+                        </app-custom-option>
                       </app-custom-select>
                     </div>
                     @if (editingRace.heat_scoring.finish_method === "Lap") {
@@ -1886,18 +1890,21 @@
                       (ngModelChange)="onOverallRankingMethodChange($event)"
                       [title]="'RE_TOOLTIP_OVERALL_RANKING' | translate"
                     >
-                      <app-custom-option value="LAP_COUNT"
-                        >Lap Count</app-custom-option
-                      >
-                      <app-custom-option value="FASTEST_LAP"
-                        >Fastest Lap</app-custom-option
-                      >
-                      <app-custom-option value="TOTAL_TIME"
-                        >Total Time</app-custom-option
-                      >
-                      <app-custom-option value="AVERAGE_LAP"
-                        >Average Lap</app-custom-option
-                      >
+                      <app-custom-option value="LAP_COUNT">
+                        {{ "RE_LAP_COUNT" | translate }}
+                      </app-custom-option>
+                      <app-custom-option value="FASTEST_LAP">
+                        {{ "SS_BONUS_FASTEST_LAP" | translate }}
+                      </app-custom-option>
+                      <app-custom-option value="TOTAL_TIME">
+                        {{ "DR_HEADER_TOTAL" | translate }}
+                      </app-custom-option>
+                      <app-custom-option value="AVERAGE_LAP">
+                        {{
+                          "UE_INSPECTOR_HEAT_LIST_SUMMARY_COL_AVG_LAP"
+                            | translate
+                        }}
+                      </app-custom-option>
                       <app-custom-option value="POINTS">
                         {{ "RE_OR_POINTS" | translate }}
                       </app-custom-option>
@@ -1917,17 +1924,17 @@
                         {{ "RE_ORT_LAP_COUNT" | translate }}
                       </app-custom-option>
                       <app-custom-option value="FASTEST_LAP_TIME">
-                        Fastest Lap Time
+                        {{ "RE_TIEBREAKER_FASTEST_LAP" | translate }}
                       </app-custom-option>
                       <app-custom-option value="MEDIAN_LAP_TIME">
-                        Median Lap Time
+                        {{ "RE_TIEBREAKER_MEDIAN_LAP" | translate }}
                       </app-custom-option>
                       <app-custom-option value="AVERAGE_LAP_TIME">
-                        Average Lap Time
+                        {{ "RE_TIEBREAKER_AVERAGE_LAP" | translate }}
                       </app-custom-option>
-                      <app-custom-option value="TOTAL_TIME"
-                        >Total Time</app-custom-option
-                      >
+                      <app-custom-option value="TOTAL_TIME">
+                        {{ "DR_HEADER_TOTAL" | translate }}
+                      </app-custom-option>
                     </app-custom-select>
                   </div>
                   <div class="config-section">

@@ -1,6 +1,6 @@
 # Explorador de Classificação ELO
 
-O **Explorador ELO** permite consultar, auditar, simular e resetar classificações ELO **fora de uma corrida em andamento**. Acesse por **Configuração → Arquivo → Explorador ELO**, pelo cabeçalho de **Classificação ELO**, ou diretamente pelo **Editor de Temporada**, **Resultados de Temporada**, **Editor de Pilotos** e **Editor de Corridas**.
+O **Explorador ELO** permite consultar, auditar, simular e resetar classificações ELO **fora de uma corrida em andamento**. Acesse por **Configuração → Início → Explorador ELO**, pelo cabeçalho de **Classificação ELO**, ou diretamente pelo **Editor de Temporada**, **Resultados de Temporada**, **Editor de Pilotos** e **Editor de Corridas**.
 
 ---
 

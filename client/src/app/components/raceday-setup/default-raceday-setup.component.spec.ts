@@ -2210,7 +2210,7 @@ describe("DefaultRacedaySetupComponent", () => {
           .toBeGreaterThan(0);
       }
       expect((nlJson as Record<string, string>)["RM_LABEL_HEAT_RANKING"]).toBe(
-        "Manche-puntentelling",
+        "Heat Ranking",
       );
       expect(
         (nlJson as Record<string, string>)["RM_LABEL_HEAT_RANKING"],
@@ -2578,6 +2578,126 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(component.getRaceFinishValue("r2")).toBe("60");
       expect(component.getRaceFinishMethod("invalid")).toBe("");
       expect(component.getRaceFinishValue("invalid")).toBe("");
+    });
+
+    it("should translate enum values via TranslationService in formatEnumDisplay, rankings, and finish method", () => {
+      const nlData = nlJson as Record<string, string>;
+      mockTranslationService.translate.and.callFake(
+        (key: string) => nlData[key] ?? key,
+      );
+
+      expect(component.formatEnumDisplay("Lap")).toBe(
+        nlData["RE_FINISH_METHOD_LAP"],
+      );
+      expect(component.formatEnumDisplay("Timed")).toBe(
+        nlData["RE_FINISH_METHOD_TIMED"],
+      );
+      expect(component.formatEnumDisplay("CUSTOM_UNKNOWN_ENUM")).toBe(
+        "Custom Unknown Enum",
+      );
+      expect(component.formatEnumDisplay(undefined)).toBe("");
+
+      const race = {
+        entity_id: "r1",
+        practice: false,
+        heat_scoring: {
+          heat_ranking: "FASTEST_LAP",
+          finish_method: "Timed",
+        },
+        overall_scoring: {
+          ranking_method: "AVERAGE_LAP",
+        },
+      };
+      component.races = [race as any];
+
+      expect(component.getHeatRankingDisplay(race)).toBe(
+        nlData["SS_BONUS_FASTEST_LAP"],
+      );
+      expect(component.getOverallRankingDisplay(race)).toBe(
+        nlData["UE_INSPECTOR_HEAT_LIST_SUMMARY_COL_AVG_LAP"],
+      );
+      expect(component.getRaceFinishMethod("r1")).toBe(
+        nlData["RE_FINISH_METHOD_TIMED"],
+      );
+
+      const totalRace = {
+        practice: false,
+        heat_scoring: { heat_ranking: "TOTAL_TIME" },
+        overall_scoring: { ranking_method: "POINTS" },
+      };
+      expect(component.getHeatRankingDisplay(totalRace)).toBe(
+        nlData["DR_HEADER_TOTAL"],
+      );
+      expect(component.getOverallRankingDisplay(totalRace)).toBe(
+        nlData["RE_OR_POINTS"],
+      );
+    });
+
+    it("should render translated finish method and ranking values in the race summary card", () => {
+      const nlData = nlJson as Record<string, string>;
+      mockTranslationService.translate.and.callFake(
+        (key: string) => nlData[key] ?? key,
+      );
+
+      component.racedayLayout = "classic";
+      component.selectedRace = {
+        entity_id: "r1",
+        name: "Dutch Race",
+        practice: false,
+        heat_scoring: {
+          heat_ranking: "LAP_COUNT",
+          finish_method: "Lap",
+          finish_value: 10,
+        },
+        overall_scoring: {
+          ranking_method: "TOTAL_TIME",
+        },
+      } as any;
+      component.selectedEvent = undefined;
+      fixture.detectChanges();
+
+      const summaryValues = Array.from(
+        fixture.nativeElement.querySelectorAll(
+          ".race-summary-card .summary-value",
+        ),
+      ).map((el: any) => el.textContent?.trim());
+
+      expect(summaryValues[0]).toBe(nlData["RE_LAP_COUNT"]);
+      expect(summaryValues[1]).toBe(nlData["DR_HEADER_TOTAL"]);
+      expect(
+        fixture.nativeElement
+          .querySelector(".race-summary-card .race-info-finish-method")
+          ?.textContent?.trim(),
+      ).toBe(nlData["RE_FINISH_METHOD_LAP"]);
+    });
+
+    it("should define RE_FINISH_METHOD_LAP and RE_FINISH_METHOD_TIMED across all 7 languages", () => {
+      const i18nFiles = [
+        { lang: "en", json: enJson },
+        { lang: "de", json: deJson },
+        { lang: "es", json: esJson },
+        { lang: "fr", json: frJson },
+        { lang: "it", json: itJson },
+        { lang: "nl", json: nlJson },
+        { lang: "pt", json: ptJson },
+      ];
+      for (const key of ["RE_FINISH_METHOD_LAP", "RE_FINISH_METHOD_TIMED"]) {
+        for (const { lang, json } of i18nFiles) {
+          const langData = json as Record<string, string>;
+          expect(langData[key])
+            .withContext(`Missing ${key} in ${lang}.json`)
+            .toBeDefined();
+          expect(langData[key].trim().length)
+            .withContext(`Empty ${key} in ${lang}.json`)
+            .toBeGreaterThan(0);
+        }
+      }
+      expect((nlJson as Record<string, string>)["RE_FINISH_METHOD_LAP"]).toBe(
+        "Ronde",
+      );
+      expect((nlJson as Record<string, string>)["RE_FINISH_METHOD_TIMED"]).toBe(
+        "Op tijd",
+      );
     });
   });
 
