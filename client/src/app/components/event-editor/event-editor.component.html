@@ -3,15 +3,21 @@
   [attr.data-is-dirty]="isDirtyState() ? 'true' : 'false'"
 >
   <app-editor-title
+    [showItemNav]="!overview.show"
+    [showUndo]="!overview.show"
+    [showRedo]="!overview.show"
     titleKey="EE_TITLE"
+    [overviewKey]="overview.show ? '' : 'OV_BACK_EVENTS'"
+    [disabledOverview]="isEditMode"
+    (overview)="overview.back()"
     [itemName]="editingEvent.name"
     [items]="eventSelectItems"
     [selectedId]="selectedEventId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
+    [showEdit]="!overview.show"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
+    [showCopy]="!overview.show"
+    [showDelete]="!overview.show"
     [disabledCopy]="!isConfigValid() || isSaving"
     [disabledDelete]="
       !editingEvent ||
@@ -24,13 +30,28 @@
     [helpSteps]="getHelpSteps()"
     (selectedIdChange)="onSelectEventById($event)"
     (edit)="onToggleEditMode()"
-    (add)="onAddNewEvent()"
+    (add)="overview.create()"
     (copy)="saveAsNew()"
     (delete)="onDeleteEvent()"
   >
   </app-editor-title>
 
-  @if (!isLoading) {
+  @if (overview.show && !isLoading) {
+    <app-entity-overview
+      look="icon"
+      newKey="OV_NEW_EVENT"
+      searchKey="OV_FIND_EVENT"
+      countKey="OV_COUNT_EVENTS"
+      storageKey="events"
+      [cards]="overview.cards()"
+      [filters]="overview.filters()"
+      [sorts]="overview.sorts"
+      (open)="overview.open($event)"
+      (create)="overview.create()"
+    ></app-entity-overview>
+  }
+
+  @if (!overview.show && !isLoading) {
     <div class="content-split">
       <!-- Left: the name and the section menu (switch records in the title row) -->
       <div

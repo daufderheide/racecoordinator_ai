@@ -429,9 +429,15 @@
   letter-spacing: 0;
 }
 
-/* Start / demo */
+/* Start / demo: one row, Start takes all the room Demo leaves */
+.rdl-start-row {
+  display: flex;
+  gap: 10px;
+}
+
 .rdl-go {
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -443,7 +449,7 @@
   background: linear-gradient(90deg, #22c55e, #34d399);
   border: 0;
   border-radius: 12px;
-  padding: 18px;
+  padding: 17px 12px;
   cursor: pointer;
   box-shadow: 0 0 24px rgba(34, 197, 94, 0.35);
 }
@@ -456,10 +462,9 @@
 }
 
 .rdl-demo {
-  width: 100%;
-  margin-top: 8px;
-  font: 700 15px var(--app-font-family);
-  letter-spacing: 2px;
+  flex: none;
+  font: 700 13px var(--app-font-family);
+  letter-spacing: 1px;
   text-transform: uppercase;
   color: #38bdf8;
   background: transparent;
@@ -475,11 +480,15 @@
 }
 
 .rdl-why {
-  margin: 8px 0 0;
+  margin: 0 0 6px;
   text-align: center;
   color: #f59e0b;
   font-size: 13px;
   min-height: 18px;
+}
+
+.rdl-why:empty {
+  display: none;
 }
 
 /* Season / ELO mini cards keep their own look */

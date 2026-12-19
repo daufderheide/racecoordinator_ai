@@ -111,7 +111,7 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     typeof navigator !== "undefined" &&
     /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || "")
       ? "Cmd+Q"
-      : "Alt+F4";
+      : "Ctrl+Q";
 
   /**
    * Narrow windows: the logo hides first, so the menu never runs into the

@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from "@angular/common";
 import {
   Component,
   effect,
@@ -204,8 +203,7 @@ export class RdlRaceFactsComponent {
 
 /**
  * Start / Demo (or Join / End while a race runs), with why Start is off.
- * In the page header (inHeader) they sit in one row, Demo before Start, so
- * the two most important buttons are always in the same top-right spot.
+ * Start is wide and comes first; Demo is the small one beside it.
  */
 @Component({
   standalone: true,
@@ -219,95 +217,57 @@ export class RdlRaceFactsComponent {
         padding: 0;
         overflow: visible;
       }
-      :host(.in-header) {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 10px;
-      }
-      :host(.in-header) .rdl-go {
-        width: auto;
-        padding: 10px 26px;
-        font-size: 17px;
-        border-radius: 10px;
-      }
-      :host(.in-header) .rdl-demo {
-        width: auto;
-        margin: 0;
-        padding: 9px 18px;
-        font-size: 13px;
-      }
-      :host(.in-header) .rdl-why {
-        margin: 0;
-        max-width: 360px;
-        text-align: right;
-        min-height: 0;
-        line-height: 1.25;
-      }
     `,
   ],
-  host: { "[class.in-header]": "inHeader()" },
-  imports: [TranslatePipe, NgTemplateOutlet],
+  imports: [TranslatePipe],
   template: `
-    @if (host().isRaceRunning) {
-      @if (inHeader()) {
+    <p class="rdl-why" aria-live="polite">{{ reason() }}</p>
+    <div class="rdl-start-row">
+      @if (host().isRaceRunning) {
+        <button type="button" class="rdl-go" (click)="host().joinRace()">
+          <span class="material-icons" aria-hidden="true">flag</span>
+          {{ "RDS_BTN_JOIN_RACE" | translate }}
+        </button>
         <button type="button" class="rdl-demo" (click)="host().promptEndRace()">
           {{ "RDS_BTN_END_RACE" | translate }}
         </button>
-      }
-      <button type="button" class="rdl-go" (click)="host().joinRace()">
-        <span class="material-icons" aria-hidden="true">flag</span>
-        {{ "RDS_BTN_JOIN_RACE" | translate }}
-      </button>
-      @if (!inHeader()) {
-        <button type="button" class="rdl-demo" (click)="host().promptEndRace()">
-          {{ "RDS_BTN_END_RACE" | translate }}
+      } @else {
+        <button
+          type="button"
+          class="rdl-go"
+          id="start-race-btn"
+          [disabled]="!!blocker()"
+          [title]="blocker() || ('RDS_TOOLTIP_START_RACE' | translate)"
+          (click)="host().startRace(false)"
+        >
+          <span class="material-icons" aria-hidden="true">flag</span>
+          {{ "RDS_BTN_START_RACE" | translate }}
+        </button>
+        <button
+          type="button"
+          class="rdl-demo"
+          id="demo-race-btn"
+          [disabled]="!!blocker()"
+          [title]="'RDS_TOOLTIP_DEMO_RACE' | translate"
+          (click)="host().startRace(true)"
+        >
+          {{ "RDS_BTN_DEMO_RACE" | translate }}
         </button>
       }
-    } @else if (inHeader()) {
-      <p class="rdl-why" aria-live="polite">{{ blocker() }}</p>
-      <ng-container *ngTemplateOutlet="demoBtn"></ng-container>
-      <ng-container *ngTemplateOutlet="startBtn"></ng-container>
-    } @else {
-      <ng-container *ngTemplateOutlet="startBtn"></ng-container>
-      <p class="rdl-why" aria-live="polite">{{ blocker() }}</p>
-      <ng-container *ngTemplateOutlet="demoBtn"></ng-container>
-    }
-    <ng-template #startBtn>
-      <button
-        type="button"
-        class="rdl-go"
-        id="start-race-btn"
-        [disabled]="!!blocker()"
-        [title]="blocker() || ('RDS_TOOLTIP_START_RACE' | translate)"
-        (click)="host().startRace(false)"
-      >
-        <span class="material-icons" aria-hidden="true">flag</span>
-        {{ "RDS_BTN_START_RACE" | translate }}
-      </button>
-    </ng-template>
-    <ng-template #demoBtn>
-      <button
-        type="button"
-        class="rdl-demo"
-        id="demo-race-btn"
-        [disabled]="!!blocker()"
-        [title]="'RDS_TOOLTIP_DEMO_RACE' | translate"
-        (click)="host().startRace(true)"
-      >
-        {{ "RDS_BTN_DEMO_RACE" | translate }}
-      </button>
-    </ng-template>
+    </div>
   `,
 })
 export class RdlStartComponent {
   host = input.required<RacedayLayoutHost>();
-  /** Shown in the page header: one row, Demo before Start. */
-  inHeader = input(false);
   private readonly t = inject(TranslationService);
 
   blocker(): string {
     return startBlocker(this.host(), this.t);
+  }
+
+  /** The reason to show; none while a race runs (then it's Join / End). */
+  reason(): string {
+    return this.host().isRaceRunning ? "" : this.blocker();
   }
 }
 

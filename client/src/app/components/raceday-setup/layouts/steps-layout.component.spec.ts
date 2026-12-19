@@ -99,55 +99,79 @@ describe("StepsLayoutComponent", () => {
   });
 
   describe("step 1: drivers", () => {
-    it("shows one row per lane, empty lanes numbered", () => {
-      render({ selectedParticipants: [ann] });
-      const lanes = all(fixture, ".rdl-lanes .rdl-lane");
-      expect(lanes.length).toBe(4);
-      expect(lanes[0].textContent).toContain("Ann");
-      expect(lanes[0].textContent).toContain("Rocket");
-      expect(lanes[1].classList).toContain("empty");
-      expect(lanes[1].textContent).toContain("2");
-      expect(lanes[1].textContent).toContain("RDL_EMPTY_LANE");
+    it("lists only the drivers, numbered by seed", () => {
+      render({ selectedParticipants: [ann, bob, cat] });
+      const rows = all(fixture, ".rdl-lanes .rdl-lane");
+      expect(
+        rows.map((r) => [
+          r.querySelector(".rdl-lane-n")!.textContent!.trim(),
+          r.querySelector(".rdl-name")!.textContent!.trim(),
+        ]),
+      ).toEqual([
+        ["1", "Ann"],
+        ["2", "Bob"],
+        ["3", "Cat"],
+      ]);
       expect(
         fixture.nativeElement.querySelector("#rdl-step-drivers .rdl-sub")
           .textContent,
-      ).toContain("RDL_LANES_FILLED count=1 lanes=4");
+      ).toContain("RDL_LANES_FILLED count=3 lanes=4");
     });
 
-    it("follows the track's lane count", () => {
-      render({
-        selectedRace: { entity_id: "r", name: "R", track_entity_id: "t" },
-        tracks: [{ entity_id: "t", name: "Oval", lanes: [{}, {}] }],
-      });
-      expect(all(fixture, ".rdl-lanes .rdl-lane").length).toBe(2);
-    });
-
-    it("adds extra rows for drivers beyond the lanes", () => {
-      render({
-        selectedRace: { entity_id: "r", name: "R", track_entity_id: "t" },
-        tracks: [{ entity_id: "t", name: "Oval", lanes: [{}, {}] }],
-        selectedParticipants: [ann, bob, cat],
-      });
-      const lanes = all(fixture, ".rdl-lanes .rdl-lane");
-      expect(lanes.length).toBe(3);
-      expect(lanes[2].classList).toContain("extra");
-      // Numbered on, under a "waiting for a later heat" heading.
-      expect(lanes[2].querySelector(".rdl-lane-n")!.textContent).toContain("3");
-      expect(lanes[2].querySelector(".rdl-nick")).toBeNull();
-      const heading = fixture.nativeElement.querySelector(
-        "#rdl-bench-heading",
-      ) as HTMLElement;
-      expect(heading.textContent).toContain("RDL_WAITING_HEADING");
+    it("says so when nobody is racing yet", () => {
+      render();
+      expect(all(fixture, ".rdl-lanes .rdl-lane").length).toBe(0);
       expect(
-        heading.compareDocumentPosition(lanes[2]) &
-          Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
+        fixture.nativeElement.querySelector("#rdl-no-drivers").textContent,
+      ).toContain("RDL_CHECK_NO_DRIVERS");
     });
 
-    it("colours each lane", () => {
-      render({ selectedParticipants: [ann] });
-      const lane = all(fixture, ".rdl-lanes .rdl-lane")[0];
-      expect(lane.style.getPropertyValue("--lc")).toBe(component.color(0));
+    it("uses two columns from 7 drivers, filled in seed order", () => {
+      const many = (n: number) =>
+        Array.from({ length: n }, (_, i) => driver(`d${i}`, `D${i}`));
+      render({ selectedParticipants: many(6) });
+      expect(component.columns()).toBe(1);
+      expect(component.gridRows()).toBe("repeat(6, auto)");
+
+      render({ selectedParticipants: many(7) });
+      expect(component.columns()).toBe(2);
+      expect(component.gridRows()).toBe("repeat(4, auto)");
+      const box = all(fixture, ".rdl-lane").map((r) =>
+        r.getBoundingClientRect(),
+      );
+      // Seed 2 sits under seed 1; seed 5 starts the second column.
+      expect(box[1].top).toBeGreaterThan(box[0].top);
+      expect(box[1].left).toBe(box[0].left);
+      expect(box[4].top).toBe(box[0].top);
+      expect(box[4].left).toBeGreaterThan(box[0].left);
+    });
+
+    it("shows each seed's real first heat and lane, in the lane's colour", () => {
+      render({
+        selectedRace: { entity_id: "r", name: "R", track_entity_id: "t" },
+        tracks: [
+          {
+            entity_id: "t",
+            name: "Oval",
+            lanes: [
+              { background_color: "#ff0000" },
+              { background_color: "#0000ff" },
+            ],
+          },
+        ],
+        selectedParticipants: [ann, bob, cat],
+        firstHeats: { 1: { heat: 2, lane: 2 }, 3: { heat: 1, lane: 1 } },
+      });
+      const rows = all(fixture, ".rdl-lane");
+      const badge = rows[0].querySelector(".rdl-first") as HTMLElement;
+      expect(badge.textContent).toContain("RDL_FIRST_HEAT heat=2");
+      expect(badge.title).toContain("RDL_FIRST_HEAT_TOOLTIP heat=2 lane=2");
+      const lane = badge.querySelector(".rdl-first-lane") as HTMLElement;
+      expect(lane.textContent!.trim()).toBe("2");
+      expect(lane.style.backgroundColor).toBe("rgb(0, 0, 255)");
+      // No heat known for this seed: no badge, rather than a guess.
+      expect(rows[1].querySelector(".rdl-first")).toBeNull();
+      expect(rows[2].querySelector(".rdl-first")).not.toBeNull();
     });
 
     it("adds a tapped driver from the list", () => {
@@ -158,9 +182,7 @@ describe("StepsLayoutComponent", () => {
       fixture.detectChanges();
       expect(host.toggleParticipantSelection).toHaveBeenCalledWith(bob, false);
       expect(all(fixture, ".rdl-pool .rdl-drv").length).toBe(1);
-      expect(all(fixture, ".rdl-lane:not(.empty)")[0].textContent).toContain(
-        "Bob",
-      );
+      expect(all(fixture, ".rdl-lane")[0].textContent).toContain("Bob");
     });
 
     it("removes a driver with the lane's close button", () => {
@@ -168,7 +190,7 @@ describe("StepsLayoutComponent", () => {
       all(fixture, ".rdl-lane .rdl-x")[0].click();
       fixture.detectChanges();
       expect(host.toggleParticipantSelection).toHaveBeenCalledWith(ann, true);
-      expect(all(fixture, ".rdl-lane:not(.empty)").length).toBe(1);
+      expect(all(fixture, ".rdl-lane").length).toBe(1);
       expect(all(fixture, ".rdl-pool .rdl-drv").length).toBe(1);
     });
 
@@ -448,9 +470,12 @@ describe("StepsLayoutComponent", () => {
       expect(component.checklist().length).toBe(3);
     });
 
-    it("has the standings; Start / Demo live in the page header", () => {
+    it("has the standings, with Start / Demo below the panel", () => {
       render();
-      expect(fixture.nativeElement.querySelector("#start-race-btn")).toBeNull();
+      const panel = fixture.nativeElement.querySelector("#rdl-step-ready");
+      const start = fixture.nativeElement.querySelector("#race-controls");
+      expect(panel.nextElementSibling).toBe(start);
+      expect(start.querySelector("#start-race-btn")).not.toBeNull();
       expect(
         fixture.nativeElement.querySelector("app-rdl-standings"),
       ).not.toBeNull();

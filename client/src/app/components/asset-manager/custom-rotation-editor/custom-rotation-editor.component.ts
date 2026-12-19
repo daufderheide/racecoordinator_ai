@@ -18,7 +18,6 @@ import {
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
-import { EditorSavedListComponent } from "@app/components/shared/editor-saved-list/editor-saved-list.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { HeatsFilterBarComponent } from "@app/components/shared/heats-filter-bar/heats-filter-bar.component";
 import { HeatsGridDividerComponent } from "@app/components/shared/heats-grid-divider/heats-grid-divider.component";
@@ -121,7 +120,6 @@ import { processImportFiles } from "./rotation-import.utils";
     HeatsFilterBarComponent,
     HeatsGridDividerComponent,
     EditorPanelToggleComponent,
-    EditorSavedListComponent,
   ],
 })
 export class CustomRotationEditorComponent
@@ -208,7 +206,6 @@ export class CustomRotationEditorComponent
   zoomLevel = 100;
 
   sidePanelCollapsed = false;
-  savedListCollapsed = false;
   readonly cards = new RotationEditorCards(
     this.translationService,
     this.router,
@@ -296,7 +293,11 @@ export class CustomRotationEditorComponent
 
   @HostListener("window:keydown", ["$event"])
   handleKeyboardEvent(event: KeyboardEvent) {
-    if (!this.equalityReport && !this.importSummary && !this.showDiscardConfirm) {
+    if (
+      !this.equalityReport &&
+      !this.importSummary &&
+      !this.showDiscardConfirm
+    ) {
       if (this.grid.handleKey(event)) return;
     }
     if ((event.metaKey || event.ctrlKey) && event.key === "z") {
@@ -629,7 +630,10 @@ export class CustomRotationEditorComponent
   sortRotationsByDrivers() {
     const active = this.activeRotation;
     sortRotationsByDrivers(this.internalRotations);
-    this.activeRotationIdx = Math.max(0, this.internalRotations.indexOf(active!));
+    this.activeRotationIdx = Math.max(
+      0,
+      this.internalRotations.indexOf(active!),
+    );
     this.updateDropListConnections();
   }
 
@@ -686,8 +690,13 @@ export class CustomRotationEditorComponent
   /** Opens a rotation's tab; only the open rotation counts as expanded. */
   selectRotation(index: number): void {
     const count = this.internalRotations.length;
-    this.activeRotationIdx = Math.min(Math.max(0, index), Math.max(0, count - 1));
-    this.internalRotations.forEach((r, i) => (r.isExpanded = i === this.activeRotationIdx));
+    this.activeRotationIdx = Math.min(
+      Math.max(0, index),
+      Math.max(0, count - 1),
+    );
+    this.internalRotations.forEach(
+      (r, i) => (r.isExpanded = i === this.activeRotationIdx),
+    );
     this.grid.clear();
     this.updateDropListConnections();
   }

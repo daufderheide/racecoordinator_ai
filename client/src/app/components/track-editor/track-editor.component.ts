@@ -30,6 +30,10 @@ import { EditorSectionComponent } from "@app/components/shared/editor-section/ed
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
+import {
+  EntityOverviewComponent,
+  trackOverview,
+} from "@app/components/shared/entity-overview/editor-overviews";
 import { InputDialogComponent } from "@app/components/shared/input-dialog/input-dialog.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { ArduinoEditorComponent } from "@app/components/track-editor/arduino-editor/arduino-editor.component";
@@ -117,11 +121,14 @@ import {
     AcknowledgementModalComponent,
     CustomSelectComponent,
     CustomOptionComponent,
+    EntityOverviewComponent,
   ],
 })
 export class TrackEditorComponent
   implements OnInit, DoCheck, OnDestroy, DirtyComponent, TrackPersistenceHost
 {
+  /** Opens on an overview of all tracks; a card opens the editor. */
+  readonly overview = trackOverview(this);
   /** The left column folded into a rail. */
   sidePanelCollapsed = false;
   /** The section menu and which cards are open; rebuilt as interfaces come and go. */

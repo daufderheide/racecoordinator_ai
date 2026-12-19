@@ -275,6 +275,45 @@ describe("EntityOverviewComponent", () => {
     expect(el.querySelector(".ov")!.getAttribute("data-look")).toBe("car");
   });
 
+  it("draws a Material icon per card in icon look", () => {
+    create({
+      look: "icon",
+      cards: [card("a", "Alpha", { icon: "route" }), card("b", "Bravo")],
+    });
+    const icons = el.querySelectorAll(".ov-ico .material-icons");
+    expect(icons.length).toBe(2);
+    expect(icons[0].textContent!.trim()).toBe("route");
+    expect(icons[1].textContent!.trim()).toBe("description");
+    expect(el.querySelector(".ov-av")).toBeNull();
+    expect(el.querySelector(".ov-pic")).toBeNull();
+    expect(el.querySelector(".ov")!.getAttribute("data-look")).toBe("icon");
+  });
+
+  it("renders coloured dots with their text", () => {
+    create({
+      cards: [
+        card("a", "Track", {
+          dots: [
+            {
+              color: "rgb(255, 0, 0)",
+              text: "1",
+              textColor: "rgb(255, 255, 255)",
+            },
+            { color: "rgb(0, 0, 255)" },
+          ],
+        }),
+        card("b", "No dots"),
+      ],
+    });
+    const dots = el.querySelectorAll<HTMLElement>(".ov-dots i");
+    expect(dots.length).toBe(2);
+    expect(dots[0].style.background).toContain("rgb(255, 0, 0)");
+    expect(dots[0].style.color).toBe("rgb(255, 255, 255)");
+    expect(dots[0].textContent).toBe("1");
+    expect(dots[1].textContent).toBe("");
+    expect(el.querySelectorAll(".ov-dots").length).toBe(1);
+  });
+
   it("renders image, chips, stats and members", () => {
     create({
       cards: [

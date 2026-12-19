@@ -46,7 +46,7 @@ export function getRaceHelpSteps(
       targetId: "race-controls",
       title: translationService.translate("RDS_HELP_START_RACE_TITLE"),
       content: translationService.translate("RDS_HELP_START_RACE_CONTENT"),
-      position: "bottom",
+      position: "top",
     },
     {
       targetId: "setup-menu-bar",

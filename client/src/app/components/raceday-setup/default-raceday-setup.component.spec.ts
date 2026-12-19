@@ -229,7 +229,7 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  it("shows the Steps page with Start in the header, read through the harness", async () => {
+  it("shows the Steps page with Start below step 3, read through the harness", async () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const racing = await harness.getSelectedDriverCount();
@@ -237,7 +237,7 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(racing).toBe(component.selectedParticipants.length);
     expect(racing + waiting).toBeGreaterThan(0);
     const start = fixture.nativeElement.querySelector(
-      "app-editor-title #start-race-btn",
+      "app-raceday-steps-layout #start-race-btn",
     ) as HTMLButtonElement;
     expect(start).not.toBeNull();
     expect(await harness.isStartEnabled()).toBe(!start.disabled);
@@ -1367,14 +1367,14 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(component.quitShortcut).toBe("Cmd+Q");
     });
 
-    it("should detect non-Mac and set quitShortcut to Alt+F4", () => {
+    it("should detect non-Mac and set quitShortcut to Ctrl+Q", () => {
       spyOnProperty(navigator, "platform", "get").and.returnValue("Win32");
       spyOnProperty(navigator, "userAgent", "get").and.returnValue(
         "Windows NT",
       );
       component.detectShortcutKey();
       expect(component.isMac).toBeFalse();
-      expect(component.quitShortcut).toBe("Alt+F4");
+      expect(component.quitShortcut).toBe("Ctrl+Q");
     });
 
     it("should trigger quit on Cmd+Q on Mac", () => {

@@ -115,6 +115,12 @@
               </svg>
             }
           </span>
+        } @else if (look() === "icon") {
+          <span class="ov-ico">
+            <span class="material-icons" aria-hidden="true">{{
+              c.icon || "description"
+            }}</span>
+          </span>
         } @else {
           <span class="ov-av">
             @if (c.image) {
@@ -130,6 +136,17 @@
             <span class="ov-sub">{{ c.sub }}</span>
           }
         </span>
+        @if (c.dots?.length) {
+          <span class="ov-dots">
+            @for (d of c.dots; track $index) {
+              <i
+                [style.background]="d.color"
+                [style.color]="d.textColor || null"
+                >{{ d.text || "" }}</i
+              >
+            }
+          </span>
+        }
         @if (c.members?.length) {
           <span class="ov-members">
             @for (m of c.members; track $index) {
