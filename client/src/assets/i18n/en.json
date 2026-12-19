@@ -1045,6 +1045,7 @@
   "RDL_WHAT_HAPPENS": "What happens",
   "RDL_PICK_A_RACE": "Pick a race",
   "RDL_EVENT_PREFIX": "Event:",
+  "RDL_RACE_OR_EVENT": "Race or event",
   "RDL_SEASON": "Season",
   "RDL_NO_SEASON": "No season",
   "RDL_FACT_TRACK": "{{track}}, {{lanes}} lanes",

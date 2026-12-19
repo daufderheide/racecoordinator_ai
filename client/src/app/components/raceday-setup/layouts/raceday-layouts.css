@@ -405,9 +405,29 @@
   min-height: 160px;
 }
 
+.rdl-select-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  align-items: end;
+}
+
+.rdl-select-col {
+  min-width: 0;
+}
+
+.rdl-select-col .rdl-label {
+  margin: 0 0 6px;
+}
+
 .rdl-select {
   display: block;
   margin-top: 10px;
+}
+
+.rdl-label + .rdl-select {
+  margin-top: 0;
 }
 
 /* Drag and drop (rdl-drag.ts) */

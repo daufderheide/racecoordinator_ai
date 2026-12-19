@@ -197,6 +197,33 @@ describe("Race Day layout parts", () => {
       season.change.emit("");
       expect(host.selectSeason).toHaveBeenCalledWith(undefined);
     });
+
+    it("labels both the race/event and season selectors side by side", () => {
+      const f = create(RdlRacePickerComponent, makeHost());
+      const cols = all(f, ".rdl-select-row .rdl-select-col");
+      const labels = all(f, ".rdl-label");
+      const selects = all(f, "app-custom-select.rdl-select");
+
+      expect(cols.length).toBe(2);
+      expect(cols[0].contains(labels[0])).toBeTrue();
+      expect(cols[0].contains(selects[0])).toBeTrue();
+      expect(cols[1].contains(labels[1])).toBeTrue();
+      expect(cols[1].contains(selects[1])).toBeTrue();
+
+      expect(labels.length).toBe(2);
+      expect(labels[0].textContent?.trim()).toBe("RDL_RACE_OR_EVENT");
+      expect(labels[0].id).toBe("rdl-race-select-label");
+      expect(labels[1].textContent?.trim()).toBe("RDL_SEASON");
+      expect(labels[1].id).toBe("rdl-season-select-label");
+
+      expect(selects.length).toBe(2);
+      expect(selects[0].getAttribute("aria-labelledby")).toBe(
+        "rdl-race-select-label",
+      );
+      expect(selects[1].getAttribute("aria-labelledby")).toBe(
+        "rdl-season-select-label",
+      );
+    });
   });
 
   describe("RdlRaceFactsComponent", () => {

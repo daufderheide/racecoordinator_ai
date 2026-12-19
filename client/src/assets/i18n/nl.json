@@ -1313,6 +1313,7 @@
   "RDL_WHAT_HAPPENS": "Wat gebeurt er",
   "RDL_PICK_A_RACE": "Kies een race",
   "RDL_EVENT_PREFIX": "Evenement:",
+  "RDL_RACE_OR_EVENT": "Race of evenement",
   "RDL_SEASON": "Seizoen",
   "RDL_NO_SEASON": "Geen seizoen",
   "RDL_FACT_TRACK": "{{track}}, {{lanes}} banen",

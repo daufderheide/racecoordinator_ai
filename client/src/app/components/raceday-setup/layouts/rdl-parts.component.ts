@@ -62,39 +62,54 @@ import {
         </button>
       }
     </div>
-    <app-custom-select
-      class="rdl-select"
-      [value]="selectedId()"
-      [extendToPageBottom]="true"
-      [title]="'RDS_TOOLTIP_RACE_SELECTOR' | translate"
-      (change)="pick($event)"
-    >
-      @for (race of host().races; track race.entity_id) {
-        <app-custom-option [value]="'race:' + race.entity_id">{{
-          race.name
-        }}</app-custom-option>
-      }
-      @for (ev of events(); track ev.entity_id) {
-        <app-custom-option [value]="'event:' + ev.entity_id"
-          >{{ "RDL_EVENT_PREFIX" | translate }} {{ ev.name }}</app-custom-option
+    <div class="rdl-select-row">
+      <div class="rdl-select-col">
+        <div class="rdl-label" id="rdl-race-select-label">
+          {{ "RDL_RACE_OR_EVENT" | translate }}
+        </div>
+        <app-custom-select
+          class="rdl-select"
+          aria-labelledby="rdl-race-select-label"
+          [value]="selectedId()"
+          [extendToPageBottom]="true"
+          [title]="'RDS_TOOLTIP_RACE_SELECTOR' | translate"
+          (change)="pick($event)"
         >
-      }
-    </app-custom-select>
-    <app-custom-select
-      class="rdl-select"
-      [value]="host().selectedSeason?.entity_id ?? ''"
-      [title]="'RDL_SEASON' | translate"
-      (change)="pickSeason($event)"
-    >
-      <app-custom-option value="">{{
-        "RDL_NO_SEASON" | translate
-      }}</app-custom-option>
-      @for (season of host().seasons; track season.entity_id) {
-        <app-custom-option [value]="season.entity_id">{{
-          season.name
-        }}</app-custom-option>
-      }
-    </app-custom-select>
+          @for (race of host().races; track race.entity_id) {
+            <app-custom-option [value]="'race:' + race.entity_id">{{
+              race.name
+            }}</app-custom-option>
+          }
+          @for (ev of events(); track ev.entity_id) {
+            <app-custom-option [value]="'event:' + ev.entity_id"
+              >{{ "RDL_EVENT_PREFIX" | translate }}
+              {{ ev.name }}</app-custom-option
+            >
+          }
+        </app-custom-select>
+      </div>
+      <div class="rdl-select-col">
+        <div class="rdl-label" id="rdl-season-select-label">
+          {{ "RDL_SEASON" | translate }}
+        </div>
+        <app-custom-select
+          class="rdl-select"
+          aria-labelledby="rdl-season-select-label"
+          [value]="host().selectedSeason?.entity_id ?? ''"
+          [title]="'RDL_SEASON' | translate"
+          (change)="pickSeason($event)"
+        >
+          <app-custom-option value="">{{
+            "RDL_NO_SEASON" | translate
+          }}</app-custom-option>
+          @for (season of host().seasons; track season.entity_id) {
+            <app-custom-option [value]="season.entity_id">{{
+              season.name
+            }}</app-custom-option>
+          }
+        </app-custom-select>
+      </div>
+    </div>
   `,
 })
 export class RdlRacePickerComponent {
