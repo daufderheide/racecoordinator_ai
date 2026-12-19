@@ -3,6 +3,7 @@ import {
   filterParticipants,
   Participant,
 } from "@app/components/raceday-setup/raceday-setup-participant.helper";
+import { getParticipantLabels } from "@app/components/raceday-setup/raceday-setup-participant.helper";
 import { Driver } from "@app/models/driver";
 import { DriverLabel } from "@app/models/driver-label";
 import { Event as RaceEvent } from "@app/models/event";
@@ -92,6 +93,7 @@ export interface RacedayLayoutHost {
   getParticipantAvatarUrl(p: Participant): string;
   getLocalizedName(p: Participant): string;
   getLocalizedNickname(p: Participant): string;
+  getParticipantLabels?(p: Participant): DriverLabel[];
   carSummary(p: Participant): string;
   openCarPick(p: Participant, event?: Event): void;
   selectRace(race: Race): void;
@@ -353,6 +355,19 @@ export function eloOf(
   return row
     ? { rating: Math.round(row.live_rating), position: row.live_position }
     : null;
+}
+
+/** A participant's resolved driver labels (matching Classic). */
+export function labelsOf(
+  host: RacedayLayoutHost,
+  p: Participant,
+): DriverLabel[] {
+  if (host.getParticipantLabels) return host.getParticipantLabels(p);
+  return getParticipantLabels(
+    p,
+    host.allDrivers ?? [],
+    host.driverLabels ?? [],
+  );
 }
 
 /** A plain person icon, for drivers and teams without a picture. */

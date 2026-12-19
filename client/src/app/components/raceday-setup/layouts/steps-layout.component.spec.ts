@@ -238,6 +238,59 @@ describe("StepsLayoutComponent", () => {
       pool.dispatchEvent(new DragEvent("drop", { cancelable: true }));
       expect(host.toggleParticipantSelection).toHaveBeenCalledWith(ann, true);
     });
+
+    it("renders driver labels as a third row with names when they fit in lanes and pool", () => {
+      const labelA = { entity_id: "l1", name: "Pro", color: "#ef4444" };
+      const labelB = { entity_id: "l2", name: "Club", color: "#22c55e" };
+      const laneDrv = { ...ann, labelIds: ["l1"] };
+      const poolDrv = { ...bob, labelIds: ["l2"] };
+
+      render({
+        selectedParticipants: [laneDrv],
+        unselectedParticipants: [poolDrv],
+        allDrivers: [laneDrv, poolDrv],
+        driverLabels: [labelA, labelB],
+      });
+
+      const laneChips = fixture.nativeElement.querySelectorAll(
+        ".rdl-lane-who .driver-labels-chips .driver-label-chip",
+      );
+      expect(laneChips.length).toBe(1);
+      expect(laneChips[0].textContent?.trim()).toBe("Pro");
+      expect(laneChips[0].classList).not.toContain("driver-label-dot");
+
+      const poolChips = fixture.nativeElement.querySelectorAll(
+        ".rdl-pool .rdl-drv .driver-labels-chips .driver-label-chip",
+      );
+      expect(poolChips.length).toBe(1);
+      expect(poolChips[0].textContent?.trim()).toBe("Club");
+      expect(poolChips[0].classList).not.toContain("driver-label-dot");
+    });
+
+    it("abbreviates labels to dots when more than two labels are assigned", () => {
+      const labels = [
+        { entity_id: "l1", name: "Pro", color: "#ef4444" },
+        { entity_id: "l2", name: "Club", color: "#22c55e" },
+        { entity_id: "l3", name: "VIP", color: "#3b82f6" },
+      ];
+      const poolDrv = { ...bob, labelIds: ["l1", "l2", "l3"] };
+
+      render({
+        selectedParticipants: [],
+        unselectedParticipants: [poolDrv],
+        allDrivers: [poolDrv],
+        driverLabels: labels,
+      });
+
+      const chipsContainer = fixture.nativeElement.querySelector(
+        ".rdl-pool .rdl-drv .driver-labels-chips",
+      );
+      expect(chipsContainer?.classList).toContain("dots-mode");
+      const dots = chipsContainer.querySelectorAll(".driver-label-dot");
+      expect(dots.length).toBe(3);
+      expect(dots[0].getAttribute("title")).toBe("Pro");
+      expect(dots[2].getAttribute("title")).toBe("VIP");
+    });
   });
 
   describe("step 2: race", () => {

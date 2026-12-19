@@ -1,12 +1,16 @@
+import { NgTemplateOutlet } from "@angular/common";
 import { Component, inject, input } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { getContrastColor } from "@app/components/raceday-setup/raceday-setup-formatting.helper";
 import { Participant } from "@app/components/raceday-setup/raceday-setup-participant.helper";
+import { DriverLabelsOverflowDirective } from "@app/directives/driver-labels-overflow.directive";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { TranslationService } from "@app/services/translation.service";
 
 import {
   avatarOf,
   idOf,
+  labelsOf,
   laneColor,
   laneCount,
   onAvatarError,
@@ -42,6 +46,8 @@ interface CheckItem {
   imports: [
     FormsModule,
     TranslatePipe,
+    NgTemplateOutlet,
+    DriverLabelsOverflowDirective,
     RdlRacePickerComponent,
     RdlRaceFactsComponent,
     RdlStartComponent,
@@ -55,6 +61,8 @@ export class StepsLayoutComponent {
   /** Drag drivers onto lanes, swap lanes, drag back to take out. */
   readonly drag = new RdlDrag(() => this.host());
   readonly avatarOf = avatarOf;
+  readonly labelsOf = labelsOf;
+  readonly getContrastColor = getContrastColor;
   readonly onAvatarError = onAvatarError;
   private readonly t = inject(TranslationService);
 

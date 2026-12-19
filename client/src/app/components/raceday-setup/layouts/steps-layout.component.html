@@ -48,6 +48,12 @@
                   ? host().getLocalizedNickname(p)
                   : ("RDL_NEXT_HEATS" | translate)
               }}</span>
+              <ng-container
+                *ngTemplateOutlet="
+                  driverLabelsRow;
+                  context: { $implicit: labelsOf(host(), p) }
+                "
+              />
             </span>
             @if (host().showCarPick()) {
               <button
@@ -138,6 +144,12 @@
           <span>
             <span class="rdl-name">{{ host().getLocalizedName(p) }}</span>
             <span class="rdl-nick">{{ host().getLocalizedNickname(p) }}</span>
+            <ng-container
+              *ngTemplateOutlet="
+                driverLabelsRow;
+                context: { $implicit: labelsOf(host(), p) }
+              "
+            />
           </span>
           <span class="material-icons rdl-plus" aria-hidden="true"
             >add_circle</span
@@ -197,3 +209,34 @@
     ></app-rdl-standings>
   </section>
 </div>
+
+<ng-template #driverLabelsRow let-labels>
+  @if (labels.length > 0) {
+    <span
+      class="driver-labels-chips"
+      [appDriverLabelsOverflow]="labels"
+      labelLayout="row"
+      #overflow="appDriverLabelsOverflow"
+      [class.dots-mode]="overflow.isDotsMode()"
+    >
+      @for (label of labels; track label.entity_id) {
+        @if (!overflow.isDotsMode()) {
+          <span
+            class="driver-label-chip"
+            [style.background-color]="label.color"
+            [style.color]="getContrastColor(label.color)"
+            [title]="label.name"
+          >
+            {{ label.name }}
+          </span>
+        } @else {
+          <span
+            class="driver-label-chip driver-label-dot"
+            [style.background-color]="label.color"
+            [title]="label.name"
+          ></span>
+        }
+      }
+    </span>
+  }
+</ng-template>
