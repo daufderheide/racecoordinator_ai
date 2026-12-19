@@ -66,9 +66,19 @@
   gap: 8px;
   min-width: 0;
   color: #cbd5e1;
-  white-space: nowrap;
+}
+
+/* Long names wrap onto a second line; past that they end in "…" (full text in the tooltip). */
+.wire-name-text,
+.wire-title-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .wire-live {

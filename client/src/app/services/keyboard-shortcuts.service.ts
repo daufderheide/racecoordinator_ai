@@ -104,7 +104,23 @@ export class KeyboardShortcutsService {
     return [...page, this.everywhere()];
   }
 
-  private everywhere(): ShortcutGroup {
+  /** The ids of the pages on screen that registered keys, oldest first. */
+  livePages(): string[] {
+    return [...this.providers.keys()];
+  }
+
+  /** The groups (with rows) of the given pages, if they are on screen. */
+  liveGroups(ids: string[]): ShortcutGroup[] {
+    const out: ShortcutGroup[] = [];
+    for (const id of ids) {
+      for (const group of this.providers.get(id)?.() ?? []) {
+        if (group.rows.length) out.push(group);
+      }
+    }
+    return out;
+  }
+
+  everywhere(): ShortcutGroup {
     const rows: ShortcutRow[] = [
       { label: "KS_SHOW_LIST", keys: ["?"] },
       { label: "KS_CLOSE", keys: ["Esc"] },

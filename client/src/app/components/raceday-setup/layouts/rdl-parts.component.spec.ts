@@ -306,6 +306,32 @@ describe("Race Day layout parts", () => {
     });
   });
 
+  describe("RdlStartComponent in the page header", () => {
+    function header(host: any) {
+      const f = TestBed.createComponent(RdlStartComponent);
+      f.componentRef.setInput("host", host as RacedayLayoutHost);
+      f.componentRef.setInput("inHeader", true);
+      f.detectChanges();
+      return f;
+    }
+
+    it("puts the reason, Demo and Start in one row, Start last", () => {
+      const f = header(makeHost());
+      const el = f.nativeElement as HTMLElement;
+      expect(el.classList).toContain("in-header");
+      const kids = Array.from(el.children).map((c) => c.id || c.className);
+      expect(kids).toEqual(["rdl-why", "demo-race-btn", "start-race-btn"]);
+      expect(getComputedStyle(el).flexDirection).toBe("row");
+    });
+
+    it("offers End before Join while a race runs", () => {
+      const f = header(makeHost({ isRaceRunning: true }));
+      const [end, join] = all(f, "button");
+      expect(end.textContent).toContain("RDS_BTN_END_RACE");
+      expect(join.textContent).toContain("RDS_BTN_JOIN_RACE");
+    });
+  });
+
   describe("RdlLineupToolsComponent", () => {
     it("shows nothing without drivers", () => {
       const f = create(RdlLineupToolsComponent, {

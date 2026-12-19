@@ -52,8 +52,8 @@ const ROUTES: Partial<Record<MainMenuAction, string>> = {
 /** Which top menu and entry a page belongs to, for the "you are here" mark. */
 const PAGE_PLACE: Record<string, { menu: string; action?: MainMenuAction }> = {
   "/raceday-setup": { menu: "home", action: "race-day-setup" },
-  "/race-history": { menu: "home", action: "race-history" },
-  "/elo-explorer": { menu: "home", action: "elo-explorer" },
+  "/race-history": { menu: "setup", action: "race-history" },
+  "/elo-explorer": { menu: "setup", action: "elo-explorer" },
   "/driver-editor": { menu: "racers", action: "drivers" },
   "/team-editor": { menu: "racers", action: "teams" },
   "/car-editor": { menu: "racers", action: "cars" },

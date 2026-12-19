@@ -244,7 +244,39 @@
 }
 
 .header-tools-left .item-name {
-  font-size: 1.25rem;
+  font-size: 1.5rem;
+}
+
+/* "Editing:" in front of the record's name, so it is always clear what the page changes. */
+.editing-label {
+  flex-shrink: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+/* The record being edited stands out: larger than the tools around it. */
+.header-tools-left .editor-title-select {
+  max-width: 420px;
+}
+
+.header-tools-left .editor-title-select ::ng-deep .custom-select-trigger {
+  min-height: 44px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.header-tools-left .editor-title-select ::ng-deep .custom-select-option {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.header-tools-left .overview-back-btn {
+  flex-shrink: 0;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .header-tools-right {
@@ -261,7 +293,8 @@
 }
 
 /* A page's own buttons (e.g. driver stats) sit apart from the shared tools. */
-.header-tools-right:has(.toolbar-group button) .header-custom-actions:has(button) {
+.header-tools-right:has(.toolbar-group button)
+  .header-custom-actions:has(button) {
   border-right: 1px solid rgba(148, 163, 184, 0.22);
   padding-right: 10px;
 }

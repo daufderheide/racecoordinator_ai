@@ -29,6 +29,9 @@ import {
   ShortcutRow,
 } from "@app/services/keyboard-shortcuts.service";
 
+/** Above this many records the record picker gets a find box. */
+export const EDITOR_PICKER_SEARCH_THRESHOLD = 6;
+
 @Component({
   standalone: true,
   selector: "app-editor-title",
@@ -55,8 +58,9 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
    */
   showMainMenu = input(true);
   /**
-   * The record picker (‹ name ▾ › 1/8) at the left of the tool row. A handy
-   * way to step through records, next to the saved list on the left.
+   * The record picker ("Editing: ‹ name ▾ › 1/8") at the left of the tool row:
+   * names the record being edited and switches to another one (with a find box
+   * in long lists).
    */
   showItemNav = input(true);
   /** Marks the whole editor as a preview feature (see PreviewBadgeComponent). */
@@ -81,6 +85,24 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
     return longest;
   });
   selectedId = input<string | undefined>(undefined);
+  /**
+   * The words in front of the record picker ("Editing:"), so it is always clear which record
+   * the page is changing. Empty hides them.
+   */
+  editingLabelKey = input("EDITOR_EDITING_LABEL");
+  /**
+   * The button back to the overview of all records ("All drivers"), at the start of the tool
+   * row. Empty (the default) hides it; pages without an overview leave it out.
+   */
+  overviewKey = input("");
+  disabledOverview = input(false);
+  /** The picker gets a find box once the list is longer than this. */
+  readonly searchThreshold = EDITOR_PICKER_SEARCH_THRESHOLD;
+  pickerSearchable = computed(() => this.items().length > this.searchThreshold);
+  /** The picker shows this for a record that isn't saved yet (and so isn't in the list). */
+  pickerPlaceholder = computed(() =>
+    this.currentIndex() < 0 ? this.trimmedItemName() : "",
+  );
   isEditMode = input(false);
   showEdit = input(false);
   disabledEdit = input(false);
@@ -151,6 +173,7 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
   selectedIdChange = output<string>();
   edit = output<void>();
   expandCollapse = output<void>();
+  overview = output<void>();
 
   currentIndex = computed(() => {
     const currentId = this.selectedId();
@@ -238,6 +261,11 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
 
   onExpandCollapse() {
     this.expandCollapse.emit();
+  }
+
+  onOverview() {
+    if (this.disabledOverview()) return;
+    this.overview.emit();
   }
 
   @HostListener("window:keydown", ["$event"])

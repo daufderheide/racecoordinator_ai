@@ -42,11 +42,6 @@ export interface SetupOptions {
   recentRaceIds?: string[];
   selectedDriverIds?: string[];
   driverLabels?: any[];
-  /**
-   * Race Day Setup page look. Defaults to "classic", the look the older
-   * Race Day Setup tests were written for.
-   */
-  racedaySetupLayout?: "steps" | "grid" | "cards" | "classic";
 }
 
 export class TestSetupHelper {
@@ -178,7 +173,6 @@ export class TestSetupHelper {
     // Mock Settings using localStorage (since no component actually calls /api/settings)
     await this.setupSettings(page, {
       racedaySetupWalkthroughSeen: options.walkthroughSeen ?? true,
-      racedaySetupLayout: options.racedaySetupLayout ?? "classic",
       trackManagerHelpShown: options.trackManagerHelpShown ?? true,
       trackEditorHelpShown: options.trackEditorHelpShown ?? true,
       driverManagerHelpShown: options.driverManagerHelpShown ?? true,
@@ -2487,7 +2481,6 @@ export class TestSetupHelper {
       selectedCarChoices?: Record<string, unknown>;
       selectedLaneCars?: Record<string, string[]>;
       racedaySetupWalkthroughSeen?: boolean;
-      racedaySetupLayout?: string;
       shareAnalytics?: boolean;
       language?: string;
     } = {},
@@ -2497,7 +2490,6 @@ export class TestSetupHelper {
         recentRaceIds: ["r1", "r2"],
         selectedDriverIds: ["d1", "d2"],
         racedaySetupWalkthroughSeen: false,
-        racedaySetupLayout: "classic",
         language: "",
       };
       // @ts-ignore

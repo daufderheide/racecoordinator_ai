@@ -130,16 +130,119 @@ export function racedayShortcuts(host: any): ShortcutGroup[] {
   return groups;
 }
 
-/** The Race Day setup page (home). */
-export function racedaySetupShortcuts(host: any): ShortcutGroup[] {
-  const rows: ShortcutRow[] = [];
-  if (host.racedayLayout === "classic") {
-    rows.push(
-      { label: "KS_SETUP_MOVE", keys: ["↑", "↓"], join: "space" },
-      { label: "KS_SETUP_ENTER", keys: ["Enter"] },
-      { label: "KS_SETUP_EDIT", keys: ["Ctrl+E"] },
-    );
-  }
-  rows.push({ label: "RDS_MENU_QUIT", keys: ["Ctrl+Q"] });
-  return [{ id: "setup", icon: "home", title: "KS_GROUP_THIS_PAGE", rows }];
+/** The Race Day setup page (home): the driver search box, the lanes. */
+export function racedaySetupShortcuts(_host?: any): ShortcutGroup[] {
+  return [
+    {
+      id: "setup-search",
+      icon: "search",
+      title: "KS_GROUP_SETUP_SEARCH",
+      rows: [
+        {
+          label: "KS_SETUP_MOVE",
+          keys: ["↑", "↓", "←", "→"],
+          join: "space",
+        },
+        { label: "KS_SETUP_ENTER", keys: ["Enter"] },
+        { label: "KS_SETUP_ADD_ALL", keys: ["Shift+Enter"] },
+        { label: "KS_SETUP_CLEAR", keys: ["Esc"] },
+        { label: "KS_SETUP_EDIT", keys: ["Ctrl+E"] },
+      ],
+    },
+    {
+      id: "setup-lanes",
+      icon: "format_list_numbered",
+      title: "KS_GROUP_SETUP_LANES",
+      rows: [
+        { label: "KS_SETUP_LANE_MOVE", keys: ["↑", "↓"], join: "space" },
+        { label: "KS_SETUP_LANE_SWAP", keys: ["Alt+↑", "Alt+↓"] },
+        { label: "KS_SETUP_LANE_REMOVE", keys: ["Delete", "Backspace"] },
+      ],
+    },
+    {
+      id: "setup",
+      icon: "home",
+      title: "KS_GROUP_THIS_PAGE",
+      rows: [{ label: "RDS_MENU_QUIT", keys: ["Ctrl+Q"] }],
+    },
+  ];
 }
+
+/** What every editor page offers (the editor title bar's keys). */
+export function editorShortcuts(): ShortcutGroup[] {
+  return [
+    {
+      id: "editor",
+      icon: "edit_note",
+      title: "KS_GROUP_THIS_PAGE",
+      rows: [
+        { label: "KS_PREV_ITEM", keys: ["←", "[", "Q"] },
+        { label: "KS_NEXT_ITEM", keys: ["→", "]", "E"] },
+        { label: "KS_EDIT", keys: ["Ctrl+E"] },
+        { label: "KS_UNDO", keys: ["Ctrl+Z"] },
+        { label: "KS_REDO", keys: ["Ctrl+Y", "Ctrl+Shift+Z"] },
+        { label: "KS_EXPAND_ALL", keys: ["X"] },
+      ],
+    },
+  ];
+}
+
+/** One tab of the shortcuts sheet: a page and all of its keys. */
+export interface ShortcutTab {
+  id: "setup" | "raceday" | "editors" | "layout" | "everywhere";
+  icon: string;
+  title: string;
+  /** The ids pages register with; the tab of the page on screen opens first. */
+  pages: string[];
+  /** Every key of the page, for when it is not the page on screen. */
+  all: () => ShortcutGroup[];
+}
+
+/** All pages with keys, in menu order. Everywhere comes last. */
+export const SHORTCUT_TABS: ShortcutTab[] = [
+  {
+    id: "setup",
+    icon: "home",
+    title: "KS_TAB_SETUP",
+    pages: ["raceday-setup"],
+    all: () => racedaySetupShortcuts(),
+  },
+  {
+    id: "raceday",
+    icon: "sports_score",
+    title: "KS_TAB_RACEDAY",
+    pages: ["raceday"],
+    all: () =>
+      racedayShortcuts({
+        dataService: {
+          getSystemStateValue: () => ({
+            hasMainRelay: true,
+            hasPerLaneRelays: true,
+          }),
+        },
+        track: { lanes: [{}, {}, {}, {}] },
+        race: { practice: true },
+      }),
+  },
+  {
+    id: "editors",
+    icon: "edit_note",
+    title: "KS_TAB_EDITORS",
+    pages: ["editor-title"],
+    all: () => editorShortcuts(),
+  },
+  {
+    id: "layout",
+    icon: "dashboard_customize",
+    title: "KS_TAB_LAYOUT",
+    pages: ["layout-editor"],
+    all: () => canvasShortcuts(true),
+  },
+  {
+    id: "everywhere",
+    icon: "public",
+    title: "KS_GROUP_EVERYWHERE",
+    pages: [],
+    all: () => [],
+  },
+];

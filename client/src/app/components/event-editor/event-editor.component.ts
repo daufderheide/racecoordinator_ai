@@ -20,7 +20,6 @@ import {
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
-import { EditorSavedListComponent } from "@app/components/shared/editor-saved-list/editor-saved-list.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
 import {
@@ -85,7 +84,6 @@ const EVENT_OPTION_DEFS: EditorOptionDef[] = [
     AutoSelectDefaultDirective,
     EditorTitleComponent,
     EditorPanelToggleComponent,
-    EditorSavedListComponent,
     EditorSectionComponent,
     EditorSectionNavComponent,
     TranslatePipe,
@@ -172,8 +170,6 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   /** The left column folded into a rail. */
   sidePanelCollapsed = false;
-  /** The Saved Events list folded to its header bar. */
-  savedListCollapsed = false;
   /** The section menu and which cards are open. */
   readonly nav = new EditorCardNav({
     groups: [

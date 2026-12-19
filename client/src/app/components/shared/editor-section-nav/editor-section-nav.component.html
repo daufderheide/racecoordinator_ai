@@ -130,6 +130,22 @@
                 >
               }
             </button>
+            @for (child of item.children ?? []; track child.id) {
+              <button
+                type="button"
+                class="section-nav-item section-nav-child"
+                [class.active]="child.id === activeOptionId()"
+                [attr.aria-current]="
+                  child.id === activeOptionId() ? 'true' : null
+                "
+                [attr.data-section]="item.id"
+                [attr.data-child]="child.id"
+                [title]="child.label"
+                (click)="onChildClick(item, child)"
+              >
+                <span class="section-nav-item-label">{{ child.label }}</span>
+              </button>
+            }
           }
         </div>
       } @empty {

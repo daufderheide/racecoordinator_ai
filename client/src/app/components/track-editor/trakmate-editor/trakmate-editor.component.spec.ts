@@ -94,6 +94,16 @@ describe("TrakmateEditorComponent", () => {
     expect(component.sectionsExpanded.rw).toBeFalse();
   });
 
+  it("gives its folding parts ids for the Track Editor menu", () => {
+    component.ensureSectionsExpanded();
+    fixture.detectChanges();
+    for (const id of ["trakmate-main-section-0", "trakmate-pins-0"]) {
+      expect(fixture.nativeElement.querySelector(`#${id}`))
+        .withContext(id)
+        .not.toBeNull();
+    }
+  });
+
   it("should toggle main config section and save to local storage", () => {
     spyOn(localStorage, "setItem");
     expect(component.sectionsExpanded.main).toBeTrue();

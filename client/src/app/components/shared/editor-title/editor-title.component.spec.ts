@@ -613,4 +613,101 @@ describe("EditorTitleComponent", () => {
       expect(helpService.endGuide).toHaveBeenCalled();
     });
   });
+
+  describe("Editing label, record finder and overview button", () => {
+    const many = Array.from({ length: 8 }, (_, i) => ({
+      id: `d${i}`,
+      name: `Driver ${i}`,
+    }));
+    const q = (sel: string) => fixture.nativeElement.querySelector(sel);
+
+    it("says which record is being edited in front of the picker", () => {
+      fixture.componentRef.setInput("items", many.slice(0, 2));
+      fixture.componentRef.setInput("selectedId", "d1");
+      fixture.detectChanges();
+      const label = q(".header-tools-left #editor-editing-label");
+      expect(label?.textContent?.trim()).toBe("EDITOR_EDITING_LABEL");
+      expect(q(".header-tools-left #editor-object-selector")).toBeTruthy();
+    });
+
+    it("also labels a lone record name", () => {
+      fixture.componentRef.setInput("itemName", "Rotation A");
+      fixture.detectChanges();
+      expect(q("#editor-editing-label")).toBeTruthy();
+    });
+
+    it("hides the label when there is no record or the page turns it off", () => {
+      expect(q("#editor-editing-label")).toBeNull();
+      fixture.componentRef.setInput("itemName", "Rotation A");
+      fixture.componentRef.setInput("editingLabelKey", "");
+      fixture.detectChanges();
+      expect(q("#editor-editing-label")).toBeNull();
+    });
+
+    it("gives the picker a find box only for long lists", () => {
+      fixture.componentRef.setInput("items", many.slice(0, 3));
+      fixture.detectChanges();
+      expect(component.pickerSearchable()).toBeFalse();
+      fixture.componentRef.setInput("items", many);
+      fixture.detectChanges();
+      expect(component.pickerSearchable()).toBeTrue();
+      const select = fixture.debugElement
+        .query(By.directive(CustomSelectComponent))
+        .injector.get(CustomSelectComponent);
+      expect(select.searchable()).toBeTrue();
+      expect(select.searchPlaceholder()).toBe("EDITOR_PICKER_SEARCH");
+    });
+
+    it("shows the typed name of a record that isn't saved yet", () => {
+      fixture.componentRef.setInput("items", many.slice(0, 2));
+      fixture.componentRef.setInput("selectedId", "new");
+      fixture.componentRef.setInput("itemName", " New Driver ");
+      fixture.detectChanges();
+      expect(component.pickerPlaceholder()).toBe("New Driver");
+      fixture.componentRef.setInput("selectedId", "d0");
+      fixture.detectChanges();
+      expect(component.pickerPlaceholder()).toBe("");
+    });
+
+    it("has no overview button unless the page asks for one", () => {
+      expect(q("#overview-back-btn")).toBeNull();
+    });
+
+    it("shows the overview button at the start of the tool row and emits on click", () => {
+      spyOn(component.overview, "emit");
+      fixture.componentRef.setInput("overviewKey", "OV_BACK_DRIVERS");
+      fixture.componentRef.setInput("items", many.slice(0, 2));
+      fixture.detectChanges();
+      const btn = q(
+        ".header-tools-left #overview-back-btn",
+      ) as HTMLButtonElement;
+      expect(btn).toBeTruthy();
+      expect(btn.textContent).toContain("OV_BACK_DRIVERS");
+      expect(q(".header-tools-left").firstElementChild?.id).toBe(
+        "overview-back-btn",
+      );
+      btn.click();
+      expect(component.overview.emit).toHaveBeenCalled();
+    });
+
+    it("shows the overview button even without a record picker", () => {
+      fixture.componentRef.setInput("showItemNav", false);
+      fixture.componentRef.setInput("overviewKey", "OV_BACK_TEAMS");
+      fixture.detectChanges();
+      expect(q("#overview-back-btn")).toBeTruthy();
+      expect(q("#editor-object-nav")).toBeNull();
+    });
+
+    it("disables the overview button while editing", () => {
+      spyOn(component.overview, "emit");
+      fixture.componentRef.setInput("overviewKey", "OV_BACK_CARS");
+      fixture.componentRef.setInput("disabledOverview", true);
+      fixture.detectChanges();
+      expect(
+        (q("#overview-back-btn") as HTMLButtonElement).disabled,
+      ).toBeTrue();
+      component.onOverview();
+      expect(component.overview.emit).not.toHaveBeenCalled();
+    });
+  });
 });

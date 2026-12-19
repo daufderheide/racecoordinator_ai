@@ -35,7 +35,7 @@
             (click)="run('race-day-setup')"
           >
             <span class="material-icons" aria-hidden="true">home</span>
-            {{ "MENU_RACE_DAY" | translate }}
+            {{ "RDS_TITLE" | translate }}
           </div>
           <hr class="setup-menu-dropdown-divider" />
           <div
@@ -45,22 +45,6 @@
             (click)="run('resume-saved-race')"
           >
             {{ "MENU_RESUME_SAVED_RACE" | translate }}
-          </div>
-          <div
-            [class.current]="isCurrent('race-history')"
-            class="setup-menu-dropdown-item"
-            [attr.data-testid]="'menu-race-history'"
-            (click)="run('race-history')"
-          >
-            {{ "RDS_MENU_RACE_HISTORY" | translate }}
-          </div>
-          <div
-            [class.current]="isCurrent('elo-explorer')"
-            class="setup-menu-dropdown-item"
-            [attr.data-testid]="'menu-elo-explorer'"
-            (click)="run('elo-explorer')"
-          >
-            {{ "RDS_MENU_ELO_EXPLORER" | translate }}
           </div>
           <hr class="setup-menu-dropdown-divider" />
           <div
@@ -140,6 +124,23 @@
             (click)="run('seasons')"
           >
             {{ "RDS_MENU_SEASON" | translate }}
+          </div>
+          <hr class="setup-menu-dropdown-divider" />
+          <div
+            [class.current]="isCurrent('race-history')"
+            class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-race-history'"
+            (click)="run('race-history')"
+          >
+            {{ "RDS_MENU_RACE_HISTORY" | translate }}
+          </div>
+          <div
+            [class.current]="isCurrent('elo-explorer')"
+            class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-elo-explorer'"
+            (click)="run('elo-explorer')"
+          >
+            {{ "RDS_MENU_ELO_EXPLORER" | translate }}
           </div>
           <hr class="setup-menu-dropdown-divider" />
           <div

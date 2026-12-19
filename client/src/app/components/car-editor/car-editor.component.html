@@ -7,6 +7,10 @@
     [showUndo]="!overview.show"
     [showRedo]="!overview.show"
     titleKey="CE_TITLE"
+    [itemName]="editingCar?.name"
+    [overviewKey]="overview.show ? '' : 'OV_BACK_CARS'"
+    [disabledOverview]="isEditMode"
+    (overview)="overview.back()"
     [showPreviewBadge]="true"
     [items]="carSelectItems"
     [selectedId]="selectedCarId"
@@ -45,18 +49,6 @@
     <div title-actions class="car-title-actions">
       @if (!overview.show) {
         <button
-          id="overview-back-btn"
-          type="button"
-          class="overview-back-btn"
-          [disabled]="isEditMode"
-          (click)="overview.back()"
-        >
-          <span class="material-icons" aria-hidden="true">arrow_back</span>
-          {{ "OV_BACK_CARS" | translate }}
-        </button>
-      }
-      @if (!overview.show) {
-        <button
           id="car-stats-btn"
           type="button"
           class="car-title-btn"
@@ -88,7 +80,7 @@
 
   @if (!overview.show && editingCar) {
     <div class="content-split">
-      <!-- Left: the name, the saved slotcars and the section menu -->
+      <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
         id="car-config-panel"
         class="editor-panel"
@@ -125,16 +117,6 @@
             data-form-type="other"
           />
         </div>
-        <app-editor-saved-list
-          id="car-saved-list"
-          titleKey="CE_SAVED_TITLE"
-          filterPlaceholderKey="CE_SAVED_FILTER"
-          icon="directions_car"
-          [items]="carSelectItems"
-          [selectedId]="selectedCarId"
-          [(collapsed)]="savedListCollapsed"
-          (picked)="onSelectCarById($event)"
-        ></app-editor-saved-list>
         <app-editor-section-nav
           id="car-editor-nav"
           [groups]="nav.groups"

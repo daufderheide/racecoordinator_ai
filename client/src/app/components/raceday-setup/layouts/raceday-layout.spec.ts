@@ -3,7 +3,6 @@ import { TranslationService } from "@app/services/translation.service";
 import {
   activeRace,
   avatarOf,
-  DEFAULT_RACEDAY_LAYOUT,
   eloOf,
   FALLBACK_AVATAR,
   idOf,
@@ -12,12 +11,11 @@ import {
   matchesSearch,
   onAvatarError,
   poolOf,
-  RACE_CARD_IMAGES,
   raceChoices,
-  RACEDAY_LAYOUTS,
   RacedayLayoutHost,
   raceFacts,
-  raceImage,
+  raceKind,
+  raceKindImage,
   startBlocker,
   trackOf,
 } from "./raceday-layout";
@@ -85,18 +83,6 @@ const track = (id: string, colors: string[]) =>
 
 describe("raceday-layout helpers", () => {
   const t = fakeTranslations();
-
-  describe("layout list", () => {
-    it("offers four looks with Steps as the default", () => {
-      expect(RACEDAY_LAYOUTS.map((l) => l.id)).toEqual([
-        "steps",
-        "grid",
-        "cards",
-        "classic",
-      ]);
-      expect(DEFAULT_RACEDAY_LAYOUT).toBe("steps");
-    });
-  });
 
   describe("matchesSearch", () => {
     const host = makeHost();
@@ -176,11 +162,27 @@ describe("raceday-layout helpers", () => {
     });
   });
 
-  describe("raceImage", () => {
-    it("alternates the race pictures", () => {
-      expect(raceImage(0)).toBe(RACE_CARD_IMAGES[0]);
-      expect(raceImage(1)).toBe(RACE_CARD_IMAGES[1]);
-      expect(raceImage(2)).toBe(RACE_CARD_IMAGES[0]);
+  describe("raceKind", () => {
+    it("tells practice, fuel, timed and lap races apart", () => {
+      expect(
+        raceKind({ practice: true, fuel_options: { enabled: true } }),
+      ).toBe("practice");
+      expect(raceKind({ fuel_options: { enabled: true } })).toBe("fuel");
+      expect(raceKind({ digital_fuel_options: { enabled: true } })).toBe(
+        "fuel",
+      );
+      expect(raceKind({ heat_scoring: { finish_method: "Timed" } })).toBe(
+        "time",
+      );
+      expect(raceKind({ heat_scoring: { finish_method: "Lap" } })).toBe("laps");
+      expect(raceKind(undefined)).toBe("laps");
+    });
+
+    it("gives each kind its own picture", () => {
+      expect(raceKindImage({ practice: true })).toBe(
+        "assets/images/race-kinds/race-practice.svg",
+      );
+      expect(raceKindImage({})).toBe("assets/images/race-kinds/race-laps.svg");
     });
   });
 

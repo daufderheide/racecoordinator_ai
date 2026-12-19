@@ -18,7 +18,11 @@
             <span class="material-icons" aria-hidden="true">{{
               group.icon
             }}</span
-            >{{ group.titleKey | translate }}
+            ><span
+              class="wire-title-text"
+              [title]="group.titleKey | translate"
+              >{{ group.titleKey | translate }}</span
+            >
             @if (group.used > 0) {
               <span class="wire-used">{{ group.used }}</span>
             }
@@ -30,7 +34,9 @@
       } @else {
         <h5>
           <span class="material-icons" aria-hidden="true">{{ group.icon }}</span
-          >{{ group.titleKey | translate }}
+          ><span class="wire-title-text" [title]="group.titleKey | translate">{{
+            group.titleKey | translate
+          }}</span>
         </h5>
       }
       @if (!isFolded(group)) {
@@ -42,9 +48,9 @@
               [style.color]="row.fg || null"
               >{{ row.badge }}</span
             >
-            <span class="wire-name">
+            <span class="wire-name" [title]="row.name || null">
               @if (row.name) {
-                {{ row.name }}
+                <span class="wire-name-text">{{ row.name }}</span>
               }
               @if (row.current && row.job !== "reserved") {
                 <span

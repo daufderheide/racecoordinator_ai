@@ -1,5 +1,6 @@
 import {
   CardNavGroup,
+  CardNavSection,
   EditorCardNav,
   EditorCardNavConfig,
 } from "@app/components/shared/editor-section-nav/editor-card-nav";
@@ -50,8 +51,71 @@ export function trackInterfaceCards(
   ];
 }
 
-/** The section menu's groups: the Track band, and the Hardware band with one entry per interface. */
+type InterfaceKind = "arduino" | "trackmate" | "phidget" | "bart" | "ds";
+
+/**
+ * The folding parts inside each kind of interface editor, listed under its card in the menu.
+ * `n` is the number in the element ids: the Arduino's own index for Arduino cards, the index
+ * among all interfaces for the others.
+ */
+const INTERFACE_PARTS: Record<InterfaceKind, (n: number) => CardNavSection[]> =
+  {
+    arduino: (n) => [
+      { id: `arduino-main-section-${n}`, titleKey: "AE_MAIN_HEADER" },
+      { id: `arduino-wiring-section-${n}`, titleKey: "AE_WIRING" },
+      {
+        id: `arduino-voltage-section-${n}`,
+        titleKey: "AE_VOLTAGE_CONFIG_HEADER",
+      },
+      { id: `arduino-led-section-${n}`, titleKey: "AE_RGB_LED_CONFIG" },
+    ],
+    trackmate: (n) => [
+      { id: `trakmate-main-section-${n}`, titleKey: "TME_MAIN_HEADER" },
+      { id: `trakmate-pins-${n}`, titleKey: "TME_READ_WRITE_CONFIG" },
+    ],
+    phidget: (n) => [
+      { id: `phidget-main-section-${n}`, titleKey: "PHIDGET_MAIN_HEADER" },
+      { id: `phidget-inputs-${n}`, titleKey: "PHIDGET_DIGITAL_INPUTS" },
+      { id: `phidget-outputs-${n}`, titleKey: "PHIDGET_DIGITAL_OUTPUTS" },
+    ],
+    bart: (n) => [
+      { id: `bart-main-section-${n}`, titleKey: "BART_MAIN_HEADER" },
+      { id: `bart-sensors-${n}`, titleKey: "BART_SENSOR_HEADER" },
+    ],
+    ds: (n) => [
+      { id: `ds-main-section-${n}`, titleKey: "DSE_MAIN_HEADER" },
+      { id: `ds-lanes-${n}`, titleKey: "DSE_LANE_STATUS_HEADER" },
+    ],
+  };
+
+/** The parts of every interface card, by card id ("interface-arduino-0" → Main, Wiring, …). */
+export function trackInterfaceParts(
+  lists: TrackInterfaceLists,
+): Record<string, CardNavSection[]> {
+  const parts: Record<string, CardNavSection[]> = {};
+  let offset = 0;
+  const add = (kind: InterfaceKind, count: number, ownIndex = false) => {
+    for (let i = 0; i < count; i++) {
+      parts[`interface-${kind}-${i}`] = INTERFACE_PARTS[kind](
+        ownIndex ? i : offset + i,
+      );
+    }
+    offset += count;
+  };
+  add("arduino", lists.arduinoConfigs.length, true);
+  add("trackmate", lists.trackmateConfigs.length);
+  add("phidget", lists.phidgetConfigs.length);
+  add("bart", lists.bartConfigs.length);
+  add("ds", lists.dsConfigs.length);
+  return parts;
+}
+
+/**
+ * The section menu's groups: the Track band, and the Hardware band with one entry per interface
+ * and, under it, the folding parts of that interface's editor.
+ */
 export function trackNavGroups(lists: TrackInterfaceLists): CardNavGroup[] {
+  const parts = trackInterfaceParts(lists);
   return [
     {
       id: "track",
@@ -67,6 +131,7 @@ export function trackNavGroups(lists: TrackInterfaceLists): CardNavGroup[] {
           id: c.id,
           titleKey: c.title,
           title: c.title,
+          children: parts[c.id],
         })),
       ],
     },

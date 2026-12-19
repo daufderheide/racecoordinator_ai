@@ -7,6 +7,10 @@
     [showUndo]="!overview.show"
     [showRedo]="!overview.show"
     titleKey="DE_TITLE"
+    [itemName]="editingDriver?.name"
+    [overviewKey]="overview.show ? '' : 'OV_BACK_DRIVERS'"
+    [disabledOverview]="isEditMode"
+    (overview)="overview.back()"
     [items]="driverSelectItems"
     [selectedId]="selectedDriverId"
     [isEditMode]="isEditMode"
@@ -48,18 +52,6 @@
     <div title-actions class="driver-title-actions">
       @if (!overview.show) {
         <button
-          id="overview-back-btn"
-          type="button"
-          class="overview-back-btn"
-          [disabled]="isEditMode"
-          (click)="overview.back()"
-        >
-          <span class="material-icons" aria-hidden="true">arrow_back</span>
-          {{ "OV_BACK_DRIVERS" | translate }}
-        </button>
-      }
-      @if (!overview.show) {
-        <button
           id="driver-elo-btn"
           type="button"
           class="driver-title-btn"
@@ -93,7 +85,7 @@
 
   @if (!overview.show && !isLoading && editingDriver) {
     <div class="content-split">
-      <!-- Left: the name, the saved drivers and the section menu -->
+      <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
         class="editor-panel"
         id="driver-profile-panel"
@@ -130,16 +122,6 @@
             data-form-type="other"
           />
         </div>
-        <app-editor-saved-list
-          id="driver-saved-list"
-          titleKey="DE_SAVED_TITLE"
-          filterPlaceholderKey="DE_SAVED_FILTER"
-          icon="person"
-          [items]="driverSelectItems"
-          [selectedId]="selectedDriverId"
-          [(collapsed)]="savedListCollapsed"
-          (picked)="onSelectDriverById($event)"
-        ></app-editor-saved-list>
         <app-editor-section-nav
           id="driver-editor-nav"
           [groups]="nav.groups"
@@ -318,6 +300,7 @@
               variant="card"
               icon="sync"
               titleKey="DE_CARD_CLUB_SYNC"
+              helpKey="DE_CLUB_SYNC_HELP"
               [summary]="clubSyncSummary"
               [expanded]="nav.isOpen('driver-club-sync-card')"
               (toggle)="nav.setOpen('driver-club-sync-card', $event)"

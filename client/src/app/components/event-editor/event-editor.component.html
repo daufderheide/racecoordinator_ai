@@ -32,7 +32,7 @@
 
   @if (!isLoading) {
     <div class="content-split">
-      <!-- Left: the name, the saved events and the section menu -->
+      <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
         id="event-config-panel"
         class="editor-panel"
@@ -73,16 +73,6 @@
             }}</span>
           }
         </div>
-        <app-editor-saved-list
-          id="event-saved-list"
-          titleKey="EE_SAVED_TITLE"
-          filterPlaceholderKey="EE_SAVED_FILTER"
-          icon="emoji_events"
-          [items]="eventSelectItems"
-          [selectedId]="selectedEventId"
-          [(collapsed)]="savedListCollapsed"
-          (picked)="onSelectEventById($event)"
-        ></app-editor-saved-list>
         <app-editor-section-nav
           id="event-editor-nav"
           [groups]="nav.groups"

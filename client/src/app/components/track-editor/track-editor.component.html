@@ -4,6 +4,7 @@
 >
   <app-editor-title
     titleKey="TE_TITLE"
+    [itemName]="editingTrack?.name"
     [items]="trackSelectItems"
     [selectedId]="selectedTrackId"
     [isEditMode]="isEditMode"
@@ -32,7 +33,7 @@
 
   @if (editingTrack) {
     <div class="content-split">
-      <!-- Left: the name, the saved tracks and the section menu -->
+      <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
         id="track-config-panel"
         class="editor-panel"
@@ -63,16 +64,6 @@
             (ngModelChange)="onInputChange()"
           />
         </div>
-        <app-editor-saved-list
-          id="track-saved-list"
-          titleKey="TE_SAVED_TITLE"
-          filterPlaceholderKey="TE_SAVED_FILTER"
-          icon="route"
-          [items]="trackSelectItems"
-          [selectedId]="selectedTrackId"
-          [(collapsed)]="savedListCollapsed"
-          (picked)="onSelectTrackById($event)"
-        ></app-editor-saved-list>
         <app-editor-section-nav
           id="track-editor-nav"
           [groups]="nav.groups"

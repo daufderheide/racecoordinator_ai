@@ -121,6 +121,16 @@ describe("PhidgetEditorComponent", () => {
     expect(component).toBeTruthy();
   });
 
+  it("gives its folding parts ids for the Track Editor menu", () => {
+    component.ensureSectionsExpanded();
+    fixture.detectChanges();
+    for (const id of ["phidget-main-section-0"]) {
+      expect(fixture.nativeElement.querySelector(`#${id}`))
+        .withContext(id)
+        .not.toBeNull();
+    }
+  });
+
   it("should correctly detect capabilities for 8/8/8 board", () => {
     const caps = component.getCapabilities();
     expect(caps.digitalInputs).toBe(8);

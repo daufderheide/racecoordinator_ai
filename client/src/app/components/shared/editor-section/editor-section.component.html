@@ -1,6 +1,26 @@
-<ng-template #badgeSlot><ng-content select="[header-badge]"></ng-content></ng-template>
-<ng-template #actionsSlot><ng-content select="[header-actions]"></ng-content></ng-template>
+<ng-template #badgeSlot
+  ><ng-content select="[header-badge]"></ng-content
+></ng-template>
+<ng-template #actionsSlot
+  ><ng-content select="[header-actions]"></ng-content
+></ng-template>
 <ng-template #bodySlot><ng-content></ng-content></ng-template>
+<ng-template #helpSlot>
+  @if (helpKey()) {
+    <button
+      type="button"
+      class="card-help-btn"
+      [id]="sectionId() ? sectionId() + '-help-btn' : null"
+      [title]="helpKey()! | translate"
+      [attr.aria-label]="'EDITOR_SECTION_HELP' | translate"
+      (click)="onHelpClick($event)"
+      (keydown.enter)="$event.stopPropagation()"
+      (keydown.space)="$event.stopPropagation()"
+    >
+      <span class="material-icons" aria-hidden="true">help_outline</span>
+    </button>
+  }
+</ng-template>
 @if (variant() === "card") {
   <div
     class="config-section section-card"
@@ -18,7 +38,9 @@
       [attr.role]="collapsible() && !disabled() ? 'button' : null"
       [attr.tabindex]="collapsible() && !disabled() ? 0 : null"
       [attr.aria-disabled]="disabled() ? 'true' : null"
-      [attr.aria-expanded]="collapsible() ? (isOpen() ? 'true' : 'false') : null"
+      [attr.aria-expanded]="
+        collapsible() ? (isOpen() ? 'true' : 'false') : null
+      "
       [attr.title]="
         disabled() && disabledTooltipKey()
           ? (disabledTooltipKey()! | translate)
@@ -36,16 +58,19 @@
           @case ("h3") {
             <h3 class="card-title">
               {{ titleKey() ? (titleKey()! | translate) : titleText() }}
+              <ng-container [ngTemplateOutlet]="helpSlot"></ng-container>
             </h3>
           }
           @case ("h2") {
             <h2 class="card-title">
               {{ titleKey() ? (titleKey()! | translate) : titleText() }}
+              <ng-container [ngTemplateOutlet]="helpSlot"></ng-container>
             </h2>
           }
           @default {
             <h1 class="card-title">
               {{ titleKey() ? (titleKey()! | translate) : titleText() }}
+              <ng-container [ngTemplateOutlet]="helpSlot"></ng-container>
             </h1>
           }
         }
@@ -94,69 +119,71 @@
     }
   </div>
 } @else {
-<div
-  class="config-section"
-  [id]="sectionId() || null"
-  [ngClass]="customClass() || ''"
-  [class.section-disabled]="disabled()"
->
   <div
-    class="section-header"
-    [id]="headerId() || (sectionId() ? sectionId() + '-header' : null)"
-    [class.collapsible]="collapsible() && !disabled()"
-    [class.bordered]="bordered()"
-    [class.disabled]="disabled()"
-    [attr.role]="collapsible() && !disabled() ? 'button' : null"
-    [attr.tabindex]="collapsible() && !disabled() ? 0 : null"
-    [attr.aria-disabled]="disabled() ? 'true' : null"
-    [attr.aria-expanded]="
-      collapsible() ? (expanded() && !disabled() ? 'true' : 'false') : null
-    "
-    [attr.title]="
-      disabled() && disabledTooltipKey()
-        ? (disabledTooltipKey()! | translate)
-        : null
-    "
-    (click)="onHeaderClick($event)"
-    (keydown.enter)="onKeydown($event)"
-    (keydown.space)="onKeydown($event)"
+    class="config-section"
+    [id]="sectionId() || null"
+    [ngClass]="customClass() || ''"
+    [class.section-disabled]="disabled()"
   >
-    @if (collapsible()) {
-      <span class="expander-icon" [class.collapsed]="!expanded() || disabled()"
-        >▼</span
-      >
-    }
-
-    @switch (headingLevel()) {
-      @case ("h4") {
-        <h4>{{ titleKey() ? (titleKey()! | translate) : titleText() }}</h4>
+    <div
+      class="section-header"
+      [id]="headerId() || (sectionId() ? sectionId() + '-header' : null)"
+      [class.collapsible]="collapsible() && !disabled()"
+      [class.bordered]="bordered()"
+      [class.disabled]="disabled()"
+      [attr.role]="collapsible() && !disabled() ? 'button' : null"
+      [attr.tabindex]="collapsible() && !disabled() ? 0 : null"
+      [attr.aria-disabled]="disabled() ? 'true' : null"
+      [attr.aria-expanded]="
+        collapsible() ? (expanded() && !disabled() ? 'true' : 'false') : null
+      "
+      [attr.title]="
+        disabled() && disabledTooltipKey()
+          ? (disabledTooltipKey()! | translate)
+          : null
+      "
+      (click)="onHeaderClick($event)"
+      (keydown.enter)="onKeydown($event)"
+      (keydown.space)="onKeydown($event)"
+    >
+      @if (collapsible()) {
+        <span
+          class="expander-icon"
+          [class.collapsed]="!expanded() || disabled()"
+          >▼</span
+        >
       }
-      @case ("h3") {
-        <h3>{{ titleKey() ? (titleKey()! | translate) : titleText() }}</h3>
-      }
-      @case ("h2") {
-        <h2>{{ titleKey() ? (titleKey()! | translate) : titleText() }}</h2>
-      }
-      @default {
-        <h1>{{ titleKey() ? (titleKey()! | translate) : titleText() }}</h1>
-      }
-    }
 
-    @if (disabled() && disabledBadgeKey()) {
-      <span class="disabled-reason-badge">{{
-        disabledBadgeKey()! | translate
-      }}</span>
-    }
+      @switch (headingLevel()) {
+        @case ("h4") {
+          <h4>{{ titleKey() ? (titleKey()! | translate) : titleText() }}</h4>
+        }
+        @case ("h3") {
+          <h3>{{ titleKey() ? (titleKey()! | translate) : titleText() }}</h3>
+        }
+        @case ("h2") {
+          <h2>{{ titleKey() ? (titleKey()! | translate) : titleText() }}</h2>
+        }
+        @default {
+          <h1>{{ titleKey() ? (titleKey()! | translate) : titleText() }}</h1>
+        }
+      }
 
-    <ng-container [ngTemplateOutlet]="badgeSlot"></ng-container>
-    <div class="header-spacer"></div>
-    <ng-container [ngTemplateOutlet]="actionsSlot"></ng-container>
-  </div>
+      @if (disabled() && disabledBadgeKey()) {
+        <span class="disabled-reason-badge">{{
+          disabledBadgeKey()! | translate
+        }}</span>
+      }
 
-  @if (expanded() && !disabled()) {
-    <div class="section-content">
-      <ng-container [ngTemplateOutlet]="bodySlot"></ng-container>
+      <ng-container [ngTemplateOutlet]="badgeSlot"></ng-container>
+      <div class="header-spacer"></div>
+      <ng-container [ngTemplateOutlet]="actionsSlot"></ng-container>
     </div>
-  }
-</div>
+
+    @if (expanded() && !disabled()) {
+      <div class="section-content">
+        <ng-container [ngTemplateOutlet]="bodySlot"></ng-container>
+      </div>
+    }
+  </div>
 }

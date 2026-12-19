@@ -329,6 +329,56 @@ describe("DriverEditorComponent", () => {
     ]);
   });
 
+  it("names the driver in the title and offers the way back to all drivers", () => {
+    const mockDriver: Driver = {
+      entity_id: "d1",
+      name: "John Doe",
+      nickname: "Speedy",
+      avatarUrl: "",
+    } as any;
+    setupDriver(mockDriver);
+    component.updateDriverSelectItems();
+    fixture.detectChanges();
+    const title = fixture.debugElement.query(By.directive(EditorTitleComponent))
+      .componentInstance as EditorTitleComponent;
+    expect(title.itemName()).toBe("John Doe");
+    expect(title.overviewKey()).toBe("OV_BACK_DRIVERS");
+    // Locked while editing, like the record picker.
+    expect(title.disabledOverview()).toBe(component.isEditMode);
+    expect(
+      fixture.nativeElement.querySelector("#editor-editing-label"),
+    ).toBeTruthy();
+  });
+
+  it("switches drivers from the title, not from a list on the left", () => {
+    expect(
+      fixture.nativeElement.querySelector("#driver-saved-list"),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("app-editor-saved-list"),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("#driver-editor-nav"),
+    ).toBeTruthy();
+  });
+
+  it("explains Club Sync with a help icon on its card", () => {
+    const btn = fixture.nativeElement.querySelector(
+      "#driver-club-sync-card-help-btn",
+    ) as HTMLButtonElement | null;
+    expect(btn).toBeTruthy();
+    expect(btn!.getAttribute("title")).toBe("DE_CLUB_SYNC_HELP");
+    btn!.click();
+    const help = TestBed.inject(HelpService) as jasmine.SpyObj<HelpService>;
+    expect(help.startGuide).toHaveBeenCalledWith([
+      jasmine.objectContaining({
+        targetId: "driver-club-sync-card-header",
+        title: "DE_CARD_CLUB_SYNC",
+        content: "DE_CLUB_SYNC_HELP",
+      }),
+    ]);
+  });
+
   it("should have password manager ignore attributes on driver name and nickname input fields", () => {
     const nameEl = fixture.nativeElement.querySelector("#driver-name-input");
     expect(nameEl).toBeTruthy();

@@ -5,9 +5,11 @@ import { Role } from "@app/models/role";
 import { KeyboardShortcutsService } from "./keyboard-shortcuts.service";
 import {
   canvasShortcuts,
+  editorShortcuts,
   racedaySetupShortcuts,
   racedayShortcuts,
   registerPageShortcuts,
+  SHORTCUT_TABS,
   tidyShortcut,
 } from "./page-shortcuts";
 
@@ -225,23 +227,66 @@ describe("page-shortcuts", () => {
   });
 
   describe("racedaySetupShortcuts", () => {
-    it("lists only Quit in the modern layout", () => {
-      const groups = racedaySetupShortcuts({ racedayLayout: "modern" });
-      expect(groups.length).toBe(1);
-      expect(groups[0].id).toBe("setup");
-      expect(groups[0].title).toBe("KS_GROUP_THIS_PAGE");
-      expect(groups[0].rows).toEqual([
+    it("lists the search box keys, the lane keys and Quit", () => {
+      const groups = racedaySetupShortcuts();
+      expect(groups.map((g) => g.id)).toEqual([
+        "setup-search",
+        "setup-lanes",
+        "setup",
+      ]);
+      expect(groups[0].rows.map((r) => r.label)).toEqual([
+        "KS_SETUP_MOVE",
+        "KS_SETUP_ENTER",
+        "KS_SETUP_ADD_ALL",
+        "KS_SETUP_CLEAR",
+        "KS_SETUP_EDIT",
+      ]);
+      expect(groups[1].rows.map((r) => r.label)).toEqual([
+        "KS_SETUP_LANE_MOVE",
+        "KS_SETUP_LANE_SWAP",
+        "KS_SETUP_LANE_REMOVE",
+      ]);
+      expect(groups[2].rows).toEqual([
         { label: "RDS_MENU_QUIT", keys: ["Ctrl+Q"] },
       ]);
     });
+  });
 
-    it("adds the list keys in the classic layout", () => {
-      const rows = racedaySetupShortcuts({ racedayLayout: "classic" })[0].rows;
-      expect(rows.map((r) => r.label)).toEqual([
-        "KS_SETUP_MOVE",
-        "KS_SETUP_ENTER",
-        "KS_SETUP_EDIT",
-        "RDS_MENU_QUIT",
+  describe("editorShortcuts", () => {
+    it("lists every key the editor title bar offers", () => {
+      const rows = editorShortcuts()[0].rows.map((r) => r.label);
+      expect(rows).toEqual([
+        "KS_PREV_ITEM",
+        "KS_NEXT_ITEM",
+        "KS_EDIT",
+        "KS_UNDO",
+        "KS_REDO",
+        "KS_EXPAND_ALL",
+      ]);
+    });
+  });
+
+  describe("SHORTCUT_TABS", () => {
+    it("has one tab per page, Everywhere last, each with keys", () => {
+      expect(SHORTCUT_TABS.map((t) => t.id)).toEqual([
+        "setup",
+        "raceday",
+        "editors",
+        "layout",
+        "everywhere",
+      ]);
+      for (const tab of SHORTCUT_TABS.slice(0, 4)) {
+        const rows = tab.all().flatMap((g) => g.rows);
+        expect(rows.length).withContext(tab.id).toBeGreaterThan(0);
+      }
+    });
+
+    it("shows all Race Day keys, power and practice included", () => {
+      const raceday = SHORTCUT_TABS.find((t) => t.id === "raceday")!;
+      expect(raceday.all().map((g) => g.id)).toEqual([
+        "race-control",
+        "track-power",
+        "practice",
       ]);
     });
   });

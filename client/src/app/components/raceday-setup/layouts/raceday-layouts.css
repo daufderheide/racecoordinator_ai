@@ -150,8 +150,8 @@
   max-width: 100%;
   overflow: hidden;
   box-sizing: border-box;
-  min-height: 52px;
-  padding: 8px 10px;
+  min-height: 44px;
+  padding: 5px 10px;
   text-align: left;
   color: #e2e8f0;
   font: inherit;
@@ -164,6 +164,70 @@
 .rdl-drv > span:not(.rdl-plus) {
   flex: 1;
   min-width: 0;
+}
+
+/* Help button at the end of the standings tabs */
+.rdl-tab-help {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 4px;
+  color: #94a3b8;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.rdl-tab-help:hover {
+  color: #38bdf8;
+}
+
+/* Edit pencil: shows on hover / focus, opens the Driver or Team Editor */
+.rdl-edit-p {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 17px;
+  color: #94a3b8;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.rdl-lane:hover .rdl-edit-p,
+.rdl-lane:focus-within .rdl-edit-p,
+.rdl-drv:hover .rdl-edit-p,
+.rdl-drv:focus-visible .rdl-edit-p {
+  opacity: 1;
+}
+
+.rdl-edit-p:hover {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+}
+
+/* On a driver tile the pencil sits over the picture, so it takes no room */
+.rdl-drv {
+  position: relative;
+}
+
+.rdl-drv .rdl-edit-p {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.5);
 }
 
 .rdl-drv:hover,

@@ -274,6 +274,24 @@ describe("TeamEditorComponent", () => {
     expect(component.teamSelectItems.length).toBeGreaterThan(0);
   });
 
+  it("names the team in the title and offers the way back to all teams", () => {
+    fixture.detectChanges();
+    const title = fixture.debugElement.query(By.directive(EditorTitleComponent))
+      .componentInstance as EditorTitleComponent;
+    expect(title.itemName()).toBe(component.editingTeam?.name);
+    expect(title.overviewKey()).toBe("OV_BACK_TEAMS");
+    component.isEditMode = true;
+    fixture.detectChanges();
+    expect(title.disabledOverview()).toBeTrue();
+  });
+
+  it("has no saved teams list on the left any more", () => {
+    expect(fixture.nativeElement.querySelector("#team-saved-list")).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("app-editor-saved-list"),
+    ).toBeNull();
+  });
+
   it("should have password manager ignore attributes on team name input field", () => {
     const inputEl = fixture.nativeElement.querySelector("#team-name-input");
     expect(inputEl).toBeTruthy();

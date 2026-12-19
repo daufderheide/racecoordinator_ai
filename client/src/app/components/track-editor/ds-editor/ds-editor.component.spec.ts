@@ -91,6 +91,16 @@ describe("DsEditorComponent", () => {
     expect(component.serialPorts).toEqual(["COM1", "COM3"]);
   });
 
+  it("gives its folding parts ids for the Track Editor menu", () => {
+    component.ensureSectionsExpanded();
+    fixture.detectChanges();
+    for (const id of ["ds-main-section-1", "ds-lanes-1"]) {
+      expect(fixture.nativeElement.querySelector(`#${id}`))
+        .withContext(id)
+        .not.toBeNull();
+    }
+  });
+
   it("should default type to DS_300 if type is undefined or null", () => {
     fixture.componentRef.setInput("config", {
       name: "DS Box",

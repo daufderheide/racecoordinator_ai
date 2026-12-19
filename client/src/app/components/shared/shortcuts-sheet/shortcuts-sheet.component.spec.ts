@@ -46,7 +46,7 @@ describe("ShortcutsSheetComponent", () => {
       ],
     }).compileComponents();
     service = TestBed.inject(KeyboardShortcutsService);
-    unregister = service.register("page", () => [
+    unregister = service.register("raceday-setup", () => [
       {
         id: "page",
         icon: "home",
@@ -78,20 +78,56 @@ describe("ShortcutsSheetComponent", () => {
     expect(component.groups()).toEqual([]);
   });
 
-  it("shows the page's group first, then Everywhere", () => {
+  it("opens on the tab of the page on screen, with its live keys", () => {
     service.open();
     fixture.detectChanges();
+    expect(component.activeTab()).toBe("setup");
+    expect(el("#ks-tab-setup")!.classList).toContain("active");
+    expect(el("#ks-tab-setup")!.classList).toContain("here");
     const sections = Array.from(
       fixture.nativeElement.querySelectorAll("section.ks-group"),
     ) as HTMLElement[];
     expect(sections.map((s) => s.getAttribute("data-testid"))).toEqual([
       "ks-group-page",
-      "ks-group-everywhere",
     ]);
-    expect(sections[1].classList).toContain("ks-everywhere");
     expect(sections[0].querySelector("h3")!.textContent).toContain(
       "PAGE_TITLE",
     );
+  });
+
+  it("shows every key of another page, and Everywhere, on their tabs", () => {
+    service.open();
+    fixture.detectChanges();
+    el("#ks-tab-layout")!.click();
+    fixture.detectChanges();
+    expect(component.activeTab()).toBe("layout");
+    expect(el("[data-testid='ks-group-canvas']")).not.toBeNull();
+
+    el("#ks-tab-everywhere")!.click();
+    fixture.detectChanges();
+    const sections = Array.from(
+      fixture.nativeElement.querySelectorAll("section.ks-group"),
+    ) as HTMLElement[];
+    expect(sections.length).toBe(1);
+    expect(sections[0].classList).toContain("ks-everywhere");
+  });
+
+  it("opens on the page's tab again after the user picked another", () => {
+    service.open();
+    fixture.detectChanges();
+    component.selectTab("editors");
+    service.close();
+    fixture.detectChanges();
+    service.open();
+    fixture.detectChanges();
+    expect(component.activeTab()).toBe("setup");
+  });
+
+  it("opens on Everywhere when no page with keys is on screen", () => {
+    unregister();
+    service.open();
+    fixture.detectChanges();
+    expect(component.activeTab()).toBe("everywhere");
   });
 
   it("draws key caps and joins combinations", () => {

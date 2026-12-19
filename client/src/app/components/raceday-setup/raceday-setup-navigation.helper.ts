@@ -50,14 +50,13 @@ export class RacedaySetupNavigationHelper {
     ];
   }
 
-  /** Closes every top menu (and the race picker) before another one opens. */
+  /** Closes every top menu before another one opens. */
   static closeAllMenus(host: any): void {
     host.closeFileDropdown();
     host.closeConfigDropdown();
     host.closeCustomizeDropdown();
     host.closeOptionsDropdown();
     host.closeHelpDropdown();
-    host.closeDropdown();
   }
 
   static isMenuOpen(host: any, id: SetupMenuId): boolean {
@@ -173,8 +172,6 @@ export class RacedaySetupNavigationHelper {
       host.isCustomizeDropdownOpen ||
       host.isOptionsDropdownOpen ||
       host.isHelpDropdownOpen ||
-      host.isDropdownOpen ||
-      host.isEventDropdownOpen ||
       host.showErrorModal ||
       host.showDemoConfigModal ||
       host.showRacingRosterDialog ||

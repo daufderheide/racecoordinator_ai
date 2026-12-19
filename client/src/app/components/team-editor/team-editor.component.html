@@ -7,6 +7,10 @@
     [showUndo]="!overview.show"
     [showRedo]="!overview.show"
     titleKey="TEM_TITLE"
+    [itemName]="editingTeam?.name"
+    [overviewKey]="overview.show ? '' : 'OV_BACK_TEAMS'"
+    [disabledOverview]="isEditMode"
+    (overview)="overview.back()"
     [items]="teamSelectItems"
     [selectedId]="selectedTeamId"
     [isEditMode]="isEditMode"
@@ -29,20 +33,6 @@
     (copy)="onCopyTeam()"
     (delete)="onDeleteTeam()"
   >
-    <div title-actions class="overview-title-actions">
-      @if (!overview.show) {
-        <button
-          id="overview-back-btn"
-          type="button"
-          class="overview-back-btn"
-          [disabled]="isEditMode"
-          (click)="overview.back()"
-        >
-          <span class="material-icons" aria-hidden="true">arrow_back</span>
-          {{ "OV_BACK_TEAMS" | translate }}
-        </button>
-      }
-    </div>
   </app-editor-title>
 
   @if (overview.show && !isLoading) {
@@ -62,7 +52,7 @@
 
   @if (!overview.show && editingTeam) {
     <div class="content-split">
-      <!-- Left: the name, the saved teams and the section menu -->
+      <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
         id="team-config-panel"
         class="editor-panel"
@@ -99,16 +89,6 @@
             data-form-type="other"
           />
         </div>
-        <app-editor-saved-list
-          id="team-saved-list"
-          titleKey="TEM_SAVED_TITLE"
-          filterPlaceholderKey="TEM_SAVED_FILTER"
-          icon="groups"
-          [items]="teamSelectItems"
-          [selectedId]="selectedTeamId"
-          [(collapsed)]="savedListCollapsed"
-          (picked)="onSelectTeamById($event)"
-        ></app-editor-saved-list>
         <app-editor-section-nav
           id="team-editor-nav"
           [groups]="nav.groups"

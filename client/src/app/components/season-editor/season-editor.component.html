@@ -45,7 +45,7 @@
 
   @if (!isLoading) {
     <div class="content-split">
-      <!-- Left: the name, the saved seasons and the section menu -->
+      <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
         id="season-config-panel"
         class="editor-panel"
@@ -93,16 +93,6 @@
             <span class="error-text">{{ "SE_NAME_EXISTS" | translate }}</span>
           }
         </div>
-        <app-editor-saved-list
-          id="season-saved-list"
-          titleKey="SE_SAVED_TITLE"
-          filterPlaceholderKey="SE_SAVED_FILTER"
-          icon="calendar_month"
-          [items]="seasonSelectItems"
-          [selectedId]="selectedSeasonId"
-          [(collapsed)]="savedListCollapsed"
-          (picked)="onSelectSeasonById($event)"
-        ></app-editor-saved-list>
         <app-editor-section-nav
           id="season-editor-nav"
           [groups]="nav.groups"
