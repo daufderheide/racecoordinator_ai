@@ -375,6 +375,7 @@ describe("Race Day layout parts", () => {
     it("shows nothing without driver labels", () => {
       const f = create(RdlLabelFilterComponent, makeHost());
       expect(f.nativeElement.querySelector("#rdl-label-filter")).toBeNull();
+      expect(f.nativeElement.style.display).toBe("none");
     });
 
     it("filters by label and toggles Any/All with two or more", () => {
@@ -389,6 +390,7 @@ describe("Race Day layout parts", () => {
         toggleAvailableLabelMatchMode: jasmine.createSpy("mode"),
       });
       const f = create(RdlLabelFilterComponent, host);
+      expect(f.nativeElement.style.display).toBe("");
       const select = f.debugElement.query(By.directive(CustomSelectComponent))
         .componentInstance as CustomSelectComponent;
       expect(select).toBeTruthy();

@@ -180,6 +180,18 @@ describe("StepsLayoutComponent", () => {
       expect(pool[0].textContent).toContain("Cat");
     });
 
+    it("places find a driver on the left and labels on the right", () => {
+      render({
+        driverLabels: [{ entity_id: "l1", name: "Pro", color: "#f00" }],
+      });
+      const row = fixture.nativeElement.querySelector(".rdl-filter-row");
+      expect(row).not.toBeNull();
+      const children = Array.from(row.children) as HTMLElement[];
+      expect(children.length).toBe(2);
+      expect(children[0].id).toBe("rdl-driver-search");
+      expect(children[1].tagName.toLowerCase()).toBe("app-rdl-label-filter");
+    });
+
     it("shows the car button only when car picking is on", () => {
       render({ selectedParticipants: [ann] });
       expect(fixture.nativeElement.querySelector(".rdl-car")).toBeNull();

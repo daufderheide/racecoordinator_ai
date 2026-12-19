@@ -311,6 +311,18 @@ describe("CardsLayoutComponent", () => {
       expect(shelf[0].textContent).toContain("Ann");
     });
 
+    it("places find a driver on the left and labels on the right", () => {
+      render({
+        driverLabels: [{ entity_id: "l1", name: "Pro", color: "#f00" }],
+      });
+      const row = q(".rdl-garage .rdl-filter-row");
+      expect(row).not.toBeNull();
+      const children = Array.from(row.children) as HTMLElement[];
+      expect(children.length).toBe(2);
+      expect(children[0].id).toBe("rdl-driver-search");
+      expect(children[1].tagName.toLowerCase()).toBe("app-rdl-label-filter");
+    });
+
     it("says everyone is racing when nobody is left", () => {
       render({ selectedParticipants: [ann] });
       expect(q(".rdl-shelf .rdl-empty-note").textContent).toContain(

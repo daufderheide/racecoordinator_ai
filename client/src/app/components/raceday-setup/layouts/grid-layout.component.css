@@ -13,7 +13,7 @@
   min-height: 0;
 }
 
-.rdl-grid-page .rdl-search,
+.rdl-grid-page .rdl-filter-row,
 .rdl-grid-page .rdl-hint {
   flex: none;
 }

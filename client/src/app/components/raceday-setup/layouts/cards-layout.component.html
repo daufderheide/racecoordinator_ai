@@ -159,8 +159,10 @@
         <span class="material-icons" aria-hidden="true">garage</span
         >{{ "RDL_GARAGE" | translate }}
         <span class="rdl-sub">{{ "RDL_GARAGE_HINT" | translate }}</span>
+      </h3>
+      <div class="rdl-filter-row">
         <input
-          class="rdl-search rdl-garage-search"
+          class="rdl-search"
           type="search"
           id="rdl-driver-search"
           [(ngModel)]="search"
@@ -172,8 +174,8 @@
           [title]="'RDL_KEYS_HINT' | translate"
           autocomplete="off"
         />
-      </h3>
-      <app-rdl-label-filter [host]="host()"></app-rdl-label-filter>
+        <app-rdl-label-filter [host]="host()"></app-rdl-label-filter>
+      </div>
       <div
         class="rdl-shelf rdl-scroll"
         [class.rdl-list-drop]="drag.overPool"

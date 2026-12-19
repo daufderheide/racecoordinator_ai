@@ -349,9 +349,12 @@ export class RdlLineupToolsComponent {
   selector: "app-rdl-label-filter",
   styleUrls: ["./raceday-layouts.css"],
   styles: [
-    ":host{display:block;flex:none;padding:0;overflow:visible}",
-    ".rdl-label-row{display:flex;gap:6px;align-items:center;margin-bottom:10px}",
+    ":host{display:block;padding:0;overflow:visible}",
+    ".rdl-label-row{display:flex;gap:6px;align-items:center}",
   ],
+  host: {
+    "[style.display]": "host().driverLabels?.length ? null : 'none'",
+  },
   imports: [
     FormsModule,
     TranslatePipe,

@@ -6,20 +6,22 @@
       >{{ "RDL_PADDOCK" | translate }}
       <span class="rdl-sub">{{ "RDL_DRAG_OR_TAP" | translate }}</span>
     </h2>
-    <input
-      class="rdl-search"
-      type="search"
-      id="rdl-driver-search"
-      [(ngModel)]="search"
-      (ngModelChange)="keys.onSearchChanged()"
-      (keydown)="keys.onSearchKey($event)"
-      (focus)="searchFocused = true"
-      (blur)="searchFocused = false"
-      [placeholder]="'RDL_FIND_DRIVER' | translate"
-      [title]="'RDL_KEYS_HINT' | translate"
-      autocomplete="off"
-    />
-    <app-rdl-label-filter [host]="host()"></app-rdl-label-filter>
+    <div class="rdl-filter-row">
+      <input
+        class="rdl-search"
+        type="search"
+        id="rdl-driver-search"
+        [(ngModel)]="search"
+        (ngModelChange)="keys.onSearchChanged()"
+        (keydown)="keys.onSearchKey($event)"
+        (focus)="searchFocused = true"
+        (blur)="searchFocused = false"
+        [placeholder]="'RDL_FIND_DRIVER' | translate"
+        [title]="'RDL_KEYS_HINT' | translate"
+        autocomplete="off"
+      />
+      <app-rdl-label-filter [host]="host()"></app-rdl-label-filter>
+    </div>
     <div
       class="rdl-pool one-col rdl-scroll"
       [class.rdl-list-drop]="drag.overPool"

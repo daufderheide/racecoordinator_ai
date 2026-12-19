@@ -95,20 +95,22 @@
       }
     </div>
 
-    <input
-      class="rdl-search"
-      type="search"
-      id="rdl-driver-search"
-      [(ngModel)]="search"
-      (ngModelChange)="keys.onSearchChanged()"
-      (keydown)="keys.onSearchKey($event)"
-      (focus)="searchFocused = true"
-      (blur)="searchFocused = false"
-      [placeholder]="'RDL_FIND_DRIVER' | translate"
-      [title]="'RDL_KEYS_HINT' | translate"
-      autocomplete="off"
-    />
-    <app-rdl-label-filter [host]="host()"></app-rdl-label-filter>
+    <div class="rdl-filter-row">
+      <input
+        class="rdl-search"
+        type="search"
+        id="rdl-driver-search"
+        [(ngModel)]="search"
+        (ngModelChange)="keys.onSearchChanged()"
+        (keydown)="keys.onSearchKey($event)"
+        (focus)="searchFocused = true"
+        (blur)="searchFocused = false"
+        [placeholder]="'RDL_FIND_DRIVER' | translate"
+        [title]="'RDL_KEYS_HINT' | translate"
+        autocomplete="off"
+      />
+      <app-rdl-label-filter [host]="host()"></app-rdl-label-filter>
+    </div>
     <div class="rdl-label">{{ "RDL_TAP_TO_ADD" | translate }}</div>
     <div
       class="rdl-pool rdl-scroll"

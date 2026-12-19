@@ -291,14 +291,6 @@
   flex-wrap: wrap;
 }
 
-.rdl-garage-search {
-  width: 220px;
-  margin: 0 0 0 12px;
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 400;
-}
-
 .rdl-shelf {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
