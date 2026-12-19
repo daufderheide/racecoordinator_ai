@@ -4,6 +4,7 @@ import { Settings } from "@app/models/settings";
 import { TranslationService } from "@app/services/translation.service";
 
 import { RacedaySetupCarsHelper } from "./raceday-setup-cars.helper";
+import { RacedaySetupPredictionHelper } from "./raceday-setup-prediction.helper";
 
 export interface ParsedInitializeRaceError {
   errorTitle: string;
@@ -288,6 +289,8 @@ export class RacedaySetupLaunchHelper {
     if (updateRecent) {
       host.updateQuickStartRaces(settings.recentRaceIds);
     }
+
+    RacedaySetupPredictionHelper.onLineupOrRaceChanged(host);
   }
 
   static parseInitializeRaceError(

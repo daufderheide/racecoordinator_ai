@@ -43,6 +43,7 @@ In diesem Bereich legen Sie fest, welcher Wettbewerb ausgetragen werden soll:
 - **Saison-Auswahl**: Verknüpfen Sie das Rennen mit einer Meisterschaftssaison, oder wählen Sie **Keine** für einen Einzellauf.
 - **Konfigurations- & Stand-Übersicht**: Zeigt Details zu Wertungsmethode, Kraftstoffoptionen, Hands-Free-Modus, Strecke und Theme bzw. den Meisterschaftsstand.
 - **ELO-Wertung**: Ohne ausgewählte Saison zeigt die Karte stattdessen die [ELO-Wertung](elo-rankings.md) aller echten Rennen: Platz, Wertung, Rennen und Siege, mit **PROV** bei einer vorläufigen Wertung. Demo-Rennen zählen nie. Das Kompass-Symbol öffnet den ELO Explorer.
+- **Prognosen**: In den Layouts „Schritte“, „Startaufstellung“ und „Karten“ können Sie auf den Tab **Prognosen** wechseln, um Monte-Carlo-Vorstart-Prognosen (voraussichtliche Platzierung, Siegwahrscheinlichkeit, Podiumswahrscheinlichkeit und erwartete Runden oder Zeit) für das gewählte Rennen und Starterfeld anhand historischer Rundenzeiten anzuzeigen. Wenn für eine Strecke noch keine echten Rennen vorliegen, greifen die Prognosen automatisch auf abgeschlossene Demo-Rennen zurück (mit einem **DEMO**-Badge markiert); sobald beide Datensätze existieren, können Sie direkt zwischen Echt und Demo umschalten.
 - **Ausgewähltes Rennen bearbeiten**: Klicken Sie auf das Stift-Symbol, um das Rennen im Renn-Editor anzupassen.
 
 ## Schnellstart-Rennen {: #quick-start-races }

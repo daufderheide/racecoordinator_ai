@@ -12,6 +12,10 @@ import { Race } from "@app/models/race";
 import { Season, SeasonStandingItem } from "@app/models/season";
 import { Track } from "@app/models/track";
 import { LiveDriverRating } from "@app/services/elo-rankings.service";
+import {
+  PredictionPreviewMode,
+  PredictionSnapshot,
+} from "@app/services/race-prediction.service";
 import { TranslationService } from "@app/services/translation.service";
 
 /**
@@ -65,6 +69,15 @@ export interface RacedayLayoutHost {
   selectedSeason?: Season;
   seasonStandings: SeasonStandingItem[];
   eloRankings: LiveDriverRating[] | null;
+  preRacePrediction?: PredictionSnapshot | null;
+  preRacePredictionLoading?: boolean;
+  preRacePredictionMode?: PredictionPreviewMode;
+  preRacePredictionIsDemo?: boolean;
+  preRaceHasRealData?: boolean;
+  preRaceHasDemoData?: boolean;
+  setPreRaceProjectionsActive?(active: boolean): void;
+  refreshPreRaceProjections?(): void;
+  setPreRacePredictionMode?(mode: PredictionPreviewMode): void;
   tracks: Track[];
   isRaceRunning: boolean;
   isEventMode: boolean;

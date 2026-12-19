@@ -34,6 +34,7 @@ import { HelpLinkService } from "@app/services/help-link.service";
 import { LoggerService } from "@app/services/logger.service";
 import { ParticipantValidationService } from "@app/services/participant-validation.service";
 import { RaceService } from "@app/services/race.service";
+import { RacePredictionService } from "@app/services/race-prediction.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { MOCK_DRIVERS as _MOCK_DRIVERS } from "@app/testing/data/drivers_data";
@@ -190,6 +191,10 @@ describe("DefaultRacedaySetupComponent", () => {
         {
           provide: EloRankingsService,
           useValue: { getLiveRatings: () => of(null) },
+        },
+        {
+          provide: RacePredictionService,
+          useValue: { previewPreRacePredictions: () => of(null) },
         },
         { provide: AnalyticsService, useValue: mockAnalyticsService },
         { provide: LoggerService, useValue: mockLoggerService },
@@ -5302,6 +5307,54 @@ describe("DefaultRacedaySetupComponent", () => {
       component.openEloExplorer();
       expect(component.isFileDropdownOpen).toBeFalse();
       expect(router.navigate).toHaveBeenCalledWith(["/elo-explorer"]);
+    });
+
+    it("should load pre-race projections when the Steps Projections tab is activated", () => {
+      const predService = TestBed.inject(RacePredictionService);
+      const mockSnap = {
+        heat_index: 0,
+        completed_laps: 0,
+        win_probabilities: { d1: 0.8 },
+        podium_probabilities: { d1: 1.0 },
+        projected_standings: [
+          {
+            driver_id: "d1",
+            driver_name: "Alice",
+            projected_rank: 1,
+            projected_laps: 20,
+            projected_time_seconds: 80,
+            win_probability: 0.8,
+            podium_probability: 1.0,
+            historical_laps: 25,
+            total_simulations: 1000,
+          },
+        ],
+        heat_forecasts: [],
+      };
+      spyOn(predService, "previewPreRacePredictions").and.returnValue(
+        of({
+          snapshot: mockSnap,
+          is_demo: true,
+          has_real_data: false,
+          has_demo_data: true,
+        }),
+      );
+
+      component.selectedParticipants = [component.allDrivers[0]];
+      component.setRacedayLayout("steps");
+      fixture.detectChanges();
+
+      const tabBtn = fixture.nativeElement.querySelector(
+        "#rdl-tab-projections",
+      ) as HTMLElement;
+      expect(tabBtn).not.toBeNull();
+      tabBtn.click();
+      fixture.detectChanges();
+
+      expect(predService.previewPreRacePredictions).toHaveBeenCalled();
+      expect(component.preRacePrediction).toEqual(mockSnap);
+      expect(component.preRacePredictionIsDemo).toBeTrue();
+      localStorage.removeItem("rcai.raceday.rankTab");
     });
   });
 });

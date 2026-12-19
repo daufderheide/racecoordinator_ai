@@ -19,7 +19,6 @@ import {
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
-import { catchError, forkJoin, of } from "rxjs";
 import { CardsLayoutComponent } from "@app/components/raceday-setup/layouts/cards-layout.component";
 import { GridLayoutComponent } from "@app/components/raceday-setup/layouts/grid-layout.component";
 import {
@@ -76,6 +75,11 @@ import {
   ValidationResult,
 } from "@app/services/participant-validation.service";
 import { RaceService } from "@app/services/race.service";
+import {
+  PredictionPreviewMode,
+  PredictionSnapshot,
+  RacePredictionService,
+} from "@app/services/race-prediction.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { UpdateChannel } from "@app/services/update.service";
@@ -123,7 +127,6 @@ import {
 } from "./raceday-setup-navigation.helper";
 import {
   computeUnselectedParticipants,
-  filterParticipants,
   getDriver,
   getLocalizedName,
   getLocalizedNickname,
@@ -137,6 +140,7 @@ import {
   Participant,
   participantHasLabel,
 } from "./raceday-setup-participant.helper";
+import { RacedaySetupPredictionHelper } from "./raceday-setup-prediction.helper";
 import { RacedaySetupRankingHelper } from "./raceday-setup-ranking.helper";
 import {
   ISavedRace,
@@ -195,8 +199,19 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   private mainMenu = inject(MainMenuService);
   private unregisterMainMenu: (() => void) | null = null;
   private eloRankingsService = inject(EloRankingsService);
+  private racePredictionService = inject(RacePredictionService, {
+    optional: true,
+  });
 
   eloRankings: LiveDriverRating[] | null = null;
+  preRacePrediction: PredictionSnapshot | null = null;
+  preRacePredictionLoading = false;
+  preRacePredictionMode: PredictionPreviewMode = "auto";
+  preRacePredictionIsDemo = false;
+  preRaceHasRealData = false;
+  preRaceHasDemoData = false;
+  preRaceProjectionsActive = false;
+  lastPreRacePredictionKey = "";
   private route = inject(ActivatedRoute, { optional: true });
 
   // Driver/Team State
@@ -250,25 +265,11 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   racingActiveIndex: number = 0;
 
   get filteredAvailableParticipants(): Participant[] {
-    return filterParticipants(
-      this.unselectedParticipants,
-      this.selectedAvailableLabelIds,
-      this.availableLabelMatchMode,
-      this.availableSearchQuery,
-      this.allDrivers,
-      this.translationService,
-    );
+    return RacedaySetupSelectionHelper.filteredAvailable(this);
   }
 
   get filteredRacingParticipants(): Participant[] {
-    return filterParticipants(
-      this.selectedParticipants,
-      this.selectedRacingLabelIds,
-      this.racingLabelMatchMode,
-      this.racingSearchQuery,
-      this.allDrivers,
-      this.translationService,
-    );
+    return RacedaySetupSelectionHelper.filteredRacing(this);
   }
 
   // Race / Event State
@@ -397,28 +398,24 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
       this.onMainMenuAction(action),
     );
 
-    forkJoin({
-      drivers: this.dataService.getDrivers(),
-      teams: this.dataService.getTeams(),
-      races: this.dataService.getRaces(),
-      events: this.dataService.getEvents(),
-      seasons: this.dataService.getSeasons(),
-      driverLabels: this.dataService.getDriverLabels(),
-      tracks: this.dataService.getTracks(),
-      customUIs: this.dataService.getCustomUIs
-        ? this.dataService.getCustomUIs().pipe(catchError(() => of([])))
-        : of([]),
-    }).subscribe({
-      next: (result) => this.initInitialData(result),
-      error: (err) => this.logger.error("Error loading initial data", err),
-    });
-
-    this.initSystemSubscriptions();
+    RacedaySetupInitHelper.fetchInitialData(this, (result) =>
+      this.initInitialData(result),
+    );
+    RacedaySetupInitHelper.initSystemSubscriptions(this);
     RacedaySetupCarsHelper.loadCars(this);
     RacedaySetupRankingHelper.load(this);
   }
 
   readonly sortByRanking = () => RacedaySetupRankingHelper.sortByRanking(this);
+
+  readonly setPreRaceProjectionsActive = (active: boolean): void =>
+    RacedaySetupPredictionHelper.setActive(this, active);
+
+  readonly refreshPreRaceProjections = (): void =>
+    RacedaySetupPredictionHelper.refresh(this);
+
+  readonly setPreRacePredictionMode = (mode: PredictionPreviewMode): void =>
+    RacedaySetupPredictionHelper.setMode(this, mode);
 
   readonly carSummary = (participant: Participant): string =>
     RacedaySetupCarsHelper.summary(this, participant);
@@ -432,6 +429,7 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.unregisterMainMenu?.();
     this.unregisterMainMenu = null;
+    RacedaySetupPredictionHelper.destroy(this);
   }
 
   private initInitialData(result: any) {
@@ -454,10 +452,6 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
    */
   private handleRaceAgainRequest() {
     RacedaySetupLaunchHelper.handleRaceAgainRequest(this);
-  }
-
-  private initSystemSubscriptions() {
-    RacedaySetupInitHelper.initSystemSubscriptions(this);
   }
 
   readonly detectShortcutKey = () =>

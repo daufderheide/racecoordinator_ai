@@ -43,6 +43,7 @@ Permet de choisir l'épreuve à disputer :
 - **Sélecteur de Saison** : Associez la course à un championnat ou choisissez **Aucune** pour une course isolée.
 - **Résumé de Configuration & Classement** : Présente les détails (règles, carburant, mode mains libres, piste, thème) ou le classement du championnat.
 - **Classement ELO** : sans saison sélectionnée, la carte affiche le [classement ELO](elo-rankings.md) de toutes les vraies courses : position, score, courses et victoires, avec **PROV** à côté d'un score provisoire. Les courses de démo ne comptent jamais. Le bouton boussole ouvre ELO Explorer.
+- **Projections** : dans les dispositions Étapes, Grille et Cartes, passez à l'onglet **Projections** pour afficher un aperçu des prédictions Monte-Carlo d'avant-course (classement projeté, probabilité de victoire, probabilité de podium et tours ou temps attendus) pour la course et la grille sélectionnées à partir du rythme historique sur piste. Lorsqu'aucune course réelle n'existe encore sur la piste, les projections utilisent automatiquement les courses démo terminées (indiquées par un badge **DÉMO**), et vous pouvez basculer entre données réelles et démo lorsque les deux existent.
 - **Modifier la Course** : Cliquez sur l'icône de crayon pour ajuster les paramètres dans l'Éditeur de Course.
 
 ## Démarrage Rapide {: #quick-start-races }

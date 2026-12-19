@@ -470,10 +470,11 @@
   font-size: 18px;
 }
 
-/* Season / ELO rankings tabs */
+/* Season / ELO / Projections rankings tabs */
 .rdl-tabs {
   display: flex;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 2px;
   flex: none;
   border-bottom: 1px solid rgba(56, 189, 248, 0.25);
 }
@@ -481,9 +482,10 @@
 .rdl-tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
+  gap: 5px;
+  padding: 7px 10px;
   font: 600 13px var(--app-font-family);
+  white-space: nowrap;
   color: #94a3b8;
   background: transparent;
   border: 0;

@@ -43,6 +43,7 @@ Kies het gewenste wedstrijdformaat:
 - **Seizoensselector**: Koppel de race aan een kampioenschap of kies **Geen** voor een losse race.
 - **Configuratie- & Standenoverzicht**: Toont details over puntentelling, brandstof, handsfree-modus, baan en thema, of de actuele tussenstand.
 - **ELO-ranglijst**: zonder geselecteerd seizoen toont de kaart de [ELO-ranglijst](elo-rankings.md) van alle echte races: positie, score, races en overwinningen, met **PROV** bij een voorlopige score. Demoraces tellen nooit mee. De kompasknop opent ELO Explorer.
+- **Prognoses**: schakel in de lay-outs Stappen, Startgrid en Kaarten naar het tabblad **Prognoses** om pre-race Monte-Carlo-voorspellingen (verwachte eindpositie, winstkans, podiumkans en verwachte ronden of tijd) te bekijken voor de geselecteerde race en opstelling op basis van historisch baantempo. Als er nog geen echte racegeschiedenis voor een baan is, gebruiken prognoses automatisch voltooide demo-races (gemarkeerd met een **DEMO**-badge) en kunt u tussen echte en demo-gegevens schakelen zodra beide beschikbaar zijn.
 - **Geselecteerde race bewerken**: Klik op het potloodicoon om instellingen in de Race Editor aan te passen.
 
 ## Snelstart Races {: #quick-start-races }

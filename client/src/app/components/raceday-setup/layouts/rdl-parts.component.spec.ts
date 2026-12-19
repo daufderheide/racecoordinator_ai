@@ -59,6 +59,12 @@ function makeHost(over: Record<string, unknown> = {}): any {
     editSelectedRace: jasmine.createSpy("editSelectedRace"),
     editSelectedSeason: jasmine.createSpy("editSelectedSeason"),
     openEloExplorer: jasmine.createSpy("openEloExplorer"),
+    setPreRaceProjectionsActive: jasmine.createSpy(
+      "setPreRaceProjectionsActive",
+    ),
+    refreshPreRaceProjections: jasmine.createSpy("refreshPreRaceProjections"),
+    preRacePrediction: null,
+    preRacePredictionLoading: false,
     getTrackName: (r: any) => "Track of " + r.entity_id,
     getHeatRotationTypeDisplay: () => "",
     getHeatRankingDisplay: () => "",
@@ -415,6 +421,59 @@ describe("Race Day layout parts", () => {
       ).toContain("Winter");
       f.nativeElement.querySelector("#edit-selected-season-btn").click();
       expect(host.editSelectedSeason).toHaveBeenCalled();
+    });
+
+    it("switches to the projections tab, remembers it, and activates pre-race predictions", () => {
+      const host = makeHost({
+        selectedRace: race("r1", {
+          heat_scoring: { finish_method: "Timed" },
+        }),
+        selectedParticipants: [{ entity_id: "d1", name: "Ann" }],
+        getLocalizedName: (p: any) => p.name,
+        preRacePrediction: {
+          heat_index: 0,
+          completed_laps: 0,
+          win_probabilities: { d1: 1.0 },
+          podium_probabilities: { d1: 1.0 },
+          projected_standings: [
+            {
+              driver_id: "d1",
+              driver_name: "Ann",
+              projected_rank: 1,
+              projected_laps: 32.5,
+              projected_time_seconds: 120.0,
+              win_probability: 1.0,
+              podium_probability: 1.0,
+              historical_laps: 40,
+              total_simulations: 1000,
+            },
+          ],
+          heat_forecasts: [],
+        },
+      });
+      const f = create(RdlStandingsComponent, host);
+      expect(host.setPreRaceProjectionsActive).toHaveBeenCalledWith(false);
+
+      f.nativeElement.querySelector("#rdl-tab-projections").click();
+      f.detectChanges();
+
+      expect(f.componentInstance.tab()).toBe("projections");
+      expect(localStorage.getItem("rcai.raceday.rankTab")).toBe("projections");
+      expect(host.setPreRaceProjectionsActive).toHaveBeenCalledWith(true);
+      const summary = f.nativeElement.querySelector("app-projection-summary");
+      expect(summary).not.toBeNull();
+      expect(summary.textContent).toContain("Ann");
+      expect(summary.textContent).toContain("100%");
+      expect(summary.textContent).toContain("32.5");
+
+      summary.querySelector("#projection-summary-refresh-btn").click();
+      expect(host.refreshPreRaceProjections).toHaveBeenCalled();
+
+      // Restoring from localStorage keeps projections active on mount.
+      const host2 = makeHost();
+      const f2 = create(RdlStandingsComponent, host2);
+      expect(f2.componentInstance.tab()).toBe("projections");
+      expect(host2.setPreRaceProjectionsActive).toHaveBeenCalledWith(true);
     });
   });
 });

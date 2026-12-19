@@ -43,6 +43,7 @@ Consente di scegliere il formato di gara da disputare:
 - **Selettore Stagione**: Collega la gara a un campionato per registrare i punteggi, oppure scegli **Nessuna** per una gara singola.
 - **Riepilogo Configurazione e Classifica**: Mostra dettagli di punteggio, carburante, modalità vivavoce, pista, tema o classifica del campionato.
 - **Classifica ELO**: senza stagione selezionata, la scheda mostra la [classifica ELO](elo-rankings.md) di tutte le gare reali: posizione, punteggio, gare e vittorie, con **PROV** accanto a un punteggio provvisorio. Le gare demo non contano mai. Il pulsante bussola apre ELO Explorer.
+- **Proiezioni**: nei layout Passaggi, Griglia e Schede, passa alla scheda **Proiezioni** per visualizzare in anteprima le previsioni pre-gara Monte Carlo (posizione prevista, probabilità di vittoria, probabilità di podio e giri o tempo attesi) per la gara e lo schieramento selezionati in base al passo storico su pista. Quando non esistono ancora gare reali sulla pista, le proiezioni utilizzano automaticamente le gare demo completate (indicate dal badge **DEMO**) ed è possibile passare tra dati reali e demo quando entrambi sono disponibili.
 - **Modifica Gara Selezionata**: Clicca sull'icona della matita per modificare i parametri nell'Editor Gare.
 
 ## Gare ad Avvio Rapido {: #quick-start-races }

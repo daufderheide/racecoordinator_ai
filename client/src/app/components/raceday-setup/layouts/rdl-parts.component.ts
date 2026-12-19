@@ -1,16 +1,25 @@
-import { Component, inject, input, signal } from "@angular/core";
+import {
+  Component,
+  effect,
+  inject,
+  input,
+  OnDestroy,
+  signal,
+} from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { EloSummaryComponent } from "@app/components/shared/elo-summary/elo-summary.component";
+import { ProjectionSummaryComponent } from "@app/components/shared/projection-summary/projection-summary.component";
 import { SeasonSummaryComponent } from "@app/components/shared/season-summary/season-summary.component";
 import { Race } from "@app/models/race";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { TranslationService } from "@app/services/translation.service";
 
 import {
+  activeRace,
   raceChoices,
   RacedayLayoutHost,
   raceFacts,
@@ -383,12 +392,12 @@ export class RdlLabelFilterComponent {
 }
 
 /** Which tab the standings panel shows; remembered on this PC. */
-export type RdlRankTab = "season" | "elo";
+export type RdlRankTab = "season" | "elo" | "projections";
 const RANK_TAB_KEY = "rcai.raceday.rankTab";
 
 /**
- * The season's standings and the ELO rankings, as two tabs. Season is shown
- * by default when a season is picked; the choice is remembered.
+ * The season's standings, ELO rankings, and pre-race projections, as tabs.
+ * Season is shown by default when a season is picked; the choice is remembered.
  */
 @Component({
   standalone: true,
@@ -401,6 +410,7 @@ const RANK_TAB_KEY = "rcai.raceday.rankTab";
     TranslatePipe,
     SeasonSummaryComponent,
     EloSummaryComponent,
+    ProjectionSummaryComponent,
     CustomSelectComponent,
     CustomOptionComponent,
   ],
@@ -429,6 +439,18 @@ const RANK_TAB_KEY = "rcai.raceday.rankTab";
       >
         <span class="material-icons" aria-hidden="true">leaderboard</span
         >{{ "RDL_ELO_TAB" | translate }}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="rdl-tab"
+        id="rdl-tab-projections"
+        [class.active]="tab() === 'projections'"
+        [attr.aria-selected]="tab() === 'projections'"
+        (click)="setTab('projections')"
+      >
+        <span class="material-icons" aria-hidden="true">analytics</span
+        >{{ "RDL_PROJECTIONS_TAB" | translate }}
       </button>
     </div>
     <div class="rdl-tab-body rdl-scroll" role="tabpanel">
@@ -461,20 +483,47 @@ const RANK_TAB_KEY = "rcai.raceday.rankTab";
             </app-custom-select>
           }
         }
-      } @else {
+      } @else if (tab() === "elo") {
         <app-elo-summary
           [rankings]="host().eloRankings"
           [compact]="true"
           (explore)="host().openEloExplorer()"
         ></app-elo-summary>
+      } @else {
+        <app-projection-summary
+          [prediction]="host().preRacePrediction"
+          [loading]="!!host().preRacePredictionLoading"
+          [isDemo]="!!host().preRacePredictionIsDemo"
+          [hasRealData]="!!host().preRaceHasRealData"
+          [hasDemoData]="!!host().preRaceHasDemoData"
+          [mode]="host().preRacePredictionMode || 'auto'"
+          [hasRace]="!!targetRace()"
+          [hasDrivers]="host().selectedParticipants.length > 0"
+          [raceName]="targetRace()?.name || ''"
+          [isTimedRace]="isTimedRace()"
+          [compact]="true"
+          [resolveDriverName]="resolveDriverName"
+          (refresh)="host().refreshPreRaceProjections?.()"
+          (modeChange)="host().setPreRacePredictionMode?.($event)"
+        ></app-projection-summary>
       }
     </div>
   `,
 })
-export class RdlStandingsComponent {
+export class RdlStandingsComponent implements OnDestroy {
   host = input.required<RacedayLayoutHost>();
   /** The tab the user picked, or null to follow the season. */
   private readonly picked = signal<RdlRankTab | null>(readRankTab());
+
+  constructor() {
+    effect(() => {
+      this.host().setPreRaceProjectionsActive?.(this.tab() === "projections");
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.host().setPreRaceProjectionsActive?.(false);
+  }
 
   tab(): RdlRankTab {
     return this.picked() ?? (this.host().selectedSeason ? "season" : "elo");
@@ -489,6 +538,24 @@ export class RdlStandingsComponent {
     }
   }
 
+  targetRace(): Race | undefined {
+    return activeRace(this.host());
+  }
+
+  isTimedRace(): boolean {
+    const r: any = this.targetRace();
+    return /time/i.test(String(r?.heat_scoring?.finish_method || ""));
+  }
+
+  readonly resolveDriverName = (
+    driverId: string,
+    fallbackName: string,
+  ): string => {
+    const h = this.host();
+    const match = h.selectedParticipants.find((p) => p.entity_id === driverId);
+    return match ? h.getLocalizedName(match) : fallbackName;
+  };
+
   pickSeason(id: string): void {
     const season = this.host().seasons.find((s) => s.entity_id === id);
     this.host().selectSeason(season);
@@ -498,7 +565,7 @@ export class RdlStandingsComponent {
 function readRankTab(): RdlRankTab | null {
   try {
     const v = localStorage.getItem(RANK_TAB_KEY);
-    return v === "season" || v === "elo" ? v : null;
+    return v === "season" || v === "elo" || v === "projections" ? v : null;
   } catch {
     return null;
   }

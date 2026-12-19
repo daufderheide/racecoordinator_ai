@@ -13,6 +13,7 @@ import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.RacePredictionRecord;
 import com.antigravity.service.DriverRatingsLive;
+import com.antigravity.service.RacePredictionService;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.util.ArrayList;
@@ -79,6 +80,7 @@ public class HistoryPredictionTaskHandlerTest {
         .post(eq("/api/history/races/{raceId}/ranking-exclusion"), any(), eq(Role.DIRECTOR));
     verify(mockJavalin).get(eq("/api/predictions/races/{id}"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/predictions/evaluations/{id}"), any(), eq(Role.VIEWER));
+    verify(mockJavalin).post(eq("/api/predictions/preview"), any(), eq(Role.VIEWER));
   }
 
   @Test
@@ -1666,5 +1668,209 @@ public class HistoryPredictionTaskHandlerTest {
         0.77, returned.getPreRace().getProjectedStandings().get(0).getWinProbability(), 0.0001);
     assertEquals("A1", returned.getPreRace().getProjectedStandings().get(0).getDriverName());
     assertEquals("B1", returned.getPreRace().getProjectedStandings().get(1).getDriverName());
+  }
+
+  @Test
+  public void testPreviewPreRacePredictions_ComputesWithoutPersisting() {
+    String trackId = "track_preview";
+    String raceId = "race_preview";
+
+    com.antigravity.models.Lane lane1 =
+        new com.antigravity.models.Lane("#ff0000", "#ffffff", 1, "lane1", null);
+    com.antigravity.models.Lane lane2 =
+        new com.antigravity.models.Lane("#0000ff", "#ffffff", 2, "lane2", null);
+    com.antigravity.models.Track track =
+        new com.antigravity.models.Track(
+            "Preview Track",
+            100,
+            java.util.Arrays.asList(lane1, lane2),
+            null,
+            null,
+            null,
+            null,
+            trackId,
+            null);
+    new com.antigravity.repository.SqliteRepository<>(
+            mockDbCtx, "tracks", com.antigravity.models.Track.class)
+        .insert(track);
+
+    com.antigravity.models.Race raceModel =
+        new com.antigravity.models.Race.Builder()
+            .withEntityId(raceId)
+            .withName("Preview Sprint")
+            .withTrackEntityId(trackId)
+            .withHeatScoring(
+                new com.antigravity.models.HeatScoring(
+                    com.antigravity.models.HeatScoring.FinishMethod.Lap,
+                    10,
+                    com.antigravity.models.HeatScoring.HeatRanking.LAP_COUNT,
+                    com.antigravity.models.HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+                    com.antigravity.models.HeatScoring.AllowFinish.None))
+            .build();
+    com.antigravity.service.DatabaseService.getInstance().saveRace(mockDbCtx, raceModel);
+
+    com.antigravity.models.Driver d1 =
+        new com.antigravity.models.Driver.Builder()
+            .withEntityId("d1")
+            .withName("Alice")
+            .withNickname("Ace")
+            .build();
+    com.antigravity.models.Driver d2 =
+        new com.antigravity.models.Driver.Builder()
+            .withEntityId("d2")
+            .withName("Bob")
+            .withNickname("Brick")
+            .build();
+    new com.antigravity.repository.SqliteRepository<>(
+            mockDbCtx, "drivers", com.antigravity.models.Driver.class)
+        .insert(d1);
+    new com.antigravity.repository.SqliteRepository<>(
+            mockDbCtx, "drivers", com.antigravity.models.Driver.class)
+        .insert(d2);
+
+    com.antigravity.models.DriverTrackStats stats1 = new com.antigravity.models.DriverTrackStats();
+    stats1.setId("d1_" + trackId);
+    stats1.setDriverId("d1");
+    stats1.setTrackId(trackId);
+    stats1.setOverallMedianLapTime(3.6);
+    stats1.setTotalLaps(50);
+    com.antigravity.service.DatabaseService.getInstance()
+        .saveDriverTrackStats(mockDbCtx, stats1, false);
+
+    com.antigravity.models.DriverTrackStats stats2 = new com.antigravity.models.DriverTrackStats();
+    stats2.setId("d2_" + trackId);
+    stats2.setDriverId("d2");
+    stats2.setTrackId(trackId);
+    stats2.setOverallMedianLapTime(4.5);
+    stats2.setTotalLaps(50);
+    com.antigravity.service.DatabaseService.getInstance()
+        .saveDriverTrackStats(mockDbCtx, stats2, false);
+
+    Context ctx = mock(Context.class);
+    when(ctx.body())
+        .thenReturn(
+            "{\"raceId\":\"" + raceId + "\",\"driverIds\":[\"d_d1\",\"d_d2\"],\"isDemo\":false}");
+    handler.previewPreRacePredictions(ctx);
+
+    org.mockito.ArgumentCaptor<RacePredictionService.PreviewPredictionResult> captor =
+        org.mockito.ArgumentCaptor.forClass(RacePredictionService.PreviewPredictionResult.class);
+    verify(ctx).json(captor.capture());
+    RacePredictionService.PreviewPredictionResult res = captor.getValue();
+    RacePredictionRecord.PredictionSnapshot snap = res.getSnapshot();
+    org.junit.Assert.assertNotNull(snap);
+    org.junit.Assert.assertFalse(res.isDemo());
+    org.junit.Assert.assertTrue(res.isHasRealData());
+    assertEquals(2, snap.getProjectedStandings().size());
+    assertEquals("d1", snap.getProjectedStandings().get(0).getDriverId());
+    assertEquals(1, snap.getProjectedStandings().get(0).getProjectedRank());
+    assertTrue(snap.getProjectedStandings().get(0).getWinProbability() > 0.5);
+    assertEquals(1000, snap.getProjectedStandings().get(0).getTotalSimulations());
+
+    // Must not persist transient preview to race_predictions
+    org.junit.Assert.assertNull(
+        com.antigravity.service.DatabaseService.getInstance()
+            .getRacePredictionRecord(mockDbCtx, raceId, false));
+  }
+
+  @Test
+  public void testPreviewPreRacePredictions_AutoModeFallsBackToDemoStats() {
+    String trackId = "track_demo_auto";
+    String raceId = "race_demo_auto";
+
+    com.antigravity.models.Lane lane1 =
+        new com.antigravity.models.Lane("#ff0000", "#ffffff", 1, "lane1", null);
+    com.antigravity.models.Lane lane2 =
+        new com.antigravity.models.Lane("#0000ff", "#ffffff", 2, "lane2", null);
+    com.antigravity.models.Track track =
+        new com.antigravity.models.Track(
+            "Demo Auto Track",
+            100,
+            java.util.Arrays.asList(lane1, lane2),
+            null,
+            null,
+            null,
+            null,
+            trackId,
+            null);
+    new com.antigravity.repository.SqliteRepository<>(
+            mockDbCtx, "tracks", com.antigravity.models.Track.class)
+        .insert(track);
+
+    com.antigravity.models.Race raceModel =
+        new com.antigravity.models.Race.Builder()
+            .withEntityId(raceId)
+            .withName("Single Heat")
+            .withTrackEntityId(trackId)
+            .build();
+    com.antigravity.service.DatabaseService.getInstance().saveRace(mockDbCtx, raceModel);
+
+    new com.antigravity.repository.SqliteRepository<>(
+            mockDbCtx, "drivers", com.antigravity.models.Driver.class)
+        .insert(
+            new com.antigravity.models.Driver.Builder()
+                .withEntityId("d1")
+                .withName("Alice")
+                .build());
+    new com.antigravity.repository.SqliteRepository<>(
+            mockDbCtx, "drivers", com.antigravity.models.Driver.class)
+        .insert(
+            new com.antigravity.models.Driver.Builder().withEntityId("d2").withName("Bob").build());
+
+    com.antigravity.models.DriverTrackStats demo1 = new com.antigravity.models.DriverTrackStats();
+    demo1.setId("d1_" + trackId);
+    demo1.setDriverId("d1");
+    demo1.setTrackId(trackId);
+    demo1.setOverallMedianLapTime(3.4);
+    demo1.setTotalLaps(40);
+    com.antigravity.service.DatabaseService.getInstance()
+        .saveDriverTrackStats(mockDbCtx, demo1, true);
+
+    com.antigravity.models.DriverTrackStats demo2 = new com.antigravity.models.DriverTrackStats();
+    demo2.setId("d2_" + trackId);
+    demo2.setDriverId("d2");
+    demo2.setTrackId(trackId);
+    demo2.setOverallMedianLapTime(4.3);
+    demo2.setTotalLaps(40);
+    com.antigravity.service.DatabaseService.getInstance()
+        .saveDriverTrackStats(mockDbCtx, demo2, true);
+
+    Context ctx = mock(Context.class);
+    when(ctx.body())
+        .thenReturn(
+            "{\"raceId\":\"" + raceId + "\",\"driverIds\":[\"d_d1\",\"d_d2\"],\"mode\":\"auto\"}");
+    handler.previewPreRacePredictions(ctx);
+
+    org.mockito.ArgumentCaptor<RacePredictionService.PreviewPredictionResult> captor =
+        org.mockito.ArgumentCaptor.forClass(RacePredictionService.PreviewPredictionResult.class);
+    verify(ctx).json(captor.capture());
+    RacePredictionService.PreviewPredictionResult res = captor.getValue();
+    org.junit.Assert.assertTrue(res.isDemo());
+    org.junit.Assert.assertFalse(res.isHasRealData());
+    org.junit.Assert.assertTrue(res.isHasDemoData());
+    assertEquals(1000, res.getSnapshot().getProjectedStandings().get(0).getTotalSimulations());
+  }
+
+  @Test
+  public void testPreviewPreRacePredictions_ValidationAndEmptyDrivers() {
+    Context missingRaceCtx = mock(Context.class);
+    when(missingRaceCtx.body()).thenReturn("{\"driverIds\":[\"d_d1\"]}");
+    when(missingRaceCtx.status(400)).thenReturn(missingRaceCtx);
+    handler.previewPreRacePredictions(missingRaceCtx);
+    verify(missingRaceCtx).status(400);
+
+    Context unknownRaceCtx = mock(Context.class);
+    when(unknownRaceCtx.body())
+        .thenReturn("{\"raceId\":\"does_not_exist\",\"driverIds\":[\"d1\"]}");
+    when(unknownRaceCtx.status(404)).thenReturn(unknownRaceCtx);
+    handler.previewPreRacePredictions(unknownRaceCtx);
+    verify(unknownRaceCtx).status(404);
+
+    Context emptyDriversCtx = mock(Context.class);
+    when(emptyDriversCtx.body()).thenReturn("{\"raceId\":\"any_race\",\"driverIds\":[]}");
+    handler.previewPreRacePredictions(emptyDriversCtx);
+    org.mockito.ArgumentCaptor<RacePredictionService.PreviewPredictionResult> captor =
+        org.mockito.ArgumentCaptor.forClass(RacePredictionService.PreviewPredictionResult.class);
+    verify(emptyDriversCtx).json(captor.capture());
+    assertTrue(captor.getValue().getSnapshot().getProjectedStandings().isEmpty());
   }
 }

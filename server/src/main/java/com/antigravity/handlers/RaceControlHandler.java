@@ -45,6 +45,7 @@ import com.google.protobuf.InvalidProtocolBufferException;
 import io.javalin.http.Context;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -280,6 +281,33 @@ public class RaceControlHandler {
     return null;
   }
 
+  /** Resolves participant IDs (`d_`/`t_` prefixed or raw) into {@link RaceParticipant} entries. */
+  public static List<RaceParticipant> resolveParticipants(
+      DatabaseContext databaseContext, List<String> participantIds) {
+    if (databaseContext == null || participantIds == null || participantIds.isEmpty()) {
+      return Collections.emptyList();
+    }
+    DatabaseService dbService = DatabaseService.getInstance();
+    List<String> rawIds =
+        participantIds.stream()
+            .filter(id -> id != null && !id.isEmpty())
+            .map(id -> id.startsWith("d_") || id.startsWith("t_") ? id.substring(2) : id)
+            .collect(Collectors.toList());
+    if (rawIds.isEmpty()) {
+      return Collections.emptyList();
+    }
+    List<Driver> drivers = dbService.getDrivers(databaseContext, rawIds);
+    List<Team> teams = dbService.getTeams(databaseContext, rawIds);
+    List<Team> allTeams = dbService.getAllTeams(databaseContext);
+    List<RaceParticipant> participants = new ArrayList<>();
+    for (String pid : participantIds) {
+      if (pid != null && !pid.isEmpty()) {
+        addParticipant(databaseContext, pid, drivers, teams, allTeams, participants);
+      }
+    }
+    return participants;
+  }
+
   private List<RaceParticipant> buildParticipants(
       List<String> participantIds,
       List<Driver> drivers,
@@ -295,7 +323,7 @@ public class RaceControlHandler {
     List<RaceParticipant> participants = new ArrayList<>();
     for (String pid : participantIds) {
       int before = participants.size();
-      addParticipant(pid, drivers, teams, allTeams, participants);
+      addParticipant(databaseContext, pid, drivers, teams, allTeams, participants);
       if (participants.size() > before) {
         applyCarChoice(participants.get(participants.size() - 1), choiceById.get(pid));
       }
@@ -334,7 +362,8 @@ public class RaceControlHandler {
     }
   }
 
-  private void addParticipant(
+  private static void addParticipant(
+      DatabaseContext databaseContext,
       String pid,
       List<Driver> drivers,
       List<Team> teams,

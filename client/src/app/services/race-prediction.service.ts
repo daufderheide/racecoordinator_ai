@@ -34,6 +34,15 @@ export interface HeatForecast {
   driver_projected_laps: { [driverId: string]: number };
 }
 
+export type PredictionPreviewMode = "auto" | "real" | "demo";
+
+export interface PreviewPredictionResponse {
+  snapshot: PredictionSnapshot;
+  is_demo: boolean;
+  has_real_data: boolean;
+  has_demo_data: boolean;
+}
+
 export interface PredictionSnapshot {
   heat_index: number;
   completed_laps: number;
@@ -143,5 +152,20 @@ export class RacePredictionService {
 
     this.inFlightEvaluations.set(key, req$);
     return req$;
+  }
+
+  previewPreRacePredictions(
+    raceId: string,
+    driverIds: string[],
+    mode: PredictionPreviewMode = "auto",
+  ): Observable<PreviewPredictionResponse | null> {
+    if (!raceId || !driverIds || driverIds.length === 0) {
+      return of(null);
+    }
+    const baseUrl = this.dataService.serverUrl || "";
+    const url = `${baseUrl}/api/predictions/preview`;
+    return this.http
+      .post<PreviewPredictionResponse>(url, { raceId, driverIds, mode })
+      .pipe(catchError(() => of(null)));
   }
 }

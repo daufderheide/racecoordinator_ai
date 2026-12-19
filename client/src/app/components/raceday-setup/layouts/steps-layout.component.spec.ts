@@ -420,6 +420,63 @@ describe("StepsLayoutComponent", () => {
       expect(
         fixture.nativeElement.querySelector("app-rdl-standings"),
       ).not.toBeNull();
+      expect(
+        fixture.nativeElement.querySelector("#rdl-tab-projections"),
+      ).not.toBeNull();
+    });
+
+    it("shows pre-race projections when the Projections tab is selected", () => {
+      localStorage.removeItem("rcai.raceday.rankTab");
+      render({
+        selectedParticipants: [ann, bob],
+        selectedRace: { entity_id: "r1", name: "Sprint" },
+        setPreRaceProjectionsActive: jasmine.createSpy(
+          "setPreRaceProjectionsActive",
+        ),
+        preRacePrediction: {
+          heat_index: 0,
+          completed_laps: 0,
+          win_probabilities: { a: 0.65, b: 0.35 },
+          podium_probabilities: { a: 1.0, b: 1.0 },
+          projected_standings: [
+            {
+              driver_id: "a",
+              driver_name: "Ann",
+              projected_rank: 1,
+              projected_laps: 20,
+              projected_time_seconds: 80.5,
+              win_probability: 0.65,
+              podium_probability: 1.0,
+              historical_laps: 30,
+              total_simulations: 1000,
+            },
+            {
+              driver_id: "b",
+              driver_name: "Bob",
+              projected_rank: 2,
+              projected_laps: 20,
+              projected_time_seconds: 85.0,
+              win_probability: 0.35,
+              podium_probability: 1.0,
+              historical_laps: 30,
+              total_simulations: 1000,
+            },
+          ],
+          heat_forecasts: [],
+        },
+      });
+
+      fixture.nativeElement.querySelector("#rdl-tab-projections").click();
+      fixture.detectChanges();
+
+      expect(host.setPreRaceProjectionsActive).toHaveBeenCalledWith(true);
+      const summary = fixture.nativeElement.querySelector(
+        "app-projection-summary",
+      );
+      expect(summary).not.toBeNull();
+      expect(summary.textContent).toContain("Ann");
+      expect(summary.textContent).toContain("65%");
+      localStorage.removeItem("rcai.raceday.rankTab");
     });
 
     it("expands driver cards to avoid truncating names unless wider than a full row", () => {
