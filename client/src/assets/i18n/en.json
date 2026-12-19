@@ -5310,6 +5310,7 @@
   "RDS_HELP_STEPS_READY_TITLE": "Ready?",
   "RDS_HELP_STEPS_READY_CONTENT": "The checklist shows what is still missing before you can start. Below it, the tabs show the season standings, the driver rankings and the projections for this race.",
   "EDITOR_EDITING_LABEL": "Editing:",
+  "EDITOR_VIEWING_LABEL": "Viewing:",
   "EDITOR_PICKER_SEARCH": "Type a name to find it",
   "EDITOR_SECTION_HELP": "What is this?",
   "DE_CLUB_SYNC_HELP": "Club Sync is for clubs that race on more than one PC. Once it is turned on (Club Sync settings on the Rankings page), the PCs share their race results over the internet or with a USB stick, so each driver gets one ranking for the whole club. Every driver has a Club Sync ID. If the same person is also set up on another club PC, copy the ID there and paste it here to link the two, so all their races count for one driver. Racing on only one PC? Then you can ignore this.",

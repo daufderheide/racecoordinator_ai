@@ -86,10 +86,17 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
   });
   selectedId = input<string | undefined>(undefined);
   /**
-   * The words in front of the record picker ("Editing:"), so it is always clear which record
-   * the page is changing. Empty hides them.
+   * The words in front of the record picker ("Editing:" / "Viewing:"), so it is always clear
+   * which record the page is showing or changing. Empty editingLabelKey hides it.
    */
   editingLabelKey = input("EDITOR_EDITING_LABEL");
+  viewingLabelKey = input("EDITOR_VIEWING_LABEL");
+  activeLabelKey = computed(() => {
+    if (!this.editingLabelKey()) return "";
+    return this.showEdit() && !this.isEditMode()
+      ? this.viewingLabelKey()
+      : this.editingLabelKey();
+  });
   /**
    * The button back to the overview of all records ("All teams"), at the start of the tool
    * row. Empty (the default) hides it; pages without an overview leave it out.

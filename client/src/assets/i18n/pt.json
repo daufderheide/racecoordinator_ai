@@ -5310,6 +5310,7 @@
   "RDS_HELP_STEPS_READY_TITLE": "Pronto?",
   "RDS_HELP_STEPS_READY_CONTENT": "A lista mostra o que ainda falta antes de começar. Por baixo, os separadores mostram a classificação da temporada, a classificação dos pilotos e as projeções para esta corrida.",
   "EDITOR_EDITING_LABEL": "Editando:",
+  "EDITOR_VIEWING_LABEL": "Visualizando:",
   "EDITOR_PICKER_SEARCH": "Digite um nome para encontrá-lo",
   "EDITOR_SECTION_HELP": "O que é isto?",
   "DE_CLUB_SYNC_HELP": "O Club Sync é para clubes que correm em mais de um PC. Depois de ativado (configurações do Club Sync na página Classificações), os PCs compartilham os resultados das corridas pela internet ou com um pen drive, para que cada piloto tenha uma única classificação para o clube inteiro. Cada piloto tem um ID do Club Sync. Se a mesma pessoa também estiver cadastrada em outro PC do clube, copie o ID lá e cole aqui para ligar os dois; assim todas as corridas contam para um só piloto. Correm em um só PC? Então pode ignorar isto.",

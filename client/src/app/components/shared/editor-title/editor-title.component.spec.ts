@@ -644,6 +644,23 @@ describe("EditorTitleComponent", () => {
       expect(q("#editor-editing-label")).toBeNull();
     });
 
+    it("shows Viewing in view mode and Editing in edit mode when showEdit is on", () => {
+      fixture.componentRef.setInput("items", many.slice(0, 2));
+      fixture.componentRef.setInput("selectedId", "d1");
+      fixture.componentRef.setInput("showEdit", true);
+      fixture.componentRef.setInput("isEditMode", false);
+      fixture.detectChanges();
+      expect(q("#editor-editing-label")?.textContent?.trim()).toBe(
+        "EDITOR_VIEWING_LABEL",
+      );
+
+      fixture.componentRef.setInput("isEditMode", true);
+      fixture.detectChanges();
+      expect(q("#editor-editing-label")?.textContent?.trim()).toBe(
+        "EDITOR_EDITING_LABEL",
+      );
+    });
+
     it("gives the picker a find box only for long lists", () => {
       fixture.componentRef.setInput("items", many.slice(0, 3));
       fixture.detectChanges();

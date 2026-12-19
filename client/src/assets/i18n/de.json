@@ -5310,6 +5310,7 @@
   "RDS_HELP_STEPS_READY_TITLE": "Bereit?",
   "RDS_HELP_STEPS_READY_CONTENT": "Die Checkliste zeigt, was vor dem Start noch fehlt. Darunter zeigen die Reiter den Saisonstand, die Fahrer-Rangliste und die Prognosen für dieses Rennen.",
   "EDITOR_EDITING_LABEL": "Bearbeiten:",
+  "EDITOR_VIEWING_LABEL": "Ansehen:",
   "EDITOR_PICKER_SEARCH": "Namen eingeben, um ihn zu finden",
   "EDITOR_SECTION_HELP": "Was ist das?",
   "DE_CLUB_SYNC_HELP": "Club Sync ist für Clubs, die an mehr als einem PC fahren. Sobald es eingeschaltet ist (Club-Sync-Einstellungen auf der Seite Ranglisten), teilen die PCs ihre Rennergebnisse über das Internet oder per USB-Stick, sodass jeder Fahrer eine Rangliste für den ganzen Club bekommt. Jeder Fahrer hat eine Club-Sync-ID. Ist dieselbe Person auch auf einem anderen Club-PC angelegt, kopiere dort die ID und füge sie hier ein, um beide zu verknüpfen; dann zählen alle Rennen für einen Fahrer. Ihr fahrt nur an einem PC? Dann kannst du dies ignorieren.",

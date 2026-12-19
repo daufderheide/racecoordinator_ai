@@ -5310,6 +5310,7 @@
   "RDS_HELP_STEPS_READY_TITLE": "Pronti?",
   "RDS_HELP_STEPS_READY_CONTENT": "La lista mostra cosa manca ancora prima di partire. Sotto, le schede mostrano la classifica della stagione, la classifica dei piloti e le proiezioni per questa gara.",
   "EDITOR_EDITING_LABEL": "Modifica:",
+  "EDITOR_VIEWING_LABEL": "Visualizzazione:",
   "EDITOR_PICKER_SEARCH": "Digita un nome per trovarlo",
   "EDITOR_SECTION_HELP": "Che cos'è?",
   "DE_CLUB_SYNC_HELP": "Club Sync è per i club che corrono su più di un PC. Una volta attivato (impostazioni Club Sync nella pagina Classifiche), i PC condividono i risultati delle gare via internet o con una chiavetta USB, così ogni pilota ha un'unica classifica per tutto il club. Ogni pilota ha un ID Club Sync. Se la stessa persona è registrata anche su un altro PC del club, copia lì l'ID e incollalo qui per collegare i due: tutte le sue gare contano per un solo pilota. Correte su un solo PC? Allora puoi ignorare questa parte.",

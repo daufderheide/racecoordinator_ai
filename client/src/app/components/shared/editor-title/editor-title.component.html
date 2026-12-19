@@ -59,11 +59,11 @@
           }
           @if (
             showItemNav() &&
-            editingLabelKey() &&
+            activeLabelKey() &&
             (items().length > 0 || trimmedItemName())
           ) {
             <span class="editing-label" id="editor-editing-label">{{
-              editingLabelKey() | translate
+              activeLabelKey() | translate
             }}</span>
           }
           @if (showItemNav()) {
