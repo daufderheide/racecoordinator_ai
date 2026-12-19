@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from "@angular/common";
 import {
   Component,
   effect,
@@ -16,6 +17,7 @@ import { ProjectionSummaryComponent } from "@app/components/shared/projection-su
 import { SeasonSummaryComponent } from "@app/components/shared/season-summary/season-summary.component";
 import { Race } from "@app/models/race";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { HelpService } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import {
@@ -23,7 +25,7 @@ import {
   raceChoices,
   RacedayLayoutHost,
   raceFacts,
-  raceImage,
+  raceKindImage,
   startBlocker,
 } from "./raceday-layout";
 
@@ -46,7 +48,7 @@ import {
           class="rdl-fmt"
           [class.active]="isActive(race)"
           [attr.aria-pressed]="isActive(race)"
-          [style.background-image]="'url(' + image(i) + ')'"
+          [style.background-image]="'url(' + image(race) + ')'"
           [title]="race.name"
           (click)="host().selectRace(race)"
         >
@@ -129,8 +131,8 @@ export class RdlRacePickerComponent {
     return `repeat(${this.perRow()}, minmax(0, 1fr))`;
   }
 
-  image(i: number): string {
-    return raceImage(i);
+  image(race: Race): string {
+    return raceKindImage(race);
   }
 
   events(): any[] {
@@ -200,23 +202,78 @@ export class RdlRaceFactsComponent {
   }
 }
 
-/** Start / Demo (or Join / End while a race runs), with why Start is off. */
+/**
+ * Start / Demo (or Join / End while a race runs), with why Start is off.
+ * In the page header (inHeader) they sit in one row, Demo before Start, so
+ * the two most important buttons are always in the same top-right spot.
+ */
 @Component({
   standalone: true,
   selector: "app-rdl-start",
   styleUrls: ["./raceday-layouts.css"],
-  styles: [":host{display:block;flex:none;padding:0;overflow:visible}"],
-  imports: [TranslatePipe],
+  styles: [
+    `
+      :host {
+        display: block;
+        flex: none;
+        padding: 0;
+        overflow: visible;
+      }
+      :host(.in-header) {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+      }
+      :host(.in-header) .rdl-go {
+        width: auto;
+        padding: 10px 26px;
+        font-size: 17px;
+        border-radius: 10px;
+      }
+      :host(.in-header) .rdl-demo {
+        width: auto;
+        margin: 0;
+        padding: 9px 18px;
+        font-size: 13px;
+      }
+      :host(.in-header) .rdl-why {
+        margin: 0;
+        max-width: 360px;
+        text-align: right;
+        min-height: 0;
+        line-height: 1.25;
+      }
+    `,
+  ],
+  host: { "[class.in-header]": "inHeader()" },
+  imports: [TranslatePipe, NgTemplateOutlet],
   template: `
     @if (host().isRaceRunning) {
+      @if (inHeader()) {
+        <button type="button" class="rdl-demo" (click)="host().promptEndRace()">
+          {{ "RDS_BTN_END_RACE" | translate }}
+        </button>
+      }
       <button type="button" class="rdl-go" (click)="host().joinRace()">
         <span class="material-icons" aria-hidden="true">flag</span>
         {{ "RDS_BTN_JOIN_RACE" | translate }}
       </button>
-      <button type="button" class="rdl-demo" (click)="host().promptEndRace()">
-        {{ "RDS_BTN_END_RACE" | translate }}
-      </button>
+      @if (!inHeader()) {
+        <button type="button" class="rdl-demo" (click)="host().promptEndRace()">
+          {{ "RDS_BTN_END_RACE" | translate }}
+        </button>
+      }
+    } @else if (inHeader()) {
+      <p class="rdl-why" aria-live="polite">{{ blocker() }}</p>
+      <ng-container *ngTemplateOutlet="demoBtn"></ng-container>
+      <ng-container *ngTemplateOutlet="startBtn"></ng-container>
     } @else {
+      <ng-container *ngTemplateOutlet="startBtn"></ng-container>
+      <p class="rdl-why" aria-live="polite">{{ blocker() }}</p>
+      <ng-container *ngTemplateOutlet="demoBtn"></ng-container>
+    }
+    <ng-template #startBtn>
       <button
         type="button"
         class="rdl-go"
@@ -228,7 +285,8 @@ export class RdlRaceFactsComponent {
         <span class="material-icons" aria-hidden="true">flag</span>
         {{ "RDS_BTN_START_RACE" | translate }}
       </button>
-      <p class="rdl-why" aria-live="polite">{{ blocker() }}</p>
+    </ng-template>
+    <ng-template #demoBtn>
       <button
         type="button"
         class="rdl-demo"
@@ -239,11 +297,13 @@ export class RdlRaceFactsComponent {
       >
         {{ "RDS_BTN_DEMO_RACE" | translate }}
       </button>
-    }
+    </ng-template>
   `,
 })
 export class RdlStartComponent {
   host = input.required<RacedayLayoutHost>();
+  /** Shown in the page header: one row, Demo before Start. */
+  inHeader = input(false);
   private readonly t = inject(TranslationService);
 
   blocker(): string {
@@ -470,6 +530,18 @@ const RANK_TAB_KEY = "rcai.raceday.rankTab";
         <span class="material-icons" aria-hidden="true">analytics</span
         >{{ "RDL_PROJECTIONS_TAB" | translate }}
       </button>
+      @if (tab() === "projections") {
+        <button
+          type="button"
+          class="rdl-tab-help"
+          id="rdl-projections-help"
+          [title]="'RDL_PROJ_HELP_TITLE' | translate"
+          [attr.aria-label]="'RDL_PROJ_HELP_TITLE' | translate"
+          (click)="showProjectionsHelp()"
+        >
+          <span class="material-icons" aria-hidden="true">help_outline</span>
+        </button>
+      }
     </div>
     <div class="rdl-tab-body rdl-scroll" role="tabpanel">
       @if (tab() === "season") {
@@ -525,6 +597,8 @@ const RANK_TAB_KEY = "rcai.raceday.rankTab";
 })
 export class RdlStandingsComponent implements OnDestroy {
   host = input.required<RacedayLayoutHost>();
+  private readonly help = inject(HelpService, { optional: true });
+  private readonly t = inject(TranslationService);
   /** The tab the user picked, or null to follow the season. */
   private readonly picked = signal<RdlRankTab | null>(readRankTab());
 
@@ -536,6 +610,18 @@ export class RdlStandingsComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.host().setPreRaceProjectionsActive?.(false);
+  }
+
+  /** Plain-language explanation of the Projections tab, as a help popup. */
+  showProjectionsHelp(): void {
+    this.help?.startGuide([
+      {
+        targetId: "rdl-tab-projections",
+        title: this.t.translate("RDL_PROJ_HELP_TITLE"),
+        content: this.t.translate("RDL_PROJ_HELP_BODY"),
+        position: "left",
+      },
+    ]);
   }
 
   tab(): RdlRankTab {

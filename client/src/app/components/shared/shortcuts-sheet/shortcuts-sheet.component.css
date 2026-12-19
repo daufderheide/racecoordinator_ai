@@ -68,6 +68,49 @@
   font-size: 14px;
 }
 
+/* One tab per page; the page on screen has a small dot */
+.ks-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.ks-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  font: 600 13px var(--app-font-family, inherit);
+  color: #94a3b8;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.ks-tab .material-icons {
+  font-size: 17px;
+}
+
+.ks-tab:hover {
+  color: #e2e8f0;
+}
+
+.ks-tab.active {
+  color: #38bdf8;
+  border-bottom-color: #38bdf8;
+}
+
+.ks-tab.here::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
 .ks-groups {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

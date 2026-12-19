@@ -366,3 +366,112 @@ describe("EditorSectionNavComponent", () => {
     });
   });
 });
+
+describe("EditorSectionNavComponent parts under a section", () => {
+  let fixture: ComponentFixture<EditorSectionNavComponent>;
+  let component: EditorSectionNavComponent;
+
+  const groups: EditorNavGroup[] = [
+    {
+      id: "hardware",
+      label: "Hardware",
+      items: [
+        { id: "add", label: "Add hardware" },
+        {
+          id: "interface-arduino-0",
+          label: "Arduino 1",
+          children: [
+            { id: "arduino-main-section-0", label: "Main settings" },
+            { id: "arduino-wiring-section-0", label: "Wiring" },
+          ],
+        },
+        {
+          id: "interface-ds-1",
+          label: "DS 1",
+          children: [{ id: "ds-lanes-1", label: "Lane status" }],
+        },
+      ],
+    },
+  ];
+
+  const children = () =>
+    Array.from(
+      fixture.nativeElement.querySelectorAll(".section-nav-child"),
+    ) as HTMLButtonElement[];
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [EditorSectionNavComponent],
+      providers: [
+        {
+          provide: TranslationService,
+          useValue: { translate: (k: string) => k },
+        },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(EditorSectionNavComponent);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput("groups", groups);
+    fixture.detectChanges();
+  });
+
+  it("lists each section's parts right under it", () => {
+    const all = Array.from(
+      fixture.nativeElement.querySelectorAll(".section-nav-item"),
+    ) as HTMLElement[];
+    expect(all.map((b) => b.textContent?.trim())).toEqual([
+      "Add hardware",
+      "Arduino 1",
+      "Main settings",
+      "Wiring",
+      "DS 1",
+      "Lane status",
+    ]);
+    expect(children().map((c) => c.getAttribute("data-child"))).toEqual([
+      "arduino-main-section-0",
+      "arduino-wiring-section-0",
+      "ds-lanes-1",
+    ]);
+  });
+
+  it("opens a part like a found option: its section and its element", () => {
+    const picked: EditorNavOption[] = [];
+    component.optionClicked.subscribe((o) => picked.push(o));
+    children()[1].click();
+    expect(picked).toEqual([
+      {
+        id: "arduino-wiring-section-0",
+        sectionId: "interface-arduino-0",
+        label: "Wiring",
+      },
+    ]);
+  });
+
+  it("highlights the part last opened", () => {
+    fixture.componentRef.setInput("activeOptionId", "ds-lanes-1");
+    fixture.detectChanges();
+    const active = children().filter((c) => c.classList.contains("active"));
+    expect(active.map((c) => c.getAttribute("data-child"))).toEqual([
+      "ds-lanes-1",
+    ]);
+    expect(active[0].getAttribute("aria-current")).toBe("true");
+  });
+
+  it("finds a part by name and keeps every part of a matching section", () => {
+    const input = fixture.nativeElement.querySelector(
+      "#editor-section-nav-search",
+    ) as HTMLInputElement;
+    input.value = "wiring";
+    input.dispatchEvent(new Event("input"));
+    fixture.detectChanges();
+    expect(children().map((c) => c.textContent?.trim())).toEqual(["Wiring"]);
+
+    input.value = "arduino";
+    input.dispatchEvent(new Event("input"));
+    fixture.detectChanges();
+    expect(children().map((c) => c.textContent?.trim())).toEqual([
+      "Main settings",
+      "Wiring",
+    ]);
+  });
+});

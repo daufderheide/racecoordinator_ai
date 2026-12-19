@@ -2,24 +2,31 @@ export abstract class DefaultRacedaySetupHarnessBase {
   static readonly hostSelector = "app-default-raceday-setup";
 
   static readonly selectors = {
-    driverItem: ".driver-item",
-    driverName: ".driver-name",
+    /** Steps page: tiles to add (pool) and the drivers on the lanes. */
+    poolDriver: "#rdl-driver-pool .rdl-drv",
+    laneDriver: "#rdl-racing-list .rdl-lane:not(.empty)",
+    /** Either of the two. */
+    driverItem:
+      "#rdl-driver-pool .rdl-drv, #rdl-racing-list .rdl-lane:not(.empty)",
+    driverName: ".rdl-name",
     menuDropdown: ".setup-menu-dropdown, .menu-dropdown",
     menuDropdownItem: ".setup-menu-dropdown-item, .menu-dropdown-item",
-    removeAllBtn: '[data-testid="btn-remove-all"]',
-    addAllBtn: '[data-testid="btn-add-all"]',
-    randomizeBtn: '[data-testid="btn-randomize"]',
-    sortByRankingBtn: '[data-testid="btn-sort-by-ranking"]',
-    viewRosterBtn: '[data-testid="btn-view-roster"]',
-    startBtn: ".btn-start",
-    raceCard: ".race-card",
-    dropdownTrigger: ".dropdown-trigger",
+    removeAllBtn: "#rdl-remove-all",
+    addAllBtn: "#rdl-add-all",
+    randomizeBtn: "#rdl-shuffle",
+    sortByRankingBtn: "#rdl-sort-elo",
+    viewRosterBtn: "#rdl-roster",
+    startBtn: "#start-race-btn",
+    raceCard: ".rdl-fmt",
+    dropdownTrigger:
+      "app-custom-select[aria-labelledby='rdl-race-select-label'] .custom-select-trigger",
     optionsMenu: '[data-testid="setup-menu-settings"]',
     fileMenu: '[data-testid="setup-menu-home"]',
     configMenu: '[data-testid="setup-menu-racers"]',
     helpMenu: '[data-testid="setup-menu-help"]',
     driverActionBarBtn: ".header-actions .action-btn",
-    seasonSelect: ".season-select-input",
+    seasonSelect:
+      "app-custom-select[aria-labelledby='rdl-season-select-label']",
   };
 
   abstract clickRemoveAll(): Promise<void>;

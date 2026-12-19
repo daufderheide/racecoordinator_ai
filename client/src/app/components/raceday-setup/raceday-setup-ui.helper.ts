@@ -71,9 +71,6 @@ export class RacedaySetupUiHelper {
 
   static onDocumentClick(host: any, event: MouseEvent): void {
     const target = event.target as HTMLElement;
-    if (!target.closest(".custom-dropdown-container")) {
-      host.closeDropdown();
-    }
     if (!target.closest(".options-menu-container")) {
       host.closeOptionsDropdown();
     }

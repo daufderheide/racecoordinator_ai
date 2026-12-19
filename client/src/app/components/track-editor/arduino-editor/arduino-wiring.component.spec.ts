@@ -379,5 +379,29 @@ describe("ArduinoWiringComponent", () => {
       expect(badge.textContent?.trim()).toBe("L1");
       expect(badge.style.background).toContain("rgb(255, 0, 0)");
     });
+
+    it("lets long job names wrap and shows the full name as a tooltip", () => {
+      const rows = Array.from(el.querySelectorAll<HTMLElement>(".wire-row"));
+      const named = rows
+        .map((r) => r.querySelector<HTMLElement>(".wire-name"))
+        .filter((n) => !!n?.querySelector(".wire-name-text"));
+      expect(named.length).toBeGreaterThan(0);
+      for (const name of named) {
+        const text = name!
+          .querySelector(".wire-name-text")!
+          .textContent!.trim();
+        expect(name!.getAttribute("title")).toBe(text);
+      }
+    });
+
+    it("gives every group title a tooltip with its full text", () => {
+      const titles = Array.from(
+        el.querySelectorAll<HTMLElement>(".wire-group h5 .wire-title-text"),
+      );
+      expect(titles.length).toBe(el.querySelectorAll(".wire-group").length);
+      for (const t of titles) {
+        expect(t.getAttribute("title")).toBe(t.textContent!.trim());
+      }
+    });
   });
 });

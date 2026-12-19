@@ -16,7 +16,6 @@ import { DriverAudioConfigComponent } from "@app/components/shared/driver-audio-
 import { DriverExportModalComponent } from "@app/components/shared/driver-export-modal/driver-export-modal.component";
 import { DriverLabelManagerModalComponent } from "@app/components/shared/driver-label-manager-modal/driver-label-manager-modal.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
-import { EditorSavedListComponent } from "@app/components/shared/editor-saved-list/editor-saved-list.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
@@ -112,7 +111,6 @@ export { DriverAudioSlot } from "./driver-editor.helper";
     AutoSelectDefaultDirective,
     EditorTitleComponent,
     EditorPanelToggleComponent,
-    EditorSavedListComponent,
     EditorSectionComponent,
     EditorSectionNavComponent,
     ImageSelectorComponent,
@@ -208,8 +206,6 @@ export class DriverEditorComponent
 
   /** The left column folded into a rail. */
   sidePanelCollapsed = false;
-  /** The Saved Drivers list folded to its header bar. */
-  savedListCollapsed = false;
   /** The four Sounds cards. */
   readonly soundCards: readonly DriverSoundCard[] = DRIVER_SOUND_CARDS;
   /** The section menu and which cards are open. */

@@ -28,6 +28,25 @@
         </button>
       </header>
       <p class="ks-sub">{{ "KS_SUBTITLE" | translate }}</p>
+      <div class="ks-tabs" role="tablist">
+        @for (tab of tabs; track tab.id) {
+          <button
+            type="button"
+            role="tab"
+            class="ks-tab"
+            [id]="'ks-tab-' + tab.id"
+            [class.active]="activeTab() === tab.id"
+            [class.here]="pageTab() === tab.id"
+            [attr.aria-selected]="activeTab() === tab.id"
+            (click)="selectTab(tab.id)"
+          >
+            <span class="material-icons" aria-hidden="true">{{
+              tab.icon
+            }}</span>
+            {{ tab.title | translate }}
+          </button>
+        }
+      </div>
       <div class="ks-groups">
         @for (group of groups(); track group.id) {
           <section

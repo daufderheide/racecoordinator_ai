@@ -21,81 +21,52 @@ describe("raceday-setup-help.helper", () => {
   });
 
   describe("getDriverHelpSteps", () => {
-    it("should return the first 3 guide steps", () => {
+    it("shows the welcome, then who's racing, then the drivers to add", () => {
       const steps = getDriverHelpSteps(mockTranslationService);
       expect(steps.length).toBe(3);
-
       expect(steps[0]).toEqual({
         title: "translated_RDS_HELP_WELCOME_TITLE",
         content: "translated_RDS_HELP_WELCOME_CONTENT",
       });
-
       expect(steps[1]).toEqual({
-        targetId: "available-drivers-section",
-        title: "translated_RDS_HELP_DRIVER_AVAILABLE_TITLE",
-        content: "translated_RDS_HELP_DRIVER_AVAILABLE_CONTENT",
+        targetId: "rdl-racing-list",
+        title: "translated_RDS_HELP_DRIVER_RACING_TITLE",
+        content: "translated_RDS_HELP_STEPS_RACING_CONTENT",
         position: "right",
       });
-
       expect(steps[2]).toEqual({
-        targetId: "racing-drivers-section",
-        title: "translated_RDS_HELP_DRIVER_RACING_TITLE",
-        content: "translated_RDS_HELP_DRIVER_RACING_CONTENT",
+        targetId: "rdl-driver-pool",
+        title: "translated_RDS_HELP_DRIVER_AVAILABLE_TITLE",
+        content: "translated_RDS_HELP_STEPS_POOL_CONTENT",
         position: "right",
       });
     });
   });
 
   describe("getRaceHelpSteps", () => {
-    it("should return the last 3 guide steps", () => {
+    it("shows the race, ready, Start / Demo and the menu bar", () => {
       const steps = getRaceHelpSteps(mockTranslationService);
-      expect(steps.length).toBe(3);
-
-      expect(steps[0]).toEqual({
-        targetId: "race-selection-section",
-        title: "translated_RDS_HELP_RACE_SEASON_TITLE",
-        content: "translated_RDS_HELP_RACE_SEASON_CONTENT",
-        position: "left",
-      });
-
-      expect(steps[1]).toEqual({
+      expect(steps.map((s) => s.targetId)).toEqual([
+        "rdl-step-race",
+        "rdl-step-ready",
+        "race-controls",
+        "setup-menu-bar",
+      ]);
+      expect(steps[2]).toEqual({
         targetId: "race-controls",
         title: "translated_RDS_HELP_START_RACE_TITLE",
         content: "translated_RDS_HELP_START_RACE_CONTENT",
-        position: "top",
-      });
-
-      expect(steps[2]).toEqual({
-        targetId: "setup-menu-bar",
-        title: "translated_RDS_HELP_MENU_BAR_TITLE",
-        content: "translated_RDS_HELP_MENU_BAR_CONTENT",
         position: "bottom",
       });
     });
   });
 
   describe("getRacedaySetupHelpSteps", () => {
-    it("should return all 6 steps in the required order", () => {
+    it("joins both parts into 7 steps", () => {
       const steps = getRacedaySetupHelpSteps(mockTranslationService);
-      expect(steps.length).toBe(6);
-
-      expect(steps[0].title).toBe("translated_RDS_HELP_WELCOME_TITLE");
+      expect(steps.length).toBe(7);
       expect(steps[0].targetId).toBeUndefined();
-
-      expect(steps[1].targetId).toBe("available-drivers-section");
-      expect(steps[1].title).toBe("translated_RDS_HELP_DRIVER_AVAILABLE_TITLE");
-
-      expect(steps[2].targetId).toBe("racing-drivers-section");
-      expect(steps[2].title).toBe("translated_RDS_HELP_DRIVER_RACING_TITLE");
-
-      expect(steps[3].targetId).toBe("race-selection-section");
-      expect(steps[3].title).toBe("translated_RDS_HELP_RACE_SEASON_TITLE");
-
-      expect(steps[4].targetId).toBe("race-controls");
-      expect(steps[4].title).toBe("translated_RDS_HELP_START_RACE_TITLE");
-
-      expect(steps[5].targetId).toBe("setup-menu-bar");
-      expect(steps[5].title).toBe("translated_RDS_HELP_MENU_BAR_TITLE");
+      expect(steps[6].targetId).toBe("setup-menu-bar");
     });
 
     it("should verify that all help links in en.json for raceday setup steps are well-formed", () => {
@@ -108,7 +79,7 @@ describe("raceday-setup-help.helper", () => {
       );
 
       const steps = getRacedaySetupHelpSteps(realTranslationService);
-      expect(steps.length).toBe(6);
+      expect(steps.length).toBe(7);
 
       for (const step of steps) {
         expect(step.title).not.toBe("");

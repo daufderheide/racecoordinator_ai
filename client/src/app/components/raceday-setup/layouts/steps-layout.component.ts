@@ -26,7 +26,6 @@ import {
   RdlRaceFactsComponent,
   RdlRacePickerComponent,
   RdlStandingsComponent,
-  RdlStartComponent,
 } from "./rdl-parts.component";
 
 interface CheckItem {
@@ -50,7 +49,6 @@ interface CheckItem {
     DriverLabelsOverflowDirective,
     RdlRacePickerComponent,
     RdlRaceFactsComponent,
-    RdlStartComponent,
     RdlStandingsComponent,
     RdlLineupToolsComponent,
     RdlLabelFilterComponent,
@@ -105,6 +103,12 @@ export class StepsLayoutComponent {
 
   remove(p: Participant): void {
     this.host().toggleParticipantSelection(p, true);
+  }
+
+  /** Opens the Driver (or Team) Editor on this one; it comes back here. */
+  edit(p: Participant, event?: Event): void {
+    event?.stopPropagation();
+    this.host().editParticipant?.(p);
   }
 
   checklist(): CheckItem[] {

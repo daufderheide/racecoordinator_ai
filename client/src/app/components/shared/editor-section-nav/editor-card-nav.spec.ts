@@ -342,3 +342,41 @@ describe("EditorCardNav", () => {
     });
   });
 });
+
+describe("EditorCardNav parts under a card", () => {
+  it("translates the parts and lists them under their card", () => {
+    const nav = new EditorCardNav({
+      groups: [
+        {
+          id: "g",
+          labelKey: "G",
+          sections: [
+            {
+              id: "card",
+              titleKey: "CARD",
+              children: [
+                { id: "part-a", titleKey: "PART_A" },
+                { id: "part-b", titleKey: "PART_B", title: "Literal" },
+              ],
+            },
+            { id: "plain", titleKey: "PLAIN" },
+          ],
+        },
+      ],
+      container: ".x",
+      storageKey: "editor_card_nav_spec_parts",
+      translation: {
+        translate: (k: string) => `t:${k}`,
+      } as unknown as TranslationService,
+    });
+    const [card, plain] = nav.groups[0].items;
+    expect(card.children).toEqual([
+      { id: "part-a", label: "t:PART_A" },
+      { id: "part-b", label: "Literal" },
+    ]);
+    expect("children" in plain).toBeFalse();
+    // Parts are not cards of their own.
+    expect(nav.sectionIds()).toEqual(["card", "plain"]);
+    localStorage.removeItem("editor_card_nav_spec_parts");
+  });
+});

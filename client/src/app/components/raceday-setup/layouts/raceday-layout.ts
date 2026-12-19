@@ -18,31 +18,6 @@ import { LiveDriverRating } from "@app/services/elo-rankings.service";
 import { PredictionSnapshot } from "@app/services/race-prediction.service";
 import { TranslationService } from "@app/services/translation.service";
 
-/**
- * The looks of the Race Day page. They all use the same page logic (drivers,
- * race, season, cars, start); only the layout differs, so Dave can compare.
- */
-export type RacedayLayout = "steps" | "grid" | "cards" | "classic";
-
-export const RACEDAY_LAYOUTS: {
-  id: RacedayLayout;
-  labelKey: string;
-  icon: string;
-}[] = [
-  { id: "steps", labelKey: "RDL_LAYOUT_STEPS", icon: "view_week" },
-  { id: "grid", labelKey: "RDL_LAYOUT_GRID", icon: "sports_score" },
-  { id: "cards", labelKey: "RDL_LAYOUT_CARDS", icon: "style" },
-  { id: "classic", labelKey: "RDL_LAYOUT_CLASSIC", icon: "view_quilt" },
-];
-
-export const DEFAULT_RACEDAY_LAYOUT: RacedayLayout = "steps";
-
-/** The two race pictures the page has; formats take turns using them. */
-export const RACE_CARD_IMAGES = [
-  "assets/images/thumb_grand_prix_v5.png",
-  "assets/images/thumb_time_trial_v5.png",
-];
-
 /** Lane colours when a track has none set (neon, in the RC AI style). */
 const FALLBACK_LANE_COLORS = [
   "#ff3b5c",
@@ -198,8 +173,20 @@ export function laneColor(host: RacedayLayoutHost, index: number): string {
 }
 
 /** The race pictures, by the format's place in the list. */
-export function raceImage(index: number): string {
-  return RACE_CARD_IMAGES[index % RACE_CARD_IMAGES.length];
+/** One picture per kind of race, so the cards show what each race is. */
+export type RaceKind = "practice" | "fuel" | "time" | "laps";
+
+export function raceKind(race: any): RaceKind {
+  if (race?.practice) return "practice";
+  if (race?.fuel_options?.enabled || race?.digital_fuel_options?.enabled) {
+    return "fuel";
+  }
+  const method = String(race?.heat_scoring?.finish_method || "");
+  return /time/i.test(method) ? "time" : "laps";
+}
+
+export function raceKindImage(race: any): string {
+  return `assets/images/race-kinds/race-${raceKind(race)}.svg`;
 }
 
 /** The formats the picker shows: recent ones first, then the rest. */

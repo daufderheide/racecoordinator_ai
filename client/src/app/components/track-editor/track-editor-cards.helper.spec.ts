@@ -17,6 +17,7 @@ import {
   trackGeneralSummary,
   trackInterfaceCards,
   TrackInterfaceLists,
+  trackInterfaceParts,
   trackInterfaceSignature,
   trackInterfacesSummary,
   trackLanesSummary,
@@ -72,8 +73,77 @@ describe("track-editor-cards.helper", () => {
           id: "interface-trackmate-0",
           titleKey: "Trackmate 1",
           title: "Trackmate 1",
+          children: [
+            { id: "trakmate-main-section-0", titleKey: "TME_MAIN_HEADER" },
+            { id: "trakmate-pins-0", titleKey: "TME_READ_WRITE_CONFIG" },
+          ],
         },
       ]);
+    });
+
+    it("lists the parts of each interface under its card", () => {
+      const groups = trackNavGroups(lists({ arduinoConfigs: 1, dsConfigs: 1 }));
+      const arduino = groups[1].sections[1];
+      expect(arduino.id).toBe("interface-arduino-0");
+      expect(arduino.children?.map((c) => c.titleKey)).toEqual([
+        "AE_MAIN_HEADER",
+        "AE_WIRING",
+        "AE_VOLTAGE_CONFIG_HEADER",
+        "AE_RGB_LED_CONFIG",
+      ]);
+      expect(groups[1].sections[2].children?.map((c) => c.id)).toEqual([
+        "ds-main-section-1",
+        "ds-lanes-1",
+      ]);
+    });
+  });
+
+  describe("trackInterfaceParts", () => {
+    it("numbers Arduino parts by Arduino and the others by their place among all interfaces", () => {
+      const parts = trackInterfaceParts(
+        lists({
+          arduinoConfigs: 2,
+          trackmateConfigs: 1,
+          phidgetConfigs: 1,
+          bartConfigs: 1,
+          dsConfigs: 1,
+        }),
+      );
+      expect(Object.keys(parts)).toEqual([
+        "interface-arduino-0",
+        "interface-arduino-1",
+        "interface-trackmate-0",
+        "interface-phidget-0",
+        "interface-bart-0",
+        "interface-ds-0",
+      ]);
+      expect(parts["interface-arduino-1"].map((p) => p.id)).toEqual([
+        "arduino-main-section-1",
+        "arduino-wiring-section-1",
+        "arduino-voltage-section-1",
+        "arduino-led-section-1",
+      ]);
+      expect(parts["interface-trackmate-0"].map((p) => p.id)).toEqual([
+        "trakmate-main-section-2",
+        "trakmate-pins-2",
+      ]);
+      expect(parts["interface-phidget-0"].map((p) => p.id)).toEqual([
+        "phidget-main-section-3",
+        "phidget-inputs-3",
+        "phidget-outputs-3",
+      ]);
+      expect(parts["interface-bart-0"].map((p) => p.id)).toEqual([
+        "bart-main-section-4",
+        "bart-sensors-4",
+      ]);
+      expect(parts["interface-ds-0"].map((p) => p.id)).toEqual([
+        "ds-main-section-5",
+        "ds-lanes-5",
+      ]);
+    });
+
+    it("is empty without interfaces", () => {
+      expect(trackInterfaceParts(lists())).toEqual({});
     });
   });
 

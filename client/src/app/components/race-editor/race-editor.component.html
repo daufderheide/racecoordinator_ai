@@ -143,16 +143,6 @@
             data-form-type="other"
           />
         </div>
-        <app-editor-saved-list
-          id="race-saved-list"
-          titleKey="RE_SAVED_TITLE"
-          filterPlaceholderKey="RE_SAVED_FILTER"
-          icon="flag"
-          [items]="raceSelectItems"
-          [selectedId]="selectedRaceId"
-          [(collapsed)]="savedListCollapsed"
-          (picked)="onSelectRaceById($event)"
-        ></app-editor-saved-list>
         <!-- The sections in groups; replaces the tabs above the settings. -->
         <app-editor-section-nav
           id="race-editor-nav"

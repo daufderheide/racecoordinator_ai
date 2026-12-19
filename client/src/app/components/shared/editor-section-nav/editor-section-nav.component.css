@@ -126,6 +126,19 @@
   border-color: #38bdf8;
 }
 
+/* A part inside a section (such as an interface's Wiring), indented under it. */
+.section-nav-item.section-nav-child {
+  padding-left: 28px;
+  font-size: 0.72rem;
+  text-transform: none;
+  letter-spacing: 0.2px;
+  color: #94a3b8;
+}
+
+.section-nav-item.section-nav-child.active {
+  color: #ffffff;
+}
+
 .section-nav-empty {
   color: #64748b;
   font-size: 0.85rem;

@@ -18,6 +18,11 @@ export interface EditorTab {
   id: string;
   label: string;
   active?: boolean;
+  /**
+   * Parts inside the section (such as an interface's Main settings and Wiring), listed under it
+   * in the menu. A click opens the section and scrolls to the part, like a found option.
+   */
+  children?: EditorTab[];
 }
 
 export interface EditorNavGroup {
@@ -187,14 +192,21 @@ export class EditorSectionNavComponent {
   protected readonly visibleGroups = computed(() => {
     const q = this.query().trim().toLowerCase();
     if (!q) return this.groups();
+    const has = (text: string) => text.toLowerCase().includes(q);
     return this.groups()
       .map((g) => ({
         ...g,
-        items: g.items.filter(
-          (i) =>
-            i.label.toLowerCase().includes(q) ||
-            g.label.toLowerCase().includes(q),
-        ),
+        items: g.items
+          .map((i) =>
+            // A section that matches keeps all its parts; otherwise only the matching parts.
+            has(i.label) || has(g.label) || !i.children
+              ? i
+              : { ...i, children: i.children.filter((c) => has(c.label)) },
+          )
+          .filter(
+            (i) =>
+              has(i.label) || has(g.label) || (i.children?.length ?? 0) > 0,
+          ),
       }))
       .filter((g) => g.items.length > 0);
   });
@@ -253,5 +265,14 @@ export class EditorSectionNavComponent {
 
   protected onOptionClick(option: EditorNavOption): void {
     this.optionClicked.emit(option);
+  }
+
+  /** A part of a section: opened and scrolled to like a found option. */
+  protected onChildClick(parent: EditorTab, child: EditorTab): void {
+    this.optionClicked.emit({
+      id: child.id,
+      sectionId: parent.id,
+      label: child.label,
+    });
   }
 }

@@ -14,7 +14,6 @@ import { catchError } from "rxjs/operators";
 import { AcknowledgementModalComponent } from "@app/components/shared/acknowledgement-modal/acknowledgement-modal.component";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
-import { EditorSavedListComponent } from "@app/components/shared/editor-saved-list/editor-saved-list.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
@@ -82,7 +81,6 @@ import { SeasonEditorHelpHelper } from "./season-editor-help.helper";
     AutoSelectDefaultDirective,
     EditorTitleComponent,
     EditorPanelToggleComponent,
-    EditorSavedListComponent,
     EditorSectionComponent,
     EditorSectionNavComponent,
     TranslatePipe,
@@ -186,8 +184,6 @@ export class SeasonEditorComponent
 
   /** The left column folded into a rail. */
   sidePanelCollapsed = false;
-  /** The Saved Seasons list folded to its header bar. */
-  savedListCollapsed = false;
   /** The section menu and which cards are open. */
   readonly nav = createSeasonCardNav(this.translationService);
 

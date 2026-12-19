@@ -7,6 +7,7 @@ import {
   inject,
   NgZone,
   OnDestroy,
+  signal,
   viewChild,
 } from "@angular/core";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -16,10 +17,21 @@ import {
   shortcutCaps,
   ShortcutGroup,
 } from "@app/services/keyboard-shortcuts.service";
+import { SHORTCUT_TABS, ShortcutTab } from "@app/services/page-shortcuts";
+
+/** Which page's tab opens first when several pages registered keys. */
+const TAB_PRIORITY: ShortcutTab["id"][] = [
+  "layout",
+  "raceday",
+  "setup",
+  "editors",
+];
 
 /**
- * The keyboard shortcuts sheet: the shortcuts of the page on screen first,
- * then the ones that work everywhere. Opens with the ? key or from the Help
+ * The keyboard shortcuts sheet: one tab per page (Race Day setup, Race Day,
+ * the editors, the Layout Editor) plus the keys that work everywhere. It
+ * opens on the tab of the page on screen, which shows that page's keys as
+ * they are right now; the other tabs list all of their page's keys. Opens with the ? key or from the Help
  * menu. While it is open, keys don't reach the page below (so Space can't
  * start a heat behind it).
  */
@@ -38,10 +50,37 @@ export class ShortcutsSheetComponent implements OnDestroy {
   private lastFocus: HTMLElement | null = null;
 
   readonly isOpen = this.shortcuts.isOpen;
-  /** Read again each time the sheet opens, so it shows the page as it is. */
-  readonly groups = computed<ShortcutGroup[]>(() =>
-    this.isOpen() ? this.shortcuts.groups() : [],
-  );
+  readonly tabs = SHORTCUT_TABS;
+  /** The tab picked by the user; null means the page on screen. */
+  readonly picked = signal<ShortcutTab["id"] | null>(null);
+
+  /** The tab of the page on screen (read each time the sheet opens). */
+  readonly pageTab = computed<ShortcutTab["id"]>(() => {
+    if (!this.isOpen()) return "everywhere";
+    const live = this.shortcuts.livePages();
+    for (const id of TAB_PRIORITY) {
+      const tab = SHORTCUT_TABS.find((t) => t.id === id)!;
+      if (tab.pages.some((p) => live.includes(p))) return id;
+    }
+    return "everywhere";
+  });
+
+  readonly activeTab = computed(() => this.picked() ?? this.pageTab());
+
+  /** The groups of the open tab: live for the page on screen, else all. */
+  readonly groups = computed<ShortcutGroup[]>(() => {
+    if (!this.isOpen()) return [];
+    const id = this.activeTab();
+    if (id === "everywhere") return [this.shortcuts.everywhere()];
+    const tab = SHORTCUT_TABS.find((t) => t.id === id)!;
+    const live =
+      id === this.pageTab() ? this.shortcuts.liveGroups(tab.pages) : [];
+    return live.length ? live : tab.all();
+  });
+
+  selectTab(id: ShortcutTab["id"]): void {
+    this.picked.set(id);
+  }
 
   readonly caps = shortcutCaps;
 
@@ -51,6 +90,7 @@ export class ShortcutsSheetComponent implements OnDestroy {
     window.addEventListener("keydown", this.onKey, true);
     effect(() => {
       if (this.isOpen()) {
+        this.picked.set(null);
         this.lastFocus = document.activeElement as HTMLElement | null;
         setTimeout(() => this.closeBtn()?.nativeElement.focus());
       } else if (this.lastFocus) {

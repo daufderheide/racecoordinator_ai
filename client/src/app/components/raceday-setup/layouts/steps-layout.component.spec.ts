@@ -131,9 +131,17 @@ describe("StepsLayoutComponent", () => {
       const lanes = all(fixture, ".rdl-lanes .rdl-lane");
       expect(lanes.length).toBe(3);
       expect(lanes[2].classList).toContain("extra");
-      expect(lanes[2].querySelector(".rdl-lane-n")!.textContent).toContain("+");
-      expect(lanes[2].textContent).toContain("RDL_NEXT_HEATS");
-      expect(lanes[2].textContent).not.toContain("Comet");
+      // Numbered on, under a "waiting for a later heat" heading.
+      expect(lanes[2].querySelector(".rdl-lane-n")!.textContent).toContain("3");
+      expect(lanes[2].querySelector(".rdl-nick")).toBeNull();
+      const heading = fixture.nativeElement.querySelector(
+        "#rdl-bench-heading",
+      ) as HTMLElement;
+      expect(heading.textContent).toContain("RDL_WAITING_HEADING");
+      expect(
+        heading.compareDocumentPosition(lanes[2]) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
     });
 
     it("colours each lane", () => {
@@ -162,6 +170,22 @@ describe("StepsLayoutComponent", () => {
       expect(host.toggleParticipantSelection).toHaveBeenCalledWith(ann, true);
       expect(all(fixture, ".rdl-lane:not(.empty)").length).toBe(1);
       expect(all(fixture, ".rdl-pool .rdl-drv").length).toBe(1);
+    });
+
+    it("opens the driver to edit from a lane, without removing them", () => {
+      const editParticipant = jasmine.createSpy("editParticipant");
+      render({ selectedParticipants: [ann, bob], editParticipant });
+      all(fixture, ".rdl-lane .rdl-edit-p")[1].click();
+      expect(editParticipant).toHaveBeenCalledWith(bob);
+      expect(host.toggleParticipantSelection).not.toHaveBeenCalled();
+    });
+
+    it("opens the driver to edit from a tile, without adding them", () => {
+      const editParticipant = jasmine.createSpy("editParticipant");
+      render({ unselectedParticipants: [ann, bob], editParticipant });
+      all(fixture, ".rdl-pool .rdl-drv .rdl-edit-p")[0].click();
+      expect(editParticipant).toHaveBeenCalledWith(ann);
+      expect(host.toggleParticipantSelection).not.toHaveBeenCalled();
     });
 
     it("says everyone is racing when the list is empty", () => {
@@ -424,11 +448,9 @@ describe("StepsLayoutComponent", () => {
       expect(component.checklist().length).toBe(3);
     });
 
-    it("has the Start buttons and standings", () => {
+    it("has the standings; Start / Demo live in the page header", () => {
       render();
-      expect(
-        fixture.nativeElement.querySelector("#start-race-btn"),
-      ).not.toBeNull();
+      expect(fixture.nativeElement.querySelector("#start-race-btn")).toBeNull();
       expect(
         fixture.nativeElement.querySelector("app-rdl-standings"),
       ).not.toBeNull();

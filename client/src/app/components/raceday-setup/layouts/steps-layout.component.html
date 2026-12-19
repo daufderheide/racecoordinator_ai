@@ -13,8 +13,13 @@
       }}</span>
       <app-rdl-lineup-tools [host]="host()"></app-rdl-lineup-tools>
     </h2>
-    <div class="rdl-lanes rdl-lanes-fit">
+    <div class="rdl-lanes rdl-lanes-fit" id="rdl-racing-list">
       @for (row of rows(); track row.index) {
+        @if (row.index === lanes() && row.p) {
+          <div class="rdl-bench-h" id="rdl-bench-heading">
+            {{ "RDL_WAITING_HEADING" | translate }}
+          </div>
+        }
         @if (row.p; as p) {
           <div
             class="rdl-lane rdl-draggable"
@@ -32,9 +37,7 @@
             (dragleave)="drag.leave(row.index)"
             (drop)="drag.drop($event, row.index)"
           >
-            <span class="rdl-lane-n">{{
-              row.index < lanes() ? row.index + 1 : "+"
-            }}</span>
+            <span class="rdl-lane-n">{{ row.index + 1 }}</span>
             <img
               class="rdl-avatar"
               [src]="avatarOf(host(), p)"
@@ -43,11 +46,11 @@
             />
             <span class="rdl-lane-who">
               <span class="rdl-name">{{ host().getLocalizedName(p) }}</span>
-              <span class="rdl-nick">{{
-                row.index < lanes()
-                  ? host().getLocalizedNickname(p)
-                  : ("RDL_NEXT_HEATS" | translate)
-              }}</span>
+              @if (row.index < lanes()) {
+                <span class="rdl-nick">{{
+                  host().getLocalizedNickname(p)
+                }}</span>
+              }
               <ng-container
                 *ngTemplateOutlet="
                   driverLabelsRow;
@@ -55,6 +58,16 @@
                 "
               />
             </span>
+            <button
+              type="button"
+              class="rdl-edit-p"
+              [title]="'RDL_EDIT_DRIVER' | translate"
+              [attr.aria-label]="'RDL_EDIT_DRIVER' | translate"
+              tabindex="-1"
+              (click)="edit(p, $event)"
+            >
+              <span class="material-icons" aria-hidden="true">edit</span>
+            </button>
             @if (host().showCarPick()) {
               <button
                 type="button"
@@ -113,6 +126,7 @@
     </div>
     <div class="rdl-label">{{ "RDL_TAP_TO_ADD" | translate }}</div>
     <div
+      id="rdl-driver-pool"
       class="rdl-pool rdl-scroll"
       [class.rdl-list-drop]="drag.overPool"
       (dragover)="drag.overList($event)"
@@ -153,6 +167,14 @@
               "
             />
           </span>
+          <span
+            class="material-icons rdl-edit-p"
+            role="button"
+            [title]="'RDL_EDIT_DRIVER' | translate"
+            [attr.aria-label]="'RDL_EDIT_DRIVER' | translate"
+            (click)="edit(p, $event)"
+            >edit</span
+          >
           <span class="material-icons rdl-plus" aria-hidden="true"
             >add_circle</span
           >
@@ -204,7 +226,6 @@
         </li>
       }
     </ul>
-    <app-rdl-start [host]="host()"></app-rdl-start>
     <app-rdl-standings
       class="rdl-standings"
       [host]="host()"

@@ -226,6 +226,19 @@ describe("TrackEditorComponent", () => {
     expect(component.trackSelectItems.length).toBeGreaterThan(0);
   });
 
+  it("names the track in the title; the left side is the section menu only", () => {
+    fixture.detectChanges();
+    const title = fixture.debugElement.query(By.directive(EditorTitleComponent))
+      .componentInstance as EditorTitleComponent;
+    expect(title.itemName()).toBe(component.editingTrack?.name);
+    // Tracks have no overview page (yet), so no "All tracks" button.
+    expect(title.overviewKey()).toBe("");
+    expect(fixture.nativeElement.querySelector("#track-saved-list")).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("app-editor-saved-list"),
+    ).toBeNull();
+  });
+
   it("should have password manager ignore attributes on track name input field", () => {
     const nameEl = fixture.nativeElement.querySelector("#track-name-input");
     expect(nameEl).toBeTruthy();

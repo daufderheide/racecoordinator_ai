@@ -842,6 +842,50 @@
   flex: 1;
 }
 
+/* An LED string's settings: a compact grid of small fields instead of one full-width row each. */
+.led-string-details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px 15px 15px;
+}
+
+.ls-settings-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px 14px;
+  align-items: end;
+}
+
+.ls-settings-row .control-group {
+  gap: 4px;
+  min-width: 0;
+}
+
+.ls-settings-row .control-group input[type="number"] {
+  padding: 6px 8px;
+}
+
+.lane-colors-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lane-colors-editor > label {
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.lane-colors-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .lane-color-item {
   display: flex;
   align-items: center;

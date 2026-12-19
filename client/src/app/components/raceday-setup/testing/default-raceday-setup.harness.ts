@@ -13,7 +13,8 @@ export class DriverItemHarness extends ComponentHarness {
   }
 
   async isSelected(): Promise<boolean> {
-    return await (await this.host()).hasClass("selected");
+    // On the Steps page, drivers in the race sit on a lane.
+    return await (await this.host()).hasClass("rdl-lane");
   }
 }
 

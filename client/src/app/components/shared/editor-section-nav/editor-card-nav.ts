@@ -11,6 +11,8 @@ export interface CardNavSection {
   titleKey: string;
   /** A literal title (such as "Arduino 1") shown instead of translating titleKey. */
   title?: string;
+  /** Parts inside the card, listed under it in the menu (element id and title key). */
+  children?: CardNavSection[];
 }
 
 /** A band of cards, such as "Profile" or "Sounds". */
@@ -198,6 +200,14 @@ export class EditorCardNav {
           items: g.sections.map((s) => ({
             id: s.id,
             label: s.title ?? t.translate(s.titleKey),
+            ...(s.children?.length
+              ? {
+                  children: s.children.map((c) => ({
+                    id: c.id,
+                    label: c.title ?? t.translate(c.titleKey),
+                  })),
+                }
+              : {}),
           })),
         })),
         options: this.cfg.options?.() ?? [],

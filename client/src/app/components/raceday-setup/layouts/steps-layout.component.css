@@ -57,7 +57,7 @@
 
 .rdl-lanes-fit {
   flex: 0 1 auto;
-  max-height: 48%;
+  max-height: 42%;
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -75,9 +75,31 @@
   background: rgba(15, 23, 42, 0.6);
 }
 
+/* Drivers who wait for a later heat: slim one-line rows under a heading. */
 .rdl-lane.extra {
+  min-height: 34px;
+  padding-top: 2px;
+  padding-bottom: 2px;
   border-left-color: #64748b;
   background: rgba(15, 23, 42, 0.55);
+}
+
+.rdl-lane.extra .rdl-lane-n {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.rdl-lane.extra .rdl-avatar {
+  width: 22px;
+  height: 22px;
+}
+
+.rdl-bench-h {
+  margin: 4px 2px 0;
+  font: 700 11px var(--app-font-family);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #94a3b8;
 }
 
 .rdl-lane.empty {

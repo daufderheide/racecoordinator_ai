@@ -43,9 +43,32 @@
   </div>
   @if (showMainMenu()) {
     <div class="header-tools-row" id="editor-tools-row">
-      @if (showItemNav()) {
+      @if (showItemNav() || overviewKey()) {
         <div class="header-tools-left page-title">
-          <ng-container *ngTemplateOutlet="itemNav"></ng-container>
+          @if (overviewKey()) {
+            <button
+              id="overview-back-btn"
+              type="button"
+              class="overview-back-btn"
+              [disabled]="disabledOverview()"
+              (click)="onOverview()"
+            >
+              <span class="material-icons" aria-hidden="true">arrow_back</span>
+              {{ overviewKey() | translate }}
+            </button>
+          }
+          @if (
+            showItemNav() &&
+            editingLabelKey() &&
+            (items().length > 0 || trimmedItemName())
+          ) {
+            <span class="editing-label" id="editor-editing-label">{{
+              editingLabelKey() | translate
+            }}</span>
+          }
+          @if (showItemNav()) {
+            <ng-container *ngTemplateOutlet="itemNav"></ng-container>
+          }
         </div>
       }
       <div class="header-tools-right">
@@ -87,6 +110,10 @@
         [extendToPageBottom]="true"
         [fitWidestOption]="true"
         [widestLabel]="longestItemName()"
+        [placeholder]="pickerPlaceholder()"
+        [searchable]="pickerSearchable()"
+        [searchPlaceholder]="'EDITOR_PICKER_SEARCH' | translate"
+        [searchNoMatch]="'EDITOR_NAV_NO_MATCH' | translate"
         (change)="onSelectionChange($event)"
         [title]="
           (isEditMode()

@@ -135,6 +135,21 @@ describe("ArduinoEditorComponent", () => {
     expect(component).toBeTruthy();
   });
 
+  it("gives its folding parts ids for the Track Editor menu", () => {
+    component.ensureSectionsExpanded();
+    fixture.detectChanges();
+    for (const id of [
+      "arduino-main-section-0",
+      "arduino-wiring-section-0",
+      "arduino-voltage-section-0",
+      "arduino-led-section-0",
+    ]) {
+      expect(fixture.nativeElement.querySelector(`#${id}`))
+        .withContext(id)
+        .not.toBeNull();
+    }
+  });
+
   it("should initialize with config", () => {
     expect(component.config()!.name).toBe("Test Arduino");
     expect(component.lanes().length).toBe(2);
