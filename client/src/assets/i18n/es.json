@@ -1322,6 +1322,8 @@
   "RDL_FACT_RANKING": "Clasificación por {{ranking}}",
   "RDL_FACT_PRACTICE": "Práctica: sin clasificación, solo vueltas",
   "RDL_FACT_FUEL": "Carrera de combustible: los coches deben parar a repostar",
+  "RDL_FACT_HANDS_FREE_ON": "Manos libres: inicio y avance automáticos activados",
+  "RDL_FACT_HANDS_FREE_OFF": "Manos libres: desactivado (inicio o avance manual)",
   "RDL_FACT_MORE_DRIVERS": "{{drivers}} pilotos en {{lanes}} carriles: se turnan en las mangas",
   "RDL_CHECK_DRIVERS": "{{count}} pilotos en la carrera",
   "RDL_CHECK_NO_DRIVERS": "Aún no hay pilotos",

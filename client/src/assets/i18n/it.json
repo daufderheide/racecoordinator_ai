@@ -1322,6 +1322,8 @@
   "RDL_FACT_RANKING": "Classifica per {{ranking}}",
   "RDL_FACT_PRACTICE": "Prove: nessuna classifica, solo giri",
   "RDL_FACT_FUEL": "Gara a carburante: le auto devono fermarsi ai box",
+  "RDL_FACT_HANDS_FREE_ON": "Mani libere: avvio e avanzamento automatici attivi",
+  "RDL_FACT_HANDS_FREE_OFF": "Mani libere: disattivato (avvio o avanzamento manuale)",
   "RDL_FACT_MORE_DRIVERS": "{{drivers}} piloti su {{lanes}} corsie: si alternano nelle manche",
   "RDL_CHECK_DRIVERS": "{{count}} piloti in gara",
   "RDL_CHECK_NO_DRIVERS": "Ancora nessun pilota",

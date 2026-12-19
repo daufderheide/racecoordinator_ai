@@ -1054,6 +1054,8 @@
   "RDL_FACT_RANKING": "Wertung nach {{ranking}}",
   "RDL_FACT_PRACTICE": "Training: keine Wertung, nur Runden",
   "RDL_FACT_FUEL": "Tankrennen: Autos müssen zum Tanken in die Box",
+  "RDL_FACT_HANDS_FREE_ON": "Freihändig: Autostart und Auto-Weiter an",
+  "RDL_FACT_HANDS_FREE_OFF": "Freihändig: aus (manueller Start oder Weiter)",
   "RDL_FACT_MORE_DRIVERS": "{{drivers}} Fahrer auf {{lanes}} Spuren: sie wechseln sich über die Läufe ab",
   "RDL_CHECK_DRIVERS": "{{count}} Fahrer im Rennen",
   "RDL_CHECK_NO_DRIVERS": "Noch keine Fahrer",

@@ -1322,6 +1322,8 @@
   "RDL_FACT_RANKING": "Rangschikking op {{ranking}}",
   "RDL_FACT_PRACTICE": "Training: geen rangschikking, alleen rondes",
   "RDL_FACT_FUEL": "Brandstofrace: auto's moeten tanken in de pits",
+  "RDL_FACT_HANDS_FREE_ON": "Handsfree: automatisch starten en doorstroom aan",
+  "RDL_FACT_HANDS_FREE_OFF": "Handsfree: uit (handmatig starten of doorstromen)",
   "RDL_FACT_MORE_DRIVERS": "{{drivers}} coureurs op {{lanes}} banen: ze wisselen af per heat",
   "RDL_CHECK_DRIVERS": "{{count}} coureurs in de race",
   "RDL_CHECK_NO_DRIVERS": "Nog geen coureurs",

@@ -212,15 +212,18 @@ describe("Race Day layout parts", () => {
         selectedRace: race("r1", {
           heat_scoring: { finish_method: "LAPS" },
           fuel_options: { enabled: true },
+          auto_start_time: 5,
+          auto_advance_time: 5,
         }),
         getFinishValueDisplay: () => "10",
       });
       const f = create(RdlRaceFactsComponent, host);
       const text = all(f, ".rdl-facts li").map((li) => li.textContent);
-      expect(text.length).toBe(3);
+      expect(text.length).toBe(4);
       expect(text[0]).toContain("RDL_FACT_TRACK lanes=4 track=Track of r1");
       expect(text[1]).toContain("RDL_FACT_FINISH_LAPS value=10");
       expect(text[2]).toContain("RDL_FACT_FUEL");
+      expect(text[3]).toContain("RDL_FACT_HANDS_FREE_ON");
     });
   });
 

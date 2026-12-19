@@ -1,4 +1,7 @@
-import { getItemRaceId } from "@app/components/raceday-setup/raceday-setup-formatting.helper";
+import {
+  getItemRaceId,
+  isHandsFree,
+} from "@app/components/raceday-setup/raceday-setup-formatting.helper";
 import {
   filterParticipants,
   Participant,
@@ -272,6 +275,12 @@ export function raceFacts(
       text: t.translate("RDL_FACT_FUEL"),
     });
   }
+  facts.push({
+    icon: "back_hand",
+    text: t.translate(
+      isHandsFree(race) ? "RDL_FACT_HANDS_FREE_ON" : "RDL_FACT_HANDS_FREE_OFF",
+    ),
+  });
   const drivers = host.selectedParticipants.length;
   if (drivers > lanes) {
     facts.push({

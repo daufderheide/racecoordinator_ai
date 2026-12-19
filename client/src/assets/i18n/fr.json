@@ -1322,6 +1322,8 @@
   "RDL_FACT_RANKING": "Classement par {{ranking}}",
   "RDL_FACT_PRACTICE": "Essais : pas de classement, juste des tours",
   "RDL_FACT_FUEL": "Course carburant : les voitures doivent passer aux stands",
+  "RDL_FACT_HANDS_FREE_ON": "Mains libres : départ et passage automatiques activés",
+  "RDL_FACT_HANDS_FREE_OFF": "Mains libres : désactivé (départ ou passage manuel)",
   "RDL_FACT_MORE_DRIVERS": "{{drivers}} pilotes sur {{lanes}} voies : ils se relaient au fil des manches",
   "RDL_CHECK_DRIVERS": "{{count}} pilotes dans la course",
   "RDL_CHECK_NO_DRIVERS": "Aucun pilote pour l'instant",

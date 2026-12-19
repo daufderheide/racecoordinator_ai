@@ -168,9 +168,10 @@ describe("CardsLayoutComponent", () => {
         getFinishValueDisplay: () => "3:00",
       });
       const pills = all(fixture, ".rdl-pills > span").map((s) => s.textContent);
-      expect(pills.length).toBe(2);
+      expect(pills.length).toBe(3);
       expect(pills[0]).toContain("RDL_FACT_FINISH_TIME value=3:00");
       expect(pills[1]).toContain("RDL_FACT_FUEL");
+      expect(pills[2]).toContain("RDL_FACT_HANDS_FREE_OFF");
       expect(pills.join()).not.toContain("RDL_FACT_TRACK");
     });
 

@@ -232,7 +232,11 @@ describe("raceday-layout helpers", () => {
         icon: "flag",
         text: "RDL_FACT_FINISH_LAPS value=20 laps",
       });
-      expect(facts.length).toBe(2);
+      expect(facts[2]).toEqual({
+        icon: "back_hand",
+        text: "RDL_FACT_HANDS_FREE_OFF",
+      });
+      expect(facts.length).toBe(3);
     });
 
     it("describes a timed race, rotation, ranking and fuel", () => {
@@ -251,7 +255,32 @@ describe("raceday-layout helpers", () => {
         "sync",
         "leaderboard",
         "local_gas_station",
+        "back_hand",
       ]);
+    });
+
+    it("shows hands free only when both auto start and auto advance are on", () => {
+      const factFor = (race: Record<string, unknown>) =>
+        raceFacts(makeHost({ selectedRace: race as any }), t).find(
+          (f) => f.icon === "back_hand",
+        );
+
+      expect(factFor({ auto_start_time: 5, auto_advance_time: 5 })).toEqual({
+        icon: "back_hand",
+        text: "RDL_FACT_HANDS_FREE_ON",
+      });
+      expect(factFor({ auto_start_time: 5, auto_advance_time: 0 })).toEqual({
+        icon: "back_hand",
+        text: "RDL_FACT_HANDS_FREE_OFF",
+      });
+      expect(factFor({ auto_start_time: 0, auto_advance_time: 5 })).toEqual({
+        icon: "back_hand",
+        text: "RDL_FACT_HANDS_FREE_OFF",
+      });
+      expect(factFor({})).toEqual({
+        icon: "back_hand",
+        text: "RDL_FACT_HANDS_FREE_OFF",
+      });
     });
 
     it("says practice instead of the ranking for a practice race", () => {

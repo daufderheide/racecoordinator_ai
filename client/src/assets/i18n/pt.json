@@ -1322,6 +1322,8 @@
   "RDL_FACT_RANKING": "Classificação por {{ranking}}",
   "RDL_FACT_PRACTICE": "Treino: sem classificação, só voltas",
   "RDL_FACT_FUEL": "Corrida de combustível: os carros têm de parar para reabastecer",
+  "RDL_FACT_HANDS_FREE_ON": "Mãos livres: início e avanço automáticos ligados",
+  "RDL_FACT_HANDS_FREE_OFF": "Mãos livres: desligado (início ou avanço manual)",
   "RDL_FACT_MORE_DRIVERS": "{{drivers}} pilotos em {{lanes}} pistas: revezam-se nas baterias",
   "RDL_CHECK_DRIVERS": "{{count}} pilotos na corrida",
   "RDL_CHECK_NO_DRIVERS": "Ainda sem pilotos",
