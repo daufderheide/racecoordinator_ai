@@ -15,6 +15,7 @@
 
 .section-nav-search {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 6px;
   padding: 4px 8px;
@@ -95,6 +96,7 @@
 }
 
 .section-nav-item {
+  flex-shrink: 0;
   text-align: left;
   background: transparent;
   color: #cbd5e1;

@@ -121,4 +121,32 @@ describe("EditorSavedListComponent", () => {
     fixture.detectChanges();
     expect(rows().length).toBe(3);
   });
+
+  it("keeps item height and font readable without overlapping in a long scrollable list", () => {
+    render(items(3));
+    const taggedShortHeight = rows()[0].getBoundingClientRect().height;
+    const untaggedShortHeight = rows()[1].getBoundingClientRect().height;
+    const shortFontSize = getComputedStyle(rows()[1]).fontSize;
+
+    render(items(29));
+    const list = el().querySelector(".saved-list-items") as HTMLElement;
+    const listRows = rows();
+    expect(listRows.length).toBe(29);
+    expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    expect(getComputedStyle(el()).flexShrink).toBe("0");
+
+    for (let i = 0; i < listRows.length; i++) {
+      const row = listRows[i];
+      const rect = row.getBoundingClientRect();
+      const expectedHeight = i === 0 ? taggedShortHeight : untaggedShortHeight;
+      expect(getComputedStyle(row).flexShrink).toBe("0");
+      expect(getComputedStyle(row).fontSize).toBe(shortFontSize);
+      expect(rect.height).toBeCloseTo(expectedHeight, 1);
+      expect(row.scrollHeight).toBeLessThanOrEqual(row.clientHeight + 1);
+      if (i > 0) {
+        const prevRect = listRows[i - 1].getBoundingClientRect();
+        expect(rect.top).toBeGreaterThanOrEqual(prevRect.bottom);
+      }
+    }
+  });
 });

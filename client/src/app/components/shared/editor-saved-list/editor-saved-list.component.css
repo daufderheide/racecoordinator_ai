@@ -1,9 +1,12 @@
 :host {
+  display: block;
+  flex-shrink: 0;
   margin-bottom: 12px;
 }
 
 /* Names as typed, not in capitals like the section menu. */
 .saved-list-item {
+  flex-shrink: 0;
   text-transform: none;
   letter-spacing: 0.2px;
   font-size: 0.85rem;
