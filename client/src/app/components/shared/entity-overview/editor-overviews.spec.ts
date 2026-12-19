@@ -6,7 +6,6 @@ import { EloRankingsService } from "@app/services/elo-rankings.service";
 
 import {
   carOverview,
-  driverOverview,
   EntityOverviewComponent,
   eventOverview,
   raceOverview,
@@ -14,7 +13,7 @@ import {
   teamOverview,
   trackOverview,
 } from "./editor-overviews";
-import { CAR_SORTS, DRIVER_SORTS, TEAM_SORTS } from "./overview-cards.helper";
+import { CAR_SORTS, TEAM_SORTS } from "./overview-cards.helper";
 import {
   EVENT_SORTS,
   RACE_SORTS,
@@ -64,53 +63,6 @@ describe("editor-overviews", () => {
 
   it("re-exports the overview component", () => {
     expect(EntityOverviewComponent).toBeDefined();
-  });
-
-  describe("driverOverview", () => {
-    let host: any;
-
-    beforeEach(() => {
-      host = {
-        allDrivers: drivers,
-        allLabels: labels,
-        dataService: { serverUrl: "http://s" },
-        cdr: { markForCheck: jasmine.createSpy("markForCheck") },
-        onSelectDriverById: jasmine.createSpy("select"),
-        onAddNewDriver: jasmine.createSpy("add"),
-      };
-    });
-
-    it("builds driver cards with ratings, label filters and sorts", () => {
-      const o = run(() => driverOverview(host));
-      expect(elo.getLiveRatings).toHaveBeenCalled();
-      expect(host.cdr.markForCheck).toHaveBeenCalled();
-      const cards = o.cards();
-      expect(cards.map((c) => c.id)).toEqual(["d1", "d2"]);
-      expect(cards[0].stats[0].value).toBe("1600");
-      expect(o.filters()).toEqual([{ id: "l1", label: "Kids", color: "#f00" }]);
-      expect(o.sorts).toBe(DRIVER_SORTS);
-    });
-
-    it("open and create call the editor", () => {
-      const o = run(() => driverOverview(host));
-      o.open("d2");
-      expect(host.onSelectDriverById).toHaveBeenCalledWith("d2");
-      o.create();
-      expect(host.onAddNewDriver).toHaveBeenCalled();
-    });
-
-    it("rebuilds cards when the driver list changes", () => {
-      const o = run(() => driverOverview(host));
-      expect(o.cards().length).toBe(2);
-      host.allDrivers = [...drivers, { entity_id: "d3", name: "Cy" }];
-      expect(o.cards().length).toBe(3);
-    });
-
-    it("copes with a host that has no lists yet", () => {
-      const o = run(() => driverOverview({}));
-      expect(o.cards()).toEqual([]);
-      expect(o.filters()).toEqual([]);
-    });
   });
 
   describe("teamOverview", () => {

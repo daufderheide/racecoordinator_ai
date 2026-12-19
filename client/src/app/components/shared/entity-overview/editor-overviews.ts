@@ -4,8 +4,6 @@ import {
   CAR_SORTS,
   carCards,
   classFilters,
-  DRIVER_SORTS,
-  driverCards,
   labelFilters,
   overviewSignature,
   TEAM_SORTS,
@@ -28,28 +26,6 @@ import {
   trackCards,
   trackSignature,
 } from "./setup-overview-cards.helper";
-
-/** Overview for the Driver editor (call from a field initializer). */
-export function driverOverview(host: any): EditorOverview {
-  return new EditorOverview(
-    {
-      select: (id) => host.onSelectDriverById(id),
-      add: () => host.onAddNewDriver(),
-      cards: (o) =>
-        driverCards(
-          host.allDrivers || [],
-          host.allLabels || [],
-          o.ratings,
-          host.dataService?.serverUrl || "",
-        ),
-      signature: () => overviewSignature(host.allDrivers || []),
-      changed: () => host.cdr?.markForCheck(),
-      filters: () => labelFilters(host.allLabels || []),
-      sorts: DRIVER_SORTS,
-    },
-    { ratings: true },
-  );
-}
 
 /** Overview for the Team editor. */
 export function teamOverview(host: any): EditorOverview {

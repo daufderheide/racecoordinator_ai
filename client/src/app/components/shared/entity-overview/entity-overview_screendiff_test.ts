@@ -18,11 +18,10 @@ async function openOverview(page: Page, route: string) {
   await TestSetupHelper.disableAnimations(page);
 }
 
-test.describe("Drivers, Teams and Slotcars overviews", () => {
+test.describe("Teams and Slotcars overviews", () => {
   test.use({ locale: "en" });
 
   for (const [route, name] of [
-    ["/driver-editor", "drivers"],
     ["/team-editor", "teams"],
     ["/car-editor", "cars"],
   ]) {
@@ -34,22 +33,4 @@ test.describe("Drivers, Teams and Slotcars overviews", () => {
       });
     });
   }
-
-  test("shows the drivers as a list", async ({ page }) => {
-    await openOverview(page, "/driver-editor");
-    await page.locator('app-entity-overview [title="List"]').click();
-    await expect(page).toHaveScreenshot("overview-drivers-list.png", {
-      maxDiffPixelRatio: 0.05,
-      animations: "disabled",
-    });
-  });
-
-  test("narrows the drivers with the search box", async ({ page }) => {
-    await openOverview(page, "/driver-editor");
-    await page.locator("#overview-search").fill("ali");
-    await expect(page).toHaveScreenshot("overview-drivers-search.png", {
-      maxDiffPixelRatio: 0.05,
-      animations: "disabled",
-    });
-  });
 });

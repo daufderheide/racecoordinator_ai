@@ -66,7 +66,7 @@ describe("EntityOverviewComponent", () => {
     fixture.componentRef.setInput("cards", CARDS);
     fixture.componentRef.setInput("filters", FILTERS);
     fixture.componentRef.setInput("sorts", SORTS);
-    fixture.componentRef.setInput("newKey", "OV_NEW_DRIVER");
+    fixture.componentRef.setInput("newKey", "OV_NEW_TEAM");
     fixture.componentRef.setInput("searchKey", "OV_SEARCH");
     fixture.componentRef.setInput("countKey", "OV_COUNT");
     fixture.componentRef.setInput("storageKey", "spec");
@@ -211,7 +211,7 @@ describe("EntityOverviewComponent", () => {
     let created = 0;
     component.create.subscribe(() => created++);
     const btn = el.querySelector<HTMLButtonElement>("#overview-new")!;
-    expect(btn.textContent).toContain("OV_NEW_DRIVER");
+    expect(btn.textContent).toContain("OV_NEW_TEAM");
     btn.click();
     expect(created).toBe(1);
   });

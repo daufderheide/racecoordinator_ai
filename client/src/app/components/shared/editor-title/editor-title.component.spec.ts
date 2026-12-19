@@ -675,14 +675,14 @@ describe("EditorTitleComponent", () => {
 
     it("shows the overview button at the start of the tool row and emits on click", () => {
       spyOn(component.overview, "emit");
-      fixture.componentRef.setInput("overviewKey", "OV_BACK_DRIVERS");
+      fixture.componentRef.setInput("overviewKey", "OV_BACK_TEAMS");
       fixture.componentRef.setInput("items", many.slice(0, 2));
       fixture.detectChanges();
       const btn = q(
         ".header-tools-left #overview-back-btn",
       ) as HTMLButtonElement;
       expect(btn).toBeTruthy();
-      expect(btn.textContent).toContain("OV_BACK_DRIVERS");
+      expect(btn.textContent).toContain("OV_BACK_TEAMS");
       expect(q(".header-tools-left").firstElementChild?.id).toBe(
         "overview-back-btn",
       );

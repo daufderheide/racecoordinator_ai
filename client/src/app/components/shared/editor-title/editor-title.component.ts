@@ -91,7 +91,7 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
    */
   editingLabelKey = input("EDITOR_EDITING_LABEL");
   /**
-   * The button back to the overview of all records ("All drivers"), at the start of the tool
+   * The button back to the overview of all records ("All teams"), at the start of the tool
    * row. Empty (the default) hides it; pages without an overview leave it out.
    */
   overviewKey = input("");

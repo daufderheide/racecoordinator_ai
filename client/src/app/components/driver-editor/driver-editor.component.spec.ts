@@ -329,7 +329,7 @@ describe("DriverEditorComponent", () => {
     ]);
   });
 
-  it("names the driver in the title and offers the way back to all drivers", () => {
+  it("names the driver in the title without an all-drivers overview", () => {
     const mockDriver: Driver = {
       entity_id: "d1",
       name: "John Doe",
@@ -342,9 +342,13 @@ describe("DriverEditorComponent", () => {
     const title = fixture.debugElement.query(By.directive(EditorTitleComponent))
       .componentInstance as EditorTitleComponent;
     expect(title.itemName()).toBe("John Doe");
-    expect(title.overviewKey()).toBe("OV_BACK_DRIVERS");
-    // Locked while editing, like the record picker.
-    expect(title.disabledOverview()).toBe(component.isEditMode);
+    expect(title.overviewKey()).toBe("");
+    expect(
+      fixture.nativeElement.querySelector("#overview-back-btn"),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("app-entity-overview"),
+    ).toBeNull();
     expect(
       fixture.nativeElement.querySelector("#editor-editing-label"),
     ).toBeTruthy();

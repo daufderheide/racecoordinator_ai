@@ -14,11 +14,6 @@ interface Named {
   avatarUrl?: string;
 }
 
-interface DriverLike extends Named {
-  nickname?: string;
-  labelIds?: string[];
-}
-
 interface TeamLike extends Named {
   driverIds: string[];
   labelIds?: string[];
@@ -51,12 +46,6 @@ const labelChips = (ids: string[] | undefined, labels: DriverLabel[]) =>
     .filter((l): l is DriverLabel => !!l)
     .map((l) => ({ text: l.name, color: l.color }));
 
-export const DRIVER_SORTS: OverviewSort[] = [
-  { id: "name", labelKey: "OV_SORT_NAME" },
-  { id: "elo", labelKey: "OV_SORT_ELO" },
-  { id: "last", labelKey: "OV_SORT_LAST_RACED" },
-];
-
 export const TEAM_SORTS: OverviewSort[] = [
   { id: "name", labelKey: "OV_SORT_NAME" },
   { id: "elo", labelKey: "OV_SORT_ELO" },
@@ -83,44 +72,9 @@ export function classFilters(cars: CarLike[]): OverviewFilter[] {
   return classes.sort().map((c) => ({ id: c, label: c }));
 }
 
-export function driverCards(
-  drivers: DriverLike[],
-  labels: DriverLabel[],
-  ratings: LiveDriverRating[],
-  serverUrl: string,
-): OverviewCard[] {
-  return drivers.map((d) => {
-    const r = ratingOf(ratings, "driver", d.entity_id);
-    return {
-      id: d.entity_id,
-      name: d.name,
-      sub: d.nickname || "",
-      image: resolveImage(d.avatarUrl, serverUrl),
-      chips: labelChips(d.labelIds, labels),
-      stats: r
-        ? [
-            {
-              labelKey: "OV_STAT_ELO",
-              value: String(Math.round(r.live_rating)),
-            },
-            { labelKey: "OV_STAT_RACES", value: String(r.races) },
-            { labelKey: "OV_STAT_WINS", value: String(r.wins) },
-          ]
-        : [],
-      rank: r?.live_position,
-      filterKeys: d.labelIds || [],
-      sortValues: {
-        name: d.name,
-        elo: r ? r.live_rating : -1,
-        last: r?.last_raced || 0,
-      },
-    };
-  });
-}
-
 export function teamCards(
   teams: TeamLike[],
-  drivers: DriverLike[],
+  drivers: Named[],
   labels: DriverLabel[],
   ratings: LiveDriverRating[],
   serverUrl: string,
@@ -129,7 +83,7 @@ export function teamCards(
     const r = ratingOf(ratings, "team", t.entity_id);
     const members = t.driverIds
       .map((id) => drivers.find((d) => d.entity_id === id))
-      .filter((d): d is DriverLike => !!d);
+      .filter((d): d is Named => !!d);
     return {
       id: t.entity_id,
       name: t.name,

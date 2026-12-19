@@ -6,8 +6,6 @@ import {
   CAR_SORTS,
   carCards,
   classFilters,
-  DRIVER_SORTS,
-  driverCards,
   labelFilters,
   overviewSignature,
   resolveImage,
@@ -75,7 +73,6 @@ describe("overview-cards.helper", () => {
 
   describe("sorts", () => {
     it("lists the sort ids per page", () => {
-      expect(DRIVER_SORTS.map((s) => s.id)).toEqual(["name", "elo", "last"]);
       expect(TEAM_SORTS.map((s) => s.id)).toEqual(["name", "elo"]);
       expect(CAR_SORTS.map((s) => s.id)).toEqual(["name", "races", "best"]);
     });
@@ -110,55 +107,6 @@ describe("overview-cards.helper", () => {
         { id: "F1", label: "F1" },
         { id: "GT", label: "GT" },
       ]);
-    });
-  });
-
-  describe("driverCards", () => {
-    const labels = [label("l1", "Kids", "#f00")];
-
-    it("builds a card with rating stats, rank and labels", () => {
-      const [card] = driverCards(
-        [
-          {
-            entity_id: "d1",
-            name: "Ann",
-            nickname: "Speedy",
-            avatarUrl: "/a.png",
-            labelIds: ["l1", "missing"],
-          },
-        ],
-        labels,
-        [rating("driver", "d1"), rating("team", "d1", { live_rating: 9 })],
-        "http://s",
-      );
-      expect(card.id).toBe("d1");
-      expect(card.name).toBe("Ann");
-      expect(card.sub).toBe("Speedy");
-      expect(card.image).toBe("http://s/a.png");
-      expect(card.chips).toEqual([{ text: "Kids", color: "#f00" }]);
-      expect(card.stats).toEqual([
-        { labelKey: "OV_STAT_ELO", value: "1548" },
-        { labelKey: "OV_STAT_RACES", value: "7" },
-        { labelKey: "OV_STAT_WINS", value: "3" },
-      ]);
-      expect(card.rank).toBe(2);
-      expect(card.filterKeys).toEqual(["l1", "missing"]);
-      expect(card.sortValues).toEqual({ name: "Ann", elo: 1548.4, last: 123 });
-    });
-
-    it("leaves unrated drivers without stats and sorts them last", () => {
-      const [card] = driverCards(
-        [{ entity_id: "d2", name: "Bob" }],
-        labels,
-        [rating("team", "d2")],
-        "",
-      );
-      expect(card.sub).toBe("");
-      expect(card.image).toBe("");
-      expect(card.stats).toEqual([]);
-      expect(card.rank).toBeUndefined();
-      expect(card.filterKeys).toEqual([]);
-      expect(card.sortValues).toEqual({ name: "Bob", elo: -1, last: 0 });
     });
   });
 

@@ -42,7 +42,7 @@ export interface EditorOverviewHooks {
 }
 
 /**
- * Every record editor (Drivers, Teams, Slotcars, Tracks, Race formats, Events,
+ * Every record editor with an overview (Teams, Slotcars, Tracks, Race formats, Events,
  * Seasons) opens on an overview of all its records; a card opens the editor. Deep links (?id=…, ?isNew, ?edit) still open the editor straight
  * away. Holds the ELO ratings and car stats shown on the cards.
  */
