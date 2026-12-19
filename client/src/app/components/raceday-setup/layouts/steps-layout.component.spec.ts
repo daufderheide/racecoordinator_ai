@@ -146,6 +146,90 @@ describe("StepsLayoutComponent", () => {
       expect(box[4].left).toBeGreaterThan(box[0].left);
     });
 
+    it("falls back to one column when two columns would clip driver names", async () => {
+      const drivers = Array.from({ length: 8 }, (_, i) =>
+        driver(`d${i}`, `Christopher Driver ${i}`),
+      );
+      render({
+        selectedParticipants: drivers,
+        showCarPick: () => true,
+        carSummary: (p: any) => (p.entity_id === "d0" ? "Car B / Car C" : ""),
+      });
+
+      const panel = fixture.nativeElement.querySelector(
+        "#rdl-step-drivers",
+      ) as HTMLElement;
+      panel.style.width = "520px";
+      fixture.detectChanges();
+      await Promise.resolve();
+      fixture.detectChanges();
+
+      expect(component.columns()).toBe(1);
+      expect(component.gridRows()).toBe("repeat(8, auto)");
+      const names = all(fixture, ".rdl-lane .rdl-name");
+      for (const name of names) {
+        expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth + 1);
+      }
+
+      // Widening the panel restores two columns once every name fits.
+      panel.style.width = "1100px";
+      component.fitColumns();
+      fixture.detectChanges();
+      await Promise.resolve();
+      fixture.detectChanges();
+
+      expect(component.columns()).toBe(2);
+      expect(component.gridRows()).toBe("repeat(4, auto)");
+    });
+
+    it("keeps two columns when icon-only car picker leaves room for names", async () => {
+      const drivers = Array.from({ length: 8 }, (_, i) =>
+        driver(`d${i}`, `Ann ${i}`),
+      );
+      render({
+        selectedParticipants: drivers,
+        showCarPick: () => true,
+        carSummary: () => "",
+      });
+
+      const panel = fixture.nativeElement.querySelector(
+        "#rdl-step-drivers",
+      ) as HTMLElement;
+      panel.style.width = "600px";
+      fixture.detectChanges();
+      await Promise.resolve();
+      fixture.detectChanges();
+
+      expect(component.columns()).toBe(2);
+    });
+
+    it("re-evaluates two columns when a long-named driver is removed", async () => {
+      const longDriver = driver("d0", "Very Long Driver Name That Clips");
+      const shortDrivers = Array.from({ length: 7 }, (_, i) =>
+        driver(`d${i + 1}`, `D${i + 1}`),
+      );
+      render({
+        selectedParticipants: [longDriver, ...shortDrivers],
+      });
+
+      const panel = fixture.nativeElement.querySelector(
+        "#rdl-step-drivers",
+      ) as HTMLElement;
+      panel.style.width = "480px";
+      fixture.detectChanges();
+      await Promise.resolve();
+      fixture.detectChanges();
+      expect(component.columns()).toBe(1);
+
+      host.selectedParticipants = shortDrivers;
+      fixture.detectChanges();
+      await Promise.resolve();
+      fixture.detectChanges();
+      await Promise.resolve();
+      fixture.detectChanges();
+      expect(component.columns()).toBe(2);
+    });
+
     it("shows each seed's real first heat and lane, in the lane's colour", () => {
       render({
         selectedRace: { entity_id: "r", name: "R", track_entity_id: "t" },
@@ -249,8 +333,11 @@ describe("StepsLayoutComponent", () => {
       });
       const cars = all(fixture, ".rdl-car");
       expect(cars[0].textContent).toContain("Ferrari");
+      expect(cars[0].getAttribute("aria-label")).toBeNull();
       expect(cars[1].classList).toContain("none");
-      expect(cars[1].textContent).toContain("RDL_PICK_CAR");
+      expect(cars[1].textContent?.trim()).toBe("directions_car");
+      expect(cars[1].getAttribute("aria-label")).toBe("RDL_PICK_CAR");
+      expect(cars[1].getAttribute("title")).toBe("RDS_CAR_PICK_TOOLTIP");
       cars[0].click();
       expect(host.openCarPick).toHaveBeenCalledWith(ann, jasmine.any(Event));
     });

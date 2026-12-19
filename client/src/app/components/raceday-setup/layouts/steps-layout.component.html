@@ -15,6 +15,7 @@
     </h2>
     <!-- In seed order: down the first column, then the second -->
     <div
+      #racingList
       class="rdl-lanes rdl-lanes-fit"
       id="rdl-racing-list"
       [class.two]="columns() === 2"
@@ -77,11 +78,14 @@
               class="rdl-car"
               [class.none]="!host().carSummary(p)"
               [title]="'RDS_CAR_PICK_TOOLTIP' | translate"
+              [attr.aria-label]="
+                !host().carSummary(p) ? ('RDL_PICK_CAR' | translate) : null
+              "
               (click)="host().openCarPick(p, $event)"
             >
               <span class="material-icons" aria-hidden="true"
                 >directions_car</span
-              >{{ host().carSummary(p) || ("RDL_PICK_CAR" | translate) }}
+              >{{ host().carSummary(p) }}
             </button>
           }
           @if (host().firstHeats?.[i + 1]; as first) {

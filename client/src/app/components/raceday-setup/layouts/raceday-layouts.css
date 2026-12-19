@@ -281,6 +281,7 @@
 .rdl-car {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   max-width: 100%;
   font: 12px var(--app-font-family);
@@ -306,6 +307,7 @@
 .rdl-car.none {
   color: #f59e0b;
   border-color: rgba(245, 158, 11, 0.4);
+  padding: 3px 6px;
 }
 
 .rdl-x {
