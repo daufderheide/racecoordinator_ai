@@ -329,9 +329,10 @@ describe("StepsLayoutComponent", () => {
       expect(items[0].text).toContain("cancel");
       expect(items[1].state).toContain("bad");
       expect(items[1].text).toContain("RDL_PICK_A_RACE");
-      // The season is optional: a grey circle, not a red cross.
-      expect(items[2].state).toContain("info");
+      // The season is optional: a yellow warning, not a red cross.
+      expect(items[2].state).toContain("warn");
       expect(items[2].text).toContain("RDL_CHECK_NO_SEASON");
+      expect(items[2].text).toContain("error");
     });
 
     it("shows the picked season", () => {

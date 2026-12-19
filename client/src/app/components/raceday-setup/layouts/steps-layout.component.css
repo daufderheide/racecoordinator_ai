@@ -142,10 +142,6 @@
   color: #f87171;
 }
 
-.rdl-check .info {
-  color: #64748b;
-}
-
 @media (max-width: 1200px) {
   .rdl-steps {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

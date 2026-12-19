@@ -30,7 +30,7 @@ import {
 } from "./rdl-parts.component";
 
 interface CheckItem {
-  state: "ok" | "warn" | "bad" | "info";
+  state: "ok" | "warn" | "bad";
   text: string;
 }
 
@@ -139,7 +139,7 @@ export class StepsLayoutComponent {
               name: h.selectedSeason.name,
             }),
           }
-        : { state: "info", text: this.t.translate("RDL_CHECK_NO_SEASON") },
+        : { state: "warn", text: this.t.translate("RDL_CHECK_NO_SEASON") },
     );
     if (h.showCarPick() && n > 0) {
       const without = h.selectedParticipants.filter(
@@ -187,8 +187,6 @@ export class StepsLayoutComponent {
         return "check_circle";
       case "warn":
         return "error";
-      case "info":
-        return "radio_button_unchecked";
       default:
         return "cancel";
     }
