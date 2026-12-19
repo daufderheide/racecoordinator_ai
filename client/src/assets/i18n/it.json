@@ -5259,7 +5259,7 @@
   "RDL_EVENT_NO_RACES": "Questo evento non ha ancora gare",
   "RDL_ELO_TAB": "Classifica ELO",
   "RDL_NO_SEASON_NOTE": "Questa gara non conta per nessuna stagione. Scegline una per tenere la classifica:",
-  "RDL_KEYS_HINT": "Su/Giù per scegliere, Invio per aggiungere, Maiusc+Invio aggiunge tutti quelli mostrati, Esc cancella. Su una corsia: Canc toglie il pilota.",
+  "RDL_KEYS_HINT": "Frecce per scegliere, Invio per aggiungere, Maiusc+Invio aggiunge tutti quelli mostrati, Esc cancella. Su una corsia: Canc toglie il pilota.",
   "RDL_CHECK_SEASON": "Stagione: {{name}}",
   "RDL_CHECK_NO_SEASON": "Nessuna stagione (facoltativo)",
   "RDL_CHECK_EVENT": "Evento: {{name}} ({{count}} gare)",

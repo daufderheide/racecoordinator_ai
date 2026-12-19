@@ -5259,7 +5259,7 @@
   "RDL_EVENT_NO_RACES": "Dieses Event hat noch keine Rennen",
   "RDL_ELO_TAB": "ELO-Rangliste",
   "RDL_NO_SEASON_NOTE": "Dieses Rennen zählt für keine Saison. Wähle eine, um den Stand zu führen:",
-  "RDL_KEYS_HINT": "Pfeil hoch/runter zum Wählen, Enter zum Hinzufügen, Umschalt+Enter fügt alle Angezeigten hinzu, Esc leert. Auf einer Spur: Entf nimmt den Fahrer heraus.",
+  "RDL_KEYS_HINT": "Pfeiltasten zum Wählen, Enter zum Hinzufügen, Umschalt+Enter fügt alle Angezeigten hinzu, Esc leert. Auf einer Spur: Entf nimmt den Fahrer heraus.",
   "RDL_CHECK_SEASON": "Saison: {{name}}",
   "RDL_CHECK_NO_SEASON": "Keine Saison (optional)",
   "RDL_CHECK_EVENT": "Event: {{name}} ({{count}} Rennen)",

@@ -3,6 +3,11 @@ import {
   EditorCardNav,
 } from "@app/components/shared/editor-section-nav/editor-card-nav";
 import {
+  buildEditorNavOptions,
+  EditorOptionDef,
+} from "@app/components/shared/editor-section-nav/editor-nav-options";
+import { EditorNavOption } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
+import {
   Season,
   SeasonRaceRecord,
   SeasonStandingItem,
@@ -26,6 +31,39 @@ export const SEASON_CARD_NAV_GROUPS: CardNavGroup[] = [
   },
 ];
 
+const SEASON_OPTION_DEFS: EditorOptionDef[] = [
+  {
+    id: "season-drops",
+    sectionId: SEASON_SETTINGS_CARD,
+    labelKey: "SE_LABEL_DROPS",
+    hintKey: "SE_CARD_SETTINGS",
+  },
+  {
+    id: "btn-add-race",
+    sectionId: SEASON_STANDINGS_CARD,
+    labelKey: "SE_BTN_ADD_RACE",
+    hintKey: "SE_CARD_STANDINGS",
+  },
+  {
+    id: "season-editor-standings",
+    sectionId: SEASON_STANDINGS_CARD,
+    labelKey: "SE_CARD_STANDINGS",
+    hintKey: "SE_CARD_STANDINGS",
+    keywordKeys: ["SM_DRIVER", "SM_NET_POINTS", "SM_ELO_RATING"],
+  },
+  {
+    id: "season-editor-breakdown",
+    sectionId: SEASON_RACES_CARD,
+    labelKey: "SM_RACES",
+    hintKey: "SM_RACES",
+  },
+];
+
+/** Searchable options across the Season Editor's cards. */
+export function seasonNavOptions(t: TranslationService): EditorNavOption[] {
+  return buildEditorNavOptions(SEASON_OPTION_DEFS, t);
+}
+
 /** The Season Editor's section menu and which of its cards are open. */
 export function createSeasonCardNav(t: TranslationService): EditorCardNav {
   return new EditorCardNav({
@@ -33,6 +71,7 @@ export function createSeasonCardNav(t: TranslationService): EditorCardNav {
     container: ".season-sections-wrapper",
     storageKey: "season_editor_cards",
     translation: t,
+    options: () => seasonNavOptions(t),
   });
 }
 

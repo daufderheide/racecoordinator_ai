@@ -4,6 +4,7 @@ import { TranslationService } from "@app/services/translation.service";
 
 import {
   carCustomSummary,
+  carNavOptions,
   carNotesSummary,
   carProfileSummary,
   carSetupSummary,
@@ -159,6 +160,24 @@ describe("car-editor-cards.helper", () => {
     it("drops a trailing space before the ellipsis", () => {
       const notes = `${"x".repeat(59)} more text`;
       expect(carNotesSummary(car({ notes }), t)).toBe(`${"x".repeat(59)}…`);
+    });
+  });
+
+  describe("carNavOptions", () => {
+    it("includes static car fields and dynamic custom fields under car-custom-section", () => {
+      const custom = [
+        { entity_id: "cf1", name: "Pinion", type: "text" },
+      ] as CarField[];
+      const options = carNavOptions(t, custom);
+      const customOpt = options.find((o) => o.id === "car-custom-cf1");
+      expect(customOpt).toEqual({
+        id: "car-custom-cf1",
+        sectionId: "car-custom-section",
+        label: "Pinion",
+        hint: "CE_CARD_CUSTOM",
+      });
+      expect(options[options.length - 1].id).toBe("car-notes-input");
+      expect(createCarEditorNav(t).options.length).toBe(12);
     });
   });
 });

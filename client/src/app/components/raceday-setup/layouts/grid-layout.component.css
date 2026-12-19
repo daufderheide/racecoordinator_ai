@@ -56,7 +56,13 @@
 }
 
 .rdl-pool.one-col {
+  display: grid;
   grid-template-columns: minmax(0, 1fr);
+}
+
+.rdl-pool.one-col .rdl-drv {
+  width: 100%;
+  min-width: 0;
 }
 
 /* The grid: dark glass with a faint cyan grid, neon boxes in lane colours */

@@ -13,6 +13,7 @@ import {
   SEASON_RACES_CARD,
   SEASON_SETTINGS_CARD,
   SEASON_STANDINGS_CARD,
+  seasonNavOptions,
   seasonRacesSummary,
   seasonSettingsSummary,
   seasonStandingsSummary,
@@ -230,6 +231,19 @@ describe("season-editor-cards.helper", () => {
     it("never matches an empty race id", () => {
       const open = new Set<string>([""]);
       expect(isRaceRowOpen(open, race({ race_id: "" }), 0)).toBeFalse();
+    });
+  });
+
+  describe("seasonNavOptions", () => {
+    it("exposes searchable options for settings, standings, and races cards", () => {
+      const nav = createSeasonCardNav(t);
+      expect(nav.options).toEqual(seasonNavOptions(t));
+      expect(nav.options.map((o) => o.id)).toEqual([
+        "season-drops",
+        "btn-add-race",
+        "season-editor-standings",
+        "season-editor-breakdown",
+      ]);
     });
   });
 });

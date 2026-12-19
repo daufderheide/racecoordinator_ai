@@ -20,6 +20,10 @@ export interface CardNavGroup {
   sections: CardNavSection[];
 }
 
+/** Default closest field/group box lit up around an option found by search. */
+export const DEFAULT_EDITOR_SEARCH_HIGHLIGHT =
+  ".editor-section, .control-group, .config-section, .card-group, .audio-section, .stat-item, .club-id";
+
 export interface EditorCardNavConfig {
   groups: CardNavGroup[];
   /** CSS selector of the element the cards scroll in. */
@@ -79,6 +83,11 @@ export class EditorCardNav {
     }
   }
 
+  /** Clears the cached translated groups and options so dynamic options rebuild. */
+  invalidateOptions(): void {
+    this.cache = undefined;
+  }
+
   get groups(): EditorNavGroup[] {
     return this.translated().groups;
   }
@@ -130,16 +139,20 @@ export class EditorCardNav {
     this.scrollUntil = Date.now() + EditorNavScroll.SCROLL_SETTLE_MS;
     setTimeout(() => {
       const optionEl = document.getElementById(option.id);
-      const target = optionEl ?? document.getElementById(option.sectionId);
+      const sectionEl = document.getElementById(option.sectionId);
+      const isSectionOnly = !optionEl || option.id === option.sectionId;
+      const target = isSectionOnly ? sectionEl : optionEl;
       EditorNavScroll.scrollContainerTo(
         this.cfg.container,
         target,
-        optionEl ? 96 : 24,
+        isSectionOnly ? 24 : 96,
       );
+      const selector =
+        this.cfg.highlightClosest ?? DEFAULT_EDITOR_SEARCH_HIGHLIGHT;
       const box =
-        optionEl && this.cfg.highlightClosest
-          ? (optionEl.closest(this.cfg.highlightClosest) ?? optionEl)
-          : target;
+        !isSectionOnly && optionEl
+          ? (optionEl.closest(selector) ?? optionEl)
+          : sectionEl;
       if (box) EditorNavScroll.flashHighlight(box);
     });
   }

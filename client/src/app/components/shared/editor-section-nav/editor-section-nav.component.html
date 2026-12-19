@@ -44,8 +44,9 @@
         [value]="query()"
         (input)="onSearch($any($event.target).value)"
         (keydown.enter)="onSearchEnter()"
-        [placeholder]="searchPlaceholderKey() | translate"
-        [attr.aria-label]="searchPlaceholderKey() | translate"
+        (keydown.shift.enter)="onSearchEnter(true)"
+        [placeholder]="effectiveSearchPlaceholderKey() | translate"
+        [attr.aria-label]="effectiveSearchPlaceholderKey() | translate"
         autocomplete="off"
         data-lpignore="true"
         data-form-type="other"
@@ -100,7 +101,9 @@
           }
         </div>
       } @empty {
-        <div class="section-nav-empty">{{ noMatchKey() | translate }}</div>
+        <div class="section-nav-empty">
+          {{ effectiveNoMatchKey() | translate }}
+        </div>
       }
     } @else {
       @for (group of visibleGroups(); track group.id) {
@@ -131,7 +134,7 @@
         </div>
       } @empty {
         <div class="section-nav-empty">
-          {{ "EDITOR_NAV_NO_MATCH" | translate }}
+          {{ effectiveNoMatchKey() | translate }}
         </div>
       }
     }

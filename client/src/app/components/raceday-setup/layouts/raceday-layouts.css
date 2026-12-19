@@ -112,16 +112,22 @@
 
 /* Driver tiles (tap to add) */
 .rdl-pool {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  align-content: flex-start;
   gap: 8px;
 }
 
 .rdl-drv {
   display: flex;
+  flex: 1 0 auto;
   align-items: center;
   gap: 10px;
-  width: 100%;
+  min-width: 150px;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
   min-height: 52px;
   padding: 8px 10px;
   text-align: left;
@@ -131,6 +137,11 @@
   border: 1px solid rgba(148, 163, 184, 0.18);
   border-radius: 10px;
   cursor: pointer;
+}
+
+.rdl-drv > span:not(.rdl-plus) {
+  flex: 1;
+  min-width: 0;
 }
 
 .rdl-drv:hover,
@@ -169,6 +180,7 @@
 }
 
 .rdl-drv .rdl-plus {
+  flex: none;
   margin-left: auto;
   color: #38bdf8;
 }

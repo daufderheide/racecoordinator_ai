@@ -1,4 +1,8 @@
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import {
+  EditorOptionDef,
+  toEditorNavOption,
+} from "@app/components/shared/editor-section-nav/editor-nav-options";
 import { EditorNavOption } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { TranslationService } from "@app/services/translation.service";
 
@@ -13,12 +17,7 @@ import { TrackEditorHelpEditors } from "./track-editor-help.helper";
 import { HARDWARE_TILES } from "./track-hardware-tiles";
 
 /** One searchable setting; `id` is the element the search scrolls to and lights up. */
-interface TrackOptionDef {
-  id: string;
-  labelKey: string;
-  hintKey?: string;
-  keywordKeys?: string[];
-}
+type TrackOptionDef = Omit<EditorOptionDef, "sectionId">;
 
 /**
  * The settings of one kind of interface card. `n` is the number in the element ids: the
@@ -238,19 +237,10 @@ function toOption(
   t: TranslationService,
   extraKeywords = "",
 ): EditorNavOption {
-  const keywords = [
-    ...(def.keywordKeys ?? []).map((k) => t.translate(k)),
-    extraKeywords,
-  ]
-    .filter(Boolean)
-    .join(" ");
-  return {
-    id: def.id,
-    sectionId,
-    label: t.translate(def.labelKey),
-    hint: def.hintKey ? t.translate(def.hintKey) : undefined,
-    keywords: keywords || undefined,
-  };
+  return toEditorNavOption(
+    { ...def, sectionId, extraKeywords: extraKeywords || undefined },
+    t,
+  );
 }
 
 /**

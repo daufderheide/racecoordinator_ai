@@ -66,10 +66,13 @@
       <app-editor-section-nav
         id="database-manager-nav"
         [groups]="nav.groups"
+        [options]="nav.options"
         [activeId]="nav.activeSectionId"
+        [activeOptionId]="nav.activeOptionId"
         [collapsible]="true"
         [(collapsed)]="nav.navCollapsed"
         (itemClicked)="nav.openSection($event)"
+        (optionClicked)="nav.openOption($event)"
       ></app-editor-section-nav>
     </div>
 
@@ -133,37 +136,37 @@
               (toggle)="nav.setOpen('database-contents-section', $event)"
             >
               <div class="stats-grid">
-                <div class="stat-item">
+                <div id="db-stat-drivers" class="stat-item">
                   <span class="label">{{
                     "DBM_STAT_DRIVERS" | translate
                   }}</span>
                   <span class="value">{{ selectedDatabase.driverCount }}</span>
                 </div>
-                <div class="stat-item">
+                <div id="db-stat-teams" class="stat-item">
                   <span class="label">{{ "DBM_STAT_TEAMS" | translate }}</span>
                   <span class="value">{{ selectedDatabase.teamCount }}</span>
                 </div>
-                <div class="stat-item">
+                <div id="db-stat-cars" class="stat-item">
                   <span class="label">{{ "DBM_STAT_CARS" | translate }}</span>
                   <span class="value">{{
                     selectedDatabase.carCount ?? 0
                   }}</span>
                 </div>
-                <div class="stat-item">
+                <div id="db-stat-tracks" class="stat-item">
                   <span class="label">{{ "DBM_STAT_TRACKS" | translate }}</span>
                   <span class="value">{{ selectedDatabase.trackCount }}</span>
                 </div>
-                <div class="stat-item">
+                <div id="db-stat-races" class="stat-item">
                   <span class="label">{{ "DBM_STAT_RACES" | translate }}</span>
                   <span class="value">{{ selectedDatabase.raceCount }}</span>
                 </div>
-                <div class="stat-item">
+                <div id="db-stat-events" class="stat-item">
                   <span class="label">{{ "DBM_STAT_EVENTS" | translate }}</span>
                   <span class="value">{{
                     selectedDatabase.eventCount ?? 0
                   }}</span>
                 </div>
-                <div class="stat-item">
+                <div id="db-stat-seasons" class="stat-item">
                   <span class="label">{{
                     "DBM_STAT_SEASONS" | translate
                   }}</span>
@@ -171,7 +174,7 @@
                     selectedDatabase.seasonCount ?? 0
                   }}</span>
                 </div>
-                <div class="stat-item">
+                <div id="db-stat-assets" class="stat-item">
                   <span class="label">{{ "DBM_STAT_ASSETS" | translate }}</span>
                   <span class="value">{{ selectedDatabase.assetCount }}</span>
                 </div>
@@ -188,7 +191,7 @@
               (toggle)="nav.setOpen('database-storage-section', $event)"
             >
               <div class="stats-grid">
-                <div class="stat-item size-stat-item">
+                <div id="db-stat-race-records" class="stat-item size-stat-item">
                   <span class="label">{{
                     "DBM_STAT_RACE_RECORDS" | translate
                   }}</span>
@@ -200,7 +203,7 @@
                     MB)</span
                   >
                 </div>
-                <div class="stat-item">
+                <div id="db-stat-saved-races" class="stat-item">
                   <span class="label">{{
                     "DBM_STAT_SAVED_RACES" | translate
                   }}</span>
@@ -212,7 +215,7 @@
                     MB)</span
                   >
                 </div>
-                <div class="stat-item">
+                <div id="db-stat-size" class="stat-item">
                   <span class="label">{{ "DBM_STAT_SIZE" | translate }}</span>
                   <span class="value"
                     >{{

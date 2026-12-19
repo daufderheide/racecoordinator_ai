@@ -106,10 +106,13 @@
         <app-editor-section-nav
           id="season-editor-nav"
           [groups]="nav.groups"
+          [options]="nav.options"
           [activeId]="nav.activeSectionId"
+          [activeOptionId]="nav.activeOptionId"
           [collapsible]="true"
           [(collapsed)]="nav.navCollapsed"
           (itemClicked)="nav.openSection($event)"
+          (optionClicked)="nav.openOption($event)"
         ></app-editor-section-nav>
       </div>
 
@@ -249,7 +252,11 @@
                             @if (rankIdx < 3) {
                               <!-- The medal shows the place; the number stays for screen readers. -->
                               <span aria-hidden="true">{{
-                                rankIdx === 0 ? "🥇" : rankIdx === 1 ? "🥈" : "🥉"
+                                rankIdx === 0
+                                  ? "🥇"
+                                  : rankIdx === 1
+                                    ? "🥈"
+                                    : "🥉"
                               }}</span>
                               <span class="sr-only">{{ rankIdx + 1 }}</span>
                             } @else {

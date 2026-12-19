@@ -100,4 +100,44 @@ export class EditorNavScroll {
     }, HIGHLIGHT_MS);
     highlightTimers.set(element, timer);
   }
+
+  /**
+   * Returns the option closest to `container`'s current scroll position so jumping from
+   * search minimizes scrolling. Falls back to `options[0]` when no container or layout exists.
+   */
+  static nearestOption<T extends { id: string; sectionId: string }>(
+    options: readonly T[],
+    container: Element | null,
+  ): T | undefined {
+    if (options.length === 0) return undefined;
+    if (!container) return options[0];
+    const box = container.getBoundingClientRect();
+    const currentTop = container.scrollTop;
+    let best = options[0];
+    let bestDistance = Number.POSITIVE_INFINITY;
+
+    for (const opt of options) {
+      const optEl = document.getElementById(opt.id);
+      const secEl = document.getElementById(opt.sectionId);
+      const isSectionOnly =
+        !optEl ||
+        opt.id === opt.sectionId ||
+        optEl.getBoundingClientRect().height === 0;
+      const target = isSectionOnly ? secEl : optEl;
+      if (!target) continue;
+      const rect = target.getBoundingClientRect();
+      if (rect.height === 0 && target !== secEl) continue;
+      const offsetTop = isSectionOnly ? 24 : 96;
+      const targetScrollTop = Math.max(
+        0,
+        rect.top - box.top + currentTop - offsetTop,
+      );
+      const distance = Math.abs(targetScrollTop - currentTop);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = opt;
+      }
+    }
+    return best;
+  }
 }

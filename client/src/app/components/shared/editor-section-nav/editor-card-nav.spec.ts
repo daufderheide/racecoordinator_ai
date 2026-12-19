@@ -274,12 +274,43 @@ describe("EditorCardNav", () => {
       expect(flashSpy).toHaveBeenCalledWith(el);
     });
 
+    it("scrolls to and highlights the card when option id equals sectionId", () => {
+      const box = document.createElement("div");
+      box.className = "editor-section";
+      box.append(el);
+      document.body.append(box);
+      const nav = make();
+      nav.openOption({ id: "c", sectionId: "c" } as EditorNavOption);
+      jasmine.clock().tick(1);
+      expect(scrollSpy).toHaveBeenCalledWith(".spec-container", el, 24);
+      expect(flashSpy).toHaveBeenCalledWith(el);
+      box.remove();
+    });
+
     it("highlights nothing when neither element exists", () => {
       const nav = make();
       nav.openOption({ id: "missing", sectionId: "gone" } as EditorNavOption);
       jasmine.clock().tick(1);
       expect(scrollSpy).toHaveBeenCalledWith(".spec-container", null, 24);
       expect(flashSpy).not.toHaveBeenCalled();
+    });
+
+    it("invalidates cached options when invalidateOptions is called", () => {
+      let version = 1;
+      const nav = make({
+        options: () => [
+          {
+            id: `opt-${version}`,
+            sectionId: "a",
+            label: `Opt ${version}`,
+          },
+        ],
+      });
+      expect(nav.options[0].id).toBe("opt-1");
+      version = 2;
+      expect(nav.options[0].id).toBe("opt-1");
+      nav.invalidateOptions();
+      expect(nav.options[0].id).toBe("opt-2");
     });
 
     it("follows the section in view while scrolling", () => {

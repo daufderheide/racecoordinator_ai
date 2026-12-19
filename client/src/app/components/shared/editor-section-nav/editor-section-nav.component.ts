@@ -2,12 +2,14 @@ import {
   Component,
   computed,
   ElementRef,
+  inject,
   input,
   model,
   output,
   signal,
   ViewChild,
 } from "@angular/core";
+import { EditorNavScroll } from "@app/components/shared/editor-section-nav/editor-nav-scroll";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 
 /** A group of sections in the editor menu, such as "Points". */
@@ -69,10 +71,26 @@ export class EditorSectionNavComponent {
   /** The menu can fold away to one line that names the section in view. */
   readonly collapsible = input(false);
   readonly collapsed = model(false);
-  readonly searchPlaceholderKey = input("EDITOR_NAV_SEARCH");
-  readonly noMatchKey = input("EDITOR_NAV_NO_MATCH");
+  readonly searchPlaceholderKey = input<string>();
+  readonly noMatchKey = input<string>();
+  /** Optional selector of the scrolling container, used to pick the nearest search match. */
+  readonly scrollContainer = input<string>();
   readonly itemClicked = output<string>();
   readonly optionClicked = output<EditorNavOption>();
+
+  private readonly hostEl = inject(ElementRef<HTMLElement>);
+
+  protected readonly effectiveSearchPlaceholderKey = computed(
+    () =>
+      this.searchPlaceholderKey() ??
+      (this.options().length > 0 ? "RE_NAV_SEARCH" : "EDITOR_NAV_SEARCH"),
+  );
+
+  protected readonly effectiveNoMatchKey = computed(
+    () =>
+      this.noMatchKey() ??
+      (this.options().length > 0 ? "RE_NAV_NO_MATCH" : "EDITOR_NAV_NO_MATCH"),
+  );
 
   @ViewChild("searchInput")
   private readonly searchInputRef?: ElementRef<HTMLInputElement>;
@@ -114,19 +132,29 @@ export class EditorSectionNavComponent {
       const tokens = q.split(/\s+/).filter(Boolean);
       const matchesAll = (text: string) =>
         tokens.every((t) => text.includes(t));
+      const toWords = (text: string) =>
+        text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+      const matchesOption = (opt: EditorNavOption) => {
+        const labelAndHint = [opt.label, opt.hint]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        const kwLower = (opt.keywords ?? "").toLowerCase();
+        const kwWords = kwLower ? toWords(kwLower) : [];
+        const kwChunks = kwLower ? kwLower.split(/\s+/).filter(Boolean) : [];
+        return tokens.every(
+          (t) =>
+            labelAndHint.includes(t) ||
+            kwWords.some((w) => w.startsWith(t)) ||
+            kwChunks.some((c) => c.startsWith(t)),
+        );
+      };
 
       const results: EditorNavOptionGroup[] = [];
       for (const group of this.groups()) {
         for (const section of group.items) {
           const matched = allOptions.filter(
-            (opt) =>
-              opt.sectionId === section.id &&
-              matchesAll(
-                [opt.label, opt.hint, opt.keywords]
-                  .filter(Boolean)
-                  .join(" ")
-                  .toLowerCase(),
-              ),
+            (opt) => opt.sectionId === section.id && matchesOption(opt),
           );
           if (matched.length > 0) {
             results.push({
@@ -180,15 +208,43 @@ export class EditorSectionNavComponent {
     this.searchInputRef?.nativeElement?.focus();
   }
 
-  /** Enter opens the first option or section found. */
-  protected onSearchEnter(): void {
+  /**
+   * Enter jumps to the nearest matching option (minimizing scrolling) on first press,
+   * or cycles to the next (Shift+Enter: previous) match when an option is already active.
+   */
+  protected onSearchEnter(reverse = false): void {
     if (this.isOptionSearchActive()) {
-      const first = this.optionSearchResults()[0]?.items[0];
-      if (first) this.optionClicked.emit(first);
+      const flat = this.optionSearchResults().flatMap((g) => g.items);
+      if (flat.length === 0) return;
+
+      const activeId = this.activeOptionId();
+      const activeIdx = activeId
+        ? flat.findIndex((o) => o.id === activeId)
+        : -1;
+      let target: EditorNavOption | undefined;
+      if (activeIdx >= 0 && flat.length > 1) {
+        const step = reverse ? -1 : 1;
+        target = flat[(activeIdx + step + flat.length) % flat.length];
+      } else {
+        target =
+          EditorNavScroll.nearestOption(flat, this.resolveScrollContainer()) ??
+          flat[0];
+      }
+      if (target) this.optionClicked.emit(target);
       return;
     }
     const first = this.visibleGroups()[0]?.items[0];
     if (first) this.itemClicked.emit(first.id);
+  }
+
+  private resolveScrollContainer(): Element | null {
+    const selector = this.scrollContainer();
+    if (selector) return document.querySelector(selector);
+    return (
+      this.hostEl.nativeElement
+        .closest(".content-split")
+        ?.querySelector(".sections-wrapper") ?? null
+    );
   }
 
   protected onItemClick(id: string): void {

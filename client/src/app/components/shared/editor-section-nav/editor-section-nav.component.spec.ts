@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { EditorNavScroll } from "@app/components/shared/editor-section-nav/editor-nav-scroll";
 import { TranslationService } from "@app/services/translation.service";
 
 import {
@@ -270,6 +271,97 @@ describe("EditorSectionNavComponent", () => {
       search("general");
       expect(items().map((b) => b.dataset["option"])).toEqual([
         "general-section",
+      ]);
+    });
+
+    it("defaults search placeholder and empty message to option keys when options are supplied", () => {
+      const bareFixture = TestBed.createComponent(EditorSectionNavComponent);
+      bareFixture.componentRef.setInput("groups", groups);
+      bareFixture.componentRef.setInput("options", sampleOptions);
+      bareFixture.detectChanges();
+
+      const input = bareFixture.nativeElement.querySelector(
+        "#editor-section-nav-search",
+      ) as HTMLInputElement;
+      expect(input.getAttribute("placeholder")).toBe("RE_NAV_SEARCH");
+
+      input.value = "zzz";
+      input.dispatchEvent(new Event("input"));
+      bareFixture.detectChanges();
+      const empty = bareFixture.nativeElement.querySelector(
+        ".section-nav-empty",
+      ) as HTMLElement;
+      expect(empty.textContent?.trim()).toBe("RE_NAV_NO_MATCH");
+    });
+
+    it("jumps to the nearest matching option on Enter and cycles through matches", () => {
+      const clicked: EditorNavOption[] = [];
+      component.optionClicked.subscribe((opt) => clicked.push(opt));
+
+      const nearestSpy = spyOn(
+        EditorNavScroll,
+        "nearestOption",
+      ).and.returnValue(sampleOptions[4]);
+
+      const input = search("lap");
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+      expect(nearestSpy).toHaveBeenCalled();
+      expect(clicked.map((o) => o.id)).toEqual([
+        "points-heat-fastest-lap-input",
+      ]);
+
+      fixture.componentRef.setInput(
+        "activeOptionId",
+        "points-heat-fastest-lap-input",
+      );
+      fixture.detectChanges();
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+      expect(clicked.map((o) => o.id)).toEqual([
+        "points-heat-fastest-lap-input",
+        "season-overall-fastest-lap-input",
+      ]);
+
+      fixture.componentRef.setInput(
+        "activeOptionId",
+        "season-overall-fastest-lap-input",
+      );
+      fixture.detectChanges();
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", shiftKey: true }),
+      );
+      expect(clicked.map((o) => o.id)).toEqual([
+        "points-heat-fastest-lap-input",
+        "season-overall-fastest-lap-input",
+        "points-heat-fastest-lap-input",
+      ]);
+    });
+
+    it("matches keywords by word prefix without false substring hits in prose hints", () => {
+      fixture.componentRef.setInput("options", [
+        ...sampleOptions,
+        {
+          id: "tech-flags-after-each-heat-input",
+          sectionId: "general-section",
+          label: "Also show the flags after each heat",
+          hint: "Tech Inspection Flags",
+          keywords:
+            "Off: the flags only show once the race is over, so a racer can't see a flag coming and ease off.",
+        },
+        {
+          id: "auto-yellow-on-min-lap-time-input",
+          sectionId: "general-section",
+          label: "Auto Yellow",
+          hint: "Lap filters",
+          keywords:
+            "Trigger a yellow flag or pause when a lap is under min lap time",
+        },
+      ]);
+      fixture.detectChanges();
+
+      search("min");
+      expect(items().map((b) => b.dataset["option"])).toEqual([
+        "min-lap-time-input",
+        "auto-yellow-on-min-lap-time-input",
       ]);
     });
   });

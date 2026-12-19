@@ -93,6 +93,7 @@ import {
   DRIVER_SOUND_CARDS,
   driverClubSyncSummary,
   driverLabelsSummary,
+  driverNavOptions,
   driverProfileSummary,
   DriverSoundCard,
   driverSoundsSummary,
@@ -307,6 +308,7 @@ export class DriverEditorComponent
       container: ".driver-sections-wrapper",
       storageKey: "driver_editor_cards",
       translation: this.translationService,
+      options: () => driverNavOptions(this.translationService),
     });
     this.lifecycle = new EditorLifecycleHelper({
       cdr: this.cdr,

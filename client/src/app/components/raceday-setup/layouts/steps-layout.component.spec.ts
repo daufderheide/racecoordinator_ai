@@ -367,5 +367,67 @@ describe("StepsLayoutComponent", () => {
         fixture.nativeElement.querySelector("app-rdl-standings"),
       ).not.toBeNull();
     });
+
+    it("expands driver cards to avoid truncating names unless wider than a full row", () => {
+      render({
+        unselectedParticipants: [
+          driver("d1", "Fernando Alonso", "El Nano"),
+          driver("d2", "Lightning McQueen", "Lightning"),
+          driver("d3", "Michael Schumacher", "Schumi"),
+          driver(
+            "d4",
+            "This is an extraordinarily long driver name that definitely will not fit on an entire row by itself without truncation",
+            "This is an extraordinarily long driver nickname that also exceeds one full row width",
+          ),
+        ],
+      });
+
+      const panel = fixture.nativeElement.querySelector(
+        "#rdl-step-drivers",
+      ) as HTMLElement;
+      panel.style.width = "620px";
+      fixture.detectChanges();
+
+      const pool = fixture.nativeElement.querySelector(
+        ".rdl-pool",
+      ) as HTMLElement;
+      const poolWidth = pool.clientWidth;
+      const cards = all(fixture, ".rdl-pool .rdl-drv");
+      expect(cards.length).toBe(4);
+
+      for (let i = 0; i < 3; i++) {
+        const card = cards[i];
+        const name = card.querySelector(".rdl-name") as HTMLElement;
+        const nick = card.querySelector(".rdl-nick") as HTMLElement;
+        const plus = card.querySelector(".rdl-plus") as HTMLElement;
+        expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth + 1);
+        expect(nick.scrollWidth).toBeLessThanOrEqual(nick.clientWidth + 1);
+        expect(plus.getBoundingClientRect().right).toBeLessThanOrEqual(
+          card.getBoundingClientRect().right + 0.5,
+        );
+      }
+
+      // First row should hold fewer than 3 cards since the medium names need extra room.
+      expect(cards[0].getBoundingClientRect().top).toBe(
+        cards[1].getBoundingClientRect().top,
+      );
+      expect(cards[2].getBoundingClientRect().top).toBeGreaterThan(
+        cards[0].getBoundingClientRect().bottom,
+      );
+
+      // The ultra-long driver takes a full row by itself before truncating.
+      const longCard = cards[3];
+      const longRect = longCard.getBoundingClientRect();
+      const longPlus = longCard.querySelector(".rdl-plus") as HTMLElement;
+      const longName = longCard.querySelector(".rdl-name") as HTMLElement;
+      expect(longRect.top).toBeGreaterThan(
+        cards[2].getBoundingClientRect().bottom,
+      );
+      expect(longRect.width).toBeCloseTo(poolWidth, 1);
+      expect(longName.scrollWidth).toBeGreaterThan(longName.clientWidth);
+      expect(longPlus.getBoundingClientRect().right).toBeLessThanOrEqual(
+        longRect.right + 0.5,
+      );
+    });
   });
 });

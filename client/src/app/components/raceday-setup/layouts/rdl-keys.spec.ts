@@ -117,6 +117,106 @@ describe("RdlKeys", () => {
       setPool(["a"]);
       expect(keys.isActive(0)).toBeTrue();
     });
+
+    it("moves the pick horizontally with Left/Right and stays inside the list", () => {
+      const { keys } = setup(["a", "b", "c", "d"]);
+      keys.onSearchKey(key("ArrowRight"));
+      keys.onSearchKey(key("ArrowRight"));
+      expect(keys.isActive(2)).toBeTrue();
+      keys.onSearchKey(key("ArrowRight"));
+      keys.onSearchKey(key("ArrowRight"));
+      expect(keys.isActive(3)).toBeTrue();
+      keys.onSearchKey(key("ArrowLeft"));
+      expect(keys.isActive(2)).toBeTrue();
+      for (let i = 0; i < 4; i++) keys.onSearchKey(key("ArrowLeft"));
+      expect(keys.isActive(0)).toBeTrue();
+    });
+
+    it("navigates rows visually with Up/Down in a multi-row, multi-column pool", () => {
+      const panel = document.createElement("div");
+      panel.className = "rdl-panel";
+      const input = document.createElement("input");
+      panel.appendChild(input);
+      // Row 0: a (0..160), b (170..340), c (350..520)
+      // Row 1: d (0..260), e (270..520)
+      const rects = [
+        { left: 0, top: 0, width: 160, height: 52 },
+        { left: 170, top: 0, width: 170, height: 52 },
+        { left: 350, top: 0, width: 170, height: 52 },
+        { left: 0, top: 60, width: 260, height: 52 },
+        { left: 270, top: 60, width: 250, height: 52 },
+      ];
+      rects.forEach((r, i) => {
+        const btn = document.createElement("button");
+        btn.setAttribute("data-rdl-pool-index", String(i));
+        spyOn(btn, "getBoundingClientRect").and.returnValue({
+          ...r,
+          right: r.left + r.width,
+          bottom: r.top + r.height,
+          x: r.left,
+          y: r.top,
+          toJSON: () => ({}),
+        } as DOMRect);
+        panel.appendChild(btn);
+      });
+      document.body.appendChild(panel);
+
+      try {
+        const { keys } = setup(["a", "b", "c", "d", "e"]);
+        const inputKey = (k: string) => {
+          const e = key(k);
+          Object.defineProperty(e, "target", { value: input });
+          return e;
+        };
+
+        // Start at 0 (a) -> Down goes to 3 (d), Right goes to 4 (e)
+        keys.onSearchKey(inputKey("ArrowDown"));
+        expect(keys.isActive(3)).toBeTrue();
+        keys.onSearchKey(inputKey("ArrowRight"));
+        expect(keys.isActive(4)).toBeTrue();
+
+        // Up from 4 (e, center=395) lands on 2 (c, 350..520)
+        keys.onSearchKey(inputKey("ArrowUp"));
+        expect(keys.isActive(2)).toBeTrue();
+
+        // Left from 2 (c) goes to 1 (b, center=255), Down lands on 3 (d, 0..260)
+        keys.onSearchKey(inputKey("ArrowLeft"));
+        expect(keys.isActive(1)).toBeTrue();
+        keys.onSearchKey(inputKey("ArrowDown"));
+        expect(keys.isActive(3)).toBeTrue();
+      } finally {
+        panel.remove();
+      }
+    });
+
+    it("lets Left/Right edit text in the middle of a query until pool navigation starts", () => {
+      const { keys } = setup(["a", "b", "c"]);
+      const input = document.createElement("input");
+      input.value = "driver";
+      input.selectionStart = 3;
+      input.selectionEnd = 3;
+
+      const leftMid = key("ArrowLeft");
+      Object.defineProperty(leftMid, "target", { value: input });
+      keys.onSearchKey(leftMid);
+      expect(leftMid.defaultPrevented).toBeFalse();
+      expect(keys.isActive(0)).toBeTrue();
+
+      // At end of query, Right enters pool navigation and Left moves back in pool.
+      input.selectionStart = 6;
+      input.selectionEnd = 6;
+      const rightEnd = key("ArrowRight");
+      Object.defineProperty(rightEnd, "target", { value: input });
+      keys.onSearchKey(rightEnd);
+      expect(rightEnd.defaultPrevented).toBeTrue();
+      expect(keys.isActive(1)).toBeTrue();
+
+      const leftNav = key("ArrowLeft");
+      Object.defineProperty(leftNav, "target", { value: input });
+      keys.onSearchKey(leftNav);
+      expect(leftNav.defaultPrevented).toBeTrue();
+      expect(keys.isActive(0)).toBeTrue();
+    });
   });
 
   describe("on a lane", () => {

@@ -5259,7 +5259,7 @@
   "RDL_EVENT_NO_RACES": "Cet événement n'a pas encore de courses",
   "RDL_ELO_TAB": "Classement ELO",
   "RDL_NO_SEASON_NOTE": "Cette course ne compte pour aucune saison. Choisissez-en une pour suivre le classement :",
-  "RDL_KEYS_HINT": "Haut/Bas pour choisir, Entrée pour ajouter, Maj+Entrée ajoute tous ceux affichés, Échap efface. Sur une voie : Suppr retire le pilote.",
+  "RDL_KEYS_HINT": "Flèches pour choisir, Entrée pour ajouter, Maj+Entrée ajoute tous ceux affichés, Échap efface. Sur une voie : Suppr retire le pilote.",
   "RDL_CHECK_SEASON": "Saison : {{name}}",
   "RDL_CHECK_NO_SEASON": "Pas de saison (facultatif)",
   "RDL_CHECK_EVENT": "Événement : {{name}} ({{count}} courses)",

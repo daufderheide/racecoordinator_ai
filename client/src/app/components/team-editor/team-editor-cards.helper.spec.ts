@@ -8,6 +8,7 @@ import {
   TeamCardsHost,
   TeamEditorCards,
   teamMembersSummary,
+  teamNavOptions,
   teamProfileSummary,
 } from "./team-editor-cards.helper";
 
@@ -98,6 +99,18 @@ describe("team-editor-cards.helper", () => {
       expect(cards.membersSummary).toBe("TEM_SUMMARY_ONE_DRIVER(Robin)");
       host.editingTeam = undefined;
       expect(cards.profileSummary).toContain("TEM_SUMMARY_NO_PICTURE");
+    });
+
+    it("provides searchable options for profile and members cards", () => {
+      const options = createTeamEditorNav(t).options;
+      expect(options).toEqual(teamNavOptions(t));
+      expect(options.map((o) => o.id)).toEqual([
+        "avatar-selector",
+        "team-labels-section",
+        "team-manage-labels-btn",
+        "assigned-drivers-section",
+        "available-drivers-section",
+      ]);
     });
   });
 });

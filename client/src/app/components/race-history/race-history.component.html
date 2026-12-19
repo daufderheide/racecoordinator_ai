@@ -75,10 +75,13 @@
       <app-editor-section-nav
         id="race-history-nav"
         [groups]="nav.groups"
+        [options]="nav.options"
         [activeId]="nav.activeSectionId"
+        [activeOptionId]="nav.activeOptionId"
         [collapsible]="true"
         [(collapsed)]="nav.navCollapsed"
         (itemClicked)="nav.openSection($event)"
+        (optionClicked)="nav.openOption($event)"
       ></app-editor-section-nav>
     </div>
 
@@ -117,7 +120,11 @@
               [expanded]="nav.isOpen('race-history-runs-section')"
               (toggle)="nav.setOpen('race-history-runs-section', $event)"
             >
-              <table class="runs-table" data-testid="race-history-runs">
+              <table
+                id="race-history-runs-table"
+                class="runs-table"
+                data-testid="race-history-runs"
+              >
                 <thead>
                   <tr>
                     <th>{{ "DLR_DATE_LABEL" | translate }}</th>
@@ -184,6 +191,7 @@
               <div class="card-actions">
                 <button
                   type="button"
+                  id="race-history-edit-laps-btn"
                   class="rh-btn btn-edit-laps"
                   [disabled]="isLoadingDetails || isResetting"
                   (click)="editRaceLaps(group)"
@@ -193,6 +201,7 @@
                 </button>
                 <button
                   type="button"
+                  id="race-history-reset-records-btn"
                   class="rh-btn danger btn-reset-records"
                   [disabled]="
                     isLoadingDetails ||
@@ -223,6 +232,7 @@
               <div class="card-actions">
                 <button
                   type="button"
+                  id="race-history-export-package-btn"
                   class="rh-btn btn-export-package"
                   [disabled]="
                     isLoadingDetails || isResetting || isExportingPackage

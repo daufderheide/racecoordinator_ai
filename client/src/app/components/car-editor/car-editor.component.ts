@@ -63,6 +63,7 @@ import {
 } from "./car-editor.helper";
 import {
   carCustomSummary,
+  carNavOptions,
   carNotesSummary,
   carProfileSummary,
   carSetupSummary,
@@ -240,7 +241,9 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     private logger: LoggerService,
     private navigationService: NavigationService,
   ) {
-    this.nav = createCarEditorNav(this.translationService);
+    this.nav = createCarEditorNav(this.translationService, () =>
+      carNavOptions(this.translationService, this.carFields),
+    );
     this.undoManager = new UndoManager<Car>(
       {
         clonner: (c) => cloneCar(c),
@@ -390,6 +393,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
           this.carFields = sortCarFields(
             ((result.fields as any[]) || []).map((f) => CarField.fromJSON(f)),
           );
+          this.nav.invalidateOptions();
           this.setAllCars((result.cars as any[]) || []);
           this.imageAssets = (result.assets || []).filter(
             (a: any) => a && a.type === "image",
@@ -740,6 +744,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   onFieldsChange(fields: CarField[]) {
     this.carFields = sortCarFields(fields);
+    this.nav.invalidateOptions();
     this.cdr.detectChanges();
   }
 
@@ -979,6 +984,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         this.carFields = sortCarFields(
           ((r.fields as any[]) || []).map((f) => CarField.fromJSON(f)),
         );
+        this.nav.invalidateOptions();
         this.imageAssets = (r.assets || []).filter(
           (a: any) => a?.type === "image",
         );

@@ -5259,7 +5259,7 @@
   "RDL_EVENT_NO_RACES": "Dit evenement heeft nog geen races",
   "RDL_ELO_TAB": "ELO-ranglijst",
   "RDL_NO_SEASON_NOTE": "Deze race telt niet mee voor een seizoen. Kies er een om de stand bij te houden:",
-  "RDL_KEYS_HINT": "Pijl omhoog/omlaag om te kiezen, Enter om toe te voegen, Shift+Enter voegt iedereen in de lijst toe, Esc wist. Op een baan: Delete haalt de rijder eruit.",
+  "RDL_KEYS_HINT": "Pijltoetsen om te kiezen, Enter om toe te voegen, Shift+Enter voegt iedereen in de lijst toe, Esc wist. Op een baan: Delete haalt de rijder eruit.",
   "RDL_CHECK_SEASON": "Seizoen: {{name}}",
   "RDL_CHECK_NO_SEASON": "Geen seizoen (optioneel)",
   "RDL_CHECK_EVENT": "Evenement: {{name}} ({{count}} races)",

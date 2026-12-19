@@ -138,10 +138,13 @@
         <app-editor-section-nav
           id="car-editor-nav"
           [groups]="nav.groups"
+          [options]="nav.options"
           [activeId]="nav.activeSectionId"
+          [activeOptionId]="nav.activeOptionId"
           [collapsible]="true"
           [(collapsed)]="nav.navCollapsed"
           (itemClicked)="nav.openSection($event)"
+          (optionClicked)="nav.openOption($event)"
         ></app-editor-section-nav>
       </div>
 

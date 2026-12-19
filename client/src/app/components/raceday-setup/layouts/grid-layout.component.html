@@ -33,6 +33,14 @@
           class="rdl-drv"
           [class.kb-active]="searchFocused && keys.isActive(i)"
           [attr.data-rdl-pool-index]="i"
+          [title]="
+            host().getLocalizedNickname(p)
+              ? host().getLocalizedName(p) +
+                ' (' +
+                host().getLocalizedNickname(p) +
+                ')'
+              : host().getLocalizedName(p)
+          "
           draggable="true"
           (dragstart)="dragPool($event, p)"
           (dragend)="dragEnd()"

@@ -3,6 +3,11 @@ import {
   DriverAudioConfigGroup,
 } from "@app/components/shared/driver-audio-config/driver-audio-config.constants";
 import { CardNavGroup } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import {
+  buildEditorNavOptions,
+  EditorOptionDef,
+} from "@app/components/shared/editor-section-nav/editor-nav-options";
+import { EditorNavOption } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { Driver } from "@app/models/driver";
 import { DriverLabel } from "@app/models/driver-label";
 import { EloDriverClubId } from "@app/services/elo-explorer.service";
@@ -64,6 +69,70 @@ export const DRIVER_CARD_NAV_GROUPS: CardNavGroup[] = [
     })),
   },
 ];
+
+const DRIVER_STATIC_OPTION_DEFS: EditorOptionDef[] = [
+  {
+    id: "driver-avatar-section",
+    sectionId: "driver-profile-card",
+    labelKey: "DE_HELP_AVATAR_TITLE",
+    hintKey: "DE_CARD_PROFILE",
+    keywordKeys: ["UE_KIT_IMAGE"],
+    extraKeywords: "avatar",
+  },
+  {
+    id: "driver-link-toggle-btn",
+    sectionId: "driver-profile-card",
+    labelKey: "DE_HELP_LINK_TITLE",
+    hintKey: "DE_CARD_PROFILE",
+    keywordKeys: ["DE_LINKED", "DE_UNLINKED"],
+  },
+  {
+    id: "driver-nickname-input",
+    sectionId: "driver-profile-card",
+    labelKey: "RDS_LABEL_NICKNAME",
+    hintKey: "DE_CARD_PROFILE",
+  },
+  {
+    id: "driver-assigned-labels-list",
+    sectionId: "driver-labels-card",
+    labelKey: "DE_SECTION_LABELS",
+    hintKey: "DE_SECTION_LABELS",
+  },
+  {
+    id: "driver-manage-labels-btn",
+    sectionId: "driver-labels-card",
+    labelKey: "DE_MANAGE_LABELS",
+    hintKey: "DE_SECTION_LABELS",
+    keywordKeys: ["DE_MANAGE_LABELS_TOOLTIP"],
+  },
+  {
+    id: "driver-club-id-value",
+    sectionId: "driver-club-sync-card",
+    labelKey: "DE_CLUB_ID_LABEL",
+    hintKey: "DE_CARD_CLUB_SYNC",
+  },
+  {
+    id: "driver-club-id-input",
+    sectionId: "driver-club-sync-card",
+    labelKey: "DE_CLUB_ID_PASTE_LABEL",
+    hintKey: "DE_CARD_CLUB_SYNC",
+    keywordKeys: ["DE_CLUB_ID_LINK"],
+  },
+];
+
+/** Searchable options across all Driver Editor cards, including per-slot sounds. */
+export function driverNavOptions(t: TranslationService): EditorNavOption[] {
+  const soundDefs: EditorOptionDef[] = DRIVER_SOUND_CARDS.flatMap((card) =>
+    card.group.items.map((item) => ({
+      id: item.elementId,
+      sectionId: card.id,
+      labelKey: item.labelKey,
+      hintKey: card.group.titleKey,
+      keywordKeys: ["DE_GROUP_SOUNDS"],
+    })),
+  );
+  return buildEditorNavOptions([...DRIVER_STATIC_OPTION_DEFS, ...soundDefs], t);
+}
 
 /** "Nickname Jay · name and nickname linked". */
 export function driverProfileSummary(

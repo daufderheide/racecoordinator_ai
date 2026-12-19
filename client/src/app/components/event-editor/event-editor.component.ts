@@ -23,6 +23,10 @@ import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-
 import { EditorSavedListComponent } from "@app/components/shared/editor-saved-list/editor-saved-list.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import {
+  buildEditorNavOptions,
+  EditorOptionDef,
+} from "@app/components/shared/editor-section-nav/editor-nav-options";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
@@ -44,6 +48,33 @@ import {
 } from "@app/utils/editor-utils";
 
 import { EventEditorHelpHelper } from "./event-editor-help.helper";
+
+const EVENT_OPTION_DEFS: EditorOptionDef[] = [
+  {
+    id: "event-description",
+    sectionId: "event-general-section",
+    labelKey: "EE_LABEL_DESCRIPTION",
+    hintKey: "EE_CARD_GENERAL",
+  },
+  {
+    id: "event-auto-advance",
+    sectionId: "event-general-section",
+    labelKey: "EE_LABEL_AUTO_ADVANCE",
+    hintKey: "EE_CARD_GENERAL",
+  },
+  {
+    id: "event-race-list",
+    sectionId: "event-races-section",
+    labelKey: "EE_LABEL_RACES",
+    hintKey: "EE_LABEL_RACES",
+  },
+  {
+    id: "btn-add-race",
+    sectionId: "event-races-section",
+    labelKey: "EE_BTN_ADD_RACE",
+    hintKey: "EE_LABEL_RACES",
+  },
+];
 
 @Component({
   standalone: true,
@@ -158,6 +189,8 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     container: ".event-sections-wrapper",
     storageKey: "event_editor_cards",
     translation: this.translationService,
+    options: () =>
+      buildEditorNavOptions(EVENT_OPTION_DEFS, this.translationService),
   });
 
   /** One line for the General card. */
@@ -901,7 +934,10 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         : this.translationService.translate("EE_WHO_HINT_ALL_FIRST");
     }
     return count > 0
-      ? this.translationService.translate("EE_WHO_HINT_TOP_NEXT", { count, prev })
+      ? this.translationService.translate("EE_WHO_HINT_TOP_NEXT", {
+          count,
+          prev,
+        })
       : this.translationService.translate("EE_WHO_HINT_ALL_NEXT", { prev });
   }
 

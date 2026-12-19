@@ -1,8 +1,54 @@
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import {
+  buildEditorNavOptions,
+  EditorOptionDef,
+} from "@app/components/shared/editor-section-nav/editor-nav-options";
+import { EditorNavOption } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { Driver } from "@app/models/driver";
 import { DriverLabel } from "@app/models/driver-label";
 import { Team } from "@app/models/team";
 import { TranslationService } from "@app/services/translation.service";
+
+const TEAM_OPTION_DEFS: EditorOptionDef[] = [
+  {
+    id: "avatar-selector",
+    sectionId: "team-profile-panel",
+    labelKey: "TEM_HELP_AVATAR_TITLE",
+    hintKey: "TEM_CARD_PROFILE",
+    keywordKeys: ["UE_KIT_IMAGE"],
+    extraKeywords: "avatar logo",
+  },
+  {
+    id: "team-labels-section",
+    sectionId: "team-profile-panel",
+    labelKey: "TEM_SECTION_LABELS",
+    hintKey: "TEM_CARD_PROFILE",
+  },
+  {
+    id: "team-manage-labels-btn",
+    sectionId: "team-profile-panel",
+    labelKey: "TEM_MANAGE_LABELS",
+    hintKey: "TEM_CARD_PROFILE",
+    keywordKeys: ["TEM_MANAGE_LABELS_TOOLTIP"],
+  },
+  {
+    id: "assigned-drivers-section",
+    sectionId: "team-members-card",
+    labelKey: "TEM_MEMBERS_IN_TEAM",
+    hintKey: "TEM_CARD_MEMBERS",
+  },
+  {
+    id: "available-drivers-section",
+    sectionId: "team-members-card",
+    labelKey: "TEM_HELP_AVAILABLE_TITLE",
+    hintKey: "TEM_CARD_MEMBERS",
+  },
+];
+
+/** Searchable options across the Team Editor's cards. */
+export function teamNavOptions(t: TranslationService): EditorNavOption[] {
+  return buildEditorNavOptions(TEAM_OPTION_DEFS, t);
+}
 
 /** The Team Editor's section menu: one band with the Profile and Members cards. */
 export function createTeamEditorNav(
@@ -22,6 +68,7 @@ export function createTeamEditorNav(
     container: ".team-sections-wrapper",
     storageKey: "team_editor_cards",
     translation,
+    options: () => teamNavOptions(translation),
   });
 }
 

@@ -130,4 +130,67 @@ describe("EditorNavScroll", () => {
       }
     });
   });
+
+  describe("nearestOption", () => {
+    it("picks the matching option closest to the current scroll position", () => {
+      const secA = addSection("sec-a", 400);
+      const optA = document.createElement("div");
+      optA.id = "opt-a";
+      optA.style.height = "40px";
+      secA.appendChild(optA);
+
+      const secB = addSection("sec-b", 400);
+      const optB = document.createElement("div");
+      optB.id = "opt-b";
+      optB.style.height = "40px";
+      secB.appendChild(optB);
+
+      const secC = addSection("sec-c", 400);
+      const optC = document.createElement("div");
+      optC.id = "opt-c";
+      optC.style.height = "40px";
+      secC.appendChild(optC);
+
+      const opts = [
+        { id: "opt-a", sectionId: "sec-a" },
+        { id: "opt-b", sectionId: "sec-b" },
+        { id: "opt-c", sectionId: "sec-c" },
+      ];
+
+      container.scrollTop = 0;
+      expect(EditorNavScroll.nearestOption(opts, container)?.id).toBe("opt-a");
+
+      container.scrollTop = 750;
+      expect(EditorNavScroll.nearestOption(opts, container)?.id).toBe("opt-c");
+
+      container.scrollTop = 320;
+      expect(EditorNavScroll.nearestOption(opts, container)?.id).toBe("opt-b");
+    });
+
+    it("falls back to a collapsed card header when the option element is hidden", () => {
+      addSection("sec-a", 400);
+      const secB = addSection("sec-b", 100);
+      const optB = document.createElement("div");
+      optB.id = "opt-b";
+      optB.style.display = "none";
+      secB.appendChild(optB);
+
+      const opts = [
+        { id: "missing-a", sectionId: "sec-a" },
+        { id: "opt-b", sectionId: "sec-b" },
+      ];
+
+      container.scrollTop = 380;
+      expect(EditorNavScroll.nearestOption(opts, container)?.id).toBe("opt-b");
+    });
+
+    it("returns undefined for empty options and first option without a container", () => {
+      expect(EditorNavScroll.nearestOption([], container)).toBeUndefined();
+      const opts = [
+        { id: "a", sectionId: "sa" },
+        { id: "b", sectionId: "sb" },
+      ];
+      expect(EditorNavScroll.nearestOption(opts, null)?.id).toBe("a");
+    });
+  });
 });

@@ -1,17 +1,11 @@
+import {
+  buildEditorNavOptions,
+  EditorOptionDef,
+} from "@app/components/shared/editor-section-nav/editor-nav-options";
 import { EditorNavOption } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { TranslationService } from "@app/services/translation.service";
 
-interface RaceOptionDef {
-  id: string;
-  sectionId: string;
-  labelKey: string;
-  altLabelKey?: string;
-  hintKey?: string;
-  keywordKeys?: string[];
-  extraKeywords?: string;
-}
-
-const RACE_OPTION_DEFS: RaceOptionDef[] = [
+const RACE_OPTION_DEFS: EditorOptionDef[] = [
   // General
   {
     id: "track-select",
@@ -911,26 +905,6 @@ export class RaceEditorOptionsHelper {
   static getNavOptions(
     translationService: TranslationService,
   ): EditorNavOption[] {
-    return RACE_OPTION_DEFS.map((def) => {
-      const label = def.altLabelKey
-        ? `${translationService.translate(def.labelKey)} / ${translationService.translate(def.altLabelKey)}`
-        : translationService.translate(def.labelKey);
-      const hint = def.hintKey
-        ? translationService.translate(def.hintKey)
-        : undefined;
-      const keywords = [
-        ...(def.keywordKeys ?? []).map((k) => translationService.translate(k)),
-        def.extraKeywords,
-      ]
-        .filter(Boolean)
-        .join(" ");
-      return {
-        id: def.id,
-        sectionId: def.sectionId,
-        label,
-        hint,
-        keywords: keywords || undefined,
-      };
-    });
+    return buildEditorNavOptions(RACE_OPTION_DEFS, translationService);
   }
 }

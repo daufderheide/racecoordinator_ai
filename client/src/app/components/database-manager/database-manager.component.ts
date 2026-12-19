@@ -23,6 +23,10 @@ import {
 } from "@app/components/shared/editor-saved-list/editor-saved-list.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import {
+  buildEditorNavOptions,
+  EditorOptionDef,
+} from "@app/components/shared/editor-section-nav/editor-nav-options";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { ManagerHeaderComponent } from "@app/components/shared/manager-header/manager-header.component";
 import { ConverterCache } from "@app/converters/converter_cache";
@@ -45,6 +49,82 @@ import { TranslationService } from "@app/services/translation.service";
 import { saveFileAs } from "@app/utils/file-download.utils";
 
 import { getDatabaseManagerHelpSteps } from "./database-manager-help";
+
+const DATABASE_OPTION_DEFS: EditorOptionDef[] = [
+  {
+    id: "database-active-status",
+    sectionId: "database-status-section",
+    labelKey: "DBM_CARD_STATUS",
+    hintKey: "DBM_CARD_STATUS",
+    keywordKeys: ["DBM_BTN_USE", "DBM_BADGE_ACTIVE"],
+  },
+  {
+    id: "db-stat-drivers",
+    sectionId: "database-contents-section",
+    labelKey: "DBM_STAT_DRIVERS",
+    hintKey: "DBM_CARD_CONTENTS",
+  },
+  {
+    id: "db-stat-teams",
+    sectionId: "database-contents-section",
+    labelKey: "DBM_STAT_TEAMS",
+    hintKey: "DBM_CARD_CONTENTS",
+  },
+  {
+    id: "db-stat-cars",
+    sectionId: "database-contents-section",
+    labelKey: "DBM_STAT_CARS",
+    hintKey: "DBM_CARD_CONTENTS",
+  },
+  {
+    id: "db-stat-tracks",
+    sectionId: "database-contents-section",
+    labelKey: "DBM_STAT_TRACKS",
+    hintKey: "DBM_CARD_CONTENTS",
+  },
+  {
+    id: "db-stat-races",
+    sectionId: "database-contents-section",
+    labelKey: "DBM_STAT_RACES",
+    hintKey: "DBM_CARD_CONTENTS",
+  },
+  {
+    id: "db-stat-events",
+    sectionId: "database-contents-section",
+    labelKey: "DBM_STAT_EVENTS",
+    hintKey: "DBM_CARD_CONTENTS",
+  },
+  {
+    id: "db-stat-seasons",
+    sectionId: "database-contents-section",
+    labelKey: "DBM_STAT_SEASONS",
+    hintKey: "DBM_CARD_CONTENTS",
+  },
+  {
+    id: "db-stat-assets",
+    sectionId: "database-contents-section",
+    labelKey: "DBM_STAT_ASSETS",
+    hintKey: "DBM_CARD_CONTENTS",
+  },
+  {
+    id: "db-stat-race-records",
+    sectionId: "database-storage-section",
+    labelKey: "DBM_STAT_RACE_RECORDS",
+    hintKey: "DBM_CARD_STORAGE",
+  },
+  {
+    id: "db-stat-saved-races",
+    sectionId: "database-storage-section",
+    labelKey: "DBM_STAT_SAVED_RACES",
+    hintKey: "DBM_CARD_STORAGE",
+  },
+  {
+    id: "db-stat-size",
+    sectionId: "database-storage-section",
+    labelKey: "DBM_STAT_SIZE",
+    hintKey: "DBM_CARD_STORAGE",
+  },
+];
 
 @Component({
   standalone: true,
@@ -97,6 +177,8 @@ export class DatabaseManagerComponent implements OnInit, OnDestroy {
     container: ".database-sections-wrapper",
     storageKey: "database_manager_cards",
     translation: this.translation,
+    options: () =>
+      buildEditorNavOptions(DATABASE_OPTION_DEFS, this.translation),
   });
   private savedItemsCache?: {
     dbs: any[];

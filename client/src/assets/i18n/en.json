@@ -5259,7 +5259,7 @@
   "RDL_EVENT_NO_RACES": "This event has no races yet",
   "RDL_ELO_TAB": "ELO rankings",
   "RDL_NO_SEASON_NOTE": "This race doesn't count for a season. Pick one to keep standings:",
-  "RDL_KEYS_HINT": "Up/Down to pick, Enter to add, Shift+Enter to add everyone shown, Esc to clear. On a lane: Delete takes the driver out.",
+  "RDL_KEYS_HINT": "Arrow keys to pick, Enter to add, Shift+Enter to add everyone shown, Esc to clear. On a lane: Delete takes the driver out.",
   "RDL_CHECK_SEASON": "Season: {{name}}",
   "RDL_CHECK_NO_SEASON": "No season (optional)",
   "RDL_CHECK_EVENT": "Event: {{name}} ({{count}} races)",

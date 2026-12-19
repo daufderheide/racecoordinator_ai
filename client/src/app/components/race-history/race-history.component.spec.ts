@@ -331,5 +331,11 @@ describe("RaceHistoryComponent", () => {
       "race-history-records-section",
       "race-history-share-section",
     ]);
+    expect(component.nav.options.map((o) => o.id)).toEqual([
+      "race-history-runs-table",
+      "race-history-edit-laps-btn",
+      "race-history-reset-records-btn",
+      "race-history-export-package-btn",
+    ]);
   });
 });

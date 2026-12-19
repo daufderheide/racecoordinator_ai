@@ -17,6 +17,10 @@ import {
 } from "@app/components/shared/editor-saved-list/editor-saved-list.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import {
+  buildEditorNavOptions,
+  EditorOptionDef,
+} from "@app/components/shared/editor-section-nav/editor-nav-options";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
@@ -30,6 +34,34 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { DateTimeFormatService } from "@app/services/date-time-format.service";
 import { GuideStep } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
+
+const RACE_HISTORY_OPTION_DEFS: EditorOptionDef[] = [
+  {
+    id: "race-history-runs-table",
+    sectionId: "race-history-runs-section",
+    labelKey: "RHD_CARD_RUNS",
+    hintKey: "RHD_CARD_RUNS",
+    keywordKeys: ["RHD_BTN_OPEN_RACE"],
+  },
+  {
+    id: "race-history-edit-laps-btn",
+    sectionId: "race-history-records-section",
+    labelKey: "RHD_BTN_EDIT_LAPS",
+    hintKey: "RHD_CARD_LAP_RECORDS",
+  },
+  {
+    id: "race-history-reset-records-btn",
+    sectionId: "race-history-records-section",
+    labelKey: "RHD_BTN_RESET_RECORDS",
+    hintKey: "RHD_CARD_LAP_RECORDS",
+  },
+  {
+    id: "race-history-export-package-btn",
+    sectionId: "race-history-share-section",
+    labelKey: "RHD_BTN_EXPORT_PACKAGE",
+    hintKey: "RHD_CARD_SHARE",
+  },
+];
 
 /**
  * Race History as a page in the editor layout. It reuses all the logic of the Race History
@@ -97,6 +129,7 @@ export class RaceHistoryComponent
     container: ".race-history-sections-wrapper",
     storageKey: "race_history_cards",
     translation: this.t,
+    options: () => buildEditorNavOptions(RACE_HISTORY_OPTION_DEFS, this.t),
   });
 
   private groupCache: { src: any[]; groups: GroupedRaceHistory[] } | null =

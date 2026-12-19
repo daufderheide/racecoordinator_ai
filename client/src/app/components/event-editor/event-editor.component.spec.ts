@@ -764,5 +764,14 @@ describe("EventEditorComponent", () => {
       });
       expect(component.loadData).not.toHaveBeenCalled();
     });
+
+    it("provides searchable options for event settings and races", () => {
+      expect(component.nav.options.map((o) => o.id)).toEqual([
+        "event-description",
+        "event-auto-advance",
+        "event-race-list",
+        "btn-add-race",
+      ]);
+    });
   });
 });
