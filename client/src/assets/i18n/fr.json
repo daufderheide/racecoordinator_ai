@@ -5287,16 +5287,10 @@
   "RDL_PROJECTIONS_NO_DRIVERS": "Ajoutez des pilotes à la grille pour voir les projections d'avant-course.",
   "RDL_PROJECTIONS_LOADING": "Calcul des projections d'avant-course…",
   "RDL_PROJECTIONS_EMPTY": "Les projections d'avant-course sont indisponibles.",
-  "RDL_PROJECTIONS_NO_HISTORY": "Aucune donnée de tour historique sur ce circuit pour les pilotes sélectionnés.",
+  "RDL_PROJECTIONS_NO_HISTORY": "Aucune donnée de tour issue de courses réelles sur cette piste pour les pilotes sélectionnés.",
   "RDL_PROJ_COL_WIN": "Vict. %",
   "RDL_PROJ_COL_LAPS": "Tours",
   "RDL_PROJ_COL_TIME": "Temps",
   "RDL_PROJ_ROW_SUMMARY": "Prévision #{{rank}} · Victoire : {{win}} · Podium : {{podium}} · {{laps}} tours · {{time}}s ({{pace}}s/tour) · {{samples}} tours sur piste",
-  "RDL_PROJ_ROW_SUMMARY_COLD": "Prévision #{{rank}} · Victoire : {{win}} · Podium : {{podium}} · {{laps}} tours · {{time}}s ({{pace}}s/tour) · Aucun tour précédent sur cette piste (rythme estimé)",
-  "RDL_PROJ_BADGE_DEMO": "DÉMO",
-  "RDL_PROJ_DEMO_TOOLTIP": "Les projections utilisent l'historique des courses démo car aucun historique réel n'a été trouvé sur cette piste (ou le mode Démo a été sélectionné).",
-  "RDL_PROJ_USE_REAL": "Basculer les projections sur l'historique réel",
-  "RDL_PROJ_USE_DEMO": "Basculer les projections sur l'historique démo",
-  "RDL_PROJ_SWITCH_REAL": "Mode réel",
-  "RDL_PROJ_SWITCH_DEMO": "Mode démo"
+  "RDL_PROJ_ROW_SUMMARY_COLD": "Prévision #{{rank}} · Victoire : {{win}} · Podium : {{podium}} · {{laps}} tours · {{time}}s ({{pace}}s/tour) · Aucun tour précédent sur cette piste (rythme estimé)"
 }

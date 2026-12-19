@@ -159,40 +159,4 @@ describe("ProjectionSummaryComponent", () => {
       .click();
     expect(spy).toHaveBeenCalled();
   });
-
-  it("displays DEMO badge when showing demo history and allows switching between Real and Demo", () => {
-    const modeSpy = jasmine.createSpy("modeChange");
-    component.modeChange.subscribe(modeSpy);
-    fixture.componentRef.setInput("hasRace", true);
-    fixture.componentRef.setInput("hasDrivers", true);
-    fixture.componentRef.setInput("prediction", snapshot);
-    fixture.componentRef.setInput("isDemo", true);
-    fixture.componentRef.setInput("hasRealData", true);
-    fixture.componentRef.setInput("hasDemoData", true);
-    fixture.detectChanges();
-
-    const badge = fixture.nativeElement.querySelector(
-      "#projection-summary-demo-badge",
-    );
-    expect(badge).not.toBeNull();
-    expect(badge.textContent.trim()).toBe("RDL_PROJ_BADGE_DEMO");
-
-    const toggleBtn = fixture.nativeElement.querySelector(
-      "#projection-summary-scope-toggle",
-    );
-    expect(toggleBtn).not.toBeNull();
-    expect(toggleBtn.textContent.trim()).toBe("RDL_PROJ_SWITCH_REAL");
-    toggleBtn.click();
-    expect(modeSpy).toHaveBeenCalledWith("real");
-
-    fixture.componentRef.setInput("isDemo", false);
-    fixture.detectChanges();
-    expect(
-      fixture.nativeElement.querySelector("#projection-summary-demo-badge"),
-    ).toBeNull();
-    fixture.nativeElement
-      .querySelector("#projection-summary-scope-toggle")
-      .click();
-    expect(modeSpy).toHaveBeenCalledWith("demo");
-  });
 });

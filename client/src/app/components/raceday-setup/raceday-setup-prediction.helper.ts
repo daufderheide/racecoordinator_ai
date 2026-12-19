@@ -1,10 +1,6 @@
 import { Subscription } from "rxjs";
 import { activeRace } from "@app/components/raceday-setup/layouts/raceday-layout";
-import {
-  PredictionPreviewMode,
-  PredictionSnapshot,
-  PreviewPredictionResponse,
-} from "@app/services/race-prediction.service";
+import { PredictionSnapshot } from "@app/services/race-prediction.service";
 
 import { isDriver, Participant } from "./raceday-setup-participant.helper";
 
@@ -61,15 +57,7 @@ export class RacedaySetupPredictionHelper {
     const raceId = race?.entity_id || "";
     const ids = participantIdsOf(host);
     if (!raceId || ids.length === 0) return "";
-    const mode: PredictionPreviewMode = host?.preRacePredictionMode || "auto";
-    return `${raceId}|${mode}|${ids.join(",")}`;
-  }
-
-  static setMode(host: any, mode: PredictionPreviewMode): void {
-    if (!host) return;
-    host.preRacePredictionMode = mode || "auto";
-    host.lastPreRacePredictionKey = "";
-    RacedaySetupPredictionHelper.loadNow(host, true);
+    return `${raceId}|${ids.join(",")}`;
   }
 
   static setActive(host: any, active: boolean): void {
@@ -156,17 +144,14 @@ export class RacedaySetupPredictionHelper {
       return;
     }
 
-    const mode: PredictionPreviewMode = host.preRacePredictionMode || "auto";
+    // Always preview real race history only (never demo races), matching ELO rankings.
     const preview$ = host.racePredictionService?.previewPreRacePredictions?.(
       raceId,
       driverIds,
-      mode,
+      false,
     );
     if (!preview$) {
       host.preRacePrediction = null;
-      host.preRacePredictionIsDemo = false;
-      host.preRaceHasRealData = false;
-      host.preRaceHasDemoData = false;
       host.preRacePredictionLoading = false;
       host.cdr?.markForCheck?.();
       return;
@@ -178,25 +163,12 @@ export class RacedaySetupPredictionHelper {
     host.cdr?.markForCheck?.();
 
     state.sub = preview$.subscribe({
-      next: (res: PreviewPredictionResponse | PredictionSnapshot | null) => {
+      next: (snap: PredictionSnapshot | null) => {
         state.sub = undefined;
         if (RacedaySetupPredictionHelper.currentKey(host) !== key) {
           return;
         }
-        const isWrapped = res && typeof res === "object" && "snapshot" in res;
-        const snap: PredictionSnapshot | null = isWrapped
-          ? (res as PreviewPredictionResponse).snapshot
-          : (res as PredictionSnapshot | null);
         host.preRacePrediction = snap;
-        host.preRacePredictionIsDemo = isWrapped
-          ? !!(res as PreviewPredictionResponse).is_demo
-          : false;
-        host.preRaceHasRealData = isWrapped
-          ? !!(res as PreviewPredictionResponse).has_real_data
-          : false;
-        host.preRaceHasDemoData = isWrapped
-          ? !!(res as PreviewPredictionResponse).has_demo_data
-          : false;
         host.lastPreRacePredictionKey = snap ? key : "";
         host.preRacePredictionLoading = false;
         host.cdr?.markForCheck?.();
@@ -207,9 +179,6 @@ export class RacedaySetupPredictionHelper {
           return;
         }
         host.preRacePrediction = null;
-        host.preRacePredictionIsDemo = false;
-        host.preRaceHasRealData = false;
-        host.preRaceHasDemoData = false;
         host.lastPreRacePredictionKey = "";
         host.preRacePredictionLoading = false;
         host.cdr?.markForCheck?.();

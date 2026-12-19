@@ -43,7 +43,7 @@ Permite escolher o formato da prova a ser disputada:
 - **Seletor de Temporada**: Associe a corrida a um campeonato ou escolha **Nenhuma** para corrida avulsa.
 - **Resumo de Configurações e Classificação**: Mostra detalhes (regras, combustível, modo mãos livres, pista, tema) ou a classificação atual da temporada.
 - **Classificação ELO**: sem temporada selecionada, o cartão mostra a [classificação ELO](elo-rankings.md) de todas as corridas reais: posição, pontuação, corridas e vitórias, com **PROV** junto a uma pontuação provisória. As corridas de demonstração nunca contam. O botão de bússola abre o ELO Explorer.
-- **Projeções**: nos layouts Passos, Grelha e Cartões, mude para o separador **Projeções** para pré-visualizar as previsões pré-corrida de Monte Carlo (posição projetada, probabilidade de vitória, probabilidade de pódio e voltas ou tempo esperados) para a corrida e grelha selecionadas com base no ritmo histórico em pista. Quando ainda não existe histórico real na pista, as projeções utilizam automaticamente corridas demo concluídas (assinaladas com o emblema **DEMO**), podendo alternar entre dados reais e demo sempre que ambos estiverem disponíveis.
+- **Projeções**: nos layouts Passos, Grelha e Cartões, mude para o separador **Projeções** para pré-visualizar as previsões pré-corrida de Monte Carlo (posição projetada, probabilidade de vitória, probabilidade de pódio e voltas ou tempo esperados) para a corrida e grelha selecionadas. Tal como as classificações ELO na configuração do dia de corrida, as projeções utilizam apenas o histórico de corridas reais e excluem corridas demo.
 - **Editar Corrida Selecionada**: Clique no ícone de lápis para ajustar parâmetros no Editor de Corrida.
 
 ## Corridas de Início Rápido {: #quick-start-races }

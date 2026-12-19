@@ -13,7 +13,6 @@ import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.RacePredictionRecord;
 import com.antigravity.service.DriverRatingsLive;
-import com.antigravity.service.RacePredictionService;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.util.ArrayList;
@@ -1752,14 +1751,11 @@ public class HistoryPredictionTaskHandlerTest {
             "{\"raceId\":\"" + raceId + "\",\"driverIds\":[\"d_d1\",\"d_d2\"],\"isDemo\":false}");
     handler.previewPreRacePredictions(ctx);
 
-    org.mockito.ArgumentCaptor<RacePredictionService.PreviewPredictionResult> captor =
-        org.mockito.ArgumentCaptor.forClass(RacePredictionService.PreviewPredictionResult.class);
+    org.mockito.ArgumentCaptor<RacePredictionRecord.PredictionSnapshot> captor =
+        org.mockito.ArgumentCaptor.forClass(RacePredictionRecord.PredictionSnapshot.class);
     verify(ctx).json(captor.capture());
-    RacePredictionService.PreviewPredictionResult res = captor.getValue();
-    RacePredictionRecord.PredictionSnapshot snap = res.getSnapshot();
+    RacePredictionRecord.PredictionSnapshot snap = captor.getValue();
     org.junit.Assert.assertNotNull(snap);
-    org.junit.Assert.assertFalse(res.isDemo());
-    org.junit.Assert.assertTrue(res.isHasRealData());
     assertEquals(2, snap.getProjectedStandings().size());
     assertEquals("d1", snap.getProjectedStandings().get(0).getDriverId());
     assertEquals(1, snap.getProjectedStandings().get(0).getProjectedRank());
@@ -1773,9 +1769,9 @@ public class HistoryPredictionTaskHandlerTest {
   }
 
   @Test
-  public void testPreviewPreRacePredictions_AutoModeFallsBackToDemoStats() {
-    String trackId = "track_demo_auto";
-    String raceId = "race_demo_auto";
+  public void testPreviewPreRacePredictions_RealDoesNotUseDemoData() {
+    String trackId = "track_demo_isolated";
+    String raceId = "race_demo_isolated";
 
     com.antigravity.models.Lane lane1 =
         new com.antigravity.models.Lane("#ff0000", "#ffffff", 1, "lane1", null);
@@ -1783,7 +1779,7 @@ public class HistoryPredictionTaskHandlerTest {
         new com.antigravity.models.Lane("#0000ff", "#ffffff", 2, "lane2", null);
     com.antigravity.models.Track track =
         new com.antigravity.models.Track(
-            "Demo Auto Track",
+            "Isolated Track",
             100,
             java.util.Arrays.asList(lane1, lane2),
             null,
@@ -1825,29 +1821,15 @@ public class HistoryPredictionTaskHandlerTest {
     com.antigravity.service.DatabaseService.getInstance()
         .saveDriverTrackStats(mockDbCtx, demo1, true);
 
-    com.antigravity.models.DriverTrackStats demo2 = new com.antigravity.models.DriverTrackStats();
-    demo2.setId("d2_" + trackId);
-    demo2.setDriverId("d2");
-    demo2.setTrackId(trackId);
-    demo2.setOverallMedianLapTime(4.3);
-    demo2.setTotalLaps(40);
-    com.antigravity.service.DatabaseService.getInstance()
-        .saveDriverTrackStats(mockDbCtx, demo2, true);
-
     Context ctx = mock(Context.class);
     when(ctx.body())
-        .thenReturn(
-            "{\"raceId\":\"" + raceId + "\",\"driverIds\":[\"d_d1\",\"d_d2\"],\"mode\":\"auto\"}");
+        .thenReturn("{\"raceId\":\"" + raceId + "\",\"driverIds\":[\"d_d1\",\"d_d2\"]}");
     handler.previewPreRacePredictions(ctx);
 
-    org.mockito.ArgumentCaptor<RacePredictionService.PreviewPredictionResult> captor =
-        org.mockito.ArgumentCaptor.forClass(RacePredictionService.PreviewPredictionResult.class);
+    org.mockito.ArgumentCaptor<RacePredictionRecord.PredictionSnapshot> captor =
+        org.mockito.ArgumentCaptor.forClass(RacePredictionRecord.PredictionSnapshot.class);
     verify(ctx).json(captor.capture());
-    RacePredictionService.PreviewPredictionResult res = captor.getValue();
-    org.junit.Assert.assertTrue(res.isDemo());
-    org.junit.Assert.assertFalse(res.isHasRealData());
-    org.junit.Assert.assertTrue(res.isHasDemoData());
-    assertEquals(1000, res.getSnapshot().getProjectedStandings().get(0).getTotalSimulations());
+    assertEquals(0, captor.getValue().getProjectedStandings().get(0).getTotalSimulations());
   }
 
   @Test
@@ -1868,9 +1850,9 @@ public class HistoryPredictionTaskHandlerTest {
     Context emptyDriversCtx = mock(Context.class);
     when(emptyDriversCtx.body()).thenReturn("{\"raceId\":\"any_race\",\"driverIds\":[]}");
     handler.previewPreRacePredictions(emptyDriversCtx);
-    org.mockito.ArgumentCaptor<RacePredictionService.PreviewPredictionResult> captor =
-        org.mockito.ArgumentCaptor.forClass(RacePredictionService.PreviewPredictionResult.class);
+    org.mockito.ArgumentCaptor<RacePredictionRecord.PredictionSnapshot> captor =
+        org.mockito.ArgumentCaptor.forClass(RacePredictionRecord.PredictionSnapshot.class);
     verify(emptyDriversCtx).json(captor.capture());
-    assertTrue(captor.getValue().getSnapshot().getProjectedStandings().isEmpty());
+    assertTrue(captor.getValue().getProjectedStandings().isEmpty());
   }
 }

@@ -388,7 +388,7 @@ public class RacePredictionServiceTest {
   }
 
   @Test
-  public void testPreviewForLineupWithScope_AutoDemoFallbackAndExplicitModes() throws Exception {
+  public void testPreviewForLineup_StrictlySeparatesRealAndDemoData() throws Exception {
     java.io.File tempDir = java.nio.file.Files.createTempDirectory("race_pred_scope_test").toFile();
     DatabaseContext dbCtx =
         new DatabaseContext("testdb", null, tempDir.getAbsolutePath() + java.io.File.separator);
@@ -440,23 +440,20 @@ public class RacePredictionServiceTest {
 
       List<String> driverIds = java.util.Arrays.asList("d_d1", "d_d2");
 
-      // auto mode falls back to demo when no real data exists
-      RacePredictionService.PreviewPredictionResult autoDemo =
-          service.previewForLineupWithScope(dbCtx, raceModel, track, driverIds, "auto");
-      org.junit.Assert.assertTrue(autoDemo.isDemo());
-      org.junit.Assert.assertFalse(autoDemo.isHasRealData());
-      org.junit.Assert.assertTrue(autoDemo.isHasDemoData());
-      org.junit.Assert.assertTrue(
-          autoDemo.getSnapshot().getProjectedStandings().get(0).getTotalSimulations() > 0);
-
-      // explicit real mode stays empty without real stats
-      RacePredictionService.PreviewPredictionResult realOnly =
-          service.previewForLineupWithScope(dbCtx, raceModel, track, driverIds, "real");
-      org.junit.Assert.assertFalse(realOnly.isDemo());
+      // Real mode must never fall back to demo data
+      PredictionSnapshot realEmpty =
+          service.previewForLineup(dbCtx, raceModel, track, driverIds, false);
       org.junit.Assert.assertEquals(
-          0, realOnly.getSnapshot().getProjectedStandings().get(0).getTotalSimulations());
+          0, realEmpty.getProjectedStandings().get(0).getTotalSimulations());
 
-      // Now add real stats: auto mode prefers real data while reporting hasDemoData=true
+      // Demo mode uses demo data
+      PredictionSnapshot demoSnap =
+          service.previewForLineup(dbCtx, raceModel, track, driverIds, true);
+      org.junit.Assert.assertEquals("d1", demoSnap.getProjectedStandings().get(0).getDriverId());
+      org.junit.Assert.assertTrue(
+          demoSnap.getProjectedStandings().get(0).getTotalSimulations() > 0);
+
+      // Adding real stats keeps real predictions completely independent of demo stats (d2 faster)
       com.antigravity.models.DriverTrackStats real1 = new com.antigravity.models.DriverTrackStats();
       real1.setId("d1_" + trackId);
       real1.setDriverId("d1");
@@ -473,21 +470,11 @@ public class RacePredictionServiceTest {
       real2.setTotalLaps(20);
       DatabaseService.getInstance().saveDriverTrackStats(dbCtx, real2, false);
 
-      RacePredictionService.PreviewPredictionResult autoReal =
-          service.previewForLineupWithScope(dbCtx, raceModel, track, driverIds, "auto");
-      org.junit.Assert.assertFalse(autoReal.isDemo());
-      org.junit.Assert.assertTrue(autoReal.isHasRealData());
-      org.junit.Assert.assertTrue(autoReal.isHasDemoData());
-      // In real stats d2 (3.9s) beats d1 (4.8s)
+      PredictionSnapshot realSnap =
+          service.previewForLineup(dbCtx, raceModel, track, driverIds, false);
+      org.junit.Assert.assertEquals("d2", realSnap.getProjectedStandings().get(0).getDriverId());
       org.junit.Assert.assertEquals(
-          "d2", autoReal.getSnapshot().getProjectedStandings().get(0).getDriverId());
-
-      // explicit demo mode still switches back to demo (d1 beats d2)
-      RacePredictionService.PreviewPredictionResult forcedDemo =
-          service.previewForLineupWithScope(dbCtx, raceModel, track, driverIds, "demo");
-      org.junit.Assert.assertTrue(forcedDemo.isDemo());
-      org.junit.Assert.assertEquals(
-          "d1", forcedDemo.getSnapshot().getProjectedStandings().get(0).getDriverId());
+          1000, realSnap.getProjectedStandings().get(0).getTotalSimulations());
     } finally {
       if (dbCtx.getConnection() != null) {
         dbCtx.getConnection().close();

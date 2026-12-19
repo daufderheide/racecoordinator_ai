@@ -76,7 +76,6 @@ import {
 } from "@app/services/participant-validation.service";
 import { RaceService } from "@app/services/race.service";
 import {
-  PredictionPreviewMode,
   PredictionSnapshot,
   RacePredictionService,
 } from "@app/services/race-prediction.service";
@@ -206,10 +205,6 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   eloRankings: LiveDriverRating[] | null = null;
   preRacePrediction: PredictionSnapshot | null = null;
   preRacePredictionLoading = false;
-  preRacePredictionMode: PredictionPreviewMode = "auto";
-  preRacePredictionIsDemo = false;
-  preRaceHasRealData = false;
-  preRaceHasDemoData = false;
   preRaceProjectionsActive = false;
   lastPreRacePredictionKey = "";
   private route = inject(ActivatedRoute, { optional: true });
@@ -413,9 +408,6 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
 
   readonly refreshPreRaceProjections = (): void =>
     RacedaySetupPredictionHelper.refresh(this);
-
-  readonly setPreRacePredictionMode = (mode: PredictionPreviewMode): void =>
-    RacedaySetupPredictionHelper.setMode(this, mode);
 
   readonly carSummary = (participant: Participant): string =>
     RacedaySetupCarsHelper.summary(this, participant);

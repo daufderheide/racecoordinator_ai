@@ -5287,16 +5287,10 @@
   "RDL_PROJECTIONS_NO_DRIVERS": "Voeg coureurs toe aan de opstelling om pre-race prognoses te zien.",
   "RDL_PROJECTIONS_LOADING": "Pre-race prognoses berekenen…",
   "RDL_PROJECTIONS_EMPTY": "Pre-race prognoses zijn niet beschikbaar.",
-  "RDL_PROJECTIONS_NO_HISTORY": "Nog geen historische rondegegevens op deze baan voor de geselecteerde coureurs.",
+  "RDL_PROJECTIONS_NO_HISTORY": "Nog geen rondetijden uit echte races op deze baan voor de geselecteerde coureurs.",
   "RDL_PROJ_COL_WIN": "Winst %",
   "RDL_PROJ_COL_LAPS": "Ronden",
   "RDL_PROJ_COL_TIME": "Tijd",
   "RDL_PROJ_ROW_SUMMARY": "Prognose #{{rank}} · Winst: {{win}} · Podium: {{podium}} · {{laps}} ronden · {{time}}s ({{pace}}s/ronde) · {{samples}} baanronden",
-  "RDL_PROJ_ROW_SUMMARY_COLD": "Prognose #{{rank}} · Winst: {{win}} · Podium: {{podium}} · {{laps}} ronden · {{time}}s ({{pace}}s/ronde) · Geen eerdere baanronden (geschat tempo)",
-  "RDL_PROJ_BADGE_DEMO": "DEMO",
-  "RDL_PROJ_DEMO_TOOLTIP": "Prognoses gebruiken voltooide demo-racegeschiedenis omdat er geen echte baangeschiedenis is gevonden (of Demo-modus is geselecteerd).",
-  "RDL_PROJ_USE_REAL": "Prognoses overschakelen naar echte racegeschiedenis",
-  "RDL_PROJ_USE_DEMO": "Prognoses overschakelen naar demo-racegeschiedenis",
-  "RDL_PROJ_SWITCH_REAL": "Gebruik echt",
-  "RDL_PROJ_SWITCH_DEMO": "Gebruik demo"
+  "RDL_PROJ_ROW_SUMMARY_COLD": "Prognose #{{rank}} · Winst: {{win}} · Podium: {{podium}} · {{laps}} ronden · {{time}}s ({{pace}}s/ronde) · Geen eerdere baanronden (geschat tempo)"
 }

@@ -5287,16 +5287,10 @@
   "RDL_PROJECTIONS_NO_DRIVERS": "Adicione pilotos à grelha para ver as projeções pré-corrida.",
   "RDL_PROJECTIONS_LOADING": "A calcular projeções pré-corrida…",
   "RDL_PROJECTIONS_EMPTY": "As projeções pré-corrida estão indisponíveis.",
-  "RDL_PROJECTIONS_NO_HISTORY": "Ainda não existem dados históricos de voltas nesta pista para os pilotos selecionados.",
+  "RDL_PROJECTIONS_NO_HISTORY": "Ainda não existem dados de voltas em corridas reais nesta pista para os pilotos selecionados.",
   "RDL_PROJ_COL_WIN": "Vit. %",
   "RDL_PROJ_COL_LAPS": "Voltas",
   "RDL_PROJ_COL_TIME": "Tempo",
   "RDL_PROJ_ROW_SUMMARY": "Projeção #{{rank}} · Vitória: {{win}} · Pódio: {{podium}} · {{laps}} voltas · {{time}}s ({{pace}}s/volta) · {{samples}} voltas na pista",
-  "RDL_PROJ_ROW_SUMMARY_COLD": "Projeção #{{rank}} · Vitória: {{win}} · Pódio: {{podium}} · {{laps}} voltas · {{time}}s ({{pace}}s/volta) · Sem voltas anteriores nesta pista (ritmo estimado)",
-  "RDL_PROJ_BADGE_DEMO": "DEMO",
-  "RDL_PROJ_DEMO_TOOLTIP": "As projeções usam o histórico de corridas demo porque não foi encontrado histórico real nesta pista (ou o modo Demo foi selecionado).",
-  "RDL_PROJ_USE_REAL": "Mudar projeções para histórico real",
-  "RDL_PROJ_USE_DEMO": "Mudar projeções para histórico demo",
-  "RDL_PROJ_SWITCH_REAL": "Usar reais",
-  "RDL_PROJ_SWITCH_DEMO": "Usar demo"
+  "RDL_PROJ_ROW_SUMMARY_COLD": "Projeção #{{rank}} · Vitória: {{win}} · Pódio: {{podium}} · {{laps}} voltas · {{time}}s ({{pace}}s/volta) · Sem voltas anteriores nesta pista (ritmo estimado)"
 }

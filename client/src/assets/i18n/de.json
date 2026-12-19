@@ -5287,16 +5287,10 @@
   "RDL_PROJECTIONS_NO_DRIVERS": "Füge Fahrer zur Aufstellung hinzu, um Vorstart-Prognosen zu sehen.",
   "RDL_PROJECTIONS_LOADING": "Vorstart-Prognosen werden berechnet…",
   "RDL_PROJECTIONS_EMPTY": "Vorstart-Prognosen sind nicht verfügbar.",
-  "RDL_PROJECTIONS_NO_HISTORY": "Für die ausgewählten Fahrer liegen auf dieser Strecke noch keine Rundendaten vor.",
+  "RDL_PROJECTIONS_NO_HISTORY": "Für die ausgewählten Fahrer liegen noch keine echten Rundendaten auf dieser Strecke vor.",
   "RDL_PROJ_COL_WIN": "Sieg %",
   "RDL_PROJ_COL_LAPS": "Runden",
   "RDL_PROJ_COL_TIME": "Zeit",
   "RDL_PROJ_ROW_SUMMARY": "Prognose #{{rank}} · Sieg: {{win}} · Podium: {{podium}} · {{laps}} Runden · {{time}}s ({{pace}}s/Runde) · {{samples}} Streckenrunden",
-  "RDL_PROJ_ROW_SUMMARY_COLD": "Prognose #{{rank}} · Sieg: {{win}} · Podium: {{podium}} · {{laps}} Runden · {{time}}s ({{pace}}s/Runde) · Keine früheren Streckenrunden (geschätztes Tempo)",
-  "RDL_PROJ_BADGE_DEMO": "DEMO",
-  "RDL_PROJ_DEMO_TOOLTIP": "Prognosen verwenden abgeschlossene Demo-Rennverläufe, da kein echter Streckenverlauf gefunden wurde (oder der Demo-Modus gewählt wurde).",
-  "RDL_PROJ_USE_REAL": "Prognosen auf echte Rennverläufe umschalten",
-  "RDL_PROJ_USE_DEMO": "Prognosen auf Demo-Rennverläufe umschalten",
-  "RDL_PROJ_SWITCH_REAL": "Echte nutzen",
-  "RDL_PROJ_SWITCH_DEMO": "Demo nutzen"
+  "RDL_PROJ_ROW_SUMMARY_COLD": "Prognose #{{rank}} · Sieg: {{win}} · Podium: {{podium}} · {{laps}} Runden · {{time}}s ({{pace}}s/Runde) · Keine früheren Streckenrunden (geschätztes Tempo)"
 }

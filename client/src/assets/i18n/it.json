@@ -5287,16 +5287,10 @@
   "RDL_PROJECTIONS_NO_DRIVERS": "Aggiungi piloti allo schieramento per vedere le proiezioni pre-gara.",
   "RDL_PROJECTIONS_LOADING": "Calcolo delle proiezioni pre-gara…",
   "RDL_PROJECTIONS_EMPTY": "Le proiezioni pre-gara non sono disponibili.",
-  "RDL_PROJECTIONS_NO_HISTORY": "Nessun dato storico sui giri di questa pista per i piloti selezionati.",
+  "RDL_PROJECTIONS_NO_HISTORY": "Nessun dato sui giri da gare reali su questa pista per i piloti selezionati.",
   "RDL_PROJ_COL_WIN": "Vitt. %",
   "RDL_PROJ_COL_LAPS": "Giri",
   "RDL_PROJ_COL_TIME": "Tempo",
   "RDL_PROJ_ROW_SUMMARY": "Proiezione #{{rank}} · Vittoria: {{win}} · Podio: {{podium}} · {{laps}} giri · {{time}}s ({{pace}}s/giro) · {{samples}} giri su pista",
-  "RDL_PROJ_ROW_SUMMARY_COLD": "Proiezione #{{rank}} · Vittoria: {{win}} · Podio: {{podium}} · {{laps}} giri · {{time}}s ({{pace}}s/giro) · Nessun giro precedente su questa pista (passo stimato)",
-  "RDL_PROJ_BADGE_DEMO": "DEMO",
-  "RDL_PROJ_DEMO_TOOLTIP": "Le proiezioni usano lo storico delle gare demo perché non è stato trovato alcuno storico reale su questa pista (o è stata scelta la modalità Demo).",
-  "RDL_PROJ_USE_REAL": "Passa alle proiezioni dello storico reale",
-  "RDL_PROJ_USE_DEMO": "Passa alle proiezioni dello storico demo",
-  "RDL_PROJ_SWITCH_REAL": "Usa reali",
-  "RDL_PROJ_SWITCH_DEMO": "Usa demo"
+  "RDL_PROJ_ROW_SUMMARY_COLD": "Proiezione #{{rank}} · Vittoria: {{win}} · Podio: {{podium}} · {{laps}} giri · {{time}}s ({{pace}}s/giro) · Nessun giro precedente su questa pista (passo stimato)"
 }

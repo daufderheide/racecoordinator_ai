@@ -1,9 +1,6 @@
 import { fakeAsync, tick } from "@angular/core/testing";
 import { of, Subject, throwError } from "rxjs";
-import {
-  PredictionSnapshot,
-  PreviewPredictionResponse,
-} from "@app/services/race-prediction.service";
+import { PredictionSnapshot } from "@app/services/race-prediction.service";
 
 import { RacedaySetupPredictionHelper } from "./raceday-setup-prediction.helper";
 
@@ -28,13 +25,6 @@ describe("RacedaySetupPredictionHelper", () => {
     heat_forecasts: [],
   };
 
-  const sampleResponse: PreviewPredictionResponse = {
-    snapshot: sampleSnap,
-    is_demo: true,
-    has_real_data: false,
-    has_demo_data: true,
-  };
-
   function makeHost(over: Record<string, unknown> = {}): any {
     return {
       selectedRace: { entity_id: "r1", name: "Sprint" },
@@ -44,17 +34,13 @@ describe("RacedaySetupPredictionHelper", () => {
       getParticipantUniqueId: (p: any) => "d_" + p.entity_id,
       preRacePrediction: null,
       preRacePredictionLoading: false,
-      preRacePredictionMode: "auto",
-      preRacePredictionIsDemo: false,
-      preRaceHasRealData: false,
-      preRaceHasDemoData: false,
       preRaceProjectionsActive: false,
       lastPreRacePredictionKey: "",
       cdr: { markForCheck: jasmine.createSpy("markForCheck") },
       racePredictionService: {
         previewPreRacePredictions: jasmine
           .createSpy("previewPreRacePredictions")
-          .and.returnValue(of(sampleResponse)),
+          .and.returnValue(of(sampleSnap)),
       },
       ...over,
     };
@@ -70,22 +56,9 @@ describe("RacedaySetupPredictionHelper", () => {
     RacedaySetupPredictionHelper.setActive(host, true);
     expect(
       host.racePredictionService.previewPreRacePredictions,
-    ).toHaveBeenCalledWith("r1", ["d_d1"], "auto");
+    ).toHaveBeenCalledWith("r1", ["d_d1"], false);
     expect(host.preRacePrediction).toEqual(sampleSnap);
-    expect(host.preRacePredictionIsDemo).toBeTrue();
-    expect(host.preRaceHasDemoData).toBeTrue();
-    expect(host.preRaceHasRealData).toBeFalse();
     expect(host.preRacePredictionLoading).toBeFalse();
-  });
-
-  it("switches preview mode and reloads immediately", () => {
-    const host = makeHost({ preRaceProjectionsActive: true });
-    RacedaySetupPredictionHelper.setActive(host, true);
-    RacedaySetupPredictionHelper.setMode(host, "demo");
-    expect(host.preRacePredictionMode).toBe("demo");
-    expect(
-      host.racePredictionService.previewPreRacePredictions,
-    ).toHaveBeenCalledWith("r1", ["d_d1"], "demo");
   });
 
   it("debounces lineup changes while active and resolves event's first race", fakeAsync(() => {
@@ -105,7 +78,7 @@ describe("RacedaySetupPredictionHelper", () => {
     tick(120);
     expect(
       host.racePredictionService.previewPreRacePredictions,
-    ).toHaveBeenCalledWith("r2", ["d_d1"], "auto");
+    ).toHaveBeenCalledWith("r2", ["d_d1"], false);
     expect(host.preRacePrediction).toEqual(sampleSnap);
     expect(host.preRacePredictionLoading).toBeFalse();
   }));

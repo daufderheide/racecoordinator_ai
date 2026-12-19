@@ -3,7 +3,6 @@ import { Component, computed, input, output } from "@angular/core";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import {
   DriverProjection,
-  PredictionPreviewMode,
   PredictionSnapshot,
 } from "@app/services/race-prediction.service";
 
@@ -24,10 +23,6 @@ import {
 export class ProjectionSummaryComponent {
   prediction = input<PredictionSnapshot | null | undefined>(undefined);
   loading = input<boolean>(false);
-  isDemo = input<boolean>(false);
-  hasRealData = input<boolean>(false);
-  hasDemoData = input<boolean>(false);
-  mode = input<PredictionPreviewMode>("auto");
   hasRace = input<boolean>(false);
   hasDrivers = input<boolean>(false);
   raceName = input<string>("");
@@ -38,16 +33,6 @@ export class ProjectionSummaryComponent {
   >(undefined);
 
   refresh = output<void>();
-  modeChange = output<PredictionPreviewMode>();
-
-  canToggleScope = computed<boolean>(() => {
-    if (!this.hasRace() || !this.hasDrivers()) return false;
-    return (
-      (this.hasRealData() && this.hasDemoData()) ||
-      (!this.isDemo() && this.hasDemoData()) ||
-      (this.isDemo() && this.hasRealData())
-    );
-  });
 
   rows = computed<DriverProjection[]>(() => {
     const standings = this.prediction()?.projected_standings;
@@ -94,14 +79,5 @@ export class ProjectionSummaryComponent {
       return;
     }
     this.refresh.emit();
-  }
-
-  onToggleScope(event: Event): void {
-    event.preventDefault();
-    event.stopPropagation();
-    if (!this.hasRace() || !this.hasDrivers() || this.loading()) {
-      return;
-    }
-    this.modeChange.emit(this.isDemo() ? "real" : "demo");
   }
 }

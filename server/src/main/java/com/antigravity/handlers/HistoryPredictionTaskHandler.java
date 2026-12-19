@@ -1939,7 +1939,7 @@ public class HistoryPredictionTaskHandler {
       JsonNode root = new ObjectMapper().readTree(body);
       String raceId = root.path("raceId").asText(root.path("race_id").asText("")).trim();
       String eventId = root.path("eventId").asText(root.path("event_id").asText("")).trim();
-      String mode = RacePredictionService.extractPreviewMode(root);
+      boolean isDemo = root.path("isDemo").asBoolean(root.path("is_demo").asBoolean(false));
       List<String> driverIds = RacePredictionService.extractPreviewDriverIds(root);
 
       DatabaseContext reqCtx = (DatabaseContext) ctx.attribute(DatabaseContext.class.getName());
@@ -1959,7 +1959,8 @@ public class HistoryPredictionTaskHandler {
       }
       if (driverIds.isEmpty()) {
         ctx.json(
-            RacePredictionService.PreviewPredictionResult.empty("demo".equalsIgnoreCase(mode)));
+            new RacePredictionRecord.PredictionSnapshot(
+                0, 0, new HashMap<>(), new HashMap<>(), new ArrayList<>(), new ArrayList<>()));
         return;
       }
 
@@ -1977,7 +1978,7 @@ public class HistoryPredictionTaskHandler {
 
       ctx.json(
           RacePredictionService.getInstance()
-              .previewForLineupWithScope(dbContext, raceModel, track, driverIds, mode));
+              .previewForLineup(dbContext, raceModel, track, driverIds, isDemo));
     } catch (IllegalArgumentException e) {
       ctx.status(400).result(e.getMessage() != null ? e.getMessage() : "Invalid race setup");
     } catch (Exception e) {

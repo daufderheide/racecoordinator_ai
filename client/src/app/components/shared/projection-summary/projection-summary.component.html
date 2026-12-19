@@ -30,33 +30,6 @@
       <span id="projection-summary-scope" class="meta-pill">{{
         "RDL_PROJECTIONS_SCOPE" | translate
       }}</span>
-      @if (isDemo()) {
-        <span
-          id="projection-summary-demo-badge"
-          class="badge-demo"
-          [title]="'RDL_PROJ_DEMO_TOOLTIP' | translate"
-          >{{ "RDL_PROJ_BADGE_DEMO" | translate }}</span
-        >
-      }
-      @if (canToggleScope()) {
-        <button
-          type="button"
-          class="proj-scope-toggle"
-          id="projection-summary-scope-toggle"
-          (click)="onToggleScope($event)"
-          (mousedown)="$event.preventDefault()"
-          [disabled]="loading()"
-          [title]="
-            (isDemo() ? 'RDL_PROJ_USE_REAL' : 'RDL_PROJ_USE_DEMO') | translate
-          "
-          data-testid="projection-summary-scope-toggle"
-        >
-          {{
-            (isDemo() ? "RDL_PROJ_SWITCH_REAL" : "RDL_PROJ_SWITCH_DEMO")
-              | translate
-          }}
-        </button>
-      }
     </div>
   </div>
 

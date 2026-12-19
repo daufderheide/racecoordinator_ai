@@ -225,16 +225,10 @@ describe("RacePredictionService", () => {
       projected_standings: [],
       heat_forecasts: [],
     };
-    const mockResponse = {
-      snapshot: mockSnapshot,
-      is_demo: true,
-      has_real_data: false,
-      has_demo_data: true,
-    };
 
     let result: any = null;
     service
-      .previewPreRacePredictions("race_1", ["d_d1", "d_d2"], "auto")
+      .previewPreRacePredictions("race_1", ["d_d1", "d_d2"], false)
       .subscribe((r) => (result = r));
 
     const req = httpMock.expectOne(
@@ -244,10 +238,10 @@ describe("RacePredictionService", () => {
     expect(req.request.body).toEqual({
       raceId: "race_1",
       driverIds: ["d_d1", "d_d2"],
-      mode: "auto",
+      isDemo: false,
     });
-    req.flush(mockResponse);
-    expect(result).toEqual(mockResponse);
+    req.flush(mockSnapshot);
+    expect(result).toEqual(mockSnapshot);
   });
 
   it("should return null without HTTP call when raceId or driverIds is empty", () => {

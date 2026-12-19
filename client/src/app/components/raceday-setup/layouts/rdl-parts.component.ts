@@ -493,10 +493,6 @@ const RANK_TAB_KEY = "rcai.raceday.rankTab";
         <app-projection-summary
           [prediction]="host().preRacePrediction"
           [loading]="!!host().preRacePredictionLoading"
-          [isDemo]="!!host().preRacePredictionIsDemo"
-          [hasRealData]="!!host().preRaceHasRealData"
-          [hasDemoData]="!!host().preRaceHasDemoData"
-          [mode]="host().preRacePredictionMode || 'auto'"
           [hasRace]="!!targetRace()"
           [hasDrivers]="host().selectedParticipants.length > 0"
           [raceName]="targetRace()?.name || ''"
@@ -504,7 +500,6 @@ const RANK_TAB_KEY = "rcai.raceday.rankTab";
           [compact]="true"
           [resolveDriverName]="resolveDriverName"
           (refresh)="host().refreshPreRaceProjections?.()"
-          (modeChange)="host().setPreRacePredictionMode?.($event)"
         ></app-projection-summary>
       }
     </div>

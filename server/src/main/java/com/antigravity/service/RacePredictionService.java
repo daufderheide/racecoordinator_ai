@@ -14,7 +14,6 @@ import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.Heat;
 import com.antigravity.race.RaceParticipant;
 import com.antigravity.race.prediction.PredictionEngine;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,51 +39,6 @@ public class RacePredictionService {
     this.engine = engine;
   }
 
-  public static class PreviewPredictionResult {
-    @JsonProperty("snapshot")
-    private final PredictionSnapshot snapshot;
-
-    @JsonProperty("is_demo")
-    private final boolean demo;
-
-    @JsonProperty("has_real_data")
-    private final boolean hasRealData;
-
-    @JsonProperty("has_demo_data")
-    private final boolean hasDemoData;
-
-    public PreviewPredictionResult(
-        PredictionSnapshot snapshot, boolean demo, boolean hasRealData, boolean hasDemoData) {
-      this.snapshot = snapshot;
-      this.demo = demo;
-      this.hasRealData = hasRealData;
-      this.hasDemoData = hasDemoData;
-    }
-
-    public static PreviewPredictionResult empty(boolean isDemo) {
-      PredictionSnapshot empty =
-          new PredictionSnapshot(
-              0, 0, new HashMap<>(), new HashMap<>(), new ArrayList<>(), new ArrayList<>());
-      return new PreviewPredictionResult(empty, isDemo, false, false);
-    }
-
-    public PredictionSnapshot getSnapshot() {
-      return snapshot;
-    }
-
-    public boolean isDemo() {
-      return demo;
-    }
-
-    public boolean isHasRealData() {
-      return hasRealData;
-    }
-
-    public boolean isHasDemoData() {
-      return hasDemoData;
-    }
-  }
-
   /**
    * Computes a transient pre-race prediction snapshot for a setup lineup without persisting to DB.
    */
@@ -94,52 +48,36 @@ public class RacePredictionService {
       Track track,
       List<String> driverIds,
       boolean isDemo) {
-    PreviewPredictionResult result =
-        previewForLineupWithScope(context, raceModel, track, driverIds, isDemo ? "demo" : "real");
-    return result.getSnapshot();
-  }
-
-  /** Computes a transient pre-race prediction preview supporting "auto", "real", or "demo" mode. */
-  public PreviewPredictionResult previewForLineupWithScope(
-      DatabaseContext context, Race raceModel, Track track, List<String> driverIds, String mode) {
-    String normalizedMode = mode != null ? mode.trim().toLowerCase() : "auto";
+    PredictionSnapshot empty =
+        new PredictionSnapshot(
+            0, 0, new HashMap<>(), new HashMap<>(), new ArrayList<>(), new ArrayList<>());
     if (raceModel == null || track == null || driverIds == null || driverIds.isEmpty()) {
-      return PreviewPredictionResult.empty("demo".equals(normalizedMode));
+      return empty;
     }
     List<RaceParticipant> participants = RaceControlHandler.resolveParticipants(context, driverIds);
     if (participants.isEmpty()) {
-      return PreviewPredictionResult.empty("demo".equals(normalizedMode));
+      return empty;
     }
-    String trackId = raceModel.getTrackEntityId() != null ? raceModel.getTrackEntityId() : "";
-    Map<String, DriverTrackStats> realStats =
-        loadDriverStatsMap(context, trackId, participants, false);
-    Map<String, DriverTrackStats> demoStats =
-        loadDriverStatsMap(context, trackId, participants, true);
-    boolean hasRealData = hasAnyUsablePace(realStats);
-    boolean hasDemoData = hasAnyUsablePace(demoStats);
-    boolean useDemo =
-        "demo".equals(normalizedMode)
-            ? true
-            : ("real".equals(normalizedMode) ? false : (!hasRealData && hasDemoData));
-    Map<String, DriverTrackStats> chosenStats = useDemo ? demoStats : realStats;
-    PredictionSnapshot snap =
-        computeTransientSnapshot(context, raceModel, track, participants, chosenStats);
-    return new PreviewPredictionResult(snap, useDemo, hasRealData, hasDemoData);
-  }
-
-  public static String extractPreviewMode(JsonNode root) {
-    if (root == null) {
-      return "auto";
+    com.antigravity.race.Race tempRace = null; // fqn-collision
+    try {
+      tempRace =
+          new com.antigravity.race.Race.Builder() // fqn-collision
+              .model(raceModel)
+              .drivers(participants)
+              .track(track)
+              .databaseContext(context)
+              .skipHardwareInterface(true)
+              .ephemeral(true)
+              .build();
+      PredictionSnapshot snap =
+          previewPreRacePrediction(
+              context, raceModel, tempRace.getDrivers(), tempRace.getHeats(), isDemo);
+      return snap != null ? snap : empty;
+    } finally {
+      if (tempRace != null) {
+        tempRace.stop();
+      }
     }
-    String mode = root.path("mode").asText("").trim();
-    if (!mode.isEmpty()) {
-      return mode;
-    }
-    if (root.has("isDemo") || root.has("is_demo")) {
-      boolean explicitDemo = root.path("isDemo").asBoolean(root.path("is_demo").asBoolean(false));
-      return explicitDemo ? "demo" : "real";
-    }
-    return "auto";
   }
 
   public static List<String> extractPreviewDriverIds(JsonNode root) {
@@ -157,49 +95,6 @@ public class RacePredictionService {
       }
     }
     return driverIds;
-  }
-
-  private PredictionSnapshot computeTransientSnapshot(
-      DatabaseContext context,
-      Race raceModel,
-      Track track,
-      List<RaceParticipant> participants,
-      Map<String, DriverTrackStats> statsMap) {
-    PredictionSnapshot empty =
-        new PredictionSnapshot(
-            0, 0, new HashMap<>(), new HashMap<>(), new ArrayList<>(), new ArrayList<>());
-    com.antigravity.race.Race tempRace = null; // fqn-collision
-    try {
-      tempRace =
-          new com.antigravity.race.Race.Builder() // fqn-collision
-              .model(raceModel)
-              .drivers(participants)
-              .track(track)
-              .databaseContext(context)
-              .skipHardwareInterface(true)
-              .ephemeral(true)
-              .build();
-      PredictionSnapshot snap =
-          engine.generatePreRacePrediction(
-              raceModel, tempRace.getDrivers(), tempRace.getHeats(), statsMap);
-      return snap != null ? snap : empty;
-    } finally {
-      if (tempRace != null) {
-        tempRace.stop();
-      }
-    }
-  }
-
-  private boolean hasAnyUsablePace(Map<String, DriverTrackStats> statsMap) {
-    if (statsMap == null || statsMap.isEmpty()) {
-      return false;
-    }
-    for (DriverTrackStats dts : statsMap.values()) {
-      if (DatabaseStatisticsService.hasUsableTrackPace(dts)) {
-        return true;
-      }
-    }
-    return false;
   }
 
   /**

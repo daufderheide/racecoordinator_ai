@@ -5332,12 +5332,7 @@ describe("DefaultRacedaySetupComponent", () => {
         heat_forecasts: [],
       };
       spyOn(predService, "previewPreRacePredictions").and.returnValue(
-        of({
-          snapshot: mockSnap,
-          is_demo: true,
-          has_real_data: false,
-          has_demo_data: true,
-        }),
+        of(mockSnap),
       );
 
       component.selectedParticipants = [component.allDrivers[0]];
@@ -5351,9 +5346,12 @@ describe("DefaultRacedaySetupComponent", () => {
       tabBtn.click();
       fixture.detectChanges();
 
-      expect(predService.previewPreRacePredictions).toHaveBeenCalled();
+      expect(predService.previewPreRacePredictions).toHaveBeenCalledWith(
+        component.selectedRace!.entity_id,
+        ["d_d1"],
+        false,
+      );
       expect(component.preRacePrediction).toEqual(mockSnap);
-      expect(component.preRacePredictionIsDemo).toBeTrue();
       localStorage.removeItem("rcai.raceday.rankTab");
     });
   });
