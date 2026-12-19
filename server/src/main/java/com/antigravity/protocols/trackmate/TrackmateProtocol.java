@@ -342,13 +342,14 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
     boolean normallyClosed = config.normallyClosedRelays;
     // Use the complementary command ('n' for NO, 'f' for NC) with bitwise-inverted
     // 8-bit mask so all-off (bitmask 0) transmits 255 instead of 0. When all 8 lanes are ON
-    // (wireBitmask == 0), flip back to the normal command with 255 because Trackmate hardware
-    // ignores lanes 1-7 when sent 'f0' or 'n0'.
+    // (wireBitmask == 0) or only lane 0 is OFF (wireBitmask == 1), flip back to the normal command
+    // with the uninverted mask (255 or 254) because Trackmate hardware ignores lanes 1-7 when
+    // sent 'f0', 'f1', or 'n0'.
     byte commandPrefix = normallyClosed ? (byte) 0x66 : (byte) 0x6E; // 'f' or 'n'
     int wireBitmask = (~bitmask) & 0xFF;
-    if (wireBitmask == 0) {
+    if (wireBitmask <= 1) {
       commandPrefix = normallyClosed ? (byte) 0x6E : (byte) 0x66;
-      wireBitmask = 0xFF;
+      wireBitmask = bitmask & 0xFF;
     }
 
     String bitmaskStr = Integer.toString(wireBitmask);

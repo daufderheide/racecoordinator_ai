@@ -301,6 +301,15 @@ public class TrackmateProtocolTest {
     }
     assertArrayEquals(new byte[] {0x6E, 0x32, 0x35, 0x35, 0x0A}, serialConnection.lastWrittenData);
 
+    // Turn OFF lane 0 while lanes 1-7 stay ON -> wireBitmask would be 1, so flips to 'n254'
+    protocol.setLanePower(false, 0);
+    assertArrayEquals(new byte[] {0x6E, 0x32, 0x35, 0x34, 0x0A}, serialConnection.lastWrittenData);
+
+    // Turn OFF lane 1 while lane 0 stays ON -> wireBitmask is 2 ('f2')
+    protocol.setLanePower(true, 0);
+    protocol.setLanePower(false, 1);
+    assertArrayEquals(new byte[] {0x66, 0x32, 0x0A}, serialConnection.lastWrittenData);
+
     // Turn OFF all 8 lanes -> wireBitmask is 255 with NC=true prefix 'f', '2', '5', '5', LF
     protocol.setLanePower(false, -1);
     assertArrayEquals(new byte[] {0x66, 0x32, 0x35, 0x35, 0x0A}, serialConnection.lastWrittenData);
@@ -309,7 +318,7 @@ public class TrackmateProtocolTest {
     protocol.setLanePower(true, 4);
     assertArrayEquals(new byte[] {0x66, 0x32, 0x33, 0x39, 0x0A}, serialConnection.lastWrittenData);
 
-    // NO relays: all 8 ON -> 'f255', all 8 OFF -> 'n255'
+    // NO relays: all 8 ON -> 'f255', lane 0 OFF & 1-7 ON -> 'f254', all 8 OFF -> 'n255'
     config.normallyClosedRelays = false;
     protocol = new TestableTrackmateProtocol(config, 8, scheduler, serialConnection);
     protocol.open();
@@ -317,6 +326,9 @@ public class TrackmateProtocolTest {
 
     protocol.setLanePower(true, -1);
     assertArrayEquals(new byte[] {0x66, 0x32, 0x35, 0x35, 0x0A}, serialConnection.lastWrittenData);
+
+    protocol.setLanePower(false, 0);
+    assertArrayEquals(new byte[] {0x66, 0x32, 0x35, 0x34, 0x0A}, serialConnection.lastWrittenData);
 
     protocol.setLanePower(false, -1);
     assertArrayEquals(new byte[] {0x6E, 0x32, 0x35, 0x35, 0x0A}, serialConnection.lastWrittenData);
