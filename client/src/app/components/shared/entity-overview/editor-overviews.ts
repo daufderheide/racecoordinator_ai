@@ -11,6 +11,23 @@ import {
   TEAM_SORTS,
   teamCards,
 } from "./overview-cards.helper";
+import {
+  EVENT_SORTS,
+  eventCards,
+  eventSignature,
+  hardwareFilters,
+  OverviewTranslate,
+  RACE_SORTS,
+  raceCards,
+  raceSignature,
+  raceTrackFilters,
+  SEASON_SORTS,
+  seasonCards,
+  seasonSignature,
+  TRACK_SORTS,
+  trackCards,
+  trackSignature,
+} from "./setup-overview-cards.helper";
 
 /** Overview for the Driver editor (call from a field initializer). */
 export function driverOverview(host: any): EditorOverview {
@@ -77,4 +94,71 @@ export function carOverview(host: any): EditorOverview {
     },
     { carStats: true },
   );
+}
+
+/** The editor's translations (keys as they are when it has none, e.g. in tests). */
+function translator(host: any): OverviewTranslate {
+  return (key, params) =>
+    host.translationService?.translate?.(key, params) ?? key;
+}
+
+/**
+ * Part of every signature: changes when the translations arrive or the
+ * language changes, so the cards' words follow.
+ */
+const words = (host: any) => translator(host)("OV_NO_RACES_YET");
+
+/** Overview for the Track editor. */
+export function trackOverview(host: any): EditorOverview {
+  return new EditorOverview({
+    select: (id) => host.onSelectTrackById(id),
+    add: () => host.onAddNewTrack(),
+    cards: () => trackCards(host.allTracks || [], translator(host)),
+    signature: () => `${trackSignature(host.allTracks || [])}#${words(host)}`,
+    filters: () => hardwareFilters(host.allTracks || [], translator(host)),
+    sorts: TRACK_SORTS,
+  });
+}
+
+/** Overview for the Race formats editor. */
+export function raceOverview(host: any): EditorOverview {
+  return new EditorOverview({
+    select: (id) => host.onSelectRaceById(id),
+    add: () => host.onAddNewRace(),
+    cards: () =>
+      raceCards(host.allRaces || [], host.tracks || [], translator(host)),
+    signature: () =>
+      `${raceSignature(host.allRaces || [], host.tracks || [])}#${words(host)}`,
+    filters: () => raceTrackFilters(host.allRaces || [], host.tracks || []),
+    sorts: RACE_SORTS,
+  });
+}
+
+/** Overview for the Event editor. */
+export function eventOverview(host: any): EditorOverview {
+  return new EditorOverview({
+    select: (id) => host.onSelectEventById(id),
+    add: () => host.onAddNewEvent(),
+    cards: () =>
+      eventCards(
+        host.existingEvents || [],
+        host.availableRaces || [],
+        translator(host),
+      ),
+    signature: () =>
+      `${eventSignature(host.existingEvents || [], host.availableRaces || [])}#${words(host)}`,
+    sorts: EVENT_SORTS,
+  });
+}
+
+/** Overview for the Season editor. */
+export function seasonOverview(host: any): EditorOverview {
+  return new EditorOverview({
+    select: (id) => host.onSelectSeasonById(id),
+    add: () => host.onAddNewSeason(),
+    cards: () => seasonCards(host.existingSeasons || [], translator(host)),
+    signature: () =>
+      `${seasonSignature(host.existingSeasons || [])}#${words(host)}`,
+    sorts: SEASON_SORTS,
+  });
 }

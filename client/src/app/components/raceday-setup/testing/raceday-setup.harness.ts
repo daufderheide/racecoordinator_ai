@@ -1,15 +1,28 @@
-import { ComponentHarness } from '@angular/cdk/testing';
+import { ComponentHarness } from "@angular/cdk/testing";
 
-import { RacedaySetupHarnessBase } from './raceday-setup.harness.base';
+import { RacedaySetupHarnessBase } from "./raceday-setup.harness.base";
 
-export class RacedaySetupHarness extends ComponentHarness implements RacedaySetupHarnessBase {
+export class RacedaySetupHarness
+  extends ComponentHarness
+  implements RacedaySetupHarnessBase
+{
   static hostSelector = RacedaySetupHarnessBase.hostSelector;
 
-  protected getSplashScreenEl = this.locatorForOptional(RacedaySetupHarnessBase.selectors.splashScreen);
-  protected getConnectionLostOverlay = this.locatorForOptional(RacedaySetupHarnessBase.selectors.connectionLostOverlay);
-  protected getConnectionLostTextEl = this.locatorFor(RacedaySetupHarnessBase.selectors.connectionLostText);
-  protected getServerConfigBtn = this.locatorFor(RacedaySetupHarnessBase.selectors.serverConfigBtn);
-  protected getServerConfigModal = this.locatorForOptional(RacedaySetupHarnessBase.selectors.serverConfigModal);
+  protected getSplashScreenEl = this.locatorForOptional(
+    RacedaySetupHarnessBase.selectors.splashScreen,
+  );
+  protected getConnectionLostOverlay = this.locatorForOptional(
+    RacedaySetupHarnessBase.selectors.connectionLostOverlay,
+  );
+  protected getConnectionLostTextEl = this.locatorFor(
+    RacedaySetupHarnessBase.selectors.connectionLostText,
+  );
+  protected getServerConfigBtn = this.locatorFor(
+    RacedaySetupHarnessBase.selectors.serverConfigBtn,
+  );
+  protected getServerConfigModal = this.locatorForOptional(
+    RacedaySetupHarnessBase.selectors.serverConfigModal,
+  );
 
   async isSplashScreenVisible(): Promise<boolean> {
     const el = await this.getSplashScreenEl();

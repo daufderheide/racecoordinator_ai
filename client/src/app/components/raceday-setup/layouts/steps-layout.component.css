@@ -16,8 +16,7 @@
 .rdl-steps .rdl-lanes,
 .rdl-steps .rdl-filter-row,
 .rdl-steps .rdl-label,
-.rdl-steps .rdl-check,
-.rdl-steps app-rdl-start {
+.rdl-steps .rdl-check {
   flex: none;
 }
 
@@ -44,20 +43,38 @@
   margin-right: 4px;
 }
 
+/* Step 3 and, under it, Start / Demo: bottom right of the page. */
+.rdl-last {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.rdl-last > .rdl-panel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
 /*
- * The lanes keep at most about half the column, so the drivers to add
- * always show below them without scrolling the page.
+ * Who's racing, in seed order. It keeps at most half the column, so the
+ * drivers to add always show below it without scrolling the page.
  */
 .rdl-lanes {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 5px 8px;
   margin-bottom: 10px;
+  border-radius: 8px;
 }
 
 .rdl-lanes-fit {
   flex: 0 1 auto;
-  max-height: 42%;
+  max-height: 50%;
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -65,68 +82,101 @@
 .rdl-lane {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
-  min-height: 44px;
-  padding: 4px 10px;
+  min-height: 34px;
+  box-sizing: border-box;
+  padding: 2px 4px 2px 6px;
   border-radius: 8px;
   border: 1px solid rgba(56, 189, 248, 0.25);
-  border-left: 4px solid var(--lc, #38bdf8);
   background: rgba(15, 23, 42, 0.6);
 }
 
-/* Drivers who wait for a later heat: slim one-line rows under a heading. */
-.rdl-lane.extra {
-  min-height: 34px;
-  padding-top: 2px;
-  padding-bottom: 2px;
-  border-left-color: #64748b;
-  background: rgba(15, 23, 42, 0.55);
-}
-
-.rdl-lane.extra .rdl-lane-n {
-  color: #64748b;
-  font-size: 14px;
-}
-
-.rdl-lane.extra .rdl-avatar {
-  width: 22px;
-  height: 22px;
-}
-
-.rdl-bench-h {
-  margin: 4px 2px 0;
-  font: 700 11px var(--app-font-family);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: #94a3b8;
-}
-
-.rdl-lane.empty {
-  border-style: dashed;
-  border-left-style: solid;
-  border-color: rgba(148, 163, 184, 0.3);
-  border-left-color: var(--lc, #38bdf8);
-  background: transparent;
-  color: #94a3b8;
-}
-
+/* The seed */
 .rdl-lane-n {
   flex: none;
   width: 22px;
   text-align: center;
-  font: 800 18px var(--app-font-family);
+  font: 800 15px var(--app-font-family);
   color: #38bdf8;
 }
 
+.rdl-lane-pic {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+}
+
 .rdl-lane .rdl-avatar {
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
+}
+
+/* The pencil sits over the picture, so it takes no room */
+.rdl-lane-pic .rdl-edit-p {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.92);
+}
+
+.rdl-lane-pic .rdl-edit-p .material-icons {
+  font-size: 17px;
 }
 
 .rdl-lane-who {
   min-width: 0;
   flex: 1;
+}
+
+/* First heat, and the lane in its own colour */
+.rdl-first {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 600 12px var(--app-font-family);
+  color: #94a3b8;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.rdl-first-short {
+  display: none;
+}
+
+/* Two narrow columns: "H1" instead of "Heat 1", so the names fit */
+#rdl-step-drivers {
+  container-type: inline-size;
+}
+
+@container (max-width: 560px) {
+  .two .rdl-first-heat {
+    display: none;
+  }
+
+  .two .rdl-first-short {
+    display: inline;
+  }
+
+  .two .rdl-lane {
+    gap: 5px;
+    font-size: 14px;
+  }
+}
+
+.rdl-first-lane {
+  min-width: 18px;
+  padding: 1px 0;
+  border-radius: 4px;
+  text-align: center;
+  font-weight: 800;
+}
+
+.rdl-lane .rdl-x {
+  flex: none;
 }
 
 .rdl-lane .rdl-car {
@@ -171,7 +221,7 @@
     height: auto;
   }
 
-  #rdl-step-ready {
+  .rdl-last {
     grid-column: 1 / -1;
   }
 }

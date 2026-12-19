@@ -1,7 +1,4 @@
-import {
-  laneCount,
-  RacedayLayoutHost,
-} from "@app/components/raceday-setup/layouts/raceday-layout";
+import { RacedayLayoutHost } from "@app/components/raceday-setup/layouts/raceday-layout";
 import { MainMenuAction } from "@app/components/shared/main-menu/main-menu.service";
 
 /** The part of the Race Day Setup page the line-up helpers work on. */
@@ -10,7 +7,6 @@ interface LineupHost extends Pick<
   "tracks" | "selectedRace"
 > {
   selectedParticipants: any[];
-  filteredRacingParticipants: any[];
   saveSettings(): void;
 }
 
@@ -32,17 +28,6 @@ export function swapParticipants(host: LineupHost, a: number, b: number) {
   [list[a], list[b]] = [list[b], list[a]];
   host.selectedParticipants = list;
   host.saveSettings();
-}
-
-/**
- * Classic page: numbered "empty lane" slots after the racing drivers, so a
- * short list still shows how many lanes are free (not while searching).
- */
-export function emptyLaneSlots(host: LineupHost): number[] {
-  const racing = host.selectedParticipants.length;
-  if (host.filteredRacingParticipants.length !== racing) return [];
-  const free = laneCount(host) - racing;
-  return Array.from({ length: Math.max(0, free) }, (_, k) => racing + k + 1);
 }
 
 /** Which page method each main menu entry runs on the Race Day Setup page. */

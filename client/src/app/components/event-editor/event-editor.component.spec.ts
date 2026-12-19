@@ -4,6 +4,7 @@ import { FormsModule } from "@angular/forms";
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { of } from "rxjs";
+import { EntityOverviewComponent } from "@app/components/shared/entity-overview/entity-overview.component";
 import { DataService } from "@app/data.service";
 import { Event } from "@app/models/event";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -54,12 +55,16 @@ class MockEditorTitleComponent {
   helpSteps = input<any[]>([]);
   helpTitle = input<string>("");
   helpRecordName = input<string | undefined>();
+  showItemNav = input<boolean>(true);
+  overviewKey = input<string>("");
+  disabledOverview = input<boolean>(false);
   help = output<void>();
   copy = output<void>();
   add = output<void>();
   delete = output<void>();
   selectedIdChange = output<string>();
   edit = output<void>();
+  overview = output<void>();
 }
 
 @Component({
@@ -159,6 +164,7 @@ describe("EventEditorComponent", () => {
           imports: [
             MockEditorTitleComponent,
             MockConfirmationModalComponent,
+            EntityOverviewComponent,
             TranslatePipe,
             FormsModule,
           ],
@@ -169,6 +175,69 @@ describe("EventEditorComponent", () => {
 
     fixture = TestBed.createComponent(EventEditorComponent);
     component = fixture.componentInstance;
+  });
+
+  describe("overview", () => {
+    const title = () =>
+      fixture.debugElement.query(By.directive(MockEditorTitleComponent))
+        .componentInstance as MockEditorTitleComponent;
+
+    it("opens straight on the event given by ?id=, with All events", () => {
+      fixture.detectChanges();
+      expect(component.overview.show).toBeFalse();
+      expect(title().overviewKey()).toBe("OV_BACK_EVENTS");
+      expect(title().disabledOverview()).toBeFalse();
+      expect(title().showItemNav()).toBeTrue();
+      title().overview.emit();
+      fixture.detectChanges();
+      expect(component.overview.show).toBeTrue();
+      expect(title().overviewKey()).toBe("");
+      expect(title().showItemNav()).toBeFalse();
+      expect(title().showEdit()).toBeFalse();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector("app-entity-overview")).not.toBeNull();
+      expect(el.querySelector(".content-split")).toBeNull();
+    });
+
+    it("turns All events off while editing", () => {
+      fixture.detectChanges();
+      component.isEditMode = true;
+      fixture.detectChanges();
+      expect(title().disabledOverview()).toBeTrue();
+    });
+
+    it("opens on the overview without an id; a card opens that event", () => {
+      const route = TestBed.inject(ActivatedRoute);
+      spyOn(route.snapshot.queryParamMap, "get").and.returnValue(null);
+      fixture = TestBed.createComponent(EventEditorComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      expect(component.overview.show).toBeTrue();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector(".content-split")).toBeNull();
+      const cards = component.overview.cards();
+      expect(cards.map((c) => c.id)).toEqual(
+        component.existingEvents.map((e) => e.entity_id!),
+      );
+      expect(cards[0].icon).toBe("event");
+      const card = el.querySelector(
+        "[data-testid='overview-card-evt_1']",
+      ) as HTMLButtonElement;
+      card.click();
+      fixture.detectChanges();
+      expect(component.overview.show).toBeFalse();
+      expect(component.editingEvent.entity_id).toBe("evt_1");
+      expect(el.querySelector(".content-split")).not.toBeNull();
+    });
+
+    it("New event starts a new event in the editor", () => {
+      fixture.detectChanges();
+      component.overview.back();
+      spyOn(component, "onAddNewEvent");
+      title().add.emit();
+      expect(component.onAddNewEvent).toHaveBeenCalled();
+      expect(component.overview.show).toBeFalse();
+    });
   });
 
   it("should create component and load target event for editing", () => {

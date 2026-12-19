@@ -21,13 +21,28 @@ export interface OverviewStat {
   value: string;
 }
 
-/** One driver, team or car in the overview. */
+/** A small coloured dot on a card, e.g. one per lane in its lane colour. */
+export interface OverviewDot {
+  color: string;
+  /** A short text in the dot (a lane number). */
+  text?: string;
+  textColor?: string;
+}
+
+/** The overview's card style. */
+export type OverviewLook = "helmet" | "car" | "icon";
+
+/** One record (driver, team, car, track, race format, event, season) in the overview. */
 export interface OverviewCard {
   id: string;
   name: string;
   sub: string;
   /** Avatar or car picture URL ("" = drawn placeholder). */
   image: string;
+  /** The Material icon in the "icon" look (e.g. "route"). */
+  icon?: string;
+  /** A row of coloured dots under the name (e.g. the lanes). */
+  dots?: OverviewDot[];
   chips: OverviewChip[];
   stats: OverviewStat[];
   /** Team members' avatars. */
@@ -54,9 +69,9 @@ export interface OverviewSort {
 }
 
 /**
- * The overview the Drivers, Teams and Slotcars pages open on: everyone as
- * cards (or a compact list), with search, filters and sorting. A card opens
- * its editor.
+ * The overview every record editor (Drivers, Teams, Slotcars, Tracks, Race
+ * formats, Events, Seasons) opens on: every record as a card (or a compact
+ * list), with search, filters and sorting. A card opens its editor.
  */
 @Component({
   standalone: true,
@@ -69,8 +84,8 @@ export class EntityOverviewComponent implements OnInit {
   cards = input<OverviewCard[]>([]);
   filters = input<OverviewFilter[]>([]);
   sorts = input<OverviewSort[]>([]);
-  /** "helmet" (round avatars) or "car" (wide pictures). */
-  look = input<"helmet" | "car">("helmet");
+  /** "helmet" (round avatars), "car" (wide pictures) or "icon" (a Material icon per card). */
+  look = input<OverviewLook>("helmet");
   newKey = input.required<string>();
   searchKey = input.required<string>();
   countKey = input.required<string>();

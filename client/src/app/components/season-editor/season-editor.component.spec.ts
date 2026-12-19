@@ -9,8 +9,9 @@ import {
 } from "@angular/core/testing";
 import { FormsModule } from "@angular/forms";
 import { By } from "@angular/platform-browser";
-import { ActivatedRoute, Router } from "@angular/router";
+import { ActivatedRoute, convertToParamMap, Router } from "@angular/router";
 import { of, Subject, throwError } from "rxjs";
+import { EntityOverviewComponent } from "@app/components/shared/entity-overview/entity-overview.component";
 import { DataService } from "@app/data.service";
 import { Season } from "@app/models/season";
 import { LocalDatePipe } from "@app/pipes/local-date.pipe";
@@ -69,6 +70,9 @@ class MockEditorTitleComponent {
   helpSteps = input<any[]>([]);
   helpTitle = input<string>("");
   helpRecordName = input<string | undefined>();
+  showItemNav = input<boolean>(true);
+  overviewKey = input<string>("");
+  disabledOverview = input<boolean>(false);
   help = output<void>();
   copy = output<void>();
   add = output<void>();
@@ -76,6 +80,7 @@ class MockEditorTitleComponent {
   selectedIdChange = output<string>();
   edit = output<void>();
   back = output<void>();
+  overview = output<void>();
 }
 
 @Component({
@@ -182,6 +187,7 @@ describe("SeasonEditorComponent", () => {
           imports: [
             MockEditorTitleComponent,
             MockConfirmationModalComponent,
+            EntityOverviewComponent,
             TranslatePipe,
             LocalDatePipe,
             FormsModule,
@@ -195,11 +201,125 @@ describe("SeasonEditorComponent", () => {
 
     fixture = TestBed.createComponent(SeasonEditorComponent);
     component = fixture.componentInstance;
+    // Opened without an id the editor starts on the overview of all seasons.
+    // These tests are about the editor page; the overview has its own below.
+    component.overview.show = false;
     fixture.detectChanges();
   });
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  describe("overview", () => {
+    const title = (f: ComponentFixture<SeasonEditorComponent>) =>
+      f.debugElement.query(By.directive(MockEditorTitleComponent))
+        .componentInstance as MockEditorTitleComponent;
+
+    const seasons: Season[] = [
+      {
+        entity_id: "s1",
+        name: "Winter",
+        drops: 1,
+        races: [
+          {
+            race_id: "r1",
+            race_name: "Round 1",
+            timestamp: 100,
+            driver_results: [
+              {
+                driver_id: "d1",
+                driver_name: "Ann",
+                overall_rank: 1,
+                overall_points: 10,
+                heat_points: 0,
+                total_points: 10,
+              },
+            ],
+          },
+        ],
+      },
+      { entity_id: "s2", name: "Summer", drops: 0, races: [] },
+    ];
+
+    function open(
+      params: Record<string, string>,
+    ): ComponentFixture<SeasonEditorComponent> {
+      const route = TestBed.inject(ActivatedRoute) as any;
+      route.snapshot.queryParamMap = convertToParamMap(params);
+      spyOn(TestBed.inject(DataService), "getSeasons").and.returnValue(
+        of(JSON.parse(JSON.stringify(seasons))),
+      );
+      const f = TestBed.createComponent(SeasonEditorComponent);
+      f.detectChanges();
+      return f;
+    }
+
+    it("opens on a card per season without an id", () => {
+      const f = open({});
+      const c = f.componentInstance;
+      expect(c.overview.show).toBeTrue();
+      const el: HTMLElement = f.nativeElement;
+      expect(el.querySelector("app-entity-overview")).not.toBeNull();
+      expect(el.querySelector(".content-split")).toBeNull();
+      expect(title(f).overviewKey()).toBe("");
+      expect(title(f).showItemNav()).toBeFalse();
+      expect(title(f).showEdit()).toBeFalse();
+      expect(el.querySelector("#season-elo-explorer-btn")).toBeNull();
+      const cards = c.overview.cards();
+      expect(cards.map((x) => x.id)).toEqual(["s1", "s2"]);
+      expect(cards[0].icon).toBe("emoji_events");
+      expect(cards[0].stats.map((x) => x.value)).toEqual(["1", "1"]);
+      f.destroy();
+    });
+
+    it("a card opens that season in the editor", () => {
+      const f = open({});
+      const c = f.componentInstance;
+      const other = c.selectedSeasonId === "s1" ? "s2" : "s1";
+      (
+        f.nativeElement.querySelector(
+          `[data-testid='overview-card-${other}']`,
+        ) as HTMLButtonElement
+      ).click();
+      f.detectChanges();
+      expect(c.overview.show).toBeFalse();
+      expect(c.editingSeason.entity_id).toBe(other);
+      expect(title(f).overviewKey()).toBe("OV_BACK_SEASONS");
+      expect(f.nativeElement.querySelector(".content-split")).not.toBeNull();
+      f.destroy();
+    });
+
+    it("opens straight on the season given by ?id= (Race Day setup Edit)", () => {
+      const f = open({
+        id: "s2",
+        from: "raceday-setup",
+        returnUrl: "/raceday-setup",
+      });
+      const c = f.componentInstance;
+      expect(c.overview.show).toBeFalse();
+      expect(c.editingSeason.entity_id).toBe("s2");
+      expect(title(f).overviewKey()).toBe("OV_BACK_SEASONS");
+      c.isEditMode = true;
+      f.detectChanges();
+      expect(title(f).disabledOverview()).toBeTrue();
+      c.isEditMode = false;
+      f.detectChanges();
+      title(f).overview.emit();
+      f.detectChanges();
+      expect(c.overview.show).toBeTrue();
+      f.destroy();
+    });
+
+    it("New season starts a new season in the editor", () => {
+      const f = open({});
+      const c = f.componentInstance;
+      spyOn(c, "onAddNewSeason");
+      (f.nativeElement.querySelector("#overview-new") as HTMLElement).click();
+      expect(c.onAddNewSeason).toHaveBeenCalled();
+      expect(c.overview.show).toBeFalse();
+      f.destroy();
+    });
   });
 
   it("should configure editor title with SE_TITLE and update itemName reactively", () => {

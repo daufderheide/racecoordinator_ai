@@ -4,6 +4,7 @@ import { Settings } from "@app/models/settings";
 import { TranslationService } from "@app/services/translation.service";
 
 import { RacedaySetupCarsHelper } from "./raceday-setup-cars.helper";
+import { RacedaySetupHeatsHelper } from "./raceday-setup-heats.helper";
 import { RacedaySetupPredictionHelper } from "./raceday-setup-prediction.helper";
 
 export interface ParsedInitializeRaceError {
@@ -61,6 +62,7 @@ export class RacedaySetupLaunchHelper {
     }
 
     RacedaySetupPredictionHelper.onLineupOrRaceChanged(host);
+    RacedaySetupHeatsHelper.onLineupOrRaceChanged(host);
   }
 
   static parseInitializeRaceError(

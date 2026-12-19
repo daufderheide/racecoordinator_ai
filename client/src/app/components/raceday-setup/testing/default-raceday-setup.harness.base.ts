@@ -4,10 +4,9 @@ export abstract class DefaultRacedaySetupHarnessBase {
   static readonly selectors = {
     /** Steps page: tiles to add (pool) and the drivers on the lanes. */
     poolDriver: "#rdl-driver-pool .rdl-drv",
-    laneDriver: "#rdl-racing-list .rdl-lane:not(.empty)",
+    laneDriver: "#rdl-racing-list .rdl-lane",
     /** Either of the two. */
-    driverItem:
-      "#rdl-driver-pool .rdl-drv, #rdl-racing-list .rdl-lane:not(.empty)",
+    driverItem: "#rdl-driver-pool .rdl-drv, #rdl-racing-list .rdl-lane",
     driverName: ".rdl-name",
     menuDropdown: ".setup-menu-dropdown, .menu-dropdown",
     menuDropdownItem: ".setup-menu-dropdown-item, .menu-dropdown-item",

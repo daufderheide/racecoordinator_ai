@@ -125,6 +125,26 @@ describe("MainMenuComponent", () => {
     expect(menus["home"]).toContain("RDS_MENU_QUIT");
   });
 
+  it("keeps Home short and puts history and rankings under Race Setup", () => {
+    open("home");
+    const home = dropdownText();
+    expect(home).toContain("MENU_RESUME_SAVED_RACE");
+    expect(home).not.toContain("RDS_MENU_RACE_HISTORY");
+    expect(home).not.toContain("RDS_MENU_ELO_EXPLORER");
+    const el = fixture.nativeElement as HTMLElement;
+    expect(
+      el.querySelector("#setup-menu-race-day-setup")!.textContent,
+    ).toContain("RDS_TITLE");
+    // The real Quit key: Ctrl+Q (Cmd+Q on a Mac), never Alt+F4.
+    const key = el.querySelector(".setup-menu-shortcut")!.textContent!.trim();
+    expect(["Ctrl+Q", "Cmd+Q"]).toContain(key);
+    component.closeAll();
+    open("setup");
+    const setup = dropdownText();
+    expect(setup).toContain("RDS_MENU_RACE_HISTORY");
+    expect(setup).toContain("RDS_MENU_ELO_EXPLORER");
+  });
+
   it("marks only Slotcars as a preview", () => {
     open("racers");
     const item = el().querySelector("#setup-menu-slotcars")!;

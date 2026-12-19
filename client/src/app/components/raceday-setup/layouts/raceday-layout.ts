@@ -44,6 +44,8 @@ export interface RacedayLayoutHost {
   selectedSeason?: Season;
   seasonStandings: SeasonStandingItem[];
   eloRankings: LiveDriverRating[] | null;
+  /** First heat and lane by seed (1 = top of the list), once known. */
+  firstHeats?: Record<number, { heat: number; lane: number }>;
   preRacePrediction?: PredictionSnapshot | null;
   preRacePredictionLoading?: boolean;
   setPreRaceProjectionsActive?(active: boolean): void;

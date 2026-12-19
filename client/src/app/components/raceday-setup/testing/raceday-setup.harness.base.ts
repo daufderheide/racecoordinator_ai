@@ -1,12 +1,12 @@
 export abstract class RacedaySetupHarnessBase {
-  static readonly hostSelector = 'app-raceday-setup';
+  static readonly hostSelector = "app-raceday-setup";
 
   static readonly selectors = {
-    splashScreen: '.splash-screen',
-    connectionLostOverlay: '.connection-lost-overlay',
-    connectionLostText: '.connection-lost-text',
-    serverConfigBtn: '.server-config-btn',
-    serverConfigModal: '.server-config-modal'
+    splashScreen: ".splash-screen",
+    connectionLostOverlay: ".connection-lost-overlay",
+    connectionLostText: ".connection-lost-text",
+    serverConfigBtn: ".server-config-btn",
+    serverConfigModal: ".server-config-modal",
   };
 
   abstract isSplashScreenVisible(): Promise<boolean>;

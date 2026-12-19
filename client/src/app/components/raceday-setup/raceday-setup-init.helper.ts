@@ -8,6 +8,7 @@ import { Race } from "@app/models/race";
 import { Season } from "@app/models/season";
 import { Team } from "@app/models/team";
 
+import { RacedaySetupHeatsHelper } from "./raceday-setup-heats.helper";
 import { Participant } from "./raceday-setup-participant.helper";
 import { RacedaySetupPredictionHelper } from "./raceday-setup-prediction.helper";
 
@@ -53,6 +54,7 @@ export class RacedaySetupInitHelper {
     );
 
     RacedaySetupPredictionHelper.onLineupOrRaceChanged(host);
+    RacedaySetupHeatsHelper.onLineupOrRaceChanged(host);
 
     host.cdr.detectChanges();
   }

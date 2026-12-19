@@ -8,9 +8,19 @@ import {
   carOverview,
   driverOverview,
   EntityOverviewComponent,
+  eventOverview,
+  raceOverview,
+  seasonOverview,
   teamOverview,
+  trackOverview,
 } from "./editor-overviews";
 import { CAR_SORTS, DRIVER_SORTS, TEAM_SORTS } from "./overview-cards.helper";
+import {
+  EVENT_SORTS,
+  RACE_SORTS,
+  SEASON_SORTS,
+  TRACK_SORTS,
+} from "./setup-overview-cards.helper";
 
 describe("editor-overviews", () => {
   let elo: { getLiveRatings: jasmine.Spy };
@@ -157,6 +167,134 @@ describe("editor-overviews", () => {
       expect(host.onSelectCarById).toHaveBeenCalledWith("c2");
       o.create();
       expect(host.onAddNewCar).toHaveBeenCalled();
+    });
+  });
+
+  describe("trackOverview", () => {
+    it("builds track cards, hardware filters and calls the track editor", () => {
+      const host: any = {
+        allTracks: [
+          {
+            entity_id: "t1",
+            name: "Home",
+            lanes: [{ background_color: "#f00" }],
+            arduino_configs: [{}],
+          },
+        ],
+        translationService: {
+          translate: (k: string) => (k === "TE_HW_ARDUINO" ? "Arduino" : k),
+        },
+        onSelectTrackById: jasmine.createSpy("select"),
+        onAddNewTrack: jasmine.createSpy("add"),
+      };
+      const o = run(() => trackOverview(host));
+      expect(o.show).toBeTrue();
+      const [card] = o.cards();
+      expect(card.chips[0].text).toBe("Arduino");
+      expect(card.dots?.length).toBe(1);
+      expect(o.filters()).toEqual([{ id: "arduino", label: "Arduino" }]);
+      expect(o.sorts).toBe(TRACK_SORTS);
+      o.open("t1");
+      expect(host.onSelectTrackById).toHaveBeenCalledWith("t1");
+      expect(o.show).toBeFalse();
+      o.create();
+      expect(host.onAddNewTrack).toHaveBeenCalled();
+    });
+
+    it("rebuilds the cards when a track changes or the words arrive", () => {
+      let words = "OV_NO_RACES_YET";
+      const host: any = {
+        allTracks: [{ entity_id: "t1", name: "Home", lanes: [] }],
+        translationService: {
+          translate: (k: string) => (k === "OV_NO_RACES_YET" ? words : k),
+        },
+      };
+      const o = run(() => trackOverview(host));
+      const first = o.cards();
+      expect(o.cards()).toBe(first);
+      words = "No races yet";
+      expect(o.cards()).not.toBe(first);
+      host.allTracks = [{ entity_id: "t1", name: "Renamed", lanes: [] }];
+      expect(o.cards()[0].name).toBe("Renamed");
+    });
+
+    it("copes with a host that has no lists or translations yet", () => {
+      const o = run(() => trackOverview({}));
+      expect(o.cards()).toEqual([]);
+      expect(o.filters()).toEqual([]);
+    });
+  });
+
+  describe("raceOverview", () => {
+    it("builds race format cards and track filters", () => {
+      const host: any = {
+        allRaces: [
+          { entity_id: "r1", name: "Club Night", track_entity_id: "t1" },
+        ],
+        tracks: [{ entity_id: "t1", name: "Home" }],
+        onSelectRaceById: jasmine.createSpy("select"),
+        onAddNewRace: jasmine.createSpy("add"),
+      };
+      const o = run(() => raceOverview(host));
+      expect(o.cards()[0].stats[0].value).toBe("Home");
+      expect(o.filters()).toEqual([{ id: "t1", label: "Home" }]);
+      expect(o.sorts).toBe(RACE_SORTS);
+      o.open("r1");
+      expect(host.onSelectRaceById).toHaveBeenCalledWith("r1");
+      o.create();
+      expect(host.onAddNewRace).toHaveBeenCalled();
+    });
+
+    it("copes with an empty host", () => {
+      const o = run(() => raceOverview({}));
+      expect(o.cards()).toEqual([]);
+      expect(o.filters()).toEqual([]);
+    });
+  });
+
+  describe("eventOverview", () => {
+    it("builds event cards with the race names", () => {
+      const host: any = {
+        existingEvents: [
+          { entity_id: "e1", name: "GP", races: [{ raceId: "r1" }] },
+        ],
+        availableRaces: [{ entity_id: "r1", name: "Heat A" }],
+        onSelectEventById: jasmine.createSpy("select"),
+        onAddNewEvent: jasmine.createSpy("add"),
+      };
+      const o = run(() => eventOverview(host));
+      expect(o.cards()[0].sub).toBe("Heat A");
+      expect(o.filters()).toEqual([]);
+      expect(o.sorts).toBe(EVENT_SORTS);
+      o.open("e1");
+      expect(host.onSelectEventById).toHaveBeenCalledWith("e1");
+      o.create();
+      expect(host.onAddNewEvent).toHaveBeenCalled();
+    });
+
+    it("copes with an empty host", () => {
+      expect(run(() => eventOverview({})).cards()).toEqual([]);
+    });
+  });
+
+  describe("seasonOverview", () => {
+    it("builds season cards", () => {
+      const host: any = {
+        existingSeasons: [{ entity_id: "s1", name: "Winter", drops: 2 }],
+        onSelectSeasonById: jasmine.createSpy("select"),
+        onAddNewSeason: jasmine.createSpy("add"),
+      };
+      const o = run(() => seasonOverview(host));
+      expect(o.cards()[0].stats[1].value).toBe("2");
+      expect(o.sorts).toBe(SEASON_SORTS);
+      o.open("s1");
+      expect(host.onSelectSeasonById).toHaveBeenCalledWith("s1");
+      o.create();
+      expect(host.onAddNewSeason).toHaveBeenCalled();
+    });
+
+    it("copes with an empty host", () => {
+      expect(run(() => seasonOverview({})).cards()).toEqual([]);
     });
   });
 });

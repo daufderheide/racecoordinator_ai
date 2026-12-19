@@ -6,7 +6,7 @@ export class RacedaySetupUiHelper {
       host.isMac =
         navigator.platform?.toUpperCase().indexOf("MAC") >= 0 ||
         navigator.userAgent?.toUpperCase().indexOf("MAC") >= 0;
-      host.quitShortcut = host.isMac ? "Cmd+Q" : "Alt+F4";
+      host.quitShortcut = host.isMac ? "Cmd+Q" : "Ctrl+Q";
     }
   }
 

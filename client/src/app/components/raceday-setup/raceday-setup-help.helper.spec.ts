@@ -56,7 +56,7 @@ describe("raceday-setup-help.helper", () => {
         targetId: "race-controls",
         title: "translated_RDS_HELP_START_RACE_TITLE",
         content: "translated_RDS_HELP_START_RACE_CONTENT",
-        position: "bottom",
+        position: "top",
       });
     });
   });

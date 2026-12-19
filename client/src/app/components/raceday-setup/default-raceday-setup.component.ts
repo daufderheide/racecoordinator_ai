@@ -13,7 +13,6 @@ import {
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
-import { RdlStartComponent } from "@app/components/raceday-setup/layouts/rdl-parts.component";
 import { StepsLayoutComponent } from "@app/components/raceday-setup/layouts/steps-layout.component";
 import { AcknowledgementModalComponent } from "@app/components/shared/acknowledgement-modal/acknowledgement-modal.component";
 import { CarPickDialogComponent } from "@app/components/shared/car-pick-dialog/car-pick-dialog.component";
@@ -89,12 +88,15 @@ import {
   isHandsFree,
   isPracticeRace,
 } from "./raceday-setup-formatting.helper";
+import {
+  FirstHeats,
+  RacedaySetupHeatsHelper,
+} from "./raceday-setup-heats.helper";
 import { getRacedaySetupHelpSteps } from "./raceday-setup-help.helper";
 import { RacedaySetupInitHelper } from "./raceday-setup-init.helper";
 import { RacedaySetupLaneCars } from "./raceday-setup-lane-cars";
 import { RacedaySetupLaunchHelper } from "./raceday-setup-launch.helper";
 import {
-  emptyLaneSlots,
   moveParticipant,
   runSetupMenuAction,
   swapParticipants,
@@ -135,7 +137,6 @@ import { RacedaySetupUiHelper } from "./raceday-setup-ui.helper";
   styleUrls: ["./default-raceday-setup.component.css"],
   imports: [
     StepsLayoutComponent,
-    RdlStartComponent,
     FormsModule,
     ConfirmationModalComponent,
     AcknowledgementModalComponent,
@@ -164,6 +165,8 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   eloRankings: LiveDriverRating[] | null = null;
   preRacePrediction: PredictionSnapshot | null = null;
   preRacePredictionLoading = false;
+  /** The first heat and lane of each seed, from the selected race. */
+  firstHeats: FirstHeats = {};
   preRaceProjectionsActive = false;
   lastPreRacePredictionKey = "";
   private route = inject(ActivatedRoute, { optional: true });
@@ -238,7 +241,7 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   isOptionsDropdownOpen: boolean = false;
   isFileDropdownOpen: boolean = false;
   isMac: boolean = false;
-  quitShortcut: string = "Alt+F4";
+  quitShortcut: string = "Ctrl+Q";
   showLoadRaceModal: boolean = false;
   editingSaveFilename: string | null = null;
   editingSaveNewName: string = "";
@@ -319,7 +322,6 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     moveParticipant(this, from, to);
   readonly swapParticipants = (a: number, b: number): void =>
     swapParticipants(this, a, b);
-  readonly emptyLaneSlots = (): number[] => emptyLaneSlots(this);
 
   /** Whether each driver gets a car button (cars exist, and they don't stay in lanes). */
   readonly showCarPick = (): boolean =>
@@ -360,6 +362,7 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     this.unregisterMainMenu?.();
     this.unregisterMainMenu = null;
     RacedaySetupPredictionHelper.destroy(this);
+    RacedaySetupHeatsHelper.destroy(this);
   }
 
   private initInitialData(result: any) {

@@ -10,19 +10,25 @@
   [attr.data-is-dirty]="isDirtyState() ? 'true' : 'false'"
 >
   <app-editor-title
+    [showItemNav]="!overview.show"
+    [showUndo]="!overview.show"
+    [showRedo]="!overview.show"
     titleKey="RE_TITLE"
+    [overviewKey]="overview.show ? '' : 'OV_BACK_RACE_FORMATS'"
+    [disabledOverview]="isEditMode"
+    (overview)="overview.back()"
     [itemName]="editingRace?.name"
     [items]="raceSelectItems"
     [selectedId]="selectedRaceId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
+    [showEdit]="!overview.show"
     [disabledEdit]="selectedRace?.compatibility?.is_read_only"
-    [showExpandCollapse]="true"
+    [showExpandCollapse]="!overview.show"
     [allExpanded]="areAllSectionsExpanded()"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
-    [showExport]="true"
+    [showCopy]="!overview.show"
+    [showDelete]="!overview.show"
+    [showExport]="!overview.show"
     [showImport]="true"
     [disabledExport]="!selectedRace || isSaving"
     [disabledImport]="isSaving"
@@ -43,28 +49,45 @@
     (selectedIdChange)="onSelectRaceById($event)"
     (edit)="onToggleEditMode()"
     (expandCollapse)="toggleAllSections()"
-    (add)="onAddNewRace()"
+    (add)="overview.create()"
     (copy)="saveAsNew()"
     (delete)="onDeleteRace()"
     (export)="onExportRaceConfig()"
     (import)="onImportRaceConfig()"
   >
     <div title-actions class="race-title-actions">
-      <button
-        id="race-elo-btn"
-        type="button"
-        class="race-title-btn"
-        [disabled]="isEditMode || !selectedRaceId || selectedRaceId === 'new'"
-        (click)="openRaceEloExplorer()"
-        [title]="'ELO_BTN_OPEN_RACE_EXPLORER' | translate"
-        [attr.aria-label]="'ELO_BTN_OPEN_RACE_EXPLORER' | translate"
-      >
-        <span class="material-icons">leaderboard</span>
-      </button>
+      @if (!overview.show) {
+        <button
+          id="race-elo-btn"
+          type="button"
+          class="race-title-btn"
+          [disabled]="isEditMode || !selectedRaceId || selectedRaceId === 'new'"
+          (click)="openRaceEloExplorer()"
+          [title]="'ELO_BTN_OPEN_RACE_EXPLORER' | translate"
+          [attr.aria-label]="'ELO_BTN_OPEN_RACE_EXPLORER' | translate"
+        >
+          <span class="material-icons">leaderboard</span>
+        </button>
+      }
     </div>
   </app-editor-title>
 
-  @if (!isLoading) {
+  @if (overview.show && !isLoading) {
+    <app-entity-overview
+      look="icon"
+      newKey="OV_NEW_RACE_FORMAT"
+      searchKey="OV_FIND_RACE_FORMAT"
+      countKey="OV_COUNT_RACE_FORMATS"
+      storageKey="race-formats"
+      [cards]="overview.cards()"
+      [filters]="overview.filters()"
+      [sorts]="overview.sorts"
+      (open)="overview.open($event)"
+      (create)="overview.create()"
+    ></app-entity-overview>
+  }
+
+  @if (!overview.show && !isLoading) {
     <div class="content-split">
       <!-- Editor Panel (Left) -->
       <div

@@ -306,29 +306,28 @@ describe("Race Day layout parts", () => {
     });
   });
 
-  describe("RdlStartComponent in the page header", () => {
-    function header(host: any) {
-      const f = TestBed.createComponent(RdlStartComponent);
-      f.componentRef.setInput("host", host as RacedayLayoutHost);
-      f.componentRef.setInput("inHeader", true);
-      f.detectChanges();
-      return f;
-    }
-
-    it("puts the reason, Demo and Start in one row, Start last", () => {
-      const f = header(makeHost());
-      const el = f.nativeElement as HTMLElement;
-      expect(el.classList).toContain("in-header");
-      const kids = Array.from(el.children).map((c) => c.id || c.className);
-      expect(kids).toEqual(["rdl-why", "demo-race-btn", "start-race-btn"]);
-      expect(getComputedStyle(el).flexDirection).toBe("row");
+  describe("RdlStartComponent layout", () => {
+    it("puts a wide Start first and a smaller Demo beside it", () => {
+      const f = create(
+        RdlStartComponent,
+        makeHost({
+          selectedParticipants: [{ entity_id: "d1" }],
+          selectedRace: race("r1"),
+        }),
+      );
+      f.nativeElement.style.width = "480px";
+      const [start, demo] = all(f, ".rdl-start-row button");
+      expect(start.id).toBe("start-race-btn");
+      expect(demo.id).toBe("demo-race-btn");
+      const s = start.getBoundingClientRect();
+      const d = demo.getBoundingClientRect();
+      expect(d.left).toBeGreaterThan(s.right);
+      expect(s.width).toBeGreaterThan(d.width * 1.5);
     });
 
-    it("offers End before Join while a race runs", () => {
-      const f = header(makeHost({ isRaceRunning: true }));
-      const [end, join] = all(f, "button");
-      expect(end.textContent).toContain("RDS_BTN_END_RACE");
-      expect(join.textContent).toContain("RDS_BTN_JOIN_RACE");
+    it("gives no reason while a race runs", () => {
+      const f = create(RdlStartComponent, makeHost({ isRaceRunning: true }));
+      expect(f.nativeElement.querySelector(".rdl-why").textContent).toBe("");
     });
   });
 

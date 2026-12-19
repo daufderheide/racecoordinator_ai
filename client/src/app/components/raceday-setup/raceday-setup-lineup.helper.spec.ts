@@ -1,5 +1,4 @@
 import {
-  emptyLaneSlots,
   moveParticipant,
   runSetupMenuAction,
   swapParticipants,
@@ -63,31 +62,6 @@ describe("raceday-setup-lineup helper", () => {
       swapParticipants(host, 0, 5);
       expect(host.selectedParticipants).toEqual(["a", "b"]);
       expect(host.saveSettings).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("emptyLaneSlots", () => {
-    it("numbers the free lanes after the drivers (4 lanes by default)", () => {
-      expect(emptyLaneSlots(makeHost(["a"]))).toEqual([2, 3, 4]);
-      expect(emptyLaneSlots(makeHost([]))).toEqual([1, 2, 3, 4]);
-    });
-
-    it("uses the selected race's track lanes", () => {
-      const host = makeHost(["a", "b"], {
-        selectedRace: { track_entity_id: "t" },
-        tracks: [{ entity_id: "t", lanes: [{}, {}, {}, {}, {}, {}] }],
-      });
-      expect(emptyLaneSlots(host)).toEqual([3, 4, 5, 6]);
-    });
-
-    it("shows none when all lanes are full or overfull", () => {
-      expect(emptyLaneSlots(makeHost(["a", "b", "c", "d"]))).toEqual([]);
-      expect(emptyLaneSlots(makeHost(["a", "b", "c", "d", "e"]))).toEqual([]);
-    });
-
-    it("shows none while a search hides drivers", () => {
-      const host = makeHost(["a", "b"], { filteredRacingParticipants: ["a"] });
-      expect(emptyLaneSlots(host)).toEqual([]);
     });
   });
 

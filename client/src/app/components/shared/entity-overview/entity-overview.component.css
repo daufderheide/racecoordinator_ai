@@ -252,6 +252,46 @@
   filter: drop-shadow(0 0 4px #38bdf8);
 }
 
+/* "icon" look: a rounded tile with a Material icon (tracks, race formats, events, seasons) */
+.ov-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  margin-bottom: 6px;
+  border-radius: 22px;
+  border: 2px solid rgba(56, 189, 248, 0.6);
+  background: #0b1220;
+  box-shadow: 0 0 16px -4px rgba(56, 189, 248, 0.6);
+}
+
+.ov-ico .material-icons {
+  font-size: 46px;
+  color: #38bdf8;
+}
+
+.ov-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin: 4px 0 2px;
+}
+
+.ov-dots i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #0b1220;
+  font: 700 10px var(--app-font-family);
+  font-style: normal;
+}
+
 .ov-who {
   display: flex;
   flex-direction: column;
@@ -325,6 +365,7 @@
 
 .ov-stats span {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   font-size: 11px;
@@ -334,6 +375,9 @@
 }
 
 .ov-stats b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font: 700 15px var(--app-font-family);
   letter-spacing: 0;
   text-transform: none;
@@ -368,15 +412,21 @@
 }
 
 .ov.list .ov-av,
-.ov.list .ov-pic {
+.ov.list .ov-pic,
+.ov.list .ov-ico {
   flex: none;
   width: 40px;
   height: 40px;
   margin: 0;
 }
 
-.ov.list .ov-av .material-icons {
+.ov.list .ov-av .material-icons,
+.ov.list .ov-ico .material-icons {
   font-size: 24px;
+}
+
+.ov.list .ov-ico {
+  border-radius: 10px;
 }
 
 .ov.list .ov-who {
@@ -384,7 +434,8 @@
 }
 
 .ov.list .ov-members,
-.ov.list .ov-chips {
+.ov.list .ov-chips,
+.ov.list .ov-dots {
   margin: 0;
   justify-content: flex-start;
 }

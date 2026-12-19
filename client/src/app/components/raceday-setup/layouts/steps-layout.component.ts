@@ -26,7 +26,11 @@ import {
   RdlRaceFactsComponent,
   RdlRacePickerComponent,
   RdlStandingsComponent,
+  RdlStartComponent,
 } from "./rdl-parts.component";
+
+/** Up to this many racing drivers are listed in one column. */
+const ONE_COLUMN_MAX = 6;
 
 interface CheckItem {
   state: "ok" | "warn" | "bad";
@@ -50,6 +54,7 @@ interface CheckItem {
     RdlRacePickerComponent,
     RdlRaceFactsComponent,
     RdlStandingsComponent,
+    RdlStartComponent,
     RdlLineupToolsComponent,
     RdlLabelFilterComponent,
   ],
@@ -79,16 +84,18 @@ export class StepsLayoutComponent {
     return laneCount(this.host());
   }
 
-  /** One row per lane (empty or not), plus a row per extra driver. */
-  rows(): { index: number; p: Participant | null }[] {
-    const list = this.host().selectedParticipants;
-    const n = Math.max(this.lanes(), list.length);
-    return Array.from({ length: n }, (_, i) => ({
-      index: i,
-      p: list[i] ?? null,
-    }));
+  /** Short lists stay one column; longer ones use two, to show everyone. */
+  columns(): number {
+    return this.host().selectedParticipants.length > ONE_COLUMN_MAX ? 2 : 1;
   }
 
+  /** Fills the list downwards, so the seeds read top to bottom. */
+  gridRows(): string {
+    const n = this.host().selectedParticipants.length;
+    return `repeat(${Math.max(1, Math.ceil(n / this.columns()))}, auto)`;
+  }
+
+  /** A lane's colour on the selected race's track. */
   color(i: number): string {
     return laneColor(this.host(), i);
   }
