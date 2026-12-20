@@ -77,6 +77,10 @@ class MockImageSelectorComponent {
   imports: [FormsModule, DragDropModule],
 })
 class MockEditorTitleComponent {
+  showItemNav = input(true);
+  showExpandCollapse = input(false);
+  allExpanded = input(false);
+  expandCollapse = output<void>();
   titleKey = input<string>("");
   selectorTooltipKey = input<string>("");
   itemName = input<string | undefined>(undefined);

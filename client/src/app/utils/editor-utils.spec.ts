@@ -1,9 +1,11 @@
 import {
   ExpanderStateManager,
+  firstByName,
   getNextSelectionAfterDelete,
   isEntityNameUnique,
   mapToSelectItems,
   NamedEntity,
+  showEmptyEditor,
 } from "./editor-utils";
 
 describe("editor-utils", () => {
@@ -94,6 +96,40 @@ describe("editor-utils", () => {
       ];
       const result = mapToSelectItems(items);
       expect(result).toEqual([{ id: "", name: "" }]);
+    });
+  });
+
+  describe("firstByName", () => {
+    it("gives the record that is first in the switcher", () => {
+      const list = [
+        { entity_id: "1", name: "Race 10" },
+        { entity_id: "2", name: "Race 2" },
+      ];
+      expect(firstByName(list)).toBe(list[1]);
+      expect(firstByName(list)!.entity_id).toBe(mapToSelectItems(list)[0].id);
+    });
+
+    it("gives nothing for an empty or missing list", () => {
+      expect(firstByName([])).toBeUndefined();
+      expect(firstByName(undefined)).toBeUndefined();
+    });
+  });
+
+  describe("showEmptyEditor", () => {
+    it("clears the selection and stops loading, saving and editing", () => {
+      const host: any = {
+        selectedTeam: { name: "A" },
+        selectedTeamId: "a",
+        isEditMode: true,
+        isLoading: true,
+        isSaving: true,
+        cdr: { detectChanges: jasmine.createSpy("detectChanges") },
+      };
+      showEmptyEditor(host, "selectedTeam", "selectedTeamId");
+      expect(host.selectedTeam).toBeUndefined();
+      expect(host.selectedTeamId).toBe("");
+      expect(host.isEditMode || host.isLoading || host.isSaving).toBeFalse();
+      expect(host.cdr.detectChanges).toHaveBeenCalled();
     });
   });
 

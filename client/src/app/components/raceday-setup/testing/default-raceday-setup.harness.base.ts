@@ -16,7 +16,6 @@ export abstract class DefaultRacedaySetupHarnessBase {
     sortByRankingBtn: "#rdl-sort-elo",
     viewRosterBtn: "#rdl-roster",
     startBtn: "#start-race-btn",
-    raceCard: ".rdl-fmt",
     dropdownTrigger:
       "app-custom-select[aria-labelledby='rdl-race-select-label'] .custom-select-trigger",
     optionsMenu: '[data-testid="setup-menu-settings"]',
@@ -41,7 +40,6 @@ export abstract class DefaultRacedaySetupHarnessBase {
   abstract doubleClickUnselectedDriver(index: number): Promise<void>;
   abstract clickUnselectedDriver(index: number): Promise<void>;
   abstract clickSelectedDriver(index: number): Promise<void>;
-  abstract getRaceCardCount(): Promise<number>;
   abstract clickRaceDropdown(): Promise<void>;
   abstract selectSeason(name: string): Promise<void>;
   abstract openOptionsMenu(): Promise<void>;

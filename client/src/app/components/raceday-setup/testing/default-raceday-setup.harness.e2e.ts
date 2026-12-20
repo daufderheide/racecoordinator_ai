@@ -35,9 +35,6 @@ export class DefaultRacedaySetupHarnessE2e implements DefaultRacedaySetupHarness
   private get selectedDrivers() {
     return this.locator.locator(this.base.selectors.laneDriver);
   }
-  private get raceCards() {
-    return this.locator.locator(this.base.selectors.raceCard);
-  }
   private get dropdownTrigger() {
     return this.locator.locator(this.base.selectors.dropdownTrigger);
   }
@@ -123,11 +120,6 @@ export class DefaultRacedaySetupHarnessE2e implements DefaultRacedaySetupHarness
 
   async clickSelectedDriver(index: number): Promise<void> {
     await this.selectedDrivers.nth(index).click();
-  }
-
-  async getRaceCardCount(): Promise<number> {
-    await this.raceCards.first().waitFor({ state: "attached" });
-    return await this.raceCards.count();
   }
 
   async clickRaceDropdown(): Promise<void> {

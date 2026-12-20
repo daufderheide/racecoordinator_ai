@@ -191,3 +191,202 @@
   font-size: 0.85rem;
   color: #7c8aa0;
 }
+
+/* --------------------------------------------------------------------------
+   The same controls in every editor: add, remove, manage, on/off, name
+   -------------------------------------------------------------------------- */
+
+/* Adds something to a list in the card: dashed, with a plus. */
+.card-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 18px;
+  font: 600 14px var(--app-font-family);
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.06);
+  border: 1px dashed rgba(56, 189, 248, 0.45);
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.card-add-btn.wide {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.card-add-btn:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: #38bdf8;
+}
+
+.card-add-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.card-add-btn .material-icons {
+  font-size: 20px;
+}
+
+/* Takes something out of a list: the red bin. */
+.card-remove-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: #ef4444;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.card-remove-btn:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.card-remove-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.card-remove-btn .material-icons {
+  font-size: 19px;
+}
+
+/* Opens a window to manage the choices (labels, own fields). */
+.card-manage-btn {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 5px 12px;
+  font: 600 13px var(--app-font-family);
+  color: #38bdf8;
+  background: transparent;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.card-manage-btn:hover {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: #38bdf8;
+}
+
+.card-manage-btn .material-icons {
+  font-size: 16px;
+}
+
+/* On / off: a switch, with an optional hint below its label. */
+.sections-wrapper .checkbox-container {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "switch label"
+    "switch hint";
+  align-items: center;
+  align-content: center;
+  column-gap: 14px;
+  row-gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 7px 0;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
+  box-sizing: border-box;
+}
+
+.sections-wrapper .checkbox-container:not(:has(.switch-hint)) {
+  grid-template-areas: "switch label";
+  row-gap: 0;
+}
+
+.sections-wrapper .checkbox-container .checkbox-label {
+  grid-area: label;
+  font: 700 13px/1.25 var(--app-font-family);
+  letter-spacing: 0.8px;
+  color: #e2e8f0;
+}
+
+.sections-wrapper .checkbox-container .switch-hint {
+  grid-area: hint;
+  font-size: 12.5px;
+  color: #7c8aa0;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.sections-wrapper .checkbox-container .checkmark {
+  grid-area: switch;
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.8);
+  box-shadow: none;
+}
+
+.sections-wrapper .checkbox-container .checkmark:after {
+  display: block;
+  left: 2px;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 50%;
+  background: #64748b;
+  transform: none;
+  transition: left 0.15s;
+}
+
+.sections-wrapper .checkbox-container input:checked ~ .checkmark {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  box-shadow: none;
+}
+
+.sections-wrapper .checkbox-container input:checked ~ .checkmark:after {
+  left: 20px;
+  background: #0f172a;
+}
+
+.sections-wrapper .checkbox-container:hover input ~ .checkmark {
+  border-color: #38bdf8;
+}
+
+.sections-wrapper .checkbox-container input:focus-visible ~ .checkmark {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* Buttons use the app's font, also inside shared parts (Play, Copy, ...). */
+.preview-panel ::ng-deep button {
+  font-family: var(--app-font-family);
+}
+
+/* The record's name: same size and place in every editor. */
+.editor-panel .editor-section.fixed-header {
+  gap: 14px;
+  margin: 28px 0 20px;
+}
+
+.editor-panel .fixed-header > .section-label {
+  margin: 0;
+  font: 700 15px/1.2 var(--app-font-family);
+}
+
+.editor-panel .fixed-header > input[type="text"] {
+  height: 40px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 1rem;
+}

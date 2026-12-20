@@ -18,6 +18,7 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import {
@@ -54,7 +55,7 @@ import { RaceMediaClipboardService } from "@app/services/race-media-clipboard.se
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
-import { mapToSelectItems } from "@app/utils/editor-utils";
+import { mapToSelectItems, showEmptyEditor } from "@app/utils/editor-utils";
 import {
   applyBestLapLevel,
   BestLapLevel,
@@ -124,6 +125,7 @@ import {
   templateUrl: "./race-editor.component.html",
   styleUrls: ["./race-editor.component.css"],
   imports: [
+    EditorEmptyComponent,
     AcknowledgementModalComponent,
     AudioSelectorComponent,
     AutoSelectDefaultDirective,
@@ -311,6 +313,13 @@ export class RaceEditorComponent
   onAddNewRace() {
     RaceEditorUiHelper.onAddNewRace(this);
   }
+
+  get isEmpty(): boolean {
+    return !this.isLoading && !this.isSaving && this.allRaces.length === 0;
+  }
+
+  readonly showEmpty = () =>
+    showEmptyEditor(this, "selectedRace", "selectedRaceId");
 
   startNewRace() {
     RaceEditorPersistenceHelper.startNewRace(this);

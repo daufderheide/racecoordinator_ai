@@ -1,3 +1,4 @@
+@import "../shared/editor-card-layout.css";
 :host {
   display: block;
   width: 100vw;
@@ -18,16 +19,28 @@
   display: flex;
   flex-direction: column;
   background-color: #0f172a;
-  background-image: 
-    radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.15), transparent 40%),
-    radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 40%),
+  background-image:
+    radial-gradient(
+      circle at 15% 50%,
+      rgba(56, 189, 248, 0.15),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 85% 30%,
+      rgba(139, 92, 246, 0.15),
+      transparent 40%
+    ),
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+  background-size:
+    100% 100%,
+    100% 100%,
+    30px 30px,
+    30px 30px;
   overflow: hidden;
 }
 
-@import '../shared/shared-editor-layout.css';
+@import "../shared/shared-editor-layout.css";
 
 /* Editor Panel (Left) */
 .editor-panel {
@@ -212,8 +225,6 @@
   cursor: pointer;
   color-scheme: dark;
 }
-
-
 
 /* Fuel Graphs Styling */
 .fuel-graphs-container {
@@ -433,7 +444,9 @@
   stroke: #ffffff;
   stroke-width: 2.5px;
   cursor: grab;
-  transition: r 0.1s ease, fill 0.1s ease;
+  transition:
+    r 0.1s ease,
+    fill 0.1s ease;
   filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.7));
 }
 
@@ -582,7 +595,6 @@
   padding: 24px 0 0 24px;
 }
 
-
 .sections-wrapper {
   flex: 1;
   overflow-y: auto;
@@ -625,7 +637,6 @@
   pointer-events: auto !important;
   cursor: pointer !important;
 }
-
 
 .section-header {
   display: flex;
@@ -720,8 +731,6 @@
   border-color: #38bdf8;
   box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
 }
-
-
 
 /* RHS Label Overrides (matching Arduino Editor style) */
 .preview-panel label {
@@ -916,7 +925,9 @@
   cursor: help;
   margin-left: 8px;
   vertical-align: middle;
-  transition: background 0.2s, box-shadow 0.2s;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
   position: relative;
   user-select: none;
 }
@@ -944,7 +955,9 @@
   z-index: 100;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
   pointer-events: none;
   font-weight: 400;
@@ -1122,12 +1135,12 @@
   flex-shrink: 0;
 }
 
-.checkbox-container:hover input~.checkmark {
+.checkbox-container:hover input ~ .checkmark {
   background-color: rgba(255, 255, 255, 0.2);
   border-color: rgba(56, 189, 248, 0.5);
 }
 
-.checkbox-container input:checked~.checkmark {
+.checkbox-container input:checked ~ .checkmark {
   background-color: #38bdf8;
   border-color: #38bdf8;
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
@@ -1146,7 +1159,7 @@
   transform: rotate(45deg);
 }
 
-.checkbox-container input:checked~.checkmark:after {
+.checkbox-container input:checked ~ .checkmark:after {
   display: block;
 }
 
@@ -1324,98 +1337,22 @@
   align-items: stretch;
 }
 
-.sections-wrapper .checkbox-container {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas:
-    "switch label"
-    "switch hint";
-  align-items: center;
-  align-content: center;
-  column-gap: 14px;
-  row-gap: 2px;
-  width: 100%;
-  height: 100%;
-  padding: 7px 0;
-  border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
-  box-sizing: border-box;
-}
-
-.sections-wrapper .config-row:has(> .config-section:not(.checkbox-section), > .editor-section) {
+.sections-wrapper
+  .config-row:has(> .config-section:not(.checkbox-section), > .editor-section) {
   align-items: end;
 }
 
-.sections-wrapper .config-row:has(> .config-section:not(.checkbox-section), > .editor-section) > .checkbox-section,
+.sections-wrapper
+  .config-row:has(> .config-section:not(.checkbox-section), > .editor-section)
+  > .checkbox-section,
 .card-fields:not(.switches) > .checkbox-section:not(.full) {
   align-self: end;
 }
 
-.sections-wrapper .checkbox-container:not(:has(.switch-hint)) {
-  grid-template-areas: "switch label";
-  row-gap: 0;
-}
-
-.sections-wrapper .checkbox-container .checkbox-label {
-  grid-area: label;
-  font: 700 13px/1.25 var(--app-font-family);
-  letter-spacing: 0.8px;
-  color: #e2e8f0;
-}
-
-.sections-wrapper .checkbox-container .switch-hint {
-  grid-area: hint;
-  font-size: 12.5px;
-  color: #7c8aa0;
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 400;
-}
-
-.sections-wrapper .checkbox-container .checkmark {
-  grid-area: switch;
-  width: 40px;
-  height: 22px;
-  border-radius: 11px;
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  background: rgba(15, 23, 42, 0.8);
-  box-shadow: none;
-}
-
-.sections-wrapper .checkbox-container .checkmark:after {
-  display: block;
-  left: 2px;
-  top: 2px;
-  width: 16px;
-  height: 16px;
-  border: none;
-  border-radius: 50%;
-  background: #64748b;
-  transform: none;
-  transition: left 0.15s;
-}
-
-.sections-wrapper .checkbox-container input:checked ~ .checkmark {
-  background: #38bdf8;
-  border-color: #38bdf8;
-  box-shadow: none;
-}
-
-.sections-wrapper .checkbox-container input:checked ~ .checkmark:after {
-  left: 20px;
-  background: #0f172a;
-}
-
-.sections-wrapper .checkbox-container:hover input ~ .checkmark {
-  border-color: #38bdf8;
-}
-
-.sections-wrapper .checkbox-container input:focus-visible ~ .checkmark {
-  outline: 2px solid #38bdf8;
-  outline-offset: 2px;
-}
-
 /* Read-only: the values stay readable, only the controls are locked. */
-.preview-panel.read-only .sections-wrapper input:not([type="button"]):not([type="submit"]),
+.preview-panel.read-only
+  .sections-wrapper
+  input:not([type="button"]):not([type="submit"]),
 .preview-panel.read-only .sections-wrapper select,
 .preview-panel.read-only .sections-wrapper app-custom-select,
 .preview-panel.read-only .sections-wrapper .checkbox-container,
@@ -1425,12 +1362,24 @@
 }
 
 .preview-panel.read-only .sections-wrapper .checkbox-container.disabled,
-.preview-panel.read-only .sections-wrapper .checkbox-container input:disabled ~ .checkmark,
-.preview-panel.read-only .sections-wrapper .checkbox-container input:disabled ~ .checkbox-label {
+.preview-panel.read-only
+  .sections-wrapper
+  .checkbox-container
+  input:disabled
+  ~ .checkmark,
+.preview-panel.read-only
+  .sections-wrapper
+  .checkbox-container
+  input:disabled
+  ~ .checkbox-label {
   opacity: 1;
 }
 
-.preview-panel.read-only .sections-wrapper .checkbox-container input:disabled ~ .checkmark {
+.preview-panel.read-only
+  .sections-wrapper
+  .checkbox-container
+  input:disabled
+  ~ .checkmark {
   opacity: 0.75;
 }
 

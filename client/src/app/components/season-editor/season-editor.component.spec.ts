@@ -48,6 +48,9 @@ import { SeasonEditorHarness } from "./testing/season-editor.harness";
   `,
 })
 class MockEditorTitleComponent {
+  showExpandCollapse = input(false);
+  allExpanded = input(false);
+  expandCollapse = output<void>();
   titleKey = input<string>("");
   itemName = input<string | undefined>(undefined);
   items = input<{ id: string; name: string }[]>([]);
@@ -196,6 +199,10 @@ describe("SeasonEditorComponent", () => {
 
     fixture = TestBed.createComponent(SeasonEditorComponent);
     component = fixture.componentInstance;
+    fixture.detectChanges();
+    // Most tests work on a season that was just made with the + button.
+    component.startNewSeason();
+    (component as any).isPreservingEditModeOnNavigation = false;
     fixture.detectChanges();
   });
 
@@ -1633,7 +1640,7 @@ describe("SeasonEditorComponent", () => {
       const addBtn = fixture.nativeElement.querySelector("#btn-add-race");
       expect(addBtn).toBeNull();
 
-      const removeBtn = fixture.nativeElement.querySelector(".btn-remove-race");
+      const removeBtn = fixture.nativeElement.querySelector(".card-remove-btn");
       expect(removeBtn).toBeNull();
     }));
 
@@ -1902,7 +1909,7 @@ describe("SeasonEditorComponent", () => {
       expect(dataService.deleteSeason).not.toHaveBeenCalled();
     });
 
-    it("should start new season if last remaining season is deleted", fakeAsync(() => {
+    it("should show the empty screen if last remaining season is deleted", fakeAsync(() => {
       const dataService = TestBed.inject(DataService);
       spyOn(dataService, "deleteSeason").and.returnValue(of({}));
       spyOn(component, "startNewSeason").and.callThrough();
@@ -1922,7 +1929,8 @@ describe("SeasonEditorComponent", () => {
       tick(200);
 
       expect(dataService.deleteSeason).toHaveBeenCalledWith("s1");
-      expect(component.startNewSeason).toHaveBeenCalled();
+      expect(component.startNewSeason).not.toHaveBeenCalled();
+      expect(component.isEmpty).toBeTrue();
     }));
 
     it("should disable undo/redo and keyboard shortcuts in read-only mode, and enable in edit mode", () => {

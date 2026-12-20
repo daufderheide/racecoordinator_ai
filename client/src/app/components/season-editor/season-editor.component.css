@@ -119,23 +119,6 @@
   color: #38bdf8;
 }
 
-.btn-add-race {
-  padding: 8px 16px;
-  background: #0284c7;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: background 0.2s;
-  white-space: nowrap;
-}
-
-.btn-add-race:hover {
-  background: #0369a1;
-}
-
 .empty-standings,
 .empty-races {
   padding: 20px;
@@ -330,22 +313,6 @@
 .race-date {
   color: #94a3b8;
   font-size: 0.9rem;
-}
-
-.btn-remove-race {
-  padding: 4px 10px;
-  background: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 600;
-  transition: background 0.2s;
-}
-
-.btn-remove-race:hover {
-  background: rgba(239, 68, 68, 0.4);
 }
 
 .expander-body {

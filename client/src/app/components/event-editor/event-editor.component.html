@@ -8,10 +8,16 @@
     [items]="eventSelectItems"
     [selectedId]="selectedEventId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
+    [showEdit]="!isEmpty"
+    [showExpandCollapse]="!isEmpty"
+    [allExpanded]="nav.allOpen"
+    (expandCollapse)="nav.toggleAll()"
+    [showItemNav]="!isEmpty"
+    [showUndo]="!isEmpty"
+    [showRedo]="!isEmpty"
+    [showCopy]="!isEmpty"
+    [showDelete]="!isEmpty"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
     [disabledCopy]="!isConfigValid() || isSaving"
     [disabledDelete]="
       !editingEvent ||
@@ -30,7 +36,14 @@
   >
   </app-editor-title>
 
-  @if (!isLoading) {
+  @if (isEmpty) {
+    <app-editor-empty
+      icon="event"
+      textKey="EDITOR_EMPTY_EVENT"
+      createKey="EDITOR_EMPTY_EVENT_NEW"
+      (create)="startNewEvent()"
+    ></app-editor-empty>
+  } @else if (!isLoading) {
     <div class="content-split">
       <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
@@ -251,8 +264,16 @@
                         </div>
 
                         @if (isEditMode) {
-                          <button class="btn-remove" (click)="removeRace(idx)">
-                            {{ "EE_BTN_REMOVE_RACE" | translate }}
+                          <button
+                            type="button"
+                            class="card-remove-btn"
+                            (click)="removeRace(idx)"
+                            [title]="'EE_BTN_REMOVE_RACE' | translate"
+                            [attr.aria-label]="'EE_BTN_REMOVE_RACE' | translate"
+                          >
+                            <span class="material-icons" aria-hidden="true"
+                              >delete</span
+                            >
                           </button>
                         }
                       </div>
@@ -262,7 +283,8 @@
                 @if (isEditMode) {
                   <button
                     id="btn-add-race"
-                    class="btn-add-race"
+                    type="button"
+                    class="card-add-btn wide"
                     (click)="openAddRaceModal()"
                   >
                     <span class="material-icons" aria-hidden="true">add</span>

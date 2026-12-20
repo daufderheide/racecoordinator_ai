@@ -21,130 +21,95 @@ import { TranslationService } from "@app/services/translation.service";
 
 import {
   activeRace,
-  raceChoices,
+  eventFacts,
   RacedayLayoutHost,
-  raceFacts,
-  raceKindImage,
+  raceDetails,
   startBlocker,
 } from "./raceday-layout";
 
-/** Race picture cards, then every format and event, then the season. */
+/** Picks the race or event, with its details below (like the old page). */
 @Component({
   standalone: true,
-  selector: "app-rdl-race-picker",
+  selector: "app-rdl-race-box",
   styleUrls: ["./raceday-layouts.css"],
-  styles: [":host:host{display:block;flex:none;padding:0;overflow:visible}"],
+  styles: [":host:host{display:block;flex:none;padding:12px;overflow:visible}"],
   imports: [TranslatePipe, CustomSelectComponent, CustomOptionComponent],
   template: `
-    <div
-      class="rdl-formats"
-      [class.rdl-shrink]="shrink()"
-      [style.grid-template-columns]="columns()"
-    >
-      @for (race of cards(); track race.entity_id; let i = $index) {
+    <div class="rdl-box-head">
+      <span class="rdl-label" id="rdl-race-select-label">{{
+        "RDL_RACE_OR_EVENT" | translate
+      }}</span>
+      @if (host().selectedRace) {
         <button
           type="button"
-          class="rdl-fmt"
-          [class.active]="isActive(race)"
-          [attr.aria-pressed]="isActive(race)"
-          [style.background-image]="'url(' + image(race) + ')'"
-          [title]="race.name"
-          (click)="host().selectRace(race)"
+          class="rdl-edit-link"
+          id="rdl-edit-race"
+          [title]="'RDS_TOOLTIP_EDIT_RACE' | translate"
+          (click)="host().editSelectedRace()"
         >
-          @if (isActive(race)) {
-            <span class="material-icons rdl-fmt-check" aria-hidden="true"
-              >check_circle</span
-            >
-          }
-          <span class="rdl-fmt-text">
-            <span class="rdl-fmt-name">{{ race.name }}</span>
-            <span class="rdl-fmt-sub">{{ host().getTrackName(race) }}</span>
-          </span>
+          <span class="material-icons" aria-hidden="true">edit</span
+          >{{ "RDL_EDIT" | translate }}
         </button>
       }
     </div>
-    <div class="rdl-select-row">
-      <div class="rdl-select-col">
-        <div class="rdl-label" id="rdl-race-select-label">
-          {{ "RDL_RACE_OR_EVENT" | translate }}
-        </div>
-        <app-custom-select
-          class="rdl-select"
-          aria-labelledby="rdl-race-select-label"
-          [value]="selectedId()"
-          [extendToPageBottom]="true"
-          [title]="'RDS_TOOLTIP_RACE_SELECTOR' | translate"
-          (change)="pick($event)"
+    <app-custom-select
+      class="rdl-select"
+      aria-labelledby="rdl-race-select-label"
+      [value]="selectedId()"
+      [extendToPageBottom]="true"
+      [title]="'RDS_TOOLTIP_RACE_SELECTOR' | translate"
+      (change)="pick($event)"
+    >
+      @for (race of host().races; track race.entity_id) {
+        <app-custom-option [value]="'race:' + race.entity_id">{{
+          race.name
+        }}</app-custom-option>
+      }
+      @for (ev of host().events ?? []; track ev.entity_id) {
+        <app-custom-option [value]="'event:' + ev.entity_id"
+          >{{ "RDL_EVENT_PREFIX" | translate }} {{ ev.name }}</app-custom-option
         >
-          @for (race of host().races; track race.entity_id) {
-            <app-custom-option [value]="'race:' + race.entity_id">{{
-              race.name
-            }}</app-custom-option>
-          }
-          @for (ev of events(); track ev.entity_id) {
-            <app-custom-option [value]="'event:' + ev.entity_id"
-              >{{ "RDL_EVENT_PREFIX" | translate }}
-              {{ ev.name }}</app-custom-option
-            >
-          }
-        </app-custom-select>
-      </div>
-      <div class="rdl-select-col">
-        <div class="rdl-label" id="rdl-season-select-label">
-          {{ "RDL_SEASON" | translate }}
-        </div>
-        <app-custom-select
-          class="rdl-select"
-          aria-labelledby="rdl-season-select-label"
-          [value]="host().selectedSeason?.entity_id ?? ''"
-          [title]="'RDL_SEASON' | translate"
-          (change)="pickSeason($event)"
-        >
-          <app-custom-option value="">{{
-            "RDL_NO_SEASON" | translate
-          }}</app-custom-option>
-          @for (season of host().seasons; track season.entity_id) {
-            <app-custom-option [value]="season.entity_id">{{
-              season.name
-            }}</app-custom-option>
-          }
-        </app-custom-select>
-      </div>
-    </div>
+      }
+    </app-custom-select>
+    @if (host().isEventMode && host().selectedEvent) {
+      <ul class="rdl-facts">
+        @for (fact of facts(); track fact.text) {
+          <li>
+            <span class="material-icons" aria-hidden="true">{{
+              fact.icon
+            }}</span
+            ><span>{{ fact.text }}</span>
+          </li>
+        }
+      </ul>
+    } @else if (host().selectedRace) {
+      <dl class="rdl-details">
+        @for (d of details(); track d.labelKey) {
+          <div>
+            <dt>{{ d.labelKey | translate }}</dt>
+            <dd [title]="d.value">{{ d.value }}</dd>
+          </div>
+        }
+      </dl>
+    } @else {
+      <p class="rdl-empty-note">{{ "RDL_PICK_A_RACE" | translate }}</p>
+    }
   `,
 })
-export class RdlRacePickerComponent {
+export class RdlRaceBoxComponent {
   host = input.required<RacedayLayoutHost>();
-  /** How many picture cards to show. */
-  count = input(4);
-  /** Cards per row. */
-  perRow = input(2);
-  /** On short windows, show only the first row of cards. */
-  shrink = input(false);
+  private readonly t = inject(TranslationService);
 
-  cards(): Race[] {
-    return raceChoices(this.host(), this.count());
+  details() {
+    return raceDetails(this.host(), this.t);
   }
 
-  columns(): string {
-    return `repeat(${this.perRow()}, minmax(0, 1fr))`;
-  }
-
-  image(race: Race): string {
-    return raceKindImage(race);
-  }
-
-  events(): any[] {
-    return (this.host() as any).events || [];
-  }
-
-  isActive(race: Race): boolean {
-    const h: any = this.host();
-    return !h.isEventMode && h.selectedRace?.entity_id === race.entity_id;
+  facts() {
+    return eventFacts(this.host(), this.t);
   }
 
   selectedId(): string {
-    const h: any = this.host();
+    const h = this.host();
     if (h.isEventMode && h.selectedEvent) {
       return "event:" + h.selectedEvent.entity_id;
     }
@@ -152,52 +117,67 @@ export class RdlRacePickerComponent {
   }
 
   pick(value: string): void {
-    const h: any = this.host();
+    const h = this.host();
     const [kind, id] = String(value || "").split(":");
     if (kind === "race") {
-      const race = h.races.find((r: Race) => r.entity_id === id);
+      const race = h.races.find((r) => r.entity_id === id);
       if (race) h.selectRace(race);
     } else if (kind === "event") {
-      const ev = this.events().find((e) => e.entity_id === id);
-      if (ev) h.selectEvent(ev);
+      const ev = h.events?.find((e) => e.entity_id === id);
+      if (ev) h.selectEvent?.(ev);
     }
-  }
-
-  pickSeason(id: string): void {
-    const season = this.host().seasons.find((s) => s.entity_id === id);
-    this.host().selectSeason(season);
   }
 }
 
-/** "What happens" with the selected race, in plain words. */
+/** Picks the season this race counts for. */
 @Component({
   standalone: true,
-  selector: "app-rdl-race-facts",
+  selector: "app-rdl-season-select",
   styleUrls: ["./raceday-layouts.css"],
   styles: [":host:host{display:block;flex:none;padding:0;overflow:visible}"],
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, CustomSelectComponent, CustomOptionComponent],
   template: `
-    <ul class="rdl-facts">
-      @for (fact of facts(); track fact.text) {
-        <li>
-          <span class="material-icons" aria-hidden="true">{{ fact.icon }}</span
-          ><span>{{ fact.text }}</span>
-        </li>
-      } @empty {
-        <li>
-          <span class="material-icons" aria-hidden="true">info</span
-          ><span>{{ "RDL_PICK_A_RACE" | translate }}</span>
-        </li>
+    <div class="rdl-box-head">
+      <span class="rdl-label" id="rdl-season-select-label">{{
+        "RDL_SEASON" | translate
+      }}</span>
+      @if (host().selectedSeason) {
+        <button
+          type="button"
+          class="rdl-edit-link"
+          id="rdl-edit-season"
+          [title]="'RDS_BTN_EDIT_SEASON' | translate"
+          (click)="host().editSelectedSeason()"
+        >
+          <span class="material-icons" aria-hidden="true">edit</span
+          >{{ "RDL_EDIT" | translate }}
+        </button>
       }
-    </ul>
+    </div>
+    <app-custom-select
+      class="rdl-select"
+      aria-labelledby="rdl-season-select-label"
+      [value]="host().selectedSeason?.entity_id ?? ''"
+      [title]="'RDL_SEASON' | translate"
+      (change)="pick($event)"
+    >
+      <app-custom-option value="">{{
+        "RDL_NO_SEASON" | translate
+      }}</app-custom-option>
+      @for (season of host().seasons; track season.entity_id) {
+        <app-custom-option [value]="season.entity_id">{{
+          season.name
+        }}</app-custom-option>
+      }
+    </app-custom-select>
   `,
 })
-export class RdlRaceFactsComponent {
+export class RdlSeasonSelectComponent {
   host = input.required<RacedayLayoutHost>();
-  private readonly t = inject(TranslationService);
 
-  facts() {
-    return raceFacts(this.host(), this.t);
+  pick(id: string): void {
+    const season = this.host().seasons.find((s) => s.entity_id === id);
+    this.host().selectSeason(season);
   }
 }
 
@@ -429,13 +409,13 @@ export class RdlLabelFilterComponent {
   host = input.required<RacedayLayoutHost>();
 }
 
-/** Which tab the standings panel shows; remembered on this PC. */
+/** Which tab shows below the season; remembered on this PC. */
 export type RdlRankTab = "season" | "elo" | "projections";
 const RANK_TAB_KEY = "rcai.raceday.rankTab";
 
 /**
- * The season's standings, ELO rankings, and pre-race projections, as tabs.
- * Season is shown by default when a season is picked; the choice is remembered.
+ * The season's standings, the driver rankings and the pre-race projections, as
+ * tabs. Follows the season until the user picks a tab; then that is remembered.
  */
 @Component({
   standalone: true,
@@ -449,8 +429,6 @@ const RANK_TAB_KEY = "rcai.raceday.rankTab";
     SeasonSummaryComponent,
     EloSummaryComponent,
     ProjectionSummaryComponent,
-    CustomSelectComponent,
-    CustomOptionComponent,
   ],
   template: `
     <div class="rdl-tabs" role="tablist">
@@ -497,29 +475,11 @@ const RANK_TAB_KEY = "rcai.raceday.rankTab";
           <app-season-summary
             [season]="host().selectedSeason"
             [standings]="host().seasonStandings"
+            [showName]="false"
             [compact]="true"
-            [showEdit]="true"
-            (edit)="host().editSelectedSeason()"
           ></app-season-summary>
         } @else {
           <p class="rdl-empty-note">{{ "RDL_NO_SEASON_NOTE" | translate }}</p>
-          @if (host().seasons.length) {
-            <app-custom-select
-              class="rdl-select"
-              [value]="''"
-              [title]="'RDL_SEASON' | translate"
-              (change)="pickSeason($event)"
-            >
-              <app-custom-option value="">{{
-                "RDL_NO_SEASON" | translate
-              }}</app-custom-option>
-              @for (season of host().seasons; track season.entity_id) {
-                <app-custom-option [value]="season.entity_id">{{
-                  season.name
-                }}</app-custom-option>
-              }
-            </app-custom-select>
-          }
         }
       } @else if (tab() === "elo") {
         <app-elo-summary
@@ -547,7 +507,6 @@ export class RdlStandingsComponent implements OnDestroy {
   host = input.required<RacedayLayoutHost>();
   private readonly help = inject(HelpService, { optional: true });
   private readonly t = inject(TranslationService);
-  /** The tab the user picked, or null to follow the season. */
   private readonly picked = signal<RdlRankTab | null>(readRankTab());
 
   constructor() {
@@ -602,11 +561,6 @@ export class RdlStandingsComponent implements OnDestroy {
     const match = h.selectedParticipants.find((p) => p.entity_id === driverId);
     return match ? h.getLocalizedName(match) : fallbackName;
   };
-
-  pickSeason(id: string): void {
-    const season = this.host().seasons.find((s) => s.entity_id === id);
-    this.host().selectSeason(season);
-  }
 }
 
 function readRankTab(): RdlRankTab | null {

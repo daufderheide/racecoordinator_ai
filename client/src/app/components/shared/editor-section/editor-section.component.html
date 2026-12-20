@@ -114,7 +114,9 @@
     </div>
     @if (isOpen()) {
       <div class="section-content card-body">
-        <ng-container [ngTemplateOutlet]="bodySlot"></ng-container>
+        <fieldset class="card-lock" [disabled]="locked()">
+          <ng-container [ngTemplateOutlet]="bodySlot"></ng-container>
+        </fieldset>
       </div>
     }
   </div>

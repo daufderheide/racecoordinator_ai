@@ -51,6 +51,8 @@ class MockImageSelectorComponent {
   `,
 })
 class MockEditorTitleComponent {
+  allExpanded = input(false);
+  expandCollapse = output<void>();
   titleKey = input<string>("");
   showPreviewBadge = input<boolean>(false);
   itemName = input<string | undefined>(undefined);
@@ -252,12 +254,18 @@ describe("CarEditorComponent", () => {
       await fixture.whenStable();
     }
 
-    it("creates a car when there are none", async () => {
+    it("offers to make the first car, without creating one unasked", async () => {
       await setUp(null);
       dataService.getCars.and.returnValue(of([]));
       dataService.createCar.calls.reset();
       component.loadData();
       await fixture.whenStable();
+      fixture.detectChanges();
+      expect(dataService.createCar).not.toHaveBeenCalled();
+      expect(component.isEmpty).toBeTrue();
+      expect(component.isEditMode).toBeFalse();
+
+      fixture.nativeElement.querySelector("#editor-empty button").click();
       expect(dataService.createCar).toHaveBeenCalledTimes(1);
       const sent = dataService.createCar.calls.mostRecent().args[0];
       expect(sent.entity_id).toBe("new");
@@ -456,14 +464,16 @@ describe("CarEditorComponent", () => {
       expect(component.selectedCarId).toBeTruthy();
     });
 
-    it("creates a new car after deleting the last one", () => {
+    it("shows the empty screen after deleting the last one", () => {
       component.allCars = [
         component.allCars.find((c) => c.entity_id === "c1")!,
       ];
       dataService.createCar.calls.reset();
       component.onDeleteCar();
       component.onConfirmDelete();
-      expect(dataService.createCar).toHaveBeenCalledTimes(1);
+      expect(dataService.createCar).not.toHaveBeenCalled();
+      expect(component.isEmpty).toBeTrue();
+      expect(component.selectedCar).toBeUndefined();
     });
   });
 

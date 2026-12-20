@@ -15,6 +15,7 @@ import { ConfirmationModalComponent } from "@app/components/shared/confirmation-
 import { DriverAudioConfigComponent } from "@app/components/shared/driver-audio-config/driver-audio-config.component";
 import { DriverExportModalComponent } from "@app/components/shared/driver-export-modal/driver-export-modal.component";
 import { DriverLabelManagerModalComponent } from "@app/components/shared/driver-label-manager-modal/driver-label-manager-modal.component";
+import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
@@ -44,6 +45,7 @@ import { TranslationService } from "@app/services/translation.service";
 import { createTTSContext, mockTTSContext } from "@app/utils/audio";
 import { getContrastColor } from "@app/utils/color.utils";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
+import { showEmptyEditor } from "@app/utils/editor-utils";
 
 import { DriverClubIdComponent } from "./driver-club-id/driver-club-id.component";
 import {
@@ -103,6 +105,7 @@ export { DriverAudioSlot } from "./driver-editor.helper";
   templateUrl: "./driver-editor.component.html",
   styleUrls: ["./driver-editor.component.css"],
   imports: [
+    EditorEmptyComponent,
     AutoSelectDefaultDirective,
     EditorTitleComponent,
     EditorPanelToggleComponent,
@@ -631,8 +634,10 @@ export class DriverEditorComponent
       this.initialLastEditedId,
       this.navigationService.getLastEditedId("driver"),
     );
-    if (resolved.isNew || !resolved.target) {
+    if (resolved.isNew) {
       this.startNewDriver();
+    } else if (!resolved.target) {
+      this.showEmpty();
     } else {
       this.selectDriver(resolved.target);
       this.isEditMode = false;
@@ -819,6 +824,13 @@ export class DriverEditorComponent
       this.startNewDriver();
     }
   }
+
+  get isEmpty(): boolean {
+    return !this.isLoading && !this.isSaving && this.allDrivers.length === 0;
+  }
+
+  readonly showEmpty = () =>
+    showEmptyEditor(this, "selectedDriver", "selectedDriverId");
 
   startNewDriver() {
     this.isSaving = true;

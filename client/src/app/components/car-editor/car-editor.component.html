@@ -9,10 +9,16 @@
     [items]="carSelectItems"
     [selectedId]="selectedCarId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
+    [showEdit]="!isEmpty"
+    [showExpandCollapse]="!isEmpty"
+    [allExpanded]="nav.allOpen"
+    (expandCollapse)="nav.toggleAll()"
+    [showItemNav]="!isEmpty"
+    [showUndo]="!isEmpty"
+    [showRedo]="!isEmpty"
+    [showCopy]="!isEmpty"
+    [showDelete]="!isEmpty"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
     [disabledCopy]="!isConfigValid() || isSaving"
     [disabledDelete]="!selectedCar || isSaving"
     [copyDisabledTooltipKey]="'CE_TOOLTIP_COPY_DISABLED'"
@@ -55,7 +61,14 @@
     </div>
   </app-editor-title>
 
-  @if (editingCar) {
+  @if (isEmpty) {
+    <app-editor-empty
+      icon="directions_car"
+      textKey="EDITOR_EMPTY_CAR"
+      createKey="EDITOR_EMPTY_CAR_NEW"
+      (create)="startNewCar()"
+    ></app-editor-empty>
+  } @else if (editingCar) {
     <div class="content-split">
       <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
@@ -269,13 +282,13 @@
                         <span class="checkbox-label">{{
                           "CE_LABEL_MODIFIED" | translate
                         }}</span>
+                        <span class="switch-hint">{{
+                          (editingCar.modified
+                            ? "CE_MODIFIED_YES"
+                            : "CE_MODIFIED_NO"
+                          ) | translate
+                        }}</span>
                       </label>
-                      <span class="modified-hint">{{
-                        (editingCar.modified
-                          ? "CE_MODIFIED_YES"
-                          : "CE_MODIFIED_NO"
-                        ) | translate
-                      }}</span>
                     </div>
                   </div>
                 </div>
@@ -296,7 +309,7 @@
                   <button
                     type="button"
                     id="car-manage-fields-btn"
-                    class="btn-manage-fields"
+                    class="card-manage-btn"
                     (click)="openFieldManager()"
                     [title]="'CE_MANAGE_FIELDS_TOOLTIP' | translate"
                   >

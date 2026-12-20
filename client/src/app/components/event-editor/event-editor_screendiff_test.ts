@@ -68,7 +68,7 @@ test.describe("Event Editor Visuals", () => {
     await enterEditMode(page);
 
     // Click + Add Race button
-    const addRaceBtn = page.locator(".btn-add-race");
+    const addRaceBtn = page.locator("#btn-add-race");
     await expect(addRaceBtn).toBeVisible();
     await addRaceBtn.click();
 

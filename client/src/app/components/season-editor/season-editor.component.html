@@ -6,10 +6,16 @@
     [items]="seasonSelectItems"
     [selectedId]="selectedSeasonId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
+    [showEdit]="!isEmpty"
+    [showExpandCollapse]="!isEmpty"
+    [allExpanded]="nav.allOpen"
+    (expandCollapse)="nav.toggleAll()"
+    [showItemNav]="!isEmpty"
+    [showUndo]="!isEmpty"
+    [showRedo]="!isEmpty"
+    [showCopy]="!isEmpty"
+    [showDelete]="!isEmpty"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
     [disabledCopy]="!isFormValid || isSaving"
     [disabledDelete]="
       !editingSeason ||
@@ -43,7 +49,14 @@
     </div>
   </app-editor-title>
 
-  @if (!isLoading) {
+  @if (isEmpty) {
+    <app-editor-empty
+      icon="emoji_events"
+      textKey="EDITOR_EMPTY_SEASON"
+      createKey="EDITOR_EMPTY_SEASON_NEW"
+      (create)="startNewSeason()"
+    ></app-editor-empty>
+  } @else if (!isLoading) {
     <div class="content-split">
       <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
@@ -60,10 +73,9 @@
           class="editor-section fixed-header"
           [class.invalid]="isNameDuplicate || (!editingSeason.name && isDirty)"
         >
-          <label class="section-label" for="season-name"
-            >{{ "SE_LABEL_NAME" | translate }}
-            <span class="required">*</span></label
-          >
+          <label class="section-label" for="season-name">{{
+            "SE_LABEL_NAME" | translate
+          }}</label>
           <input
             id="season-name"
             name="season-name"
@@ -188,10 +200,12 @@
                 @if (isEditMode) {
                   <button
                     id="btn-add-race"
-                    class="btn-add-race"
+                    type="button"
+                    class="card-add-btn"
                     (click)="openAddRaceModal()"
                   >
-                    + {{ "SE_BTN_ADD_RACE" | translate }}
+                    <span class="material-icons" aria-hidden="true">add</span>
+                    {{ "SE_BTN_ADD_RACE" | translate }}
                   </button>
                 }
               </div>
@@ -340,11 +354,15 @@
                           </div>
                           @if (isEditMode) {
                             <button
-                              class="btn-remove-race"
+                              type="button"
+                              class="card-remove-btn"
                               (click)="removeRaceFromSeason(idx, $event)"
-                              title="Remove Race"
+                              [title]="'SE_REMOVE_RACE' | translate"
+                              [attr.aria-label]="'SE_REMOVE_RACE' | translate"
                             >
-                              {{ "SE_REMOVE_RACE" | translate }}
+                              <span class="material-icons" aria-hidden="true"
+                                >delete</span
+                              >
                             </button>
                           }
                         </div>

@@ -25,21 +25,21 @@ export function getDriverHelpSteps(
   ];
 }
 
-/** The tour of steps 2 and 3, Start / Demo, and the menu bar. */
+/** The tour of step 3: the race, the season, Start / Demo, and the menu bar. */
 export function getRaceHelpSteps(
   translationService: TranslationService,
 ): GuideStep[] {
   return [
     {
-      targetId: "rdl-step-race",
+      targetId: "rdl-race-box",
       title: translationService.translate("RDS_HELP_RACE_SEASON_TITLE"),
       content: translationService.translate("RDS_HELP_STEPS_RACE_CONTENT"),
-      position: "right",
+      position: "left",
     },
     {
-      targetId: "rdl-step-ready",
-      title: translationService.translate("RDS_HELP_STEPS_READY_TITLE"),
-      content: translationService.translate("RDS_HELP_STEPS_READY_CONTENT"),
+      targetId: "rdl-season-box",
+      title: translationService.translate("RDS_HELP_STEPS_SEASON_TITLE"),
+      content: translationService.translate("RDS_HELP_STEPS_SEASON_CONTENT"),
       position: "left",
     },
     {

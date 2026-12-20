@@ -7,7 +7,10 @@ import { Driver } from "@app/models/driver";
 import { DriverImportResult } from "@app/models/driver-import.model";
 import { LoggerService } from "@app/services/logger.service";
 import { TranslationService } from "@app/services/translation.service";
-import { getNextSelectionAfterDelete } from "@app/utils/editor-utils";
+import {
+  firstByName,
+  getNextSelectionAfterDelete,
+} from "@app/utils/editor-utils";
 import { naturalSortCompare } from "@app/utils/sorting.utils";
 
 import {
@@ -230,9 +233,9 @@ export function resolveInitialDriverId(
       return { target: foundLast, isNew: false };
     }
     if (allDrivers.length > 0) {
-      return { target: allDrivers[0], isNew: false };
+      return { target: firstByName(allDrivers) ?? null, isNew: false };
     }
-    return { target: null, isNew: true };
+    return { target: null, isNew: false };
   }
 
   const found = currentLastEditedId
@@ -242,9 +245,9 @@ export function resolveInitialDriverId(
     return { target: found, isNew: false };
   }
   if (allDrivers.length > 0) {
-    return { target: allDrivers[0], isNew: false };
+    return { target: firstByName(allDrivers) ?? null, isNew: false };
   }
-  return { target: null, isNew: true };
+  return { target: null, isNew: false };
 }
 
 export function navigateDriverEditorBack(
@@ -358,7 +361,7 @@ export function executeDeleteDriver(host: any): void {
           replaceUrl: true,
         });
       } else {
-        host.startNewDriver();
+        host.showEmpty();
       }
       host.cdr.detectChanges();
     },

@@ -8,12 +8,15 @@
     [items]="trackSelectItems"
     [selectedId]="selectedTrackId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
-    [showExpandCollapse]="true"
+    [showEdit]="!isEmpty"
+    [showItemNav]="!isEmpty"
+    [showUndo]="!isEmpty"
+    [showRedo]="!isEmpty"
+    [showCopy]="!isEmpty"
+    [showDelete]="!isEmpty"
+    [showExpandCollapse]="!isEmpty"
     [allExpanded]="areAllSectionsExpanded()"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
     [disabledCopy]="!isConfigValid() || isSaving"
     [disabledDelete]="!selectedTrack || isSaving"
     [copyDisabledTooltipKey]="'TE_TOOLTIP_COPY_DISABLED'"
@@ -31,7 +34,14 @@
   >
   </app-editor-title>
 
-  @if (editingTrack) {
+  @if (isEmpty) {
+    <app-editor-empty
+      icon="route"
+      textKey="EDITOR_EMPTY_TRACK"
+      createKey="EDITOR_EMPTY_TRACK_NEW"
+      (create)="startNewTrack()"
+    ></app-editor-empty>
+  } @else if (editingTrack) {
     <div class="content-split">
       <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
@@ -48,11 +58,9 @@
           class="editor-section fixed-header"
           [class.invalid]="isNameInvalid"
         >
-          <label
-            class="section-label track-name-label"
-            for="track-name-input"
-            >{{ "TE_TRACK_NAME" | translate }}</label
-          >
+          <label class="section-label" for="track-name-input">{{
+            "TE_TRACK_NAME" | translate
+          }}</label>
           <input
             id="track-name-input"
             type="text"
@@ -183,7 +191,7 @@
                           </div>
                           <button
                             [id]="'lane-delete-' + i"
-                            class="action-btn danger small"
+                            class="card-remove-btn"
                             [disabled]="!isEditMode"
                             (click)="removeLane(i)"
                             [title]="'TM_DELETE' | translate"
@@ -253,7 +261,7 @@
                   </div>
                   <button
                     type="button"
-                    class="add-list-btn add-lane-band"
+                    class="card-add-btn wide"
                     [disabled]="!isEditMode"
                     (click)="addLane()"
                     [title]="'TE_ADD_LANE' | translate"

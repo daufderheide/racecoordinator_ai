@@ -10,6 +10,7 @@ describe("RaceEditorPersistenceHelper", () => {
 
   beforeEach(() => {
     mockHost = {
+      showEmpty: jasmine.createSpy("showEmpty"),
       editingRace: {
         entity_id: "r1",
         name: "GP Race",
@@ -241,11 +242,12 @@ describe("RaceEditorPersistenceHelper", () => {
       );
     });
 
-    it("should start new race if no other races remain after delete", () => {
+    it("should show the empty screen if no other races remain after delete", () => {
       mockHost.allRaces = [{ entity_id: "r1", name: "GP Race" }];
       RaceEditorPersistenceHelper.onConfirmDelete(mockHost);
       expect(mockHost.dataService.deleteRace).toHaveBeenCalledWith("r1");
-      expect(mockHost.dataService.createRace).toHaveBeenCalled();
+      expect(mockHost.dataService.createRace).not.toHaveBeenCalled();
+      expect(mockHost.showEmpty).toHaveBeenCalled();
     });
   });
 

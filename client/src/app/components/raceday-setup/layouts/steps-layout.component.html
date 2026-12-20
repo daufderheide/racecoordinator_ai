@@ -89,7 +89,7 @@
       <app-rdl-lineup-tools [host]="host()"></app-rdl-lineup-tools>
     </h2>
     <!-- In seed order: down the first column, then the second -->
-    <div class="rdl-lanes-fit">
+    <div class="rdl-lanes-fit" #racingBox>
       <div
         #racingList
         class="rdl-lanes"
@@ -209,49 +209,29 @@
     <section class="rdl-panel" id="rdl-step-race">
       <h2 class="rdl-h">
         <span class="rdl-step">3</span>{{ "RDL_STEP_RACE" | translate }}
-        @if (host().selectedRace) {
-          <button
-            type="button"
-            class="rdl-edit-link"
-            (click)="host().editSelectedRace()"
-          >
-            <span class="material-icons" style="font-size: 16px">edit</span
-            >{{ "RDL_EDIT" | translate }}
-          </button>
-        }
       </h2>
-      <app-rdl-race-picker [host]="host()" [count]="4"></app-rdl-race-picker>
-      <div class="rdl-label">{{ "RDL_WHAT_HAPPENS" | translate }}</div>
-      <app-rdl-race-facts [host]="host()"></app-rdl-race-facts>
+      <app-rdl-race-box
+        class="rdl-box"
+        id="rdl-race-box"
+        [host]="host()"
+      ></app-rdl-race-box>
+      <div class="rdl-box rdl-season-box" id="rdl-season-box">
+        <app-rdl-season-select [host]="host()"></app-rdl-season-select>
+        <app-rdl-standings
+          class="rdl-standings"
+          [host]="host()"
+        ></app-rdl-standings>
+      </div>
     </section>
-    <app-rdl-start id="race-controls" [host]="host()"></app-rdl-start>
-  </div>
-
-  <!-- 4: ready? Checklist + Standings tabs -->
-  <section class="rdl-panel" id="rdl-step-ready">
-    <h2 class="rdl-h">
-      <span class="rdl-step">4</span>{{ "RDL_STEP_READY" | translate }}
-    </h2>
-    <ul class="rdl-check">
-      @for (item of checklist(); track item.text) {
-        <li>
-          <span
-            class="material-icons"
-            [class]="item.state"
-            aria-hidden="true"
-            >{{ icon(item.state) }}</span
-          >{{ item.text }}
-        </li>
+    <div class="rdl-finish">
+      @for (note of notes(); track note) {
+        <p class="rdl-note">
+          <span class="material-icons" aria-hidden="true">error</span>{{ note }}
+        </p>
       }
-    </ul>
-    <div class="rdl-label" id="rdl-statistics-label">
-      {{ "RDL_STATISTICS" | translate }}
+      <app-rdl-start id="race-controls" [host]="host()"></app-rdl-start>
     </div>
-    <app-rdl-standings
-      class="rdl-standings"
-      [host]="host()"
-    ></app-rdl-standings>
-  </section>
+  </div>
 </div>
 
 <ng-template #driverLabelsRow let-labels>

@@ -316,3 +316,17 @@
 .section-nav-item.active .section-nav-option-hint {
   color: #e0f2fe;
 }
+
+/* Short windows: a denser outline, so it needs less scrolling. */
+@media (max-height: 820px) {
+  .section-nav-item {
+    padding-top: 1px;
+    padding-bottom: 1px;
+    line-height: 1.25;
+  }
+
+  .section-nav-group-label {
+    padding-top: 1px;
+    padding-bottom: 0;
+  }
+}

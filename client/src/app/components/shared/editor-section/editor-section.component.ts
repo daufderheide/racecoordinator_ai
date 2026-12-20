@@ -43,6 +43,8 @@ export class EditorSectionComponent {
   enabled = model<boolean>(true);
   /** The switch can't be changed (read-only editor, or the feature isn't available). */
   switchLocked = input<boolean>(false);
+  /** View mode: no field in the card can be changed, by mouse or keyboard. */
+  locked = input<boolean>(false);
   switchId = input<string | undefined>(undefined);
   switchLabel = input<string | undefined>(undefined);
   /**
