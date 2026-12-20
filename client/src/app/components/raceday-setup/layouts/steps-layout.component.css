@@ -1,98 +1,57 @@
 .rdl-steps {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr) minmax(
+      0,
+      0.9fr
+    );
   grid-template-rows: minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
 }
 
-/* All three steps as tall as the window, growing and shrinking together. */
-.rdl-steps .rdl-panel {
+/* All four columns fill the window, growing and shrinking together. */
+.rdl-steps > .rdl-panel {
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 
-.rdl-drivers-frame {
-  grid-column: 1 / 3;
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  column-gap: 16px;
-  row-gap: 0;
-  min-width: 0;
-  min-height: 0;
+.rdl-steps .rdl-panel .rdl-h {
+  padding-bottom: 10px;
 }
 
-.rdl-frame-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
+#rdl-step-available {
+  background: rgba(30, 41, 59, 0.46);
+  border-color: rgba(56, 189, 248, 0.18);
 }
 
-.rdl-drivers-h,
-.rdl-racing-col,
-.rdl-pool-col,
-#rdl-step-race {
-  position: relative;
-  z-index: 1;
-}
-
-.rdl-drivers-h {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  padding: 14px 14px 10px;
-  margin: 0 0 10px;
+#rdl-step-available .rdl-h {
   border-bottom: 1px solid rgba(56, 189, 248, 0.14);
 }
 
-.rdl-racing-col {
-  grid-column: 1;
-  grid-row: 2 / 4;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  padding: 0 14px 14px;
+#rdl-step-drivers {
   container-type: inline-size;
+  background: rgba(24, 36, 62, 0.6);
+  border-color: rgba(96, 165, 250, 0.24);
+  box-shadow: 0 4px 16px rgba(2, 6, 23, 0.22);
 }
 
-.rdl-pool-col {
-  grid-column: 2;
-  grid-row: 2;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  padding: 0 14px 14px;
+#rdl-step-drivers .rdl-h {
+  border-bottom: 1px solid rgba(96, 165, 250, 0.16);
 }
 
-.rdl-pool-col::before {
-  content: "";
-  position: absolute;
-  left: -8px;
-  top: 2px;
-  bottom: 16px;
-  width: 1px;
-  background: rgba(56, 189, 248, 0.12);
-  pointer-events: none;
+#rdl-step-drivers .rdl-step {
+  background: #2563eb;
+  border-color: #60a5fa;
 }
 
 #rdl-step-race {
-  grid-column: 2;
-  grid-row: 3;
-  margin-top: 16px;
   background: rgba(24, 31, 56, 0.78);
   border-color: rgba(129, 140, 248, 0.28);
   box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35);
 }
 
 #rdl-step-race .rdl-h {
-  padding-bottom: 10px;
   border-bottom: 1px solid rgba(129, 140, 248, 0.16);
 }
 
@@ -108,7 +67,6 @@
 }
 
 #rdl-step-ready .rdl-h {
-  padding-bottom: 10px;
   border-bottom: 1px solid rgba(52, 211, 153, 0.16);
 }
 
@@ -118,7 +76,8 @@
 }
 
 .rdl-steps .rdl-filter-row,
-.rdl-steps .rdl-label {
+.rdl-steps .rdl-label,
+.rdl-steps .rdl-check {
   flex: none;
 }
 
@@ -126,15 +85,14 @@
   align-content: start;
 }
 
-/* Step 3: "What happens" sits above the season / ELO tabs. */
-#rdl-step-ready app-rdl-race-facts {
-  flex: 0 1 auto;
-  max-height: 45%;
+/* Step 3: "What happens" takes what is left above Start / Demo and scrolls. */
+#rdl-step-race app-rdl-race-facts {
+  flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
 }
 
-/* Step 3: the season / ELO tabs take what is left. */
+/* Step 4: the season / ELO tabs take what is left below the checklist. */
 #rdl-step-ready .rdl-standings {
   flex: 1 1 0;
   min-height: 120px;
@@ -146,8 +104,8 @@
   margin-right: 4px;
 }
 
-/* Step 3 and, under it, Start / Demo: bottom right of the page. */
-.rdl-last {
+/* Step 3 and, under it, Start / Demo: bottom of column 3. */
+.rdl-race-col {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -155,7 +113,7 @@
   min-height: 0;
 }
 
-.rdl-last > .rdl-panel {
+.rdl-race-col > .rdl-panel {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
@@ -289,19 +247,42 @@
   max-width: 45%;
 }
 
+.rdl-check {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.rdl-check li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  font-size: 14px;
+}
+
+.rdl-check .ok {
+  color: #22c55e;
+}
+
+.rdl-check .warn {
+  color: #f59e0b;
+}
+
+.rdl-check .bad {
+  color: #f87171;
+}
+
 @media (max-width: 1200px) {
   .rdl-steps {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: auto;
     height: auto;
-  }
-
-  #rdl-step-drivers {
-    grid-column: 1 / -1;
-  }
-
-  .rdl-last {
-    grid-column: 1 / -1;
   }
 }
 

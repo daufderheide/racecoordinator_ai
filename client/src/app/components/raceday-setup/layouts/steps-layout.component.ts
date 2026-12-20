@@ -28,6 +28,7 @@ import {
   onAvatarError,
   poolOf,
   RacedayLayoutHost,
+  trackOf,
 } from "./raceday-layout";
 import { RdlDrag } from "./rdl-drag";
 import { RdlKeys } from "./rdl-keys";
@@ -43,9 +44,14 @@ import {
 /** Up to this many racing drivers are listed in one column. */
 const ONE_COLUMN_MAX = 6;
 
+interface CheckItem {
+  state: "ok" | "warn" | "bad";
+  text: string;
+}
+
 /**
- * Race Day layout A: three numbered steps from left to right —
- * 1 who's racing (racing list + available pool), 2 which race, 3 ready?
+ * Race Day layout: four columns left to right —
+ * 1 who's available, 2 who's racing, 3 which race (+ Start/Demo), 4 ready?
  */
 @Component({
   standalone: true,
@@ -80,18 +86,10 @@ export class StepsLayoutComponent
   private readonly ngZone = inject(NgZone);
   private readonly racingList =
     viewChild<ElementRef<HTMLElement>>("racingList");
-  private readonly driversFrame =
-    viewChild<ElementRef<HTMLElement>>("driversFrame");
-  private readonly racingCol = viewChild<ElementRef<HTMLElement>>("racingCol");
-  private readonly poolCol = viewChild<ElementRef<HTMLElement>>("poolCol");
-  private readonly racePanel = viewChild<ElementRef<HTMLElement>>("racePanel");
   /** Whether the racing list is wide enough for 2 columns without clipping any driver name. */
   private readonly twoColumnsFit = signal(true);
-  readonly frameViewBox = signal("0 0 1 1");
-  readonly framePath = signal("");
   private resizeObserver?: ResizeObserver;
   private lastLayoutKey = "";
-  private lastFrameKey = "";
   private failedListWidth = 0;
   private requiredListWidth = 0;
   private fitCheckScheduled = false;
@@ -110,23 +108,13 @@ export class StepsLayoutComponent
 
   ngAfterViewInit(): void {
     const el = this.racingList()?.nativeElement;
-    const frameEl = this.driversFrame()?.nativeElement;
-    const poolEl = this.poolCol()?.nativeElement;
-    const raceEl = this.racePanel()?.nativeElement;
-    if (typeof ResizeObserver !== "undefined") {
+    if (el && typeof ResizeObserver !== "undefined") {
       this.resizeObserver = new ResizeObserver(() => {
-        this.ngZone.run(() => {
-          this.fitColumns();
-          this.updateFrameGeometry();
-        });
+        this.ngZone.run(() => this.fitColumns());
       });
-      if (el) this.resizeObserver.observe(el);
-      if (frameEl) this.resizeObserver.observe(frameEl);
-      if (poolEl) this.resizeObserver.observe(poolEl);
-      if (raceEl) this.resizeObserver.observe(raceEl);
+      this.resizeObserver.observe(el);
     }
     this.scheduleFitCheck();
-    this.updateFrameGeometry();
   }
 
   ngAfterViewChecked(): void {
@@ -139,7 +127,6 @@ export class StepsLayoutComponent
     } else {
       this.scheduleFitCheck(false);
     }
-    this.updateFrameGeometry();
   }
 
   ngOnDestroy(): void {
@@ -342,72 +329,88 @@ export class StepsLayoutComponent
     this.host().editParticipant?.(p);
   }
 
-  /** Recomputes the L-shaped border path framing the racing and available driver lists. */
-  private updateFrameGeometry(): void {
-    const frameEl = this.driversFrame()?.nativeElement;
-    const racingEl = this.racingCol()?.nativeElement;
-    const poolEl = this.poolCol()?.nativeElement;
-    if (!frameEl || !racingEl || !poolEl) return;
-
-    const w = Math.round(frameEl.clientWidth);
-    const h = Math.round(frameEl.clientHeight);
-    if (w <= 2 || h <= 2) return;
-
-    const cutX = Math.round(racingEl.offsetLeft + racingEl.offsetWidth);
-    const cutY = Math.round(poolEl.offsetTop + poolEl.offsetHeight);
-    const frameKey = `${w}x${h}:${cutX},${cutY}`;
-    if (frameKey === this.lastFrameKey) return;
-    this.lastFrameKey = frameKey;
-
-    const left = 0.5;
-    const top = 0.5;
-    const right = w - 0.5;
-    const bottom = h - 0.5;
-    const cx = cutX - 0.5;
-    const cy = cutY - 0.5;
-    const cr = Math.max(
-      0,
-      Math.min(
-        12,
-        (right - cx) / 2,
-        (bottom - cy) / 2,
-        (cy - top) / 2,
-        (cx - left) / 2,
-      ),
+  checklist(): CheckItem[] {
+    const h = this.host();
+    const n = h.selectedParticipants.length;
+    const items: CheckItem[] = [
+      n > 0
+        ? {
+            state: "ok",
+            text: this.t.translate("RDL_CHECK_DRIVERS", { count: n }),
+          }
+        : { state: "bad", text: this.t.translate("RDL_CHECK_NO_DRIVERS") },
+    ];
+    items.push(this.raceItem());
+    const limit = h.isEventMode ? h.getEventDriverLimitWarning?.() : null;
+    if (limit) items.push({ state: "warn", text: limit });
+    const track = trackOf(h);
+    if (track) {
+      items.push({
+        state: "ok",
+        text: this.t.translate("RDL_CHECK_TRACK", {
+          name: track.name,
+          lanes: this.lanes(),
+        }),
+      });
+    }
+    items.push(
+      h.selectedSeason
+        ? {
+            state: "ok",
+            text: this.t.translate("RDL_CHECK_SEASON", {
+              name: h.selectedSeason.name,
+            }),
+          }
+        : { state: "warn", text: this.t.translate("RDL_CHECK_NO_SEASON") },
     );
-    const r = Math.min(12, (right - left) / 2, (bottom - top) / 2);
+    if (h.showCarPick() && n > 0) {
+      const without = h.selectedParticipants.filter(
+        (p) => !h.carSummary(p),
+      ).length;
+      items.push(
+        without === 0
+          ? { state: "ok", text: this.t.translate("RDL_CHECK_CARS_ALL") }
+          : {
+              state: "warn",
+              text: this.t.translate("RDL_CHECK_CARS_MISSING", {
+                count: without,
+              }),
+            },
+      );
+    }
+    return items;
+  }
 
-    const d =
-      cr >= 2
-        ? [
-            `M ${left + r} ${top}`,
-            `L ${right - r} ${top}`,
-            `A ${r} ${r} 0 0 1 ${right} ${top + r}`,
-            `L ${right} ${cy - cr}`,
-            `A ${cr} ${cr} 0 0 1 ${right - cr} ${cy}`,
-            `L ${cx + cr} ${cy}`,
-            `A ${cr} ${cr} 0 0 0 ${cx} ${cy + cr}`,
-            `L ${cx} ${bottom - cr}`,
-            `A ${cr} ${cr} 0 0 1 ${cx - cr} ${bottom}`,
-            `L ${left + r} ${bottom}`,
-            `A ${r} ${r} 0 0 1 ${left} ${bottom - r}`,
-            `L ${left} ${top + r}`,
-            `A ${r} ${r} 0 0 1 ${left + r} ${top} Z`,
-          ].join(" ")
-        : [
-            `M ${left + r} ${top}`,
-            `L ${right - r} ${top}`,
-            `A ${r} ${r} 0 0 1 ${right} ${top + r}`,
-            `L ${right} ${bottom - r}`,
-            `A ${r} ${r} 0 0 1 ${right - r} ${bottom}`,
-            `L ${left + r} ${bottom}`,
-            `A ${r} ${r} 0 0 1 ${left} ${bottom - r}`,
-            `L ${left} ${top + r}`,
-            `A ${r} ${r} 0 0 1 ${left + r} ${top} Z`,
-          ].join(" ");
+  /** The race (or event) line of the checklist. */
+  private raceItem(): CheckItem {
+    const h = this.host();
+    if (h.isEventMode && h.selectedEvent) {
+      return {
+        state: h.selectedEvent.races?.length ? "ok" : "bad",
+        text: this.t.translate("RDL_CHECK_EVENT", {
+          name: h.selectedEvent.name,
+          count: h.selectedEvent.races?.length ?? 0,
+        }),
+      };
+    }
+    return h.selectedRace
+      ? {
+          state: "ok",
+          text: this.t.translate("RDL_CHECK_RACE", {
+            name: h.selectedRace.name,
+          }),
+        }
+      : { state: "bad", text: this.t.translate("RDL_PICK_A_RACE") };
+  }
 
-    this.frameViewBox.set(`0 0 ${w} ${h}`);
-    this.framePath.set(d);
-    this.cdr.markForCheck();
+  icon(state: CheckItem["state"]): string {
+    switch (state) {
+      case "ok":
+        return "check_circle";
+      case "warn":
+        return "error";
+      default:
+        return "cancel";
+    }
   }
 }

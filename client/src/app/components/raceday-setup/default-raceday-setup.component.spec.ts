@@ -2648,12 +2648,12 @@ describe("DefaultRacedaySetupComponent", () => {
   });
 
   describe("getHelpSteps", () => {
-    it("tours the Steps page: welcome, lanes, drivers to add, race, ready, start, menu", () => {
+    it("tours the Steps page: welcome, drivers to add, lanes, race, ready, start, menu", () => {
       const steps = component.getHelpSteps();
       expect(steps.map((s) => s.targetId)).toEqual([
         undefined,
-        "rdl-racing-list",
         "rdl-driver-pool",
+        "rdl-racing-list",
         "rdl-step-race",
         "rdl-step-ready",
         "race-controls",

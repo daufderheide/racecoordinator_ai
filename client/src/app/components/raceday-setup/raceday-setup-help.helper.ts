@@ -1,7 +1,7 @@
 import { GuideStep } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 
-/** The tour of step 1: who's racing, and the drivers to add. */
+/** The tour of steps 1 and 2: who's available, and who's racing. */
 export function getDriverHelpSteps(
   translationService: TranslationService,
 ): GuideStep[] {
@@ -11,15 +11,15 @@ export function getDriverHelpSteps(
       content: translationService.translate("RDS_HELP_WELCOME_CONTENT"),
     },
     {
-      targetId: "rdl-racing-list",
-      title: translationService.translate("RDS_HELP_DRIVER_RACING_TITLE"),
-      content: translationService.translate("RDS_HELP_STEPS_RACING_CONTENT"),
-      position: "right",
-    },
-    {
       targetId: "rdl-driver-pool",
       title: translationService.translate("RDS_HELP_DRIVER_AVAILABLE_TITLE"),
       content: translationService.translate("RDS_HELP_STEPS_POOL_CONTENT"),
+      position: "right",
+    },
+    {
+      targetId: "rdl-racing-list",
+      title: translationService.translate("RDS_HELP_DRIVER_RACING_TITLE"),
+      content: translationService.translate("RDS_HELP_STEPS_RACING_CONTENT"),
       position: "right",
     },
   ];

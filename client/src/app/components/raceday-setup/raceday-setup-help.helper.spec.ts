@@ -21,7 +21,7 @@ describe("raceday-setup-help.helper", () => {
   });
 
   describe("getDriverHelpSteps", () => {
-    it("shows the welcome, then who's racing, then the drivers to add", () => {
+    it("shows the welcome, then who's available, then who's racing", () => {
       const steps = getDriverHelpSteps(mockTranslationService);
       expect(steps.length).toBe(3);
       expect(steps[0]).toEqual({
@@ -29,15 +29,15 @@ describe("raceday-setup-help.helper", () => {
         content: "translated_RDS_HELP_WELCOME_CONTENT",
       });
       expect(steps[1]).toEqual({
-        targetId: "rdl-racing-list",
-        title: "translated_RDS_HELP_DRIVER_RACING_TITLE",
-        content: "translated_RDS_HELP_STEPS_RACING_CONTENT",
-        position: "right",
-      });
-      expect(steps[2]).toEqual({
         targetId: "rdl-driver-pool",
         title: "translated_RDS_HELP_DRIVER_AVAILABLE_TITLE",
         content: "translated_RDS_HELP_STEPS_POOL_CONTENT",
+        position: "right",
+      });
+      expect(steps[2]).toEqual({
+        targetId: "rdl-racing-list",
+        title: "translated_RDS_HELP_DRIVER_RACING_TITLE",
+        content: "translated_RDS_HELP_STEPS_RACING_CONTENT",
         position: "right",
       });
     });
