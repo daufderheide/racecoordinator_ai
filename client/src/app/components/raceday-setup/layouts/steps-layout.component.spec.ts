@@ -158,10 +158,10 @@ describe("StepsLayoutComponent", () => {
         carSummary: (p: any) => (p.entity_id === "d0" ? "Car B / Car C" : ""),
       });
 
-      const panel = fixture.nativeElement.querySelector(
-        "#rdl-step-drivers",
+      const racingCol = fixture.nativeElement.querySelector(
+        ".rdl-racing-col",
       ) as HTMLElement;
-      panel.style.width = "520px";
+      racingCol.style.width = "520px";
       fixture.detectChanges();
       await Promise.resolve();
       fixture.detectChanges();
@@ -174,7 +174,7 @@ describe("StepsLayoutComponent", () => {
       }
 
       // Widening the panel restores two columns once every name fits.
-      panel.style.width = "1100px";
+      racingCol.style.width = "1100px";
       component.fitColumns();
       fixture.detectChanges();
       await Promise.resolve();
@@ -194,10 +194,10 @@ describe("StepsLayoutComponent", () => {
         carSummary: () => "",
       });
 
-      const panel = fixture.nativeElement.querySelector(
-        "#rdl-step-drivers",
+      const racingCol = fixture.nativeElement.querySelector(
+        ".rdl-racing-col",
       ) as HTMLElement;
-      panel.style.width = "600px";
+      racingCol.style.width = "600px";
       fixture.detectChanges();
       await Promise.resolve();
       fixture.detectChanges();
@@ -214,10 +214,10 @@ describe("StepsLayoutComponent", () => {
         selectedParticipants: [longDriver, ...shortDrivers],
       });
 
-      const panel = fixture.nativeElement.querySelector(
-        "#rdl-step-drivers",
+      const racingCol = fixture.nativeElement.querySelector(
+        ".rdl-racing-col",
       ) as HTMLElement;
-      panel.style.width = "480px";
+      racingCol.style.width = "480px";
       fixture.detectChanges();
       await Promise.resolve();
       fixture.detectChanges();
@@ -544,120 +544,44 @@ describe("StepsLayoutComponent", () => {
       expect(host.editSelectedRace).toHaveBeenCalled();
     });
 
-    it("includes the race picker and facts", () => {
-      render();
-      expect(
-        fixture.nativeElement.querySelector("app-rdl-race-picker"),
-      ).not.toBeNull();
-      expect(
-        fixture.nativeElement.querySelector("app-rdl-race-facts").textContent,
-      ).toContain("RDL_PICK_A_RACE");
+    it("places the race picker below the available drivers inside the middle column without race facts", () => {
+      render({ unselectedParticipants: [ann, bob] });
+      const frame = fixture.nativeElement.querySelector(
+        "#rdl-step-drivers",
+      ) as HTMLElement;
+      const racingCol = frame.querySelector(".rdl-racing-col") as HTMLElement;
+      const poolCol = frame.querySelector(".rdl-pool-col") as HTMLElement;
+      const racePanel = frame.querySelector("#rdl-step-race") as HTMLElement;
+
+      frame.style.width = "820px";
+      frame.style.height = "680px";
+      fixture.detectChanges();
+
+      expect(racePanel.querySelector("app-rdl-race-picker")).not.toBeNull();
+      expect(racePanel.querySelector("app-rdl-race-facts")).toBeNull();
+
+      const frameBox = frame.getBoundingClientRect();
+      const racingBox = racingCol.getBoundingClientRect();
+      const poolBox = poolCol.getBoundingClientRect();
+      const raceBox = racePanel.getBoundingClientRect();
+
+      expect(racingBox.bottom).toBeCloseTo(frameBox.bottom, 1);
+      expect(raceBox.top).toBeGreaterThanOrEqual(poolBox.bottom);
+      expect(raceBox.left).toBeGreaterThan(racingBox.right);
+      expect(component.framePath()).toContain("A ");
     });
   });
 
-  describe("step 3: checklist", () => {
-    const states = () =>
-      all(fixture, ".rdl-check li").map((li) => ({
-        state: li.querySelector(".material-icons")!.className,
-        text: li.textContent!.trim(),
-      }));
-
-    it("flags missing drivers and race", () => {
-      render();
-      const items = states();
-      expect(items.length).toBe(3);
-      expect(items[0].state).toContain("bad");
-      expect(items[0].text).toContain("RDL_CHECK_NO_DRIVERS");
-      expect(items[0].text).toContain("cancel");
-      expect(items[1].state).toContain("bad");
-      expect(items[1].text).toContain("RDL_PICK_A_RACE");
-      // The season is optional: a yellow warning, not a red cross.
-      expect(items[2].state).toContain("warn");
-      expect(items[2].text).toContain("RDL_CHECK_NO_SEASON");
-      expect(items[2].text).toContain("error");
-    });
-
-    it("shows the picked season", () => {
-      render({ selectedSeason: { entity_id: "s", name: "Winter" } });
-      const season = states().find((i) => i.text.includes("SEASON"))!;
-      expect(season.state).toContain("ok");
-      expect(season.text).toContain("RDL_CHECK_SEASON name=Winter");
-    });
-
-    it("shows a picked event, its race count and the driver limit", () => {
-      render({
-        selectedParticipants: [ann, bob, cat],
-        isEventMode: true,
-        selectedEvent: {
-          name: "Club",
-          races: [{ raceId: "r1" }, { raceId: "r2" }],
-        },
-        getEventDriverLimitWarning: () => "only 2 in the final",
-      });
-      const items = states();
-      expect(items[1].state).toContain("ok");
-      expect(items[1].text).toContain("RDL_CHECK_EVENT count=2 name=Club");
-      expect(items[2].state).toContain("warn");
-      expect(items[2].text).toContain("only 2 in the final");
-    });
-
-    it("flags an event without races", () => {
-      render({
-        isEventMode: true,
-        selectedEvent: { name: "Empty", races: [] },
-      });
-      expect(states()[1].state).toContain("bad");
-    });
-
-    it("ticks drivers, race and track when ready", () => {
-      render({
-        selectedParticipants: [ann, bob],
-        selectedRace: { entity_id: "r", name: "Sprint", track_entity_id: "t" },
-        tracks: [{ entity_id: "t", name: "Oval", lanes: [{}, {}, {}] }],
-      });
-      const items = states();
-      expect(items.map((i) => i.state.includes("ok"))).toEqual([
-        true,
-        true,
-        true,
-        false,
-      ]);
-      expect(items[0].text).toContain("RDL_CHECK_DRIVERS count=2");
-      expect(items[1].text).toContain("RDL_CHECK_RACE name=Sprint");
-      expect(items[2].text).toContain("RDL_CHECK_TRACK lanes=3 name=Oval");
-      expect(items[0].text).toContain("check_circle");
-    });
-
-    it("warns about drivers without a car", () => {
-      render({
-        selectedParticipants: [ann, bob, cat],
-        showCarPick: () => true,
-        carSummary: (p: any) => (p === ann ? "Ferrari" : ""),
-      });
-      const last = states().pop()!;
-      expect(last.state).toContain("warn");
-      expect(last.text).toContain("RDL_CHECK_CARS_MISSING count=2");
-      expect(last.text).toContain("error");
-    });
-
-    it("ticks cars when everyone has one", () => {
-      render({
-        selectedParticipants: [ann],
-        showCarPick: () => true,
-        carSummary: () => "Ferrari",
-      });
-      expect(states().pop()!.text).toContain("RDL_CHECK_CARS_ALL");
-    });
-
-    it("skips the car line with no drivers", () => {
-      render({ showCarPick: () => true });
-      expect(component.checklist().length).toBe(3);
-    });
-
-    it("has the standings, with Start / Demo below the panel", () => {
+  describe("step 3: ready", () => {
+    it("replaces the old checklist with What happens above the standings, and Start / Demo below the panel", () => {
       render();
       const panel = fixture.nativeElement.querySelector("#rdl-step-ready");
       const start = fixture.nativeElement.querySelector("#race-controls");
+      expect(panel.querySelector(".rdl-check")).toBeNull();
+      expect(panel.textContent).toContain("RDL_WHAT_HAPPENS");
+      expect(panel.querySelector("app-rdl-race-facts")!.textContent).toContain(
+        "RDL_PICK_A_RACE",
+      );
       expect(panel.nextElementSibling).toBe(start);
       expect(start.querySelector("#start-race-btn")).not.toBeNull();
       expect(
@@ -736,10 +660,10 @@ describe("StepsLayoutComponent", () => {
         ],
       });
 
-      const panel = fixture.nativeElement.querySelector(
-        "#rdl-step-drivers",
+      const poolCol = fixture.nativeElement.querySelector(
+        ".rdl-pool-col",
       ) as HTMLElement;
-      panel.style.width = "520px";
+      poolCol.style.width = "520px";
       fixture.detectChanges();
 
       const pool = fixture.nativeElement.querySelector(

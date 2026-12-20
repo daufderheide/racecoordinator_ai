@@ -540,5 +540,14 @@ describe("SeasonSummaryComponent", () => {
 
     expect(window.getComputedStyle(headerContainer).paddingRight).toBe("0px");
     expect(window.getComputedStyle(bodyContainer).paddingRight).toBe("0px");
+
+    const headers = Array.from(
+      fixture.nativeElement.querySelectorAll(".standings-table th"),
+    ) as HTMLElement[];
+    expect(headers.length).toBe(4);
+    const rankStyle = window.getComputedStyle(headers[0]);
+    const driverStyle = window.getComputedStyle(headers[1]);
+    expect(driverStyle.fontSize).toBe(rankStyle.fontSize);
+    expect(driverStyle.fontWeight).toBe(rankStyle.fontWeight);
   });
 });
