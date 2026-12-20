@@ -15,7 +15,7 @@ The Team Editor integrates team selection and editing into a unified interface:
 
 ### Finding your way {: #section-menu }
 
-The Team Editor works like the [Race Editor](race-editor.md): the team name, the saved teams and a section menu sit in the left column, and the settings are cards on the right, in the **Team** group: **Profile** and **Members**.
+The Team Editor works like the [Race Editor](race-editor.md): the team name, the saved teams and a section menu sit in the left column, and the settings are cards on the right, in the **Team** group: **Profile**, **Labels**, and **Members**.
 
 Each card shows a one-line summary in its header; click the header to fold the card open or closed. Click a section in the menu to open it and scroll to it.
 
@@ -37,7 +37,7 @@ The top toolbar provides the following actions:
 
 ## Team Profile {: #team-profile }
 
-The team name sits at the top of the left column; the **Profile** card holds the image and labels:
+The team name sits at the top of the left column; the **Profile** card holds the team image, and the **Labels** card holds the team labels:
 
 - **Team Name**: The unique name of the team displayed on race standings, leaderboards, and race day boards.
 - **Team Image / Avatar**: Choose a preset icon or upload a custom logo to represent the team.

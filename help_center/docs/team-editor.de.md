@@ -15,7 +15,7 @@ Der Team-Editor integriert Teamauswahl und -bearbeitung in eine einheitliche Ben
 
 ### Orientierung {: #section-menu }
 
-Der Team-Editor funktioniert wie der [Rennen-Editor](race-editor.de.md): Der Teamname, die gespeicherten Teams und ein Bereichsmenü stehen in der linken Spalte, die Einstellungen sind Karten auf der rechten Seite, in der Gruppe **Team**: **Profil** und **Mitglieder**.
+Der Team-Editor funktioniert wie der [Rennen-Editor](race-editor.de.md): Der Teamname, die gespeicherten Teams und ein Bereichsmenü stehen in der linken Spalte, die Einstellungen sind Karten auf der rechten Seite, in der Gruppe **Team**: **Profil**, **Labels** und **Mitglieder**.
 
 Jede Karte zeigt in ihrer Kopfzeile eine einzeilige Zusammenfassung; ein Klick auf die Kopfzeile klappt die Karte auf oder zu. Klicken Sie im Menü auf einen Bereich, um ihn zu öffnen und dorthin zu scrollen.
 
@@ -37,7 +37,7 @@ Die obere Symbolleiste bietet folgende Aktionen:
 
 ## Team-Profil {: #team-profile }
 
-Der Teamname steht oben in der linken Spalte; die Karte **Profil** enthält Bild und Labels:
+Der Teamname steht oben in der linken Spalte; die Karte **Profil** enthält das Teambild und die Karte **Labels** die Team-Labels:
 
 - **Teamname**: Der eindeutige Name des Teams, der in Ranglisten, Anzeigen und Übersichten dargestellt wird.
 - **Teambild / Logo**: Wählen Sie ein vordefiniertes Symbol oder laden Sie ein benutzerdefiniertes Logo hoch.

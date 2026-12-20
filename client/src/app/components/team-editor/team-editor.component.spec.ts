@@ -1048,10 +1048,40 @@ describe("TeamEditorComponent", () => {
     });
   });
 
+  describe("profile and labels expanders", () => {
+    it("should render only the large avatar selector inside the profile expander and separate labels into their own expander", () => {
+      component.isEditMode = true;
+      fixture.detectChanges();
+
+      const profileCard = fixture.nativeElement.querySelector(
+        "#team-profile-panel",
+      ) as HTMLElement;
+      expect(profileCard).not.toBeNull();
+      expect(profileCard.querySelector("#avatar-selector")).not.toBeNull();
+      expect(
+        profileCard.querySelector("#avatar-selector .image-preview.large"),
+      ).not.toBeNull();
+      expect(profileCard.querySelector("#team-labels-section")).toBeNull();
+      expect(profileCard.querySelector("#team-manage-labels-btn")).toBeNull();
+
+      const labelsCard = fixture.nativeElement.querySelector(
+        "#team-labels-card",
+      ) as HTMLElement;
+      expect(labelsCard).not.toBeNull();
+      expect(labelsCard.querySelector("#team-labels-section")).not.toBeNull();
+      expect(
+        labelsCard.querySelector("#team-assigned-labels-list"),
+      ).not.toBeNull();
+      expect(
+        labelsCard.querySelector("#team-manage-labels-btn"),
+      ).not.toBeNull();
+    });
+  });
+
   describe("guided help", () => {
-    it("should provide all 6 guide steps in correct order", () => {
+    it("should provide all 7 guide steps in correct order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(6);
+      expect(steps.length).toBe(7);
 
       const targetIds = steps.map((s) => s.targetId);
       expect(targetIds).toEqual([
@@ -1059,6 +1089,7 @@ describe("TeamEditorComponent", () => {
         "editor-object-nav",
         "edit-track-btn",
         "team-profile-panel",
+        "team-labels-card",
         "assigned-drivers-section",
         "available-drivers-section",
       ]);
@@ -1069,6 +1100,7 @@ describe("TeamEditorComponent", () => {
         "#editor-object-nav",
         "#edit-track-btn",
         "#team-profile-panel",
+        "#team-labels-card",
         "#assigned-drivers-section",
         "#available-drivers-section",
       ]);

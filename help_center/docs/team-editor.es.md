@@ -15,7 +15,7 @@ El Editor de Equipo integra la selección y edición de equipos en una interfaz 
 
 ### Cómo orientarse {: #section-menu }
 
-El Editor de Equipo funciona como el [Editor de Carreras](race-editor.es.md): el nombre del equipo, los equipos guardados y un menú de secciones están en la columna izquierda, y los ajustes son tarjetas a la derecha, en el grupo **Equipo**: **Perfil** y **Miembros**.
+El Editor de Equipo funciona como el [Editor de Carreras](race-editor.es.md): el nombre del equipo, los equipos guardados y un menú de secciones están en la columna izquierda, y los ajustes son tarjetas a la derecha, en el grupo **Equipo**: **Perfil**, **Etiquetas** y **Miembros**.
 
 Cada tarjeta muestra un resumen de una línea en su encabezado; haga clic en el encabezado para abrir o cerrar la tarjeta. Haga clic en una sección del menú para abrirla e ir a ella.
 
@@ -37,7 +37,7 @@ La barra de herramientas superior proporciona las siguientes acciones:
 
 ## Perfil del Equipo {: #team-profile }
 
-El nombre del equipo está en la parte superior de la columna izquierda; la tarjeta **Perfil** contiene la imagen y las etiquetas:
+El nombre del equipo está en la parte superior de la columna izquierda; la tarjeta **Perfil** contiene la imagen y la tarjeta **Etiquetas** las etiquetas del equipo:
 
 - **Nombre del Equipo**: El nombre único del equipo que se muestra en clasificaciones, tablas de líderes y pantallas de carrera.
 - **Imagen / Logotipo del Equipo**: Seleccione un icono preestablecido o suba una imagen personalizada para representar al equipo.

@@ -107,7 +107,7 @@ export function getTeamEditorHelpSteps(
     },
     // 3) Toolbar: use the same text and help center link as the driver. Point to the pencil directly.
     getEditorToolbarHelpStep(t, true),
-    // 4) LHS: Points to the avatar, name, and label selector. Generically describe with link to help center
+    // 4) Team profile card (avatar selector)
     {
       targetId: "team-profile-panel",
       selector: "#team-profile-panel",
@@ -115,7 +115,15 @@ export function getTeamEditorHelpSteps(
       content: t.translate("TEM_HELP_PROFILE_CONTENT"),
       position: "right",
     },
-    // 5) Point to the entire team member section and quickly explain it
+    // 5) Team labels card
+    {
+      targetId: "team-labels-card",
+      selector: "#team-labels-card",
+      title: t.translate("TEM_HELP_LABELS_TITLE"),
+      content: t.translate("TEM_HELP_LABELS_CONTENT"),
+      position: "right",
+    },
+    // 6) Point to the entire team member section and quickly explain it
     {
       targetId: "assigned-drivers-section",
       selector: "#assigned-drivers-section",
@@ -123,7 +131,7 @@ export function getTeamEditorHelpSteps(
       content: t.translate("TEM_HELP_MEMBERS_CONTENT"),
       position: "left",
     },
-    // 6) Point to the available driver section with a brief description and help center link
+    // 7) Point to the available driver section with a brief description and help center link
     {
       targetId: "available-drivers-section",
       selector: "#available-drivers-section",

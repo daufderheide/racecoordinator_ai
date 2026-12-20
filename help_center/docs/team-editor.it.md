@@ -15,7 +15,7 @@ L'Editor del Team integra la selezione e la modifica del team in un'interfaccia 
 
 ### Orientarsi {: #section-menu }
 
-L'Editor del Team funziona come l'[Editor di Gara](race-editor.md): il nome del team, i team salvati e un menu delle sezioni si trovano nella colonna di sinistra, e le impostazioni sono schede sulla destra, nel gruppo **Team**: **Profilo** e **Membri**.
+L'Editor del Team funziona come l'[Editor di Gara](race-editor.md): il nome del team, i team salvati e un menu delle sezioni si trovano nella colonna di sinistra, e le impostazioni sono schede sulla destra, nel gruppo **Team**: **Profilo**, **Etichette** e **Membri**.
 
 Ogni scheda mostra un riepilogo di una riga nell'intestazione; fai clic sull'intestazione per aprire o chiudere la scheda. Fai clic su una sezione del menu per aprirla e andarci.
 
@@ -37,7 +37,7 @@ La barra degli strumenti superiore fornisce le seguenti azioni:
 
 ## Profilo del Team {: #team-profile }
 
-Il nome del team si trova in cima alla colonna di sinistra; la scheda **Profilo** contiene l'immagine e le etichette:
+Il nome del team si trova in cima alla colonna di sinistra; la scheda **Profilo** contiene l'immagine e la scheda **Etichette** le etichette del team:
 
 - **Nome del Team**: Il nome univoco del team visualizzato nelle classifiche, nelle tabelle dei record e nei tabelloni di gara.
 - **Immagine / Logo del Team**: Scegli un'icona preimpostata o carica un logo personalizzato per rappresentare il team.

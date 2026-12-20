@@ -15,7 +15,7 @@ L'Éditeur d'Équipe intègre la sélection et l'édition d'équipes dans une in
 
 ### S'y retrouver {: #section-menu }
 
-L'Éditeur d'Équipe fonctionne comme l'[Éditeur de Course](race-editor.fr.md) : le nom de l'équipe, les équipes enregistrées et un menu des sections se trouvent dans la colonne de gauche, et les réglages sont des cartes à droite, dans le groupe **Équipe** : **Profil** et **Membres**.
+L'Éditeur d'Équipe fonctionne comme l'[Éditeur de Course](race-editor.fr.md) : le nom de l'équipe, les équipes enregistrées et un menu des sections se trouvent dans la colonne de gauche, et les réglages sont des cartes à droite, dans le groupe **Équipe** : **Profil**, **Étiquettes** et **Membres**.
 
 Chaque carte affiche un résumé d'une ligne dans son en-tête ; cliquez sur l'en-tête pour déplier ou replier la carte. Cliquez sur une section du menu pour l'ouvrir et y aller.
 
@@ -37,7 +37,7 @@ La barre d'outils supérieure propose les actions suivantes :
 
 ## Profil de l'Équipe {: #team-profile }
 
-Le nom de l'équipe se trouve en haut de la colonne de gauche ; la carte **Profil** contient l'image et les étiquettes :
+Le nom de l'équipe se trouve en haut de la colonne de gauche ; la carte **Profil** contient l'image et la carte **Étiquettes** les étiquettes de l'équipe :
 
 - **Nom de l'Équipe** : Le nom unique de l'équipe affiché sur les classements, les tableaux des meneurs et les écrans de course.
 - **Image / Logo de l'Équipe** : Choisissez une icône prédéfinie ou téléchargez un logo personnalisé pour représenter l'équipe.

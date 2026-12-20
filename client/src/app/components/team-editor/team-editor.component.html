@@ -115,82 +115,78 @@
               [expanded]="nav.isOpen('team-profile-panel')"
               (toggle)="nav.setOpen('team-profile-panel', $event)"
             >
-              <div class="card-grid team-profile-grid">
-                <div class="card-group">
-                  <div
-                    id="avatar-selector"
-                    class="avatar-column"
+              <div class="profile-layout">
+                <div
+                  id="avatar-selector"
+                  class="editor-section"
+                  [title]="'TEM_TOOLTIP_AVATAR' | translate"
+                >
+                  <app-image-selector
+                    [(imageUrl)]="editingTeam.avatarUrl"
+                    (imageUrlChange)="captureState()"
+                    [assets]="avatarAssets"
+                    [size]="'large'"
+                    [disabled]="!isEditMode"
                     [title]="'TEM_TOOLTIP_AVATAR' | translate"
                   >
-                    <app-image-selector
-                      [(imageUrl)]="editingTeam.avatarUrl"
-                      (imageUrlChange)="captureState()"
-                      [assets]="avatarAssets"
-                      [disabled]="!isEditMode"
-                      [title]="'TEM_TOOLTIP_AVATAR' | translate"
-                    >
-                    </app-image-selector>
-                  </div>
+                  </app-image-selector>
                 </div>
-                <div class="card-group">
-                  <div
-                    id="team-labels-section"
-                    class="editor-section"
-                    [title]="'TEM_TOOLTIP_LABELS' | translate"
-                  >
-                    <div class="labels-section-header">
-                      <label class="track-name-label">{{
-                        "TEM_SECTION_LABELS" | translate
-                      }}</label>
+              </div>
+            </app-editor-section>
+
+            <app-editor-section
+              sectionId="team-labels-card"
+              variant="card"
+              icon="label"
+              titleKey="TEM_SECTION_LABELS"
+              [summary]="cards.labelsSummary"
+              [expanded]="nav.isOpen('team-labels-card')"
+              (toggle)="nav.setOpen('team-labels-card', $event)"
+            >
+              <div
+                id="team-labels-section"
+                class="editor-section"
+                [title]="'TEM_TOOLTIP_LABELS' | translate"
+              >
+                <div class="driver-labels-list" id="team-assigned-labels-list">
+                  @for (label of getAssignedLabels(); track label.entity_id) {
+                    <span
+                      class="driver-label-pill"
+                      [style.background-color]="label.color"
+                      [style.color]="getContrastColor(label.color)"
+                    >
+                      <span class="label-name">{{ label.name }}</span>
                       @if (isEditMode) {
                         <button
                           type="button"
-                          id="team-manage-labels-btn"
-                          class="card-manage-btn"
-                          (click)="openLabelManager()"
-                          [title]="'TEM_MANAGE_LABELS_TOOLTIP' | translate"
+                          class="btn-remove-label"
+                          (click)="unassignLabel(label.entity_id)"
+                          [title]="'TEM_REMOVE_LABEL_TOOLTIP' | translate"
+                          [attr.aria-label]="'TEM_REMOVE_LABEL' | translate"
                         >
-                          <span class="material-icons">label</span>
-                          <span>{{ "TEM_MANAGE_LABELS" | translate }}</span>
+                          <span class="material-icons">delete</span>
                         </button>
                       }
-                    </div>
-
-                    <div
-                      class="driver-labels-list"
-                      id="team-assigned-labels-list"
-                    >
-                      @for (
-                        label of getAssignedLabels();
-                        track label.entity_id
-                      ) {
-                        <span
-                          class="driver-label-pill"
-                          [style.background-color]="label.color"
-                          [style.color]="getContrastColor(label.color)"
-                        >
-                          <span class="label-name">{{ label.name }}</span>
-                          @if (isEditMode) {
-                            <button
-                              type="button"
-                              class="btn-remove-label"
-                              (click)="unassignLabel(label.entity_id)"
-                              [title]="'TEM_REMOVE_LABEL_TOOLTIP' | translate"
-                              [attr.aria-label]="'TEM_REMOVE_LABEL' | translate"
-                            >
-                              <span class="material-icons">delete</span>
-                            </button>
-                          }
-                        </span>
-                      }
-                      @if (getAssignedLabels().length === 0) {
-                        <span class="no-labels-text">{{
-                          "TEM_NO_LABELS" | translate
-                        }}</span>
-                      }
-                    </div>
-                  </div>
+                    </span>
+                  }
+                  @if (getAssignedLabels().length === 0) {
+                    <span class="no-labels-text">{{
+                      "TEM_NO_LABELS" | translate
+                    }}</span>
+                  }
                 </div>
+                @if (isEditMode) {
+                  <button
+                    type="button"
+                    id="team-manage-labels-btn"
+                    class="card-manage-btn"
+                    (click)="openLabelManager()"
+                    [title]="'TEM_MANAGE_LABELS_TOOLTIP' | translate"
+                  >
+                    <span class="material-icons">label</span>
+                    <span>{{ "TEM_MANAGE_LABELS" | translate }}</span>
+                  </button>
+                }
               </div>
             </app-editor-section>
 

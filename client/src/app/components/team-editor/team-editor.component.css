@@ -259,17 +259,16 @@
   cursor: default;
 }
 
+.sections-wrapper #team-labels-section {
+  margin-top: 0;
+  gap: 12px;
+}
+
 #team-labels-section {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 0;
-}
-
-.labels-section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  margin-top: 4px;
 }
 
 .driver-labels-list {
@@ -398,14 +397,23 @@
 }
 
 /* ---------- card layout ---------- */
-.avatar-column {
-  display: flex;
-  justify-content: flex-start;
+.sections-wrapper .editor-section {
+  margin-bottom: 0;
 }
 
-/* Profile: the picture on the left, the labels next to it. */
-.team-profile-grid {
+.profile-layout {
+  display: grid;
   grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px 28px;
+  align-items: center;
+}
+
+#avatar-selector {
+  align-items: center;
+}
+
+#avatar-selector app-image-selector {
+  width: auto;
 }
 
 /* Members: the team in order on the left, the drivers to add on the right. */

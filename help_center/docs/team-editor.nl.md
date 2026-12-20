@@ -15,7 +15,7 @@ De Team Editor integreert teamselectie en -bewerking in één uniforme interface
 
 ### De weg vinden {: #section-menu }
 
-De Team Editor werkt net als de [Race-editor](race-editor.md): de teamnaam, de opgeslagen teams en een onderdelenmenu staan in de linkerkolom, en de instellingen zijn kaarten aan de rechterkant, in de groep **Team**: **Profiel** en **Leden**.
+De Team Editor werkt net als de [Race-editor](race-editor.md): de teamnaam, de opgeslagen teams en een onderdelenmenu staan in de linkerkolom, en de instellingen zijn kaarten aan de rechterkant, in de groep **Team**: **Profiel**, **Labels** en **Leden**.
 
 Elke kaart toont in de kop een samenvatting van één regel; klik op de kop om de kaart open of dicht te klappen. Klik op een onderdeel in het menu om het te openen en ernaartoe te scrollen.
 
@@ -37,7 +37,7 @@ De bovenste werkbalk biedt de volgende acties:
 
 ## Teamprofiel {: #team-profile }
 
-De teamnaam staat bovenaan de linkerkolom; de kaart **Profiel** bevat de afbeelding en de labels:
+De teamnaam staat bovenaan de linkerkolom; de kaart **Profiel** bevat de afbeelding en de kaart **Labels** de teamlabels:
 
 - **Teamnaam**: De unieke naam van het team die wordt weergegeven op ranglijsten, scoreborden en schermen van de racedag.
 - **Teamlogo / Afbeelding**: Kies een vooraf ingesteld pictogram of upload een eigen logo voor het team.

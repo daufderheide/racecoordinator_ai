@@ -177,9 +177,9 @@ describe("team-editor.helper", () => {
   });
 
   describe("getTeamEditorHelpSteps", () => {
-    it("should build all 6 guide steps with correct selectors and localized keys in expected order", () => {
+    it("should build all 7 guide steps with correct selectors and localized keys in expected order", () => {
       const steps = getTeamEditorHelpSteps(mockTranslationService);
-      expect(steps.length).toBe(6);
+      expect(steps.length).toBe(7);
 
       // 1) Overview
       expect(steps[0].position).toBe("center");
@@ -203,26 +203,33 @@ describe("team-editor.helper", () => {
       expect(steps[2].title).toBe("translated_TOOLBAR_HELP_TITLE");
       expect(steps[2].content).toBe("translated_TOOLBAR_HELP_CONTENT");
 
-      // 4) LHS (team profile)
+      // 4) Team profile card
       expect(steps[3].targetId).toBe("team-profile-panel");
       expect(steps[3].selector).toBe("#team-profile-panel");
       expect(steps[3].position).toBe("right");
       expect(steps[3].title).toBe("translated_TEM_HELP_PROFILE_TITLE");
       expect(steps[3].content).toBe("translated_TEM_HELP_PROFILE_CONTENT");
 
-      // 5) Team members section
-      expect(steps[4].targetId).toBe("assigned-drivers-section");
-      expect(steps[4].selector).toBe("#assigned-drivers-section");
-      expect(steps[4].position).toBe("left");
-      expect(steps[4].title).toBe("translated_TEM_HELP_MEMBERS_TITLE");
-      expect(steps[4].content).toBe("translated_TEM_HELP_MEMBERS_CONTENT");
+      // 5) Team labels card
+      expect(steps[4].targetId).toBe("team-labels-card");
+      expect(steps[4].selector).toBe("#team-labels-card");
+      expect(steps[4].position).toBe("right");
+      expect(steps[4].title).toBe("translated_TEM_HELP_LABELS_TITLE");
+      expect(steps[4].content).toBe("translated_TEM_HELP_LABELS_CONTENT");
 
-      // 6) Available drivers section
-      expect(steps[5].targetId).toBe("available-drivers-section");
-      expect(steps[5].selector).toBe("#available-drivers-section");
+      // 6) Team members section
+      expect(steps[5].targetId).toBe("assigned-drivers-section");
+      expect(steps[5].selector).toBe("#assigned-drivers-section");
       expect(steps[5].position).toBe("left");
-      expect(steps[5].title).toBe("translated_TEM_HELP_AVAILABLE_TITLE");
-      expect(steps[5].content).toBe("translated_TEM_HELP_AVAILABLE_CONTENT");
+      expect(steps[5].title).toBe("translated_TEM_HELP_MEMBERS_TITLE");
+      expect(steps[5].content).toBe("translated_TEM_HELP_MEMBERS_CONTENT");
+
+      // 7) Available drivers section
+      expect(steps[6].targetId).toBe("available-drivers-section");
+      expect(steps[6].selector).toBe("#available-drivers-section");
+      expect(steps[6].position).toBe("left");
+      expect(steps[6].title).toBe("translated_TEM_HELP_AVAILABLE_TITLE");
+      expect(steps[6].content).toBe("translated_TEM_HELP_AVAILABLE_CONTENT");
     });
 
     it("should verify that all help links in en.json for team editor steps are well-formed", () => {
@@ -235,7 +242,7 @@ describe("team-editor.helper", () => {
       );
 
       const steps = getTeamEditorHelpSteps(realTranslationService);
-      expect(steps.length).toBe(6);
+      expect(steps.length).toBe(7);
 
       for (const step of steps) {
         expect(step.title).not.toBe("");
@@ -254,10 +261,10 @@ describe("team-editor.helper", () => {
       expect(steps[2].content).toContain("help-article-toolbar");
       expect(steps[3].content).toContain("help-article-team-editor");
       expect(steps[3].content).toContain("help-section-team-profile");
-      expect(steps[4].content).toContain("help-article-team-editor");
-      expect(steps[4].content).toContain("help-section-team-members");
       expect(steps[5].content).toContain("help-article-team-editor");
-      expect(steps[5].content).toContain("help-section-available-drivers");
+      expect(steps[5].content).toContain("help-section-team-members");
+      expect(steps[6].content).toContain("help-article-team-editor");
+      expect(steps[6].content).toContain("help-section-available-drivers");
     });
   });
 });

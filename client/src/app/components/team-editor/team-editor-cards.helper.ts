@@ -20,15 +20,15 @@ const TEAM_OPTION_DEFS: EditorOptionDef[] = [
   },
   {
     id: "team-labels-section",
-    sectionId: "team-profile-panel",
+    sectionId: "team-labels-card",
     labelKey: "TEM_SECTION_LABELS",
-    hintKey: "TEM_CARD_PROFILE",
+    hintKey: "TEM_SECTION_LABELS",
   },
   {
     id: "team-manage-labels-btn",
-    sectionId: "team-profile-panel",
+    sectionId: "team-labels-card",
     labelKey: "TEM_MANAGE_LABELS",
-    hintKey: "TEM_CARD_PROFILE",
+    hintKey: "TEM_SECTION_LABELS",
     keywordKeys: ["TEM_MANAGE_LABELS_TOOLTIP"],
   },
   {
@@ -50,7 +50,7 @@ export function teamNavOptions(t: TranslationService): EditorNavOption[] {
   return buildEditorNavOptions(TEAM_OPTION_DEFS, t);
 }
 
-/** The Team Editor's section menu: one band with the Profile and Members cards. */
+/** The Team Editor's section menu: one band with Profile, Labels, and Members cards. */
 export function createTeamEditorNav(
   translation: TranslationService,
 ): EditorCardNav {
@@ -61,6 +61,7 @@ export function createTeamEditorNav(
         labelKey: "TEM_GROUP_TEAM",
         sections: [
           { id: "team-profile-panel", titleKey: "TEM_CARD_PROFILE" },
+          { id: "team-labels-card", titleKey: "TEM_SECTION_LABELS" },
           { id: "team-members-card", titleKey: "TEM_CARD_MEMBERS" },
         ],
       },
@@ -72,28 +73,31 @@ export function createTeamEditorNav(
   });
 }
 
-/** One line for the Profile card: picture set or not, and the labels. */
+/** One line for the Profile card: picture set or not. */
 export function teamProfileSummary(
   team: Team | undefined,
+  t: TranslationService,
+): string {
+  return t.translate(
+    team?.avatarUrl ? "TEM_SUMMARY_PICTURE" : "TEM_SUMMARY_NO_PICTURE",
+  );
+}
+
+/** One line for the Labels card: how many labels, and which, in order. */
+export function teamLabelsSummary(
   labels: DriverLabel[],
   t: TranslationService,
 ): string {
-  const picture = t.translate(
-    team?.avatarUrl ? "TEM_SUMMARY_PICTURE" : "TEM_SUMMARY_NO_PICTURE",
-  );
-  const names = labels.map((l) => l.name).join(", ");
-  let labelText: string;
   if (labels.length === 0) {
-    labelText = t.translate("TEM_SUMMARY_NO_LABELS");
-  } else if (labels.length === 1) {
-    labelText = t.translate("TEM_SUMMARY_ONE_LABEL", { names });
-  } else {
-    labelText = t.translate("TEM_SUMMARY_LABELS", {
-      count: labels.length,
-      names,
-    });
+    return t.translate("TEM_SUMMARY_NO_LABELS");
   }
-  return `${picture} · ${labelText}`;
+  const names = labels.map((l) => l.name).join(", ");
+  return labels.length === 1
+    ? t.translate("TEM_SUMMARY_ONE_LABEL", { names })
+    : t.translate("TEM_SUMMARY_LABELS", {
+        count: labels.length,
+        names,
+      });
 }
 
 /** One line for the Members card: how many drivers, and who, in order. */
@@ -127,11 +131,11 @@ export class TeamEditorCards {
   }
 
   get profileSummary(): string {
-    return teamProfileSummary(
-      this.host.editingTeam,
-      this.host.getAssignedLabels(),
-      this.t,
-    );
+    return teamProfileSummary(this.host.editingTeam, this.t);
+  }
+
+  get labelsSummary(): string {
+    return teamLabelsSummary(this.host.getAssignedLabels(), this.t);
   }
 
   get membersSummary(): string {

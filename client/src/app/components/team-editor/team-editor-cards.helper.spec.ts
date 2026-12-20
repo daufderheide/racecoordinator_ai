@@ -7,6 +7,7 @@ import {
   createTeamEditorNav,
   TeamCardsHost,
   TeamEditorCards,
+  teamLabelsSummary,
   teamMembersSummary,
   teamNavOptions,
   teamProfileSummary,
@@ -25,10 +26,11 @@ describe("team-editor-cards.helper", () => {
   beforeEach(() => localStorage.removeItem("team_editor_cards"));
   afterEach(() => localStorage.removeItem("team_editor_cards"));
 
-  it("builds the menu: one band with Profile and Members", () => {
+  it("builds the menu: one band with Profile, Labels, and Members", () => {
     const nav = createTeamEditorNav(t);
     expect(nav.sectionIds()).toEqual([
       "team-profile-panel",
+      "team-labels-card",
       "team-members-card",
     ]);
     expect(nav.groups).toEqual([
@@ -37,6 +39,7 @@ describe("team-editor-cards.helper", () => {
         label: "TEM_GROUP_TEAM",
         items: [
           { id: "team-profile-panel", label: "TEM_CARD_PROFILE" },
+          { id: "team-labels-card", label: "TEM_SECTION_LABELS" },
           { id: "team-members-card", label: "TEM_CARD_MEMBERS" },
         ],
       },
@@ -44,25 +47,33 @@ describe("team-editor-cards.helper", () => {
   });
 
   describe("teamProfileSummary", () => {
-    it("says no picture and no labels for an empty team", () => {
-      expect(teamProfileSummary(undefined, [], t)).toBe(
-        "TEM_SUMMARY_NO_PICTURE · TEM_SUMMARY_NO_LABELS",
+    it("says no picture when the team or avatarUrl is missing", () => {
+      expect(teamProfileSummary(undefined, t)).toBe("TEM_SUMMARY_NO_PICTURE");
+      expect(teamProfileSummary(team(""), t)).toBe("TEM_SUMMARY_NO_PICTURE");
+    });
+
+    it("says picture set when avatarUrl is set", () => {
+      expect(teamProfileSummary(team("pic.png"), t)).toBe(
+        "TEM_SUMMARY_PICTURE",
       );
-      expect(teamProfileSummary(team(""), [], t)).toBe(
-        "TEM_SUMMARY_NO_PICTURE · TEM_SUMMARY_NO_LABELS",
-      );
+    });
+  });
+
+  describe("teamLabelsSummary", () => {
+    it("says no labels when empty", () => {
+      expect(teamLabelsSummary([], t)).toBe("TEM_SUMMARY_NO_LABELS");
     });
 
     it("names a single label", () => {
-      expect(teamProfileSummary(team("pic.png"), [label("Club")], t)).toBe(
-        "TEM_SUMMARY_PICTURE · TEM_SUMMARY_ONE_LABEL(Club)",
+      expect(teamLabelsSummary([label("Club")], t)).toBe(
+        "TEM_SUMMARY_ONE_LABEL(Club)",
       );
     });
 
     it("counts and names several labels in order", () => {
-      expect(
-        teamProfileSummary(team("p"), [label("Club"), label("Junior")], t),
-      ).toBe("TEM_SUMMARY_PICTURE · TEM_SUMMARY_LABELS(2|Club, Junior)");
+      expect(teamLabelsSummary([label("Club"), label("Junior")], t)).toBe(
+        "TEM_SUMMARY_LABELS(2|Club, Junior)",
+      );
     });
   });
 
@@ -92,16 +103,15 @@ describe("team-editor-cards.helper", () => {
         getAssignedLabels: () => [label("Club")],
       };
       const cards = new TeamEditorCards(host, t);
-      expect(cards.nav.sectionIds().length).toBe(2);
-      expect(cards.profileSummary).toBe(
-        "TEM_SUMMARY_PICTURE · TEM_SUMMARY_ONE_LABEL(Club)",
-      );
+      expect(cards.nav.sectionIds().length).toBe(3);
+      expect(cards.profileSummary).toBe("TEM_SUMMARY_PICTURE");
+      expect(cards.labelsSummary).toBe("TEM_SUMMARY_ONE_LABEL(Club)");
       expect(cards.membersSummary).toBe("TEM_SUMMARY_ONE_DRIVER(Robin)");
       host.editingTeam = undefined;
-      expect(cards.profileSummary).toContain("TEM_SUMMARY_NO_PICTURE");
+      expect(cards.profileSummary).toBe("TEM_SUMMARY_NO_PICTURE");
     });
 
-    it("provides searchable options for profile and members cards", () => {
+    it("provides searchable options for profile, labels, and members cards", () => {
       const options = createTeamEditorNav(t).options;
       expect(options).toEqual(teamNavOptions(t));
       expect(options.map((o) => o.id)).toEqual([
@@ -111,6 +121,12 @@ describe("team-editor-cards.helper", () => {
         "assigned-drivers-section",
         "available-drivers-section",
       ]);
+      expect(
+        options.find((o) => o.id === "team-labels-section")?.sectionId,
+      ).toBe("team-labels-card");
+      expect(
+        options.find((o) => o.id === "team-manage-labels-btn")?.sectionId,
+      ).toBe("team-labels-card");
     });
   });
 });
