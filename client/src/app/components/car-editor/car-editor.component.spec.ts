@@ -27,6 +27,7 @@ import {
   resetMocks,
 } from "@app/testing/unit-test-mocks";
 
+import enJson from "../../../assets/i18n/en.json";
 import { CarEditorComponent } from "./car-editor.component";
 import { CarEditorHarness } from "./testing/car-editor.harness";
 import { createCarEditorDataServiceMock } from "./testing/car-editor_helper";
@@ -775,6 +776,18 @@ describe("CarEditorComponent", () => {
       const help = TestBed.inject(HelpService) as any;
       component.startHelp();
       expect(help.startGuide).toHaveBeenCalledWith(component.getHelpSteps());
+    });
+
+    it("uses two-word Slot Car phrasing across English UI strings", () => {
+      expect(enJson.CE_TITLE).toBe("SLOT CAR EDITOR");
+      expect(enJson.CE_DEFAULT_CAR_NAME).toBe("New Slot Car");
+      expect(enJson.RDS_MENU_CAR_MANAGER).toBe("Slot Cars");
+      expect(enJson.RD_MENU_SLOTCARS).toBe("Slot Cars…");
+      expect(enJson.CPD_TITLE).toBe("Slot Car");
+      const legacySingleWord = Object.entries(enJson).filter(([, val]) =>
+        /\bslotcars?\b/i.test(val),
+      );
+      expect(legacySingleWord).toEqual([]);
     });
   });
 });

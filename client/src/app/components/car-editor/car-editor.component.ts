@@ -399,7 +399,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         }
       },
       error: (err) => {
-        this.logger.error("Failed to load slotcars", err);
+        this.logger.error("Failed to load slot cars", err);
         this.isLoading = false;
         if (!this.isDestroyed) {
           this.cdr.detectChanges();
@@ -560,7 +560,8 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   startNewCar() {
     this.isSaving = true;
     const defaultName =
-      this.translationService.translate("CE_DEFAULT_CAR_NAME") || "New Slotcar";
+      this.translationService.translate("CE_DEFAULT_CAR_NAME") ||
+      "New Slot Car";
     const uniqueName = generateUniqueCarName(defaultName, this.allCars, false);
     const newCar = new Car("new", uniqueName);
 
@@ -590,7 +591,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
           });
         },
         error: (err) => {
-          this.logger.error("Failed to create slotcar", err);
+          this.logger.error("Failed to create slot car", err);
           this.isSaving = false;
           this.cdr.detectChanges();
         },
@@ -648,7 +649,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.logger.error("Failed to delete slotcar", err);
+        this.logger.error("Failed to delete slot car", err);
         this.isSaving = false;
         this.cdr.detectChanges();
       },
@@ -947,7 +948,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   }
 
   private handleSaveError(err: any, isAutoSave: boolean) {
-    this.logger.error("Failed to save slotcar", err);
+    this.logger.error("Failed to save slot car", err);
     if (!isAutoSave) {
       if (err.status === 409) {
         alert(this.translationService.translate("CE_ERROR_NAME_EXISTS"));
@@ -1004,7 +1005,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         this.setAllCars((cars as any[]) || []);
         this.cdr.detectChanges();
       },
-      error: (err) => this.logger.error("Failed to refresh slotcars", err),
+      error: (err) => this.logger.error("Failed to refresh slot cars", err),
     });
   }
 

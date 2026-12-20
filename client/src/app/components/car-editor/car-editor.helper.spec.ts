@@ -128,14 +128,16 @@ describe("car-editor.helper", () => {
   });
 
   describe("generateUniqueCarName", () => {
-    const cars = [new Car("1", "New Slotcar"), new Car("2", "new slotcar_1")];
+    const cars = [new Car("1", "New Slot Car"), new Car("2", "new slot car_1")];
 
     it("keeps a free name", () => {
       expect(generateUniqueCarName("Porsche", cars)).toBe("Porsche");
     });
 
     it("adds the first free number when taken (ignoring case)", () => {
-      expect(generateUniqueCarName("New Slotcar", cars)).toBe("New Slotcar_2");
+      expect(generateUniqueCarName("New Slot Car", cars)).toBe(
+        "New Slot Car_2",
+      );
     });
 
     it("always adds a number when forced, replacing an old one", () => {
@@ -252,7 +254,7 @@ describe("car-editor.helper", () => {
       }
     });
 
-    it("links the welcome step to the Slotcar Editor article", () => {
+    it("links the welcome step to the Slot Car Editor article", () => {
       const en = enJson as Record<string, string>;
       expect(en["CE_HELP_WELCOME_CONTENT"]).toContain(
         'class="help-link help-article-car-editor"',

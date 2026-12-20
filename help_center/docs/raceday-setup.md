@@ -33,7 +33,7 @@ The **Racing Drivers** section displays the drivers selected to compete in the c
     - **Randomize (Shuffle)**: Randomly shuffles the seeding order of all racing drivers.
     - **Sort by Ranking**: Orders the racing drivers by their ELO rating, highest first, so the best-rated driver gets the first seed. Drivers and teams without a rating yet go last, in their current order. Only real races count, never demo races. The button is off until there are ratings and at least two racers.
 - **Search Racing Drivers**: Filter the active racing roster in real time to locate drivers, press **Enter** to remove them, or **Cmd/Ctrl+Click** (or press **Cmd/Ctrl+E** on a selected entry) to edit them directly.
-- **Slotcars**: When the [Slotcar database](car-editor.md) has cars, every racer shows a car icon: click it to pick the car they race with (a team can have one car, or one per driver). Picks are remembered for next time. With **Cars stay in their lanes** on, you pick one car per lane instead. See [Slotcars in a Race](car-editor.md#car-in-race) and [Cars Stay in Their Lanes](car-editor.md#cars-in-lanes).
+- **Slot Cars**: When the [Slot Car database](car-editor.md) has cars, every racer shows a car icon: click it to pick the car they race with (a team can have one car, or one per driver). Picks are remembered for next time. With **Cars stay in their lanes** on, you pick one car per lane instead. See [Slot Cars in a Race](car-editor.md#car-in-race) and [Cars Stay in Their Lanes](car-editor.md#cars-in-lanes).
 
 ## Race and Season Selection {: #race-and-season-selection }
 
@@ -64,7 +64,7 @@ The top menu bar groups everything by what you want to do. The race screen uses 
 
 - **Home**: Back to Race Day, resume a saved race, open Race History or the ELO Explorer, or quit the application.
 - **Race Setup**: Tracks, Race, Events and Seasons, plus the Demo Race Setup.
-- **Drivers & Cars**: Drivers, Teams and Slotcars. Each opens on an overview of everyone; click a card to edit it.
+- **Drivers & Cars**: Drivers, Teams and Slot Cars. Each opens on an overview of everyone; click a card to edit it.
 - **Customization**: The Layout Editor and the Assets library.
 - **Settings**: Language, Server, Databases, software updates, Export Settings and Import Settings (a backup of your settings as JSON), and client and server Log Levels.
 - **Help**: Open the Help Center, the Keyboard Shortcuts list (also the **?** key), or the About dialog.

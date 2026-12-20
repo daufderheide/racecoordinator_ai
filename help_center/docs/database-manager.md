@@ -24,7 +24,7 @@ When a database is selected from the list, the **Contents** and **Storage** card
 | :--- | :--- |
 | **Drivers** | Total number of configured driver profiles. |
 | **Teams** | Total number of racing teams. |
-| **Slotcars** | Total number of slotcars. |
+| **Slot Cars** | Total number of slot cars. |
 | **Tracks** | Total number of track configurations and hardware setups. |
 | **Races** | Total number of configured race formats and heat rotations. |
 | **Events** | Total number of multi-round events. |

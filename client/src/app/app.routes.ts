@@ -146,7 +146,7 @@ export const routes: Routes = [
     canActivate: [AuthGuard],
     canDeactivate: [DirtyCheckGuard],
     runGuardsAndResolvers: "always",
-    title: "Slotcar Editor",
+    title: "Slot Car Editor",
     data: { animation: "CarEditorPage" },
   },
   {
