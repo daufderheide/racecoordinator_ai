@@ -925,7 +925,7 @@
   "CPD_NO_MATCH": "Kein Auto passt zur Suche.",
   "CPD_USED_BY": "Benutzt von {{name}}",
   "RDS_CAR_PICK_TOOLTIP": "Slotcar wählen",
-  "RD_MENU_SLOTCARS": "Slotcars…",
+  "RD_MENU_SLOTCARS": "Slotcars",
   "RSD_TITLE": "Slotcars",
   "RSD_HEAT": "Lauf {{heat}}",
   "RSD_INTRO": "Wählen Sie ein Auto, um es sofort zu tauschen. Gefahrene Läufe behalten ihr Auto.",

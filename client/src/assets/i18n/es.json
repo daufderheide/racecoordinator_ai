@@ -1190,7 +1190,7 @@
   "CPD_NO_MATCH": "Ningún coche coincide con la búsqueda.",
   "CPD_USED_BY": "Usado por {{name}}",
   "RDS_CAR_PICK_TOOLTIP": "Elegir coche de slot",
-  "RD_MENU_SLOTCARS": "Coches de slot…",
+  "RD_MENU_SLOTCARS": "Coches de slot",
   "RSD_TITLE": "Coches de slot",
   "RSD_HEAT": "Manga {{heat}}",
   "RSD_INTRO": "Elige un coche para cambiarlo al instante. Las mangas ya corridas conservan su coche.",

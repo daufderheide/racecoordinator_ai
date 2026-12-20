@@ -1190,7 +1190,7 @@
   "CPD_NO_MATCH": "Geen auto gevonden.",
   "CPD_USED_BY": "Gebruikt door {{name}}",
   "RDS_CAR_PICK_TOOLTIP": "Slotcar kiezen",
-  "RD_MENU_SLOTCARS": "Slotcars…",
+  "RD_MENU_SLOTCARS": "Slotcars",
   "RSD_TITLE": "Slotcars",
   "RSD_HEAT": "Heat {{heat}}",
   "RSD_INTRO": "Kies een auto om hem meteen te wisselen. Gereden heats houden hun auto.",

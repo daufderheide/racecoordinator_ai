@@ -1190,7 +1190,7 @@
   "CPD_NO_MATCH": "Nessuna auto corrisponde alla ricerca.",
   "CPD_USED_BY": "Usata da {{name}}",
   "RDS_CAR_PICK_TOOLTIP": "Scegli un'auto slot",
-  "RD_MENU_SLOTCARS": "Auto slot…",
+  "RD_MENU_SLOTCARS": "Auto slot",
   "RSD_TITLE": "Auto slot",
   "RSD_HEAT": "Manche {{heat}}",
   "RSD_INTRO": "Scegli un'auto per cambiarla subito. Le manche già corse mantengono la loro auto.",

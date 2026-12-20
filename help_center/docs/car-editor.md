@@ -74,11 +74,11 @@ Every car gets the same fields and keeps its own values. A field you leave empty
 ## Slot Cars in a Race {: #car-in-race }
 
 - **Race Day Setup**: in the Racing list, click the car icon on a row to pick a slot car. A team picks **One car for the team** or **A car per driver**. One car races for one racer: a car another racer already has is greyed out, and a row shows a warning when a remembered pick clashes. RC AI remembers your picks for the next race.
-- **Swap between heats**: on race day, open **Race Director → Slot Cars…**. It lists the coming heat lane by lane; pick another car and it changes straight away. While a heat is running, the lists are locked.
+- **Swap between heats**: on race day, open **Race Director → Slot Cars**. It lists the coming heat lane by lane; pick another car and it changes straight away. While a heat is running, the lists are locked.
 - **Modify Heats**: the car icon on a racer changes their car for every heat that hasn't run yet.
 - **Results**: each heat keeps a copy of the car as it raced, so editing or deleting a car later doesn't change past results.
 
-The car icon and the Slot Cars… item only appear once there are slot cars in the database.
+The car icon and the Slot Cars item only appear once there are slot cars in the database.
 
 ## Cars Stay in Their Lanes (IROC) {: #cars-in-lanes }
 
@@ -86,7 +86,7 @@ In an IROC race the slot cars stay in their lanes all race and the drivers rotat
 
 - **Race editor**: tick **Cars stay in their lanes (IROC)** in the Heats section.
 - **Race Day Setup**: a **Lane cars** box appears under the **Drivers Racing** list. Click it to pick the car for each lane. RC AI remembers the lane cars per track. The car icons on the racers are hidden, since the car goes with the lane.
-- **Swap between heats**: **Race Director → Slot Cars…** lists every lane with its car. A new car counts from the next heat that hasn't run.
+- **Swap between heats**: **Race Director → Slot Cars** lists every lane with its car. A new car counts from the next heat that hasn't run.
 - **Results**: each heat saves the car of each lane, so you can see which driver raced which car.
 
 ## Slot Cars in the Results {: #cars-in-results }

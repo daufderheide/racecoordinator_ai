@@ -74,11 +74,11 @@ Todos os carros têm os mesmos campos e guardam seus próprios valores. Um campo
 ## Carros slot numa corrida {: #car-in-race }
 
 - **Race Day Setup**: na lista de pilotos que vão correr, clique no ícone de carro de uma linha para escolher um carro slot. Uma equipe escolhe **Um carro para a equipe** ou **Um carro por piloto**. Um carro corre para um só piloto: um carro que outro piloto já tem fica em cinza, e uma linha mostra um aviso se uma escolha lembrada entrar em conflito. O RC AI lembra a sua escolha para a próxima corrida.
-- **Trocar entre baterias**: no dia da corrida, abra **Diretor de Prova → Carros slot…**. Ele mostra a próxima bateria pista por pista; escolha outro carro e ele é trocado na hora. Durante uma bateria, as listas ficam bloqueadas.
+- **Trocar entre baterias**: no dia da corrida, abra **Diretor de Prova → Carros slot**. Ele mostra a próxima bateria pista por pista; escolha outro carro e ele é trocado na hora. Durante uma bateria, as listas ficam bloqueadas.
 - **Modificar baterias**: o ícone de carro de um piloto muda o carro dele para todas as baterias que ainda não foram corridas.
 - **Resultados**: cada bateria guarda uma cópia do carro como ele correu, então editar ou excluir um carro depois não muda os resultados anteriores.
 
-O ícone de carro e o item Carros slot… só aparecem quando há carros slot no banco de dados.
+O ícone de carro e o item Carros slot só aparecem quando há carros slot no banco de dados.
 
 ## Os carros ficam na sua pista (IROC) {: #cars-in-lanes }
 
@@ -86,7 +86,7 @@ Numa corrida IROC os carros ficam na sua pista a corrida toda e os pilotos rodam
 
 - **Editor de corridas**: marque **Os carros ficam na sua pista (IROC)** na secção **Baterias**.
 - **Configuração do Dia de Corrida**: abaixo da lista **Pilotos na Corrida** aparece uma caixa **Carros por pista**. Clique nela para escolher o carro de cada pista. O RC AI lembra os carros por traçado. Os ícones de carro dos pilotos ficam ocultos, porque o carro acompanha a pista.
-- **Trocar entre baterias**: **Diretor de Prova → Carros slot…** mostra cada pista com o seu carro. Um carro novo conta a partir da próxima bateria que ainda não correu.
+- **Trocar entre baterias**: **Diretor de Prova → Carros slot** mostra cada pista com o seu carro. Um carro novo conta a partir da próxima bateria que ainda não correu.
 - **Resultados**: cada bateria guarda o carro de cada pista, assim vê qual piloto correu com qual carro.
 
 ## Carros nos resultados {: #cars-in-results }

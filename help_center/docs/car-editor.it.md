@@ -74,11 +74,11 @@ Ogni auto ha gli stessi campi e mantiene i propri valori. Un campo lasciato vuot
 ## Auto slot in gara {: #car-in-race }
 
 - **Race Day Setup**: nell'elenco dei piloti in gara, fai clic sull'icona dell'auto di una riga per scegliere un'auto slot. Una squadra sceglie **Un'auto per la squadra** o **Un'auto per pilota**. Un'auto corre per un solo pilota: un'auto che ha già un altro pilota è in grigio, e una riga mostra un avviso se una scelta ricordata è in conflitto. RC AI ricorda la tua scelta per la gara successiva.
-- **Cambiare tra le manche**: il giorno della gara, apri **Direttore Gara → Auto slot…**. Mostra la prossima manche corsia per corsia; scegli un'altra auto e cambia subito. Durante una manche gli elenchi sono bloccati.
+- **Cambiare tra le manche**: il giorno della gara, apri **Direttore Gara → Auto slot**. Mostra la prossima manche corsia per corsia; scegli un'altra auto e cambia subito. Durante una manche gli elenchi sono bloccati.
 - **Modifica manche**: l'icona dell'auto di un pilota cambia la sua auto per tutte le manche non ancora corse.
 - **Risultati**: ogni manche conserva una copia dell'auto così come ha corso, quindi modificare o eliminare un'auto in seguito non cambia i risultati passati.
 
-L'icona dell'auto e la voce Auto slot… compaiono solo quando ci sono auto slot nel database.
+L'icona dell'auto e la voce Auto slot compaiono solo quando ci sono auto slot nel database.
 
 ## Le auto restano nella loro corsia (IROC) {: #cars-in-lanes }
 
@@ -86,7 +86,7 @@ In una gara IROC le auto restano nella loro corsia per tutta la gara e i piloti 
 
 - **Editor di gara**: spunta **Le auto restano nella loro corsia (IROC)** nella sezione **Manche**.
 - **Configurazione del Giorno di Gara**: sotto l'elenco **Piloti in Gara** compare un riquadro **Auto per corsia**. Cliccalo per scegliere l'auto di ogni corsia. RC AI ricorda le auto per pista. Le icone auto dei piloti sono nascoste, perché l'auto va con la corsia.
-- **Cambiare tra le manche**: **Direttore Gara → Auto slot…** mostra ogni corsia con la sua auto. Una nuova auto vale dalla prossima manche non ancora corsa.
+- **Cambiare tra le manche**: **Direttore Gara → Auto slot** mostra ogni corsia con la sua auto. Una nuova auto vale dalla prossima manche non ancora corsa.
 - **Risultati**: ogni manche salva l'auto di ogni corsia, così vedi quale pilota ha corso con quale auto.
 
 ## Le auto nei risultati {: #cars-in-results }

@@ -782,7 +782,7 @@ describe("CarEditorComponent", () => {
       expect(enJson.CE_TITLE).toBe("SLOT CAR EDITOR");
       expect(enJson.CE_DEFAULT_CAR_NAME).toBe("New Slot Car");
       expect(enJson.RDS_MENU_CAR_MANAGER).toBe("Slot Cars");
-      expect(enJson.RD_MENU_SLOTCARS).toBe("Slot Cars…");
+      expect(enJson.RD_MENU_SLOTCARS).toBe("Slot Cars");
       expect(enJson.CPD_TITLE).toBe("Slot Car");
       const legacySingleWord = Object.entries(enJson).filter(([, val]) =>
         /\bslotcars?\b/i.test(val),

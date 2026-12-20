@@ -194,6 +194,44 @@ describe("RacedayMenuBarComponent", () => {
     );
   });
 
+  it("should render Slot Cars at the bottom of Race Control with a separator above it when hasSlotcars is true", async () => {
+    roleSubject.next(Role.DIRECTOR);
+    fixture.componentRef.setInput("hasSlotcars", true);
+    spyOn(component.menuSelect, "emit");
+    await harness.clickMenuButton("MENU_RACE_CONTROL");
+    fixture.detectChanges();
+
+    const dropdown = fixture.nativeElement.querySelector(
+      ".menu-dropdown.top-dropdown",
+    ) as HTMLElement;
+    const children = Array.from(dropdown.children);
+    const slotcarsItem = dropdown.querySelector("#rd-menu-slotcars");
+    expect(slotcarsItem).not.toBeNull();
+    expect(children[children.length - 1]).toBe(slotcarsItem!);
+    expect(
+      children[children.length - 2].classList.contains("menu-separator"),
+    ).toBeTrue();
+
+    await harness.clickMenuItem("RD_MENU_SLOTCARS");
+    expect(component.menuSelect.emit).toHaveBeenCalledWith("SLOTCARS");
+  });
+
+  it("should not show Slot Cars or a trailing separator when hasSlotcars is false", async () => {
+    roleSubject.next(Role.DIRECTOR);
+    fixture.componentRef.setInput("hasSlotcars", false);
+    await harness.clickMenuButton("MENU_RACE_CONTROL");
+    fixture.detectChanges();
+
+    const dropdown = fixture.nativeElement.querySelector(
+      ".menu-dropdown.top-dropdown",
+    ) as HTMLElement;
+    const children = Array.from(dropdown.children);
+    expect(dropdown.querySelector("#rd-menu-slotcars")).toBeNull();
+    expect(
+      children[children.length - 1].classList.contains("menu-separator"),
+    ).toBeFalse();
+  });
+
   it("should emit trackPowerMainSelect when main power options are clicked", () => {
     mockDataService.getSystemStateValue.and.returnValue({
       hasMainRelay: true,

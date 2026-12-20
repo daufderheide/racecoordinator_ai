@@ -925,7 +925,7 @@
   "CPD_NO_MATCH": "No car matches the search.",
   "CPD_USED_BY": "Used by {{name}}",
   "RDS_CAR_PICK_TOOLTIP": "Pick a slot car",
-  "RD_MENU_SLOTCARS": "Slot Cars…",
+  "RD_MENU_SLOTCARS": "Slot Cars",
   "RSD_TITLE": "Slot Cars",
   "RSD_HEAT": "Heat {{heat}}",
   "RSD_INTRO": "Pick a car to swap it straight away. Heats that have run keep their car.",

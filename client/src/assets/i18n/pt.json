@@ -1190,7 +1190,7 @@
   "CPD_NO_MATCH": "Nenhum carro corresponde à pesquisa.",
   "CPD_USED_BY": "Usado por {{name}}",
   "RDS_CAR_PICK_TOOLTIP": "Escolher carro slot",
-  "RD_MENU_SLOTCARS": "Carros slot…",
+  "RD_MENU_SLOTCARS": "Carros slot",
   "RSD_TITLE": "Carros slot",
   "RSD_HEAT": "Bateria {{heat}}",
   "RSD_INTRO": "Escolha um carro para trocá-lo na hora. As baterias já corridas mantêm o seu carro.",
