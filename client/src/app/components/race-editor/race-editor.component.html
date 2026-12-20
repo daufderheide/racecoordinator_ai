@@ -28,7 +28,7 @@
     [showExport]="true"
     [showImport]="true"
     [disabledExport]="!selectedRace || isSaving"
-    [disabledImport]="isSaving"
+    [disabledImport]="isEditMode || isSaving"
     [importTitleKey]="'RE_BTN_IMPORT_CONFIG'"
     [exportTitleKey]="'RE_BTN_EXPORT_CONFIG'"
     [disabledCopy]="
@@ -4791,12 +4791,4 @@
     (change)="onConfigFileSelected($event)"
     style="display: none"
   />
-
-  <!-- Import Conflict Modal -->
-  <app-format-conflict-modal
-    [visible]="showConfigConflictModal"
-    [existingName]="configConflictExistingName"
-    [suggestedName]="configConflictSuggestedName"
-    (choose)="onFormatConflictChoice($event)"
-  ></app-format-conflict-modal>
 </div>

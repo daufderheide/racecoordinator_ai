@@ -705,10 +705,13 @@ describe("CarEditorComponent", () => {
       ).toContain("CEM_CAR_COUNT");
     });
 
-    it("can't export in Edit Mode", () => {
+    it("can export in Edit Mode", () => {
       component.isEditMode = true;
       fixture.detectChanges();
-      expect(title().disabledExport()).toBeTrue();
+      expect(title().disabledExport()).toBeFalse();
+      title().export.emit();
+      fixture.detectChanges();
+      expect(component.showExportModal).toBeTrue();
     });
   });
 
@@ -719,13 +722,16 @@ describe("CarEditorComponent", () => {
       fixture.debugElement.query(By.directive(MockEditorTitleComponent))
         .componentInstance as MockEditorTitleComponent;
 
-    it("shows an Import button with the car texts", () => {
+    it("shows an Import button with the car texts and disables it in Edit Mode", () => {
       expect(title().showImport()).toBeTrue();
+      expect(title().disabledImport()).toBeFalse();
       expect(title().importTitleKey()).toBe("CIM_TITLE");
       expect(title().importHelpTitleKey()).toBe("CE_HELP_IMPORT_TITLE");
       component.isEditMode = true;
       fixture.detectChanges();
       expect(title().disabledImport()).toBeTrue();
+      component.onOpenImportModal();
+      expect(component.showImportModal).toBeFalse();
     });
 
     it("opens the import dialog for cars", () => {

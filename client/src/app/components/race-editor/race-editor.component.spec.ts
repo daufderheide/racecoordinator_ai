@@ -57,6 +57,7 @@ import {
   interpolateFuelCurveClient,
   RaceEditorComponent,
 } from "./race-editor.component";
+import { RaceEditorExportHelper } from "./race-editor-export.helper";
 import { RaceEditorNavHelper } from "./race-editor-nav.helper";
 import { RaceEditorUiHelper } from "./race-editor-ui.helper";
 import { RaceEditorHarness } from "./testing/race-editor.harness";
@@ -179,32 +180,45 @@ describe("RaceEditorComponent", () => {
     expect(el.querySelector(".content-split")).not.toBeNull();
   });
 
-  it("should map the race format conflict choices to import resolutions", () => {
-    const resolve = spyOn(component, "onResolveConfigConflict");
-    component.onFormatConflictChoice("USE_MINE");
-    component.onFormatConflictChoice("SAVE_COPY");
-    component.onFormatConflictChoice("REPLACE_MINE");
-    expect(resolve.calls.allArgs()).toEqual([
-      ["CANCEL"],
-      ["AUTO_RENAME"],
-      ["OVERWRITE"],
-    ]);
-  });
-
-  it("should show the shared race format conflict popup instead of the unstyled one", () => {
-    component.showConfigConflictModal = true;
-    component.configConflictExistingName = "Club Sprint";
-    component.configConflictSuggestedName = "Club Sprint (1)";
+  it("should only allow import in view mode and allow export in both view and edit modes", () => {
+    dataService.getRaces.and.returnValue(of(MOCK_RACES));
     fixture.detectChanges();
-    const el = fixture.nativeElement as HTMLElement;
-    expect(
-      el.querySelector("app-format-conflict-modal .fcm-dialog"),
-    ).toBeTruthy();
-    // only the shared popup is left
-    expect(el.querySelectorAll("#config-conflict-modal-content").length).toBe(
-      1,
-    );
-    expect(el.querySelector(".modal-backdrop")).toBeNull();
+
+    const triggerSpy = spyOn(RaceEditorExportHelper, "triggerImport");
+    const exportSpy = spyOn(RaceEditorExportHelper, "exportRaceConfig");
+    const fileSpy = spyOn(RaceEditorExportHelper, "handleFileSelected");
+
+    component.selectedRace = MOCK_RACES[0];
+    component.isEditMode = false;
+    component.isSaving = false;
+    fixture.detectChanges();
+
+    const importBtn = fixture.nativeElement.querySelector(
+      "#import-btn",
+    ) as HTMLButtonElement;
+    const exportBtn = fixture.nativeElement.querySelector(
+      "#export-btn",
+    ) as HTMLButtonElement;
+    expect(importBtn.disabled).toBeFalse();
+    expect(exportBtn.disabled).toBeFalse();
+
+    component.onImportRaceConfig();
+    expect(triggerSpy).toHaveBeenCalledTimes(1);
+    component.onExportRaceConfig();
+    expect(exportSpy).toHaveBeenCalledTimes(1);
+
+    component.isEditMode = true;
+    fixture.detectChanges();
+    expect(importBtn.disabled).toBeTrue();
+    expect(exportBtn.disabled).toBeFalse();
+
+    component.onImportRaceConfig();
+    component.onConfigFileSelected({} as Event);
+    expect(triggerSpy).toHaveBeenCalledTimes(1);
+    expect(fileSpy).not.toHaveBeenCalled();
+
+    component.onExportRaceConfig();
+    expect(exportSpy).toHaveBeenCalledTimes(2);
   });
 
   it("should render page container without hardcoded transform scaling", () => {

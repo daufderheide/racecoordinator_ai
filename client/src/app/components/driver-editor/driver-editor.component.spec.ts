@@ -2080,15 +2080,23 @@ describe("DriverEditorComponent", () => {
   });
 
   describe("Import Drivers Modal", () => {
-    it("should toggle showImportModal on open and close", () => {
+    it("should toggle showImportModal in view mode and block it in edit mode", () => {
       expect(component.showImportModal).toBeFalse();
+      component.isEditMode = false;
+      component.isSaving = false;
       component.onOpenImportModal();
       expect(component.showImportModal).toBeTrue();
       component.showImportModal = false;
       expect(component.showImportModal).toBeFalse();
+
+      component.isEditMode = true;
+      component.onOpenImportModal();
+      expect(component.showImportModal).toBeFalse();
     });
 
     it("should reload drivers and select newly created driver when import completes", () => {
+      component.isEditMode = false;
+      component.isSaving = false;
       component.onOpenImportModal();
       expect(component.showImportModal).toBeTrue();
 
@@ -2113,6 +2121,8 @@ describe("DriverEditorComponent", () => {
     });
 
     it("should reload drivers and select updated driver when import completes with overwrite", () => {
+      component.isEditMode = false;
+      component.isSaving = false;
       component.onOpenImportModal();
       expect(component.showImportModal).toBeTrue();
 
@@ -2176,16 +2186,18 @@ describe("DriverEditorComponent", () => {
       expect(component.showExportModal).toBeFalse();
     });
 
-    it("should not open export modal if editing, saving, or no drivers", () => {
+    it("should allow export modal in edit mode and block if saving or no drivers", () => {
       component.allDrivers = [];
       component.onOpenExportModal();
       expect(component.showExportModal).toBeFalse();
 
       component.allDrivers = [new Driver("d1", "Driver 1", "")];
       component.isEditMode = true;
+      component.isSaving = false;
       component.onOpenExportModal();
-      expect(component.showExportModal).toBeFalse();
+      expect(component.showExportModal).toBeTrue();
 
+      component.showExportModal = false;
       component.isEditMode = false;
       component.isSaving = true;
       component.onOpenExportModal();

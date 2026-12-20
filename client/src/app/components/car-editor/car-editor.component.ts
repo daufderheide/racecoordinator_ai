@@ -1008,6 +1008,20 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     });
   }
 
+  onOpenImportModal(): void {
+    if (this.isEditMode || this.isSaving) {
+      return;
+    }
+    this.showImportModal = true;
+  }
+
+  onOpenExportModal(): void {
+    if (this.isSaving || this.allCars.length === 0) {
+      return;
+    }
+    this.showExportModal = true;
+  }
+
   saveAsNew() {
     if (!this.editingCar || this.isSaving) return;
     this.editingCar.name = generateUniqueCarName(

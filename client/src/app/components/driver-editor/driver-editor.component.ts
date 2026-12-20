@@ -987,6 +987,9 @@ export class DriverEditorComponent
   showImportModal = false;
 
   onOpenImportModal() {
+    if (this.isEditMode || this.isSaving) {
+      return;
+    }
     this.showImportModal = true;
   }
 
@@ -1004,12 +1007,7 @@ export class DriverEditorComponent
   showExportModal = false;
 
   onOpenExportModal() {
-    if (
-      this.isEditMode ||
-      this.isSaving ||
-      !this.allDrivers ||
-      this.allDrivers.length === 0
-    ) {
+    if (this.isSaving || !this.allDrivers || this.allDrivers.length === 0) {
       return;
     }
     this.showExportModal = true;

@@ -1180,9 +1180,20 @@ describe("LayoutEditorComponent", () => {
       expect(component.editingLayout?.layoutJson).toContain("leaderboard");
     });
 
-    it("should export layout file", () => {
+    it("should export layout file in both view and edit modes", () => {
       spyOn(window.URL, "createObjectURL").and.returnValue("blob:mock");
       spyOn(window.URL, "revokeObjectURL");
+      component.isEditMode = false;
+      fixture.detectChanges();
+      const exportBtn = fixture.nativeElement.querySelector(
+        "#export-btn",
+      ) as HTMLButtonElement;
+      expect(exportBtn.disabled).toBeFalse();
+      component.exportLayout();
+
+      component.isEditMode = true;
+      fixture.detectChanges();
+      expect(exportBtn.disabled).toBeFalse();
       component.exportLayout();
       expect(mockLogger.error).not.toHaveBeenCalled();
     });
@@ -1684,10 +1695,16 @@ describe("LayoutEditorComponent", () => {
     });
 
     describe("onImportLayout", () => {
-      it("should successfully import a CustomUI format layout (e.g. four-rows-layout.json)", async () => {
-        component.isEditMode = true;
-        component.selectedWidgetId = "widget-timer";
-        spyOn(component, "syncRacedayPreview");
+      it("should create and select a new CustomUI layout in view mode without modifying existing layouts", async () => {
+        component.isEditMode = false;
+        fixture.detectChanges();
+        const importBtn = fixture.nativeElement.querySelector(
+          "#import-btn",
+        ) as HTMLButtonElement;
+        expect(importBtn.disabled).toBeFalse();
+
+        const initialCount = component.allLayouts.length;
+        const previousLayoutId = component.selectedLayoutId;
 
         const customUiLayout = JSON.stringify({
           name: "Modern RC AI — Four Rows",
@@ -1743,17 +1760,29 @@ describe("LayoutEditorComponent", () => {
 
         await component.onImportLayout(event);
 
-        expect(component.selectedWidgetId).toBeNull();
-        expect(component.syncRacedayPreview).toHaveBeenCalled();
+        expect(mockDataService.createCustomUI).toHaveBeenCalled();
+        const createdArg = mockDataService.createCustomUI.calls.mostRecent()
+          .args[0] as CustomUI;
+        expect(createdArg.name).toBe("Modern RC AI — Four Rows");
+        expect(createdArg.layoutJson).toContain("rcai-modern-four-rows-6");
+        expect(component.allLayouts.length).toBe(initialCount + 1);
+        expect(component.selectedLayoutId).not.toBe(previousLayoutId);
+        expect(component.isEditMode).toBeFalse();
         expect(component.editingLayout?.layoutJson).toContain(
           "rcai-modern-four-rows-6",
         );
         expect(input.value).toBe("");
       });
 
-      it("should not import when isEditMode is false", async () => {
-        component.isEditMode = false;
-        spyOn(component, "syncRacedayPreview");
+      it("should not import when isEditMode is true and should disable import button in toolbar", async () => {
+        component.isEditMode = true;
+        fixture.detectChanges();
+        const importBtn = fixture.nativeElement.querySelector(
+          "#import-btn",
+        ) as HTMLButtonElement;
+        expect(importBtn.disabled).toBeTrue();
+
+        mockDataService.createCustomUI.calls.reset();
 
         const file = new File(["{}"], "layout.json", {
           type: "application/json",
@@ -1766,11 +1795,11 @@ describe("LayoutEditorComponent", () => {
 
         await component.onImportLayout(event);
 
-        expect(component.syncRacedayPreview).not.toHaveBeenCalled();
+        expect(mockDataService.createCustomUI).not.toHaveBeenCalled();
       });
 
       it("should alert user with translated error when file contains invalid JSON", async () => {
-        component.isEditMode = true;
+        component.isEditMode = false;
         spyOn(window, "alert");
 
         const dummyFileReader = {
@@ -1809,7 +1838,7 @@ describe("LayoutEditorComponent", () => {
       });
 
       it("should show confirmation modal with translated error and reason when file has no layout configuration", async () => {
-        component.isEditMode = true;
+        component.isEditMode = false;
 
         const emptyJson = JSON.stringify({ hello: "world" });
         const dummyFileReader = {
@@ -1852,7 +1881,7 @@ describe("LayoutEditorComponent", () => {
       });
 
       it("should show confirmation modal with translated error when file read fails", async () => {
-        component.isEditMode = true;
+        component.isEditMode = false;
 
         const dummyFileReader = {
           error: new Error("File unreadable"),
@@ -1889,9 +1918,9 @@ describe("LayoutEditorComponent", () => {
         expect(component.showImportErrorModal).toBeFalse();
       });
 
-      it("should successfully import a layout wrapped in layoutExport property", async () => {
-        component.isEditMode = true;
-        spyOn(component, "syncRacedayPreview");
+      it("should successfully import a layout wrapped in layoutExport property as a new layout", async () => {
+        component.isEditMode = false;
+        const initialCount = component.allLayouts.length;
 
         const wrappedExport = JSON.stringify({
           layoutExport: {
@@ -1942,7 +1971,11 @@ describe("LayoutEditorComponent", () => {
         await component.onImportLayout(event);
 
         expect(component.showImportErrorModal).toBeFalse();
-        expect(component.syncRacedayPreview).toHaveBeenCalled();
+        expect(mockDataService.createCustomUI).toHaveBeenCalled();
+        const createdArg = mockDataService.createCustomUI.calls.mostRecent()
+          .args[0] as CustomUI;
+        expect(createdArg.name).toBe("Fixed Distance");
+        expect(component.allLayouts.length).toBe(initialCount + 1);
         expect(component.editingLayout?.layoutJson).toContain("w-menu");
         expect(input.value).toBe("");
       });

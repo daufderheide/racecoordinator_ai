@@ -28,7 +28,7 @@
     [importHelpTitleKey]="'CE_HELP_IMPORT_TITLE'"
     [importHelpContentKey]="'CE_HELP_IMPORT_CONTENT'"
     [showExport]="true"
-    [disabledExport]="isEditMode || isSaving || allCars.length === 0"
+    [disabledExport]="isSaving || allCars.length === 0"
     [exportTitleKey]="'CEM_TITLE'"
     [exportHelpTitleKey]="'CE_HELP_EXPORT_TITLE'"
     [exportHelpContentKey]="'CE_HELP_EXPORT_CONTENT'"
@@ -43,8 +43,8 @@
     (add)="onAddNewCar()"
     (copy)="onCopyCar()"
     (delete)="onDeleteCar()"
-    (import)="showImportModal = true"
-    (export)="showExportModal = true"
+    (import)="onOpenImportModal()"
+    (export)="onOpenExportModal()"
   >
     <div title-actions class="car-title-actions">
       <button
