@@ -92,8 +92,64 @@ describe("RacedaySlotcarsDialogComponent (#1210)", () => {
     expect(
       fixture.nativeElement.querySelector("#slotcars-locked"),
     ).not.toBeNull();
+    const btn = fixture.nativeElement.querySelector(
+      "#slotcars-car-btn-1",
+    ) as HTMLButtonElement;
+    expect(btn.disabled).toBeTrue();
+    component.openCarPick(component.rows()[1]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector("#car-pick-dialog")).toBeNull();
     component.onSwap(component.rows()[1], "c2");
     expect(swaps).toEqual([]);
+  });
+
+  it("opens the shared car pick dialog and swaps on save", () => {
+    const host: HTMLElement = fixture.nativeElement;
+    (host.querySelector("#slotcars-car-btn-1") as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(host.querySelector("#car-pick-dialog")).not.toBeNull();
+    expect(host.querySelector("#car-pick-entry")?.textContent).toContain(
+      "LCD_LANE · Ferrari (Bob)",
+    );
+    expect(host.querySelector("#car-pick-team-shared")).toBeNull();
+
+    // Lane 0 already has c1 ("Ann"), so it is greyed out for Lane 1.
+    const c1Btn = host.querySelector("#car-pick-car-c1") as HTMLButtonElement;
+    expect(c1Btn.disabled).toBeTrue();
+    expect(c1Btn.textContent).toContain("CPD_USED_BY");
+
+    (host.querySelector("#car-pick-car-c2") as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (host.querySelector("#car-pick-save") as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(host.querySelector("#car-pick-dialog")).toBeNull();
+    expect(swaps).toEqual([{ lane: 1, carId: "c2" }]);
+  });
+
+  it("cancels the nested car pick dialog without swapping", () => {
+    const host: HTMLElement = fixture.nativeElement;
+    (host.querySelector("#slotcars-car-btn-1") as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (host.querySelector("#car-pick-car-c2") as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (host.querySelector("#car-pick-cancel") as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(host.querySelector("#car-pick-dialog")).toBeNull();
+    expect(swaps).toEqual([]);
+  });
+
+  it("clears the nested car picker when locked mid-edit", () => {
+    const host: HTMLElement = fixture.nativeElement;
+    (host.querySelector("#slotcars-car-btn-1") as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(host.querySelector("#car-pick-dialog")).not.toBeNull();
+
+    fixture.componentRef.setInput("locked", true);
+    fixture.detectChanges();
+    expect(host.querySelector("#car-pick-dialog")).toBeNull();
   });
 
   it("says so when the heat has no racers", () => {
@@ -142,6 +198,26 @@ describe("RacedaySlotcarsDialogComponent (#1210)", () => {
 
     it("swaps the car of an empty lane", () => {
       component.onSwap(component.rows()[1], "c1");
+      expect(swaps).toEqual([{ lane: 1, carId: "c1" }]);
+    });
+
+    it("opens the shared car pick dialog for an empty lane", () => {
+      const host: HTMLElement = fixture.nativeElement;
+      (host.querySelector("#slotcars-car-btn-1") as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(host.querySelector("#car-pick-entry")?.textContent).toContain(
+        "LCD_LANE",
+      );
+      expect(
+        (host.querySelector("#car-pick-car-c2") as HTMLButtonElement).disabled,
+      ).toBeTrue();
+
+      (host.querySelector("#car-pick-car-c1") as HTMLButtonElement).click();
+      fixture.detectChanges();
+      (host.querySelector("#car-pick-save") as HTMLButtonElement).click();
+      fixture.detectChanges();
+
       expect(swaps).toEqual([{ lane: 1, carId: "c1" }]);
     });
 
