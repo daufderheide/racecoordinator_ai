@@ -171,74 +171,12 @@ describe("RaceEditorComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  describe("overview", () => {
-    const titleOf = (f: ComponentFixture<RaceEditorComponent>) =>
-      f.debugElement.query(By.directive(EditorTitleComponent))
-        .componentInstance as EditorTitleComponent;
-
-    it("opens straight on the race format given by ?id=, with All race formats", () => {
-      fixture.detectChanges();
-      expect(component.overview.show).toBeFalse();
-      const title = titleOf(fixture);
-      expect(title.overviewKey()).toBe("OV_BACK_RACE_FORMATS");
-      expect(title.showItemNav()).toBeTrue();
-      title.overview.emit();
-      fixture.detectChanges();
-      expect(component.overview.show).toBeTrue();
-      expect(title.overviewKey()).toBe("");
-      expect(title.showEdit()).toBeFalse();
-      expect(title.showExport()).toBeFalse();
-      expect(title.showImport()).toBeTrue();
-      const el: HTMLElement = fixture.nativeElement;
-      expect(el.querySelector("#race-elo-btn")).toBeNull();
-      expect(el.querySelector(".content-split")).toBeNull();
-    });
-
-    it("turns All race formats off while editing", () => {
-      fixture.detectChanges();
-      component.isEditMode = true;
-      fixture.detectChanges();
-      expect(titleOf(fixture).disabledOverview()).toBeTrue();
-    });
-
-    it("opens on the overview without an id, and a card opens the editor", () => {
-      activatedRoute.snapshot.queryParamMap.get.and.returnValue(null);
-      const f = TestBed.createComponent(RaceEditorComponent);
-      const c = f.componentInstance;
-      expect(c.overview.show).toBeTrue();
-      c.isLoading = false;
-      c.allRaces = deepCopy(MOCK_RACE_INSTANCES);
-      c.tracks = deepCopy(MOCK_TRACK_INSTANCES);
-      c.editingRace = deepCopy(MOCK_RACE_INSTANCES[0]);
-      f.detectChanges();
-      const el: HTMLElement = f.nativeElement;
-      expect(el.querySelector("app-entity-overview")).not.toBeNull();
-      expect(el.querySelector(".content-split")).toBeNull();
-      const cards = c.overview.cards();
-      expect(cards.length).toBe(MOCK_RACE_INSTANCES.length);
-      expect(cards[0].icon).toBe("sports_score");
-      spyOn(c, "onSelectRaceById");
-      c.overview.open(cards[0].id);
-      f.detectChanges();
-      expect(c.onSelectRaceById).toHaveBeenCalledWith(cards[0].id);
-      expect(el.querySelector("app-entity-overview")).toBeNull();
-      f.destroy();
-    });
-
-    it("New race format starts a new one in the editor", () => {
-      fixture.detectChanges();
-      component.overview.back();
-      spyOn(component, "onAddNewRace");
-      component.overview.create();
-      expect(component.onAddNewRace).toHaveBeenCalled();
-      expect(component.overview.show).toBeFalse();
-    });
-
-    it("an imported race format opens in the editor", () => {
-      component.overview.back();
-      component.onConfigFileSelected({ target: { files: [] } } as any);
-      expect(component.overview.show).toBeFalse();
-    });
+  it("should render the race editor without an overview page", () => {
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector("app-entity-overview")).toBeNull();
+    expect(el.querySelector("#overview-back-btn")).toBeNull();
+    expect(el.querySelector(".content-split")).not.toBeNull();
   });
 
   it("should map the race format conflict choices to import resolutions", () => {

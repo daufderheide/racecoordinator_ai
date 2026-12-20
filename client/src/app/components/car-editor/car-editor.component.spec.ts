@@ -54,8 +54,6 @@ class MockEditorTitleComponent {
   titleKey = input<string>("");
   showPreviewBadge = input<boolean>(false);
   itemName = input<string | undefined>(undefined);
-  overviewKey = input<string>("");
-  disabledOverview = input<boolean>(false);
   showItemNav = input<boolean>(true);
   showUndo = input<boolean>(true);
   showRedo = input<boolean>(true);
@@ -94,7 +92,6 @@ class MockEditorTitleComponent {
   delete = output<void>();
   export = output<void>();
   import = output<void>();
-  overview = output<void>();
 }
 
 describe("CarEditorComponent", () => {
@@ -193,17 +190,14 @@ describe("CarEditorComponent", () => {
       expect(navigation.setLastEditedId).toHaveBeenCalledWith("car", "c1");
     });
 
-    it("names the car in the title and offers the way back to all slotcars", () => {
+    it("names the car in the title without an overview page", () => {
       const title = fixture.debugElement.query(
         By.directive(MockEditorTitleComponent),
       ).componentInstance as MockEditorTitleComponent;
       expect(title.itemName()).toBe("Porsche 911 RSR #92");
-      expect(title.overviewKey()).toBe("OV_BACK_CARS");
-      expect(title.disabledOverview()).toBeFalse();
-      title.overview.emit();
-      fixture.detectChanges();
-      expect(component.overview.show).toBeTrue();
-      expect(title.overviewKey()).toBe("");
+      expect(
+        fixture.nativeElement.querySelector("app-entity-overview"),
+      ).toBeNull();
     });
 
     it("has no saved slotcars list on the left any more", () => {

@@ -273,12 +273,6 @@
   font-weight: 500;
 }
 
-.header-tools-left .overview-back-btn {
-  flex-shrink: 0;
-  text-transform: none;
-  letter-spacing: normal;
-}
-
 .header-tools-right {
   display: flex;
   align-items: center;

@@ -28,10 +28,6 @@ import {
 } from "@app/components/shared/editor-section-nav/editor-nav-options";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
-import {
-  EntityOverviewComponent,
-  eventOverview,
-} from "@app/components/shared/entity-overview/editor-overviews";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { DataService } from "@app/data.service";
 import { AutoSelectDefaultDirective } from "@app/directives/auto-select-default.directive";
@@ -96,7 +92,6 @@ const EVENT_OPTION_DEFS: EditorOptionDef[] = [
     ConfirmationModalComponent,
     CustomSelectComponent,
     CustomOptionComponent,
-    EntityOverviewComponent,
   ],
 })
 export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
@@ -173,8 +168,6 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   private settingsService = inject(SettingsService);
   private translationService = inject(TranslationService);
 
-  /** Opens on an overview of all records; a card opens the editor. */
-  readonly overview = eventOverview(this);
   /** The left column folded into a rail. */
   sidePanelCollapsed = false;
   /** The section menu and which cards are open. */

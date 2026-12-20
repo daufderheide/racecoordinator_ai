@@ -27,10 +27,6 @@ import {
 } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import {
-  EntityOverviewComponent,
-  raceOverview,
-} from "@app/components/shared/entity-overview/editor-overviews";
-import {
   FormatConflictChoice,
   FormatConflictModalComponent,
 } from "@app/components/shared/format-conflict-modal/format-conflict-modal.component";
@@ -143,7 +139,6 @@ import {
     FormatConflictModalComponent,
     CustomSelectComponent,
     CustomOptionComponent,
-    EntityOverviewComponent,
   ],
 })
 export class RaceEditorComponent
@@ -158,8 +153,6 @@ export class RaceEditorComponent
     RaceValidationHost,
     RaceConnectionHost
 {
-  /** Opens on an overview of all records; a card opens the editor. */
-  readonly overview = raceOverview(this);
   /** The left column folded into a rail. */
   sidePanelCollapsed = false;
 
@@ -828,8 +821,6 @@ export class RaceEditorComponent
   }
 
   onConfigFileSelected(event: Event): void {
-    // An imported race format opens in the editor, also from the overview.
-    this.overview.show = false;
     RaceEditorExportHelper.handleFileSelected(this, event);
   }
 

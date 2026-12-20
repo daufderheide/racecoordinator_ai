@@ -97,12 +97,6 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
       ? this.viewingLabelKey()
       : this.editingLabelKey();
   });
-  /**
-   * The button back to the overview of all records ("All teams"), at the start of the tool
-   * row. Empty (the default) hides it; pages without an overview leave it out.
-   */
-  overviewKey = input("");
-  disabledOverview = input(false);
   /** The picker gets a find box once the list is longer than this. */
   readonly searchThreshold = EDITOR_PICKER_SEARCH_THRESHOLD;
   pickerSearchable = computed(() => this.items().length > this.searchThreshold);
@@ -180,7 +174,6 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
   selectedIdChange = output<string>();
   edit = output<void>();
   expandCollapse = output<void>();
-  overview = output<void>();
 
   currentIndex = computed(() => {
     const currentId = this.selectedId();
@@ -268,11 +261,6 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
 
   onExpandCollapse() {
     this.expandCollapse.emit();
-  }
-
-  onOverview() {
-    if (this.disabledOverview()) return;
-    this.overview.emit();
   }
 
   @HostListener("window:keydown", ["$event"])

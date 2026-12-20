@@ -21,10 +21,6 @@ import { EditorSectionComponent } from "@app/components/shared/editor-section/ed
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
-import {
-  carOverview,
-  EntityOverviewComponent,
-} from "@app/components/shared/entity-overview/editor-overviews";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
 import { ImportModalComponent } from "@app/components/shared/import-modal/import-modal.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
@@ -83,7 +79,6 @@ const NAV_KEY = "car";
   templateUrl: "./car-editor.component.html",
   styleUrls: ["./car-editor.component.css"],
   imports: [
-    EntityOverviewComponent,
     AutoSelectDefaultDirective,
     EditorTitleComponent,
     EditorPanelToggleComponent,
@@ -101,8 +96,6 @@ const NAV_KEY = "car";
   ],
 })
 export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
-  /** Opens on an overview of everyone; a card opens the editor. */
-  readonly overview = carOverview(this);
   lifecycle!: EditorLifecycleHelper;
   showDeleteConfirm = false;
 

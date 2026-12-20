@@ -1,21 +1,15 @@
 <div class="page-container" [attr.data-is-dirty]="isDirty ? 'true' : 'false'">
   <app-editor-title
-    [showItemNav]="!overview.show"
-    [showUndo]="!overview.show"
-    [showRedo]="!overview.show"
     titleKey="SE_TITLE"
-    [overviewKey]="overview.show ? '' : 'OV_BACK_SEASONS'"
-    [disabledOverview]="isEditMode"
-    (overview)="overview.back()"
     [itemName]="editingSeason.name"
     [undoManager]="undoManager"
     [items]="seasonSelectItems"
     [selectedId]="selectedSeasonId"
     [isEditMode]="isEditMode"
-    [showEdit]="!overview.show"
+    [showEdit]="true"
     [showAdd]="true"
-    [showCopy]="!overview.show"
-    [showDelete]="!overview.show"
+    [showCopy]="true"
+    [showDelete]="true"
     [disabledCopy]="!isFormValid || isSaving"
     [disabledDelete]="
       !editingSeason ||
@@ -27,46 +21,29 @@
     [helpSteps]="getHelpSteps()"
     (selectedIdChange)="onSelectSeasonById($event)"
     (edit)="onToggleEditMode()"
-    (add)="overview.create()"
+    (add)="onAddNewSeason()"
     (copy)="saveAsNew()"
     (delete)="onDeleteSeason()"
     (back)="onBack()"
   >
     <div title-actions class="season-title-actions">
-      @if (!overview.show) {
-        <button
-          id="season-elo-explorer-btn"
-          type="button"
-          class="season-title-btn"
-          [disabled]="
-            isEditMode || !selectedSeasonId || selectedSeasonId === 'new'
-          "
-          (click)="openSeasonEloExplorer()"
-          [title]="'ELO_BTN_OPEN_SEASON_EXPLORER' | translate"
-          [attr.aria-label]="'ELO_BTN_OPEN_SEASON_EXPLORER' | translate"
-        >
-          <span class="material-icons">leaderboard</span>
-        </button>
-      }
+      <button
+        id="season-elo-explorer-btn"
+        type="button"
+        class="season-title-btn"
+        [disabled]="
+          isEditMode || !selectedSeasonId || selectedSeasonId === 'new'
+        "
+        (click)="openSeasonEloExplorer()"
+        [title]="'ELO_BTN_OPEN_SEASON_EXPLORER' | translate"
+        [attr.aria-label]="'ELO_BTN_OPEN_SEASON_EXPLORER' | translate"
+      >
+        <span class="material-icons">leaderboard</span>
+      </button>
     </div>
   </app-editor-title>
 
-  @if (overview.show && !isLoading) {
-    <app-entity-overview
-      look="icon"
-      newKey="OV_NEW_SEASON"
-      searchKey="OV_FIND_SEASON"
-      countKey="OV_COUNT_SEASONS"
-      storageKey="seasons"
-      [cards]="overview.cards()"
-      [filters]="overview.filters()"
-      [sorts]="overview.sorts"
-      (open)="overview.open($event)"
-      (create)="overview.create()"
-    ></app-entity-overview>
-  }
-
-  @if (!overview.show && !isLoading) {
+  @if (!isLoading) {
     <div class="content-split">
       <!-- Left: the name and the section menu (switch records in the title row) -->
       <div

@@ -685,46 +685,5 @@ describe("EditorTitleComponent", () => {
       fixture.detectChanges();
       expect(component.pickerPlaceholder()).toBe("");
     });
-
-    it("has no overview button unless the page asks for one", () => {
-      expect(q("#overview-back-btn")).toBeNull();
-    });
-
-    it("shows the overview button at the start of the tool row and emits on click", () => {
-      spyOn(component.overview, "emit");
-      fixture.componentRef.setInput("overviewKey", "OV_BACK_TEAMS");
-      fixture.componentRef.setInput("items", many.slice(0, 2));
-      fixture.detectChanges();
-      const btn = q(
-        ".header-tools-left #overview-back-btn",
-      ) as HTMLButtonElement;
-      expect(btn).toBeTruthy();
-      expect(btn.textContent).toContain("OV_BACK_TEAMS");
-      expect(q(".header-tools-left").firstElementChild?.id).toBe(
-        "overview-back-btn",
-      );
-      btn.click();
-      expect(component.overview.emit).toHaveBeenCalled();
-    });
-
-    it("shows the overview button even without a record picker", () => {
-      fixture.componentRef.setInput("showItemNav", false);
-      fixture.componentRef.setInput("overviewKey", "OV_BACK_TEAMS");
-      fixture.detectChanges();
-      expect(q("#overview-back-btn")).toBeTruthy();
-      expect(q("#editor-object-nav")).toBeNull();
-    });
-
-    it("disables the overview button while editing", () => {
-      spyOn(component.overview, "emit");
-      fixture.componentRef.setInput("overviewKey", "OV_BACK_CARS");
-      fixture.componentRef.setInput("disabledOverview", true);
-      fixture.detectChanges();
-      expect(
-        (q("#overview-back-btn") as HTMLButtonElement).disabled,
-      ).toBeTrue();
-      component.onOverview();
-      expect(component.overview.emit).not.toHaveBeenCalled();
-    });
   });
 });

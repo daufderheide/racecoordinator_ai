@@ -3,23 +3,17 @@
   [attr.data-is-dirty]="isDirtyState() ? 'true' : 'false'"
 >
   <app-editor-title
-    [showItemNav]="!overview.show"
-    [showUndo]="!overview.show"
-    [showRedo]="!overview.show"
     titleKey="TE_TITLE"
     [itemName]="editingTrack?.name"
-    [overviewKey]="overview.show ? '' : 'OV_BACK_TRACKS'"
-    [disabledOverview]="isEditMode"
-    (overview)="overview.back()"
     [items]="trackSelectItems"
     [selectedId]="selectedTrackId"
     [isEditMode]="isEditMode"
-    [showEdit]="!overview.show"
-    [showExpandCollapse]="!overview.show"
+    [showEdit]="true"
+    [showExpandCollapse]="true"
     [allExpanded]="areAllSectionsExpanded()"
     [showAdd]="true"
-    [showCopy]="!overview.show"
-    [showDelete]="!overview.show"
+    [showCopy]="true"
+    [showDelete]="true"
     [disabledCopy]="!isConfigValid() || isSaving"
     [disabledDelete]="!selectedTrack || isSaving"
     [copyDisabledTooltipKey]="'TE_TOOLTIP_COPY_DISABLED'"
@@ -31,28 +25,13 @@
     (selectedIdChange)="onSelectTrackById($event)"
     (edit)="onToggleEditMode()"
     (expandCollapse)="toggleAllSections()"
-    (add)="overview.create()"
+    (add)="onAddNewTrack()"
     (copy)="saveAsNew()"
     (delete)="onDeleteTrack()"
   >
   </app-editor-title>
 
-  @if (overview.show && !isLoading) {
-    <app-entity-overview
-      look="icon"
-      newKey="OV_NEW_TRACK"
-      searchKey="OV_FIND_TRACK"
-      countKey="OV_COUNT_TRACKS"
-      storageKey="tracks"
-      [cards]="overview.cards()"
-      [filters]="overview.filters()"
-      [sorts]="overview.sorts"
-      (open)="overview.open($event)"
-      (create)="overview.create()"
-    ></app-entity-overview>
-  }
-
-  @if (!overview.show && editingTrack) {
+  @if (editingTrack) {
     <div class="content-split">
       <!-- Left: the name and the section menu (switch records in the title row) -->
       <div

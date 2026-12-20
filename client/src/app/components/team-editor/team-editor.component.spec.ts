@@ -274,15 +274,17 @@ describe("TeamEditorComponent", () => {
     expect(component.teamSelectItems.length).toBeGreaterThan(0);
   });
 
-  it("names the team in the title and offers the way back to all teams", () => {
+  it("names the team in the title without an overview page", () => {
     fixture.detectChanges();
     const title = fixture.debugElement.query(By.directive(EditorTitleComponent))
       .componentInstance as EditorTitleComponent;
     expect(title.itemName()).toBe(component.editingTeam?.name);
-    expect(title.overviewKey()).toBe("OV_BACK_TEAMS");
-    component.isEditMode = true;
-    fixture.detectChanges();
-    expect(title.disabledOverview()).toBeTrue();
+    expect(
+      fixture.nativeElement.querySelector("#overview-back-btn"),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("app-entity-overview"),
+    ).toBeNull();
   });
 
   it("has no saved teams list on the left any more", () => {

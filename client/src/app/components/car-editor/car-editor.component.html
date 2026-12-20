@@ -3,22 +3,16 @@
   [attr.data-is-dirty]="isDirtyState() ? 'true' : 'false'"
 >
   <app-editor-title
-    [showItemNav]="!overview.show"
-    [showUndo]="!overview.show"
-    [showRedo]="!overview.show"
     titleKey="CE_TITLE"
     [itemName]="editingCar?.name"
-    [overviewKey]="overview.show ? '' : 'OV_BACK_CARS'"
-    [disabledOverview]="isEditMode"
-    (overview)="overview.back()"
     [showPreviewBadge]="true"
     [items]="carSelectItems"
     [selectedId]="selectedCarId"
     [isEditMode]="isEditMode"
-    [showEdit]="!overview.show"
+    [showEdit]="true"
     [showAdd]="true"
-    [showCopy]="!overview.show"
-    [showDelete]="!overview.show"
+    [showCopy]="true"
+    [showDelete]="true"
     [disabledCopy]="!isConfigValid() || isSaving"
     [disabledDelete]="!selectedCar || isSaving"
     [copyDisabledTooltipKey]="'CE_TOOLTIP_COPY_DISABLED'"
@@ -40,45 +34,28 @@
     [undoManager]="undoManager"
     (selectedIdChange)="onSelectCarById($event)"
     (edit)="onToggleEditMode()"
-    (add)="overview.create()"
+    (add)="onAddNewCar()"
     (copy)="onCopyCar()"
     (delete)="onDeleteCar()"
     (import)="showImportModal = true"
     (export)="showExportModal = true"
   >
     <div title-actions class="car-title-actions">
-      @if (!overview.show) {
-        <button
-          id="car-stats-btn"
-          type="button"
-          class="car-title-btn"
-          [disabled]="isEditMode"
-          (click)="openCarStats()"
-          [title]="'CS_OPEN_TOOLTIP' | translate"
-          [attr.aria-label]="'CS_OPEN_TOOLTIP' | translate"
-        >
-          <span class="material-icons">query_stats</span>
-        </button>
-      }
+      <button
+        id="car-stats-btn"
+        type="button"
+        class="car-title-btn"
+        [disabled]="isEditMode"
+        (click)="openCarStats()"
+        [title]="'CS_OPEN_TOOLTIP' | translate"
+        [attr.aria-label]="'CS_OPEN_TOOLTIP' | translate"
+      >
+        <span class="material-icons">query_stats</span>
+      </button>
     </div>
   </app-editor-title>
 
-  @if (overview.show && !isLoading) {
-    <app-entity-overview
-      look="car"
-      newKey="OV_NEW_CAR"
-      searchKey="OV_FIND_CAR"
-      countKey="OV_COUNT_CARS"
-      storageKey="cars"
-      [cards]="overview.cards()"
-      [filters]="overview.filters()"
-      [sorts]="overview.sorts"
-      (open)="overview.open($event)"
-      (create)="overview.create()"
-    ></app-entity-overview>
-  }
-
-  @if (!overview.show && editingCar) {
+  @if (editingCar) {
     <div class="content-split">
       <!-- Left: the name and the section menu (switch records in the title row) -->
       <div

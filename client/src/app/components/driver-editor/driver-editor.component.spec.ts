@@ -342,7 +342,6 @@ describe("DriverEditorComponent", () => {
     const title = fixture.debugElement.query(By.directive(EditorTitleComponent))
       .componentInstance as EditorTitleComponent;
     expect(title.itemName()).toBe("John Doe");
-    expect(title.overviewKey()).toBe("");
     expect(
       fixture.nativeElement.querySelector("#overview-back-btn"),
     ).toBeNull();

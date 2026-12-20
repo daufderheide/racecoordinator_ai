@@ -231,93 +231,16 @@ describe("TrackEditorComponent", () => {
     const title = fixture.debugElement.query(By.directive(EditorTitleComponent))
       .componentInstance as EditorTitleComponent;
     expect(title.itemName()).toBe(component.editingTrack?.name);
-    // Opened with ?id=, so straight on the track, with the way back to all tracks.
-    expect(component.overview.show).toBeFalse();
-    expect(title.overviewKey()).toBe("OV_BACK_TRACKS");
-    expect(title.disabledOverview()).toBeFalse();
+    expect(
+      fixture.nativeElement.querySelector("#overview-back-btn"),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("app-entity-overview"),
+    ).toBeNull();
     expect(fixture.nativeElement.querySelector("#track-saved-list")).toBeNull();
     expect(
       fixture.nativeElement.querySelector("app-editor-saved-list"),
     ).toBeNull();
-  });
-
-  it("All tracks goes back to the overview; the button is off while editing", () => {
-    fixture.detectChanges();
-    const title = fixture.debugElement.query(By.directive(EditorTitleComponent))
-      .componentInstance as EditorTitleComponent;
-    component.isEditMode = true;
-    fixture.detectChanges();
-    expect(title.disabledOverview()).toBeTrue();
-    component.isEditMode = false;
-    fixture.detectChanges();
-    title.overview.emit();
-    fixture.detectChanges();
-    expect(component.overview.show).toBeTrue();
-    expect(title.overviewKey()).toBe("");
-    expect(title.showItemNav()).toBeFalse();
-    expect(title.showEdit()).toBeFalse();
-    expect(title.showDelete()).toBeFalse();
-    expect(
-      fixture.nativeElement.querySelector("app-entity-overview"),
-    ).not.toBeNull();
-    expect(fixture.nativeElement.querySelector(".content-split")).toBeNull();
-  });
-
-  describe("overview (opened without an id)", () => {
-    let f: ComponentFixture<TrackEditorComponent>;
-    let c: TrackEditorComponent;
-
-    beforeEach(() => {
-      fixture.destroy();
-      (TestBed.inject(ActivatedRoute) as any).setQueryParams({});
-      f = TestBed.createComponent(TrackEditorComponent);
-      c = f.componentInstance;
-      f.detectChanges();
-    });
-
-    afterEach(() => f.destroy());
-
-    it("opens on a card per track instead of the editor", () => {
-      expect(c.overview.show).toBeTrue();
-      const el: HTMLElement = f.nativeElement;
-      expect(el.querySelector("app-entity-overview")).not.toBeNull();
-      expect(el.querySelector(".content-split")).toBeNull();
-      const cards = c.overview.cards();
-      expect(cards.length).toBe(c.allTracks.length);
-      expect(cards.length).toBeGreaterThan(0);
-      expect(cards[0].icon).toBe("route");
-      expect(
-        el.querySelectorAll("[data-testid^='overview-card-']").length,
-      ).toBe(cards.length);
-    });
-
-    it("a card opens that track in the editor", () => {
-      const other = c.allTracks.find((t) => t.entity_id !== c.selectedTrackId)!;
-      const card = f.nativeElement.querySelector(
-        `[data-testid='overview-card-${other.entity_id}']`,
-      ) as HTMLButtonElement;
-      card.click();
-      f.detectChanges();
-      expect(c.overview.show).toBeFalse();
-      expect(c.selectedTrackId).toBe(other.entity_id);
-      expect(f.nativeElement.querySelector("app-entity-overview")).toBeNull();
-      expect(f.nativeElement.querySelector(".content-split")).not.toBeNull();
-    });
-
-    it("the card of the track already loaded opens it too", () => {
-      const id = c.selectedTrackId!;
-      c.overview.open(id);
-      f.detectChanges();
-      expect(c.overview.show).toBeFalse();
-      expect(c.editingTrack?.entity_id).toBe(id);
-    });
-
-    it("New track starts a new track in the editor", () => {
-      spyOn(c, "onAddNewTrack");
-      (f.nativeElement.querySelector("#overview-new") as HTMLElement).click();
-      expect(c.onAddNewTrack).toHaveBeenCalled();
-      expect(c.overview.show).toBeFalse();
-    });
   });
 
   it("should have password manager ignore attributes on track name input field", () => {

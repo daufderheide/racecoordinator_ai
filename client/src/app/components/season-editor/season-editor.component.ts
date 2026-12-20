@@ -17,10 +17,6 @@ import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
-import {
-  EntityOverviewComponent,
-  seasonOverview,
-} from "@app/components/shared/entity-overview/editor-overviews";
 import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
 import { RacePackageModalComponent } from "@app/components/shared/race-package-modal/race-package-modal.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
@@ -95,7 +91,6 @@ import { SeasonEditorHelpHelper } from "./season-editor-help.helper";
     DecimalPipe,
     RacePackageModalComponent,
     PreviewBadgeComponent,
-    EntityOverviewComponent,
   ],
 })
 export class SeasonEditorComponent
@@ -187,8 +182,6 @@ export class SeasonEditorComponent
   private settingsService = inject(SettingsService);
   private translationService = inject(TranslationService);
 
-  /** Opens on an overview of all records; a card opens the editor. */
-  readonly overview = seasonOverview(this);
   /** The left column folded into a rail. */
   sidePanelCollapsed = false;
   /** The section menu and which cards are open. */
