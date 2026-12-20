@@ -2601,6 +2601,24 @@ describe("DefaultRacedaySetupComponent", () => {
       component.editSelectedSeason();
       expect(sessionStorage.getItem("skipIntro")).toBeNull();
 
+      sessionStorage.clear();
+      component.selectedEvent = { entity_id: "e1" } as any;
+      component.editSelectedEvent();
+      expect(sessionStorage.getItem("skipIntro")).toBe("true");
+      expect(mockRouter.navigate).toHaveBeenCalledWith(["/event-editor"], {
+        queryParams: {
+          id: "e1",
+          edit: "true",
+          from: "raceday-setup",
+          returnUrl: "/raceday-setup",
+        },
+      });
+
+      sessionStorage.clear();
+      component.selectedEvent = undefined;
+      component.editSelectedEvent();
+      expect(sessionStorage.getItem("skipIntro")).toBeNull();
+
       component.selectedEvent = { entity_id: "e1" } as any;
       component.openEventManager();
       expect(mockRouter.navigate).toHaveBeenCalledWith(

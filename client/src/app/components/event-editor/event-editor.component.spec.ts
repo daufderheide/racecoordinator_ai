@@ -477,6 +477,24 @@ describe("EventEditorComponent", () => {
       expect(component.focusNameInput).toHaveBeenCalled();
     }));
 
+    it("should enter edit mode and focus name input when edit query param is true", fakeAsync(() => {
+      const route = TestBed.inject(ActivatedRoute);
+      spyOn(route.snapshot.queryParamMap, "get").and.callFake((key: string) => {
+        if (key === "id") return "evt_1";
+        if (key === "edit") return "true";
+        return null;
+      });
+      spyOn(component, "focusNameInput").and.callThrough();
+
+      component.loadData();
+      tick(200);
+
+      expect(component.selectedEventId).toBe("evt_1");
+      expect(component.isEditMode).toBeTrue();
+      expect(component.defaultEventName).toBe("Existing Event");
+      expect(component.focusNameInput).toHaveBeenCalled();
+    }));
+
     it("should update defaultEventName and focus name input on saveAsNew", fakeAsync(() => {
       spyOn(component, "focusNameInput").and.callThrough();
       component.editingEvent = {

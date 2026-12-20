@@ -458,9 +458,12 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         const isNew =
           this.route.snapshot.queryParamMap?.get?.("isNew") === "true" ||
           this.route.snapshot.queryParams?.["isNew"] === "true";
+        const isEdit =
+          this.route.snapshot.queryParamMap?.get?.("edit") === "true" ||
+          this.route.snapshot.queryParams?.["edit"] === "true";
         if (
           this.isPreservingEditModeOnNavigation ||
-          (isNew && this.editingEvent)
+          ((isNew || isEdit) && this.editingEvent)
         ) {
           this.isPreservingEditModeOnNavigation = false;
           this.isEditMode = true;

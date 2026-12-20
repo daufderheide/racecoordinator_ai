@@ -312,6 +312,18 @@ export class RacedaySetupNavigationHelper {
     host.router.navigate(["/race-editor"], { queryParams });
   }
 
+  static editSelectedEvent(host: any): void {
+    if (!host.selectedEvent) return;
+    sessionStorage.setItem("skipIntro", "true");
+    const queryParams = {
+      id: host.selectedEvent.entity_id,
+      edit: "true",
+      from: "raceday-setup",
+      returnUrl: "/raceday-setup",
+    };
+    host.router.navigate(["/event-editor"], { queryParams });
+  }
+
   static editSelectedSeason(host: any): void {
     if (!host.selectedSeason) return;
     sessionStorage.setItem("skipIntro", "true");

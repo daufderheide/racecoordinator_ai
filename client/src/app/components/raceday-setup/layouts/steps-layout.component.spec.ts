@@ -138,12 +138,40 @@ describe("StepsLayoutComponent", () => {
       ).toContain("RDL_LANES_FILLED count=4 lanes=4");
     });
 
-    it("says so when nobody is racing yet", () => {
+    it("centers a larger prompt in the racing list when nobody is racing yet", () => {
       render();
+      const hostEl = fixture.nativeElement as HTMLElement;
+      hostEl.style.width = "1360px";
+      hostEl.style.height = "680px";
+      fixture.detectChanges();
+
       expect(all(fixture, ".rdl-lanes .rdl-lane").length).toBe(0);
-      expect(
-        fixture.nativeElement.querySelector("#rdl-no-drivers").textContent,
-      ).toContain("RDL_CHECK_NO_DRIVERS");
+      const list = fixture.nativeElement.querySelector(
+        "#rdl-racing-list",
+      ) as HTMLElement;
+      const fit = fixture.nativeElement.querySelector(
+        ".rdl-lanes-fit",
+      ) as HTMLElement;
+      const msg = fixture.nativeElement.querySelector(
+        "#rdl-no-drivers",
+      ) as HTMLElement;
+
+      expect(list.classList).toContain("empty");
+      expect(msg.textContent).toContain("RDL_CHECK_NO_DRIVERS");
+      expect(parseFloat(getComputedStyle(msg).fontSize)).toBeGreaterThanOrEqual(
+        18,
+      );
+
+      const fitBox = fit.getBoundingClientRect();
+      const msgBox = msg.getBoundingClientRect();
+      expect((msgBox.left + msgBox.right) / 2).toBeCloseTo(
+        (fitBox.left + fitBox.right) / 2,
+        0,
+      );
+      expect((msgBox.top + msgBox.bottom) / 2).toBeCloseTo(
+        (fitBox.top + fitBox.bottom) / 2,
+        0,
+      );
     });
 
     const many = (n: number, name = "D") =>
@@ -535,11 +563,9 @@ describe("StepsLayoutComponent", () => {
   describe("step 3: the race, the season, Start", () => {
     it("has three columns, with Start / Demo below step 3", () => {
       render({ unselectedParticipants: [ann, bob] });
-      const steps = fixture.nativeElement.querySelector(
-        ".rdl-steps",
-      ) as HTMLElement;
-      steps.style.width = "1360px";
-      steps.style.height = "680px";
+      const hostEl = fixture.nativeElement as HTMLElement;
+      hostEl.style.width = "1360px";
+      hostEl.style.height = "680px";
       fixture.detectChanges();
       const rect = (id: string) =>
         fixture.nativeElement.querySelector(id).getBoundingClientRect();
@@ -563,17 +589,48 @@ describe("StepsLayoutComponent", () => {
       expect(racing.bottom).toBeCloseTo(avail.bottom, 0);
     });
 
-    it("puts the season row below the race row", () => {
-      render({ selectedRace: { entity_id: "r", name: "Sprint" } });
+    it("places the season selector to the right of the race selector with edit buttons for both", () => {
+      render({
+        selectedRace: { entity_id: "r", name: "Sprint" },
+        selectedSeason: { entity_id: "s", name: "Winter" },
+      });
+      const hostEl = fixture.nativeElement as HTMLElement;
+      hostEl.style.width = "1360px";
+      hostEl.style.height = "680px";
+      fixture.detectChanges();
+
       const panel = fixture.nativeElement.querySelector("#rdl-step-race");
       const raceBox = panel.querySelector("#rdl-race-box");
       const seasonBox = panel.querySelector("#rdl-season-box");
+      const raceSelect = raceBox.querySelector(
+        "app-custom-select[aria-labelledby='rdl-race-select-label']",
+      ) as HTMLElement;
+      const seasonSelect = raceBox.querySelector(
+        "app-custom-select[aria-labelledby='rdl-season-select-label']",
+      ) as HTMLElement;
+
       expect(raceBox.nextElementSibling).toBe(seasonBox);
       expect(raceBox.querySelector(".rdl-details")).not.toBeNull();
-      expect(seasonBox.querySelector("app-rdl-season-select")).not.toBeNull();
+      expect(raceBox.querySelector("app-rdl-season-select")).not.toBeNull();
+      expect(seasonBox.querySelector("app-rdl-season-select")).toBeNull();
+      const statsLabel = seasonBox.querySelector("#rdl-statistics-label");
+      expect(statsLabel).not.toBeNull();
+      expect(statsLabel.classList).toContain("rdl-label");
+      expect(statsLabel.textContent.trim()).toBe("RDL_STATISTICS");
+      expect(statsLabel.nextElementSibling).toBe(
+        seasonBox.querySelector("app-rdl-standings"),
+      );
       expect(seasonBox.querySelector("app-rdl-standings")).not.toBeNull();
+
+      const raceRect = raceSelect.getBoundingClientRect();
+      const seasonRect = seasonSelect.getBoundingClientRect();
+      expect(seasonRect.left).toBeGreaterThan(raceRect.right);
+      expect(seasonRect.top).toBeCloseTo(raceRect.top, 0);
+
       raceBox.querySelector("#rdl-edit-race").click();
       expect(host.editSelectedRace).toHaveBeenCalled();
+      raceBox.querySelector("#rdl-edit-season").click();
+      expect(host.editSelectedSeason).toHaveBeenCalled();
     });
 
     it("shows pre-race projections when the Projections tab is selected", () => {
@@ -643,15 +700,14 @@ describe("StepsLayoutComponent", () => {
       expect(component.notes()).toEqual([]);
     });
 
-    it("notes drivers without a car above Start", () => {
+    it("does not note drivers without a car above Start", () => {
       render({
         showCarPick: () => true,
         carSummary: (p: any) => (p === ann ? "Porsche" : ""),
         selectedParticipants: [ann, bob, cat],
       });
-      const notes = all(fixture, ".rdl-finish .rdl-note");
-      expect(notes.length).toBe(1);
-      expect(notes[0].textContent).toContain("RDL_CHECK_CARS_MISSING count=2");
+      expect(component.notes()).toEqual([]);
+      expect(all(fixture, ".rdl-finish .rdl-note").length).toBe(0);
     });
 
     it("notes an event's driver limit, but nothing while a race runs", () => {

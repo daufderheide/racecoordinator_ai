@@ -27,108 +27,6 @@ import {
   startBlocker,
 } from "./raceday-layout";
 
-/** Picks the race or event, with its details below (like the old page). */
-@Component({
-  standalone: true,
-  selector: "app-rdl-race-box",
-  styleUrls: ["./raceday-layouts.css"],
-  styles: [":host:host{display:block;flex:none;padding:12px;overflow:visible}"],
-  imports: [TranslatePipe, CustomSelectComponent, CustomOptionComponent],
-  template: `
-    <div class="rdl-box-head">
-      <span class="rdl-label" id="rdl-race-select-label">{{
-        "RDL_RACE_OR_EVENT" | translate
-      }}</span>
-      @if (host().selectedRace) {
-        <button
-          type="button"
-          class="rdl-edit-link"
-          id="rdl-edit-race"
-          [title]="'RDS_TOOLTIP_EDIT_RACE' | translate"
-          (click)="host().editSelectedRace()"
-        >
-          <span class="material-icons" aria-hidden="true">edit</span
-          >{{ "RDL_EDIT" | translate }}
-        </button>
-      }
-    </div>
-    <app-custom-select
-      class="rdl-select"
-      aria-labelledby="rdl-race-select-label"
-      [value]="selectedId()"
-      [extendToPageBottom]="true"
-      [title]="'RDS_TOOLTIP_RACE_SELECTOR' | translate"
-      (change)="pick($event)"
-    >
-      @for (race of host().races; track race.entity_id) {
-        <app-custom-option [value]="'race:' + race.entity_id">{{
-          race.name
-        }}</app-custom-option>
-      }
-      @for (ev of host().events ?? []; track ev.entity_id) {
-        <app-custom-option [value]="'event:' + ev.entity_id"
-          >{{ "RDL_EVENT_PREFIX" | translate }} {{ ev.name }}</app-custom-option
-        >
-      }
-    </app-custom-select>
-    @if (host().isEventMode && host().selectedEvent) {
-      <ul class="rdl-facts">
-        @for (fact of facts(); track fact.text) {
-          <li>
-            <span class="material-icons" aria-hidden="true">{{
-              fact.icon
-            }}</span
-            ><span>{{ fact.text }}</span>
-          </li>
-        }
-      </ul>
-    } @else if (host().selectedRace) {
-      <dl class="rdl-details">
-        @for (d of details(); track d.labelKey) {
-          <div>
-            <dt>{{ d.labelKey | translate }}</dt>
-            <dd [title]="d.value">{{ d.value }}</dd>
-          </div>
-        }
-      </dl>
-    } @else {
-      <p class="rdl-empty-note">{{ "RDL_PICK_A_RACE" | translate }}</p>
-    }
-  `,
-})
-export class RdlRaceBoxComponent {
-  host = input.required<RacedayLayoutHost>();
-  private readonly t = inject(TranslationService);
-
-  details() {
-    return raceDetails(this.host(), this.t);
-  }
-
-  facts() {
-    return eventFacts(this.host(), this.t);
-  }
-
-  selectedId(): string {
-    const h = this.host();
-    if (h.isEventMode && h.selectedEvent) {
-      return "event:" + h.selectedEvent.entity_id;
-    }
-    return h.selectedRace ? "race:" + h.selectedRace.entity_id : "";
-  }
-
-  pick(value: string): void {
-    const h = this.host();
-    const [kind, id] = String(value || "").split(":");
-    if (kind === "race") {
-      const race = h.races.find((r) => r.entity_id === id);
-      if (race) h.selectRace(race);
-    } else if (kind === "event") {
-      const ev = h.events?.find((e) => e.entity_id === id);
-      if (ev) h.selectEvent?.(ev);
-    }
-  }
-}
-
 /** Picks the season this race counts for. */
 @Component({
   standalone: true,
@@ -178,6 +76,148 @@ export class RdlSeasonSelectComponent {
   pick(id: string): void {
     const season = this.host().seasons.find((s) => s.entity_id === id);
     this.host().selectSeason(season);
+  }
+}
+
+/** Picks the race or event, with the season beside it and its details below. */
+@Component({
+  standalone: true,
+  selector: "app-rdl-race-box",
+  styleUrls: ["./raceday-layouts.css"],
+  styles: [":host:host{display:block;flex:none;padding:12px;overflow:visible}"],
+  imports: [
+    TranslatePipe,
+    CustomSelectComponent,
+    CustomOptionComponent,
+    RdlSeasonSelectComponent,
+  ],
+  template: `
+    <div class="rdl-select-row">
+      <div class="rdl-select-col">
+        <div class="rdl-box-head">
+          <span class="rdl-label" id="rdl-race-select-label">{{
+            "RDL_RACE_OR_EVENT" | translate
+          }}</span>
+          @if (canEdit()) {
+            <button
+              type="button"
+              class="rdl-edit-link"
+              id="rdl-edit-race"
+              [title]="
+                (isEventSelected()
+                  ? 'RDS_TOOLTIP_EDIT_EVENT'
+                  : 'RDS_TOOLTIP_EDIT_RACE'
+                ) | translate
+              "
+              (click)="editSelection()"
+            >
+              <span class="material-icons" aria-hidden="true">edit</span
+              >{{ "RDL_EDIT" | translate }}
+            </button>
+          }
+        </div>
+        <app-custom-select
+          class="rdl-select"
+          aria-labelledby="rdl-race-select-label"
+          [value]="selectedId()"
+          [extendToPageBottom]="true"
+          [title]="'RDS_TOOLTIP_RACE_SELECTOR' | translate"
+          (change)="pick($event)"
+        >
+          @for (race of host().races; track race.entity_id) {
+            <app-custom-option [value]="'race:' + race.entity_id">{{
+              race.name
+            }}</app-custom-option>
+          }
+          @for (ev of host().events ?? []; track ev.entity_id) {
+            <app-custom-option [value]="'event:' + ev.entity_id"
+              >{{ "RDL_EVENT_PREFIX" | translate }}
+              {{ ev.name }}</app-custom-option
+            >
+          }
+        </app-custom-select>
+      </div>
+      <app-rdl-season-select
+        class="rdl-select-col"
+        [host]="host()"
+      ></app-rdl-season-select>
+    </div>
+    @if (host().isEventMode && host().selectedEvent) {
+      <ul class="rdl-facts">
+        @for (fact of facts(); track fact.text) {
+          <li>
+            <span class="material-icons" aria-hidden="true">{{
+              fact.icon
+            }}</span
+            ><span>{{ fact.text }}</span>
+          </li>
+        }
+      </ul>
+    } @else if (host().selectedRace) {
+      <dl class="rdl-details">
+        @for (d of details(); track d.labelKey) {
+          <div>
+            <dt>{{ d.labelKey | translate }}</dt>
+            <dd [title]="d.value">{{ d.value }}</dd>
+          </div>
+        }
+      </dl>
+    } @else {
+      <p class="rdl-empty-note">{{ "RDL_PICK_A_RACE" | translate }}</p>
+    }
+  `,
+})
+export class RdlRaceBoxComponent {
+  host = input.required<RacedayLayoutHost>();
+  private readonly t = inject(TranslationService);
+
+  details() {
+    return raceDetails(this.host(), this.t);
+  }
+
+  facts() {
+    return eventFacts(this.host(), this.t);
+  }
+
+  selectedId(): string {
+    const h = this.host();
+    if (h.isEventMode && h.selectedEvent) {
+      return "event:" + h.selectedEvent.entity_id;
+    }
+    return h.selectedRace ? "race:" + h.selectedRace.entity_id : "";
+  }
+
+  isEventSelected(): boolean {
+    const h = this.host();
+    return Boolean(h.isEventMode && h.selectedEvent);
+  }
+
+  canEdit(): boolean {
+    const h = this.host();
+    return (
+      this.isEventSelected() || (!h.isEventMode && Boolean(h.selectedRace))
+    );
+  }
+
+  editSelection(): void {
+    const h = this.host();
+    if (this.isEventSelected()) {
+      h.editSelectedEvent?.();
+    } else {
+      h.editSelectedRace();
+    }
+  }
+
+  pick(value: string): void {
+    const h = this.host();
+    const [kind, id] = String(value || "").split(":");
+    if (kind === "race") {
+      const race = h.races.find((r) => r.entity_id === id);
+      if (race) h.selectRace(race);
+    } else if (kind === "event") {
+      const ev = h.events?.find((e) => e.entity_id === id);
+      if (ev) h.selectEvent?.(ev);
+    }
   }
 }
 

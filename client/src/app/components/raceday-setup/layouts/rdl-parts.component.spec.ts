@@ -57,6 +57,7 @@ function makeHost(over: Record<string, unknown> = {}): any {
     joinRace: jasmine.createSpy("joinRace"),
     promptEndRace: jasmine.createSpy("promptEndRace"),
     editSelectedRace: jasmine.createSpy("editSelectedRace"),
+    editSelectedEvent: jasmine.createSpy("editSelectedEvent"),
     editSelectedSeason: jasmine.createSpy("editSelectedSeason"),
     openEloExplorer: jasmine.createSpy("openEloExplorer"),
     setPreRaceProjectionsActive: jasmine.createSpy(
@@ -107,8 +108,9 @@ describe("Race Day layout parts", () => {
 
   describe("RdlRaceBoxComponent", () => {
     const pick = (f: ComponentFixture<unknown>) =>
-      f.debugElement.query(By.directive(CustomSelectComponent))
-        .componentInstance as CustomSelectComponent;
+      f.debugElement.query(
+        By.css("app-custom-select[aria-labelledby='rdl-race-select-label']"),
+      ).componentInstance as CustomSelectComponent;
 
     it("knows the dropdown value for a race, an event or nothing", () => {
       const value = (over: Record<string, unknown>) =>
@@ -162,27 +164,47 @@ describe("Race Day layout parts", () => {
         "RM_LABEL_FINISH_METHODRDL_FACT_FINISH_LAPS value=10",
       );
       expect(rows).toContain("RM_LABEL_FUEL_RACEGEN_YES");
+      expect(
+        f.nativeElement.querySelector("app-rdl-season-select"),
+      ).not.toBeNull();
       f.nativeElement.querySelector("#rdl-edit-race").click();
       expect(host.editSelectedRace).toHaveBeenCalled();
     });
 
-    it("lists an event's races instead, without Edit", () => {
-      const f = create(
-        RdlRaceBoxComponent,
-        makeHost({
-          isEventMode: true,
-          selectedEvent: {
-            entity_id: "e1",
-            name: "Cup",
-            races: [{ raceId: "r1" }],
-          },
-        }),
-      );
+    it("renders the season edit button beside the race edit button when both are selected", () => {
+      const host = makeHost({
+        selectedRace: race("r1"),
+        selectedSeason: { entity_id: "s1", name: "Winter" },
+      });
+      const f = create(RdlRaceBoxComponent, host);
+      f.nativeElement.querySelector("#rdl-edit-race").click();
+      f.nativeElement.querySelector("#rdl-edit-season").click();
+      expect(host.editSelectedRace).toHaveBeenCalled();
+      expect(host.editSelectedSeason).toHaveBeenCalled();
+    });
+
+    it("lists an event's races instead and opens the event to edit", () => {
+      const host = makeHost({
+        isEventMode: true,
+        selectedEvent: {
+          entity_id: "e1",
+          name: "Cup",
+          races: [{ raceId: "r1" }],
+        },
+      });
+      const f = create(RdlRaceBoxComponent, host);
       expect(all(f, ".rdl-details").length).toBe(0);
       expect(all(f, ".rdl-facts li")[0].textContent).toContain(
         "RDL_FACT_EVENT count=1 name=Cup",
       );
-      expect(f.nativeElement.querySelector("#rdl-edit-race")).toBeNull();
+      const editBtn = f.nativeElement.querySelector(
+        "#rdl-edit-race",
+      ) as HTMLButtonElement;
+      expect(editBtn).not.toBeNull();
+      expect(editBtn.title).toBe("RDS_TOOLTIP_EDIT_EVENT");
+      editBtn.click();
+      expect(host.editSelectedEvent).toHaveBeenCalled();
+      expect(host.editSelectedRace).not.toHaveBeenCalled();
     });
 
     it("asks to pick a race when there is none", () => {

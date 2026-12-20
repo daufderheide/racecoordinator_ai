@@ -35,7 +35,6 @@ import {
   RdlLabelFilterComponent,
   RdlLineupToolsComponent,
   RdlRaceBoxComponent,
-  RdlSeasonSelectComponent,
   RdlStandingsComponent,
   RdlStartComponent,
 } from "./rdl-parts.component";
@@ -55,7 +54,6 @@ import {
     NgTemplateOutlet,
     DriverLabelsOverflowDirective,
     RdlRaceBoxComponent,
-    RdlSeasonSelectComponent,
     RdlStandingsComponent,
     RdlStartComponent,
     RdlLineupToolsComponent,
@@ -342,14 +340,6 @@ export class StepsLayoutComponent
     const notes: string[] = [];
     const limit = h.isEventMode ? h.getEventDriverLimitWarning?.() : null;
     if (limit) notes.push(limit);
-    if (h.showCarPick()) {
-      const count = h.selectedParticipants.filter(
-        (p) => !h.carSummary(p),
-      ).length;
-      if (count > 0) {
-        notes.push(this.t.translate("RDL_CHECK_CARS_MISSING", { count }));
-      }
-    }
     return notes;
   }
 }

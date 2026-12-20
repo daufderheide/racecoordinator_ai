@@ -355,7 +355,7 @@ describe("raceday-layout helpers", () => {
       ).toBeUndefined();
     });
 
-    it("lists the event's races in order, auto-advance and the track", () => {
+    it("lists the event's races in order and auto-advance without track info", () => {
       const host = makeHost({
         races,
         tracks,
@@ -373,7 +373,6 @@ describe("raceday-layout helpers", () => {
         "RDL_FACT_EVENT_RACE n=1 name=Heat race",
         "RDL_FACT_EVENT_RACE n=2 name=Final",
         "RDL_FACT_AUTO_ADVANCE seconds=30",
-        "RDL_FACT_TRACK lanes=6 track=Oval",
       ]);
     });
 

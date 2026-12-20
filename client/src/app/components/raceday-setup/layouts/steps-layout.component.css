@@ -84,10 +84,14 @@
   padding: 12px;
 }
 
+.rdl-season-box > .rdl-label {
+  margin: 0 0 6px;
+}
+
 .rdl-season-box .rdl-standings {
   flex: 1 1 0;
   min-height: 0;
-  margin-top: 8px;
+  margin-top: 0;
 }
 
 /* Points that deserve a look, right above Start */
@@ -155,6 +159,21 @@
   overflow-y: auto;
   border-radius: 8px;
   scrollbar-width: thin;
+}
+
+.rdl-lanes.empty {
+  min-height: 100%;
+  align-content: center;
+  justify-items: center;
+}
+
+#rdl-no-drivers {
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .rdl-lane {

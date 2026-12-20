@@ -909,6 +909,10 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     RacedaySetupNavigationHelper.editSelectedRace(this);
   }
 
+  editSelectedEvent() {
+    RacedaySetupNavigationHelper.editSelectedEvent(this);
+  }
+
   editSelectedSeason() {
     RacedaySetupNavigationHelper.editSelectedSeason(this);
   }

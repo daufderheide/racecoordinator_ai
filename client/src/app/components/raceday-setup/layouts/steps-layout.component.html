@@ -94,6 +94,7 @@
         #racingList
         class="rdl-lanes"
         id="rdl-racing-list"
+        [class.empty]="host().selectedParticipants.length === 0"
         [class.two]="columns() === 2"
         [class.rdl-drop-over]="
           drag.overSlot === host().selectedParticipants.length
@@ -216,7 +217,9 @@
         [host]="host()"
       ></app-rdl-race-box>
       <div class="rdl-box rdl-season-box" id="rdl-season-box">
-        <app-rdl-season-select [host]="host()"></app-rdl-season-select>
+        <div class="rdl-label" id="rdl-statistics-label">
+          {{ "RDL_STATISTICS" | translate }}
+        </div>
         <app-rdl-standings
           class="rdl-standings"
           [host]="host()"

@@ -90,6 +90,7 @@ export interface RacedayLayoutHost {
   joinRace(): void;
   promptEndRace(): void;
   editSelectedRace(): void;
+  editSelectedEvent?(): void;
   editSelectedSeason(): void;
   openEloExplorer(): void;
   getTrackName(race: any): string;
@@ -255,7 +256,7 @@ export function raceDetails(
   return details.filter((d) => d.value);
 }
 
-/** The selected event: its races in order, then the track. */
+/** The selected event: its races in order. */
 export function eventFacts(
   host: RacedayLayoutHost,
   t: TranslationService,
@@ -284,16 +285,6 @@ export function eventFacts(
       icon: "fast_forward",
       text: t.translate("RDL_FACT_AUTO_ADVANCE", {
         seconds: ev.auto_advance_time,
-      }),
-    });
-  }
-  const race = activeRace(host);
-  if (race) {
-    facts.push({
-      icon: "route",
-      text: t.translate("RDL_FACT_TRACK", {
-        track: host.getTrackName(race),
-        lanes: laneCount(host),
       }),
     });
   }
