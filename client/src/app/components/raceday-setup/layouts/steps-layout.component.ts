@@ -240,7 +240,7 @@ export class StepsLayoutComponent
         const first = h.firstHeats?.[i + 1];
         const heat = first ? `${first.heat}:${first.lane}` : "";
         const car = showCar ? h.carSummary(p) : "";
-        return `${idOf(p)}|${h.getLocalizedName(p)}|${car}|${heat}`;
+        return `${idOf(p)}|${this.racingLabel(p)}|${car}|${heat}`;
       })
       .join(";");
   }
@@ -288,6 +288,13 @@ export class StepsLayoutComponent
   /** A lane's colour on the selected race's track. */
   color(i: number): string {
     return laneColor(this.host(), i);
+  }
+
+  /** Display label in the racing list: nickname when available, otherwise name. */
+  racingLabel(p: Participant): string {
+    return (
+      this.host().getLocalizedNickname(p) || this.host().getLocalizedName(p)
+    );
   }
 
   available(): Participant[] {

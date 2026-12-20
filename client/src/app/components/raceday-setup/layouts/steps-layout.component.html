@@ -33,7 +33,7 @@
           [class.rdl-drop-over]="drag.overSlot === i"
           tabindex="0"
           [attr.data-rdl-lane]="i"
-          [attr.aria-label]="host().getLocalizedName(p)"
+          [attr.aria-label]="racingLabel(p)"
           (keydown)="keys.onLaneKey($event, i, p)"
           draggable="true"
           (dragstart)="drag.slot($event, i)"
@@ -62,9 +62,19 @@
             </button>
           </span>
           <span class="rdl-lane-who">
-            <span class="rdl-name" [title]="host().getLocalizedName(p)">{{
-              host().getLocalizedName(p)
-            }}</span>
+            <span
+              class="rdl-name"
+              [title]="
+                host().getLocalizedNickname(p) &&
+                host().getLocalizedNickname(p) !== host().getLocalizedName(p)
+                  ? host().getLocalizedName(p) +
+                    ' (' +
+                    host().getLocalizedNickname(p) +
+                    ')'
+                  : racingLabel(p)
+              "
+              >{{ racingLabel(p) }}</span
+            >
             <ng-container
               *ngTemplateOutlet="
                 driverLabelsRow;

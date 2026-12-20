@@ -99,8 +99,9 @@ describe("StepsLayoutComponent", () => {
   });
 
   describe("step 1: drivers", () => {
-    it("lists only the drivers, numbered by seed", () => {
-      render({ selectedParticipants: [ann, bob, cat] });
+    it("lists only the drivers by nickname, falling back to name when empty", () => {
+      const team = driver("t1", "Alpha Team", "");
+      render({ selectedParticipants: [ann, bob, cat, team] });
       const rows = all(fixture, ".rdl-lanes .rdl-lane");
       expect(
         rows.map((r) => [
@@ -108,14 +109,15 @@ describe("StepsLayoutComponent", () => {
           r.querySelector(".rdl-name")!.textContent!.trim(),
         ]),
       ).toEqual([
-        ["1", "Ann"],
-        ["2", "Bob"],
-        ["3", "Cat"],
+        ["1", "Rocket"],
+        ["2", "Brick"],
+        ["3", "Comet"],
+        ["4", "Alpha Team"],
       ]);
       expect(
         fixture.nativeElement.querySelector("#rdl-step-drivers .rdl-sub")
           .textContent,
-      ).toContain("RDL_LANES_FILLED count=3 lanes=4");
+      ).toContain("RDL_LANES_FILLED count=4 lanes=4");
     });
 
     it("says so when nobody is racing yet", () => {
@@ -266,7 +268,7 @@ describe("StepsLayoutComponent", () => {
       fixture.detectChanges();
       expect(host.toggleParticipantSelection).toHaveBeenCalledWith(bob, false);
       expect(all(fixture, ".rdl-pool .rdl-drv").length).toBe(1);
-      expect(all(fixture, ".rdl-lane")[0].textContent).toContain("Bob");
+      expect(all(fixture, ".rdl-lane")[0].textContent).toContain("Brick");
     });
 
     it("removes a driver with the lane's close button", () => {
