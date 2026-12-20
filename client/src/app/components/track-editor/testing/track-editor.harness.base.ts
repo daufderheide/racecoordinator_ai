@@ -1,17 +1,17 @@
-import { ArduinoEditorHarnessBase } from '..//arduino-editor/testing/arduino-editor.harness.base';
+import { ArduinoEditorHarnessBase } from "..//arduino-editor/testing/arduino-editor.harness.base";
 
 export abstract class TrackEditorHarnessBase {
-  static readonly hostSelector = 'app-track-editor';
+  static readonly hostSelector = "app-track-editor";
 
   static readonly selectors = {
-    nameInput: '#track-name-input',
-    nameSection: '#track-name-section',
-    laneItem: '.lane-item',
-    addLaneButton: '#lane-editor-section .add-list-btn',
-    addInterfaceButton: '#add-interface-btn',
-    duplicateButton: '#track-duplicate-btn',
-    removeLaneButton: '.action-btn.danger',
-    laneLengthInput: '.preview-length-input'
+    nameInput: "#track-name-input",
+    nameSection: "#track-name-section",
+    laneItem: ".lane-item",
+    addLaneButton: "#lane-editor-section .card-add-btn",
+    addInterfaceButton: "#add-interface-btn",
+    duplicateButton: "#track-duplicate-btn",
+    removeLaneButton: ".card-remove-btn",
+    laneLengthInput: ".preview-length-input",
   };
 
   abstract getTrackName(): Promise<string>;

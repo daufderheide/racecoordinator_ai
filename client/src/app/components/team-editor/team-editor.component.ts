@@ -18,6 +18,7 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { forkJoin, Subscription } from "rxjs";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
 import { DriverLabelManagerModalComponent } from "@app/components/shared/driver-label-manager-modal/driver-label-manager-modal.component";
+import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
@@ -47,9 +48,11 @@ import { TranslationService } from "@app/services/translation.service";
 import { getContrastColor } from "@app/utils/color.utils";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 import {
+  firstByName,
   getNextSelectionAfterDelete,
   isEntityNameUnique,
   mapToSelectItems,
+  showEmptyEditor,
 } from "@app/utils/editor-utils";
 import { naturalSortCompare } from "@app/utils/sorting.utils";
 
@@ -69,6 +72,7 @@ import { TeamEditorCards } from "./team-editor-cards.helper";
   templateUrl: "./team-editor.component.html",
   styleUrls: ["./team-editor.component.css"],
   imports: [
+    EditorEmptyComponent,
     AutoSelectDefaultDirective,
     EditorTitleComponent,
     EditorPanelToggleComponent,
@@ -463,14 +467,14 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
           this.isEditMode = false;
           this.navigationService.setLastEditedId("team", foundLast.entity_id);
         } else if (this.allTeams.length > 0) {
-          this.selectTeam(this.allTeams[0]);
+          this.selectTeam(firstByName(this.allTeams)!);
           this.isEditMode = false;
           this.navigationService.setLastEditedId(
             "team",
-            this.allTeams[0].entity_id,
+            firstByName(this.allTeams)!.entity_id,
           );
         } else {
-          this.startNewTeam();
+          this.showEmpty();
         }
       }
     } else {
@@ -482,14 +486,14 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         this.selectTeam(found);
         this.isEditMode = false;
       } else if (this.allTeams.length > 0) {
-        this.selectTeam(this.allTeams[0]);
+        this.selectTeam(firstByName(this.allTeams)!);
         this.isEditMode = false;
         this.navigationService.setLastEditedId(
           "team",
-          this.allTeams[0].entity_id,
+          firstByName(this.allTeams)!.entity_id,
         );
       } else {
-        this.startNewTeam();
+        this.showEmpty();
       }
     }
 
@@ -573,6 +577,13 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
       this.startNewTeam();
     }
   }
+
+  get isEmpty(): boolean {
+    return !this.isLoading && !this.isSaving && this.allTeams.length === 0;
+  }
+
+  readonly showEmpty = () =>
+    showEmptyEditor(this, "selectedTeam", "selectedTeamId");
 
   startNewTeam() {
     this.isSaving = true;
@@ -671,7 +682,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
             replaceUrl: true,
           });
         } else {
-          this.startNewTeam();
+          this.showEmpty();
         }
         this.cdr.detectChanges();
       },
@@ -789,7 +800,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         this.editingTeam = this.cloneTeam(this.originalTeam);
         this.undoManager.resetTracking(this.editingTeam);
       } else if (this.allTeams.length > 0) {
-        this.selectTeam(this.allTeams[0]);
+        this.selectTeam(firstByName(this.allTeams)!);
       }
       this.isEditMode = false;
     });

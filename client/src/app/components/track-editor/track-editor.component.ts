@@ -25,6 +25,7 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
@@ -82,7 +83,11 @@ import { RaceConnectionService } from "@app/services/race-connection.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
-import { isEntityNameUnique, mapToSelectItems } from "@app/utils/editor-utils";
+import {
+  isEntityNameUnique,
+  mapToSelectItems,
+  showEmptyEditor,
+} from "@app/utils/editor-utils";
 
 import {
   HARDWARE_TILES,
@@ -96,6 +101,7 @@ import {
   templateUrl: "./track-editor.component.html",
   styleUrls: ["./track-editor.component.css"],
   imports: [
+    EditorEmptyComponent,
     HwArtComponent,
     AutoSelectDefaultDirective,
     EditorTitleComponent,
@@ -437,6 +443,13 @@ export class TrackEditorComponent
     this.selectedTrackId = track.entity_id;
     this.applyTrackToState(this.editingTrack);
   }
+
+  get isEmpty(): boolean {
+    return !this.isLoading && !this.isSaving && this.allTracks.length === 0;
+  }
+
+  readonly showEmpty = () =>
+    showEmptyEditor(this, "selectedTrack", "selectedTrackId");
 
   startNewTrack() {
     this.selectedTrack = undefined;

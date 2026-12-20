@@ -1,15 +1,13 @@
 .rdl-steps {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr) minmax(
-      0,
-      0.9fr
-    );
+  /* The driver lists get the most room: filling them is the main job here. */
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
 }
 
-/* All four columns fill the window, growing and shrinking together. */
+/* All columns fill the window, growing and shrinking together. */
 .rdl-steps > .rdl-panel {
   display: flex;
   flex-direction: column;
@@ -46,6 +44,7 @@
 }
 
 #rdl-step-race {
+  container-type: inline-size;
   background: rgba(24, 31, 56, 0.78);
   border-color: rgba(129, 140, 248, 0.28);
   box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35);
@@ -60,24 +59,8 @@
   border-color: #818cf8;
 }
 
-#rdl-step-ready {
-  background: rgba(19, 38, 50, 0.62);
-  border-color: rgba(52, 211, 153, 0.24);
-  box-shadow: 0 4px 16px rgba(2, 6, 23, 0.22);
-}
-
-#rdl-step-ready .rdl-h {
-  border-bottom: 1px solid rgba(52, 211, 153, 0.16);
-}
-
-#rdl-step-ready .rdl-step {
-  background: #059669;
-  border-color: #34d399;
-}
-
 .rdl-steps .rdl-filter-row,
-.rdl-steps .rdl-label,
-.rdl-steps .rdl-check {
+.rdl-steps .rdl-label {
   flex: none;
 }
 
@@ -85,23 +68,57 @@
   align-content: start;
 }
 
-/* Step 3: "What happens" fits without a scrollbar on desktop/laptop windows. */
-#rdl-step-race app-rdl-race-facts {
-  flex: 0 1 auto;
-  min-height: 0;
-  overflow-y: auto;
+/* Step 3 in two rows: the race, then the season, which takes what is left. */
+.rdl-box {
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.45);
 }
 
-/* Step 4: the season / ELO tabs take what is left below the checklist. */
-#rdl-step-ready .rdl-standings {
+.rdl-season-box {
+  display: flex;
   flex: 1 1 0;
-  min-height: 120px;
-  margin-top: 0;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 10px;
+  padding: 12px;
+}
+
+.rdl-season-box .rdl-standings {
+  flex: 1 1 0;
+  min-height: 0;
+  margin-top: 8px;
+}
+
+/* Points that deserve a look, right above Start */
+.rdl-finish {
+  flex: none;
+}
+
+.rdl-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #f59e0b;
+}
+
+.rdl-note .material-icons {
+  font-size: 17px;
 }
 
 /* Line-up tools sit right of the driver count. */
 #rdl-step-drivers .rdl-h .rdl-sub {
+  min-width: 0;
   margin-right: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#rdl-step-drivers .rdl-h {
+  white-space: nowrap;
 }
 
 /* Step 3 and, under it, Start / Demo: bottom of column 3. */
@@ -128,7 +145,7 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: 5px 8px;
+  gap: 4px 8px;
   border-radius: 8px;
 }
 
@@ -145,9 +162,9 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  min-height: 36px;
+  min-height: 34px;
   box-sizing: border-box;
-  padding: 5px 4px 5px 6px;
+  padding: 1px 4px 1px 6px;
   border-radius: 8px;
   border: 1px solid rgba(56, 189, 248, 0.25);
   background: rgba(15, 23, 42, 0.6);
@@ -216,7 +233,7 @@
 }
 
 /* Two narrow columns: "H1" instead of "Heat 1", so the names fit */
-@container (max-width: 560px) {
+@container (max-width: 700px) {
   .two .rdl-first-heat {
     display: none;
   }
@@ -241,41 +258,11 @@
 
 .rdl-lane .rdl-x {
   flex: none;
+  padding: 3px;
 }
 
 .rdl-lane .rdl-car {
   max-width: 45%;
-}
-
-.rdl-check {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rdl-check li {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 6px 12px;
-  border-radius: 8px;
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(148, 163, 184, 0.15);
-  font-size: 14px;
-}
-
-.rdl-check .ok {
-  color: #22c55e;
-}
-
-.rdl-check .warn {
-  color: #f59e0b;
-}
-
-.rdl-check .bad {
-  color: #f87171;
 }
 
 @media (max-width: 1200px) {
@@ -283,6 +270,10 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: auto;
     height: auto;
+  }
+
+  .rdl-race-col {
+    grid-column: 1 / -1;
   }
 }
 

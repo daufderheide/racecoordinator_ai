@@ -2,22 +2,26 @@
   @if (season()) {
     @if (showHeader()) {
       <div class="detail-header">
-        <div class="header-title-row">
-          <h2 id="season-detail-name">{{ season()?.name }}</h2>
-          @if (showEdit()) {
-            <button
-              type="button"
-              class="action-btn edit-season-btn"
-              id="edit-selected-season-btn"
-              (click)="onEdit($event)"
-              (mousedown)="$event.preventDefault()"
-              [title]="'RDS_BTN_EDIT_SEASON' | translate"
-              data-testid="edit-selected-season-btn"
-            >
-              <span class="material-icons">edit</span>
-            </button>
-          }
-        </div>
+        @if (showName() || showEdit()) {
+          <div class="header-title-row">
+            @if (showName()) {
+              <h2 id="season-detail-name">{{ season()?.name }}</h2>
+            }
+            @if (showEdit()) {
+              <button
+                type="button"
+                class="action-btn edit-season-btn"
+                id="edit-selected-season-btn"
+                (click)="onEdit($event)"
+                (mousedown)="$event.preventDefault()"
+                [title]="'RDS_BTN_EDIT_SEASON' | translate"
+                data-testid="edit-selected-season-btn"
+              >
+                <span class="material-icons">edit</span>
+              </button>
+            }
+          </div>
+        }
         <div id="season-detail-meta" class="season-meta">
           <span id="season-detail-drops" class="meta-pill"
             >{{ "SM_DROPS_COUNT" | translate }}:

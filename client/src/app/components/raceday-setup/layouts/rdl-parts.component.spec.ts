@@ -7,8 +7,8 @@ import { RacedayLayoutHost } from "./raceday-layout";
 import {
   RdlLabelFilterComponent,
   RdlLineupToolsComponent,
-  RdlRaceFactsComponent,
-  RdlRacePickerComponent,
+  RdlRaceBoxComponent,
+  RdlSeasonSelectComponent,
   RdlStandingsComponent,
   RdlStartComponent,
 } from "./rdl-parts.component";
@@ -69,7 +69,9 @@ function makeHost(over: Record<string, unknown> = {}): any {
     getHeatRotationTypeDisplay: () => "",
     getHeatRankingDisplay: () => "",
     getFinishValueDisplay: () => "",
-    isPracticeRace: () => false,
+    getOverallRankingDisplay: () => "",
+    getLayoutDisplay: () => "",
+    formatEnumDisplay: () => "",
     saveSettings: jasmine.createSpy("saveSettings"),
     showCarPick: () => false,
     moveParticipant: jasmine.createSpy("moveParticipant"),
@@ -92,8 +94,8 @@ describe("Race Day layout parts", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        RdlRacePickerComponent,
-        RdlRaceFactsComponent,
+        RdlRaceBoxComponent,
+        RdlSeasonSelectComponent,
         RdlStartComponent,
         RdlStandingsComponent,
         RdlLineupToolsComponent,
@@ -103,68 +105,31 @@ describe("Race Day layout parts", () => {
     });
   });
 
-  describe("RdlRacePickerComponent", () => {
-    it("shows up to `count` race picture cards, recent races first", () => {
-      const host = makeHost({ quickStartRaces: [race("r3")] });
-      const f = TestBed.createComponent(RdlRacePickerComponent);
-      f.componentRef.setInput("host", host);
-      f.componentRef.setInput("count", 2);
-      f.detectChanges();
-      const cards = all(f, ".rdl-fmt");
-      expect(cards.length).toBe(2);
-      expect(cards[0].textContent).toContain("Race r3");
-      expect(cards[0].textContent).toContain("Track of r3");
-      expect(cards[1].textContent).toContain("Race r1");
-    });
+  describe("RdlRaceBoxComponent", () => {
+    const pick = (f: ComponentFixture<unknown>) =>
+      f.debugElement.query(By.directive(CustomSelectComponent))
+        .componentInstance as CustomSelectComponent;
 
-    it("lays the cards out `perRow` per row", () => {
-      const f = TestBed.createComponent(RdlRacePickerComponent);
-      f.componentRef.setInput("host", makeHost());
-      f.componentRef.setInput("perRow", 3);
-      f.detectChanges();
-      expect(f.componentInstance.columns()).toBe("repeat(3, minmax(0, 1fr))");
-    });
-
-    it("marks the selected race and selects a tapped card", () => {
-      const host = makeHost({ selectedRace: race("r2") });
-      const f = create(RdlRacePickerComponent, host);
-      const cards = all(f, ".rdl-fmt");
-      expect(cards[1].classList).toContain("active");
-      expect(cards[1].getAttribute("aria-pressed")).toBe("true");
-      expect(cards[1].querySelector(".rdl-fmt-check")).not.toBeNull();
-      expect(cards[0].classList).not.toContain("active");
-
-      cards[2].click();
-      expect(host.selectRace).toHaveBeenCalledWith(host.races[2]);
-    });
-
-    it("marks no card while an event is chosen", () => {
-      const host = makeHost({
-        selectedRace: race("r1"),
-        isEventMode: true,
-        selectedEvent: { entity_id: "e1" },
-      });
-      const f = create(RdlRacePickerComponent, host);
-      expect(all(f, ".rdl-fmt.active").length).toBe(0);
-      expect(f.componentInstance.selectedId()).toBe("event:e1");
-    });
-
-    it("knows the dropdown value for a race or nothing", () => {
-      const f = create(RdlRacePickerComponent, makeHost());
-      expect(f.componentInstance.selectedId()).toBe("");
-      const f2 = create(
-        RdlRacePickerComponent,
-        makeHost({ selectedRace: race("r2") }),
-      );
-      expect(f2.componentInstance.selectedId()).toBe("race:r2");
+    it("knows the dropdown value for a race, an event or nothing", () => {
+      const value = (over: Record<string, unknown>) =>
+        create(
+          RdlRaceBoxComponent,
+          makeHost(over),
+        ).componentInstance.selectedId();
+      expect(value({})).toBe("");
+      expect(value({ selectedRace: race("r2") })).toBe("race:r2");
+      expect(
+        value({
+          selectedRace: race("r1"),
+          isEventMode: true,
+          selectedEvent: { entity_id: "e1" },
+        }),
+      ).toBe("event:e1");
     });
 
     it("picks a race or an event from the dropdown", () => {
       const host = makeHost({ events: [{ entity_id: "e1", name: "Cup" }] });
-      const f = create(RdlRacePickerComponent, host);
-      const select = f.debugElement.queryAll(
-        By.directive(CustomSelectComponent),
-      )[0].componentInstance as CustomSelectComponent;
+      const select = pick(create(RdlRaceBoxComponent, host));
       select.change.emit("race:r3");
       expect(host.selectRace).toHaveBeenCalledWith(host.races[2]);
       select.change.emit("event:e1");
@@ -172,104 +137,81 @@ describe("Race Day layout parts", () => {
     });
 
     it("ignores unknown dropdown values", () => {
-      const host = makeHost();
-      const f = create(RdlRacePickerComponent, host);
-      f.componentInstance.pick("race:nope");
-      f.componentInstance.pick("event:nope");
-      f.componentInstance.pick("");
+      const host = makeHost({ events: undefined });
+      const f = create(RdlRaceBoxComponent, host);
+      for (const v of ["race:nope", "event:nope", ""]) {
+        f.componentInstance.pick(v);
+      }
       expect(host.selectRace).not.toHaveBeenCalled();
       expect(host.selectEvent).not.toHaveBeenCalled();
     });
 
-    it("lists no events when the host has none", () => {
-      const f = create(RdlRacePickerComponent, makeHost({ events: undefined }));
-      expect(f.componentInstance.events()).toEqual([]);
-    });
-
-    it("picks a season, or none", () => {
-      const host = makeHost();
-      const f = create(RdlRacePickerComponent, host);
-      const season = f.debugElement.queryAll(
-        By.directive(CustomSelectComponent),
-      )[1].componentInstance as CustomSelectComponent;
-      season.change.emit("s2");
-      expect(host.selectSeason).toHaveBeenCalledWith(host.seasons[1]);
-      season.change.emit("");
-      expect(host.selectSeason).toHaveBeenCalledWith(undefined);
-    });
-
-    it("labels both the race/event and season selectors side by side", () => {
-      const f = create(RdlRacePickerComponent, makeHost());
-      const cols = all(f, ".rdl-select-row .rdl-select-col");
-      const labels = all(f, ".rdl-label");
-      const selects = all(f, "app-custom-select.rdl-select");
-
-      expect(cols.length).toBe(2);
-      expect(cols[0].contains(labels[0])).toBeTrue();
-      expect(cols[0].contains(selects[0])).toBeTrue();
-      expect(cols[1].contains(labels[1])).toBeTrue();
-      expect(cols[1].contains(selects[1])).toBeTrue();
-
-      expect(labels.length).toBe(2);
-      expect(labels[0].textContent?.trim()).toBe("RDL_RACE_OR_EVENT");
-      expect(labels[0].id).toBe("rdl-race-select-label");
-      expect(labels[1].textContent?.trim()).toBe("RDL_SEASON");
-      expect(labels[1].id).toBe("rdl-season-select-label");
-
-      expect(selects.length).toBe(2);
-      expect(selects[0].getAttribute("aria-labelledby")).toBe(
-        "rdl-race-select-label",
-      );
-      expect(selects[1].getAttribute("aria-labelledby")).toBe(
-        "rdl-season-select-label",
-      );
-    });
-  });
-
-  describe("RdlRaceFactsComponent", () => {
-    it("asks to pick a race when none is selected", () => {
-      const f = create(RdlRaceFactsComponent, makeHost());
-      const items = all(f, ".rdl-facts li");
-      expect(items.length).toBe(1);
-      expect(items[0].textContent).toContain("RDL_PICK_A_RACE");
-    });
-
-    it("lists the selected race's facts", () => {
+    it("shows the race's settings below it, and opens it to edit", () => {
       const host = makeHost({
         selectedRace: race("r1", {
-          heat_scoring: { finish_method: "LAPS" },
+          heat_scoring: { finish_method: "Lap" },
           fuel_options: { enabled: true },
-          auto_start_time: 5,
-          auto_advance_time: 5,
         }),
         getFinishValueDisplay: () => "10",
       });
-      const f = create(RdlRaceFactsComponent, host);
-      const text = all(f, ".rdl-facts li").map((li) => li.textContent);
-      expect(text.length).toBe(5);
-      expect(text[0]).toContain("RDL_FACT_FINISH_LAPS value=10");
-      expect(text[1]).toContain("RDL_FACT_FUEL");
-      expect(text[2]).toContain("RDL_FACT_HANDS_FREE_ON");
-      expect(text[3]).toContain("RDL_FACT_WARMUP_OFF");
-      expect(text[4]).toContain("RDL_FACT_SEASON_OFF");
+      const f = create(RdlRaceBoxComponent, host);
+      const rows = all(f, ".rdl-details > div").map((d) =>
+        d.textContent!.trim(),
+      );
+      expect(rows).toContain(
+        "RM_LABEL_FINISH_METHODRDL_FACT_FINISH_LAPS value=10",
+      );
+      expect(rows).toContain("RM_LABEL_FUEL_RACEGEN_YES");
+      f.nativeElement.querySelector("#rdl-edit-race").click();
+      expect(host.editSelectedRace).toHaveBeenCalled();
     });
 
-    it("includes selected season details in the facts list", () => {
-      const host = makeHost({
-        selectedRace: race("r1", { heat_scoring: { finish_method: "LAPS" } }),
-        selectedSeason: {
-          entity_id: "s1",
-          name: "Summer",
-          drops: 1,
-          races: [{}, {}],
-        },
-        getFinishValueDisplay: () => "10",
-      });
-      const f = create(RdlRaceFactsComponent, host);
-      const text = all(f, ".rdl-facts li").map((li) => li.textContent);
-      expect(text[text.length - 1]).toContain(
-        "RDL_FACT_SEASON_WITH_DROPS drops=1 name=Summer races=2",
+    it("lists an event's races instead, without Edit", () => {
+      const f = create(
+        RdlRaceBoxComponent,
+        makeHost({
+          isEventMode: true,
+          selectedEvent: {
+            entity_id: "e1",
+            name: "Cup",
+            races: [{ raceId: "r1" }],
+          },
+        }),
       );
+      expect(all(f, ".rdl-details").length).toBe(0);
+      expect(all(f, ".rdl-facts li")[0].textContent).toContain(
+        "RDL_FACT_EVENT count=1 name=Cup",
+      );
+      expect(f.nativeElement.querySelector("#rdl-edit-race")).toBeNull();
+    });
+
+    it("asks to pick a race when there is none", () => {
+      const f = create(RdlRaceBoxComponent, makeHost());
+      expect(f.nativeElement.textContent).toContain("RDL_PICK_A_RACE");
+    });
+  });
+
+  describe("RdlSeasonSelectComponent", () => {
+    it("picks a season, or none", () => {
+      const host = makeHost();
+      const f = create(RdlSeasonSelectComponent, host);
+      const select = f.debugElement.query(By.directive(CustomSelectComponent))
+        .componentInstance as CustomSelectComponent;
+      select.change.emit("s2");
+      expect(host.selectSeason).toHaveBeenCalledWith(host.seasons[1]);
+      select.change.emit("");
+      expect(host.selectSeason).toHaveBeenCalledWith(undefined);
+    });
+
+    it("offers Edit only with a season", () => {
+      const without = create(RdlSeasonSelectComponent, makeHost());
+      expect(
+        without.nativeElement.querySelector("#rdl-edit-season"),
+      ).toBeNull();
+      const host = makeHost({ selectedSeason: { entity_id: "s1" } });
+      const f = create(RdlSeasonSelectComponent, host);
+      f.nativeElement.querySelector("#rdl-edit-season").click();
+      expect(host.editSelectedSeason).toHaveBeenCalled();
     });
   });
 
@@ -465,16 +407,11 @@ describe("Race Day layout parts", () => {
       );
     });
 
-    it("offers a season picker on the season tab when none is picked", () => {
-      const host = makeHost();
-      const f = create(RdlStandingsComponent, host);
+    it("says to pick a season on the season tab when none is picked", () => {
+      const f = create(RdlStandingsComponent, makeHost());
       f.nativeElement.querySelector("#rdl-tab-season").click();
       f.detectChanges();
       expect(f.nativeElement.textContent).toContain("RDL_NO_SEASON_NOTE");
-      const select = f.debugElement.query(By.directive(CustomSelectComponent))
-        .componentInstance as CustomSelectComponent;
-      select.change.emit("s2");
-      expect(host.selectSeason).toHaveBeenCalledWith(host.seasons[1]);
     });
 
     it("shows the ELO list without a season, with Explore", () => {
@@ -486,17 +423,16 @@ describe("Race Day layout parts", () => {
       expect(host.openEloExplorer).toHaveBeenCalled();
     });
 
-    it("shows the season standings with Edit when a season is picked", () => {
+    it("shows the season standings, without naming the season again", () => {
       const host = makeHost({
         selectedSeason: { entity_id: "s1", name: "Winter", race_ids: [] },
       });
       const f = create(RdlStandingsComponent, host);
       expect(f.nativeElement.querySelector("app-elo-summary")).toBeNull();
       expect(
-        f.nativeElement.querySelector("#season-detail-name").textContent,
-      ).toContain("Winter");
-      f.nativeElement.querySelector("#edit-selected-season-btn").click();
-      expect(host.editSelectedSeason).toHaveBeenCalled();
+        f.nativeElement.querySelector("#season-detail-drops"),
+      ).not.toBeNull();
+      expect(f.nativeElement.querySelector("#season-detail-name")).toBeNull();
     });
 
     it("switches to the projections tab, remembers it, and activates pre-race predictions", () => {

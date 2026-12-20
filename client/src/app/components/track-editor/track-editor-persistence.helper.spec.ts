@@ -104,6 +104,7 @@ describe("TrackEditorPersistenceHelper", () => {
       applyTrackToState: jasmine.createSpy("applyTrackToState"),
       selectTrack: jasmine.createSpy("selectTrack"),
       startNewTrack: jasmine.createSpy("startNewTrack"),
+      showEmpty: jasmine.createSpy("showEmpty"),
       updateHelpSteps: jasmine.createSpy("updateHelpSteps"),
     };
   });

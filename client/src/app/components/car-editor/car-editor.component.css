@@ -162,11 +162,6 @@
   justify-content: center;
 }
 
-.modified-hint {
-  font-size: 0.85rem;
-  color: #94a3b8;
-}
-
 .checkbox-container {
   position: relative;
   display: flex;
@@ -236,31 +231,6 @@
 
 .checkbox-container input:disabled ~ .checkmark {
   opacity: 0.7;
-}
-
-.btn-manage-fields {
-  background: transparent;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
-  border-radius: 6px;
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  transition: all 0.15s;
-}
-
-.btn-manage-fields:hover {
-  background: rgba(56, 189, 248, 0.15);
-  border-color: #38bdf8;
-  color: #ffffff;
-}
-
-.btn-manage-fields .material-icons {
-  font-size: 16px;
 }
 
 .custom-empty {

@@ -47,7 +47,9 @@ function makeHost(over: Record<string, unknown> = {}): any {
     getHeatRotationTypeDisplay: () => "",
     getHeatRankingDisplay: () => "",
     getFinishValueDisplay: () => "",
-    isPracticeRace: () => false,
+    getOverallRankingDisplay: () => "",
+    getLayoutDisplay: () => "",
+    formatEnumDisplay: () => "",
     saveSettings: jasmine.createSpy("saveSettings"),
     showCarPick: () => false,
     moveParticipant: jasmine.createSpy("moveParticipant"),
@@ -91,6 +93,22 @@ describe("StepsLayoutComponent", () => {
     fixture.detectChanges();
   }
 
+  /** Gives the racing list a fixed window and lets it settle. */
+  async function sizeRacing(width: number, height: number) {
+    const panel = fixture.nativeElement.querySelector(
+      "#rdl-step-drivers",
+    ) as HTMLElement;
+    panel.style.width = `${width}px`;
+    panel.style.height = `${height}px`;
+    panel.style.boxSizing = "border-box";
+    for (let i = 0; i < 3; i++) {
+      component.fitColumns();
+      fixture.detectChanges();
+      await Promise.resolve();
+    }
+    fixture.detectChanges();
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [StepsLayoutComponent],
@@ -128,14 +146,16 @@ describe("StepsLayoutComponent", () => {
       ).toContain("RDL_CHECK_NO_DRIVERS");
     });
 
-    it("uses two columns from 7 drivers, filled in seed order", () => {
-      const many = (n: number) =>
-        Array.from({ length: n }, (_, i) => driver(`d${i}`, `D${i}`));
-      render({ selectedParticipants: many(6) });
-      expect(component.columns()).toBe(1);
-      expect(component.gridRows()).toBe("repeat(6, auto)");
+    const many = (n: number, name = "D") =>
+      Array.from({ length: n }, (_, i) => driver(`d${i}`, `${name}${i}`));
 
-      render({ selectedParticipants: many(7) });
+    it("stays in one column while everyone fits, then uses two in seed order", async () => {
+      render({ selectedParticipants: many(8) });
+      await sizeRacing(600, 480);
+      expect(component.columns()).toBe(1);
+      expect(component.gridRows()).toBe("repeat(8, auto)");
+
+      await sizeRacing(600, 260);
       expect(component.columns()).toBe(2);
       expect(component.gridRows()).toBe("repeat(4, auto)");
       const box = all(fixture, ".rdl-lane").map((r) =>
@@ -146,89 +166,35 @@ describe("StepsLayoutComponent", () => {
       expect(box[1].left).toBe(box[0].left);
       expect(box[4].top).toBe(box[0].top);
       expect(box[4].left).toBeGreaterThan(box[0].left);
+
+      await sizeRacing(600, 480);
+      expect(component.columns()).toBe(1);
     });
 
-    it("falls back to one column when two columns would clip driver names", async () => {
-      const drivers = Array.from({ length: 8 }, (_, i) =>
-        driver(`d${i}`, `Christopher Driver ${i}`),
-      );
-      render({
-        selectedParticipants: drivers,
-        showCarPick: () => true,
-        carSummary: (p: any) => (p.entity_id === "d0" ? "Car B / Car C" : ""),
-      });
-
-      const racingPanel = fixture.nativeElement.querySelector(
-        "#rdl-step-drivers",
-      ) as HTMLElement;
-      racingPanel.style.width = "520px";
-      fixture.detectChanges();
-      await Promise.resolve();
-      fixture.detectChanges();
-
+    it("rather scrolls than cut off names, until there is room for both", async () => {
+      render({ selectedParticipants: many(10, "Christopher Driver ") });
+      await sizeRacing(400, 260);
       expect(component.columns()).toBe(1);
-      expect(component.gridRows()).toBe("repeat(8, auto)");
-      const names = all(fixture, ".rdl-lane .rdl-name");
-      for (const name of names) {
+      for (const name of all(fixture, ".rdl-lane .rdl-name")) {
         expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth + 1);
       }
-
-      // Widening the panel restores two columns once every name fits.
-      racingPanel.style.width = "1100px";
-      component.fitColumns();
-      fixture.detectChanges();
-      await Promise.resolve();
-      fixture.detectChanges();
-
-      expect(component.columns()).toBe(2);
-      expect(component.gridRows()).toBe("repeat(4, auto)");
-    });
-
-    it("keeps two columns when icon-only car picker leaves room for names", async () => {
-      const drivers = Array.from({ length: 8 }, (_, i) =>
-        driver(`d${i}`, `Ann ${i}`),
-      );
-      render({
-        selectedParticipants: drivers,
-        showCarPick: () => true,
-        carSummary: () => "",
-      });
-
-      const racingPanel = fixture.nativeElement.querySelector(
-        "#rdl-step-drivers",
-      ) as HTMLElement;
-      racingPanel.style.width = "600px";
-      fixture.detectChanges();
-      await Promise.resolve();
-      fixture.detectChanges();
-
+      await sizeRacing(1000, 260);
       expect(component.columns()).toBe(2);
     });
 
-    it("re-evaluates two columns when a long-named driver is removed", async () => {
-      const longDriver = driver("d0", "Very Long Driver Name That Clips");
-      const shortDrivers = Array.from({ length: 7 }, (_, i) =>
-        driver(`d${i + 1}`, `D${i + 1}`),
-      );
+    it("tries two columns again when the long name leaves", async () => {
+      const short = many(9);
       render({
-        selectedParticipants: [longDriver, ...shortDrivers],
+        selectedParticipants: [
+          driver("long", "Very Long Driver Name That Really Clips"),
+          ...short,
+        ],
       });
-
-      const racingPanel = fixture.nativeElement.querySelector(
-        "#rdl-step-drivers",
-      ) as HTMLElement;
-      racingPanel.style.width = "480px";
-      fixture.detectChanges();
-      await Promise.resolve();
-      fixture.detectChanges();
+      await sizeRacing(460, 260);
       expect(component.columns()).toBe(1);
-
-      host.selectedParticipants = shortDrivers;
+      host.selectedParticipants = short;
       fixture.detectChanges();
-      await Promise.resolve();
-      fixture.detectChanges();
-      await Promise.resolve();
-      fixture.detectChanges();
+      await sizeRacing(460, 260);
       expect(component.columns()).toBe(2);
     });
 
@@ -535,230 +501,79 @@ describe("StepsLayoutComponent", () => {
     });
   });
 
-  describe("step 3: race", () => {
-    it("offers Edit only when a race is picked", () => {
-      render();
-      expect(fixture.nativeElement.querySelector(".rdl-edit-link")).toBeNull();
-      render({ selectedRace: { entity_id: "r", name: "Sprint" } });
-      fixture.nativeElement.querySelector(".rdl-edit-link").click();
-      expect(host.editSelectedRace).toHaveBeenCalled();
-    });
-
-    it("includes the race picker, race facts, and Start / Demo below in column 3 without a season details column", () => {
-      render({ unselectedParticipants: [ann, bob] });
-      const stepsEl = fixture.nativeElement.querySelector(
-        ".rdl-steps",
-      ) as HTMLElement;
-      stepsEl.style.width = "1360px";
-      stepsEl.style.height = "680px";
-      fixture.detectChanges();
-
-      const avail = fixture.nativeElement.querySelector(
+  describe("available drivers", () => {
+    it("lines the tiles up in equal columns, whatever the names", () => {
+      render({
+        unselectedParticipants: [
+          driver("d1", "Al", "Al"),
+          driver("d2", "Fernando Alonso", "El Nano"),
+          driver("d3", "Michael Schumacher", "The Flying Regenmeister"),
+          driver("d4", "Bo", "Bo"),
+          driver("d5", "Cy", "Cy"),
+        ],
+      });
+      const panel = fixture.nativeElement.querySelector(
         "#rdl-step-available",
       ) as HTMLElement;
-      const racing = fixture.nativeElement.querySelector(
-        "#rdl-step-drivers",
-      ) as HTMLElement;
-      const racePanel = fixture.nativeElement.querySelector(
-        "#rdl-step-race",
-      ) as HTMLElement;
-      const start = fixture.nativeElement.querySelector(
-        "#race-controls",
-      ) as HTMLElement;
-      const ready = fixture.nativeElement.querySelector(
-        "#rdl-step-ready",
-      ) as HTMLElement;
-
-      expect(avail.querySelector(".rdl-step")!.textContent!.trim()).toBe("1");
-      expect(racing.querySelector(".rdl-step")!.textContent!.trim()).toBe("2");
-      expect(racePanel.querySelector(".rdl-step")!.textContent!.trim()).toBe(
-        "3",
+      panel.style.width = "470px";
+      const box = all(fixture, ".rdl-drv").map((c) =>
+        c.getBoundingClientRect(),
       );
-      expect(ready.querySelector(".rdl-step")!.textContent!.trim()).toBe("4");
+      const lefts = [...new Set(box.map((b) => Math.round(b.left)))];
+      expect(lefts.length).toBe(2);
+      for (const b of box) expect(b.width).toBeCloseTo(box[0].width, 0);
 
-      expect(racePanel.querySelector("app-rdl-race-picker")).not.toBeNull();
-      expect(racePanel.textContent).toContain("RDL_WHAT_HAPPENS");
-      expect(
-        racePanel.querySelector("app-rdl-race-facts")!.textContent,
-      ).toContain("RDL_PICK_A_RACE");
-      expect(racePanel.nextElementSibling).toBe(start);
-      expect(start.querySelector("#start-race-btn")).not.toBeNull();
-
-      // 4 columns left-to-right; columns 1, 2, and 4 reach the bottom edge.
-      const availBox = avail.getBoundingClientRect();
-      const racingBox = racing.getBoundingClientRect();
-      const raceBox = racePanel.getBoundingClientRect();
-      const readyBox = ready.getBoundingClientRect();
-      expect(racingBox.left).toBeGreaterThan(availBox.right);
-      expect(raceBox.left).toBeGreaterThan(racingBox.right);
-      expect(readyBox.left).toBeGreaterThan(raceBox.right);
-      expect(availBox.bottom).toBeCloseTo(readyBox.bottom, 1);
-      expect(racingBox.bottom).toBeCloseTo(readyBox.bottom, 1);
-    });
-
-    it("renders all 4 quick-start races and all 8 race facts without vertical overflow at 760px height", () => {
-      render({
-        selectedParticipants: [ann, bob, cat],
-        quickStartRaces: [
-          { entity_id: "r1", name: "Sprint 20" },
-          { entity_id: "r2", name: "Enduro 50" },
-          { entity_id: "r3", name: "Qualifier" },
-          { entity_id: "r4", name: "Practice" },
-        ],
-        selectedRace: {
-          entity_id: "r1",
-          name: "Sprint 20",
-          track_entity_id: "t1",
-          heat_scoring: { finish_method: "Lap" },
-          fuel_options: { enabled: true },
-          auto_start_warmup_time: 5,
-        },
-        selectedSeason: {
-          entity_id: "s1",
-          name: "Sample Season",
-          drops: 1,
-          races: [{}, {}],
-        },
-        tracks: [{ entity_id: "t1", lanes: [{}, {}, {}, {}] }],
-        heatCount: 4,
-        getHeatRotationTypeDisplay: () => "Round Robin",
-        getHeatRankingDisplay: () => "Total Laps",
-        getFinishValueDisplay: () => "20",
-      });
-      const hostEl = fixture.nativeElement as HTMLElement;
-      hostEl.style.width = "1360px";
-      hostEl.style.height = "760px";
-      fixture.detectChanges();
-
-      const cards = all(fixture, "#rdl-step-race .rdl-fmt");
-      expect(cards.length).toBe(4);
-      cards.forEach((card) => {
-        expect(card.offsetHeight).toBeGreaterThan(0);
-      });
-
-      const factsHost = fixture.nativeElement.querySelector(
-        "#rdl-step-race app-rdl-race-facts",
-      ) as HTMLElement;
-      expect(factsHost.querySelectorAll("li").length).toBe(8);
-      expect(factsHost.scrollHeight).toBeLessThanOrEqual(
-        factsHost.clientHeight,
+      // The long name uses a second line and shows completely.
+      const name = all(fixture, ".rdl-drv .rdl-name")[2];
+      expect(name.offsetHeight).toBeGreaterThan(
+        all(fixture, ".rdl-drv .rdl-name")[0].offsetHeight,
       );
+      expect(name.scrollHeight).toBeLessThanOrEqual(name.clientHeight + 1);
     });
   });
 
-  describe("step 4: ready checklist and standings", () => {
-    const states = () =>
-      all(fixture, ".rdl-check li").map((li) => ({
-        state: li.querySelector(".material-icons")!.className,
-        text: li.textContent!.trim(),
-      }));
-
-    it("flags missing drivers and race", () => {
-      render();
-      const items = states();
-      expect(items.length).toBe(3);
-      expect(items[0].state).toContain("bad");
-      expect(items[0].text).toContain("RDL_CHECK_NO_DRIVERS");
-      expect(items[0].text).toContain("cancel");
-      expect(items[1].state).toContain("bad");
-      expect(items[1].text).toContain("RDL_PICK_A_RACE");
-      expect(items[2].state).toContain("warn");
-      expect(items[2].text).toContain("RDL_CHECK_NO_SEASON");
-      expect(items[2].text).toContain("error");
-    });
-
-    it("shows the picked season", () => {
-      render({ selectedSeason: { entity_id: "s", name: "Winter" } });
-      const season = states().find((i) => i.text.includes("SEASON"))!;
-      expect(season.state).toContain("ok");
-      expect(season.text).toContain("RDL_CHECK_SEASON name=Winter");
-    });
-
-    it("shows a picked event, its race count and the driver limit", () => {
-      render({
-        selectedParticipants: [ann, bob, cat],
-        isEventMode: true,
-        selectedEvent: {
-          name: "Club",
-          races: [{ raceId: "r1" }, { raceId: "r2" }],
-        },
-        getEventDriverLimitWarning: () => "only 2 in the final",
-      });
-      const items = states();
-      expect(items[1].state).toContain("ok");
-      expect(items[1].text).toContain("RDL_CHECK_EVENT count=2 name=Club");
-      expect(items[2].state).toContain("warn");
-      expect(items[2].text).toContain("only 2 in the final");
-    });
-
-    it("flags an event without races", () => {
-      render({
-        isEventMode: true,
-        selectedEvent: { name: "Empty", races: [] },
-      });
-      expect(states()[1].state).toContain("bad");
-    });
-
-    it("ticks drivers, race and track when ready", () => {
-      render({
-        selectedParticipants: [ann, bob],
-        selectedRace: { entity_id: "r", name: "Sprint", track_entity_id: "t" },
-        tracks: [{ entity_id: "t", name: "Oval", lanes: [{}, {}, {}] }],
-      });
-      const items = states();
-      expect(items.map((i) => i.state.includes("ok"))).toEqual([
-        true,
-        true,
-        true,
-        false,
-      ]);
-      expect(items[0].text).toContain("RDL_CHECK_DRIVERS count=2");
-      expect(items[1].text).toContain("RDL_CHECK_RACE name=Sprint");
-      expect(items[2].text).toContain("RDL_CHECK_TRACK lanes=3 name=Oval");
-      expect(items[0].text).toContain("check_circle");
-    });
-
-    it("warns about drivers without a car", () => {
-      render({
-        selectedParticipants: [ann, bob, cat],
-        showCarPick: () => true,
-        carSummary: (p: any) => (p === ann ? "Ferrari" : ""),
-      });
-      const last = states().pop()!;
-      expect(last.state).toContain("warn");
-      expect(last.text).toContain("RDL_CHECK_CARS_MISSING count=2");
-      expect(last.text).toContain("error");
-    });
-
-    it("ticks cars when everyone has one", () => {
-      render({
-        selectedParticipants: [ann],
-        showCarPick: () => true,
-        carSummary: () => "Ferrari",
-      });
-      expect(states().pop()!.text).toContain("RDL_CHECK_CARS_ALL");
-    });
-
-    it("skips the car line with no drivers", () => {
-      render({ showCarPick: () => true });
-      expect(component.checklist().length).toBe(3);
-    });
-
-    it("has the checklist, statistics title, and standings inside step 4", () => {
-      render();
-      const readyPanel = fixture.nativeElement.querySelector("#rdl-step-ready");
-      const label = readyPanel.querySelector("#rdl-statistics-label");
-      expect(readyPanel.querySelector(".rdl-check")).not.toBeNull();
-      expect(label).not.toBeNull();
-      expect(label.classList).toContain("rdl-label");
-      expect(label.textContent.trim()).toBe("RDL_STATISTICS");
-      expect(label.nextElementSibling).toBe(
-        readyPanel.querySelector("app-rdl-standings"),
-      );
-      expect(readyPanel.querySelector("app-rdl-standings")).not.toBeNull();
+  describe("step 3: the race, the season, Start", () => {
+    it("has three columns, with Start / Demo below step 3", () => {
+      render({ unselectedParticipants: [ann, bob] });
+      const steps = fixture.nativeElement.querySelector(
+        ".rdl-steps",
+      ) as HTMLElement;
+      steps.style.width = "1360px";
+      steps.style.height = "680px";
+      fixture.detectChanges();
+      const rect = (id: string) =>
+        fixture.nativeElement.querySelector(id).getBoundingClientRect();
       expect(
-        fixture.nativeElement.querySelector("#rdl-tab-projections"),
-      ).not.toBeNull();
+        all(fixture, ".rdl-step").map((s) => s.textContent!.trim()),
+      ).toEqual(["1", "2", "3"]);
+      const [avail, racing, race, start] = [
+        "#rdl-step-available",
+        "#rdl-step-drivers",
+        "#rdl-step-race",
+        "#race-controls",
+      ].map(rect);
+      expect(racing.left).toBeGreaterThan(avail.right);
+      // (On a narrow test window step 3 sits below the lists instead.)
+      if (window.innerWidth > 1200) {
+        expect(race.left).toBeGreaterThan(racing.right);
+        expect(start.bottom).toBeCloseTo(avail.bottom, 0);
+      }
+      expect(start.top).toBeGreaterThanOrEqual(race.bottom);
+      expect(start.left).toBeCloseTo(race.left, 0);
+      expect(racing.bottom).toBeCloseTo(avail.bottom, 0);
+    });
+
+    it("puts the season row below the race row", () => {
+      render({ selectedRace: { entity_id: "r", name: "Sprint" } });
+      const panel = fixture.nativeElement.querySelector("#rdl-step-race");
+      const raceBox = panel.querySelector("#rdl-race-box");
+      const seasonBox = panel.querySelector("#rdl-season-box");
+      expect(raceBox.nextElementSibling).toBe(seasonBox);
+      expect(raceBox.querySelector(".rdl-details")).not.toBeNull();
+      expect(seasonBox.querySelector("app-rdl-season-select")).not.toBeNull();
+      expect(seasonBox.querySelector("app-rdl-standings")).not.toBeNull();
+      raceBox.querySelector("#rdl-edit-race").click();
+      expect(host.editSelectedRace).toHaveBeenCalled();
     });
 
     it("shows pre-race projections when the Projections tab is selected", () => {
@@ -815,66 +630,40 @@ describe("StepsLayoutComponent", () => {
       localStorage.removeItem("rcai.raceday.rankTab");
     });
 
-    it("expands driver cards to avoid truncating names unless wider than a full row", () => {
+    it("has no notes when nothing deserves a look", () => {
+      render({ selectedParticipants: [ann] });
+      expect(component.notes()).toEqual([]);
+      render({ showCarPick: () => true });
+      expect(component.notes()).toEqual([]);
       render({
-        unselectedParticipants: [
-          driver("d1", "Fernando Alonso", "El Nano"),
-          driver("d2", "Lightning McQueen", "Lightning"),
-          driver("d3", "Michael Schumacher", "Schumi"),
-          driver(
-            "d4",
-            "This is an extraordinarily long driver name that definitely will not fit on an entire row by itself without truncation",
-            "This is an extraordinarily long driver nickname that also exceeds one full row width",
-          ),
-        ],
+        showCarPick: () => true,
+        carSummary: () => "Porsche",
+        selectedParticipants: [ann],
       });
+      expect(component.notes()).toEqual([]);
+    });
 
-      const availPanel = fixture.nativeElement.querySelector(
-        "#rdl-step-available",
-      ) as HTMLElement;
-      availPanel.style.width = "520px";
-      fixture.detectChanges();
+    it("notes drivers without a car above Start", () => {
+      render({
+        showCarPick: () => true,
+        carSummary: (p: any) => (p === ann ? "Porsche" : ""),
+        selectedParticipants: [ann, bob, cat],
+      });
+      const notes = all(fixture, ".rdl-finish .rdl-note");
+      expect(notes.length).toBe(1);
+      expect(notes[0].textContent).toContain("RDL_CHECK_CARS_MISSING count=2");
+    });
 
-      const pool = fixture.nativeElement.querySelector(
-        ".rdl-pool",
-      ) as HTMLElement;
-      const poolWidth = pool.clientWidth;
-      const cards = all(fixture, ".rdl-pool .rdl-drv");
-      expect(cards.length).toBe(4);
-
-      for (let i = 0; i < 3; i++) {
-        const card = cards[i];
-        const name = card.querySelector(".rdl-name") as HTMLElement;
-        const nick = card.querySelector(".rdl-nick") as HTMLElement;
-        const plus = card.querySelector(".rdl-plus") as HTMLElement;
-        expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth + 1);
-        expect(nick.scrollWidth).toBeLessThanOrEqual(nick.clientWidth + 1);
-        expect(plus.getBoundingClientRect().right).toBeLessThanOrEqual(
-          card.getBoundingClientRect().right + 0.5,
-        );
-      }
-
-      // First row should hold fewer than 3 cards since the medium names need extra room.
-      expect(cards[0].getBoundingClientRect().top).toBe(
-        cards[1].getBoundingClientRect().top,
-      );
-      expect(cards[2].getBoundingClientRect().top).toBeGreaterThan(
-        cards[0].getBoundingClientRect().bottom,
-      );
-
-      // The ultra-long driver takes a full row by itself before truncating.
-      const longCard = cards[3];
-      const longRect = longCard.getBoundingClientRect();
-      const longPlus = longCard.querySelector(".rdl-plus") as HTMLElement;
-      const longName = longCard.querySelector(".rdl-name") as HTMLElement;
-      expect(longRect.top).toBeGreaterThan(
-        cards[2].getBoundingClientRect().bottom,
-      );
-      expect(longRect.width).toBeCloseTo(poolWidth, 1);
-      expect(longName.scrollWidth).toBeGreaterThan(longName.clientWidth);
-      expect(longPlus.getBoundingClientRect().right).toBeLessThanOrEqual(
-        longRect.right + 0.5,
-      );
+    it("notes an event's driver limit, but nothing while a race runs", () => {
+      const over = {
+        isEventMode: true,
+        selectedEvent: { name: "Cup", races: [{ raceId: "r" }] },
+        getEventDriverLimitWarning: () => "Only 4 can race",
+      };
+      render(over);
+      expect(component.notes()).toEqual(["Only 4 can race"]);
+      render({ ...over, isRaceRunning: true });
+      expect(component.notes()).toEqual([]);
     });
   });
 });

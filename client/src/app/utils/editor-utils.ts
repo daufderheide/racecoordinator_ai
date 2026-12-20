@@ -45,6 +45,19 @@ export function isEntityNameUnique<T extends NamedEntity>(
 }
 
 /**
+ * The record that comes first in the title's switcher, so an editor opens on
+ * "1 / n" instead of on whatever the server happened to send first.
+ */
+export function firstByName<T extends NamedEntity>(
+  collection: T[] | null | undefined,
+): T | undefined {
+  const first = mapToSelectItems(collection)[0];
+  return first
+    ? collection?.find((item) => (item.entity_id ?? item.id ?? "") === first.id)
+    : undefined;
+}
+
+/**
  * Converts a collection of entities into sorted dropdown items for `app-editor-title`.
  *
  * @param collection The entities to map.
@@ -164,4 +177,21 @@ export class ExpanderStateManager<T extends Record<string, boolean>> {
     this.save(state);
     return state[section];
   }
+}
+
+/**
+ * Puts an editor in its "nothing here yet" state, so it offers to make the
+ * first record instead of silently creating and saving one.
+ *
+ * @param keys The editor's fields that hold the selected record or its id.
+ */
+export function showEmptyEditor(host: any, ...keys: string[]): void {
+  for (const key of keys) {
+    host[key] =
+      typeof host[key] === "string" && key.endsWith("Id") ? "" : undefined;
+  }
+  host.isEditMode = false;
+  host.isLoading = false;
+  host.isSaving = false;
+  host.cdr.detectChanges();
 }

@@ -59,9 +59,6 @@ export class DefaultRacedaySetupHarness
   protected getStartBtn = this.locatorForOptional(
     DefaultRacedaySetupHarnessBase.selectors.startBtn,
   );
-  protected getRaceCards = this.locatorForAll(
-    DefaultRacedaySetupHarnessBase.selectors.raceCard,
-  );
   protected getDropdownTrigger = this.locatorForOptional(
     DefaultRacedaySetupHarnessBase.selectors.dropdownTrigger,
   );
@@ -223,10 +220,6 @@ export class DefaultRacedaySetupHarness
         selectedCount++;
       }
     }
-  }
-
-  async getRaceCardCount(): Promise<number> {
-    return (await this.getRaceCards()).length;
   }
 
   async clickRaceDropdown(): Promise<void> {

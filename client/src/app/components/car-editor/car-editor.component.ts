@@ -16,6 +16,7 @@ import {
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { DriverExportModalComponent } from "@app/components/shared/driver-export-modal/driver-export-modal.component";
+import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
@@ -43,6 +44,7 @@ import {
   getNextSelectionAfterDelete,
   isEntityNameUnique,
   mapToSelectItems,
+  showEmptyEditor,
 } from "@app/utils/editor-utils";
 
 import {
@@ -79,6 +81,7 @@ const NAV_KEY = "car";
   templateUrl: "./car-editor.component.html",
   styleUrls: ["./car-editor.component.css"],
   imports: [
+    EditorEmptyComponent,
     AutoSelectDefaultDirective,
     EditorTitleComponent,
     EditorPanelToggleComponent,
@@ -463,7 +466,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         this.isEditMode = false;
         this.navigationService.setLastEditedId(NAV_KEY, found.entity_id);
       } else {
-        this.startNewCar();
+        this.showEmpty();
       }
     }
 
@@ -545,6 +548,13 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
       this.startNewCar();
     }
   }
+
+  get isEmpty(): boolean {
+    return !this.isLoading && !this.isSaving && this.allCars.length === 0;
+  }
+
+  readonly showEmpty = () =>
+    showEmptyEditor(this, "selectedCar", "selectedCarId");
 
   /** Creates a car with a free default name and opens it for editing. */
   startNewCar() {
@@ -633,7 +643,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
             replaceUrl: true,
           });
         } else {
-          this.startNewCar();
+          this.showEmpty();
         }
         this.cdr.detectChanges();
       },

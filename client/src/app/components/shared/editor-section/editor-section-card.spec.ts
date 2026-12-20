@@ -18,10 +18,11 @@ import { EditorSectionComponent } from "./editor-section.component";
       [(enabled)]="enabled"
       [(expanded)]="expanded"
       [switchLocked]="locked"
+      [locked]="viewing"
       switchId="card-switch"
       (enabledToggled)="toggled = $event"
     >
-      <div class="card-content">Body</div>
+      <div class="card-content">Body <input id="field" /></div>
     </app-editor-section>
   `,
 })
@@ -31,6 +32,7 @@ class CardHostComponent {
   enabled = false;
   expanded = true;
   locked = false;
+  viewing = false;
   toggled?: boolean;
 }
 
@@ -44,7 +46,10 @@ describe("EditorSectionComponent (card)", () => {
     await TestBed.configureTestingModule({
       imports: [CardHostComponent],
       providers: [
-        { provide: TranslationService, useValue: { translate: (k: string) => k } },
+        {
+          provide: TranslationService,
+          useValue: { translate: (k: string) => k },
+        },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(CardHostComponent);
@@ -106,5 +111,26 @@ describe("EditorSectionComponent (card)", () => {
     fixture.detectChanges();
     expect(el("#card-switch")).toBeNull();
     expect(el(".card-content")).not.toBeNull();
+  });
+
+  it("locks every field in view mode, for the keyboard too, but still folds", () => {
+    host.switchable = false;
+    host.viewing = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const field = el("#field") as HTMLInputElement;
+    expect(field.matches(":disabled")).toBeTrue();
+    field.focus();
+    expect(document.activeElement).not.toBe(field);
+
+    el(".card-header")!.click();
+    fixture.detectChanges();
+    expect(el("#field")).toBeNull();
+
+    el(".card-header")!.click();
+    host.viewing = false;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(el("#field")!.matches(":disabled")).toBeFalse();
   });
 });

@@ -13,6 +13,7 @@ import { forkJoin, of, Subscription } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { AcknowledgementModalComponent } from "@app/components/shared/acknowledgement-modal/acknowledgement-modal.component";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
+import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
@@ -45,9 +46,11 @@ import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 import {
+  firstByName,
   getNextSelectionAfterDelete,
   isEntityNameUnique,
   mapToSelectItems,
+  showEmptyEditor,
 } from "@app/utils/editor-utils";
 
 import {
@@ -78,6 +81,7 @@ import { SeasonEditorHelpHelper } from "./season-editor-help.helper";
   templateUrl: "./season-editor.component.html",
   styleUrls: ["./season-editor.component.css"],
   imports: [
+    EditorEmptyComponent,
     AutoSelectDefaultDirective,
     EditorTitleComponent,
     EditorPanelToggleComponent,
@@ -414,32 +418,18 @@ export class SeasonEditorComponent
 
         if (seasonId === "new") {
           this.startNewSeason();
-        } else if (seasonId) {
-          const found = this.existingSeasons.find(
-            (s) => s.entity_id === seasonId,
-          );
-          if (found) {
-            this.selectSeason(found);
-            this.isEditMode = false;
-          } else if (this.existingSeasons.length > 0) {
-            this.selectSeason(this.existingSeasons[0]);
-            this.isEditMode = false;
-          } else {
-            this.startNewSeason();
-          }
         } else {
-          const lastEdited = this.navigationService.getLastEditedId("season");
-          const found = lastEdited
-            ? this.existingSeasons.find((s) => s.entity_id === lastEdited)
-            : undefined;
+          // The asked-for one, else the last edited, else the first.
+          const wanted =
+            seasonId || this.navigationService.getLastEditedId("season");
+          const found =
+            this.existingSeasons.find((s) => s.entity_id === wanted) ??
+            firstByName(this.existingSeasons);
           if (found) {
             this.selectSeason(found);
             this.isEditMode = false;
-          } else if (this.existingSeasons.length > 0) {
-            this.selectSeason(this.existingSeasons[0]);
-            this.isEditMode = false;
           } else {
-            this.startNewSeason();
+            this.showEmpty();
           }
         }
 
@@ -807,6 +797,14 @@ export class SeasonEditorComponent
     }
   }
 
+  get isEmpty(): boolean {
+    return (
+      !this.isLoading && !this.isSaving && this.existingSeasons.length === 0
+    );
+  }
+
+  readonly showEmpty = () => showEmptyEditor(this, "selectedSeasonId");
+
   startNewSeason(): void {
     this.isSaving = true;
     const defaultName =
@@ -926,7 +924,7 @@ export class SeasonEditorComponent
               replaceUrl: true,
             });
           } else {
-            this.startNewSeason();
+            this.showEmpty();
           }
           this.cdr.detectChanges();
         },

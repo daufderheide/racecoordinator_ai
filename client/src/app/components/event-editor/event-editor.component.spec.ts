@@ -33,6 +33,9 @@ import { EventEditorComponent } from "./event-editor.component";
   `,
 })
 class MockEditorTitleComponent {
+  showExpandCollapse = input(false);
+  allExpanded = input(false);
+  expandCollapse = output<void>();
   titleKey = input<string>("");
   itemName = input<string | undefined>(undefined);
   items = input<{ id: string; name: string }[]>([]);
@@ -505,7 +508,7 @@ describe("EventEditorComponent", () => {
       const addBtn = fixture.nativeElement.querySelector("#btn-add-race");
       expect(addBtn).toBeNull();
 
-      const removeBtn = fixture.nativeElement.querySelector(".btn-remove");
+      const removeBtn = fixture.nativeElement.querySelector(".card-remove-btn");
       expect(removeBtn).toBeNull();
     }));
 
@@ -686,7 +689,7 @@ describe("EventEditorComponent", () => {
       expect(mockDataService.deleteEvent).not.toHaveBeenCalled();
     });
 
-    it("should start new event if last remaining event is deleted", fakeAsync(() => {
+    it("should show the empty screen if last remaining event is deleted", fakeAsync(() => {
       fixture.detectChanges();
       mockDataService.deleteEvent.and.returnValue(of({ success: true }));
       spyOn(component, "startNewEvent").and.callThrough();
@@ -708,7 +711,8 @@ describe("EventEditorComponent", () => {
       tick(200);
 
       expect(mockDataService.deleteEvent).toHaveBeenCalledWith("evt_1");
-      expect(component.startNewEvent).toHaveBeenCalled();
+      expect(component.startNewEvent).not.toHaveBeenCalled();
+      expect(component.isEmpty).toBeTrue();
     }));
 
     it("should disable keyboard undo/redo in read-only mode, and enable in edit mode", () => {

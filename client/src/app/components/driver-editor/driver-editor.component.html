@@ -8,12 +8,15 @@
     [items]="driverSelectItems"
     [selectedId]="selectedDriverId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
-    [showExpandCollapse]="true"
+    [showEdit]="!isEmpty"
+    [showItemNav]="!isEmpty"
+    [showUndo]="!isEmpty"
+    [showRedo]="!isEmpty"
+    [showCopy]="!isEmpty"
+    [showDelete]="!isEmpty"
+    [showExpandCollapse]="!isEmpty"
     [allExpanded]="nav.allOpen"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
     [showImport]="true"
     [disabledImport]="isEditMode || isSaving"
     [importTitleKey]="'DIM_TITLE'"
@@ -60,7 +63,14 @@
     </div>
   </app-editor-title>
 
-  @if (!isLoading && editingDriver) {
+  @if (isEmpty) {
+    <app-editor-empty
+      icon="person"
+      textKey="EDITOR_EMPTY_DRIVER"
+      createKey="EDITOR_EMPTY_DRIVER_NEW"
+      (create)="startNewDriver()"
+    ></app-editor-empty>
+  } @else if (!isLoading && editingDriver) {
     <div class="content-split">
       <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
@@ -261,7 +271,7 @@
                   <button
                     type="button"
                     id="driver-manage-labels-btn"
-                    class="btn-manage-labels"
+                    class="card-manage-btn"
                     (click)="openLabelManager()"
                     [title]="'DE_MANAGE_LABELS_TOOLTIP' | translate"
                   >

@@ -19,6 +19,7 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
@@ -42,8 +43,10 @@ import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 import {
+  firstByName,
   getNextSelectionAfterDelete,
   mapToSelectItems,
+  showEmptyEditor,
 } from "@app/utils/editor-utils";
 
 import { EventEditorHelpHelper } from "./event-editor-help.helper";
@@ -81,6 +84,7 @@ const EVENT_OPTION_DEFS: EditorOptionDef[] = [
   templateUrl: "./event-editor.component.html",
   styleUrls: ["./event-editor.component.css"],
   imports: [
+    EditorEmptyComponent,
     AutoSelectDefaultDirective,
     EditorTitleComponent,
     EditorPanelToggleComponent,
@@ -436,32 +440,18 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
         if (eventId === "new") {
           this.startNewEvent();
-        } else if (eventId) {
-          const found = this.existingEvents.find(
-            (e) => e.entity_id === eventId,
-          );
-          if (found) {
-            this.selectEvent(found);
-            this.isEditMode = false;
-          } else if (this.existingEvents.length > 0) {
-            this.selectEvent(this.existingEvents[0]);
-            this.isEditMode = false;
-          } else {
-            this.startNewEvent();
-          }
         } else {
-          const lastEdited = this.navigationService.getLastEditedId("event");
-          const found = lastEdited
-            ? this.existingEvents.find((e) => e.entity_id === lastEdited)
-            : undefined;
+          // The asked-for one, else the last edited, else the first.
+          const wanted =
+            eventId || this.navigationService.getLastEditedId("event");
+          const found =
+            this.existingEvents.find((e) => e.entity_id === wanted) ??
+            firstByName(this.existingEvents);
           if (found) {
             this.selectEvent(found);
             this.isEditMode = false;
-          } else if (this.existingEvents.length > 0) {
-            this.selectEvent(this.existingEvents[0]);
-            this.isEditMode = false;
           } else {
-            this.startNewEvent();
+            this.showEmpty();
           }
         }
 
@@ -629,6 +619,14 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     }
   }
 
+  get isEmpty(): boolean {
+    return (
+      !this.isLoading && !this.isSaving && this.existingEvents.length === 0
+    );
+  }
+
+  readonly showEmpty = () => showEmptyEditor(this, "selectedEventId");
+
   startNewEvent(): void {
     this.isSaving = true;
     const defaultName =
@@ -748,7 +746,7 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
               replaceUrl: true,
             });
           } else {
-            this.startNewEvent();
+            this.showEmpty();
           }
           this.cdr.detectChanges();
         },

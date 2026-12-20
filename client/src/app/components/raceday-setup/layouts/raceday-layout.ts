@@ -96,7 +96,9 @@ export interface RacedayLayoutHost {
   getHeatRotationTypeDisplay(type: string | undefined): string;
   getHeatRankingDisplay(race: any): string;
   getFinishValueDisplay(race: any): string;
-  isPracticeRace(race: any): boolean;
+  getOverallRankingDisplay(race: any): string;
+  getLayoutDisplay(race: any): string;
+  formatEnumDisplay(value: string | undefined): string;
   saveSettings(): void;
   showCarPick(): boolean;
   moveParticipant(from: number, to: number): void;
@@ -177,143 +179,84 @@ export function laneColor(host: RacedayLayoutHost, index: number): string {
   return FALLBACK_LANE_COLORS[index % FALLBACK_LANE_COLORS.length];
 }
 
-/** The race pictures, by the format's place in the list. */
-/** One picture per kind of race, so the cards show what each race is. */
-export type RaceKind = "practice" | "fuel" | "time" | "laps";
-
-export function raceKind(race: any): RaceKind {
-  if (race?.practice) return "practice";
-  if (race?.fuel_options?.enabled || race?.digital_fuel_options?.enabled) {
-    return "fuel";
-  }
-  const method = String(race?.heat_scoring?.finish_method || "");
-  return /time/i.test(method) ? "time" : "laps";
-}
-
-export function raceKindImage(race: any): string {
-  return `assets/images/race-kinds/race-${raceKind(race)}.svg`;
-}
-
-/** The formats the picker shows: recent ones first, then the rest. */
-export function raceChoices(host: RacedayLayoutHost, max = 99): Race[] {
-  const seen = new Set<string>();
-  const out: Race[] = [];
-  for (const r of [...(host.quickStartRaces || []), ...(host.races || [])]) {
-    if (!r?.entity_id || seen.has(r.entity_id)) continue;
-    seen.add(r.entity_id);
-    out.push(r);
-  }
-  return out.slice(0, max);
-}
-
 export interface RaceFact {
   icon: string;
   text: string;
 }
 
-/** "What happens" in plain words, from the selected race's settings. */
-export function raceFacts(
+/** One label and its value in the race details. */
+export interface RaceDetail {
+  labelKey: string;
+  value: string;
+}
+
+/** "First to 25 laps": how a heat ends, in one go. */
+function finishText(
   host: RacedayLayoutHost,
+  race: any,
   t: TranslationService,
-): RaceFact[] {
-  if (host.isEventMode && host.selectedEvent) {
-    return eventFacts(host, t);
-  }
-  const race: any = host.selectedRace;
-  if (!race) return [];
-  const facts: RaceFact[] = [];
-  const lanes = laneCount(host);
-  const drivers = host.selectedParticipants.length;
-  if (drivers > 0) {
-    const heats = host.heatCount ?? 0;
-    facts.push({
-      icon: "groups",
-      text:
-        heats > 0
-          ? t.translate("RDL_FACT_MORE_DRIVERS", { drivers, lanes, heats })
-          : t.translate("RDL_FACT_DRIVERS", { drivers, lanes }),
-    });
-  }
-  const rotation = host.getHeatRotationTypeDisplay(race.heat_rotation_type);
-  if (rotation) {
-    facts.push({
-      icon: "sync",
-      text: t.translate("RDL_FACT_ROTATION", { rotation }),
-    });
-  }
+): string {
   const method = String(race.heat_scoring?.finish_method || "");
   const value = host.getFinishValueDisplay(race);
-  if (/lap/i.test(method)) {
-    facts.push({
-      icon: "flag",
-      text: t.translate("RDL_FACT_FINISH_LAPS", { value }),
-    });
-  } else if (/time/i.test(method)) {
-    facts.push({
-      icon: "timer",
-      text: t.translate("RDL_FACT_FINISH_TIME", { value }),
-    });
+  if (/lap/i.test(method))
+    return t.translate("RDL_FACT_FINISH_LAPS", { value });
+  if (/time/i.test(method)) {
+    return t.translate("RDL_FACT_FINISH_TIME", { value });
   }
-  if (host.isPracticeRace(race)) {
-    facts.push({ icon: "school", text: t.translate("RDL_FACT_PRACTICE") });
-  } else {
-    const ranking = host.getHeatRankingDisplay(race);
-    if (ranking) {
-      facts.push({
-        icon: "leaderboard",
-        text: t.translate("RDL_FACT_RANKING", { ranking }),
-      });
-    }
-  }
-  facts.push({
-    icon: "local_gas_station",
-    text: t.translate(
-      race.fuel_options?.enabled || race.digital_fuel_options?.enabled
-        ? "RDL_FACT_FUEL"
-        : "RDL_FACT_FUEL_OFF",
-    ),
-  });
-  facts.push({
-    icon: "back_hand",
-    text: t.translate(
-      isHandsFree(race) ? "RDL_FACT_HANDS_FREE_ON" : "RDL_FACT_HANDS_FREE_OFF",
-    ),
-  });
-  facts.push({
-    icon: "schedule",
-    text: t.translate(
-      hasWarmup(race) ? "RDL_FACT_WARMUP_ON" : "RDL_FACT_WARMUP_OFF",
-    ),
-  });
-  facts.push(seasonFact(host, t));
-  return facts;
+  return host.formatEnumDisplay(method);
 }
 
-function seasonFact(host: RacedayLayoutHost, t: TranslationService): RaceFact {
-  const season = host.selectedSeason;
-  if (!season) {
-    return {
-      icon: "emoji_events",
-      text: t.translate("RDL_FACT_SEASON_OFF"),
-    };
-  }
-  const races = season.races?.length ?? 0;
-  const drops = season.drops ?? 0;
-  return {
-    icon: "emoji_events",
-    text:
-      drops > 0
-        ? t.translate("RDL_FACT_SEASON_WITH_DROPS", {
-            name: season.name,
-            races,
-            drops,
+/** The selected race's settings, as label and value. */
+export function raceDetails(
+  host: RacedayLayoutHost,
+  t: TranslationService,
+): RaceDetail[] {
+  const race: any = host.selectedRace;
+  if (!race) return [];
+  const yesNo = (on: unknown) => t.translate(on ? "GEN_YES" : "GEN_NO");
+  const track = trackOf(host);
+  const details: RaceDetail[] = [
+    {
+      labelKey: "RM_LABEL_TRACK",
+      value: track
+        ? t.translate("RDL_FACT_TRACK", {
+            track: track.name,
+            lanes: laneCount(host),
           })
-        : t.translate("RDL_FACT_SEASON", { name: season.name, races }),
-  };
+        : "",
+    },
+    { labelKey: "RM_LABEL_LAYOUT", value: host.getLayoutDisplay(race) },
+    { labelKey: "RM_LABEL_FINISH_METHOD", value: finishText(host, race, t) },
+    {
+      labelKey: "RM_LABEL_HEAT_RANKING",
+      value: host.getHeatRankingDisplay(race),
+    },
+    {
+      labelKey: "RM_LABEL_OVERALL_RANKING",
+      value: host.getOverallRankingDisplay(race),
+    },
+    {
+      labelKey: "RM_LABEL_HEAT_ROTATION",
+      value: host.getHeatRotationTypeDisplay(race.heat_rotation_type),
+    },
+    {
+      labelKey: "RDL_LABEL_HEATS",
+      value: host.heatCount ? String(host.heatCount) : "",
+    },
+    {
+      labelKey: "RM_LABEL_FUEL_RACE",
+      value: yesNo(
+        race.fuel_options?.enabled || race.digital_fuel_options?.enabled,
+      ),
+    },
+    { labelKey: "RM_LABEL_HANDS_FREE", value: yesNo(isHandsFree(race)) },
+    { labelKey: "RM_LABEL_WARMUP_TIME", value: yesNo(hasWarmup(race)) },
+  ];
+  return details.filter((d) => d.value);
 }
 
-/** "What happens" for an event: its races in order, then the track. */
-function eventFacts(
+/** The selected event: its races in order, then the track. */
+export function eventFacts(
   host: RacedayLayoutHost,
   t: TranslationService,
 ): RaceFact[] {
@@ -354,7 +297,6 @@ function eventFacts(
       }),
     });
   }
-  facts.push(seasonFact(host, t));
   return facts;
 }
 

@@ -91,11 +91,6 @@
 }
 
 /* Validation Highlights */
-.editor-section.invalid .track-name-label {
-  color: #ef4444 !important;
-  text-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
-}
-
 .editor-section.invalid input[type="text"] {
   border-color: #ef4444 !important;
   color: #ef4444 !important;
@@ -104,16 +99,6 @@
 
 .editor-section.invalid input[type="text"]:focus {
   box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
-}
-
-.editor-panel .track-name-label {
-  margin: 0;
-  font: 700 15px/1.15 var(--app-font-family);
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: #ffffff;
-  display: block;
-  margin-bottom: 10px;
 }
 
 .editor-section.fixed-header {
@@ -831,31 +816,6 @@
   gap: 6px;
 }
 
-.add-lane-band {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  height: 44px;
-  margin-top: 6px;
-  border-radius: 9px;
-  border: 1px dashed rgba(56, 189, 248, 0.5);
-  background: transparent;
-  color: #38bdf8;
-  font: 600 14px var(--app-font-family);
-  cursor: pointer;
-}
-
-.add-lane-band:hover:not(:disabled) {
-  background: rgba(56, 189, 248, 0.08);
-}
-
-.add-lane-band:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
 /* ---- Add hardware tiles ---- */
 .hw-tiles {
   display: grid;
@@ -966,4 +926,9 @@
 
 .track-lanes .lanes-list .lane-preview-badge {
   flex-direction: row;
+}
+
+/* Same gap as between the lanes */
+.card-add-btn.wide {
+  margin-top: 6px;
 }

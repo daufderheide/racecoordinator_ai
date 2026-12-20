@@ -4,6 +4,7 @@ import {
   activeRace,
   avatarOf,
   eloOf,
+  eventFacts,
   FALLBACK_AVATAR,
   idOf,
   laneColor,
@@ -11,11 +12,8 @@ import {
   matchesSearch,
   onAvatarError,
   poolOf,
-  raceChoices,
   RacedayLayoutHost,
-  raceFacts,
-  raceKind,
-  raceKindImage,
+  raceDetails,
   startBlocker,
   trackOf,
 } from "./raceday-layout";
@@ -65,7 +63,9 @@ function makeHost(over: Partial<RacedayLayoutHost> = {}): RacedayLayoutHost {
     getHeatRotationTypeDisplay: () => "",
     getHeatRankingDisplay: () => "",
     getFinishValueDisplay: () => "",
-    isPracticeRace: () => false,
+    getOverallRankingDisplay: () => "",
+    getLayoutDisplay: () => "",
+    formatEnumDisplay: (v?: string) => (v ? `enum:${v}` : ""),
     saveSettings: jasmine.createSpy("saveSettings"),
     showCarPick: () => false,
     moveParticipant: jasmine.createSpy("moveParticipant"),
@@ -162,238 +162,80 @@ describe("raceday-layout helpers", () => {
     });
   });
 
-  describe("raceKind", () => {
-    it("tells practice, fuel, timed and lap races apart", () => {
-      expect(
-        raceKind({ practice: true, fuel_options: { enabled: true } }),
-      ).toBe("practice");
-      expect(raceKind({ fuel_options: { enabled: true } })).toBe("fuel");
-      expect(raceKind({ digital_fuel_options: { enabled: true } })).toBe(
-        "fuel",
+  describe("raceDetails", () => {
+    const race = (over: Record<string, unknown> = {}) =>
+      ({
+        entity_id: "r1",
+        track_entity_id: "a",
+        heat_scoring: { finish_method: "Lap", finish_value: 25 },
+        ...over,
+      }) as any;
+    const detailsOf = (over: Partial<RacedayLayoutHost>) =>
+      Object.fromEntries(
+        raceDetails(makeHost(over), t).map((d) => [d.labelKey, d.value]),
       );
-      expect(raceKind({ heat_scoring: { finish_method: "Timed" } })).toBe(
-        "time",
-      );
-      expect(raceKind({ heat_scoring: { finish_method: "Lap" } })).toBe("laps");
-      expect(raceKind(undefined)).toBe("laps");
-    });
 
-    it("gives each kind its own picture", () => {
-      expect(raceKindImage({ practice: true })).toBe(
-        "assets/images/race-kinds/race-practice.svg",
-      );
-      expect(raceKindImage({})).toBe("assets/images/race-kinds/race-laps.svg");
-    });
-  });
-
-  describe("raceChoices", () => {
-    const r = (id: string) => ({ entity_id: id, name: id }) as any;
-
-    it("lists recent races first, without duplicates or id-less races", () => {
-      const host = makeHost({
-        quickStartRaces: [r("b"), r("a")],
-        races: [r("a"), r("b"), r("c"), { name: "no id" } as any],
-      });
-      expect(raceChoices(host).map((x) => x.entity_id)).toEqual([
-        "b",
-        "a",
-        "c",
-      ]);
-    });
-
-    it("limits the number of choices", () => {
-      const host = makeHost({ races: [r("a"), r("b"), r("c")] });
-      expect(raceChoices(host, 2).length).toBe(2);
-    });
-
-    it("copes with missing lists", () => {
-      const host = makeHost({
-        races: undefined as any,
-        quickStartRaces: undefined as any,
-      });
-      expect(raceChoices(host)).toEqual([]);
-    });
-  });
-
-  describe("raceFacts", () => {
     it("says nothing when no race is picked", () => {
-      expect(raceFacts(makeHost(), t)).toEqual([]);
+      expect(raceDetails(makeHost(), t)).toEqual([]);
     });
 
-    it("omits track info and describes finish, fuel, hands free, and warmup indicators", () => {
-      const host = makeHost({
-        selectedRace: { heat_scoring: { finish_method: "LAP_COUNT" } } as any,
-        getFinishValueDisplay: () => "20 laps",
+    it("lists the race's settings as label and value", () => {
+      const d = detailsOf({
+        selectedRace: race({ fuel_options: { enabled: true } }),
+        tracks: [track("a", ["#f00", "#0f0"])],
+        heatCount: 15,
+        getFinishValueDisplay: () => "25",
+        getHeatRankingDisplay: () => "Lap Count",
+        getOverallRankingDisplay: () => "Total Time",
+        getHeatRotationTypeDisplay: () => "Round Robin",
+        getLayoutDisplay: () => "RC AI",
       });
-      const facts = raceFacts(host, t);
-      expect(facts.some((f) => f.icon === "route")).toBeFalse();
-      expect(facts).toEqual([
-        { icon: "flag", text: "RDL_FACT_FINISH_LAPS value=20 laps" },
-        { icon: "local_gas_station", text: "RDL_FACT_FUEL_OFF" },
-        { icon: "back_hand", text: "RDL_FACT_HANDS_FREE_OFF" },
-        { icon: "schedule", text: "RDL_FACT_WARMUP_OFF" },
-        { icon: "emoji_events", text: "RDL_FACT_SEASON_OFF" },
-      ]);
+      expect(d).toEqual({
+        RM_LABEL_TRACK: "RDL_FACT_TRACK lanes=2 track=Track a",
+        RM_LABEL_LAYOUT: "RC AI",
+        RM_LABEL_FINISH_METHOD: "RDL_FACT_FINISH_LAPS value=25",
+        RM_LABEL_HEAT_RANKING: "Lap Count",
+        RM_LABEL_OVERALL_RANKING: "Total Time",
+        RM_LABEL_HEAT_ROTATION: "Round Robin",
+        RDL_LABEL_HEATS: "15",
+        RM_LABEL_FUEL_RACE: "GEN_YES",
+        RM_LABEL_HANDS_FREE: "GEN_NO",
+        RM_LABEL_WARMUP_TIME: "GEN_NO",
+      });
     });
 
-    it("orders drivers, heats rotation, timed finish, ranking, fuel, hands free, warmup, and season", () => {
-      const host = makeHost({
-        selectedParticipants: [{}, {}, {}] as any,
-        heatCount: 4,
-        selectedRace: {
-          heat_scoring: { finish_method: "TIMED" },
+    it("words a timed finish, and names any other method", () => {
+      expect(
+        detailsOf({
+          selectedRace: race({ heat_scoring: { finish_method: "Timed" } }),
+          getFinishValueDisplay: () => "5:00",
+        })["RM_LABEL_FINISH_METHOD"],
+      ).toBe("RDL_FACT_FINISH_TIME value=5:00");
+      expect(
+        detailsOf({
+          selectedRace: race({ heat_scoring: { finish_method: "Odd" } }),
+        })["RM_LABEL_FINISH_METHOD"],
+      ).toBe("enum:Odd");
+    });
+
+    it("counts digital fuel, hands free and warmup as on", () => {
+      const d = detailsOf({
+        selectedRace: race({
           digital_fuel_options: { enabled: true },
-          auto_start_warmup_time: 5,
-        } as any,
-        selectedSeason: {
-          entity_id: "s1",
-          name: "Club Cup",
-          drops: 2,
-          races: [{}, {}, {}],
-        } as any,
-        getFinishValueDisplay: () => "5:00",
-        getHeatRotationTypeDisplay: () => "Round robin",
-        getHeatRankingDisplay: () => "Most laps",
+          auto_start_time: 5,
+          auto_advance_time: 5,
+          auto_start_warmup_time: 10,
+        }),
       });
-      expect(raceFacts(host, t)).toEqual([
-        {
-          icon: "groups",
-          text: "RDL_FACT_MORE_DRIVERS drivers=3 heats=4 lanes=4",
-        },
-        { icon: "sync", text: "RDL_FACT_ROTATION rotation=Round robin" },
-        { icon: "timer", text: "RDL_FACT_FINISH_TIME value=5:00" },
-        { icon: "leaderboard", text: "RDL_FACT_RANKING ranking=Most laps" },
-        { icon: "local_gas_station", text: "RDL_FACT_FUEL" },
-        { icon: "back_hand", text: "RDL_FACT_HANDS_FREE_OFF" },
-        { icon: "schedule", text: "RDL_FACT_WARMUP_ON" },
-        {
-          icon: "emoji_events",
-          text: "RDL_FACT_SEASON_WITH_DROPS drops=2 name=Club Cup races=3",
-        },
-      ]);
+      expect(d["RM_LABEL_FUEL_RACE"]).toBe("GEN_YES");
+      expect(d["RM_LABEL_HANDS_FREE"]).toBe("GEN_YES");
+      expect(d["RM_LABEL_WARMUP_TIME"]).toBe("GEN_YES");
     });
 
-    it("shows warmup indicator on when warmup or cooldown time is configured", () => {
-      const factFor = (race: Record<string, unknown>) =>
-        raceFacts(makeHost({ selectedRace: race as any }), t).find(
-          (f) => f.icon === "schedule",
-        );
-
-      expect(factFor({ auto_start_warmup_time: 5 })).toEqual({
-        icon: "schedule",
-        text: "RDL_FACT_WARMUP_ON",
-      });
-      expect(factFor({ auto_advance_warmup_time: 4 })).toEqual({
-        icon: "schedule",
-        text: "RDL_FACT_WARMUP_ON",
-      });
-      expect(factFor({})).toEqual({
-        icon: "schedule",
-        text: "RDL_FACT_WARMUP_OFF",
-      });
-    });
-
-    it("shows hands free only when both auto start and auto advance are on", () => {
-      const factFor = (race: Record<string, unknown>) =>
-        raceFacts(makeHost({ selectedRace: race as any }), t).find(
-          (f) => f.icon === "back_hand",
-        );
-
-      expect(factFor({ auto_start_time: 5, auto_advance_time: 5 })).toEqual({
-        icon: "back_hand",
-        text: "RDL_FACT_HANDS_FREE_ON",
-      });
-      expect(factFor({ auto_start_time: 5, auto_advance_time: 0 })).toEqual({
-        icon: "back_hand",
-        text: "RDL_FACT_HANDS_FREE_OFF",
-      });
-      expect(factFor({ auto_start_time: 0, auto_advance_time: 5 })).toEqual({
-        icon: "back_hand",
-        text: "RDL_FACT_HANDS_FREE_OFF",
-      });
-      expect(factFor({})).toEqual({
-        icon: "back_hand",
-        text: "RDL_FACT_HANDS_FREE_OFF",
-      });
-    });
-
-    it("says practice instead of the ranking for a practice race", () => {
-      const host = makeHost({
-        selectedRace: {} as any,
-        isPracticeRace: () => true,
-        getHeatRankingDisplay: () => "Most laps",
-      });
-      const facts = raceFacts(host, t);
-      expect(facts.map((f) => f.text)).toContain("RDL_FACT_PRACTICE");
-      expect(facts.some((f) => f.icon === "leaderboard")).toBeFalse();
-    });
-
-    it("shows drivers on lanes in heats first when drivers and heats are known", () => {
-      const host = makeHost({
-        selectedRace: {} as any,
-        selectedParticipants: [{}, {}, {}, {}, {}] as any,
-        heatCount: 5,
-      });
-      const first = raceFacts(host, t)[0];
-      expect(first).toEqual({
-        icon: "groups",
-        text: "RDL_FACT_MORE_DRIVERS drivers=5 heats=5 lanes=4",
-      });
-    });
-
-    it("places heats rotation second right below driver info", () => {
-      const host = makeHost({
-        selectedRace: {} as any,
-        selectedParticipants: [{}, {}, {}] as any,
-        heatCount: 4,
-        getHeatRotationTypeDisplay: () => "Round robin",
-      });
-      const facts = raceFacts(host, t);
-      expect(facts[0]).toEqual({
-        icon: "groups",
-        text: "RDL_FACT_MORE_DRIVERS drivers=3 heats=4 lanes=4",
-      });
-      expect(facts[1]).toEqual({
-        icon: "sync",
-        text: "RDL_FACT_ROTATION rotation=Round robin",
-      });
-    });
-
-    it("falls back to drivers on lanes while heatCount is unavailable", () => {
-      const host = makeHost({
-        selectedRace: {} as any,
-        selectedParticipants: [{}, {}] as any,
-      });
-      expect(raceFacts(host, t)[0]).toEqual({
-        icon: "groups",
-        text: "RDL_FACT_DRIVERS drivers=2 lanes=4",
-      });
-    });
-
-    it("omits driver count when no drivers are selected", () => {
-      const host = makeHost({
-        selectedRace: {} as any,
-        selectedParticipants: [],
-      });
-      expect(raceFacts(host, t).some((f) => f.icon === "groups")).toBeFalse();
-    });
-
-    it("shows season without drops when drops is 0", () => {
-      const host = makeHost({
-        selectedRace: {} as any,
-        selectedSeason: {
-          entity_id: "s1",
-          name: "Winter",
-          drops: 0,
-          races: [{}],
-        } as any,
-      });
-      expect(raceFacts(host, t).find((f) => f.icon === "emoji_events")).toEqual(
-        {
-          icon: "emoji_events",
-          text: "RDL_FACT_SEASON name=Winter races=1",
-        },
-      );
+    it("leaves out what is not known", () => {
+      const d = detailsOf({ selectedRace: race() });
+      expect(d["RDL_LABEL_HEATS"]).toBeUndefined();
+      expect(d["RM_LABEL_TRACK"]).toBeUndefined();
     });
   });
 
@@ -526,13 +368,12 @@ describe("raceday-layout helpers", () => {
         getRaceName: (id: string) =>
           races.find((r: any) => r.entity_id === id)?.name ?? "",
       });
-      expect(raceFacts(host, t).map((f) => f.text)).toEqual([
+      expect(eventFacts(host, t).map((f) => f.text)).toEqual([
         "RDL_FACT_EVENT count=2 name=Club",
         "RDL_FACT_EVENT_RACE n=1 name=Heat race",
         "RDL_FACT_EVENT_RACE n=2 name=Final",
         "RDL_FACT_AUTO_ADVANCE seconds=30",
         "RDL_FACT_TRACK lanes=6 track=Oval",
-        "RDL_FACT_SEASON_OFF",
       ]);
     });
 
@@ -541,12 +382,10 @@ describe("raceday-layout helpers", () => {
         races,
         isEventMode: true,
         selectedEvent: { name: "Club", races: [{ raceId: "rX" }] } as any,
-        selectedSeason: { name: "Spring", drops: 0, races: [] } as any,
       });
-      expect(raceFacts(host, t).map((f) => f.text)).toEqual([
+      expect(eventFacts(host, t).map((f) => f.text)).toEqual([
         "RDL_FACT_EVENT count=1 name=Club",
         "RDL_FACT_EVENT_RACE n=1 name=rX",
-        "RDL_FACT_SEASON name=Spring races=0",
       ]);
     });
   });

@@ -8,10 +8,16 @@
     [items]="teamSelectItems"
     [selectedId]="selectedTeamId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
+    [showEdit]="!isEmpty"
+    [showExpandCollapse]="!isEmpty"
+    [allExpanded]="nav.allOpen"
+    (expandCollapse)="nav.toggleAll()"
+    [showItemNav]="!isEmpty"
+    [showUndo]="!isEmpty"
+    [showRedo]="!isEmpty"
+    [showCopy]="!isEmpty"
+    [showDelete]="!isEmpty"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
     [disabledCopy]="!isConfigValid() || isSaving"
     [disabledDelete]="!selectedTeam || isSaving"
     [copyDisabledTooltipKey]="'TEM_TOOLTIP_COPY_DISABLED'"
@@ -29,7 +35,14 @@
   >
   </app-editor-title>
 
-  @if (editingTeam) {
+  @if (isEmpty) {
+    <app-editor-empty
+      icon="groups"
+      textKey="EDITOR_EMPTY_TEAM"
+      createKey="EDITOR_EMPTY_TEAM_NEW"
+      (create)="startNewTeam()"
+    ></app-editor-empty>
+  } @else if (editingTeam) {
     <div class="content-split">
       <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
@@ -133,7 +146,7 @@
                         <button
                           type="button"
                           id="team-manage-labels-btn"
-                          class="btn-manage-labels"
+                          class="card-manage-btn"
                           (click)="openLabelManager()"
                           [title]="'TEM_MANAGE_LABELS_TOOLTIP' | translate"
                         >
@@ -218,7 +231,11 @@
                         [cdkDragDisabled]="!isEditMode"
                       >
                         @if (isEditMode) {
-                          <div class="drag-handle">☰</div>
+                          <div class="drag-handle">
+                            <span class="material-icons" aria-hidden="true"
+                              >drag_indicator</span
+                            >
+                          </div>
                         }
                         <div class="driver-avatar-mini">
                           <img
@@ -277,7 +294,7 @@
                         }
                         @if (isEditMode) {
                           <button
-                            class="action-btn danger small"
+                            class="card-remove-btn"
                             (click)="removeDriver(driver)"
                             [title]="'REMOVE' | translate"
                           >

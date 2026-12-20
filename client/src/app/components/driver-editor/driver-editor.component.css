@@ -1,5 +1,5 @@
-@import '../shared/shared-editor-layout.css';
-@import '../shared/editor-card-layout.css';
+@import "../shared/shared-editor-layout.css";
+@import "../shared/editor-card-layout.css";
 
 :host {
   display: block;
@@ -22,11 +22,23 @@
   flex-direction: column;
   background-color: #0f172a;
   background-image:
-    radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.15), transparent 40%),
-    radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 40%),
+    radial-gradient(
+      circle at 15% 50%,
+      rgba(56, 189, 248, 0.15),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 85% 30%,
+      rgba(139, 92, 246, 0.15),
+      transparent 40%
+    ),
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+  background-size:
+    100% 100%,
+    100% 100%,
+    30px 30px,
+    30px 30px;
   overflow: hidden;
 }
 
@@ -175,7 +187,6 @@
   line-height: 1;
 }
 
-
 .action-btn {
   padding: 10px 20px;
   font-size: 1rem;
@@ -299,32 +310,6 @@
   justify-content: space-between;
 }
 
-.btn-manage-labels {
-  background: transparent;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
-  border-radius: 6px;
-  padding: 3px 8px;
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  transition: all 0.15s;
-}
-
-.btn-manage-labels:hover {
-  background: rgba(56, 189, 248, 0.15);
-  border-color: #38bdf8;
-  color: #ffffff;
-}
-
-.btn-manage-labels .material-icons {
-  font-size: 14px;
-}
-
 .driver-labels-list {
   display: flex;
   flex-wrap: wrap;
@@ -367,7 +352,9 @@
   justify-content: center;
   color: inherit;
   opacity: 0.7;
-  transition: opacity 0.15s, background 0.15s;
+  transition:
+    opacity 0.15s,
+    background 0.15s;
   width: 16px;
   height: 16px;
 }

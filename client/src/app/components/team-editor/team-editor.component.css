@@ -272,32 +272,6 @@
   justify-content: space-between;
 }
 
-.btn-manage-labels {
-  background: transparent;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
-  border-radius: 6px;
-  padding: 3px 8px;
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  transition: all 0.15s;
-}
-
-.btn-manage-labels:hover {
-  background: rgba(56, 189, 248, 0.15);
-  border-color: #38bdf8;
-  color: #ffffff;
-}
-
-.btn-manage-labels .material-icons {
-  font-size: 14px;
-}
-
 .driver-labels-list {
   display: flex;
   flex-wrap: wrap;

@@ -28,30 +28,21 @@ import {
   onAvatarError,
   poolOf,
   RacedayLayoutHost,
-  trackOf,
 } from "./raceday-layout";
 import { RdlDrag } from "./rdl-drag";
 import { RdlKeys } from "./rdl-keys";
 import {
   RdlLabelFilterComponent,
   RdlLineupToolsComponent,
-  RdlRaceFactsComponent,
-  RdlRacePickerComponent,
+  RdlRaceBoxComponent,
+  RdlSeasonSelectComponent,
   RdlStandingsComponent,
   RdlStartComponent,
 } from "./rdl-parts.component";
 
-/** Up to this many racing drivers are listed in one column. */
-const ONE_COLUMN_MAX = 6;
-
-interface CheckItem {
-  state: "ok" | "warn" | "bad";
-  text: string;
-}
-
 /**
- * Race Day layout: four columns left to right —
- * 1 who's available, 2 who's racing, 3 which race (+ Start/Demo), 4 ready?
+ * Race Day layout: three columns left to right —
+ * 1 who's available, 2 who's racing, 3 which race (its info, and Start/Demo).
  */
 @Component({
   standalone: true,
@@ -63,8 +54,8 @@ interface CheckItem {
     TranslatePipe,
     NgTemplateOutlet,
     DriverLabelsOverflowDirective,
-    RdlRacePickerComponent,
-    RdlRaceFactsComponent,
+    RdlRaceBoxComponent,
+    RdlSeasonSelectComponent,
     RdlStandingsComponent,
     RdlStartComponent,
     RdlLineupToolsComponent,
@@ -86,6 +77,10 @@ export class StepsLayoutComponent
   private readonly ngZone = inject(NgZone);
   private readonly racingList =
     viewChild<ElementRef<HTMLElement>>("racingList");
+  /** The window the racing list scrolls in. */
+  private readonly racingBox = viewChild<ElementRef<HTMLElement>>("racingBox");
+  /** Whether everyone racing fits in one column without scrolling. */
+  private readonly oneColumnFits = signal(true);
   /** Whether the racing list is wide enough for 2 columns without clipping any driver name. */
   private readonly twoColumnsFit = signal(true);
   private resizeObserver?: ResizeObserver;
@@ -113,6 +108,8 @@ export class StepsLayoutComponent
         this.ngZone.run(() => this.fitColumns());
       });
       this.resizeObserver.observe(el);
+      const box = this.racingBox()?.nativeElement;
+      if (box) this.resizeObserver.observe(box);
     }
     this.scheduleFitCheck();
   }
@@ -138,12 +135,9 @@ export class StepsLayoutComponent
     return laneCount(this.host());
   }
 
-  /** Short lists stay one column; longer ones use two when all names fit. */
+  /** One column while it fits; two (if all names fit) rather than scrolling. */
   columns(): number {
-    return this.host().selectedParticipants.length > ONE_COLUMN_MAX &&
-      this.twoColumnsFit()
-      ? 2
-      : 1;
+    return !this.oneColumnFits() && this.twoColumnsFit() ? 2 : 1;
   }
 
   /** Fills the list downwards, so the seeds read top to bottom. */
@@ -154,8 +148,8 @@ export class StepsLayoutComponent
 
   /** Drops to 1 column if any driver name clips in 2-column layout; restores 2 when room returns. */
   fitColumns(): void {
-    const participants = this.host().selectedParticipants;
-    if (participants.length <= ONE_COLUMN_MAX) {
+    this.measureOneColumn();
+    if (this.oneColumnFits()) {
       this.failedListWidth = 0;
       this.requiredListWidth = 0;
       if (!this.twoColumnsFit()) {
@@ -204,6 +198,22 @@ export class StepsLayoutComponent
     }
   }
 
+  /** Would all rows below each other fit the list's window? */
+  private measureOneColumn(): void {
+    const list = this.racingList()?.nativeElement;
+    const box = this.racingBox()?.nativeElement;
+    if (!list || !box || box.clientHeight <= 0) return;
+    const rows = Array.from(list.querySelectorAll<HTMLElement>(".rdl-lane"));
+    const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+    const needed =
+      rows.reduce((sum, row) => sum + row.offsetHeight, 0) +
+      gap * Math.max(0, rows.length - 1);
+    const fits = needed <= box.clientHeight;
+    if (fits === this.oneColumnFits()) return;
+    this.oneColumnFits.set(fits);
+    this.cdr.markForCheck();
+  }
+
   private scheduleFitCheck(resetToTwo = false): void {
     if (resetToTwo) {
       this.resetPending = true;
@@ -214,11 +224,7 @@ export class StepsLayoutComponent
       this.fitCheckScheduled = false;
       const shouldReset = this.resetPending;
       this.resetPending = false;
-      if (
-        shouldReset &&
-        !this.twoColumnsFit() &&
-        this.host().selectedParticipants.length > ONE_COLUMN_MAX
-      ) {
+      if (shouldReset && !this.twoColumnsFit() && !this.oneColumnFits()) {
         this.twoColumnsFit.set(true);
         this.cdr.markForCheck();
         return;
@@ -329,88 +335,21 @@ export class StepsLayoutComponent
     this.host().editParticipant?.(p);
   }
 
-  checklist(): CheckItem[] {
+  /** What deserves a look before starting; never stops you. */
+  notes(): string[] {
     const h = this.host();
-    const n = h.selectedParticipants.length;
-    const items: CheckItem[] = [
-      n > 0
-        ? {
-            state: "ok",
-            text: this.t.translate("RDL_CHECK_DRIVERS", { count: n }),
-          }
-        : { state: "bad", text: this.t.translate("RDL_CHECK_NO_DRIVERS") },
-    ];
-    items.push(this.raceItem());
+    if (h.isRaceRunning) return [];
+    const notes: string[] = [];
     const limit = h.isEventMode ? h.getEventDriverLimitWarning?.() : null;
-    if (limit) items.push({ state: "warn", text: limit });
-    const track = trackOf(h);
-    if (track) {
-      items.push({
-        state: "ok",
-        text: this.t.translate("RDL_CHECK_TRACK", {
-          name: track.name,
-          lanes: this.lanes(),
-        }),
-      });
-    }
-    items.push(
-      h.selectedSeason
-        ? {
-            state: "ok",
-            text: this.t.translate("RDL_CHECK_SEASON", {
-              name: h.selectedSeason.name,
-            }),
-          }
-        : { state: "warn", text: this.t.translate("RDL_CHECK_NO_SEASON") },
-    );
-    if (h.showCarPick() && n > 0) {
-      const without = h.selectedParticipants.filter(
+    if (limit) notes.push(limit);
+    if (h.showCarPick()) {
+      const count = h.selectedParticipants.filter(
         (p) => !h.carSummary(p),
       ).length;
-      items.push(
-        without === 0
-          ? { state: "ok", text: this.t.translate("RDL_CHECK_CARS_ALL") }
-          : {
-              state: "warn",
-              text: this.t.translate("RDL_CHECK_CARS_MISSING", {
-                count: without,
-              }),
-            },
-      );
+      if (count > 0) {
+        notes.push(this.t.translate("RDL_CHECK_CARS_MISSING", { count }));
+      }
     }
-    return items;
-  }
-
-  /** The race (or event) line of the checklist. */
-  private raceItem(): CheckItem {
-    const h = this.host();
-    if (h.isEventMode && h.selectedEvent) {
-      return {
-        state: h.selectedEvent.races?.length ? "ok" : "bad",
-        text: this.t.translate("RDL_CHECK_EVENT", {
-          name: h.selectedEvent.name,
-          count: h.selectedEvent.races?.length ?? 0,
-        }),
-      };
-    }
-    return h.selectedRace
-      ? {
-          state: "ok",
-          text: this.t.translate("RDL_CHECK_RACE", {
-            name: h.selectedRace.name,
-          }),
-        }
-      : { state: "bad", text: this.t.translate("RDL_PICK_A_RACE") };
-  }
-
-  icon(state: CheckItem["state"]): string {
-    switch (state) {
-      case "ok":
-        return "check_circle";
-      case "warn":
-        return "error";
-      default:
-        return "cancel";
-    }
+    return notes;
   }
 }

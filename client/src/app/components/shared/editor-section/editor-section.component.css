@@ -236,3 +236,12 @@
   border-color: #38bdf8;
   background: rgba(56, 189, 248, 0.16);
 }
+
+/* Only locks the fields; takes no part in the layout */
+.card-lock {
+  display: contents;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

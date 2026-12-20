@@ -15,13 +15,16 @@
     [items]="raceSelectItems"
     [selectedId]="selectedRaceId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
+    [showEdit]="!isEmpty"
+    [showItemNav]="!isEmpty"
+    [showUndo]="!isEmpty"
+    [showRedo]="!isEmpty"
+    [showCopy]="!isEmpty"
+    [showDelete]="!isEmpty"
     [disabledEdit]="selectedRace?.compatibility?.is_read_only"
-    [showExpandCollapse]="true"
+    [showExpandCollapse]="!isEmpty"
     [allExpanded]="areAllSectionsExpanded()"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
     [showExport]="true"
     [showImport]="true"
     [disabledExport]="!selectedRace || isSaving"
@@ -64,7 +67,14 @@
     </div>
   </app-editor-title>
 
-  @if (!isLoading) {
+  @if (isEmpty) {
+    <app-editor-empty
+      icon="sports_score"
+      textKey="EDITOR_EMPTY_RACE"
+      createKey="EDITOR_EMPTY_RACE_NEW"
+      (create)="startNewRace()"
+    ></app-editor-empty>
+  } @else if (!isLoading) {
     <div class="content-split">
       <!-- Editor Panel (Left) -->
       <div
@@ -173,6 +183,7 @@
             </div>
             <!-- General Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="general-section"
               variant="card"
               icon="tune"
@@ -380,6 +391,7 @@
 
             <!-- Heats Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="heats-section"
               variant="card"
               icon="repeat"
@@ -763,6 +775,7 @@
 
             <!-- Group Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="group-section"
               variant="card"
               icon="workspaces"
@@ -1019,6 +1032,7 @@
 
             <!-- Team Options Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="team-options-section"
               variant="card"
               icon="groups"
@@ -1154,6 +1168,7 @@
 
             <!-- Crash and Learn Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="crash-and-learn-section"
               variant="card"
               icon="car_crash"
@@ -1444,6 +1459,7 @@
             </div>
             <!-- Start Method Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="start-method-section"
               variant="card"
               icon="flag"
@@ -1721,6 +1737,7 @@
 
             <!-- Scoring Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="scoring-section"
               variant="card"
               icon="leaderboard"
@@ -1964,6 +1981,7 @@
             </div>
             <!-- Points Scoring Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="points-scoring-section"
               variant="card"
               icon="emoji_events"
@@ -2280,6 +2298,7 @@
 
             <!-- Season Points Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="season-points-section"
               variant="card"
               icon="military_tech"
@@ -2605,6 +2624,7 @@
             </div>
             <!-- Analog Fuel Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="analog-fuel-section"
               variant="card"
               icon="local_gas_station"
@@ -3428,6 +3448,7 @@
 
             <!-- Digital Fuel Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="digital-fuel-outer-section"
               variant="card"
               icon="ev_station"
@@ -4192,6 +4213,7 @@
 
             <!-- Images (Flags, Start Lamps, Fuel Gauge) -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="media-images-section"
               variant="card"
               icon="image"
@@ -4277,6 +4299,7 @@
 
             <!-- Audio (Countdown, System Sounds, Calls) -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="media-audio-section"
               variant="card"
               icon="volume_up"
@@ -4333,6 +4356,7 @@
             </div>
             <!-- Tech-inspection flags on the results (#1262) -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="tech-flags-section"
               variant="card"
               icon="policy"

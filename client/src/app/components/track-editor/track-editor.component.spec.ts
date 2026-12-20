@@ -48,6 +48,10 @@ import { createTrackEditorDataServiceMock } from "./testing/track-editor_helper"
   imports: [FormsModule, DragDropModule],
 })
 class MockEditorTitleComponent {
+  showItemNav = input(true);
+  showExpandCollapse = input(false);
+  allExpanded = input(false);
+  expandCollapse = output<void>();
   titleKey = input<string>("");
   itemName = input<string | undefined>(undefined);
   items = input<{ id: string; name: string }[]>([]);
@@ -1312,7 +1316,7 @@ describe("TrackEditorComponent", () => {
       expect(lanes.querySelectorAll(".lane-item").length).toBe(
         component.lanes.length,
       );
-      expect(card.querySelector(".add-lane-band")).toBeTruthy();
+      expect(card.querySelector(".card-add-btn")).toBeTruthy();
     });
 
     it("searches the track's settings, the interfaces' ones included", () => {
@@ -1784,7 +1788,7 @@ describe("TrackEditorComponent", () => {
       const sectionsInput: HTMLInputElement =
         fixture.nativeElement.querySelector("#num-track-sections-input");
       const addLaneBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
-        "#lane-editor-section .add-list-btn",
+        "#lane-editor-section .card-add-btn",
       );
       const laneLengthInput: HTMLInputElement =
         fixture.nativeElement.querySelector("#lane-length-0");

@@ -92,6 +92,10 @@ class MockItemSelectorComponent {
   imports: [FormsModule],
 })
 class MockEditorTitleComponent {
+  showItemNav = input(true);
+  showExpandCollapse = input(false);
+  allExpanded = input(false);
+  expandCollapse = output<void>();
   titleKey = input<string>("");
   itemName = input<string | undefined>(undefined);
   items = input<{ id: string; name: string }[]>([]);
@@ -550,7 +554,7 @@ describe("DriverEditorComponent", () => {
     expect(component.editingDriver?.name).toBe("Driver A");
   });
 
-  it("should start new driver if last remaining driver is deleted", () => {
+  it("should show the empty screen if last remaining driver is deleted", () => {
     dataService.deleteDriver.and.returnValue(of({}));
     spyOn(component, "startNewDriver").and.callThrough();
 
@@ -560,7 +564,8 @@ describe("DriverEditorComponent", () => {
 
     component.deleteDriver();
     component.onConfirmDelete();
-    expect(component.startNewDriver).toHaveBeenCalled();
+    expect(component.startNewDriver).not.toHaveBeenCalled();
+    expect(component.isEmpty).toBeTrue();
   });
 
   it("should propagate 'returnUrl' when navigating back", () => {

@@ -18,7 +18,10 @@ import {
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
 import { TranslationService } from "@app/services/translation.service";
-import { getNextSelectionAfterDelete } from "@app/utils/editor-utils";
+import {
+  firstByName,
+  getNextSelectionAfterDelete,
+} from "@app/utils/editor-utils";
 
 export interface TrackPersistenceHost {
   editingTrack?: Track;
@@ -71,6 +74,7 @@ export interface TrackPersistenceHost {
   applyTrackToState(track: Track): void;
   selectTrack(track: Track): void;
   startNewTrack(): void;
+  showEmpty(): void;
   updateHelpSteps(): void;
 }
 
@@ -340,7 +344,7 @@ export class TrackEditorPersistenceHelper {
             replaceUrl: true,
           });
         } else {
-          host.startNewTrack();
+          host.showEmpty();
         }
         host.cdr.detectChanges();
       },
@@ -370,10 +374,10 @@ export class TrackEditorPersistenceHelper {
               host.selectTrack(found);
               host.isEditMode = false;
             } else if (host.allTracks.length > 0) {
-              host.selectTrack(host.allTracks[0]);
+              host.selectTrack(firstByName(host.allTracks)!);
               host.isEditMode = false;
             } else {
-              host.startNewTrack();
+              host.showEmpty();
               return;
             }
           } else {
@@ -385,10 +389,10 @@ export class TrackEditorPersistenceHelper {
               host.selectTrack(found);
               host.isEditMode = false;
             } else if (host.allTracks.length > 0) {
-              host.selectTrack(host.allTracks[0]);
+              host.selectTrack(firstByName(host.allTracks)!);
               host.isEditMode = false;
             } else {
-              host.startNewTrack();
+              host.showEmpty();
               return;
             }
           }

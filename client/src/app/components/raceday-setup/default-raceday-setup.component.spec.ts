@@ -2654,8 +2654,8 @@ describe("DefaultRacedaySetupComponent", () => {
         undefined,
         "rdl-driver-pool",
         "rdl-racing-list",
-        "rdl-step-race",
-        "rdl-step-ready",
+        "rdl-race-box",
+        "rdl-season-box",
         "race-controls",
         "setup-menu-bar",
       ]);

@@ -47,8 +47,8 @@ describe("raceday-setup-help.helper", () => {
     it("shows the race, ready, Start / Demo and the menu bar", () => {
       const steps = getRaceHelpSteps(mockTranslationService);
       expect(steps.map((s) => s.targetId)).toEqual([
-        "rdl-step-race",
-        "rdl-step-ready",
+        "rdl-race-box",
+        "rdl-season-box",
         "race-controls",
         "setup-menu-bar",
       ]);
