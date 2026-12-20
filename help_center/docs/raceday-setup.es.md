@@ -63,7 +63,7 @@ Cuando la alineación y el formato estén listos, use los botones inferiores:
 La barra de menú superior agrupa todo según lo que quiera hacer. La pantalla de carrera usa los mismos nombres, así que lo que aprenda aquí también sirve allí.
 
 - **Inicio**: Reanudar una carrera guardada, abrir el Historial de carreras o el Explorador ELO, o salir de la aplicación.
-- **Preparación de carrera**: Todo lo que forma parte de una carrera: Pilotos, Equipos, Coches de slot, Pistas, Formatos de carrera, Eventos y Temporadas, además de Configurar carrera demo.
+- **Preparación de carrera**: Todo lo que forma parte de una carrera: Pilotos, Equipos, Coches de slot, Pistas, Carrera, Eventos y Temporadas, además de Configurar carrera demo.
 - **Personalización**: El aspecto de Race Coordinator: el Editor de diseños, el Editor de temas, Personalizar UI y la biblioteca de Recursos.
 - **Configuración**: Idioma, Servidor, Bases de datos, actualizaciones de software, Exportar ajustes e Importar ajustes (una copia de seguridad de su configuración en JSON), y los Niveles de log del cliente y del servidor.
 - **Ayuda**: Abrir el Centro de ayuda o el diálogo Acerca de.

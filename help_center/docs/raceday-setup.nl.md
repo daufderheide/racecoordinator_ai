@@ -63,7 +63,7 @@ Als de startlijst en configuratie compleet zijn, gebruikt u de knoppen rechtsond
 De bovenste menubalk groepeert alles naar wat u wilt doen. Het racescherm gebruikt dezelfde namen, dus wat u hier leert, werkt daar ook.
 
 - **Start**: Een opgeslagen race hervatten, de Racehistorie of de ELO-verkenner openen, of de applicatie afsluiten.
-- **Race voorbereiden**: Alles wat in een race gaat: Coureurs, Teams, Slotcars, Banen, Raceformats, Evenementen en Seizoenen, plus Demorace instellen.
+- **Race voorbereiden**: Alles wat in een race gaat: Coureurs, Teams, Slotcars, Banen, Race, Evenementen en Seizoenen, plus Demorace instellen.
 - **Aanpassen**: Hoe Race Coordinator eruitziet: de Lay-outeditor, de Thema-editor, UI Aanpassen en de Assets-bibliotheek.
 - **Instellingen**: Taal, Server, Databases, software-updates, Instellingen exporteren en Instellingen importeren (een back-up van uw instellingen als JSON), en de Logniveaus van client en server.
 - **Help**: Het Helpcentrum of het venster Over openen.

@@ -172,12 +172,21 @@ describe("RaceEditorComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  it("should render the race editor without an overview page", () => {
+  it("should render the race editor without an overview page and use Race Name label", () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector("app-entity-overview")).toBeNull();
     expect(el.querySelector("#overview-back-btn")).toBeNull();
     expect(el.querySelector(".content-split")).not.toBeNull();
+    const labelEl = el.querySelector("#race-name-section .section-label");
+    expect(labelEl?.textContent?.trim()).toBe("RE_FORMAT_NAME");
+    expect(enJson.RE_FORMAT_NAME).toBe("Race Name");
+    expect(deJson.RE_FORMAT_NAME).toBe("Rennname");
+    expect(esJson.RE_FORMAT_NAME).toBe("Nombre de Carrera");
+    expect(frJson.RE_FORMAT_NAME).toBe("Nom de la Course");
+    expect(itJson.RE_FORMAT_NAME).toBe("Nome Gara");
+    expect(nlJson.RE_FORMAT_NAME).toBe("Racenaam");
+    expect(ptJson.RE_FORMAT_NAME).toBe("Nome da Corrida");
   });
 
   it("should only allow import in view mode and allow export in both view and edit modes", () => {

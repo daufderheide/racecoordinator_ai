@@ -63,7 +63,7 @@ When your driver roster and race format are ready, use the action buttons at the
 The top menu bar groups everything by what you want to do. The race screen uses the same names, so what you learn here works there too.
 
 - **Home**: Back to Race Day, resume a saved race, open Race History or the ELO Explorer, or quit the application.
-- **Race Setup**: Tracks, Race Formats, Events and Seasons, plus the Demo Race Setup.
+- **Race Setup**: Tracks, Race, Events and Seasons, plus the Demo Race Setup.
 - **Drivers & Cars**: Drivers, Teams and Slotcars. Each opens on an overview of everyone; click a card to edit it.
 - **Customization**: The Layout Editor and the Assets library.
 - **Settings**: Language, Server, Databases, software updates, Export Settings and Import Settings (a backup of your settings as JSON), and client and server Log Levels.

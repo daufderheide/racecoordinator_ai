@@ -63,7 +63,7 @@ Quando la formazione e il formato sono pronti, usa i pulsanti in basso a destra:
 La barra dei menu superiore raggruppa tutto in base a ciò che vuoi fare. La schermata di gara usa gli stessi nomi, quindi ciò che impari qui vale anche lì.
 
 - **Home**: Riprendi una gara salvata, apri la Cronologia gare o Esplora ELO, oppure esci dall'applicazione.
-- **Preparazione gara**: Tutto ciò che serve per una gara: Piloti, Squadre, Auto slot, Piste, Formati di gara, Eventi e Stagioni, oltre a Configura gara demo.
+- **Preparazione gara**: Tutto ciò che serve per una gara: Piloti, Squadre, Auto slot, Piste, Gara, Eventi e Stagioni, oltre a Configura gara demo.
 - **Personalizzazione**: L'aspetto di Race Coordinator: l'Editor dei layout, l'Editor dei temi, Personalizza UI e la libreria degli Asset.
 - **Impostazioni**: Lingua, Server, Database, aggiornamenti software, Esporta impostazioni e Importa impostazioni (un backup delle impostazioni in JSON) e i Livelli di log di client e server.
 - **Aiuto**: Apri il Centro assistenza o la finestra Informazioni.

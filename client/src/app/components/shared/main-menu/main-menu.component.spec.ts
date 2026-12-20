@@ -9,6 +9,13 @@ import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { provideMockAuthService } from "@app/testing/mock-auth.service";
 
+import deJson from "../../../../assets/i18n/de.json";
+import enJson from "../../../../assets/i18n/en.json";
+import esJson from "../../../../assets/i18n/es.json";
+import frJson from "../../../../assets/i18n/fr.json";
+import itJson from "../../../../assets/i18n/it.json";
+import nlJson from "../../../../assets/i18n/nl.json";
+import ptJson from "../../../../assets/i18n/pt.json";
 import { MainMenuComponent } from "./main-menu.component";
 import { MainMenuService } from "./main-menu.service";
 
@@ -119,6 +126,13 @@ describe("MainMenuComponent", () => {
     expect(menus["racers"]).toContain("RDS_MENU_CAR_MANAGER");
     expect(menus["setup"]).toContain("RDS_MENU_TRACK");
     expect(menus["setup"]).toContain("MENU_RACE_FORMATS");
+    expect(enJson.MENU_RACE_FORMATS).toBe("Race");
+    expect(deJson.MENU_RACE_FORMATS).toBe("Rennen");
+    expect(esJson.MENU_RACE_FORMATS).toBe("Carrera");
+    expect(frJson.MENU_RACE_FORMATS).toBe("Course");
+    expect(itJson.MENU_RACE_FORMATS).toBe("Gara");
+    expect(nlJson.MENU_RACE_FORMATS).toBe("Race");
+    expect(ptJson.MENU_RACE_FORMATS).toBe("Corrida");
     expect(menus["customize"]).toContain("MENU_LAYOUT_EDITOR");
     expect(menus["customize"]).not.toContain("MENU_THEME_EDITOR");
     expect(menus["customize"]).not.toContain("RDS_MENU_CUSTOM_UI");
