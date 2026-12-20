@@ -386,7 +386,7 @@ describe("StepsLayoutComponent", () => {
       expect(host.toggleParticipantSelection).toHaveBeenCalledWith(ann, true);
     });
 
-    it("renders driver labels as a third row with names when they fit in lanes and pool", () => {
+    it("renders driver labels as a third row with names when they fit in lanes and pool", async () => {
       const labelA = { entity_id: "l1", name: "Pro", color: "#ef4444" };
       const labelB = { entity_id: "l2", name: "Club", color: "#22c55e" };
       const laneDrv = { ...ann, labelIds: ["l1"] };
@@ -405,6 +405,72 @@ describe("StepsLayoutComponent", () => {
       expect(laneChips.length).toBe(1);
       expect(laneChips[0].textContent?.trim()).toBe("Pro");
       expect(laneChips[0].classList).not.toContain("driver-label-dot");
+
+      const panel = fixture.nativeElement.querySelector(
+        "#rdl-step-drivers",
+      ) as HTMLElement;
+      panel.style.height = "700px";
+      fixture.detectChanges();
+
+      const laneEl = fixture.nativeElement.querySelector(
+        ".rdl-lane",
+      ) as HTMLElement;
+      const laneBox = laneEl.getBoundingClientRect();
+      const chipBox = laneChips[0].getBoundingClientRect();
+      expect(chipBox.bottom).toBeLessThanOrEqual(laneBox.bottom - 9);
+
+      // Verify labels stay inside lane framing and adjacent rows never overlap when scrolling.
+      const fourteen = Array.from({ length: 14 }, (_, i) => ({
+        ...driver(`d${i}`, `Driver ${i}`, `Nick ${i}`),
+        labelIds: i === 0 || i >= 11 ? ["l1"] : [],
+      }));
+      host.selectedParticipants = fourteen;
+      fixture.detectChanges();
+      await Promise.resolve();
+      fixture.detectChanges();
+
+      const scrolledLanes = all(fixture, ".rdl-lane");
+      const lastLane = scrolledLanes[13];
+      const prevLane = scrolledLanes[12];
+      const lastChip = lastLane.querySelector(
+        ".driver-label-chip",
+      ) as HTMLElement;
+      expect(lastChip.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        lastLane.getBoundingClientRect().bottom - 9,
+      );
+      expect(
+        scrolledLanes[1].getBoundingClientRect().top,
+      ).toBeGreaterThanOrEqual(
+        scrolledLanes[0].getBoundingClientRect().bottom + 4,
+      );
+      expect(lastLane.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        prevLane.getBoundingClientRect().bottom + 4,
+      );
+
+      // Verify 1-column overflowed scrolling also keeps labeled rows non-overlapping.
+      const listEl = fixture.nativeElement.querySelector(
+        "#rdl-racing-list",
+      ) as HTMLElement;
+      listEl.style.width = "220px";
+      host.selectedParticipants = Array.from({ length: 14 }, (_, i) => ({
+        ...driver(`w${i}`, `Driver ${i}`, `Long Driver Nickname ${i}`),
+        labelIds: i === 0 || i >= 11 ? ["l1"] : [],
+      }));
+      fixture.detectChanges();
+      await Promise.resolve();
+      fixture.detectChanges();
+      await Promise.resolve();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.columns()).toBe(1);
+      const oneColLanes = all(fixture, ".rdl-lane");
+      for (let i = 1; i < oneColLanes.length; i++) {
+        expect(
+          oneColLanes[i].getBoundingClientRect().top,
+        ).toBeGreaterThanOrEqual(
+          oneColLanes[i - 1].getBoundingClientRect().bottom + 4,
+        );
+      }
 
       const poolChips = fixture.nativeElement.querySelectorAll(
         ".rdl-pool .rdl-drv .driver-labels-chips .driver-label-chip",

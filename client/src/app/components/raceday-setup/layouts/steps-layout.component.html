@@ -14,125 +14,128 @@
       <app-rdl-lineup-tools [host]="host()"></app-rdl-lineup-tools>
     </h2>
     <!-- In seed order: down the first column, then the second -->
-    <div
-      #racingList
-      class="rdl-lanes rdl-lanes-fit"
-      id="rdl-racing-list"
-      [class.two]="columns() === 2"
-      [class.rdl-drop-over]="
-        drag.overSlot === host().selectedParticipants.length
-      "
-      [style.grid-template-rows]="gridRows()"
-      (dragover)="drag.over($event, host().selectedParticipants.length)"
-      (dragleave)="drag.leave(host().selectedParticipants.length)"
-      (drop)="drag.drop($event, host().selectedParticipants.length)"
-    >
-      @for (p of host().selectedParticipants; track idOf(p); let i = $index) {
-        <div
-          class="rdl-lane rdl-draggable"
-          [class.rdl-drop-over]="drag.overSlot === i"
-          tabindex="0"
-          [attr.data-rdl-lane]="i"
-          [attr.aria-label]="racingLabel(p)"
-          (keydown)="keys.onLaneKey($event, i, p)"
-          draggable="true"
-          (dragstart)="drag.slot($event, i)"
-          (dragend)="drag.end()"
-          (dragover)="drag.over($event, i); $event.stopPropagation()"
-          (dragleave)="drag.leave(i); $event.stopPropagation()"
-          (drop)="drag.drop($event, i); $event.stopPropagation()"
-        >
-          <span class="rdl-lane-n">{{ i + 1 }}</span>
-          <span class="rdl-lane-pic">
-            <img
-              class="rdl-avatar"
-              [src]="avatarOf(host(), p)"
-              (error)="onAvatarError($event)"
-              alt=""
-            />
-            <button
-              type="button"
-              class="rdl-edit-p"
-              [title]="'RDL_EDIT_DRIVER' | translate"
-              [attr.aria-label]="'RDL_EDIT_DRIVER' | translate"
-              tabindex="-1"
-              (click)="edit(p, $event)"
-            >
-              <span class="material-icons" aria-hidden="true">edit</span>
-            </button>
-          </span>
-          <span class="rdl-lane-who">
-            <span
-              class="rdl-name"
-              [title]="
-                host().getLocalizedNickname(p) &&
-                host().getLocalizedNickname(p) !== host().getLocalizedName(p)
-                  ? host().getLocalizedName(p) +
-                    ' (' +
-                    host().getLocalizedNickname(p) +
-                    ')'
-                  : racingLabel(p)
-              "
-              >{{ racingLabel(p) }}</span
-            >
-            <ng-container
-              *ngTemplateOutlet="
-                driverLabelsRow;
-                context: { $implicit: labelsOf(host(), p) }
-              "
-            />
-          </span>
-          @if (host().showCarPick()) {
-            <button
-              type="button"
-              class="rdl-car"
-              [class.none]="!host().carSummary(p)"
-              [title]="'RDS_CAR_PICK_TOOLTIP' | translate"
-              [attr.aria-label]="
-                !host().carSummary(p) ? ('RDL_PICK_CAR' | translate) : null
-              "
-              (click)="host().openCarPick(p, $event)"
-            >
-              <span class="material-icons" aria-hidden="true"
-                >directions_car</span
-              >{{ host().carSummary(p) }}
-            </button>
-          }
-          @if (host().firstHeats?.[i + 1]; as first) {
-            <span
-              class="rdl-first"
-              [title]="'RDL_FIRST_HEAT_TOOLTIP' | translate: first"
-            >
-              <span class="rdl-first-heat">{{
-                "RDL_FIRST_HEAT" | translate: first
-              }}</span>
-              <span class="rdl-first-short">{{
-                "RDL_FIRST_HEAT_SHORT" | translate: first
-              }}</span>
-              <span
-                class="rdl-first-lane"
-                [style.background-color]="color(first.lane - 1)"
-                [style.color]="getContrastColor(color(first.lane - 1))"
-                >{{ first.lane }}</span
-              >
-            </span>
-          }
-          <button
-            type="button"
-            class="rdl-x"
-            [title]="'RDL_REMOVE_DRIVER' | translate"
-            [attr.aria-label]="'RDL_REMOVE_DRIVER' | translate"
-            tabindex="-1"
-            (click)="remove(p)"
+    <div class="rdl-lanes-fit">
+      <div
+        #racingList
+        class="rdl-lanes"
+        id="rdl-racing-list"
+        [class.two]="columns() === 2"
+        [class.rdl-drop-over]="
+          drag.overSlot === host().selectedParticipants.length
+        "
+        [style.grid-template-rows]="gridRows()"
+        (dragover)="drag.over($event, host().selectedParticipants.length)"
+        (dragleave)="drag.leave(host().selectedParticipants.length)"
+        (drop)="drag.drop($event, host().selectedParticipants.length)"
+      >
+        @for (p of host().selectedParticipants; track idOf(p); let i = $index) {
+          <div
+            class="rdl-lane rdl-draggable"
+            [class.has-labels]="labelsOf(host(), p).length > 0"
+            [class.rdl-drop-over]="drag.overSlot === i"
+            tabindex="0"
+            [attr.data-rdl-lane]="i"
+            [attr.aria-label]="racingLabel(p)"
+            (keydown)="keys.onLaneKey($event, i, p)"
+            draggable="true"
+            (dragstart)="drag.slot($event, i)"
+            (dragend)="drag.end()"
+            (dragover)="drag.over($event, i); $event.stopPropagation()"
+            (dragleave)="drag.leave(i); $event.stopPropagation()"
+            (drop)="drag.drop($event, i); $event.stopPropagation()"
           >
-            <span class="material-icons">close</span>
-          </button>
-        </div>
-      } @empty {
-        <p class="rdl-empty-note" id="rdl-no-drivers">
-          {{ "RDL_CHECK_NO_DRIVERS" | translate }}
-        </p>
-      }
+            <span class="rdl-lane-n">{{ i + 1 }}</span>
+            <span class="rdl-lane-pic">
+              <img
+                class="rdl-avatar"
+                [src]="avatarOf(host(), p)"
+                (error)="onAvatarError($event)"
+                alt=""
+              />
+              <button
+                type="button"
+                class="rdl-edit-p"
+                [title]="'RDL_EDIT_DRIVER' | translate"
+                [attr.aria-label]="'RDL_EDIT_DRIVER' | translate"
+                tabindex="-1"
+                (click)="edit(p, $event)"
+              >
+                <span class="material-icons" aria-hidden="true">edit</span>
+              </button>
+            </span>
+            <span class="rdl-lane-who">
+              <span
+                class="rdl-name"
+                [title]="
+                  host().getLocalizedNickname(p) &&
+                  host().getLocalizedNickname(p) !== host().getLocalizedName(p)
+                    ? host().getLocalizedName(p) +
+                      ' (' +
+                      host().getLocalizedNickname(p) +
+                      ')'
+                    : racingLabel(p)
+                "
+                >{{ racingLabel(p) }}</span
+              >
+              <ng-container
+                *ngTemplateOutlet="
+                  driverLabelsRow;
+                  context: { $implicit: labelsOf(host(), p) }
+                "
+              />
+            </span>
+            @if (host().showCarPick()) {
+              <button
+                type="button"
+                class="rdl-car"
+                [class.none]="!host().carSummary(p)"
+                [title]="'RDS_CAR_PICK_TOOLTIP' | translate"
+                [attr.aria-label]="
+                  !host().carSummary(p) ? ('RDL_PICK_CAR' | translate) : null
+                "
+                (click)="host().openCarPick(p, $event)"
+              >
+                <span class="material-icons" aria-hidden="true"
+                  >directions_car</span
+                >{{ host().carSummary(p) }}
+              </button>
+            }
+            @if (host().firstHeats?.[i + 1]; as first) {
+              <span
+                class="rdl-first"
+                [title]="'RDL_FIRST_HEAT_TOOLTIP' | translate: first"
+              >
+                <span class="rdl-first-heat">{{
+                  "RDL_FIRST_HEAT" | translate: first
+                }}</span>
+                <span class="rdl-first-short">{{
+                  "RDL_FIRST_HEAT_SHORT" | translate: first
+                }}</span>
+                <span
+                  class="rdl-first-lane"
+                  [style.background-color]="color(first.lane - 1)"
+                  [style.color]="getContrastColor(color(first.lane - 1))"
+                  >{{ first.lane }}</span
+                >
+              </span>
+            }
+            <button
+              type="button"
+              class="rdl-x"
+              [title]="'RDL_REMOVE_DRIVER' | translate"
+              [attr.aria-label]="'RDL_REMOVE_DRIVER' | translate"
+              tabindex="-1"
+              (click)="remove(p)"
+            >
+              <span class="material-icons">close</span>
+            </button>
+          </div>
+        } @empty {
+          <p class="rdl-empty-note" id="rdl-no-drivers">
+            {{ "RDL_CHECK_NO_DRIVERS" | translate }}
+          </p>
+        }
+      </div>
     </div>
 
     <div class="rdl-filter-row">
