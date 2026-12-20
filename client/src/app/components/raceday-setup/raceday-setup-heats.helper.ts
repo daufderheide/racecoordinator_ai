@@ -59,7 +59,10 @@ export class RacedaySetupHeatsHelper {
     RacedaySetupHeatsHelper.cancel(state);
     // Another race: its heats differ completely. Same race: keep the old
     // ones for the moment the new ones take, so the list doesn't flicker.
-    if (raceId !== state.raceId) host.firstHeats = {};
+    if (raceId !== state.raceId) {
+      host.firstHeats = {};
+      host.heatCount = 0;
+    }
     state.key = key;
     state.raceId = raceId;
     if (!key) return;
@@ -80,16 +83,18 @@ export class RacedaySetupHeatsHelper {
     raceId: string,
     count: number,
   ): void {
-    const done = (heats: FirstHeats) => {
+    const done = (heats: FirstHeats, heatCount: number) => {
       host.firstHeats = heats;
+      host.heatCount = heatCount;
       host.cdr?.markForCheck?.();
     };
     state.sub = host.dataService?.generateHeats?.(raceId, count)?.subscribe({
-      next: (res: any) => done(firstHeatsOf(res?.heats)),
+      next: (res: any) =>
+        done(firstHeatsOf(res?.heats), res?.heats?.length ?? 0),
       error: () => {
         // Ask again at the next change instead of showing wrong places.
         state.key = "";
-        done({});
+        done({}, 0);
       },
     });
   }

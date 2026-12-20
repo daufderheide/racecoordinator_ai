@@ -146,17 +146,18 @@ describe("ProjectionSummaryComponent", () => {
     expect(timedRows[0].textContent).toContain("40.0");
   });
 
-  it("emits refresh when the refresh button is clicked", () => {
-    const spy = jasmine.createSpy("refresh");
-    component.refresh.subscribe(spy);
+  it("emits help when the help button is clicked and omits the reload button", () => {
+    const spy = jasmine.createSpy("help");
+    component.help.subscribe(spy);
     fixture.componentRef.setInput("hasRace", true);
     fixture.componentRef.setInput("hasDrivers", true);
     fixture.componentRef.setInput("prediction", snapshot);
     fixture.detectChanges();
 
-    fixture.nativeElement
-      .querySelector("#projection-summary-refresh-btn")
-      .click();
+    expect(
+      fixture.nativeElement.querySelector("#projection-summary-refresh-btn"),
+    ).toBeNull();
+    fixture.nativeElement.querySelector("#rdl-projections-help").click();
     expect(spy).toHaveBeenCalled();
   });
 });

@@ -1,5 +1,6 @@
 import {
   getItemRaceId,
+  hasWarmup,
   isHandsFree,
 } from "@app/components/raceday-setup/raceday-setup-formatting.helper";
 import {
@@ -46,6 +47,8 @@ export interface RacedayLayoutHost {
   eloRankings: LiveDriverRating[] | null;
   /** First heat and lane by seed (1 = top of the list), once known. */
   firstHeats?: Record<number, { heat: number; lane: number }>;
+  /** Total number of heats from the server for the current lineup and race. */
+  heatCount?: number;
   preRacePrediction?: PredictionSnapshot | null;
   preRacePredictionLoading?: boolean;
   setPreRaceProjectionsActive?(active: boolean): void;
@@ -220,13 +223,24 @@ export function raceFacts(
   if (!race) return [];
   const facts: RaceFact[] = [];
   const lanes = laneCount(host);
-  facts.push({
-    icon: "route",
-    text: t.translate("RDL_FACT_TRACK", {
-      track: host.getTrackName(race),
-      lanes,
-    }),
-  });
+  const drivers = host.selectedParticipants.length;
+  if (drivers > 0) {
+    const heats = host.heatCount ?? 0;
+    facts.push({
+      icon: "groups",
+      text:
+        heats > 0
+          ? t.translate("RDL_FACT_MORE_DRIVERS", { drivers, lanes, heats })
+          : t.translate("RDL_FACT_DRIVERS", { drivers, lanes }),
+    });
+  }
+  const rotation = host.getHeatRotationTypeDisplay(race.heat_rotation_type);
+  if (rotation) {
+    facts.push({
+      icon: "sync",
+      text: t.translate("RDL_FACT_ROTATION", { rotation }),
+    });
+  }
   const method = String(race.heat_scoring?.finish_method || "");
   const value = host.getFinishValueDisplay(race);
   if (/lap/i.test(method)) {
@@ -240,13 +254,6 @@ export function raceFacts(
       text: t.translate("RDL_FACT_FINISH_TIME", { value }),
     });
   }
-  const rotation = host.getHeatRotationTypeDisplay(race.heat_rotation_type);
-  if (rotation) {
-    facts.push({
-      icon: "sync",
-      text: t.translate("RDL_FACT_ROTATION", { rotation }),
-    });
-  }
   if (host.isPracticeRace(race)) {
     facts.push({ icon: "school", text: t.translate("RDL_FACT_PRACTICE") });
   } else {
@@ -258,26 +265,51 @@ export function raceFacts(
       });
     }
   }
-  if (race.fuel_options?.enabled || race.digital_fuel_options?.enabled) {
-    facts.push({
-      icon: "local_gas_station",
-      text: t.translate("RDL_FACT_FUEL"),
-    });
-  }
+  facts.push({
+    icon: "local_gas_station",
+    text: t.translate(
+      race.fuel_options?.enabled || race.digital_fuel_options?.enabled
+        ? "RDL_FACT_FUEL"
+        : "RDL_FACT_FUEL_OFF",
+    ),
+  });
   facts.push({
     icon: "back_hand",
     text: t.translate(
       isHandsFree(race) ? "RDL_FACT_HANDS_FREE_ON" : "RDL_FACT_HANDS_FREE_OFF",
     ),
   });
-  const drivers = host.selectedParticipants.length;
-  if (drivers > lanes) {
-    facts.push({
-      icon: "groups",
-      text: t.translate("RDL_FACT_MORE_DRIVERS", { drivers, lanes }),
-    });
-  }
+  facts.push({
+    icon: "schedule",
+    text: t.translate(
+      hasWarmup(race) ? "RDL_FACT_WARMUP_ON" : "RDL_FACT_WARMUP_OFF",
+    ),
+  });
+  facts.push(seasonFact(host, t));
   return facts;
+}
+
+function seasonFact(host: RacedayLayoutHost, t: TranslationService): RaceFact {
+  const season = host.selectedSeason;
+  if (!season) {
+    return {
+      icon: "emoji_events",
+      text: t.translate("RDL_FACT_SEASON_OFF"),
+    };
+  }
+  const races = season.races?.length ?? 0;
+  const drops = season.drops ?? 0;
+  return {
+    icon: "emoji_events",
+    text:
+      drops > 0
+        ? t.translate("RDL_FACT_SEASON_WITH_DROPS", {
+            name: season.name,
+            races,
+            drops,
+          })
+        : t.translate("RDL_FACT_SEASON", { name: season.name, races }),
+  };
 }
 
 /** "What happens" for an event: its races in order, then the track. */
@@ -322,6 +354,7 @@ function eventFacts(
       }),
     });
   }
+  facts.push(seasonFact(host, t));
   return facts;
 }
 

@@ -220,45 +220,77 @@ describe("raceday-layout helpers", () => {
       expect(raceFacts(makeHost(), t)).toEqual([]);
     });
 
-    it("describes the track and a lap race", () => {
+    it("omits track info and describes finish, fuel, hands free, and warmup indicators", () => {
       const host = makeHost({
         selectedRace: { heat_scoring: { finish_method: "LAP_COUNT" } } as any,
         getFinishValueDisplay: () => "20 laps",
       });
       const facts = raceFacts(host, t);
-      expect(facts[0]).toEqual({
-        icon: "route",
-        text: "RDL_FACT_TRACK lanes=4 track=Oval",
-      });
-      expect(facts[1]).toEqual({
-        icon: "flag",
-        text: "RDL_FACT_FINISH_LAPS value=20 laps",
-      });
-      expect(facts[2]).toEqual({
-        icon: "back_hand",
-        text: "RDL_FACT_HANDS_FREE_OFF",
-      });
-      expect(facts.length).toBe(3);
+      expect(facts.some((f) => f.icon === "route")).toBeFalse();
+      expect(facts).toEqual([
+        { icon: "flag", text: "RDL_FACT_FINISH_LAPS value=20 laps" },
+        { icon: "local_gas_station", text: "RDL_FACT_FUEL_OFF" },
+        { icon: "back_hand", text: "RDL_FACT_HANDS_FREE_OFF" },
+        { icon: "schedule", text: "RDL_FACT_WARMUP_OFF" },
+        { icon: "emoji_events", text: "RDL_FACT_SEASON_OFF" },
+      ]);
     });
 
-    it("describes a timed race, rotation, ranking and fuel", () => {
+    it("orders drivers, heats rotation, timed finish, ranking, fuel, hands free, warmup, and season", () => {
       const host = makeHost({
+        selectedParticipants: [{}, {}, {}] as any,
+        heatCount: 4,
         selectedRace: {
           heat_scoring: { finish_method: "TIMED" },
           digital_fuel_options: { enabled: true },
+          auto_start_warmup_time: 5,
+        } as any,
+        selectedSeason: {
+          entity_id: "s1",
+          name: "Club Cup",
+          drops: 2,
+          races: [{}, {}, {}],
         } as any,
         getFinishValueDisplay: () => "5:00",
         getHeatRotationTypeDisplay: () => "Round robin",
         getHeatRankingDisplay: () => "Most laps",
       });
-      expect(raceFacts(host, t).map((f) => f.icon)).toEqual([
-        "route",
-        "timer",
-        "sync",
-        "leaderboard",
-        "local_gas_station",
-        "back_hand",
+      expect(raceFacts(host, t)).toEqual([
+        {
+          icon: "groups",
+          text: "RDL_FACT_MORE_DRIVERS drivers=3 heats=4 lanes=4",
+        },
+        { icon: "sync", text: "RDL_FACT_ROTATION rotation=Round robin" },
+        { icon: "timer", text: "RDL_FACT_FINISH_TIME value=5:00" },
+        { icon: "leaderboard", text: "RDL_FACT_RANKING ranking=Most laps" },
+        { icon: "local_gas_station", text: "RDL_FACT_FUEL" },
+        { icon: "back_hand", text: "RDL_FACT_HANDS_FREE_OFF" },
+        { icon: "schedule", text: "RDL_FACT_WARMUP_ON" },
+        {
+          icon: "emoji_events",
+          text: "RDL_FACT_SEASON_WITH_DROPS drops=2 name=Club Cup races=3",
+        },
       ]);
+    });
+
+    it("shows warmup indicator on when warmup or cooldown time is configured", () => {
+      const factFor = (race: Record<string, unknown>) =>
+        raceFacts(makeHost({ selectedRace: race as any }), t).find(
+          (f) => f.icon === "schedule",
+        );
+
+      expect(factFor({ auto_start_warmup_time: 5 })).toEqual({
+        icon: "schedule",
+        text: "RDL_FACT_WARMUP_ON",
+      });
+      expect(factFor({ auto_advance_warmup_time: 4 })).toEqual({
+        icon: "schedule",
+        text: "RDL_FACT_WARMUP_ON",
+      });
+      expect(factFor({})).toEqual({
+        icon: "schedule",
+        text: "RDL_FACT_WARMUP_OFF",
+      });
     });
 
     it("shows hands free only when both auto start and auto advance are on", () => {
@@ -296,24 +328,72 @@ describe("raceday-layout helpers", () => {
       expect(facts.some((f) => f.icon === "leaderboard")).toBeFalse();
     });
 
-    it("warns when there are more drivers than lanes", () => {
+    it("shows drivers on lanes in heats first when drivers and heats are known", () => {
       const host = makeHost({
         selectedRace: {} as any,
         selectedParticipants: [{}, {}, {}, {}, {}] as any,
+        heatCount: 5,
       });
-      const last = raceFacts(host, t).pop();
-      expect(last).toEqual({
+      const first = raceFacts(host, t)[0];
+      expect(first).toEqual({
         icon: "groups",
-        text: "RDL_FACT_MORE_DRIVERS drivers=5 lanes=4",
+        text: "RDL_FACT_MORE_DRIVERS drivers=5 heats=5 lanes=4",
       });
     });
 
-    it("does not warn when the drivers fit the lanes", () => {
+    it("places heats rotation second right below driver info", () => {
       const host = makeHost({
         selectedRace: {} as any,
-        selectedParticipants: [{}, {}, {}, {}] as any,
+        selectedParticipants: [{}, {}, {}] as any,
+        heatCount: 4,
+        getHeatRotationTypeDisplay: () => "Round robin",
+      });
+      const facts = raceFacts(host, t);
+      expect(facts[0]).toEqual({
+        icon: "groups",
+        text: "RDL_FACT_MORE_DRIVERS drivers=3 heats=4 lanes=4",
+      });
+      expect(facts[1]).toEqual({
+        icon: "sync",
+        text: "RDL_FACT_ROTATION rotation=Round robin",
+      });
+    });
+
+    it("falls back to drivers on lanes while heatCount is unavailable", () => {
+      const host = makeHost({
+        selectedRace: {} as any,
+        selectedParticipants: [{}, {}] as any,
+      });
+      expect(raceFacts(host, t)[0]).toEqual({
+        icon: "groups",
+        text: "RDL_FACT_DRIVERS drivers=2 lanes=4",
+      });
+    });
+
+    it("omits driver count when no drivers are selected", () => {
+      const host = makeHost({
+        selectedRace: {} as any,
+        selectedParticipants: [],
       });
       expect(raceFacts(host, t).some((f) => f.icon === "groups")).toBeFalse();
+    });
+
+    it("shows season without drops when drops is 0", () => {
+      const host = makeHost({
+        selectedRace: {} as any,
+        selectedSeason: {
+          entity_id: "s1",
+          name: "Winter",
+          drops: 0,
+          races: [{}],
+        } as any,
+      });
+      expect(raceFacts(host, t).find((f) => f.icon === "emoji_events")).toEqual(
+        {
+          icon: "emoji_events",
+          text: "RDL_FACT_SEASON name=Winter races=1",
+        },
+      );
     });
   });
 
@@ -452,6 +532,7 @@ describe("raceday-layout helpers", () => {
         "RDL_FACT_EVENT_RACE n=2 name=Final",
         "RDL_FACT_AUTO_ADVANCE seconds=30",
         "RDL_FACT_TRACK lanes=6 track=Oval",
+        "RDL_FACT_SEASON_OFF",
       ]);
     });
 
@@ -460,10 +541,12 @@ describe("raceday-layout helpers", () => {
         races,
         isEventMode: true,
         selectedEvent: { name: "Club", races: [{ raceId: "rX" }] } as any,
+        selectedSeason: { name: "Spring", drops: 0, races: [] } as any,
       });
       expect(raceFacts(host, t).map((f) => f.text)).toEqual([
         "RDL_FACT_EVENT count=1 name=Club",
         "RDL_FACT_EVENT_RACE n=1 name=rX",
+        "RDL_FACT_SEASON name=Spring races=0",
       ]);
     });
   });

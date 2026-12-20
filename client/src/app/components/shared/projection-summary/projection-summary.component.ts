@@ -32,7 +32,7 @@ export class ProjectionSummaryComponent {
     ((driverId: string, fallbackName: string) => string) | undefined
   >(undefined);
 
-  refresh = output<void>();
+  help = output<void>();
 
   rows = computed<DriverProjection[]>(() => {
     const standings = this.prediction()?.projected_standings;
@@ -72,12 +72,9 @@ export class ProjectionSummaryComponent {
     return (row.projected_time_seconds / row.projected_laps).toFixed(2);
   }
 
-  onRefresh(event: Event): void {
+  onHelp(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
-    if (!this.hasRace() || !this.hasDrivers() || this.loading()) {
-      return;
-    }
-    this.refresh.emit();
+    this.help.emit();
   }
 }

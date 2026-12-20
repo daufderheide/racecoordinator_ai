@@ -10,15 +10,14 @@
       <button
         type="button"
         class="action-btn edit-season-btn"
-        id="projection-summary-refresh-btn"
-        (click)="onRefresh($event)"
+        id="rdl-projections-help"
+        (click)="onHelp($event)"
         (mousedown)="$event.preventDefault()"
-        [disabled]="!hasRace() || !hasDrivers() || loading()"
-        [title]="'RDL_PROJECTIONS_REFRESH' | translate"
-        [attr.aria-label]="'RDL_PROJECTIONS_REFRESH' | translate"
-        data-testid="projection-summary-refresh-btn"
+        [title]="'RDL_PROJ_HELP_TITLE' | translate"
+        [attr.aria-label]="'RDL_PROJ_HELP_TITLE' | translate"
+        data-testid="rdl-projections-help"
       >
-        <span class="material-icons" aria-hidden="true">refresh</span>
+        <span class="material-icons" aria-hidden="true">help_outline</span>
       </button>
     </div>
     <div class="season-meta">

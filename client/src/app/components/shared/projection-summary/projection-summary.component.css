@@ -1,9 +1,3 @@
-.projection-summary .edit-season-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-  transform: none;
-}
-
 .season-summary-container.compact .col-win,
 .season-summary-container.compact .standings-table th.col-win,
 .season-summary-container.compact .standings-table td.col-win {

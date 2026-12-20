@@ -59,6 +59,7 @@ describe("raceday-setup-heats.helper", () => {
       changed(host);
       expect(host.dataService.generateHeats).toHaveBeenCalledOnceWith("r1", 2);
       expect(host.firstHeats[2]).toEqual({ heat: 1, lane: 2 });
+      expect(host.heatCount).toBe(1);
       expect(host.cdr.markForCheck).toHaveBeenCalled();
     }));
 
@@ -93,11 +94,14 @@ describe("raceday-setup-heats.helper", () => {
       host.dataService.generateHeats.and.returnValue(late);
       changed(host);
       host.firstHeats = { 1: { heat: 9, lane: 9 } };
+      host.heatCount = 5;
       host.selectedRace = { entity_id: "r2" };
       RacedaySetupHeatsHelper.onLineupOrRaceChanged(host);
       expect(host.firstHeats).toEqual({});
+      expect(host.heatCount).toBe(0);
       late.next({ heats: [heat(7, 1)] });
       expect(host.firstHeats).toEqual({});
+      expect(host.heatCount).toBe(0);
       RacedaySetupHeatsHelper.destroy(host);
     }));
 

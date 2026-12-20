@@ -246,11 +246,30 @@ describe("Race Day layout parts", () => {
       });
       const f = create(RdlRaceFactsComponent, host);
       const text = all(f, ".rdl-facts li").map((li) => li.textContent);
-      expect(text.length).toBe(4);
-      expect(text[0]).toContain("RDL_FACT_TRACK lanes=4 track=Track of r1");
-      expect(text[1]).toContain("RDL_FACT_FINISH_LAPS value=10");
-      expect(text[2]).toContain("RDL_FACT_FUEL");
-      expect(text[3]).toContain("RDL_FACT_HANDS_FREE_ON");
+      expect(text.length).toBe(5);
+      expect(text[0]).toContain("RDL_FACT_FINISH_LAPS value=10");
+      expect(text[1]).toContain("RDL_FACT_FUEL");
+      expect(text[2]).toContain("RDL_FACT_HANDS_FREE_ON");
+      expect(text[3]).toContain("RDL_FACT_WARMUP_OFF");
+      expect(text[4]).toContain("RDL_FACT_SEASON_OFF");
+    });
+
+    it("includes selected season details in the facts list", () => {
+      const host = makeHost({
+        selectedRace: race("r1", { heat_scoring: { finish_method: "LAPS" } }),
+        selectedSeason: {
+          entity_id: "s1",
+          name: "Summer",
+          drops: 1,
+          races: [{}, {}],
+        },
+        getFinishValueDisplay: () => "10",
+      });
+      const f = create(RdlRaceFactsComponent, host);
+      const text = all(f, ".rdl-facts li").map((li) => li.textContent);
+      expect(text[text.length - 1]).toContain(
+        "RDL_FACT_SEASON_WITH_DROPS drops=1 name=Summer races=2",
+      );
     });
   });
 
@@ -523,8 +542,17 @@ describe("Race Day layout parts", () => {
       expect(summary.textContent).toContain("100%");
       expect(summary.textContent).toContain("32.5");
 
-      summary.querySelector("#projection-summary-refresh-btn").click();
-      expect(host.refreshPreRaceProjections).toHaveBeenCalled();
+      expect(
+        f.nativeElement.querySelector(".rdl-tabs #rdl-projections-help"),
+      ).toBeNull();
+      expect(
+        summary.querySelector("#projection-summary-refresh-btn"),
+      ).toBeNull();
+      const helpBtn = summary.querySelector("#rdl-projections-help");
+      expect(helpBtn).not.toBeNull();
+      spyOn(f.componentInstance, "showProjectionsHelp");
+      helpBtn.click();
+      expect(f.componentInstance.showProjectionsHelp).toHaveBeenCalled();
 
       // Restoring from localStorage keeps projections active on mount.
       const host2 = makeHost();

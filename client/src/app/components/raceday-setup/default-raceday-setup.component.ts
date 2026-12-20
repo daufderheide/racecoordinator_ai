@@ -167,6 +167,8 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   preRacePredictionLoading = false;
   /** The first heat and lane of each seed, from the selected race. */
   firstHeats: FirstHeats = {};
+  /** Total heats calculated by the server for the current race and lineup. */
+  heatCount = 0;
   preRaceProjectionsActive = false;
   lastPreRacePredictionKey = "";
   private route = inject(ActivatedRoute, { optional: true });

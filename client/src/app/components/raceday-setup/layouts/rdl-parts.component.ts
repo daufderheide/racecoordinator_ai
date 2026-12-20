@@ -33,7 +33,7 @@ import {
   standalone: true,
   selector: "app-rdl-race-picker",
   styleUrls: ["./raceday-layouts.css"],
-  styles: [":host{display:block;flex:none;padding:0;overflow:visible}"],
+  styles: [":host:host{display:block;flex:none;padding:0;overflow:visible}"],
   imports: [TranslatePipe, CustomSelectComponent, CustomOptionComponent],
   template: `
     <div
@@ -174,7 +174,7 @@ export class RdlRacePickerComponent {
   standalone: true,
   selector: "app-rdl-race-facts",
   styleUrls: ["./raceday-layouts.css"],
-  styles: [":host{display:block;flex:none;padding:0;overflow:visible}"],
+  styles: [":host:host{display:block;flex:none;padding:0;overflow:visible}"],
   imports: [TranslatePipe],
   template: `
     <ul class="rdl-facts">
@@ -211,7 +211,7 @@ export class RdlRaceFactsComponent {
   styleUrls: ["./raceday-layouts.css"],
   styles: [
     `
-      :host {
+      :host:host {
         display: block;
         flex: none;
         padding: 0;
@@ -280,7 +280,7 @@ export class RdlStartComponent {
   selector: "app-rdl-lineup-tools",
   styleUrls: ["./raceday-layouts.css"],
   styles: [
-    ":host{display:inline-flex;flex-direction:row;gap:4px;flex:none;padding:0;overflow:visible}",
+    ":host:host{display:inline-flex;flex-direction:row;gap:4px;flex:none;padding:0;overflow:visible}",
   ],
   imports: [TranslatePipe],
   template: `
@@ -369,7 +369,7 @@ export class RdlLineupToolsComponent {
   selector: "app-rdl-label-filter",
   styleUrls: ["./raceday-layouts.css"],
   styles: [
-    ":host{display:block;padding:0;overflow:visible}",
+    ":host:host{display:block;padding:0;overflow:visible}",
     ".rdl-label-row{display:flex;gap:6px;align-items:center}",
   ],
   host: {
@@ -442,7 +442,7 @@ const RANK_TAB_KEY = "rcai.raceday.rankTab";
   selector: "app-rdl-standings",
   styleUrls: ["./raceday-layouts.css"],
   styles: [
-    ":host{display:flex;flex-direction:column;min-height:0;padding:0;overflow:hidden}",
+    ":host:host{display:flex;flex-direction:column;min-height:0;padding:0;overflow:hidden}",
   ],
   imports: [
     TranslatePipe,
@@ -490,18 +490,6 @@ const RANK_TAB_KEY = "rcai.raceday.rankTab";
         <span class="material-icons" aria-hidden="true">analytics</span
         >{{ "RDL_PROJECTIONS_TAB" | translate }}
       </button>
-      @if (tab() === "projections") {
-        <button
-          type="button"
-          class="rdl-tab-help"
-          id="rdl-projections-help"
-          [title]="'RDL_PROJ_HELP_TITLE' | translate"
-          [attr.aria-label]="'RDL_PROJ_HELP_TITLE' | translate"
-          (click)="showProjectionsHelp()"
-        >
-          <span class="material-icons" aria-hidden="true">help_outline</span>
-        </button>
-      }
     </div>
     <div class="rdl-tab-body rdl-scroll" role="tabpanel">
       @if (tab() === "season") {
@@ -549,7 +537,7 @@ const RANK_TAB_KEY = "rcai.raceday.rankTab";
           [isTimedRace]="isTimedRace()"
           [compact]="true"
           [resolveDriverName]="resolveDriverName"
-          (refresh)="host().refreshPreRaceProjections?.()"
+          (help)="showProjectionsHelp()"
         ></app-projection-summary>
       }
     </div>
@@ -576,7 +564,7 @@ export class RdlStandingsComponent implements OnDestroy {
   showProjectionsHelp(): void {
     this.help?.startGuide([
       {
-        targetId: "rdl-tab-projections",
+        targetId: "projection-summary-title",
         title: this.t.translate("RDL_PROJ_HELP_TITLE"),
         content: this.t.translate("RDL_PROJ_HELP_BODY"),
         position: "left",

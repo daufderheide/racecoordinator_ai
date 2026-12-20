@@ -85,9 +85,9 @@
   align-content: start;
 }
 
-/* Step 3: "What happens" takes what is left above Start / Demo and scrolls. */
+/* Step 3: "What happens" fits without a scrollbar on desktop/laptop windows. */
 #rdl-step-race app-rdl-race-facts {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
 }
@@ -96,7 +96,7 @@
 #rdl-step-ready .rdl-standings {
   flex: 1 1 0;
   min-height: 120px;
-  margin-top: 10px;
+  margin-top: 0;
 }
 
 /* Line-up tools sit right of the driver count. */
@@ -250,7 +250,7 @@
 .rdl-check {
   display: grid;
   gap: 6px;
-  margin: 0 0 12px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }

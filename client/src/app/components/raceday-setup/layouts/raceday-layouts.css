@@ -166,22 +166,6 @@
   min-width: 0;
 }
 
-/* Help button at the end of the standings tabs */
-.rdl-tab-help {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 4px;
-  color: #94a3b8;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
-
-.rdl-tab-help:hover {
-  color: #38bdf8;
-}
-
 /* Edit pencil: shows on hover / focus, opens the Driver or Team Editor */
 .rdl-edit-p {
   flex: none;
@@ -328,14 +312,14 @@
 .rdl-formats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .rdl-fmt {
   position: relative;
-  height: 112px;
+  height: 68px;
   padding: 0;
-  border-radius: 12px;
+  border-radius: 10px;
   overflow: hidden;
   border: 1px solid rgba(148, 163, 184, 0.25);
   background: #0f172a center / cover no-repeat;
@@ -354,15 +338,15 @@
 
 .rdl-fmt .rdl-fmt-text {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
   z-index: 1;
 }
 
 .rdl-fmt .rdl-fmt-name {
   display: block;
-  font: 800 italic 19px/1.1 var(--app-font-family);
+  font: 800 italic 16px/1.1 var(--app-font-family);
   text-shadow: 0 2px 6px #000;
   white-space: nowrap;
   overflow: hidden;
@@ -381,11 +365,11 @@
 
 .rdl-fmt .rdl-fmt-check {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 6px;
+  right: 6px;
   z-index: 1;
   color: #38bdf8;
-  font-size: 24px;
+  font-size: 20px;
 }
 
 .rdl-more {
@@ -396,7 +380,7 @@
 /* "What happens" list */
 .rdl-facts {
   display: grid;
-  gap: 6px;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -404,17 +388,18 @@
 
 .rdl-facts li {
   display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 7px 10px;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 8px;
   background: rgba(15, 23, 42, 0.55);
-  border-radius: 8px;
-  font-size: 14px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.25;
 }
 
 .rdl-facts .material-icons {
   color: #38bdf8;
-  font-size: 19px;
+  font-size: 17px;
 }
 
 .rdl-edit-link {

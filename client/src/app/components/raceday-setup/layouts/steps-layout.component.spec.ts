@@ -595,6 +595,55 @@ describe("StepsLayoutComponent", () => {
       expect(availBox.bottom).toBeCloseTo(readyBox.bottom, 1);
       expect(racingBox.bottom).toBeCloseTo(readyBox.bottom, 1);
     });
+
+    it("renders all 4 quick-start races and all 8 race facts without vertical overflow at 760px height", () => {
+      render({
+        selectedParticipants: [ann, bob, cat],
+        quickStartRaces: [
+          { entity_id: "r1", name: "Sprint 20" },
+          { entity_id: "r2", name: "Enduro 50" },
+          { entity_id: "r3", name: "Qualifier" },
+          { entity_id: "r4", name: "Practice" },
+        ],
+        selectedRace: {
+          entity_id: "r1",
+          name: "Sprint 20",
+          track_entity_id: "t1",
+          heat_scoring: { finish_method: "Lap" },
+          fuel_options: { enabled: true },
+          auto_start_warmup_time: 5,
+        },
+        selectedSeason: {
+          entity_id: "s1",
+          name: "Sample Season",
+          drops: 1,
+          races: [{}, {}],
+        },
+        tracks: [{ entity_id: "t1", lanes: [{}, {}, {}, {}] }],
+        heatCount: 4,
+        getHeatRotationTypeDisplay: () => "Round Robin",
+        getHeatRankingDisplay: () => "Total Laps",
+        getFinishValueDisplay: () => "20",
+      });
+      const hostEl = fixture.nativeElement as HTMLElement;
+      hostEl.style.width = "1360px";
+      hostEl.style.height = "760px";
+      fixture.detectChanges();
+
+      const cards = all(fixture, "#rdl-step-race .rdl-fmt");
+      expect(cards.length).toBe(4);
+      cards.forEach((card) => {
+        expect(card.offsetHeight).toBeGreaterThan(0);
+      });
+
+      const factsHost = fixture.nativeElement.querySelector(
+        "#rdl-step-race app-rdl-race-facts",
+      ) as HTMLElement;
+      expect(factsHost.querySelectorAll("li").length).toBe(8);
+      expect(factsHost.scrollHeight).toBeLessThanOrEqual(
+        factsHost.clientHeight,
+      );
+    });
   });
 
   describe("step 4: ready checklist and standings", () => {
@@ -695,10 +744,17 @@ describe("StepsLayoutComponent", () => {
       expect(component.checklist().length).toBe(3);
     });
 
-    it("has the checklist and standings inside step 4", () => {
+    it("has the checklist, statistics title, and standings inside step 4", () => {
       render();
       const readyPanel = fixture.nativeElement.querySelector("#rdl-step-ready");
+      const label = readyPanel.querySelector("#rdl-statistics-label");
       expect(readyPanel.querySelector(".rdl-check")).not.toBeNull();
+      expect(label).not.toBeNull();
+      expect(label.classList).toContain("rdl-label");
+      expect(label.textContent.trim()).toBe("RDL_STATISTICS");
+      expect(label.nextElementSibling).toBe(
+        readyPanel.querySelector("app-rdl-standings"),
+      );
       expect(readyPanel.querySelector("app-rdl-standings")).not.toBeNull();
       expect(
         fixture.nativeElement.querySelector("#rdl-tab-projections"),

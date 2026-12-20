@@ -220,11 +220,7 @@
           </button>
         }
       </h2>
-      <app-rdl-race-picker
-        [host]="host()"
-        [count]="4"
-        [shrink]="true"
-      ></app-rdl-race-picker>
+      <app-rdl-race-picker [host]="host()" [count]="4"></app-rdl-race-picker>
       <div class="rdl-label">{{ "RDL_WHAT_HAPPENS" | translate }}</div>
       <app-rdl-race-facts [host]="host()"></app-rdl-race-facts>
     </section>
@@ -248,6 +244,9 @@
         </li>
       }
     </ul>
+    <div class="rdl-label" id="rdl-statistics-label">
+      {{ "RDL_STATISTICS" | translate }}
+    </div>
     <app-rdl-standings
       class="rdl-standings"
       [host]="host()"
