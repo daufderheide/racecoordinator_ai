@@ -64,19 +64,9 @@
               </button>
             </span>
             <span class="rdl-lane-who">
-              <span
-                class="rdl-name"
-                [title]="
-                  host().getLocalizedNickname(p) &&
-                  host().getLocalizedNickname(p) !== host().getLocalizedName(p)
-                    ? host().getLocalizedName(p) +
-                      ' (' +
-                      host().getLocalizedNickname(p) +
-                      ')'
-                    : racingLabel(p)
-                "
-                >{{ racingLabel(p) }}</span
-              >
+              <span class="rdl-name" [title]="participantTitle(p)">{{
+                racingLabel(p)
+              }}</span>
               <ng-container
                 *ngTemplateOutlet="
                   driverLabelsRow;
@@ -169,14 +159,7 @@
           class="rdl-drv rdl-draggable"
           [class.kb-active]="searchFocused && keys.isActive(i)"
           [attr.data-rdl-pool-index]="i"
-          [title]="
-            host().getLocalizedNickname(p)
-              ? host().getLocalizedName(p) +
-                ' (' +
-                host().getLocalizedNickname(p) +
-                ')'
-              : host().getLocalizedName(p)
-          "
+          [title]="participantTitle(p)"
           draggable="true"
           (dragstart)="drag.pool($event, p)"
           (dragend)="drag.end()"
@@ -188,8 +171,8 @@
             alt=""
           />
           <span>
-            <span class="rdl-name">{{ host().getLocalizedName(p) }}</span>
-            <span class="rdl-nick">{{ host().getLocalizedNickname(p) }}</span>
+            <span class="rdl-name">{{ racingLabel(p) }}</span>
+            <span class="rdl-nick">{{ secondaryLabel(p) }}</span>
             <ng-container
               *ngTemplateOutlet="
                 driverLabelsRow;

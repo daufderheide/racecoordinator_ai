@@ -290,11 +290,25 @@ export class StepsLayoutComponent
     return laneColor(this.host(), i);
   }
 
-  /** Display label in the racing list: nickname when available, otherwise name. */
+  /** Display label in the racing and pool lists: nickname when available, otherwise name. */
   racingLabel(p: Participant): string {
     return (
       this.host().getLocalizedNickname(p) || this.host().getLocalizedName(p)
     );
+  }
+
+  /** Secondary name shown underneath nickname in the available pool when distinct. */
+  secondaryLabel(p: Participant): string {
+    const nick = this.host().getLocalizedNickname(p);
+    const name = this.host().getLocalizedName(p);
+    return nick && nick !== name ? name : "";
+  }
+
+  /** Tooltip showing full name and nickname when both exist and differ. */
+  participantTitle(p: Participant): string {
+    const nick = this.host().getLocalizedNickname(p);
+    const name = this.host().getLocalizedName(p);
+    return nick && nick !== name ? `${name} (${nick})` : this.racingLabel(p);
   }
 
   available(): Participant[] {

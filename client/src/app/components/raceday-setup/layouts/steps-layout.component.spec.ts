@@ -271,6 +271,35 @@ describe("StepsLayoutComponent", () => {
       expect(all(fixture, ".rdl-lane")[0].textContent).toContain("Brick");
     });
 
+    it("shows nickname prominently with name underneath on available driver cards", () => {
+      const noNick = driver("d0", "Plain Driver", "");
+      const sameNick = driver("d1", "Twin", "Twin");
+      render({ unselectedParticipants: [ann, noNick, sameNick] });
+
+      const cards = all(fixture, ".rdl-pool .rdl-drv");
+      expect(cards.length).toBe(3);
+
+      expect(cards[0].querySelector(".rdl-name")!.textContent!.trim()).toBe(
+        "Rocket",
+      );
+      expect(cards[0].querySelector(".rdl-nick")!.textContent!.trim()).toBe(
+        "Ann",
+      );
+      expect(cards[0].getAttribute("title")).toBe("Ann (Rocket)");
+
+      expect(cards[1].querySelector(".rdl-name")!.textContent!.trim()).toBe(
+        "Plain Driver",
+      );
+      expect(cards[1].querySelector(".rdl-nick")!.textContent!.trim()).toBe("");
+      expect(cards[1].getAttribute("title")).toBe("Plain Driver");
+
+      expect(cards[2].querySelector(".rdl-name")!.textContent!.trim()).toBe(
+        "Twin",
+      );
+      expect(cards[2].querySelector(".rdl-nick")!.textContent!.trim()).toBe("");
+      expect(cards[2].getAttribute("title")).toBe("Twin");
+    });
+
     it("removes a driver with the lane's close button", () => {
       render({ selectedParticipants: [ann, bob] });
       all(fixture, ".rdl-lane .rdl-x")[0].click();
@@ -710,7 +739,7 @@ describe("StepsLayoutComponent", () => {
       const panel = fixture.nativeElement.querySelector(
         "#rdl-step-drivers",
       ) as HTMLElement;
-      panel.style.width = "620px";
+      panel.style.width = "520px";
       fixture.detectChanges();
 
       const pool = fixture.nativeElement.querySelector(
