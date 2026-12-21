@@ -2007,15 +2007,71 @@ describe("CustomRotationEditorComponent", () => {
     });
 
     describe("Step-Up Support", () => {
-      it("should initialize step-up pool according to numStepUpDrivers", () => {
+      it("should initialize step-up pool to 2 by default and keep it when changing tracks", () => {
         fixture.detectChanges();
-        expect(component.numStepUpDrivers).toBe(component.internalNumLanes - 1);
-        expect(component.stepUpDrivers.length).toBe(
-          component.internalNumLanes - 1,
-        );
+        expect(component.numStepUpDrivers).toBe(2);
+        expect(component.stepUpDrivers.length).toBe(2);
         expect(component.stepUpDrivers[0].id).toBe(-1);
         expect(component.stepUpDrivers[0].name).toBe("Step-Up 1");
+        expect(component.stepUpDrivers[1].id).toBe(-2);
+        expect(component.stepUpDrivers[1].name).toBe("Step-Up 2");
+
+        // Changing to a 4-lane track keeps the default of 2
+        component.selectedTrackId = "t2";
+        component.onTrackChange();
+        expect(component.internalNumLanes).toBe(4);
+        expect(component.numStepUpDrivers).toBe(2);
+        expect(component.stepUpDrivers.length).toBe(2);
       });
+
+      it("should default step-up pool count to the max step-up in an existing rotation set", fakeAsync(() => {
+        const activatedRoute = TestBed.inject(ActivatedRoute);
+        spyOn(activatedRoute.snapshot.queryParamMap, "get").and.callFake(
+          (key: string) => (key === "id" ? "su-asset-1" : null),
+        );
+
+        mockDataService.listAssets.and.returnValue(
+          of([
+            {
+              name: "Single Step-Up Asset",
+              numLanes: 4,
+              customRotations: [
+                {
+                  numDrivers: 4,
+                  heats: [{ driverIndices: [1, 2, -1, 0], step: 2 }],
+                },
+              ],
+              model: { entityId: "su-asset-1" },
+            } as any,
+          ]),
+        );
+
+        component.ngOnInit();
+        tick();
+        expect(component.numStepUpDrivers).toBe(1);
+        expect(component.stepUpDrivers.length).toBe(1);
+
+        mockDataService.listAssets.and.returnValue(
+          of([
+            {
+              name: "Four Step-Up Asset",
+              numLanes: 4,
+              customRotations: [
+                {
+                  numDrivers: 6,
+                  heats: [{ driverIndices: [-4, -1, 1, 2], step: 2 }],
+                },
+              ],
+              model: { entityId: "su-asset-1" },
+            } as any,
+          ]),
+        );
+
+        component.ngOnInit();
+        tick();
+        expect(component.numStepUpDrivers).toBe(4);
+        expect(component.stepUpDrivers.length).toBe(4);
+      }));
 
       it("should update stepUpDrivers when onNumStepUpDriversChange is called", () => {
         fixture.detectChanges();
@@ -2949,8 +3005,29 @@ describe("CustomRotationEditorComponent", () => {
       // The selection moves on to the next lane
       expect(component.grid.isSelected(1, 3)).toBeTrue();
       expect(cell(1, 3).classList.contains("sel")).toBeTrue();
-      expect(cell(1, 2).textContent).toContain("3");
+      expect(cell(1, 2).textContent?.trim()).toBe("RE_ROT_DRIVER_N");
+      expect(mockTranslationService.translate).toHaveBeenCalledWith(
+        "RE_ROT_DRIVER_N",
+        { n: 3 },
+      );
       expect(component.captureState).toHaveBeenCalled();
+    });
+
+    it("should display driver lane assignments as 'Driver X' using RE_ROT_DRIVER_N", () => {
+      mockTranslationService.translate.and.callFake(
+        (key: string, params?: Record<string, unknown>) => {
+          if (key === "RE_ROT_DRIVER_N") {
+            return `Driver ${params?.["n"]}`;
+          }
+          return key;
+        },
+      );
+      fixture.detectChanges();
+
+      expect(cell(0, 0).textContent?.trim()).toBe("Driver 1");
+      expect(cell(0, 0).getAttribute("title")).toBe("Driver 1");
+      expect(cell(0, 3).textContent?.trim()).toBe("Driver 4");
+      expect(cell(1, 0).textContent?.trim()).toBe("RD_EMPTY_LANE");
     });
 
     it("should swap places when the typed driver is already in the heat", () => {
@@ -2999,6 +3076,13 @@ describe("CustomRotationEditorComponent", () => {
       ) as HTMLInputElement;
       expect(desc).toBeTruthy();
 
+      const label = desc.closest("label.rot-inline-field") as HTMLLabelElement;
+      expect(label).toBeTruthy();
+      expect(label.getAttribute("for")).toBe("rotation-desc-input-0");
+      expect(label.querySelector(".rot-label")?.textContent?.trim()).toBe(
+        "AM_LABEL_ROTATION_DESCRIPTION",
+      );
+
       keydown("2", desc);
       expect(rot.heats![1].driverIndices).toEqual([0, 0, 0, 0]);
     });
@@ -3027,20 +3111,78 @@ describe("CustomRotationEditorComponent", () => {
       expect(component.grid.isSelected(1, 3)).toBeTrue();
     });
 
-    it("should list the drivers who sit out each heat", () => {
+    it("should list the drivers who sit out each heat below the heat row as Driver X", () => {
+      mockTranslationService.translate.and.callFake(
+        (key: string, params?: Record<string, unknown>) => {
+          if (key === "RE_ROT_DRIVER_N") {
+            return `Driver ${params?.["n"]}`;
+          }
+          return key;
+        },
+      );
+      fixture.detectChanges();
+
+      const sitsOutRow = (row: number): HTMLElement | null =>
+        fixture.nativeElement.querySelector(
+          `[data-testid='heat-row-${row}'] [data-testid='sits-out-${row}']`,
+        );
       const sitsOut = (row: number): string[] =>
         Array.from(
           fixture.nativeElement.querySelectorAll(
-            `[data-testid='heat-row-${row}'] .sits-out span`,
+            `[data-testid='heat-row-${row}'] [data-testid='sits-out-${row}'] .sits-out-chip`,
           ),
         ).map((s) => (s as HTMLElement).textContent!.trim());
 
-      expect(sitsOut(0)).toEqual(["—"]);
-      expect(sitsOut(1)).toEqual(["1", "2", "3", "4"]);
+      expect(sitsOutRow(0)).toBeNull();
+      expect(sitsOut(1)).toEqual([
+        "Driver 1",
+        "Driver 2",
+        "Driver 3",
+        "Driver 4",
+      ]);
 
       component.selectRotation(1);
       fixture.detectChanges();
-      expect(sitsOut(0)).toEqual(["5", "6"]);
+      expect(sitsOut(0)).toEqual(["Driver 5", "Driver 6"]);
+
+      // Clicking a sit-out chip highlights that driver
+      const firstChip = sitsOutRow(0)!.querySelector(
+        ".sits-out-chip",
+      ) as HTMLElement;
+      firstChip.click();
+      fixture.detectChanges();
+      expect(component.isDriverHighlighted(5)).toBeTrue();
+      expect(firstChip.classList.contains("hl")).toBeTrue();
+    });
+
+    it("should place a sit-out driver dragged into the heat grid as if from the drivers list", () => {
+      const rot = component.internalRotations[1];
+      component.selectRotation(1);
+      fixture.detectChanges();
+
+      const dragEvent = () => ({
+        preventDefault: jasmine.createSpy("preventDefault"),
+        dataTransfer: null,
+      });
+      const sitOutChip = fixture.debugElement.query(
+        By.css("[data-testid='sits-out-driver-5']"),
+      );
+      expect(sitOutChip).toBeTruthy();
+      expect(sitOutChip.attributes["draggable"]).toBe("true");
+
+      const target = fixture.debugElement.query(
+        By.css("[data-testid='cell-0-2']"),
+      );
+
+      sitOutChip.triggerEventHandler("dragstart", dragEvent());
+      const drop = dragEvent();
+      target.triggerEventHandler("drop", drop);
+      fixture.detectChanges();
+
+      expect(rot.heats![0].driverIndices).toEqual([1, 2, 5, 4]);
+      expect(drop.preventDefault).toHaveBeenCalled();
+      expect(component.grid.drag).toBeNull();
+      expect(component.grid.isSelected(0, 2)).toBeTrue();
     });
 
     it("should end a step at a heat with the boundary button and remove it again", () => {

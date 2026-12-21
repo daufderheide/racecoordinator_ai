@@ -124,7 +124,7 @@ La barra mostra anche il numero di manche e contiene i pulsanti **+ Manche**, **
 
 ### Aggiunta e Riordino delle Manche {: #adding-heats }
 
-La **griglia delle manche** ha una riga per manche, una colonna per corsia nel colore della corsia e una colonna **A riposo** con i piloti che non corrono quella manche.
+La **griglia delle manche** ha una riga per manche e una colonna per corsia nel colore della corsia. Quando uno o più piloti non corrono una manche, vengono mostrati in una riga **A riposo** direttamente sotto le corsie di quella manche e possono essere cliccati per evidenziarli o trascinati su qualsiasi corsia.
 
 - **Aggiungi manche:** fare clic su **+ Manche** nella barra della rotazione.
 - **Etichetta della manche:** ogni riga mostra **Manche k**, il gruppo (e il gradino, se la rotazione usa gradini) e `#n`, il numero originale della manche. Il `#n` resta legato alla manche quando la si sposta; le nuove manche mostrano `#--`.
@@ -185,7 +185,7 @@ Race Coordinator AI supporta pienamente le **gare Step Up** (note anche come gar
 
 La tavolozza **Piloti** ha, sotto i gettoni dei piloti, una riga **Avanzamento**:
 
-- **Numero di piloti di avanzamento:** la casella numerica sulla riga **Avanzamento** stabilisce quanti gettoni di avanzamento ci sono. Parte dal numero di corsie meno uno ($\text{numLanes} - 1$) e può andare da 1 a 99.
+- **Numero di piloti di avanzamento:** la casella numerica sulla riga **Avanzamento** stabilisce quanti gettoni di avanzamento ci sono. È impostata in modo predefinito sul numero di avanzamento più alto presente nel set di rotazioni, oppure su `2` se non ne viene usato nessuno, e può andare da 1 a 99.
 - **Gettoni di avanzamento:** i piloti di avanzamento mostrano una freccia verso l'alto (`arrow_upward`) e un numero (`Avanzamento 1`, `Avanzamento 2`, ecc.).
 - **Assegnazione alle corsie:** trascinare un gettone di avanzamento su una corsia del Gradino 2 o superiore, oppure fare clic sulla corsia e digitare `s` e poi il numero. Durante la gara questi posti vengono occupati dai piloti che avanzano dal gradino precedente.
 

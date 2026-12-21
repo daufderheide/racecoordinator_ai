@@ -245,23 +245,37 @@
           @if (activeRotation; as rotation) {
             @let rotIdx = activeRotationIdx;
             <div class="rotation-bar" data-testid="rotation-bar">
-              <input
-                [id]="'rotation-desc-input-' + rotIdx"
-                type="text"
-                class="rot-input rotation-desc-input"
-                [(ngModel)]="rotation.description"
-                (ngModelChange)="onInputChange()"
-                (focus)="onInputFocus()"
-                (blur)="onInputBlur()"
-                [placeholder]="
-                  'AM_ROTATION_DESCRIPTION_PLACEHOLDER' | translate
-                "
-                [title]="'AM_ROTATION_DESCRIPTION_TOOLTIP' | translate"
-                [attr.aria-label]="
-                  'AM_ROTATION_DESCRIPTION_TOOLTIP' | translate
-                "
-                maxlength="100"
-              />
+              <label
+                class="rot-inline-field"
+                [for]="'rotation-desc-input-' + rotIdx"
+              >
+                <span class="rot-label">{{
+                  "AM_LABEL_ROTATION_DESCRIPTION" | translate
+                }}</span>
+                <input
+                  [id]="'rotation-desc-input-' + rotIdx"
+                  type="text"
+                  class="rot-input rotation-desc-input"
+                  [(ngModel)]="rotation.description"
+                  (ngModelChange)="onInputChange()"
+                  (focus)="onInputFocus()"
+                  (blur)="onInputBlur()"
+                  [placeholder]="
+                    'AM_ROTATION_DESCRIPTION_PLACEHOLDER' | translate
+                  "
+                  [title]="'AM_ROTATION_DESCRIPTION_TOOLTIP' | translate"
+                  [attr.aria-label]="
+                    'AM_ROTATION_DESCRIPTION_TOOLTIP' | translate
+                  "
+                  autocomplete="off"
+                  data-dashlane-ignore="true"
+                  data-1p-ignore="true"
+                  data-lpignore="true"
+                  data-bwignore="true"
+                  data-form-type="other"
+                  maxlength="100"
+                />
+              </label>
               <label
                 class="rot-inline-field"
                 [for]="'rotation-drivers-input-' + rotIdx"
@@ -379,7 +393,6 @@
                     {{ "DR_LABEL_LANE" | translate: { lane: $index + 1 } }}
                   </div>
                 }
-                <div class="gh-cell">{{ "RE_ROT_SITS_OUT" | translate }}</div>
                 <div class="gh-cell"></div>
               </div>
               <div
@@ -532,21 +545,11 @@
                                 >arrow_upward</span
                               >{{ -v }}
                             } @else {
-                              {{ v }}
+                              {{ "RE_ROT_DRIVER_N" | translate: { n: v } }}
                             }
                           }
                         </div>
                       }
-                      <div class="sits-out">
-                        @for (
-                          d of heatSitsOut(heat, rotation.numDrivers);
-                          track d
-                        ) {
-                          <span>{{ d }}</span>
-                        } @empty {
-                          <span>—</span>
-                        }
-                      </div>
                       <div class="heat-acts">
                         <span
                           class="material-icons drag-handle-icon"
@@ -580,6 +583,45 @@
                         </button>
                       </div>
                     </div>
+                    @let sitOutDrivers = heatSitsOut(heat, rotation.numDrivers);
+                    @if (sitOutDrivers.length > 0) {
+                      <div
+                        class="sits-out-row"
+                        [attr.data-testid]="'sits-out-' + hIdx"
+                      >
+                        <span class="sits-out-label"
+                          >{{ "RE_ROT_SITS_OUT" | translate }}:</span
+                        >
+                        <div class="sits-out">
+                          @for (d of sitOutDrivers; track d) {
+                            <div
+                              class="sits-out-chip"
+                              draggable="true"
+                              role="button"
+                              tabindex="0"
+                              [attr.data-testid]="'sits-out-driver-' + d"
+                              [class.hl]="isDriverHighlighted(d)"
+                              [style.--hl]="getDriverHighlightColor(d)"
+                              [title]="
+                                isDriverHighlighted(d)
+                                  ? ('RDS_REMOVE_HIGHLIGHT' | translate)
+                                  : ('RDS_HIGHLIGHT_DRIVER' | translate)
+                              "
+                              (click)="toggleDriverHighlight(d, $event)"
+                              (keydown.enter)="toggleDriverHighlight(d)"
+                              (keydown.space)="
+                                $event.preventDefault();
+                                toggleDriverHighlight(d)
+                              "
+                              (dragstart)="grid.startDrag($event, { value: d })"
+                              (dragend)="grid.endDrag()"
+                            >
+                              {{ "RE_ROT_DRIVER_N" | translate: { n: d } }}
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
                     @if (heat.isStepUpBoundary) {
                       <div class="step-cutline" data-testid="step-cutline">
                         <span class="material-icons">trending_up</span>

@@ -7,7 +7,6 @@
   gap: 14px;
   align-items: start;
   --mh-head: 132px;
-  --mh-out: 66px;
 }
 
 .heats-grid.heat-rows {
@@ -21,7 +20,7 @@
 
 .heat-grid-head {
   display: grid;
-  grid-template-columns: var(--mh-head) minmax(0, 1fr) var(--mh-out);
+  grid-template-columns: var(--mh-head) minmax(0, 1fr);
   gap: 8px;
   align-items: center;
   padding: 0 9px 4px;
@@ -31,8 +30,7 @@
   background: linear-gradient(180deg, #0b1220 70%, transparent);
 }
 
-.hgh-heat,
-.hgh-out {
+.hgh-heat {
   font: 700 11px var(--app-font-family);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -63,7 +61,7 @@
 .heats-grid.heat-rows .heat-card {
   width: auto;
   display: grid;
-  grid-template-columns: var(--mh-head) minmax(0, 1fr) var(--mh-out);
+  grid-template-columns: var(--mh-head) minmax(0, 1fr);
   gap: 8px;
   align-items: center;
   padding: 6px 8px;
@@ -221,27 +219,69 @@
 
 /* Who sits out this heat */
 .heat-sits-out {
+  grid-column: 1 / -1;
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 3px;
-  align-content: center;
+  gap: 6px 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
 }
 
-.heat-sits-out img {
-  width: 22px;
-  height: 22px;
+.heat-sits-out-label {
+  font: 700 11px var(--app-font-family);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.heat-sits-out-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.heat-sits-out-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.75);
+  color: #e2e8f0;
+  font: 500 12px/1.2 var(--app-font-family);
+  cursor: grab;
+  user-select: none;
+  transition: border-color 0.15s, box-shadow 0.15s, color 0.15s;
+}
+
+.heat-sits-out-chip.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.heat-sits-out-chip:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #fff;
+}
+
+.heat-sits-out-chip img {
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   object-fit: contain;
   background: #0f172a;
-  opacity: 0.8;
-  cursor: pointer;
+  flex-shrink: 0;
 }
 
-.heat-sits-out img.highlighted {
-  opacity: 1;
+.heat-sits-out-chip.highlighted {
+  border-color: var(--driver-highlight-color, #f59e0b);
+  color: #fff;
   box-shadow:
-    0 0 0 2px #f59e0b,
-    0 0 8px #f59e0b;
+    0 0 0 1px var(--driver-highlight-color, #f59e0b),
+    0 0 8px var(--driver-highlight-color, #f59e0b);
 }
 
 /* Helper panels */
@@ -413,7 +453,6 @@
 .heat-grid-layout {
   grid-template-columns: minmax(0, 1fr) 212px;
   --mh-head: 112px;
-  --mh-out: 52px;
 }
 
 .heats-grid.heat-rows .driver-item .driver-avatar {

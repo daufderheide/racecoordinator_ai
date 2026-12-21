@@ -22,7 +22,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
 public class RaceConverter {
@@ -45,7 +44,8 @@ public class RaceConverter {
 
   private static void populateAudioMap(
       Map<String, AudioConfig> source,
-      BiConsumer<String, com.antigravity.proto.AudioConfig> sink) { // fqn-collision
+      java.util.function.BiConsumer<String, com.antigravity.proto.AudioConfig>
+          sink) { // fqn-collision
     if (source == null) {
       return;
     }
@@ -442,7 +442,8 @@ public class RaceConverter {
       builder.setStartTimeMillis(race.getStatistics().getStartMillis());
     }
 
-    // Cars stay in their lanes (#1210): the car on each lane, for race day's Slotcars dialog.
+    // Cars stay in their lanes (#1210): the car on each lane, for race day's
+    // Slotcars dialog.
     List<Car> laneCars = race.getLaneCars();
     for (int lane = 0; lane < laneCars.size(); lane++) {
       if (laneCars.get(lane) != null) {

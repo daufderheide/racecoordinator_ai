@@ -23,6 +23,7 @@ import {
   getModifyHeatsValidationError,
   getParticipantKey,
   getParticipantName,
+  getParticipantNickname,
   HeatCardBounds,
   inferBoundariesFromDrivers,
   isHardValidationError,
@@ -1149,6 +1150,47 @@ describe("modify-heats-modal.utils", () => {
       expect(h4.step).toBe(1);
       expect(h5.step).toBe(2);
       expect(h6.step).toBe(2);
+    });
+  });
+
+  describe("getParticipantNickname", () => {
+    it("should return driver nickname when present, falling back to name", () => {
+      const withNick = createParticipantFromDriver(
+        new Driver("d1", "Charlie", "Speedy"),
+      );
+      const withoutNick = createParticipantFromDriver(
+        new Driver("d2", "Alice", ""),
+      );
+      expect(getParticipantNickname(withNick)).toBe("Speedy");
+      expect(getParticipantNickname(withoutNick)).toBe("Alice");
+    });
+
+    it("should return team name for teams and step-up label for step-ups", () => {
+      const team = new Team("t1", "Team Alpha", "av.png", ["d1", "d2"]);
+      const teamParticipant = new RaceParticipant(
+        "rp_t1",
+        new Driver("d1", "Charlie", "Speedy"),
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        100,
+        0,
+        0,
+        team,
+      );
+      const stepUp = createParticipantFromDriver(
+        new Driver("STEP_UP_2", "Step-Up", ""),
+      );
+      stepUp.isStepUp = true;
+      stepUp.stepUpIndex = 2;
+
+      expect(getParticipantNickname(teamParticipant)).toBe("Team Alpha");
+      expect(getParticipantNickname(stepUp)).toBe("Step-Up 2");
     });
   });
 });

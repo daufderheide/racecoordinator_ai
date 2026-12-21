@@ -201,7 +201,7 @@ export class CustomRotationEditorComponent
   virtualDrivers: VirtualDriver[] = [];
   numVirtualDrivers: number = 10;
   stepUpDrivers: StepUpDriver[] = [];
-  numStepUpDrivers: number = 3;
+  numStepUpDrivers: number = 2;
 
   zoomLevel = 100;
 
@@ -519,10 +519,7 @@ export class CustomRotationEditorComponent
     const limits = calculateMaxDriverAndStepUp(this.internalRotations);
     this.numVirtualDrivers = Math.max(10, limits.maxDriverId);
     this.updateVirtualDriversList();
-    this.numStepUpDrivers = Math.max(
-      Math.max(1, (this.internalNumLanes || 4) - 1),
-      limits.maxStepUpId,
-    );
+    this.numStepUpDrivers = limits.maxStepUpId > 0 ? limits.maxStepUpId : 2;
     this.updateStepUpDriversList();
 
     this.selectRotation(0);
@@ -788,8 +785,6 @@ export class CustomRotationEditorComponent
   }
 
   onNumLanesChange() {
-    this.numStepUpDrivers = Math.max(1, (this.internalNumLanes || 4) - 1);
-    this.updateStepUpDriversList();
     adjustHeatLanes(this.internalRotations, this.internalNumLanes);
   }
 

@@ -3646,5 +3646,114 @@ describe("ModifyHeatsModalComponent", () => {
         expect(component["laneChoice"].viewMode()).toBe("grid");
       });
     });
+
+    describe("Sit-outs row below heat lanes", () => {
+      it("should display sit-outs below the lanes with avatar and driver nickname and toggle highlight on click", () => {
+        const track = createMockTrack();
+        const d1 = new Driver("d1", "Charlie", "Speedy", "c.png");
+        const d2 = new Driver("d2", "Dave", "Noob", "d.png");
+        const d3 = new Driver("d3", "Alice", "", "a.png");
+        const p1 = createParticipantFromDriver(d1);
+        const p2 = createParticipantFromDriver(d2);
+        const p3 = createParticipantFromDriver(d3);
+
+        const h1 = new Heat(
+          "h1",
+          1,
+          [
+            new DriverHeatData("dhd1", p1, 0),
+            new DriverHeatData("dhd2", p2, 1),
+          ],
+          [],
+          false,
+        );
+        const h2 = new Heat(
+          "h2",
+          2,
+          [
+            new DriverHeatData("dhd3", p1, 0),
+            new DriverHeatData("dhd4", p3, 1),
+          ],
+          [],
+          false,
+        );
+
+        fixture.componentRef.setInput("trackInput", track);
+        fixture.componentRef.setInput("heatsInput", [h1, h2]);
+        fixture.componentRef.setInput("participantsInput", [p1, p2, p3]);
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector(".hgh-out")).toBeNull();
+
+        const cards = fixture.nativeElement.querySelectorAll(".heat-card");
+        expect(cards.length).toBe(2);
+
+        const h1SitOuts = cards[0].querySelector(".heat-sits-out");
+        expect(h1SitOuts).toBeTruthy();
+        expect(
+          h1SitOuts.querySelector(".heat-sits-out-label")?.textContent,
+        ).toContain("MH_SITS_OUT");
+        const h1Chips = h1SitOuts.querySelectorAll(".heat-sits-out-chip");
+        expect(h1Chips.length).toBe(1);
+        expect(h1Chips[0].querySelector("img")).toBeTruthy();
+        expect(
+          h1Chips[0].querySelector(".heat-sits-out-name")?.textContent?.trim(),
+        ).toBe("Alice");
+
+        const h2SitOuts = cards[1].querySelector(".heat-sits-out");
+        expect(h2SitOuts).toBeTruthy();
+        expect(
+          h2SitOuts.querySelector(".heat-sits-out-name")?.textContent?.trim(),
+        ).toBe("Noob");
+
+        // Clicking the sit-out chip toggles highlighting for that driver
+        (h2SitOuts.querySelector(".heat-sits-out-chip") as HTMLElement).click();
+        fixture.detectChanges();
+        expect(component["isDriverHighlighted"](p2)).toBeTrue();
+        expect(
+          h2SitOuts
+            .querySelector(".heat-sits-out-chip")
+            .classList.contains("highlighted"),
+        ).toBeTrue();
+
+        // Sit-out list is a cdkDropList connected to heat lanes and rejects incoming drops
+        const sitOutDropListDe = fixture.debugElement.query(
+          By.css("#sit-out-pool-1"),
+        );
+        expect(sitOutDropListDe).toBeTruthy();
+        expect(component["canEnterSitOutList"]()).toBeFalse();
+      });
+
+      it("should hide the sit-outs row when all racing drivers are in the heat", () => {
+        const track = createMockTrack();
+        const p1 = createParticipantFromDriver(
+          new Driver("d1", "Charlie", "Speedy"),
+        );
+        const p2 = createParticipantFromDriver(
+          new Driver("d2", "Dave", "Noob"),
+        );
+        const h1 = new Heat(
+          "h1",
+          1,
+          [
+            new DriverHeatData("dhd1", p1, 0),
+            new DriverHeatData("dhd2", p2, 1),
+          ],
+          [],
+          false,
+        );
+
+        fixture.componentRef.setInput("trackInput", track);
+        fixture.componentRef.setInput("heatsInput", [h1]);
+        fixture.componentRef.setInput("participantsInput", [p1, p2]);
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(
+          fixture.nativeElement.querySelector(".heat-card .heat-sits-out"),
+        ).toBeNull();
+      });
+    });
   });
 });

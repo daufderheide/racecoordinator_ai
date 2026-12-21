@@ -249,6 +249,17 @@ export function getParticipantName(
   return participant.driver.name;
 }
 
+/** Full display nickname for a participant (falling back to name, or team/step-up label). */
+export function getParticipantNickname(
+  participant: RaceParticipant,
+  translationService?: TranslationService,
+): string {
+  if (isStepUpParticipant(participant) || participant.team) {
+    return getParticipantName(participant, translationService);
+  }
+  return participant.driver.nickname || participant.driver.name;
+}
+
 export function getParticipantMeta(
   p: RaceParticipant,
   translationService: TranslationService,

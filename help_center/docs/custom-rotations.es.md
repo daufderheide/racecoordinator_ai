@@ -124,7 +124,7 @@ La barra también muestra el número de mangas y tiene los botones **+ Manga**, 
 
 ### Adición y Reordenación de Heats {: #adding-heats }
 
-La **cuadrícula de mangas** tiene una fila por manga, una columna por carril en el color del carril y una columna **Descansa** con los pilotos que no corren esa manga.
+La **cuadrícula de mangas** tiene una fila por manga y una columna por carril en el color del carril. Cuando algún piloto no corre una manga, aparece en una fila **Descansa** justo debajo de los carriles de esa manga y puede hacerse clic en él para resaltarlo o arrastrarlo a cualquier carril.
 
 - **Añadir manga:** haga clic en **+ Manga** en la barra de la rotación.
 - **Etiqueta de la manga:** cada fila muestra **Manga k**, su grupo (y su escalón, si la rotación usa escalones) y `#n`, el número de manga original. El `#n` sigue a la manga cuando la mueve; las mangas nuevas muestran `#--`.
@@ -185,7 +185,7 @@ Race Coordinator AI es totalmente compatible con **carreras Step Up** (también 
 
 La paleta **Pilotos** tiene, bajo las fichas de pilotos, una fila **Ascenso**:
 
-- **Número de pilotos de ascenso:** la casilla numérica de la fila **Ascenso** fija cuántas fichas de ascenso hay. Empieza en el número de carriles menos uno ($\text{numLanes} - 1$) y puede ajustarse de 1 a 99.
+- **Número de pilotos de ascenso:** la casilla numérica de la fila **Ascenso** fija cuántas fichas de ascenso hay. Su valor predeterminado es el número de ascenso más alto presente en el conjunto de rotaciones, o `2` si no se usa ninguno, y puede ajustarse de 1 a 99.
 - **Fichas de ascenso:** los pilotos de ascenso muestran una flecha hacia arriba (`arrow_upward`) y un número (`Ascenso 1`, `Ascenso 2`, etc.).
 - **Asignación a carriles:** arrastre una ficha de ascenso a un carril del Escalón 2 o superior, o haga clic en el carril y escriba `s` y luego el número. Durante la carrera, estas plazas las ocupan los pilotos que ascienden del escalón anterior.
 

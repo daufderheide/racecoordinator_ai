@@ -124,7 +124,7 @@ Die Leiste zeigt außerdem die Anzahl der Läufe und enthält die Schaltflächen
 
 ### Heats hinzufügen und anordnen {: #adding-heats }
 
-Das **Laufraster** hat eine Zeile pro Lauf, eine Spalte pro Spur in der Farbe der Spur und eine Spalte **Pausiert** mit den Fahrern, die diesen Lauf nicht fahren.
+Das **Laufraster** hat eine Zeile pro Lauf und eine Spalte pro Spur in der Farbe der Spur. Wenn Fahrer einen Lauf aussetzen, werden sie in einer Zeile **Pausiert** direkt unter den Spuren dieses Laufs angezeigt und können zum Hervorheben angeklickt oder auf eine beliebige Spur gezogen werden.
 
 - **Lauf hinzufügen:** Klicken Sie auf **+ Lauf** in der Rotationsleiste.
 - **Laufbezeichnung:** Jede Zeile zeigt **Lauf k**, die Gruppe (und die Stufe, wenn die Rotation Stufen nutzt) sowie `#n`, die ursprüngliche Laufnummer. Die `#n` bleibt beim Verschieben am Lauf; neue Läufe zeigen `#--`.
@@ -185,7 +185,7 @@ Race Coordinator AI unterstützt **Step Up Rennen** (auch bekannt als Stufenleit
 
 Die Palette **Fahrer** hat unter den Fahrer-Chips eine Zeile **Aufstieg**:
 
-- **Anzahl der Aufsteiger festlegen:** Das Zahlenfeld in der Zeile **Aufstieg** legt fest, wie viele Aufsteiger-Chips es gibt. Es beginnt bei der Spuranzahl minus eins ($\text{numLanes} - 1$) und lässt sich von 1 bis 99 einstellen.
+- **Anzahl der Aufsteiger festlegen:** Das Zahlenfeld in der Zeile **Aufstieg** legt fest, wie viele Aufsteiger-Chips es gibt. Es ist standardmäßig auf die höchste im Rotationsset verwendete Aufsteigernummer eingestellt (oder auf `2`, wenn keine verwendet werden) und lässt sich von 1 bis 99 einstellen.
 - **Aufsteiger-Chips:** Aufsteiger zeigen einen Pfeil nach oben (`arrow_upward`) und eine Nummer (`Aufsteiger 1`, `Aufsteiger 2` usw.).
 - **Spuren zuweisen:** Ziehen Sie einen Aufsteiger-Chip auf eine Spur in Stufe 2 oder höher, oder klicken Sie auf die Spur und tippen Sie `s` und dann die Nummer. Im Rennen werden diese Plätze mit den Fahrern besetzt, die aus der vorherigen Stufe aufsteigen.
 

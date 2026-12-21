@@ -508,6 +508,41 @@ describe("ModifyHeatsService", () => {
       expect(result.actionTaken).toBeFalse();
       expect(result.error).toBeTruthy();
     });
+
+    it("should place a driver dragged from a sit-out pool into a heat lane just like from driver-pool", () => {
+      const p1 = createTestParticipant(createTestDriver("d1", "D1"));
+      const p2 = createTestParticipant(createTestDriver("d2", "D2"));
+      const p3 = createTestParticipant(createTestDriver("d3", "D3"));
+      const heat = new Heat(
+        "h1",
+        0,
+        [new DriverHeatData("dhd1", p1, 0), new DriverHeatData("dhd2", p2, 1)],
+        [],
+        false,
+      );
+
+      const event: any = {
+        previousContainer: { id: "sit-out-pool-0" },
+        container: { id: "heat-0-lane-1" },
+        item: { data: p3 },
+      };
+
+      const context: DropContext = {
+        localHeats: [heat],
+        localParticipants: [p1, p2, p3],
+        allDrivers: [],
+        allTeams: [],
+        isHeatStarted: () => false,
+        isParticipantInStartedHeat: () => false,
+      };
+
+      const result = service.handleDrop(event, context);
+      expect(result.actionTaken).toBeTrue();
+      expect(heat.heatDrivers.length).toBe(2);
+      expect(heat.heatDrivers.find((d) => d.laneIndex === 1)?.participant).toBe(
+        p3,
+      );
+    });
   });
 
   describe("handleDrop to driver-pool from database-drivers and heat", () => {

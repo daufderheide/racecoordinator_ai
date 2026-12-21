@@ -108,6 +108,7 @@ import {
   getParticipantKey,
   getParticipantMeta,
   getParticipantName,
+  getParticipantNickname,
   HeatCardBounds,
   HeatDropAction,
   isDriver,
@@ -361,6 +362,7 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
 
   // Drag and drop predicates
   protected canEnterHeatsGrid = canEnterHeatsGridPredicate;
+  protected canEnterSitOutList = (): boolean => false;
   protected canEnterDriverDropList = (
     drag: CdkDrag<any>,
     drop?: CdkDropList<any>,
@@ -525,6 +527,8 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   }
 
   protected getParticipantName = getParticipantName;
+  protected getParticipantNickname = (p: RaceParticipant): string =>
+    getParticipantNickname(p, this.translationService);
   protected getParticipantAvatar = getParticipantAvatar;
   protected getDatabaseItemTrackId = getDatabaseItemTrackId;
   protected isPlaceholderParticipant = isPlaceholderParticipant;

@@ -124,7 +124,7 @@ The bar also shows the number of heats and has the **+ Heat**, **Export**, **Lan
 
 ### Adding and Reordering Heats {: #adding-heats }
 
-The **heat grid** has one row per heat, one column per lane in the lane's colour, and a **Sits out** column with the drivers who do not race that heat.
+The **heat grid** has one row per heat and one column per lane in the lane's colour. When any drivers sit out a heat, they are listed in a **Sits out** row directly beneath that heat's lanes and can be clicked to highlight or dragged onto any lane.
 
 - **Add Heat:** click **+ Heat** in the rotation bar.
 - **Heat label:** each row shows **Heat k**, its group (and its step, when the rotation uses steps) and `#n`, the original heat number. The `#n` stays with the heat when you move it; new heats show `#--`.
@@ -185,7 +185,7 @@ Race Coordinator AI fully supports **Step Up races** (also known as ladder, main
 
 The **Drivers** palette has a **Step-Up** row under the driver chips:
 
-- **Configuring Step-Up Count:** the number box on the **Step-Up** row sets how many step-up chips there are. It starts at the track's lane count minus one ($\text{numLanes} - 1$) and can be set from 1 to 99.
+- **Configuring Step-Up Count:** the number box on the **Step-Up** row sets how many step-up chips there are. It defaults to the highest step-up number present in the rotation set, or `2` if none are used, and can be set from 1 to 99.
 - **Step-Up Chips:** step-up drivers show an upward arrow (`arrow_upward`) and a number (`Step-Up 1`, `Step-Up 2`, etc.).
 - **Assigning to Lanes:** drag a step-up chip onto a lane in Step 2 or higher, or click the lane and type `s` then the number. During the race, these slots are filled by the drivers advancing from the step before.
 

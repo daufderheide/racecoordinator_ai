@@ -1168,7 +1168,6 @@
                   >
                 }
               </div>
-              <span class="hgh-out">{{ "MH_SITS_OUT" | translate }}</span>
             </div>
             @for (
               heat of filteredHeats();
@@ -1546,17 +1545,48 @@
                     </div>
                   }
                 </div>
-                <div class="heat-sits-out">
-                  @for (p of grid.sitsOut(heat); track $index) {
-                    <img
-                      [src]="getParticipantAvatar(p) | avatarUrl"
-                      [title]="getParticipantName(p)"
-                      [alt]="getParticipantName(p)"
-                      [class.highlighted]="isDriverHighlighted(p)"
-                      (click)="toggleDriverHighlight(p, $event)"
-                    />
-                  }
-                </div>
+                @let sitOuts = grid.sitsOut(heat);
+                @if (sitOuts.length > 0) {
+                  <div class="heat-sits-out">
+                    <span class="heat-sits-out-label"
+                      >{{ "MH_SITS_OUT" | translate }}:</span
+                    >
+                    <div
+                      class="heat-sits-out-list"
+                      cdkDropList
+                      [id]="'sit-out-pool-' + hIdx"
+                      [cdkDropListData]="sitOuts"
+                      [cdkDropListConnectedTo]="heatDropListIds"
+                      [cdkDropListSortingDisabled]="true"
+                      [cdkDropListEnterPredicate]="canEnterSitOutList"
+                    >
+                      @for (p of sitOuts; track $index) {
+                        <button
+                          type="button"
+                          class="heat-sits-out-chip"
+                          cdkDrag
+                          [cdkDragData]="p"
+                          (cdkDragStarted)="onDriverDragStarted(p)"
+                          (cdkDragEnded)="onDriverDragEnded()"
+                          [class.highlighted]="isDriverHighlighted(p)"
+                          [style.--driver-highlight-color]="
+                            getDriverHighlightColor(p)
+                          "
+                          [title]="getParticipantName(p)"
+                          (click)="toggleDriverHighlight(p, $event)"
+                        >
+                          <img
+                            [src]="getParticipantAvatar(p) | avatarUrl"
+                            [alt]="getParticipantName(p)"
+                          />
+                          <span class="heat-sits-out-name">{{
+                            getParticipantNickname(p)
+                          }}</span>
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
                 <div class="heat-placeholder" *cdkDragPlaceholder></div>
               </div>
             }

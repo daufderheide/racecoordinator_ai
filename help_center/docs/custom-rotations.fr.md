@@ -124,7 +124,7 @@ La barre affiche aussi le nombre de manches et contient les boutons **+ Série**
 
 ### Ajout et Réorganisation des Manches {: #adding-heats }
 
-La **grille des manches** comporte une ligne par manche, une colonne par voie dans la couleur de la voie, et une colonne **Au repos** avec les pilotes qui ne courent pas cette manche.
+La **grille des manches** comporte une ligne par manche et une colonne par voie dans la couleur de la voie. Lorsqu'un ou plusieurs pilotes ne courent pas une manche, ils sont affichés dans une ligne **Au repos** directement sous les voies de cette manche et peuvent être cliqués pour être mis en surbrillance ou glissés sur n'importe quelle voie.
 
 - **Ajouter une manche :** cliquez sur **+ Série** dans la barre de la rotation.
 - **Libellé de la manche :** chaque ligne affiche **Série k**, son groupe (et son palier, si la rotation utilise des paliers) et `#n`, le numéro de manche d'origine. Le `#n` reste attaché à la manche quand vous la déplacez ; les nouvelles manches affichent `#--`.
@@ -185,7 +185,7 @@ Race Coordinator AI prend pleinement en charge les **courses Step Up** (égaleme
 
 La palette **Pilotes** contient, sous les puces de pilotes, une ligne **Montée** :
 
-- **Nombre de pilotes de montée :** le champ numérique de la ligne **Montée** définit le nombre de puces de montée. Il vaut au départ le nombre de voies moins un ($\text{numLanes} - 1$) et peut aller de 1 à 99.
+- **Nombre de pilotes de montée :** le champ numérique de la ligne **Montée** définit le nombre de puces de montée. Il prend par défaut le numéro de montée le plus élevé présent dans l'ensemble de rotations, ou `2` s'il n'en utilise aucun, et peut aller de 1 à 99.
 - **Puces de montée :** les pilotes de montée affichent une flèche vers le haut (`arrow_upward`) et un numéro (`Montée 1`, `Montée 2`, etc.).
 - **Attribution aux voies :** faites glisser une puce de montée sur une voie du Palier 2 ou au-delà, ou cliquez sur la voie et tapez `s` puis le numéro. Pendant la course, ces places sont occupées par les pilotes qui montent du palier précédent.
 
