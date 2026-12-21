@@ -232,15 +232,34 @@ describe("car-editor.helper", () => {
       mockTranslationService.translate.and.callFake((k: string) => k);
     });
 
-    it("has the six steps in order", () => {
-      const steps = getCarEditorHelpSteps(mockTranslationService as any);
-      expect(steps.length).toBe(6);
+    it("has the eight steps in order", () => {
+      const nav = {
+        highlightForHelp: jasmine.createSpy("highlightForHelp"),
+      } as any;
+      const steps = getCarEditorHelpSteps(mockTranslationService as any, nav);
+      expect(steps.length).toBe(8);
       expect(steps[0].title).toBe("CE_HELP_WELCOME_TITLE");
       expect(steps[0].position).toBe("center");
       expect(steps[1].selector).toBe("#editor-object-nav");
-      expect(steps[3].selector).toBe("#car-profile-panel");
-      expect(steps[4].selector).toBe("#car-setup-section");
-      expect(steps[5].selector).toBe("#car-custom-section");
+      expect(steps[2].selector).toBe("#edit-track-btn");
+      expect(steps[3].selector).toBe("#car-config-panel");
+      expect(steps[3].title).toBe("CE_HELP_LHS_TITLE");
+      expect(steps[3].position).toBe("right");
+      expect(steps[4].selector).toBe("#car-profile-panel");
+      expect(steps[4].position).toBe("left");
+      expect(steps[5].selector).toBe("#car-setup-section");
+      expect(steps[6].selector).toBe("#car-custom-section");
+      expect(steps[7].selector).toBe("#car-notes-section");
+      expect(steps[7].title).toBe("CE_HELP_NOTES_TITLE");
+      expect(steps[7].position).toBe("left");
+      steps[4].onEnter?.();
+      expect(nav.highlightForHelp).toHaveBeenCalledWith("car-profile-panel");
+      steps[5].onEnter?.();
+      expect(nav.highlightForHelp).toHaveBeenCalledWith("car-setup-section");
+      steps[6].onEnter?.();
+      expect(nav.highlightForHelp).toHaveBeenCalledWith("car-custom-section");
+      steps[7].onEnter?.();
+      expect(nav.highlightForHelp).toHaveBeenCalledWith("car-notes-section");
     });
 
     it("uses keys that exist in en.json", () => {

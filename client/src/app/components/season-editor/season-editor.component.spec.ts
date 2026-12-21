@@ -11,6 +11,7 @@ import { FormsModule } from "@angular/forms";
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { of, Subject, throwError } from "rxjs";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { DataService } from "@app/data.service";
 import { Season } from "@app/models/season";
 import { LocalDatePipe } from "@app/pipes/local-date.pipe";
@@ -186,6 +187,7 @@ describe("SeasonEditorComponent", () => {
           imports: [
             MockEditorTitleComponent,
             MockConfirmationModalComponent,
+            EditorSectionComponent,
             TranslatePipe,
             LocalDatePipe,
             FormsModule,
@@ -1527,7 +1529,7 @@ describe("SeasonEditorComponent", () => {
   describe("Guided Help", () => {
     it("should return complete guided help steps in expected order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(7);
+      expect(steps.length).toBe(8);
 
       // Step 0: Welcome Step
       expect(steps[0].title).toBe("SE_HELP_WELCOME_TITLE");
@@ -1549,29 +1551,35 @@ describe("SeasonEditorComponent", () => {
       expect(steps[2].title).toBe("TOOLBAR_HELP_TITLE");
       expect(steps[2].position).toBe("bottom");
 
-      // Step 3: LHS Panel (Season Configuration)
+      // Step 3: LHS Panel (Season Name & Navigation)
       expect(steps[3].targetId).toBe("season-config-panel");
       expect(steps[3].selector).toBe("#season-config-panel");
       expect(steps[3].title).toBe("SE_HELP_LHS_TITLE");
       expect(steps[3].position).toBe("right");
 
-      // Step 4: RHS Top Bar (Season Info Bar)
-      expect(steps[4].targetId).toBe("season-info-bar");
-      expect(steps[4].selector).toBe("#season-info-bar");
-      expect(steps[4].title).toBe("SE_HELP_INFO_BAR_TITLE");
-      expect(steps[4].position).toBe("bottom");
+      // Step 4: RHS Season Settings Card
+      expect(steps[4].targetId).toBe("season-settings-card");
+      expect(steps[4].selector).toBe("#season-settings-card");
+      expect(steps[4].title).toBe("SE_HELP_SETTINGS_TITLE");
+      expect(steps[4].position).toBe("left");
 
-      // Step 5: Season Standings
-      expect(steps[5].targetId).toBe("season-editor-standings");
-      expect(steps[5].selector).toBe("#season-editor-standings");
-      expect(steps[5].title).toBe("SE_HELP_STANDINGS_TITLE");
-      expect(steps[5].position).toBe("left");
+      // Step 5: RHS Top Bar (Season Info Bar)
+      expect(steps[5].targetId).toBe("season-info-bar");
+      expect(steps[5].selector).toBe("#season-info-bar");
+      expect(steps[5].title).toBe("SE_HELP_INFO_BAR_TITLE");
+      expect(steps[5].position).toBe("bottom");
 
-      // Step 6: Race Breakdown
-      expect(steps[6].targetId).toBe("season-editor-breakdown");
-      expect(steps[6].selector).toBe("#season-editor-breakdown");
-      expect(steps[6].title).toBe("SE_HELP_BREAKDOWN_TITLE");
+      // Step 6: Season Standings
+      expect(steps[6].targetId).toBe("season-editor-standings");
+      expect(steps[6].selector).toBe("#season-editor-standings");
+      expect(steps[6].title).toBe("SE_HELP_STANDINGS_TITLE");
       expect(steps[6].position).toBe("left");
+
+      // Step 7: Race Breakdown
+      expect(steps[7].targetId).toBe("season-editor-breakdown");
+      expect(steps[7].selector).toBe("#season-editor-breakdown");
+      expect(steps[7].title).toBe("SE_HELP_BREAKDOWN_TITLE");
+      expect(steps[7].position).toBe("left");
     });
 
     it("should verify that all guide step DOM targets exist in the component DOM", () => {

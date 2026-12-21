@@ -1038,7 +1038,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   }
 
   getHelpSteps(): GuideStep[] {
-    return getCarEditorHelpSteps(this.translationService);
+    return getCarEditorHelpSteps(this.translationService, this.nav);
   }
 
   startHelp() {

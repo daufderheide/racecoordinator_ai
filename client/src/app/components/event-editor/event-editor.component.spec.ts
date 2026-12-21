@@ -4,6 +4,7 @@ import { FormsModule } from "@angular/forms";
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { of } from "rxjs";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { DataService } from "@app/data.service";
 import { Event } from "@app/models/event";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -163,6 +164,7 @@ describe("EventEditorComponent", () => {
           imports: [
             MockEditorTitleComponent,
             MockConfirmationModalComponent,
+            EditorSectionComponent,
             TranslatePipe,
             FormsModule,
           ],
@@ -417,7 +419,7 @@ describe("EventEditorComponent", () => {
   describe("Guided Help", () => {
     it("should return complete guided help steps in expected order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(5);
+      expect(steps.length).toBe(6);
 
       // Step 0: Welcome Step
       expect(steps[0].title).toBe("EE_HELP_WELCOME_TITLE");
@@ -439,17 +441,23 @@ describe("EventEditorComponent", () => {
       expect(steps[2].title).toBe("TOOLBAR_HELP_TITLE");
       expect(steps[2].position).toBe("bottom");
 
-      // Step 3: LHS Panel (Event Configuration)
+      // Step 3: LHS Panel (Event Name & Navigation)
       expect(steps[3].targetId).toBe("event-config-panel");
       expect(steps[3].selector).toBe("#event-config-panel");
       expect(steps[3].title).toBe("EE_HELP_LHS_TITLE");
       expect(steps[3].position).toBe("right");
 
-      // Step 4: Right Panel (Race Sequence)
-      expect(steps[4].targetId).toBe("event-race-list");
-      expect(steps[4].selector).toBe("#event-race-list");
-      expect(steps[4].title).toBe("EE_HELP_RACE_LIST_TITLE");
+      // Step 4: Right Panel (General Card)
+      expect(steps[4].targetId).toBe("event-general-section");
+      expect(steps[4].selector).toBe("#event-general-section");
+      expect(steps[4].title).toBe("EE_HELP_GENERAL_TITLE");
       expect(steps[4].position).toBe("left");
+
+      // Step 5: Right Panel (Race Sequence)
+      expect(steps[5].targetId).toBe("event-race-list");
+      expect(steps[5].selector).toBe("#event-race-list");
+      expect(steps[5].title).toBe("EE_HELP_RACE_LIST_TITLE");
+      expect(steps[5].position).toBe("left");
     });
 
     it("should verify that all guide step DOM targets exist in the component DOM", () => {

@@ -120,10 +120,7 @@ export class EditorCardNav {
 
   /** Opens a card (never closes one) and scrolls to it. */
   openSection(id: string): void {
-    this.setOpen(id, true);
-    this.activeSectionId = id;
-    this.activeOptionId = null;
-    this.scrollUntil = Date.now() + EditorNavScroll.SCROLL_SETTLE_MS;
+    this.highlightForHelp(id, true);
     setTimeout(() =>
       EditorNavScroll.scrollContainerTo(
         this.cfg.container,
@@ -131,6 +128,18 @@ export class EditorCardNav {
         24,
       ),
     );
+  }
+
+  /**
+   * Selects a section for guided help without issuing a smooth scroll, and
+   * pauses scroll-spy briefly so help scrolls near the end of the page don't
+   * jump the LHS menu highlight to a lower card.
+   */
+  highlightForHelp(id: string, open = true): void {
+    if (open) this.setOpen(id, true);
+    this.activeSectionId = id;
+    this.activeOptionId = null;
+    this.scrollUntil = Date.now() + EditorNavScroll.SCROLL_SETTLE_MS;
   }
 
   /** Opens the option's card, scrolls to the option and highlights it briefly. */

@@ -775,7 +775,22 @@ describe("CarEditorComponent", () => {
     it("starts the guide", () => {
       const help = TestBed.inject(HelpService) as any;
       component.startHelp();
-      expect(help.startGuide).toHaveBeenCalledWith(component.getHelpSteps());
+      expect(help.startGuide).toHaveBeenCalled();
+      const calledSteps = (help.startGuide as jasmine.Spy).calls.mostRecent()
+        .args[0];
+      expect(calledSteps.length).toBe(8);
+      expect(calledSteps.map((s: any) => s.selector)).toEqual([
+        undefined,
+        "#editor-object-nav",
+        "#edit-track-btn",
+        "#car-config-panel",
+        "#car-profile-panel",
+        "#car-setup-section",
+        "#car-custom-section",
+        "#car-notes-section",
+      ]);
+      expect(calledSteps[0].title).toBe("CE_HELP_WELCOME_TITLE");
+      expect(calledSteps[2].highlightSelector).toBe(".toolbar-container");
     });
 
     it("uses two-word Slot Car phrasing across English UI strings", () => {

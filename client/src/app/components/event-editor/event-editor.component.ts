@@ -945,6 +945,9 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   }
 
   getHelpSteps(): GuideStep[] {
-    return EventEditorHelpHelper.getHelpSteps(this.translationService);
+    return EventEditorHelpHelper.getHelpSteps(
+      this.translationService,
+      this.nav,
+    );
   }
 }

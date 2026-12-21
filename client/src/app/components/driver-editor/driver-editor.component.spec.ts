@@ -1452,9 +1452,9 @@ describe("DriverEditorComponent", () => {
       expect(component.nav.isOpen("driver-sounds-personal-card")).toBeFalse();
     });
 
-    it("should provide all 8 guide steps in correct order", () => {
+    it("should provide all 11 guide steps in correct order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(8);
+      expect(steps.length).toBe(11);
 
       const targetIds = steps.map((s) => s.targetId);
       expect(targetIds).toEqual([
@@ -1462,6 +1462,9 @@ describe("DriverEditorComponent", () => {
         "editor-object-nav",
         "edit-track-btn",
         "driver-profile-panel",
+        "driver-profile-card",
+        "driver-labels-card",
+        "driver-club-sync-card",
         "driver-personal-lap-group",
         "driver-race-best-lap-group",
         "driver-overall-best-lap-group",
@@ -1474,6 +1477,9 @@ describe("DriverEditorComponent", () => {
         "#editor-object-nav",
         "#edit-track-btn",
         "#driver-profile-panel",
+        "#driver-profile-card",
+        "#driver-labels-card",
+        "#driver-club-sync-card",
         "#driver-personal-lap-group",
         "#driver-race-best-lap-group",
         "#driver-overall-best-lap-group",

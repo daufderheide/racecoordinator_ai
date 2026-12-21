@@ -40,11 +40,7 @@ import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.compo
 import { PhidgetEditorComponent } from "@app/components/track-editor/phidget-editor/phidget-editor.component";
 import * as Cards from "@app/components/track-editor/track-editor-cards.helper";
 import { TrackEditorCrudHelper } from "@app/components/track-editor/track-editor-crud.helper";
-import {
-  TrackEditorHelpConfigs,
-  TrackEditorHelpEditors,
-  TrackEditorHelpHelper,
-} from "@app/components/track-editor/track-editor-help.helper";
+import { TrackEditorHelpHelper } from "@app/components/track-editor/track-editor-help.helper";
 import { TrackEditorNav } from "@app/components/track-editor/track-editor-options.helper";
 import {
   TrackEditorPersistenceHelper,
@@ -728,39 +724,21 @@ export class TrackEditorComponent
     }
   }
 
-  private getHelpEditors(): TrackEditorHelpEditors {
-    return {
-      arduinoEditors: this.arduinoEditors,
-      bartEditors: this.bartEditors,
-      phidgetEditors: this.phidgetEditors,
-      trakmateEditors: this.trakmateEditors,
-      dsEditors: this.dsEditors,
-    };
-  }
-
-  private getHelpConfigs(): TrackEditorHelpConfigs {
-    return {
-      arduinoConfigs: this.arduinoConfigs,
-      bartConfigs: this.bartConfigs,
-      phidgetConfigs: this.phidgetConfigs,
-      trackmateConfigs: this.trackmateConfigs,
-      dsConfigs: this.dsConfigs,
-    };
-  }
-
   getBaseHelpSteps(): GuideStep[] {
     return TrackEditorHelpHelper.getBaseHelpSteps(
       this.translationService,
       this.sectionsExpanded,
+      this.nav,
     );
   }
 
   getHelpSteps(): GuideStep[] {
     return TrackEditorHelpHelper.getHelpSteps(
       this.translationService,
-      this.getHelpEditors(),
-      this.getHelpConfigs(),
+      this,
+      this.interfaceLists,
       this.sectionsExpanded,
+      this.nav,
     );
   }
 
@@ -772,8 +750,8 @@ export class TrackEditorComponent
     const changed = TrackEditorHelpHelper.ensureSectionsExpandedForHelp(
       this.sectionsExpanded,
       this.lanes?.length > 0,
-      this.getHelpEditors(),
-      this.getHelpConfigs(),
+      this,
+      this.interfaceLists,
     );
     if (changed && !this.isDestroyed) {
       this.cdr.detectChanges();

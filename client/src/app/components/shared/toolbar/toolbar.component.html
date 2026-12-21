@@ -1,4 +1,11 @@
-<div class="toolbar-container" id="toolbar-container">
+<div
+  [class]="
+    section() === 'utility' ? 'utility-toolbar-container' : 'toolbar-container'
+  "
+  [id]="
+    section() === 'utility' ? 'utility-toolbar-container' : 'toolbar-container'
+  "
+>
   @if (section() !== "utility") {
     <!-- Zoom Control -->
     @if (showZoom()) {

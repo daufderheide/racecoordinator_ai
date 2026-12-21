@@ -1,3 +1,4 @@
+import { getEditorToolbarHelpStep } from "@app/components/shared/toolbar/toolbar.component";
 import { GuideStep } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 
@@ -19,15 +20,7 @@ export class LayoutEditorHelpHelper {
         position: "bottom",
       },
       // 3) Toolbar (Edit Pencil & Actions)
-      {
-        targetId: "edit-track-btn",
-        highlightTargetId: "toolbar-container",
-        selector: "#edit-track-btn",
-        highlightSelector: ".toolbar-container",
-        title: translationService.translate("TOOLBAR_HELP_TITLE"),
-        content: translationService.translate("TOOLBAR_HELP_CONTENT"),
-        position: "bottom",
-      },
+      getEditorToolbarHelpStep(translationService, true),
       // 4) Layout Editor Top Toolbar (Name, Zoom, Aspect Ratio, Scale, Select Widget)
       {
         targetId: "layout-controls-toolbar",

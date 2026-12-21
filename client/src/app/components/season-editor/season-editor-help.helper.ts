@@ -4,6 +4,7 @@ import { TranslationService } from "@app/services/translation.service";
 
 import {
   SEASON_RACES_CARD,
+  SEASON_SETTINGS_CARD,
   SEASON_STANDINGS_CARD,
 } from "./season-editor-cards.helper";
 
@@ -32,7 +33,7 @@ export class SeasonEditorHelpHelper {
       },
       // 3) Toolbar: use the same text and help center link as the driver. Point to the pencil directly.
       getEditorToolbarHelpStep(t, true),
-      // 4) LHS: Points entire left panel. Generically describe these options with a link to the season help center
+      // 4) LHS: Season name and section navigation menu
       {
         targetId: "season-config-panel",
         selector: "#season-config-panel",
@@ -40,7 +41,16 @@ export class SeasonEditorHelpHelper {
         content: t.translate("SE_HELP_LHS_CONTENT"),
         position: "right",
       },
-      // 5) Points to the top bar on the rhs with races run, the demo badge, and add races button
+      // 5) Season settings card (dropped races)
+      {
+        targetId: "season-settings-card",
+        selector: "#season-settings-card",
+        title: t.translate("SE_HELP_SETTINGS_TITLE"),
+        content: t.translate("SE_HELP_SETTINGS_CONTENT"),
+        position: "left",
+        onEnter: open(SEASON_SETTINGS_CARD),
+      },
+      // 6) Points to the top bar on the rhs with races run, the demo badge, and add races button
       {
         targetId: "season-info-bar",
         selector: "#season-info-bar",
@@ -49,7 +59,7 @@ export class SeasonEditorHelpHelper {
         position: "bottom",
         onEnter: open(SEASON_STANDINGS_CARD),
       },
-      // 6) Points to the season standings and explains briefly what it's showing, with a link to the help center
+      // 7) Points to the season standings and explains briefly what it's showing, with a link to the help center
       {
         targetId: "season-editor-standings",
         selector: "#season-editor-standings",
@@ -58,7 +68,7 @@ export class SeasonEditorHelpHelper {
         position: "left",
         onEnter: open(SEASON_STANDINGS_CARD),
       },
-      // 7) Points to the race points breakdown briefly explaining that it shows the points awarded and allows removing races
+      // 8) Points to the race points breakdown briefly explaining that it shows the points awarded and allows removing races
       {
         targetId: "season-editor-breakdown",
         selector: "#season-editor-breakdown",

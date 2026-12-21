@@ -1105,7 +1105,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   }
 
   getHelpSteps(): GuideStep[] {
-    return getTeamEditorHelpSteps(this.translationService);
+    return getTeamEditorHelpSteps(this.translationService, this.nav);
   }
 
   startHelp() {

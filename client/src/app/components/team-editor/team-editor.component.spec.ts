@@ -1079,15 +1079,16 @@ describe("TeamEditorComponent", () => {
   });
 
   describe("guided help", () => {
-    it("should provide all 7 guide steps in correct order", () => {
+    it("should provide all 8 guide steps in correct order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(7);
+      expect(steps.length).toBe(8);
 
       const targetIds = steps.map((s) => s.targetId);
       expect(targetIds).toEqual([
         undefined,
         "editor-object-nav",
         "edit-track-btn",
+        "team-config-panel",
         "team-profile-panel",
         "team-labels-card",
         "assigned-drivers-section",
@@ -1099,6 +1100,7 @@ describe("TeamEditorComponent", () => {
         undefined,
         "#editor-object-nav",
         "#edit-track-btn",
+        "#team-config-panel",
         "#team-profile-panel",
         "#team-labels-card",
         "#assigned-drivers-section",

@@ -340,6 +340,22 @@ describe("EditorCardNav", () => {
       nav.onScroll({ target: el } as unknown as Event);
       expect(nav.activeSectionId).toBe("a");
     });
+
+    it("highlights a card for guided help without scrolling and pauses scroll-spy", () => {
+      const nav = make({ closedByDefault: ["c"] });
+      nav.activeOptionId = "old";
+      nav.highlightForHelp("c");
+      expect(nav.isOpen("c")).toBeTrue();
+      expect(nav.activeSectionId).toBe("c");
+      expect(nav.activeOptionId).toBeNull();
+      jasmine.clock().tick(1);
+      expect(scrollSpy).not.toHaveBeenCalled();
+
+      inViewSpy.and.returnValue("b");
+      nav.onScroll({ target: el } as unknown as Event);
+      expect(inViewSpy).not.toHaveBeenCalled();
+      expect(nav.activeSectionId).toBe("c");
+    });
   });
 });
 

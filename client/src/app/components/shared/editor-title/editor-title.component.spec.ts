@@ -685,5 +685,19 @@ describe("EditorTitleComponent", () => {
       fixture.detectChanges();
       expect(component.pickerPlaceholder()).toBe("");
     });
+
+    it("keeps #toolbar-container and .toolbar-container exclusively on the editor tools row", () => {
+      fixture.componentRef.setInput("showMainMenu", true);
+      fixture.componentRef.setInput("showEdit", true);
+      fixture.detectChanges();
+
+      const toolbars =
+        fixture.nativeElement.querySelectorAll(".toolbar-container");
+      expect(toolbars.length).toBe(1);
+      expect(q(".header-tools-row #toolbar-container")).toBe(toolbars[0]);
+      expect(toolbars[0].querySelector("#edit-track-btn")).toBeTruthy();
+      expect(q(".header-right #utility-toolbar-container")).toBeTruthy();
+      expect(q(".header-right .toolbar-container")).toBeNull();
+    });
   });
 });

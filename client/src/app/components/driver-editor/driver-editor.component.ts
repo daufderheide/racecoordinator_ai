@@ -1060,6 +1060,7 @@ export class DriverEditorComponent
     return buildDriverEditorHelpSteps({
       translationService: this.translationService,
       expandAudioSection: () => this.openSoundCards(),
+      nav: this.nav,
     });
   }
 

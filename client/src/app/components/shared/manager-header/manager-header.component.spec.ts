@@ -85,6 +85,17 @@ describe("ManagerHeaderComponent", () => {
     fixture.componentRef.setInput("showActions", true);
     fixture.detectChanges();
     expect(toolsRow()).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelectorAll(".toolbar-container").length,
+    ).toBe(1);
+    expect(
+      fixture.nativeElement.querySelector(".header-actions #toolbar-container"),
+    ).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelector(
+        ".header-right #utility-toolbar-container",
+      ),
+    ).toBeTruthy();
 
     fixture.componentRef.setInput("showActions", false);
     fixture.detectChanges();

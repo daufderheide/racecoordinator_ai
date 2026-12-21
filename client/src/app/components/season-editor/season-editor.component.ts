@@ -1084,7 +1084,7 @@ export class SeasonEditorComponent
 
   getHelpSteps(): GuideStep[] {
     return SeasonEditorHelpHelper.getHelpSteps(this.translationService, (id) =>
-      this.nav.setOpen(id, true),
+      this.nav.highlightForHelp(id),
     );
   }
 

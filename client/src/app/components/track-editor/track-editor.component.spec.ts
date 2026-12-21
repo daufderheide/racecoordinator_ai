@@ -900,7 +900,7 @@ describe("TrackEditorComponent", () => {
       component.bartConfigs = [];
       component.dsConfigs = [];
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(6);
+      expect(steps.length).toBe(7);
 
       // Step 0: Welcome Step
       expect(steps[0].title).toBe("TE_HELP_WELCOME_TITLE");
@@ -923,23 +923,29 @@ describe("TrackEditorComponent", () => {
       expect(steps[2].title).toBe("TOOLBAR_HELP_TITLE");
       expect(steps[2].position).toBe("bottom");
 
-      // Step 3: LHS Panel (Track Settings)
-      expect(steps[3].targetId).toBe("track-general-settings");
-      expect(steps[3].selector).toBe("#track-general-settings");
-      expect(steps[3].title).toBe("TE_HELP_LHS_TITLE");
-      expect(steps[3].position).toBe("left");
+      // Step 3: LHS Panel (Name & Navigation)
+      expect(steps[3].targetId).toBe("track-config-panel");
+      expect(steps[3].selector).toBe("#track-config-panel");
+      expect(steps[3].title).toBe("TE_HELP_NAV_TITLE");
+      expect(steps[3].position).toBe("right");
 
-      // Step 4: Lanes Section
-      expect(steps[4].targetId).toBe("lane-editor-section");
-      expect(steps[4].selector).toBe("#lane-editor-section");
-      expect(steps[4].title).toBe("TE_HELP_LANES_TITLE");
+      // Step 4: RHS Panel (Track Settings)
+      expect(steps[4].targetId).toBe("track-general-settings");
+      expect(steps[4].selector).toBe("#track-general-settings");
+      expect(steps[4].title).toBe("TE_HELP_LHS_TITLE");
       expect(steps[4].position).toBe("left");
 
-      // Step 5: Interface List Section
-      expect(steps[5].targetId).toBe("interface-list-section");
-      expect(steps[5].selector).toBe("#interface-list-section");
-      expect(steps[5].title).toBe("TE_HELP_INTERFACE_LIST_TITLE");
+      // Step 5: Lanes Section
+      expect(steps[5].targetId).toBe("lane-editor-section");
+      expect(steps[5].selector).toBe("#lane-editor-section");
+      expect(steps[5].title).toBe("TE_HELP_LANES_TITLE");
       expect(steps[5].position).toBe("left");
+
+      // Step 6: Interface List Section
+      expect(steps[6].targetId).toBe("interface-list-section");
+      expect(steps[6].selector).toBe("#interface-list-section");
+      expect(steps[6].title).toBe("TE_HELP_INTERFACE_LIST_TITLE");
+      expect(steps[6].position).toBe("left");
     });
 
     it("should provide all guide steps in correct order when interfaces are configured", () => {
@@ -961,13 +967,14 @@ describe("TrackEditorComponent", () => {
       component.dsConfigs = [{ name: "DS1", commPort: "COM1", type: 1 } as any];
 
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(11);
+      expect(steps.length).toBe(12);
 
       const targetIds = steps.map((s) => s.targetId);
       expect(targetIds).toEqual([
         undefined,
         "editor-object-nav",
         "edit-track-btn",
+        "track-config-panel",
         "track-general-settings",
         "lane-editor-section",
         "interface-list-section",
@@ -983,6 +990,7 @@ describe("TrackEditorComponent", () => {
         undefined,
         "#editor-object-nav",
         "#edit-track-btn",
+        "#track-config-panel",
         "#track-general-settings",
         "#lane-editor-section",
         "#interface-list-section",
@@ -1017,6 +1025,32 @@ describe("TrackEditorComponent", () => {
 
       const steps = component.getHelpSteps();
       GuideStepTestHelper.verifyGuideStepsExistInDom(fixture, steps);
+    });
+
+    it("highlights Arduino (not Trackmate) on LHS nav during the Arduino help step even when scroll hits bottom", () => {
+      component.arduinoConfigs = [
+        { name: "A1", digitalIds: [], analogIds: [], ledStrings: [] } as any,
+      ];
+      component.trackmateConfigs = [{ name: "T1", lapPinBehaviors: [] } as any];
+      component.nav.setOpen("interface-arduino-0", false);
+      fixture.detectChanges();
+
+      const steps = component.getHelpSteps();
+      const arduinoStep = steps.find(
+        (s) => s.selector === "#interface-arduino-0",
+      );
+      arduinoStep?.onEnter?.();
+      fixture.detectChanges();
+
+      expect(component.nav.isOpen("interface-arduino-0")).toBeTrue();
+      expect(component.nav.activeSectionId).toBe("interface-arduino-0");
+
+      // Simulate scroll handler seeing Trackmate at the bottom right after step scroll
+      const wrapper = fixture.nativeElement.querySelector(
+        ".track-sections-wrapper",
+      ) as HTMLElement;
+      component.nav.onScroll({ target: wrapper } as unknown as Event);
+      expect(component.nav.activeSectionId).toBe("interface-arduino-0");
     });
   });
 
