@@ -9,6 +9,7 @@ import { By } from "@angular/platform-browser";
 import { of, Subject, throwError } from "rxjs";
 import { CustomOptionComponent } from "@app/components/shared/custom-select/custom-select.component";
 import { DataService } from "@app/data.service";
+import { Lane } from "@app/models/lane";
 import { PhidgetConfig } from "@app/models/track";
 import {
   InterfaceStatus,
@@ -46,6 +47,7 @@ describe("PhidgetEditorComponent", () => {
   };
 
   beforeEach(async () => {
+    localStorage.clear();
     eventsSubject = new Subject<any>();
     mockDataService = jasmine.createSpyObj("DataService", [
       "getPhidgetDevices",
@@ -110,7 +112,12 @@ describe("PhidgetEditorComponent", () => {
 
     fixture = TestBed.createComponent(PhidgetEditorComponent);
     componentRef = fixture.componentRef;
-    componentRef.setInput("config", { ...sampleConfig });
+    componentRef.setInput("config", {
+      ...sampleConfig,
+      digitalInIds: [...sampleConfig.digitalInIds],
+      digitalOutIds: [...sampleConfig.digitalOutIds],
+      analogIds: [...sampleConfig.analogIds],
+    });
     componentRef.setInput("interfaceIndex", 0);
     componentRef.setInput("lanes", 4);
     fixture.detectChanges();
@@ -124,7 +131,14 @@ describe("PhidgetEditorComponent", () => {
   it("gives its folding parts ids for the Track Editor menu", () => {
     component.ensureSectionsExpanded();
     fixture.detectChanges();
-    for (const id of ["phidget-main-section-0"]) {
+    for (const id of [
+      "phidget-main-section-0",
+      "phidget-wiring-section-0",
+      "phidget-pin-layout-0",
+      "phidget-inputs-0",
+      "phidget-outputs-0",
+      "phidget-analog-0",
+    ]) {
       expect(fixture.nativeElement.querySelector(`#${id}`))
         .withContext(id)
         .not.toBeNull();
@@ -185,12 +199,12 @@ describe("PhidgetEditorComponent", () => {
     expect(component.getPinAction("out", 2)).toBe("analogled_green");
   });
 
-  it("should not render analog inputs in the template", () => {
+  it("should render analog inputs in the pin grid for boards with analog channels", () => {
     fixture.detectChanges();
     const analogItem = fixture.nativeElement.querySelector(
       "#phidget-analog-item-0-0",
     );
-    expect(analogItem).toBeNull();
+    expect(analogItem).not.toBeNull();
   });
 
   it("should set and retrieve analog input pin behavior correctly", () => {
@@ -384,6 +398,7 @@ describe("PhidgetEditorComponent", () => {
     component.sectionsExpanded = {
       phidget: false,
       main: false,
+      wiring: false,
       pins: false,
       digitalIn: false,
       digitalOut: false,
@@ -391,7 +406,8 @@ describe("PhidgetEditorComponent", () => {
     component.ensureSectionsExpanded();
     expect(component.sectionsExpanded.phidget).toBeTrue();
     expect(component.sectionsExpanded.main).toBeTrue();
-    expect(component.sectionsExpanded.pins).toBeTrue();
+    expect(component.sectionsExpanded.wiring).toBeTrue();
+    expect(component.sectionsExpanded.pins).toBeFalse();
     expect(component.sectionsExpanded.digitalIn).toBeTrue();
     expect(component.sectionsExpanded.digitalOut).toBeTrue();
   });
@@ -803,6 +819,118 @@ describe("PhidgetEditorComponent", () => {
       spyOn(component.remove, "emit");
       component.onRemove();
       expect(component.remove.emit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Behavior Wiring and Board Diagram", () => {
+    it("renders wiring groups, exposes analog pins, and shows assigned pins on the board SVG with lane colors", () => {
+      componentRef.setInput("lanes", [
+        new Lane("l1", "#ffffff", "#e11d48", 10),
+        new Lane("l2", "#ffffff", "#2563eb", 10),
+      ]);
+      componentRef.setInput("config", {
+        ...sampleConfig,
+        digitalInIds: [
+          PinBehavior.BEHAVIOR_LAP_BASE,
+          PinBehavior.BEHAVIOR_CALL_BUTTON,
+        ],
+        digitalOutIds: [PinBehavior.BEHAVIOR_RELAY],
+        analogIds: [PinBehavior.BEHAVIOR_VOLTAGE_LEVEL_BASE],
+      });
+      fixture.detectChanges();
+
+      expect(component.availableAnalogInputPins.length).toBe(8);
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector("#phidget-wiring-section-0")).not.toBeNull();
+      expect(el.querySelector("#phidget-wiring-lap-0")).not.toBeNull();
+      expect(el.querySelector("#phidget-wiring-relay-0")).not.toBeNull();
+
+      const artLabels = Array.from(
+        el.querySelectorAll("app-hw-art .phidget-pin-label"),
+      ).map((n) => ({
+        text: n.textContent?.trim(),
+        fill: n.getAttribute("fill"),
+      }));
+      expect(artLabels).toEqual([
+        { text: "I0", fill: "#e11d48" },
+        { text: "I1", fill: "#a78bfa" },
+        { text: "O0", fill: "#22c55e" },
+        { text: "A0", fill: "#ec4899" },
+      ]);
+
+      const legendTexts = Array.from(
+        el.querySelectorAll(".hw-art-legend span"),
+      ).map((s) => s.textContent?.trim());
+      expect(legendTexts).toEqual([
+        "AE_WIRING_LAP",
+        "AE_WIRING_SECTIONS",
+        "AE_WIRING_PITS",
+        "AE_WIRING_RELAYS",
+        "AE_WIRING_CALL",
+        "AE_WIRING_VOLTAGE",
+        "AE_WIRING_LIGHTS",
+      ]);
+    });
+
+    it("shows only Relay in the legend for a 0/0/4 relay-only Phidget board", () => {
+      component.config().digitalInIds = [];
+      component.config().analogIds = [];
+      component.onDeviceSelectChange("67890_false_0");
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const legendTexts = Array.from(
+        el.querySelectorAll(".hw-art-legend span"),
+      ).map((s) => s.textContent?.trim());
+      expect(legendTexts).toEqual(["AE_WIRING_RELAYS"]);
+    });
+
+    it("keeps the Pin Layout expander collapsed until opened or revealed via outline/search", () => {
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const pinLayoutBody = el.querySelector(
+        "#phidget-pin-layout-0 .pin-layout-body",
+      ) as HTMLElement;
+      expect(component.sectionsExpanded.pins).toBeFalse();
+      expect(pinLayoutBody.hidden).toBeTrue();
+
+      const header = el.querySelector(
+        "#phidget-pin-layout-0 .pin-layout-section-header",
+      ) as HTMLElement;
+      header.click();
+      fixture.detectChanges();
+      expect(component.sectionsExpanded.pins).toBeTrue();
+      expect(pinLayoutBody.hidden).toBeFalse();
+      expect(el.querySelector("#phidget-analog-0")).not.toBeNull();
+
+      component.sectionsExpanded.pins = false;
+      component.revealOption("phidget-outputs-0");
+      fixture.detectChanges();
+      expect(component.sectionsExpanded.pins).toBeTrue();
+      expect(component.sectionsExpanded.digitalOut).toBeTrue();
+    });
+
+    it("toggles the Wiring expander and keeps the wiring component mounted when collapsed", () => {
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const body = el.querySelector(
+        "#phidget-wiring-section-0 > .section-content",
+      ) as HTMLElement;
+      expect(component.sectionsExpanded.wiring).toBeTrue();
+      expect(body.hidden).toBeFalse();
+
+      const header = el.querySelector(
+        "#phidget-wiring-section-0 > .section-header",
+      ) as HTMLElement;
+      header.click();
+      fixture.detectChanges();
+      expect(component.sectionsExpanded.wiring).toBeFalse();
+      expect(body.hidden).toBeTrue();
+
+      component.revealOption("phidget-wiring-section-0");
+      fixture.detectChanges();
+      expect(component.sectionsExpanded.wiring).toBeTrue();
+      expect(body.hidden).toBeFalse();
     });
   });
 });

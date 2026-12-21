@@ -412,8 +412,8 @@ test.describe("Arduino Editor Pin Behavior Dropdown Visuals", () => {
       version: "2.1.0.0",
     });
 
-    // The pin-by-pin grid sits behind "Show every pin".
-    await editor.locator("#arduino-all-pins-0").click();
+    // The pin-by-pin grid sits inside the Pin Layout expander.
+    await editor.locator("#arduino-pin-layout-0 > .section-header").click();
     const trigger = editor.locator("#arduino-digital-selector-22");
     await trigger.click();
 
@@ -446,8 +446,8 @@ test.describe("Arduino Editor Pin Behavior Dropdown Visuals", () => {
       version: "1.0.0.15",
     });
 
-    // The pin-by-pin grid sits behind "Show every pin".
-    await editor.locator("#arduino-all-pins-0").click();
+    // The pin-by-pin grid sits inside the Pin Layout expander.
+    await editor.locator("#arduino-pin-layout-0 > .section-header").click();
     const trigger = editor.locator("#arduino-digital-selector-22");
     await trigger.click();
 

@@ -5038,6 +5038,7 @@
   "AE_WIRING_LIVE": "Live sensor",
   "AE_SHOW_ALL_PINS": "Show every pin",
   "AE_HIDE_ALL_PINS": "Hide the pin list",
+  "AE_PIN_LAYOUT": "Pin Layout",
   "AE_PINS_IN_USE": "{{used}} of {{total}} pins in use",
   "TE_ADD_LANE": "Add lane",
   "TE_SAVED_TITLE": "Saved Tracks",

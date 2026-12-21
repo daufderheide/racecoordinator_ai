@@ -2,6 +2,7 @@ import { EditorNavScroll } from "@app/components/shared/editor-section-nav/edito
 import {
   EditorNavGroup,
   EditorNavOption,
+  EditorTab,
 } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { TranslationService } from "@app/services/translation.service";
 
@@ -200,24 +201,18 @@ export class EditorCardNav {
     const t = this.cfg.translation;
     const first = this.groupList[0]?.labelKey ?? "";
     const lang = t.translate(first);
+    const mapTab = (s: CardNavSection): EditorTab => ({
+      id: s.id,
+      label: s.title ?? t.translate(s.titleKey),
+      ...(s.children?.length ? { children: s.children.map(mapTab) } : {}),
+    });
     if (this.cache?.lang !== lang) {
       this.cache = {
         lang,
         groups: this.groupList.map((g) => ({
           id: g.id,
           label: t.translate(g.labelKey),
-          items: g.sections.map((s) => ({
-            id: s.id,
-            label: s.title ?? t.translate(s.titleKey),
-            ...(s.children?.length
-              ? {
-                  children: s.children.map((c) => ({
-                    id: c.id,
-                    label: c.title ?? t.translate(c.titleKey),
-                  })),
-                }
-              : {}),
-          })),
+          items: g.sections.map(mapTab),
         })),
         options: this.cfg.options?.() ?? [],
       };

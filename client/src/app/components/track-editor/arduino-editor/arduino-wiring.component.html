@@ -3,42 +3,39 @@
     <div
       class="wire-group"
       [class.folded]="isFolded(group)"
-      [id]="'arduino-wiring-' + group.key + '-' + host().index()"
-      [attr.data-testid]="'arduino-wiring-' + group.key"
+      [id]="
+        (host().wiringPrefix?.() ?? 'arduino-wiring') +
+        '-' +
+        group.key +
+        '-' +
+        host().index()
+      "
+      [attr.data-testid]="
+        (host().wiringPrefix?.() ?? 'arduino-wiring') + '-' + group.key
+      "
     >
-      @if (group.optional) {
-        <button
-          type="button"
-          class="wire-group-toggle"
-          [attr.aria-expanded]="!isFolded(group)"
-          [attr.data-testid]="'arduino-wiring-toggle-' + group.key"
-          (click)="toggleFold(group)"
-        >
-          <h5>
-            <span class="material-icons" aria-hidden="true">{{
-              group.icon
-            }}</span
-            ><span
-              class="wire-title-text"
-              [title]="group.titleKey | translate"
-              >{{ group.titleKey | translate }}</span
-            >
-            @if (group.used > 0) {
-              <span class="wire-used">{{ group.used }}</span>
-            }
-            <span class="material-icons wire-chevron" aria-hidden="true">{{
-              isFolded(group) ? "expand_more" : "expand_less"
-            }}</span>
-          </h5>
-        </button>
-      } @else {
+      <button
+        type="button"
+        class="wire-group-toggle"
+        [attr.aria-expanded]="!isFolded(group)"
+        [attr.data-testid]="
+          (host().wiringPrefix?.() ?? 'arduino-wiring') + '-toggle-' + group.key
+        "
+        (click)="toggleFold(group)"
+      >
         <h5>
           <span class="material-icons" aria-hidden="true">{{ group.icon }}</span
           ><span class="wire-title-text" [title]="group.titleKey | translate">{{
             group.titleKey | translate
           }}</span>
+          @if (group.used > 0) {
+            <span class="wire-used">{{ group.used }}</span>
+          }
+          <span class="material-icons wire-chevron" aria-hidden="true">{{
+            isFolded(group) ? "expand_more" : "expand_less"
+          }}</span>
         </h5>
-      }
+      </button>
       @if (!isFolded(group)) {
         @for (row of group.rows; track row.key) {
           <div class="wire-row">
@@ -66,7 +63,11 @@
               [disabled]="!host().isEditMode()"
               [ngModel]="row.current"
               (ngModelChange)="setPin(row, $event)"
-              [attr.data-testid]="'arduino-wiring-pin-' + row.key"
+              [attr.data-testid]="
+                (host().wiringPrefix?.() ?? 'arduino-wiring') +
+                '-pin-' +
+                row.key
+              "
             >
               @for (opt of row.options; track opt.value) {
                 <app-custom-option [value]="opt.value">{{

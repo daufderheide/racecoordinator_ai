@@ -261,4 +261,13 @@ describe("EditorSectionComponent help icon", () => {
     fixture.detectChanges();
     expect(btn()).toBeNull();
   });
+
+  it("does not fold the card when clicking inside header-actions", () => {
+    const badges = fixture.nativeElement.querySelector(
+      ".card-badges",
+    ) as HTMLElement;
+    badges.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.expanded).toBeTrue();
+  });
 });

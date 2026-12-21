@@ -135,6 +135,11 @@
   color: #94a3b8;
 }
 
+.section-nav-item.section-nav-grandchild {
+  padding-left: 42px;
+  font-size: 0.7rem;
+}
+
 .section-nav-item.section-nav-child.active {
   color: #ffffff;
 }

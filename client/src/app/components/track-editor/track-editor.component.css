@@ -691,6 +691,16 @@
   padding: 0;
 }
 
+.interface-remove-btn.action-btn.danger.small:disabled {
+  color: #64748b;
+  opacity: 0.45;
+  cursor: not-allowed !important;
+}
+
+.interface-remove-btn.action-btn.danger.small .material-icons {
+  pointer-events: none;
+}
+
 .interface-remove-btn.action-btn.danger.small:hover:not(:disabled) {
   background: rgba(239, 68, 68, 0.15);
   border-color: rgba(239, 68, 68, 0.3);
@@ -910,9 +920,10 @@
   }
 }
 
-/* Looking at every pin works in view mode too */
+/* Looking at every pin and toggling behavior expanders works in view mode too */
 .preview-panel.read-only ::ng-deep .all-pins-row,
-.preview-panel.read-only ::ng-deep .all-pins-row button {
+.preview-panel.read-only ::ng-deep .all-pins-row button,
+.preview-panel.read-only ::ng-deep .wire-group-toggle {
   pointer-events: auto !important;
   opacity: 1;
   cursor: pointer !important;

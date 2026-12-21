@@ -172,6 +172,7 @@ export class TrackEditorHelpHelper {
           firstArduino.sectionsExpanded = {
             arduino: true,
             main: false,
+            wiring: false,
             digital: false,
             analog: false,
             voltage: false,
@@ -230,6 +231,7 @@ export class TrackEditorHelpHelper {
           firstPhidget.sectionsExpanded = {
             phidget: true,
             main: false,
+            wiring: false,
             pins: false,
             digitalIn: false,
             digitalOut: false,

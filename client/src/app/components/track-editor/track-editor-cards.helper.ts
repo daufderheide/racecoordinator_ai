@@ -64,6 +64,14 @@ const INTERFACE_PARTS: Record<InterfaceKind, (n: number) => CardNavSection[]> =
       { id: `arduino-main-section-${n}`, titleKey: "AE_MAIN_HEADER" },
       { id: `arduino-wiring-section-${n}`, titleKey: "AE_WIRING" },
       {
+        id: `arduino-pin-layout-${n}`,
+        titleKey: "AE_PIN_LAYOUT",
+        children: [
+          { id: `arduino-digital-${n}`, titleKey: "AE_DIGITAL_PINS" },
+          { id: `arduino-analog-${n}`, titleKey: "AE_ANALOG_PINS" },
+        ],
+      },
+      {
         id: `arduino-voltage-section-${n}`,
         titleKey: "AE_VOLTAGE_CONFIG_HEADER",
       },
@@ -75,8 +83,16 @@ const INTERFACE_PARTS: Record<InterfaceKind, (n: number) => CardNavSection[]> =
     ],
     phidget: (n) => [
       { id: `phidget-main-section-${n}`, titleKey: "PHIDGET_MAIN_HEADER" },
-      { id: `phidget-inputs-${n}`, titleKey: "PHIDGET_DIGITAL_INPUTS" },
-      { id: `phidget-outputs-${n}`, titleKey: "PHIDGET_DIGITAL_OUTPUTS" },
+      { id: `phidget-wiring-section-${n}`, titleKey: "AE_WIRING" },
+      {
+        id: `phidget-pin-layout-${n}`,
+        titleKey: "AE_PIN_LAYOUT",
+        children: [
+          { id: `phidget-inputs-${n}`, titleKey: "PHIDGET_DIGITAL_INPUTS" },
+          { id: `phidget-outputs-${n}`, titleKey: "PHIDGET_DIGITAL_OUTPUTS" },
+          { id: `phidget-analog-${n}`, titleKey: "PHIDGET_ANALOG_INPUTS" },
+        ],
+      },
     ],
     bart: (n) => [
       { id: `bart-main-section-${n}`, titleKey: "BART_MAIN_HEADER" },

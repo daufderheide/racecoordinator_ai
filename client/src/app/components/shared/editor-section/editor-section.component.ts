@@ -100,15 +100,19 @@ export class EditorSectionComponent {
     ]);
   }
 
-  onHeaderClick(_event: MouseEvent) {
+  onHeaderClick(event: MouseEvent) {
     if (this.disabled() || !this.collapsible()) return;
     if (this.switchable() && !this.enabled()) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("button, .card-badges")) return;
     this.toggleSection();
   }
 
   onKeydown(e: Event) {
     if (this.disabled() || !this.collapsible()) return;
     if (this.switchable() && !this.enabled()) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("button, .card-badges")) return;
     e.preventDefault();
     this.toggleSection();
   }

@@ -4,21 +4,38 @@ import { TranslationService } from "@app/services/translation.service";
 
 import { getPinAction, PinGroup } from "./arduino-pin.helper";
 
-/** What the wiring view needs from the Arduino editor. */
+/** What the wiring view needs from the interface editor (Arduino or Phidget). */
 export interface ArduinoWiringHost {
-  config(): ArduinoConfig | null | undefined;
+  config(): any;
   lanes(): Lane[];
   isEditMode(): boolean;
-  /** Which Arduino on the track (0-based); makes the element ids unique. */
+  /** Which board on the track (0-based); makes the element ids unique. */
   index(): number;
   availablePins: number[];
   availableAnalogPins: number[];
   /** False when the sketch on the board is too old for RGB LED strings. */
   supportsRgbLeds?: boolean;
+  /** Optional flat pin list for boards with custom pin banks (e.g. Phidget). */
+  wiringPins?: () => WiringPinDescriptor[];
+  /** Element id prefix; defaults to "arduino-wiring". */
+  wiringPrefix?: () => string;
+  /** Optional cache key overriding default Arduino config array checks. */
+  wiringCacheKey?: () => string;
   getPinBehavior(isDigital: boolean, pin: number): number;
   setPinAction(isDigital: boolean, pin: number, action: string): void;
   isPinActive(isDigital: boolean, pin: number): boolean;
   getFilteredActions(isDigital: boolean, pin: number): PinGroup[];
+}
+
+export interface WiringPinDescriptor {
+  value: string;
+  label: string;
+  /** Short label rendered on the board SVG; defaults to `label`. */
+  artLabel?: string;
+  behavior: number;
+  active: boolean;
+  actions: PinGroup[];
+  setAction: (action: string) => void;
 }
 
 export interface PinRef {
@@ -85,6 +102,22 @@ export function allPins(host: ArduinoWiringHost): PinRef[] {
   ];
 }
 
+/** Normalized pin descriptors across Arduino and other hardware interfaces. */
+export function resolvedPins(host: ArduinoWiringHost): WiringPinDescriptor[] {
+  if (host.wiringPins) {
+    return host.wiringPins();
+  }
+  return allPins(host).map((ref) => ({
+    value: pinValue(ref),
+    label: pinLabel(ref),
+    behavior: host.getPinBehavior(ref.isDigital, ref.pin),
+    active: host.isPinActive(ref.isDigital, ref.pin),
+    actions: host.getFilteredActions(ref.isDigital, ref.pin),
+    setAction: (action: string) =>
+      host.setPinAction(ref.isDigital, ref.pin, action),
+  }));
+}
+
 /** The pins doing a job, in board order. */
 export function pinsDoing(host: ArduinoWiringHost, job: string): PinRef[] {
   return allPins(host).filter(
@@ -107,13 +140,13 @@ export function retargetLedString(
 
 /** Builds the wiring groups: one picker per job, grouped by kind. */
 export class WiringBuilder {
-  private readonly pins: PinRef[];
+  private readonly pins: WiringPinDescriptor[];
 
   constructor(
     private readonly host: ArduinoWiringHost,
     private readonly t: TranslationService,
   ) {
-    this.pins = allPins(host);
+    this.pins = resolvedPins(host);
   }
 
   build(): WireGroup[] {
@@ -246,13 +279,13 @@ export class WiringBuilder {
   /** One row per pin doing the job, and an empty row to add another pin. */
   private multiRows(job: string, nameKey: string): WireRow[] {
     const name = this.t.translate(nameKey);
-    const used = pinsDoing(this.host, job);
-    const rows = used.map((ref, i) =>
+    const used = this.pins.filter((p) => getPinAction(p.behavior) === job);
+    const rows = used.map((desc, i) =>
       this.row(
         job,
         { badge: `${i + 1}`, name, color: null, fg: null },
-        ref,
-        `${job}:${pinValue(ref)}`,
+        desc,
+        `${job}:${desc.value}`,
       ),
     );
     const full =
@@ -279,32 +312,35 @@ export class WiringBuilder {
   private row(
     job: string,
     look: Pick<WireRow, "badge" | "name" | "color" | "fg">,
-    current: PinRef | null | undefined = undefined,
+    current: WiringPinDescriptor | null | undefined = undefined,
     key = job,
   ): WireRow {
     const pin =
-      current === undefined ? (pinsDoing(this.host, job)[0] ?? null) : current;
-    const currentValue = pin ? pinValue(pin) : "";
+      current === undefined
+        ? (this.pins.find((p) => getPinAction(p.behavior) === job) ?? null)
+        : current;
+    const currentValue = pin ? pin.value : "";
     const options: PinOption[] = [
       { value: "", label: this.t.translate("AE_WIRING_NONE") },
     ];
-    for (const ref of this.pins) {
-      const value = pinValue(ref);
+    for (const desc of this.pins) {
+      const value = desc.value;
       if (value === currentValue) {
-        options.push({ value, label: pinLabel(ref) });
+        options.push({ value, label: desc.label });
         continue;
       }
-      if (this.canDo(ref, job)) options.push({ value, label: pinLabel(ref) });
+      if (this.canDo(desc, job)) {
+        options.push({ value, label: desc.label });
+      }
     }
     return { key, job, ...look, current: currentValue, options };
   }
 
   /** A free pin that offers the job (and the job is not switched off). */
-  private canDo(ref: PinRef, job: string): boolean {
-    const behavior = this.host.getPinBehavior(ref.isDigital, ref.pin);
-    if (getPinAction(behavior) !== "") return false; // pin busy
-    return this.host
-      .getFilteredActions(ref.isDigital, ref.pin)
-      .some((g) => g.actions.some((a) => a.value === job && !a.disabled));
+  private canDo(desc: WiringPinDescriptor, job: string): boolean {
+    if (getPinAction(desc.behavior) !== "") return false; // pin busy
+    return desc.actions.some((g) =>
+      g.actions.some((a) => a.value === job && !a.disabled),
+    );
   }
 }

@@ -5038,6 +5038,7 @@
   "AE_WIRING_LIVE": "Live-Sensor",
   "AE_SHOW_ALL_PINS": "Alle Pins zeigen",
   "AE_HIDE_ALL_PINS": "Pinliste ausblenden",
+  "AE_PIN_LAYOUT": "Pinbelegung",
   "AE_PINS_IN_USE": "{{used}} von {{total}} Pins belegt",
   "TE_ADD_LANE": "Spur hinzufügen",
   "TE_SAVED_TITLE": "Gespeicherte Bahnen",

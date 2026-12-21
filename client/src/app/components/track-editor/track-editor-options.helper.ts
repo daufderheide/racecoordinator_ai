@@ -78,24 +78,11 @@ const ARDUINO_DEFS: InterfaceDefs = (n) => [
     labelKey: "AE_ACTIVE_LOW_ANALOG_LEDS",
     hintKey: MAIN,
   },
-  wiring(n, "lap", "AE_WIRING_LAP", ["AE_BEHAVIOR_GROUP_LAP"]),
-  wiring(n, "segment", "AE_WIRING_SECTIONS", ["AE_BEHAVIOR_GROUP_SEGMENT"]),
-  wiring(n, "pit", "AE_WIRING_PITS", [
-    "AE_BEHAVIOR_GROUP_PIT",
-    "AE_WIRING_PIT_IN",
-    "AE_WIRING_PIT_OUT",
+  ...wiringDefs("arduino-wiring", n),
+  wiring("arduino-wiring", n, "rgb", "AE_WIRING_RGB", [
+    "AE_PIN_LED_RGB_STRING",
   ]),
-  wiring(n, "relay", "AE_WIRING_RELAYS", ["AE_BEHAVIOR_GROUP_RELAY"]),
-  wiring(n, "call", "AE_WIRING_CALL", ["AE_BEHAVIOR_GROUP_CALLBUTTON"]),
-  wiring(n, "voltage", "AE_WIRING_VOLTAGE", ["AE_BEHAVIOR_GROUP_VOLTAGE"]),
-  wiring(n, "lights", "AE_WIRING_LIGHTS", [
-    "AE_BEHAVIOR_GROUP_ANALOG_LED",
-    "AE_PIN_ANALOG_LED_GREEN_FLAG",
-    "AE_PIN_ANALOG_LED_YELLOW_FLAG",
-    "AE_WIRING_HEAT_LEADER",
-  ]),
-  wiring(n, "rgb", "AE_WIRING_RGB", ["AE_PIN_LED_RGB_STRING"]),
-  wiring(n, "reserved", "AE_WIRING_RESERVED", [
+  wiring("arduino-wiring", n, "reserved", "AE_WIRING_RESERVED", [
     "AE_PIN_RESERVED",
     "AE_WIRING_RESERVED_ROW",
   ]),
@@ -117,21 +104,49 @@ const ARDUINO_DEFS: InterfaceDefs = (n) => [
     ],
   },
   {
-    id: `arduino-all-pins-${n}`,
-    labelKey: "AE_SHOW_ALL_PINS",
+    id: `arduino-pin-layout-${n}`,
+    labelKey: "AE_PIN_LAYOUT",
     hintKey: WIRING,
     keywordKeys: ["AE_DIGITAL_PINS", "AE_ANALOG_PINS"],
   },
 ];
 
+function wiringDefs(prefix: string, n: number): TrackOptionDef[] {
+  return [
+    wiring(prefix, n, "lap", "AE_WIRING_LAP", ["AE_BEHAVIOR_GROUP_LAP"]),
+    wiring(prefix, n, "segment", "AE_WIRING_SECTIONS", [
+      "AE_BEHAVIOR_GROUP_SEGMENT",
+    ]),
+    wiring(prefix, n, "pit", "AE_WIRING_PITS", [
+      "AE_BEHAVIOR_GROUP_PIT",
+      "AE_WIRING_PIT_IN",
+      "AE_WIRING_PIT_OUT",
+    ]),
+    wiring(prefix, n, "relay", "AE_WIRING_RELAYS", ["AE_BEHAVIOR_GROUP_RELAY"]),
+    wiring(prefix, n, "call", "AE_WIRING_CALL", [
+      "AE_BEHAVIOR_GROUP_CALLBUTTON",
+    ]),
+    wiring(prefix, n, "voltage", "AE_WIRING_VOLTAGE", [
+      "AE_BEHAVIOR_GROUP_VOLTAGE",
+    ]),
+    wiring(prefix, n, "lights", "AE_WIRING_LIGHTS", [
+      "AE_BEHAVIOR_GROUP_ANALOG_LED",
+      "AE_PIN_ANALOG_LED_GREEN_FLAG",
+      "AE_PIN_ANALOG_LED_YELLOW_FLAG",
+      "AE_WIRING_HEAT_LEADER",
+    ]),
+  ];
+}
+
 function wiring(
+  prefix: string,
   n: number,
   key: string,
   labelKey: string,
   keywordKeys: string[],
 ): TrackOptionDef {
   return {
-    id: `arduino-wiring-${key}-${n}`,
+    id: `${prefix}-${key}-${n}`,
     labelKey,
     hintKey: WIRING,
     keywordKeys,
@@ -198,8 +213,17 @@ const PHIDGET_DEFS: InterfaceDefs = (n) => [
     labelKey: "PHIDGET_ACTIVE_LOW_ANALOG_LEDS",
     hintKey: "PHIDGET_MAIN_HEADER",
   },
-  { id: `phidget-inputs-${n}`, labelKey: "PHIDGET_DIGITAL_INPUTS" },
-  { id: `phidget-outputs-${n}`, labelKey: "PHIDGET_DIGITAL_OUTPUTS" },
+  ...wiringDefs("phidget-wiring", n),
+  {
+    id: `phidget-pin-layout-${n}`,
+    labelKey: "AE_PIN_LAYOUT",
+    hintKey: WIRING,
+    keywordKeys: [
+      "PHIDGET_DIGITAL_INPUTS",
+      "PHIDGET_DIGITAL_OUTPUTS",
+      "PHIDGET_ANALOG_INPUTS",
+    ],
+  },
 ];
 
 const BART_DEFS: InterfaceDefs = (n) => [

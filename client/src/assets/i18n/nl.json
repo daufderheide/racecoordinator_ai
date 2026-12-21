@@ -5038,6 +5038,7 @@
   "AE_WIRING_LIVE": "Live sensor",
   "AE_SHOW_ALL_PINS": "Toon alle pinnen",
   "AE_HIDE_ALL_PINS": "Verberg de pinlijst",
+  "AE_PIN_LAYOUT": "Pin-indeling",
   "AE_PINS_IN_USE": "{{used}} van {{total}} pinnen in gebruik",
   "TE_ADD_LANE": "Rijbaan toevoegen",
   "TE_SAVED_TITLE": "Opgeslagen banen",

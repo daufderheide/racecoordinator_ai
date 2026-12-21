@@ -346,11 +346,15 @@
                 (toggle)="nav.setOpen('interface-arduino-' + i, $event)"
               >
                 <button
+                  type="button"
                   header-actions
                   [id]="'interface-arduino-remove-' + i"
                   class="action-btn danger small interface-remove-btn"
                   [disabled]="!isEditMode"
-                  (click)="removeArduinoConfig(i); $event.stopPropagation()"
+                  (click)="
+                    isEditMode && removeArduinoConfig(i);
+                    $event.stopPropagation()
+                  "
                   [title]="'TM_DELETE' | translate"
                 >
                   <span class="material-icons">delete</span>
@@ -384,11 +388,15 @@
                 (toggle)="nav.setOpen('interface-trackmate-' + i, $event)"
               >
                 <button
+                  type="button"
                   header-actions
                   [id]="'interface-trackmate-remove-' + i"
                   class="action-btn danger small interface-remove-btn"
                   [disabled]="!isEditMode"
-                  (click)="removeTrackmateConfig(i); $event.stopPropagation()"
+                  (click)="
+                    isEditMode && removeTrackmateConfig(i);
+                    $event.stopPropagation()
+                  "
                   [title]="'TM_DELETE' | translate"
                 >
                   <span class="material-icons">delete</span>
@@ -421,11 +429,15 @@
                 (toggle)="nav.setOpen('interface-phidget-' + i, $event)"
               >
                 <button
+                  type="button"
                   header-actions
                   [id]="'interface-phidget-remove-' + i"
                   class="action-btn danger small interface-remove-btn"
                   [disabled]="!isEditMode"
-                  (click)="removePhidgetConfig(i); $event.stopPropagation()"
+                  (click)="
+                    isEditMode && removePhidgetConfig(i);
+                    $event.stopPropagation()
+                  "
                   [title]="'TM_DELETE' | translate"
                 >
                   <span class="material-icons">delete</span>
@@ -434,7 +446,7 @@
                   <app-phidget-editor
                     [config]="config"
                     [allPhidgetConfigs]="phidgetConfigs"
-                    [lanes]="lanes.length"
+                    [lanes]="lanes"
                     [isEditMode]="isEditMode"
                     [embedded]="true"
                     [interfaceIndex]="
@@ -464,11 +476,14 @@
                   >ALPHA</span
                 >
                 <button
+                  type="button"
                   header-actions
                   [id]="'interface-bart-remove-' + i"
                   class="action-btn danger small interface-remove-btn"
                   [disabled]="!isEditMode"
-                  (click)="removeBartConfig(i); $event.stopPropagation()"
+                  (click)="
+                    isEditMode && removeBartConfig(i); $event.stopPropagation()
+                  "
                   [title]="'TM_DELETE' | translate"
                 >
                   <span class="material-icons">delete</span>
@@ -505,11 +520,14 @@
                 (toggle)="nav.setOpen('interface-ds-' + i, $event)"
               >
                 <button
+                  type="button"
                   header-actions
                   [id]="'interface-ds-remove-' + i"
                   class="action-btn danger small interface-remove-btn"
                   [disabled]="!isEditMode"
-                  (click)="removeDsConfig(i); $event.stopPropagation()"
+                  (click)="
+                    isEditMode && removeDsConfig(i); $event.stopPropagation()
+                  "
                   [title]="'TM_DELETE' | translate"
                 >
                   <span class="material-icons">delete</span>

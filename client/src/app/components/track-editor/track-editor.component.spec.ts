@@ -1526,6 +1526,34 @@ describe("TrackEditorComponent", () => {
       expect(initSpy).not.toHaveBeenCalled();
     });
 
+    it("removes an interface when clicking the header trashcan in edit mode and keeps expander state when read-only", () => {
+      component.isLoading = false;
+      component.isEditMode = false;
+      component.addPhidgetConfig();
+      fixture.detectChanges();
+
+      const btn = fixture.nativeElement.querySelector(
+        "#interface-phidget-remove-0",
+      ) as HTMLButtonElement;
+      const icon = btn.querySelector(".material-icons") as HTMLElement;
+      expect(btn.disabled).toBeTrue();
+      expect(getComputedStyle(btn).color).toBe("rgb(100, 116, 139)");
+
+      const wasOpen = component.nav.isOpen("interface-phidget-0");
+      btn.click();
+      icon.click();
+      fixture.detectChanges();
+      expect(component.phidgetConfigs.length).toBe(1);
+      expect(component.nav.isOpen("interface-phidget-0")).toBe(wasOpen);
+
+      component.isEditMode = true;
+      fixture.detectChanges();
+      expect(btn.disabled).toBeFalse();
+      btn.click();
+      fixture.detectChanges();
+      expect(component.phidgetConfigs.length).toBe(0);
+    });
+
     describe("Track Scale and Decimal Lane Length", () => {
       it("should update track scale and mark change on onTrackScaleChange", () => {
         spyOn(component, "onInputChange");

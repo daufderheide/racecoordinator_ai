@@ -60,6 +60,23 @@
           <rect class="ln" x="230" y="74" width="50" height="44" rx="4" />
           <path class="ln ok dash" d="M202 54v92M308 54v92" />
           <path class="ln" d="M150 100h40" />
+          @for (p of phidgetPins(); track $index) {
+            <circle
+              [attr.cx]="p.cx"
+              [attr.cy]="p.cy"
+              r="4.5"
+              [attr.fill]="p.color"
+            />
+            <text
+              class="pin-label phidget-pin-label"
+              [attr.x]="p.tx"
+              [attr.y]="p.cy + 3"
+              [attr.text-anchor]="p.anchor"
+              [attr.fill]="p.color"
+            >
+              {{ p.label }}
+            </text>
+          }
           <text class="brand" x="170" y="190" text-anchor="middle">
             PHIDGET
           </text>

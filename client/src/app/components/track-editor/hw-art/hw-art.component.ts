@@ -43,4 +43,21 @@ export class HwArtComponent {
       .slice(0, 8)
       .map((l, i) => ({ ...l, x: 180 + i * 22 })),
   );
+
+  /** Phidget terminal strip pins (up to 6 on each side of the I/O board, 12 max). */
+  readonly phidgetPins = computed(() =>
+    this.lights()
+      .slice(0, 12)
+      .map((l, i) => {
+        const right = i >= 6;
+        const row = right ? i - 6 : i;
+        return {
+          ...l,
+          cx: right ? 308 : 202,
+          cy: 58 + row * 16,
+          tx: right ? 299 : 211,
+          anchor: right ? "end" : "start",
+        };
+      }),
+  );
 }

@@ -88,6 +88,7 @@ describe("track-editor-cards.helper", () => {
       expect(arduino.children?.map((c) => c.titleKey)).toEqual([
         "AE_MAIN_HEADER",
         "AE_WIRING",
+        "AE_PIN_LAYOUT",
         "AE_VOLTAGE_CONFIG_HEADER",
         "AE_RGB_LED_CONFIG",
       ]);
@@ -120,18 +121,25 @@ describe("track-editor-cards.helper", () => {
       expect(parts["interface-arduino-1"].map((p) => p.id)).toEqual([
         "arduino-main-section-1",
         "arduino-wiring-section-1",
+        "arduino-pin-layout-1",
         "arduino-voltage-section-1",
         "arduino-led-section-1",
       ]);
+      expect(
+        parts["interface-arduino-1"][2].children?.map((c) => c.id),
+      ).toEqual(["arduino-digital-1", "arduino-analog-1"]);
       expect(parts["interface-trackmate-0"].map((p) => p.id)).toEqual([
         "trakmate-main-section-2",
         "trakmate-pins-2",
       ]);
       expect(parts["interface-phidget-0"].map((p) => p.id)).toEqual([
         "phidget-main-section-3",
-        "phidget-inputs-3",
-        "phidget-outputs-3",
+        "phidget-wiring-section-3",
+        "phidget-pin-layout-3",
       ]);
+      expect(
+        parts["interface-phidget-0"][2].children?.map((c) => c.id),
+      ).toEqual(["phidget-inputs-3", "phidget-outputs-3", "phidget-analog-3"]);
       expect(parts["interface-bart-0"].map((p) => p.id)).toEqual([
         "bart-main-section-4",
         "bart-sensors-4",

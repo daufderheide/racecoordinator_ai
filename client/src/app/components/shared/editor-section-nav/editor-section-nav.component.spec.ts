@@ -474,4 +474,58 @@ describe("EditorSectionNavComponent parts under a section", () => {
       "Wiring",
     ]);
   });
+
+  it("renders, emits, and filters nested sub-expanders inside a child item", () => {
+    fixture.componentRef.setInput("groups", [
+      {
+        id: "hardware",
+        label: "Hardware",
+        items: [
+          {
+            id: "interface-arduino-0",
+            label: "Arduino 1",
+            children: [
+              {
+                id: "arduino-pin-layout-0",
+                label: "Pin Layout",
+                children: [
+                  { id: "arduino-digital-0", label: "Digital Pins" },
+                  { id: "arduino-analog-0", label: "Analog Pins" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+    fixture.detectChanges();
+
+    const sub = fixture.nativeElement.querySelector(
+      "[data-child='arduino-digital-0']",
+    ) as HTMLButtonElement;
+    expect(sub).not.toBeNull();
+    expect(sub.classList.contains("section-nav-grandchild")).toBeTrue();
+
+    const picked: EditorNavOption[] = [];
+    component.optionClicked.subscribe((o) => picked.push(o));
+    sub.click();
+    expect(picked).toEqual([
+      {
+        id: "arduino-digital-0",
+        sectionId: "interface-arduino-0",
+        label: "Digital Pins",
+      },
+    ]);
+
+    const input = fixture.nativeElement.querySelector(
+      "#editor-section-nav-search",
+    ) as HTMLInputElement;
+    input.value = "digital";
+    input.dispatchEvent(new Event("input"));
+    fixture.detectChanges();
+    expect(children().map((c) => c.textContent?.trim())).toEqual([
+      "Pin Layout",
+      "Digital Pins",
+    ]);
+  });
 });

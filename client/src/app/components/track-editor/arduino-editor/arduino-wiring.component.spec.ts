@@ -129,6 +129,32 @@ describe("ArduinoWiringComponent", () => {
       ]);
     });
 
+    it("colours segments, pits, voltage, analog LEDs, and RGB LED strings distinctly", () => {
+      host.behaviors = {
+        d2: PinBehavior.BEHAVIOR_SEGMENT_BASE,
+        d3: PinBehavior.BEHAVIOR_PIT_IN_BASE,
+        d4: (PinBehavior as any).BEHAVIOR_LED_RGB_STRING,
+        a0: PinBehavior.BEHAVIOR_VOLTAGE_LEVEL_BASE,
+        a1: (PinBehavior as any).BEHAVIOR_ANALOG_LED_YELLOW_FLAG,
+      };
+      expect(component.lights()).toEqual([
+        { label: "D2", color: "#f97316" },
+        { label: "D3", color: "#facc15" },
+        { label: "D4", color: "#2dd4bf" },
+        { label: "A0", color: "#ec4899" },
+        { label: "A1", color: "#38bdf8" },
+      ]);
+    });
+
+    it("builds legend items for each configurable behavior group and skips reserved", () => {
+      expect(component.legendItems()).toEqual([
+        { key: "lap", titleKey: "AE_WIRING_LAP", color: "#ef4444" },
+        { key: "relay", titleKey: "AE_WIRING_RELAYS", color: "#22c55e" },
+        { key: "call", titleKey: "AE_WIRING_CALL", color: "#a78bfa" },
+        { key: "lights", titleKey: "AE_WIRING_LIGHTS", color: "#38bdf8" },
+      ]);
+    });
+
     it("falls back to the default colour for a lap sensor without a lane", () => {
       host.behaviors = { d2: PinBehavior.BEHAVIOR_LAP_BASE + 5 };
       expect(component.lights()).toEqual([{ label: "D2", color: "#38bdf8" }]);
@@ -300,6 +326,28 @@ describe("ArduinoWiringComponent", () => {
       fixture.detectChanges();
       expect(component.isFolded(group("reserved"))).toBeTrue();
     });
+
+    it("renders toggle expanders for every behavior group including main groups", () => {
+      for (const g of component.groups()) {
+        const toggle = el.querySelector<HTMLButtonElement>(
+          `[data-testid='arduino-wiring-toggle-${g.key}']`,
+        );
+        expect(toggle).withContext(g.key).not.toBeNull();
+      }
+
+      const lapToggle = el.querySelector<HTMLButtonElement>(
+        "[data-testid='arduino-wiring-toggle-lap']",
+      )!;
+      expect(lapToggle.getAttribute("aria-expanded")).toBe("true");
+      lapToggle.click();
+      fixture.detectChanges();
+      expect(component.isFolded(group("lap"))).toBeTrue();
+      expect(lapToggle.getAttribute("aria-expanded")).toBe("false");
+      lapToggle.click();
+      fixture.detectChanges();
+      expect(component.isFolded(group("lap"))).toBeFalse();
+      expect(lapToggle.getAttribute("aria-expanded")).toBe("true");
+    });
   });
 
   describe("RGB LED strings", () => {
@@ -402,6 +450,73 @@ describe("ArduinoWiringComponent", () => {
       for (const t of titles) {
         expect(t.getAttribute("title")).toBe(t.textContent!.trim());
       }
+    });
+  });
+
+  describe("custom wiring descriptors (Phidget banks)", () => {
+    it("supports wiringPins, wiringPrefix, wiringCacheKey, and artLabel", () => {
+      const setSpy = jasmine.createSpy("setAction");
+      const customHost: ArduinoWiringHost = {
+        ...host,
+        availablePins: [],
+        availableAnalogPins: [],
+        wiringPrefix: () => "phidget-wiring",
+        wiringCacheKey: () => "phidget-key",
+        wiringPins: () => [
+          {
+            value: "in0",
+            label: "In 0",
+            artLabel: "I0",
+            behavior: PinBehavior.BEHAVIOR_LAP_BASE,
+            active: true,
+            actions: [
+              {
+                key: "g",
+                label: "G",
+                actions: [
+                  { value: "", label: "None" },
+                  { value: "lap_0", label: "Lane 1 Lap" },
+                ],
+              },
+            ],
+            setAction: setSpy,
+          },
+          {
+            value: "out0",
+            label: "Out 0",
+            artLabel: "O0",
+            behavior: PinBehavior.BEHAVIOR_UNUSED,
+            active: false,
+            actions: [
+              {
+                key: "g",
+                label: "G",
+                actions: [
+                  { value: "", label: "None" },
+                  { value: "master_relay", label: "Main Relay" },
+                ],
+              },
+            ],
+            setAction: setSpy,
+          },
+        ],
+      };
+
+      fixture.componentRef.setInput("host", customHost);
+      fixture.detectChanges();
+
+      expect(component.lights()).toEqual([{ label: "I0", color: "#ff0000" }]);
+      expect(component.totalPins()).toBe(2);
+      expect(
+        el.querySelector("[data-testid='phidget-wiring-lap']"),
+      ).not.toBeNull();
+      expect(
+        el.querySelector("[data-testid='phidget-wiring-pin-master_relay']"),
+      ).not.toBeNull();
+      expect(component.isLive(row("lap_0"))).toBeTrue();
+
+      component.setPin(row("master_relay"), "out0");
+      expect(setSpy).toHaveBeenCalledWith("master_relay");
     });
   });
 });

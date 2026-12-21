@@ -11,10 +11,9 @@ import { TranslationService } from "@app/services/translation.service";
 
 import { getPinAction } from "./arduino-pin.helper";
 import {
-  allPins,
   ArduinoWiringHost,
   parsePinValue,
-  pinLabel,
+  resolvedPins,
   retargetLedString,
   WireGroup,
   WireRow,
@@ -25,10 +24,26 @@ export type {
   ArduinoWiringHost,
   WireGroup,
   WireRow,
+  WiringPinDescriptor,
 } from "./arduino-wiring.helper";
 
-const RELAY_COLOR = "#22c55e";
-const CALL_COLOR = "#a78bfa";
+export interface LegendItem {
+  key: string;
+  titleKey: string;
+  color: string;
+}
+
+export const WIRING_GROUP_COLORS: Record<string, string> = {
+  lap: "#ef4444",
+  segment: "#f97316",
+  pit: "#facc15",
+  relay: "#22c55e",
+  call: "#a78bfa",
+  voltage: "#ec4899",
+  lights: "#38bdf8",
+  rgb: "#2dd4bf",
+};
+
 const OTHER_COLOR = "#38bdf8";
 
 /**
@@ -61,14 +76,26 @@ export class ArduinoWiringComponent {
   lights(): HwArtLight[] {
     const lanes = this.host().lanes();
     const out: HwArtLight[] = [];
-    for (const ref of allPins(this.host())) {
-      const action = getPinAction(
-        this.host().getPinBehavior(ref.isDigital, ref.pin),
-      );
+    for (const desc of resolvedPins(this.host())) {
+      const action = getPinAction(desc.behavior);
       if (!action || action === "reserved") continue;
-      out.push({ label: pinLabel(ref), color: this.colorOf(action, lanes) });
+      out.push({
+        label: desc.artLabel ?? desc.label,
+        color: this.colorOf(action, lanes),
+      });
     }
     return out;
+  }
+
+  /** Every configurable behavior group for this board and its indicator colour. */
+  legendItems(): LegendItem[] {
+    return this.groups()
+      .filter((g) => g.key !== "reserved")
+      .map((g) => ({
+        key: g.key,
+        titleKey: g.titleKey,
+        color: WIRING_GROUP_COLORS[g.key] ?? OTHER_COLOR,
+      }));
   }
 
   /** Number of pins in use. */
@@ -77,21 +104,23 @@ export class ArduinoWiringComponent {
   }
 
   totalPins(): number {
-    return allPins(this.host()).length;
+    return resolvedPins(this.host()).length;
   }
 
   groups(): WireGroup[] {
     const host = this.host();
     const config = host.config();
     const lanes = host.lanes();
-    const key = [
-      config?.digitalIds?.join(","),
-      config?.analogIds?.join(","),
-      config?.hardwareType,
-      lanes.map((l) => l.background_color).join(","),
-      host.isEditMode(),
-      host.supportsRgbLeds,
-    ].join("|");
+    const key = host.wiringCacheKey
+      ? host.wiringCacheKey()
+      : [
+          config?.digitalIds?.join(","),
+          config?.analogIds?.join(","),
+          config?.hardwareType,
+          lanes.map((l) => l.background_color).join(","),
+          host.isEditMode(),
+          host.supportsRgbLeds,
+        ].join("|");
     if (this.cache?.key === key) return this.cache.groups;
     const groups = new WiringBuilder(host, this.t).build();
     this.cache = { key, groups };
@@ -113,20 +142,26 @@ export class ArduinoWiringComponent {
   }
 
   isLive(row: WireRow): boolean {
-    const ref = parsePinValue(row.current);
-    return !!ref && this.host().isPinActive(ref.isDigital, ref.pin);
+    if (!row.current) return false;
+    const desc = resolvedPins(this.host()).find((p) => p.value === row.current);
+    return !!desc?.active;
   }
 
   /** Moves a job to another pin (or to none). */
   setPin(row: WireRow, value: string): void {
     if (value === row.current) return;
-    const old = parsePinValue(row.current);
-    const next = parsePinValue(value);
-    if (old && next && row.job === "led_string") {
-      retargetLedString(this.host().config(), old, next);
+    const pins = resolvedPins(this.host());
+    const oldDesc = pins.find((p) => p.value === row.current);
+    const nextDesc = pins.find((p) => p.value === value);
+    if (row.job === "led_string") {
+      const oldRef = parsePinValue(row.current);
+      const nextRef = parsePinValue(value);
+      if (oldRef && nextRef) {
+        retargetLedString(this.host().config(), oldRef, nextRef);
+      }
     }
-    if (old) this.host().setPinAction(old.isDigital, old.pin, "");
-    if (next) this.host().setPinAction(next.isDigital, next.pin, row.job);
+    oldDesc?.setAction("");
+    nextDesc?.setAction(row.job);
     this.cache = null;
   }
 
@@ -135,8 +170,13 @@ export class ArduinoWiringComponent {
     if (action.startsWith("lap_") && lane) {
       return lanes[Number(lane[1])]?.background_color || OTHER_COLOR;
     }
-    if (action.includes("relay")) return RELAY_COLOR;
-    if (action.includes("call")) return CALL_COLOR;
+    if (action.startsWith("segment_")) return WIRING_GROUP_COLORS["segment"];
+    if (action.startsWith("pit")) return WIRING_GROUP_COLORS["pit"];
+    if (action.includes("relay")) return WIRING_GROUP_COLORS["relay"];
+    if (action.includes("call")) return WIRING_GROUP_COLORS["call"];
+    if (action.startsWith("voltage_")) return WIRING_GROUP_COLORS["voltage"];
+    if (action.startsWith("analogled_")) return WIRING_GROUP_COLORS["lights"];
+    if (action === "led_string") return WIRING_GROUP_COLORS["rgb"];
     return OTHER_COLOR;
   }
 }

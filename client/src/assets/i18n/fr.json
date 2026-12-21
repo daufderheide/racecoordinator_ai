@@ -5038,6 +5038,7 @@
   "AE_WIRING_LIVE": "Capteur en direct",
   "AE_SHOW_ALL_PINS": "Afficher toutes les broches",
   "AE_HIDE_ALL_PINS": "Masquer la liste des broches",
+  "AE_PIN_LAYOUT": "Disposition des broches",
   "AE_PINS_IN_USE": "{{used}} broches sur {{total}} utilisées",
   "TE_ADD_LANE": "Ajouter une voie",
   "TE_SAVED_TITLE": "Circuits enregistrés",

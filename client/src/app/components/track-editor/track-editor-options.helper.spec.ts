@@ -83,7 +83,7 @@ describe("trackNavOptions", () => {
     }
     expect(ids).toContain("arduino-voltage-section-1");
     expect(ids).toContain("arduino-led-section-1");
-    expect(ids).toContain("arduino-all-pins-1");
+    expect(ids).toContain("arduino-pin-layout-1");
     const relays = second.find((o) => o.id === "arduino-wiring-relay-1")!;
     expect(relays.hint).toBe("t_AE_WIRING");
     expect(relays.keywords).toContain("Arduino 2");
@@ -105,7 +105,9 @@ describe("trackNavOptions", () => {
     expect(idsOf("interface-trackmate-0")).toContain("commPort-1");
     expect(idsOf("interface-trackmate-0")).toContain("trakmate-pins-1");
     expect(idsOf("interface-phidget-0")).toContain("device-2");
-    expect(idsOf("interface-phidget-0")).toContain("phidget-outputs-2");
+    expect(idsOf("interface-phidget-0")).toContain("phidget-wiring-lap-2");
+    expect(idsOf("interface-phidget-0")).toContain("phidget-wiring-relay-2");
+    expect(idsOf("interface-phidget-0")).toContain("phidget-pin-layout-2");
     expect(idsOf("interface-bart-0")).toContain("deviceName-3");
     expect(idsOf("interface-bart-0")).toContain("bart-sensors-3");
     expect(idsOf("interface-ds-0")).toEqual([

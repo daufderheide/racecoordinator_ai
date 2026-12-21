@@ -5038,6 +5038,7 @@
   "AE_WIRING_LIVE": "Sensor en vivo",
   "AE_SHOW_ALL_PINS": "Mostrar todos los pines",
   "AE_HIDE_ALL_PINS": "Ocultar la lista de pines",
+  "AE_PIN_LAYOUT": "Distribución de pines",
   "AE_PINS_IN_USE": "{{used}} de {{total}} pines en uso",
   "TE_ADD_LANE": "Añadir carril",
   "TE_SAVED_TITLE": "Pistas guardadas",

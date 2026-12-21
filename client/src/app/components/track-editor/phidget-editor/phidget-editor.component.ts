@@ -8,6 +8,7 @@ import {
   OnDestroy,
   OnInit,
   output,
+  ViewChild,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Subscription } from "rxjs";
@@ -15,8 +16,13 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import {
+  ArduinoWiringComponent,
+  ArduinoWiringHost,
+} from "@app/components/track-editor/arduino-editor/arduino-wiring.component";
 import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import { DataService } from "@app/data.service";
+import { Lane } from "@app/models/lane";
 import { PhidgetConfig } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import {
@@ -28,23 +34,29 @@ import { GuideStep } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
 import { TranslationService } from "@app/services/translation.service";
 
-export interface PinAction {
-  label: string;
-  value: string;
-}
+import {
+  buildPhidgetActionGroups,
+  buildPhidgetWiringPins,
+  computePhidgetCapabilities,
+  phidgetActionToBehavior,
+  PhidgetCapabilities,
+  phidgetPinAction,
+  PhidgetPinType,
+  phidgetSupportsAnalogLeds,
+  PinAction,
+  PinGroup,
+} from "./phidget-pin.helper";
 
-export interface PinGroup {
-  key: string;
-  label: string;
-  actions: PinAction[];
-}
+export type { PinAction, PinGroup };
 
 export interface PhidgetEditorSections {
   phidget: boolean;
   main: boolean;
+  wiring?: boolean;
   pins: boolean;
   digitalIn: boolean;
   digitalOut: boolean;
+  analogIn?: boolean;
 }
 
 @Component({
@@ -54,6 +66,7 @@ export interface PhidgetEditorSections {
   standalone: true,
   imports: [
     HwArtComponent,
+    ArduinoWiringComponent,
     CommonModule,
     FormsModule,
     TranslatePipe,
@@ -65,7 +78,7 @@ export class PhidgetEditorComponent implements OnInit, OnDestroy {
   config = model.required<PhidgetConfig>();
   allPhidgetConfigs = input<PhidgetConfig[]>([]);
   interfaceIndex = input.required<number>();
-  lanes = input.required<number>();
+  lanes = input.required<number | Lane[]>();
   isEditMode = input<boolean>(true);
   /** Shown inside a card on the Track Editor: the card supplies the title bar and remove button. */
   embedded = input<boolean>(false);
@@ -77,12 +90,27 @@ export class PhidgetEditorComponent implements OnInit, OnDestroy {
   devices: IPhidgetDeviceInfo[] = [];
   status: string = "DISCONNECTED";
 
+  get showAllPins(): boolean {
+    return this.sectionsExpanded.pins;
+  }
+  set showAllPins(val: boolean) {
+    this.sectionsExpanded.pins = !!val;
+    localStorage.setItem(
+      `rc.phidget-editor.sections.${this.interfaceIndex()}`,
+      JSON.stringify(this.sectionsExpanded),
+    );
+  }
+
+  @ViewChild("wiring") private wiringView?: ArduinoWiringComponent;
+
   sectionsExpanded: PhidgetEditorSections = {
     phidget: true,
     main: true,
-    pins: true,
+    wiring: true,
+    pins: false,
     digitalIn: true,
     digitalOut: true,
+    analogIn: true,
   };
 
   selectedDeviceKeyStr: string = "";
@@ -372,93 +400,87 @@ export class PhidgetEditorComponent implements OnInit, OnDestroy {
     return !this.devices.some((d) => this.getDeviceKey(d) === key);
   }
 
-  getCapabilities(): {
-    digitalInputs: number;
-    digitalOutputs: number;
-    analogInputs: number;
-  } {
-    const c = this.config();
+  private selectedDeviceInfo(): IPhidgetDeviceInfo | undefined {
     const key = this.selectedDeviceKeyStr;
-    const selected = this.devices.find((d) => this.getDeviceKey(d) === key);
-
-    let inCount = selected?.digitalInputCount ?? 0;
-    let outCount = selected?.digitalOutputCount ?? 0;
-    let analogCount = selected?.analogInputCount ?? 0;
-
-    if (inCount === 0 && outCount === 0 && analogCount === 0) {
-      const name = selected?.name || c?.name || "";
-      const match = name.match(/(\d+)\/(\d+)\/(\d+)/);
-      if (name.includes("0/0/4") || name.toLowerCase().includes("1014")) {
-        inCount = 0;
-        outCount = 4;
-        analogCount = 0;
-      } else if (
-        name.includes("8/8/8") ||
-        name.toLowerCase().includes("1018")
-      ) {
-        inCount = 8;
-        outCount = 8;
-        analogCount = 8;
-      } else if (match) {
-        inCount = parseInt(match[1], 10);
-        outCount = parseInt(match[2], 10);
-        analogCount = parseInt(match[3], 10);
-      } else if (this.isDeviceSelected()) {
-        inCount = 8;
-        outCount = 8;
-        analogCount = 8;
-      }
-    }
-
-    const assignedIn = this.getHighestAssignedIndex(c?.digitalInIds) + 1;
-    const assignedOut = this.getHighestAssignedIndex(c?.digitalOutIds) + 1;
-    const assignedAnalog = this.getHighestAssignedIndex(c?.analogIds) + 1;
-
-    return {
-      digitalInputs: Math.max(inCount, assignedIn),
-      digitalOutputs: Math.max(outCount, assignedOut),
-      analogInputs: Math.max(analogCount, assignedAnalog),
-    };
+    return this.devices.find((d) => this.getDeviceKey(d) === key);
   }
 
-  private getHighestAssignedIndex(ids?: number[]): number {
-    if (!ids) return -1;
-    let max = -1;
-    for (let i = 0; i < ids.length; i++) {
-      if (ids[i] !== PinBehavior.BEHAVIOR_UNUSED && ids[i] !== -1) {
-        max = i;
-      }
-    }
-    return max;
+  /** Normalized lane list (supports callers passing either a count or Lane[]). */
+  laneList(): Lane[] {
+    const value = this.lanes();
+    if (Array.isArray(value)) return value;
+    const count = Number(value) || 0;
+    return Array.from(
+      { length: count },
+      (_, i) => new Lane(`lane_${i}`, "#ffffff", "#38bdf8", 0),
+    );
+  }
+
+  private laneCount(): number {
+    const value = this.lanes();
+    return Array.isArray(value) ? value.length : Number(value) || 0;
+  }
+
+  /** Shared host adapter connecting Phidget pin banks to ArduinoWiringComponent. */
+  readonly wiringHost: ArduinoWiringHost = {
+    config: () => this.config(),
+    lanes: () => this.laneList(),
+    isEditMode: () => this.isEditMode(),
+    index: () => this.interfaceIndex(),
+    availablePins: [],
+    availableAnalogPins: [],
+    wiringPrefix: () => "phidget-wiring",
+    wiringCacheKey: () => {
+      const c = this.config();
+      const lanes = this.laneList();
+      return [
+        c?.serialNumber,
+        c?.name,
+        c?.isHubPort,
+        c?.hubPort,
+        c?.digitalInIds?.join(","),
+        c?.digitalOutIds?.join(","),
+        c?.analogIds?.join(","),
+        this.devices.length,
+        lanes.map((l) => l.background_color).join(","),
+        this.isEditMode(),
+      ].join("|");
+    },
+    wiringPins: () =>
+      buildPhidgetWiringPins(
+        this.getCapabilities(),
+        this.supportsAnalogLeds(),
+        this.laneCount(),
+        (type, ch) => this.getPinBehaviorVal(type, ch),
+        (type, ch) => this.isPinActive(type, ch),
+        (type, ch, action) => this.selectPinAction(type, ch, action),
+        this.translationService,
+      ),
+    getPinBehavior: () => PinBehavior.BEHAVIOR_UNUSED,
+    setPinAction: () => undefined,
+    isPinActive: () => false,
+    getFilteredActions: () => [],
+  };
+
+  getCapabilities(): PhidgetCapabilities {
+    return computePhidgetCapabilities(
+      this.config(),
+      this.selectedDeviceInfo(),
+      this.isDeviceSelected(),
+    );
   }
 
   supportsAnalogLeds(): boolean {
-    const caps = this.getCapabilities();
-    const key = this.selectedDeviceKeyStr;
-    const selected = this.devices.find((d) => this.getDeviceKey(d) === key);
-    const c = this.config();
-    const name = (selected?.name || c?.name || "").toLowerCase();
-
-    if (
-      name.includes("0/0/4") ||
-      name.includes("1014") ||
-      name.includes("relay")
-    ) {
-      return false;
-    }
-    if (
-      caps.digitalInputs === 0 &&
-      caps.analogInputs === 0 &&
-      caps.digitalOutputs > 0
-    ) {
-      return false;
-    }
-    return true;
+    return phidgetSupportsAnalogLeds(
+      this.getCapabilities(),
+      this.config(),
+      this.selectedDeviceInfo(),
+    );
   }
 
   getBoardImagePath(): string {
     const key = this.selectedDeviceKeyStr;
-    const selected = this.devices.find((d) => this.getDeviceKey(d) === key);
+    const selected = this.selectedDeviceInfo();
     const c = this.config();
     const name = (selected?.name || c?.name || "").toLowerCase();
 
@@ -487,214 +509,63 @@ export class PhidgetEditorComponent implements OnInit, OnDestroy {
     return Array.from({ length: count }, (_, i) => i);
   }
 
-  getFilteredActions(
-    type: "in" | "out" | "analog",
-    _channel: number,
-  ): PinGroup[] {
-    const numLanes = this.lanes();
-    const groups: PinGroup[] = [
-      {
-        key: "none",
-        label: "",
-        actions: [
-          {
-            label: this.translationService.translate("AE_PIN_UNUSED"),
-            value: "",
-          },
-        ],
-      },
-    ];
-
-    if (type === "in") {
-      groups.push(...this.buildDigitalInputGroups(numLanes));
-    } else if (type === "out") {
-      groups.push(...this.buildDigitalOutputGroups(numLanes));
-    } else if (type === "analog") {
-      groups.push(...this.buildAnalogInputGroups(numLanes));
-    }
-
-    return groups;
+  get availableAnalogInputPins(): number[] {
+    const count = this.getCapabilities().analogInputs;
+    return Array.from({ length: count }, (_, i) => i);
   }
 
-  private buildDigitalInputGroups(numLanes: number): PinGroup[] {
-    const groups: PinGroup[] = [];
-
-    // Callbuttons
-    const callActions: PinAction[] = [
+  get pinBankConfigs() {
+    const idx = this.interfaceIndex();
+    return [
       {
-        label: this.translationService.translate("AE_PIN_MASTER_CALL"),
-        value: "master_call",
+        sectionKey: "digitalIn" as const,
+        type: "in" as const,
+        sectionId: `phidget-inputs-${idx}`,
+        headerClass: "digital-in-section-header",
+        contentClass: "digital-in-section-content",
+        titleKey: "PHIDGET_DIGITAL_INPUTS",
+        itemPrefix: "phidget-in-item",
+        statusPrefix: "phidget-in-status",
+        labelPrefix: "In",
+        pins: this.availableDigitalInputPins,
+        clickableStatus: false,
+      },
+      {
+        sectionKey: "digitalOut" as const,
+        type: "out" as const,
+        sectionId: `phidget-outputs-${idx}`,
+        headerClass: "digital-out-section-header",
+        contentClass: "digital-out-section-content",
+        titleKey: "PHIDGET_DIGITAL_OUTPUTS",
+        itemPrefix: "phidget-out-item",
+        statusPrefix: "phidget-out-status",
+        labelPrefix: "Out",
+        pins: this.availableDigitalOutputPins,
+        clickableStatus: true,
+      },
+      {
+        sectionKey: "analogIn" as const,
+        type: "analog" as const,
+        sectionId: `phidget-analog-${idx}`,
+        headerClass: "analog-in-section-header",
+        contentClass: "analog-in-section-content",
+        titleKey: "PHIDGET_ANALOG_INPUTS",
+        itemPrefix: "phidget-analog-item",
+        statusPrefix: "phidget-analog-status",
+        labelPrefix: "A",
+        pins: this.availableAnalogInputPins,
+        clickableStatus: false,
       },
     ];
-    for (let i = 0; i < numLanes; i++) {
-      callActions.push({
-        label: this.translationService.translate("AE_PIN_CALL_BUTTON_LANE", {
-          lane: i + 1,
-        }),
-        value: `call_${i}`,
-      });
-    }
-    groups.push({
-      key: "AE_BEHAVIOR_GROUP_CALLBUTTON",
-      label: this.translationService.translate("AE_BEHAVIOR_GROUP_CALLBUTTON"),
-      actions: callActions,
-    });
-
-    // Pits
-    const pitActions: PinAction[] = [];
-    for (let i = 0; i < numLanes; i++) {
-      pitActions.push(
-        {
-          label: this.translationService.translate("AE_PIN_PIT_IN_LANE", {
-            lane: i + 1,
-          }),
-          value: `pitin_${i}`,
-        },
-        {
-          label: this.translationService.translate("AE_PIN_PIT_OUT_LANE", {
-            lane: i + 1,
-          }),
-          value: `pitout_${i}`,
-        },
-        {
-          label: this.translationService.translate("AE_PIN_PIT_IN_OUT_LANE", {
-            lane: i + 1,
-          }),
-          value: `pitinout_${i}`,
-        },
-      );
-    }
-    groups.push({
-      key: "AE_BEHAVIOR_GROUP_PIT",
-      label: this.translationService.translate("AE_BEHAVIOR_GROUP_PIT"),
-      actions: pitActions,
-    });
-
-    // Laps
-    const lapActions: PinAction[] = [];
-    for (let i = 0; i < numLanes; i++) {
-      lapActions.push({
-        label: this.translationService.translate("AE_PIN_LAP_LANE", {
-          lane: i + 1,
-        }),
-        value: `lap_${i}`,
-      });
-    }
-    groups.push({
-      key: "AE_BEHAVIOR_GROUP_LAP",
-      label: this.translationService.translate("AE_BEHAVIOR_GROUP_LAP"),
-      actions: lapActions,
-    });
-
-    // Segments
-    const segmentActions: PinAction[] = [];
-    for (let i = 0; i < numLanes; i++) {
-      segmentActions.push({
-        label: this.translationService.translate("AE_PIN_SEGMENT_LANE", {
-          lane: i + 1,
-        }),
-        value: `segment_${i}`,
-      });
-    }
-    groups.push({
-      key: "AE_BEHAVIOR_GROUP_SEGMENT",
-      label: this.translationService.translate("AE_BEHAVIOR_GROUP_SEGMENT"),
-      actions: segmentActions,
-    });
-
-    return groups;
   }
 
-  private buildDigitalOutputGroups(numLanes: number): PinGroup[] {
-    const groups: PinGroup[] = [];
-
-    // Relays
-    const relayActions: PinAction[] = [
-      {
-        label: this.translationService.translate("AE_PIN_RELAY"),
-        value: "master_relay",
-      },
-    ];
-    for (let i = 0; i < numLanes; i++) {
-      relayActions.push({
-        label: this.translationService.translate("AE_PIN_RELAY_LANE", {
-          lane: i + 1,
-        }),
-        value: `relay_${i}`,
-      });
-    }
-    groups.push({
-      key: "AE_BEHAVIOR_GROUP_RELAY",
-      label: this.translationService.translate("AE_BEHAVIOR_GROUP_RELAY"),
-      actions: relayActions,
-    });
-
-    // Analog LEDs (only if supported by board)
-    if (this.supportsAnalogLeds()) {
-      const analogLedActions: PinAction[] = [
-        {
-          label: this.translationService.translate(
-            "AE_PIN_ANALOG_LED_GREEN_FLAG",
-          ),
-          value: "analogled_green",
-        },
-        {
-          label: this.translationService.translate(
-            "AE_PIN_ANALOG_LED_YELLOW_FLAG",
-          ),
-          value: "analogled_yellow",
-        },
-      ];
-      for (let i = 1; i <= 5; i++) {
-        analogLedActions.push({
-          label: this.translationService.translate(
-            "AE_PIN_ANALOG_LED_COUNTDOWN",
-            { num: i },
-          ),
-          value: `analogled_countdown_${i}`,
-        });
-      }
-      for (let i = 0; i < numLanes; i++) {
-        analogLedActions.push({
-          label: this.translationService.translate(
-            "AE_PIN_ANALOG_LED_HEAT_LEADER_LANE",
-            { lane: i + 1 },
-          ),
-          value: `analogled_heat_leader_${i}`,
-        });
-      }
-      groups.push({
-        key: "AE_BEHAVIOR_GROUP_ANALOG_LED",
-        label: this.translationService.translate(
-          "AE_BEHAVIOR_GROUP_ANALOG_LED",
-        ),
-        actions: analogLedActions,
-      });
-    }
-
-    return groups;
-  }
-
-  private buildAnalogInputGroups(numLanes: number): PinGroup[] {
-    const groups: PinGroup[] = [];
-
-    // Voltages
-    const voltageActions: PinAction[] = [];
-    for (let i = 0; i < numLanes; i++) {
-      voltageActions.push({
-        label: this.translationService.translate("AE_PIN_VOLTAGE_LANE", {
-          lane: i + 1,
-        }),
-        value: `voltage_${i}`,
-      });
-    }
-    groups.push({
-      key: "AE_BEHAVIOR_GROUP_VOLTAGE",
-      label: this.translationService.translate("AE_BEHAVIOR_GROUP_VOLTAGE"),
-      actions: voltageActions,
-    });
-
-    return groups;
+  getFilteredActions(type: PhidgetPinType, _channel: number): PinGroup[] {
+    return buildPhidgetActionGroups(
+      type,
+      this.laneCount(),
+      this.supportsAnalogLeds(),
+      this.translationService,
+    );
   }
 
   getPinBehaviorVal(type: "in" | "out" | "analog", channel: number): number {
@@ -715,77 +586,8 @@ export class PhidgetEditorComponent implements OnInit, OnDestroy {
     }
   }
 
-  getPinAction(type: "in" | "out" | "analog", channel: number): string {
-    const val = this.getPinBehaviorVal(type, channel);
-    if (val === PinBehavior.BEHAVIOR_UNUSED || val === -1) return "";
-    if (val === PinBehavior.BEHAVIOR_CALL_BUTTON) return "master_call";
-    if (val === PinBehavior.BEHAVIOR_RELAY) return "master_relay";
-
-    if (
-      val >= PinBehavior.BEHAVIOR_LAP_BASE &&
-      val < PinBehavior.BEHAVIOR_SEGMENT_BASE
-    )
-      return `lap_${val - PinBehavior.BEHAVIOR_LAP_BASE}`;
-
-    if (
-      val >= PinBehavior.BEHAVIOR_SEGMENT_BASE &&
-      val < PinBehavior.BEHAVIOR_CALL_BUTTON_BASE
-    )
-      return `segment_${val - PinBehavior.BEHAVIOR_SEGMENT_BASE}`;
-
-    if (
-      val >= PinBehavior.BEHAVIOR_CALL_BUTTON_BASE &&
-      val < PinBehavior.BEHAVIOR_RELAY_BASE
-    )
-      return `call_${val - PinBehavior.BEHAVIOR_CALL_BUTTON_BASE}`;
-
-    if (
-      val >= PinBehavior.BEHAVIOR_RELAY_BASE &&
-      val < PinBehavior.BEHAVIOR_RELAY_BASE + 1000
-    )
-      return `relay_${val - PinBehavior.BEHAVIOR_RELAY_BASE}`;
-
-    if (
-      val >= PinBehavior.BEHAVIOR_PIT_IN_BASE &&
-      val < PinBehavior.BEHAVIOR_PIT_OUT_BASE
-    )
-      return `pitin_${val - PinBehavior.BEHAVIOR_PIT_IN_BASE}`;
-
-    if (
-      val >= PinBehavior.BEHAVIOR_PIT_OUT_BASE &&
-      val < PinBehavior.BEHAVIOR_VOLTAGE_LEVEL_BASE
-    )
-      return `pitout_${val - PinBehavior.BEHAVIOR_PIT_OUT_BASE}`;
-
-    if (
-      val >= PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE &&
-      val < PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE + 1000
-    )
-      return `pitinout_${val - PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE}`;
-
-    if (
-      val >= PinBehavior.BEHAVIOR_VOLTAGE_LEVEL_BASE &&
-      val < PinBehavior.BEHAVIOR_VOLTAGE_LEVEL_BASE + 1000
-    )
-      return `voltage_${val - PinBehavior.BEHAVIOR_VOLTAGE_LEVEL_BASE}`;
-
-    if (val === (PinBehavior as any).BEHAVIOR_ANALOG_LED_GREEN_FLAG)
-      return "analogled_green";
-    if (val === (PinBehavior as any).BEHAVIOR_ANALOG_LED_YELLOW_FLAG)
-      return "analogled_yellow";
-    for (let i = 1; i <= 5; i++) {
-      if (val === (PinBehavior as any)[`BEHAVIOR_ANALOG_LED_COUNTDOWN_${i}`]) {
-        return `analogled_countdown_${i}`;
-      }
-    }
-    if (
-      val >= (PinBehavior as any).BEHAVIOR_ANALOG_LED_HEAT_LEADER_BASE &&
-      val < (PinBehavior as any).BEHAVIOR_ANALOG_LED_HEAT_LEADER_BASE + 1000
-    ) {
-      return `analogled_heat_leader_${val - (PinBehavior as any).BEHAVIOR_ANALOG_LED_HEAT_LEADER_BASE}`;
-    }
-
-    return "";
+  getPinAction(type: PhidgetPinType, channel: number): string {
+    return phidgetPinAction(this.getPinBehaviorVal(type, channel));
   }
 
   getCurrentActionLabel(
@@ -807,55 +609,11 @@ export class PhidgetEditorComponent implements OnInit, OnDestroy {
     return this.translationService.translate("AE_PIN_UNUSED");
   }
 
-  selectPinAction(
-    type: "in" | "out" | "analog",
-    channel: number,
-    action: string,
-  ) {
+  selectPinAction(type: PhidgetPinType, channel: number, action: string): void {
     if (!this.isEditMode()) {
       return;
     }
-    let val = PinBehavior.BEHAVIOR_UNUSED;
-    if (action === "master_call") {
-      val = PinBehavior.BEHAVIOR_CALL_BUTTON;
-    } else if (action === "master_relay") {
-      val = PinBehavior.BEHAVIOR_RELAY;
-    } else if (action.startsWith("lap_")) {
-      const laneIndex = parseInt(action.split("_")[1], 10);
-      val = PinBehavior.BEHAVIOR_LAP_BASE + laneIndex;
-    } else if (action.startsWith("segment_")) {
-      const laneIndex = parseInt(action.split("_")[1], 10);
-      val = PinBehavior.BEHAVIOR_SEGMENT_BASE + laneIndex;
-    } else if (action.startsWith("call_")) {
-      const laneIndex = parseInt(action.split("_")[1], 10);
-      val = PinBehavior.BEHAVIOR_CALL_BUTTON_BASE + laneIndex;
-    } else if (action.startsWith("relay_")) {
-      const laneIndex = parseInt(action.split("_")[1], 10);
-      val = PinBehavior.BEHAVIOR_RELAY_BASE + laneIndex;
-    } else if (action.startsWith("voltage_")) {
-      const laneIndex = parseInt(action.split("_")[1], 10);
-      val = PinBehavior.BEHAVIOR_VOLTAGE_LEVEL_BASE + laneIndex;
-    } else if (action.startsWith("pitin_")) {
-      const laneIndex = parseInt(action.split("_")[1], 10);
-      val = PinBehavior.BEHAVIOR_PIT_IN_BASE + laneIndex;
-    } else if (action.startsWith("pitout_")) {
-      const laneIndex = parseInt(action.split("_")[1], 10);
-      val = PinBehavior.BEHAVIOR_PIT_OUT_BASE + laneIndex;
-    } else if (action.startsWith("pitinout_")) {
-      const laneIndex = parseInt(action.split("_")[1], 10);
-      val = PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE + laneIndex;
-    } else if (action === "analogled_green") {
-      val = (PinBehavior as any).BEHAVIOR_ANALOG_LED_GREEN_FLAG;
-    } else if (action === "analogled_yellow") {
-      val = (PinBehavior as any).BEHAVIOR_ANALOG_LED_YELLOW_FLAG;
-    } else if (action.startsWith("analogled_countdown_")) {
-      const index = parseInt(action.split("_")[2], 10);
-      val = (PinBehavior as any)[`BEHAVIOR_ANALOG_LED_COUNTDOWN_${index}`];
-    } else if (action.startsWith("analogled_heat_leader_")) {
-      const laneIndex = parseInt(action.split("_")[3], 10);
-      val =
-        (PinBehavior as any).BEHAVIOR_ANALOG_LED_HEAT_LEADER_BASE + laneIndex;
-    }
+    const val = phidgetActionToBehavior(action);
 
     const c = this.config();
     if (c) {
@@ -961,12 +719,28 @@ export class PhidgetEditorComponent implements OnInit, OnDestroy {
       });
   }
 
+  revealOption(id: string): void {
+    const group = /^phidget-wiring-([a-z]+)-\d+$/.exec(id);
+    if (group) this.wiringView?.unfold(group[1]);
+    if (
+      id.startsWith("phidget-pin-layout-") ||
+      id.startsWith("phidget-inputs-") ||
+      id.startsWith("phidget-outputs-") ||
+      id.startsWith("phidget-analog-") ||
+      id.startsWith("phidget-all-pins-")
+    ) {
+      this.sectionsExpanded.pins = true;
+    }
+    this.ensureSectionsExpanded();
+  }
+
   ensureSectionsExpanded(): void {
     this.sectionsExpanded.phidget = true;
     this.sectionsExpanded.main = true;
-    this.sectionsExpanded.pins = true;
+    this.sectionsExpanded.wiring = true;
     this.sectionsExpanded.digitalIn = true;
     this.sectionsExpanded.digitalOut = true;
+    this.sectionsExpanded.analogIn = true;
     this.cdr.detectChanges();
   }
 
@@ -979,11 +753,13 @@ export class PhidgetEditorComponent implements OnInit, OnDestroy {
     const expandDigitalIn = () => {
       this.sectionsExpanded.phidget = true;
       this.sectionsExpanded.digitalIn = true;
+      this.showAllPins = true;
       this.cdr.detectChanges();
     };
     const expandDigitalOut = () => {
       this.sectionsExpanded.phidget = true;
       this.sectionsExpanded.digitalOut = true;
+      this.showAllPins = true;
       this.cdr.detectChanges();
     };
 

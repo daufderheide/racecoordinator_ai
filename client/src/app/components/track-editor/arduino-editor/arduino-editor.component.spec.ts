@@ -141,6 +141,9 @@ describe("ArduinoEditorComponent", () => {
     for (const id of [
       "arduino-main-section-0",
       "arduino-wiring-section-0",
+      "arduino-pin-layout-0",
+      "arduino-digital-0",
+      "arduino-analog-0",
       "arduino-voltage-section-0",
       "arduino-led-section-0",
     ]) {
@@ -1544,6 +1547,7 @@ describe("ArduinoEditorComponent", () => {
       component.sectionsExpanded = {
         arduino: false,
         main: false,
+        wiring: false,
         digital: false,
         analog: false,
         voltage: false,
@@ -1552,6 +1556,7 @@ describe("ArduinoEditorComponent", () => {
       component.ensureSectionsExpanded();
       expect(component.sectionsExpanded.arduino).toBeTrue();
       expect(component.sectionsExpanded.main).toBeTrue();
+      expect(component.sectionsExpanded.wiring).toBeTrue();
       expect(component.sectionsExpanded.digital).toBeTrue();
       expect(component.sectionsExpanded.analog).toBeTrue();
       expect(component.sectionsExpanded.voltage).toBeTrue();
@@ -1569,9 +1574,39 @@ describe("ArduinoEditorComponent", () => {
       expect(component.showAllPins).toBeFalse();
     });
 
-    it("opens the pin-by-pin grid when the search finds it", () => {
-      component.revealOption("arduino-all-pins-0");
+    it("opens the Pin Layout expander when the search or outline finds it", () => {
+      component.revealOption("arduino-pin-layout-0");
+      expect(component.sectionsExpanded.pins).toBeTrue();
       expect(component.showAllPins).toBeTrue();
+
+      component.sectionsExpanded.pins = false;
+      component.revealOption("arduino-digital-0");
+      expect(component.sectionsExpanded.pins).toBeTrue();
+      expect(component.sectionsExpanded.digital).toBeTrue();
+    });
+
+    it("toggles the Wiring expander and keeps the wiring component mounted when collapsed", () => {
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const body = el.querySelector(
+        "#arduino-wiring-section-0 > .section-content",
+      ) as HTMLElement;
+      expect(component.sectionsExpanded.wiring).toBeTrue();
+      expect(body.hidden).toBeFalse();
+
+      const header = el.querySelector(
+        "#arduino-wiring-section-0 > .section-header",
+      ) as HTMLElement;
+      header.click();
+      fixture.detectChanges();
+      expect(component.sectionsExpanded.wiring).toBeFalse();
+      expect(body.hidden).toBeTrue();
+      expect((component as any).wiringView).toBeTruthy();
+
+      component.revealOption("arduino-wiring-section-0");
+      fixture.detectChanges();
+      expect(component.sectionsExpanded.wiring).toBeTrue();
+      expect(body.hidden).toBeFalse();
     });
 
     it("shows hints while no pin is set for voltage dividers or LED strings", () => {

@@ -145,6 +145,22 @@
               >
                 <span class="section-nav-item-label">{{ child.label }}</span>
               </button>
+              @for (sub of child.children ?? []; track sub.id) {
+                <button
+                  type="button"
+                  class="section-nav-item section-nav-child section-nav-grandchild"
+                  [class.active]="sub.id === activeOptionId()"
+                  [attr.aria-current]="
+                    sub.id === activeOptionId() ? 'true' : null
+                  "
+                  [attr.data-section]="item.id"
+                  [attr.data-child]="sub.id"
+                  [title]="sub.label"
+                  (click)="onChildClick(item, sub)"
+                >
+                  <span class="section-nav-item-label">{{ sub.label }}</span>
+                </button>
+              }
             }
           }
         </div>

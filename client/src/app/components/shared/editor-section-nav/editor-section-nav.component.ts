@@ -193,20 +193,20 @@ export class EditorSectionNavComponent {
     const q = this.query().trim().toLowerCase();
     if (!q) return this.groups();
     const has = (text: string) => text.toLowerCase().includes(q);
+    const filterTab = (tab: EditorTab): EditorTab | null => {
+      if (has(tab.label)) return tab;
+      if (!tab.children?.length) return null;
+      const matched = tab.children
+        .map(filterTab)
+        .filter((c): c is EditorTab => c !== null);
+      return matched.length > 0 ? { ...tab, children: matched } : null;
+    };
     return this.groups()
       .map((g) => ({
         ...g,
-        items: g.items
-          .map((i) =>
-            // A section that matches keeps all its parts; otherwise only the matching parts.
-            has(i.label) || has(g.label) || !i.children
-              ? i
-              : { ...i, children: i.children.filter((c) => has(c.label)) },
-          )
-          .filter(
-            (i) =>
-              has(i.label) || has(g.label) || (i.children?.length ?? 0) > 0,
-          ),
+        items: has(g.label)
+          ? g.items
+          : g.items.map(filterTab).filter((i): i is EditorTab => i !== null),
       }))
       .filter((g) => g.items.length > 0);
   });

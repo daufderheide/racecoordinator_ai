@@ -99,6 +99,7 @@ describe("TrackEditorHelpHelper", () => {
         sectionsExpanded: {
           arduino: true,
           main: true,
+          wiring: true,
           digital: true,
           analog: true,
           voltage: true,
@@ -119,6 +120,7 @@ describe("TrackEditorHelpHelper", () => {
         sectionsExpanded: {
           phidget: true,
           main: true,
+          wiring: true,
           pins: true,
           digitalIn: true,
           digitalOut: true,
@@ -178,6 +180,7 @@ describe("TrackEditorHelpHelper", () => {
       steps[0].onEnter?.();
       expect(mockArduinoEditor.sectionsExpanded.arduino).toBeTrue();
       expect(mockArduinoEditor.sectionsExpanded.main).toBeFalse();
+      expect(mockArduinoEditor.sectionsExpanded.wiring).toBeFalse();
       expect(mockArduinoEditor.sectionsExpanded.digital).toBeFalse();
       expect(mockArduinoEditor.sectionsExpanded.analog).toBeFalse();
       expect(mockArduinoEditor.sectionsExpanded.voltage).toBeFalse();
@@ -206,6 +209,7 @@ describe("TrackEditorHelpHelper", () => {
       steps[2].onEnter?.();
       expect(mockPhidgetEditor.sectionsExpanded.phidget).toBeTrue();
       expect(mockPhidgetEditor.sectionsExpanded.main).toBeFalse();
+      expect(mockPhidgetEditor.sectionsExpanded.wiring).toBeFalse();
       expect(mockPhidgetEditor.sectionsExpanded.pins).toBeFalse();
       expect(mockPhidgetEditor.sectionsExpanded.digitalIn).toBeFalse();
       expect(mockPhidgetEditor.sectionsExpanded.digitalOut).toBeFalse();

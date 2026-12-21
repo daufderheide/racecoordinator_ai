@@ -371,7 +371,11 @@ describe("EditorCardNav parts under a card", () => {
               id: "card",
               titleKey: "CARD",
               children: [
-                { id: "part-a", titleKey: "PART_A" },
+                {
+                  id: "part-a",
+                  titleKey: "PART_A",
+                  children: [{ id: "sub-a1", titleKey: "SUB_A1" }],
+                },
                 { id: "part-b", titleKey: "PART_B", title: "Literal" },
               ],
             },
@@ -387,7 +391,11 @@ describe("EditorCardNav parts under a card", () => {
     });
     const [card, plain] = nav.groups[0].items;
     expect(card.children).toEqual([
-      { id: "part-a", label: "t:PART_A" },
+      {
+        id: "part-a",
+        label: "t:PART_A",
+        children: [{ id: "sub-a1", label: "t:SUB_A1" }],
+      },
       { id: "part-b", label: "Literal" },
     ]);
     expect("children" in plain).toBeFalse();

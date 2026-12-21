@@ -103,6 +103,24 @@ describe("HwArtComponent", () => {
   it("names the Phidget card", () => {
     render("phidget", "card");
     expect(brand()).toBe("PHIDGET");
+    expect(el.querySelectorAll(".phidget-pin-label").length).toBe(0);
+  });
+
+  it("lights assigned Phidget pins along the terminal strips with labels and colours", () => {
+    const many: HwArtLight[] = Array.from({ length: 14 }, (_, i) => ({
+      label: i < 8 ? `I${i}` : `O${i - 8}`,
+      color: i === 0 ? "#ef4444" : "#22c55e",
+    }));
+    render("phidget", "card", many);
+    const labels = Array.from(el.querySelectorAll(".phidget-pin-label"));
+    expect(labels.length).toBe(12);
+    expect(labels[0].textContent?.trim()).toBe("I0");
+    expect(labels[0].getAttribute("fill")).toBe("#ef4444");
+    expect(labels[0].getAttribute("text-anchor")).toBe("start");
+    expect(labels[6].textContent?.trim()).toBe("I6");
+    expect(labels[6].getAttribute("text-anchor")).toBe("end");
+    expect(el.querySelectorAll("circle[cx='202']").length).toBe(6);
+    expect(el.querySelectorAll("circle[cx='308']").length).toBe(6);
   });
 
   it("falls back to the kind's name for other hardware", () => {
