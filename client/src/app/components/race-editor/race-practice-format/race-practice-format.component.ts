@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,6 +9,7 @@ import { FormsModule } from "@angular/forms";
 import {
   DEFAULT_SESSION_COUNT,
   DEFAULT_SESSION_SECONDS,
+  MIN_STAY_SESSIONS,
   PracticeFormat,
   RaceEditorPracticeHelper,
 } from "@app/components/race-editor/race-editor-practice.helper";
@@ -20,7 +22,7 @@ type BreakKey =
   | "auto_start_warmup_time";
 
 /**
- * The Race Editor's Practice Format card: one never-ending session, or timed sessions (#471).
+ * The Race Editor's Practice Format card: free practice, or driver sessions (#471).
  * It changes the race's own heat and scoring settings, so the other cards show the same values.
  */
 @Component({
@@ -28,7 +30,7 @@ type BreakKey =
   selector: "app-race-practice-format",
   templateUrl: "./race-practice-format.component.html",
   styleUrls: ["./race-practice-format.component.css"],
-  imports: [FormsModule, TranslatePipe],
+  imports: [FormsModule, NgTemplateOutlet, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.Default,
 })
 export class RacePracticeFormatComponent {
@@ -42,6 +44,8 @@ export class RacePracticeFormatComponent {
   /** What to go back to when the other choice was only tried. */
   private lastSeconds = DEFAULT_SESSION_SECONDS;
   private lastCount = DEFAULT_SESSION_COUNT;
+  /** The free session's length, 0 without an end. */
+  private lastFree = 0;
 
   readonly breakFields: {
     key: BreakKey;
@@ -74,7 +78,7 @@ export class RacePracticeFormatComponent {
   ];
 
   get format(): PracticeFormat {
-    return RaceEditorPracticeHelper.format(this.race());
+    return RaceEditorPracticeHelper.format(this.race(), this.rotationAssets());
   }
 
   get keepsGoing(): boolean {
@@ -86,6 +90,15 @@ export class RacePracticeFormatComponent {
       this.race(),
       this.rotationAssets(),
     );
+  }
+
+  /** Free practice that ends after a set time. */
+  get freeEnds(): boolean {
+    return this.length > 0;
+  }
+
+  get minCount(): number {
+    return this.changesLanes ? 1 : MIN_STAY_SESSIONS;
   }
 
   private get length(): number {
@@ -100,14 +113,28 @@ export class RacePracticeFormatComponent {
     return Math.round(this.length % 60);
   }
 
-  pick(format: "endless" | "sessions"): void {
+  pick(format: "free" | "sessions"): void {
     if (this.locked() || format === this.format) return;
-    if (format === "endless") {
+    if (format === "free") {
       if (this.format === "sessions") this.lastSeconds = this.length;
-      RaceEditorPracticeHelper.setEndless(this.race(), this.rotationAssets());
+      RaceEditorPracticeHelper.setFree(
+        this.race(),
+        this.rotationAssets(),
+        this.lastFree,
+      );
     } else {
+      if (this.format === "free") this.lastFree = this.length;
       RaceEditorPracticeHelper.setSessions(this.race(), this.lastSeconds);
     }
+    this.changed.emit();
+  }
+
+  /** Free practice: until it is stopped, or for a set time. */
+  setFreeEnds(on: boolean): void {
+    if (!on) this.lastFree = this.length;
+    this.race().heat_scoring.finish_value = on
+      ? this.lastFree || DEFAULT_SESSION_SECONDS
+      : 0;
     this.changed.emit();
   }
 
@@ -123,7 +150,7 @@ export class RacePracticeFormatComponent {
 
   setCount(count: number | null): void {
     const n = Math.floor(Number(count) || 0);
-    if (n < 1) return;
+    if (n < this.minCount) return;
     this.lastCount = n;
     this.race().heat_times_through = n;
     this.changed.emit();

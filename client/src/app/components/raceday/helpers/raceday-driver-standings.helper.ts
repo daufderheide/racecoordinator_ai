@@ -1,5 +1,4 @@
 import * as QRCode from "qrcode";
-import { RaceEditorPracticeHelper } from "@app/components/race-editor/race-editor-practice.helper";
 import { ColumnDefinition } from "@app/components/raceday/column_definition";
 import { HeatConverter } from "@app/converters/heat.converter";
 import { Driver } from "@app/models/driver";
@@ -581,7 +580,7 @@ export class RacedayDriverStandingsHelper {
       isPractice: !!host.race?.practice,
       participants: host.participants,
       emptyLaneLabel: host.translationService?.translate("RD_EMPTY_LANE"),
-      openPractice: RaceEditorPracticeHelper.isOpen(host.race),
+      openPractice: !!host.race?.practice,
     });
   }
 

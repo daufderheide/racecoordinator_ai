@@ -52,9 +52,51 @@ describe("RacePracticeFormatComponent", () => {
     await refresh();
   };
 
-  it("shows only the choice for a never-ending session", () => {
-    expect(el("practice-format-endless").checked).toBeTrue();
+  it("starts as free practice without an end", () => {
+    expect(el("practice-format-free").checked).toBeTrue();
+    expect(el("practice-free-keep-going").checked).toBeTrue();
     expect(el("practice-session-minutes")).toBeNull();
+    expect(el("practice-order")).toBeNull();
+  });
+
+  it("ends free practice after a set time, and remembers it", async () => {
+    await click("practice-free-keep-going");
+    expect(race.heat_scoring.finish_value).toBe(600);
+    expect(race.heat_times_through).toBe(1);
+    await type("practice-session-minutes", "5");
+    expect(race.heat_scoring.finish_value).toBe(300);
+
+    await click("practice-format-sessions");
+    expect(race.heat_times_through).toBe(0);
+    await click("practice-format-free");
+    expect(race.heat_scoring.finish_value).toBe(300);
+    expect(race.heat_times_through).toBe(1);
+
+    await click("practice-free-keep-going");
+    expect(race.heat_scoring.finish_value).toBe(0);
+    await click("practice-free-keep-going");
+    expect(race.heat_scoring.finish_value).toBe(300);
+  });
+
+  it("explains who drives when", async () => {
+    await click("practice-format-sessions");
+    expect(el("practice-order").textContent).toContain("RE_PF_ORDER_STAY");
+    expect(el("practice-order").textContent).toContain("RE_PF_ORDER_END_OPEN");
+    await click("practice-change-lanes");
+    await click("practice-keep-going");
+    expect(el("practice-order").textContent).toContain("RE_PF_ORDER_CHANGE");
+    expect(el("practice-order").textContent).toContain("RE_PF_ORDER_END");
+  });
+
+  it("needs two sessions, unless drivers change lanes", async () => {
+    await click("practice-format-sessions");
+    await click("practice-keep-going");
+    await type("practice-session-count", "1");
+    expect(race.heat_times_through).toBe(12);
+    await click("practice-change-lanes");
+    await type("practice-session-count", "1");
+    expect(race.heat_times_through).toBe(1);
+    expect(fixture.componentInstance.format).toBe("sessions");
   });
 
   it("sets up timed sessions that keep going, then a set number", async () => {
@@ -87,10 +129,10 @@ describe("RacePracticeFormatComponent", () => {
     expect(fixture.componentInstance.format).toBe("sessions");
   });
 
-  it("brings the length back after trying the never-ending session", async () => {
+  it("brings the length back after trying free practice", async () => {
     await click("practice-format-sessions");
     await type("practice-session-minutes", "3");
-    await click("practice-format-endless");
+    await click("practice-format-free");
     expect(race.heat_scoring.finish_value).toBe(0);
     await click("practice-format-sessions");
     expect(race.heat_scoring.finish_value).toBe(180);
@@ -118,7 +160,7 @@ describe("RacePracticeFormatComponent", () => {
     race.heat_scoring.finish_method = "Lap";
     await refresh();
     expect(el("practice-format-laps")).toBeTruthy();
-    expect(el("practice-format-endless").checked).toBeFalse();
+    expect(el("practice-format-free").checked).toBeFalse();
   });
 
   it("changes nothing in view mode", async () => {

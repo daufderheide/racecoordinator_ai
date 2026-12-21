@@ -3,6 +3,7 @@ package com.antigravity.race;
 import com.antigravity.models.CustomRotation;
 import com.antigravity.models.Driver;
 import com.antigravity.models.HeatRotationType;
+import com.antigravity.models.HeatScoring.FinishMethod;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -21,9 +22,10 @@ import org.slf4j.LoggerFactory;
  * <ul>
  *   <li><b>Unlimited practice:</b> a practice with Heat Times Through 0 never has a last heat.
  *       Another session is added whenever the heat list runs out.
+ *   <li><b>Free practice:</b> one timed session on fixed lanes, with or without an end. It is a
+ *       lane practice of one heat, also with more drivers than lanes; anyone can be put on a lane.
  *   <li><b>Lane practice:</b> a practice in which the drivers stay on their lane (a single-heat
- *       rotation) and that has more than one session, or one started without drivers. Each session
- *       is one heat:
+ *       rotation), or one started without drivers. Each session is one heat:
  *       <ul>
  *         <li>The drivers picked in setup take the lanes in their order there. Lanes left over get
  *             a "Lane N" placeholder, so the track is live and laps count.
@@ -69,10 +71,18 @@ public final class PracticeSessions {
     return true;
   }
 
-  /** Sessions in which picked drivers stay on their lane: unlimited, or more than one. */
+  /**
+   * Sessions in which drivers stay on their lane: unlimited, more than one, or the single timed
+   * session of a free practice. Once through on laps works like any other race.
+   */
   private static boolean isStaySessions(
       com.antigravity.models.Race model, List<CustomRotation> rotations) { // fqn-collision
-    return staysOnLane(model, rotations) && model.getHeatTimesThrough() != 1;
+    return staysOnLane(model, rotations) && (model.getHeatTimesThrough() != 1 || isTimed(model));
+  }
+
+  private static boolean isTimed(com.antigravity.models.Race model) { // fqn-collision
+    return model.getHeatScoring() != null
+        && model.getHeatScoring().getFinishMethod() == FinishMethod.Timed;
   }
 
   /** True for a "Lane N" placeholder driver. */

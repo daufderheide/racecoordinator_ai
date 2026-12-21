@@ -3,23 +3,29 @@ import { TranslationService } from "@app/services/translation.service";
 /**
  * How a practice runs, read from settings every race already has
  * (https://github.com/daufderheide/racecoordinator_ai/issues/471):
- * - endless: one timed heat without a time limit (0 seconds)
- * - sessions: timed heats with a length, one after the other
+ * - free: one session, without an end (0 seconds) or with a length. No drivers needed.
+ * - sessions: timed heats, one after the other, in which the picked drivers take turns
  * - laps: the heats end on laps, so it is neither of the two
  */
-export type PracticeFormat = "endless" | "sessions" | "laps";
+export type PracticeFormat = "free" | "sessions" | "laps";
 
 export const DEFAULT_SESSION_SECONDS = 600;
 export const DEFAULT_SESSION_COUNT = 12;
+/** One session on fixed lanes is free practice, so driver sessions start at two. */
+export const MIN_STAY_SESSIONS = 2;
 const DEFAULT_AUTO_ADVANCE_SECONDS = 20;
 const DEFAULT_AUTO_START_SECONDS = 10;
 
 export class RaceEditorPracticeHelper {
-  static format(race: any): PracticeFormat {
+  static format(race: any, rotationAssets: any[] = []): PracticeFormat {
     const scoring = race?.heat_scoring;
     const method = scoring?.finish_method ?? scoring?.finishMethod;
     if (method !== "Timed") return "laps";
-    return this.seconds(race) > 0 ? "sessions" : "endless";
+    if (this.seconds(race) === 0) return "free";
+    return race.heat_times_through === 1 &&
+      !this.changesLanes(race, rotationAssets)
+      ? "free"
+      : "sessions";
   }
 
   /** A session's length, or 0 when it has no end. */
@@ -28,14 +34,6 @@ export class RaceEditorPracticeHelper {
     return Math.max(
       0,
       Number(scoring?.finish_value ?? scoring?.finishValue) || 0,
-    );
-  }
-
-  /** A practice without a set end: anyone can be put on a lane while it runs. */
-  static isOpen(race: any): boolean {
-    return (
-      !!race?.practice &&
-      (this.keepsGoing(race) || this.format(race) === "endless")
     );
   }
 
@@ -60,11 +58,12 @@ export class RaceEditorPracticeHelper {
     );
   }
 
-  static setEndless(race: any, rotationAssets: any[] = []): void {
+  /** One session: 0 seconds keeps it going until it is stopped. */
+  static setFree(race: any, rotationAssets: any[] = [], seconds = 0): void {
     race.heat_scoring.finish_method = "Timed";
-    race.heat_scoring.finish_value = 0;
-    race.heat_times_through = 1;
+    race.heat_scoring.finish_value = Math.max(0, seconds);
     this.setChangesLanes(race, false, rotationAssets);
+    race.heat_times_through = 1;
   }
 
   /** Timed sessions; breaks that would need a click get a sensible length. */
@@ -86,6 +85,10 @@ export class RaceEditorPracticeHelper {
   ): void {
     if (on === this.changesLanes(race, rotationAssets)) return;
     race.heat_rotation_type = on ? "FriendlyRoundRobin" : "SingleHeat";
+    // Once through while staying on a lane is a single session: that is free practice.
+    if (!on && race.heat_times_through === 1 && this.seconds(race) > 0) {
+      race.heat_times_through = MIN_STAY_SESSIONS;
+    }
   }
 
   /**
@@ -109,10 +112,14 @@ export class RaceEditorPracticeHelper {
     rotationAssets: any[] = [],
   ): string {
     if (!race?.practice) return "";
-    const format = this.format(race);
-    if (format === "endless") return t.translate("RE_PF_ENDLESS");
+    const format = this.format(race, rotationAssets);
     if (format === "laps") return t.translate("RE_PF_SUM_LAPS");
     const time = this.clock(this.seconds(race));
+    if (format === "free") {
+      return this.seconds(race) > 0
+        ? t.translate("RE_PF_SUM_FREE_TIME", { time })
+        : t.translate("RE_PF_SUM_FREE");
+    }
     const count = race.heat_times_through;
     const key = this.keepsGoing(race)
       ? "RE_PF_SUM_KEEP_GOING"

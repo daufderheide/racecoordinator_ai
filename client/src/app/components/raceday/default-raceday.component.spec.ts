@@ -619,18 +619,20 @@ describe("DefaultRacedayComponent", () => {
   });
 
   describe("practice mode teammates", () => {
-    it("should return empty driver and other drivers for getTeammates in practice mode", () => {
+    it("should offer an empty lane, the picked drivers and then everyone else in practice mode", () => {
       component["race"] = { ...component["race"], practice: true } as any;
       component["allDrivers"] = [
         { entity_id: "id1", name: "Driver 1" },
         { entity_id: "id2", name: "Driver 2" },
       ] as any;
-      component["participants"] = [{ driver: { entity_id: "id1" } }] as any;
+      component["participants"] = [{ driver: { entity_id: "id2" } }] as any;
 
       const teammates = component.getTeammates({});
-      expect(teammates.length).toBe(2);
-      expect(teammates[0].entity_id).toBe("EMPTY_LANE");
-      expect(teammates[1].entity_id).toBe("id1");
+      expect(teammates.map((d: any) => d.entity_id)).toEqual([
+        "EMPTY_LANE",
+        "id2",
+        "id1",
+      ]);
     });
 
     it("isTeam should be true if practice is true", () => {
@@ -2198,7 +2200,7 @@ describe("DefaultRacedayComponent", () => {
       expect(result[3].entity_id).toBe("driver1");
     });
 
-    it("should return all drivers including team members plus EMPTY_LANE if race is practice", () => {
+    it("should return EMPTY_LANE and every driver if race is practice, also without being picked", () => {
       component["allDrivers"] = [
         { entity_id: "driver1", name: "Driver 1" },
         { entity_id: "driver2", name: "Driver 2" },
@@ -2216,11 +2218,13 @@ describe("DefaultRacedayComponent", () => {
       component["race"] = { practice: true } as any;
 
       const result = component.getTeammates({});
-      expect(result.length).toBe(4);
-      expect(result[0].entity_id).toBe("EMPTY_LANE");
-      expect(result[1].entity_id).toBe("driver1");
-      expect(result[2].entity_id).toBe("driver2");
-      expect(result[3].entity_id).toBe("driver3");
+      expect(result.map((d: any) => d.entity_id)).toEqual([
+        "EMPTY_LANE",
+        "driver1",
+        "driver2",
+        "driver3",
+        "driver4",
+      ]);
     });
   });
 

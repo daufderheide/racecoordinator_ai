@@ -196,15 +196,19 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 Visible quand **Practice** est activé dans Général. Choisissez le déroulement :
 
-- **Une seule séance sans fin**: une séance sans limite de temps.
-- **Séances chronométrées**: des séances de durée fixe, avec une pause entre deux.
+- **Essais libres**: Une séance. Aucun pilote requis : chacun peut rouler sur n'importe quelle piste.
+    - **Continuer jusqu'à ce que j'arrête**: Désactivez pour terminer la séance après une durée fixe.
+- **Séances par pilotes**: Plusieurs séances avec une pause entre deux. Les pilotes choisis roulent à tour de rôle.
     - **Continuer jusqu'à ce que j'arrête**: une nouvelle séance commence après chaque pause, jusqu'à ce que vous terminiez la course. Sinon, vous fixez le nombre de séances.
+    - **Qui roule quand**: Les pilotes prennent les pistes dans l'ordre de la préparation du jour de course.
     - **Les pilotes changent de piste**: Activé : chacun roule sur chaque piste. Désactivé : les pilotes gardent leur piste et ceux qui attendent roulent à tour de rôle.
     - **Pause entre les séances**: Temps d'auto-avance (s), Temps d'auto-démarrage (s). Avec 0, on attend votre clic.
 
 Ce sont les mêmes réglages que dans Manches et Score : un changement ici apparaît aussi là-bas. En entraînement, 0 passage signifie illimité.
 
 Un entraînement peut démarrer sans pilote. Les pistes sans pilote s'appellent Lane 1, Lane 2, etc. et comptent les tours. Cliquez sur un numéro de piste à l'écran de course pour y mettre un pilote ; pendant une pause, cela vaut pour la séance suivante.
+
+Chaque piste émet des sons, même sans pilote. Choisissez les sons dans Remplacements audio du pilote.
 
 ---
 

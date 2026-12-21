@@ -16,6 +16,7 @@ import com.antigravity.models.CustomHeat;
 import com.antigravity.models.CustomRotation;
 import com.antigravity.models.Driver;
 import com.antigravity.models.HeatRotationType;
+import com.antigravity.models.HeatScoring;
 import com.antigravity.models.Lane;
 import com.antigravity.models.Track;
 import com.antigravity.race.states.Common;
@@ -183,8 +184,61 @@ public class PracticeSessionsTest {
   }
 
   @Test
-  public void testOneSessionWithDriversWorksLikeAnyOtherRace() {
-    assertFalse(buildRace(true, 1).isLanePractice());
+  public void testOnceThroughOnLapsWorksLikeAnyOtherRace() {
+    HeatScoring laps =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Lap,
+            10,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME);
+    assertFalse(buildScoredPractice(laps, drivers(6)).isLanePractice());
+  }
+
+  @Test
+  public void testFreePracticeIsOneSessionAlsoWithMoreDriversThanLanes() {
+    for (int seconds : new int[] {0, 300}) {
+      HeatScoring timed =
+          new HeatScoring(
+              HeatScoring.FinishMethod.Timed,
+              seconds,
+              HeatScoring.HeatRanking.LAP_COUNT,
+              HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME);
+      for (int driverCount : new int[] {0, 2, 6}) {
+        Race race = buildScoredPractice(timed, drivers(driverCount));
+        assertEquals(1, race.getHeats().size());
+        assertTrue(race.isLastHeat());
+        List<DriverHeatData> lanes = race.getCurrentHeat().getDrivers();
+        assertEquals(4, lanes.size());
+        for (int lane = 0; lane < 4; lane++) {
+          assertEquals(
+              lane >= driverCount,
+              PracticeSessions.isLanePlaceholder(lanes.get(lane).getActualDriver()));
+        }
+      }
+    }
+  }
+
+  @Test
+  public void testPlaceholdersHaveTheStandardDriverSounds() {
+    Race race = buildRace(true, 1, new ArrayList<>(), 2);
+    Driver lane1 = race.getCurrentHeat().getDrivers().get(0).getActualDriver();
+    assertEquals("default_beep", lane1.getLapAudio().getUrl());
+    assertEquals("default_best_heat_lap", lane1.getHeatBestLapAudio().getUrl());
+  }
+
+  private Race buildScoredPractice(HeatScoring scoring, List<RaceParticipant> drivers) {
+    Race base = buildRace(true, 1, new ArrayList<>(), 4);
+    com.antigravity.models.Race model = // fqn-collision
+        new com.antigravity.models.Race.Builder() // fqn-collision
+            .from(base.getRaceModel())
+            .withHeatScoring(scoring)
+            .build();
+    return new Race.Builder()
+        .model(model)
+        .drivers(drivers)
+        .track(base.getTrack())
+        .isDemoMode(true)
+        .build();
   }
 
   @Test

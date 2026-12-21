@@ -6,21 +6,21 @@
   >
     <label
       class="pf-choice"
-      id="practice-format-endless"
-      [class.selected]="format === 'endless'"
+      id="practice-format-free"
+      [class.selected]="format === 'free'"
     >
       <input
         type="radio"
         name="practice-format"
-        data-testid="practice-format-endless"
-        [checked]="format === 'endless'"
+        data-testid="practice-format-free"
+        [checked]="format === 'free'"
         [disabled]="locked()"
-        (change)="pick('endless')"
+        (change)="pick('free')"
       />
-      <span class="material-icons" aria-hidden="true">all_inclusive</span>
+      <span class="material-icons" aria-hidden="true">directions_car</span>
       <span class="pf-text">
-        <span class="pf-title">{{ "RE_PF_ENDLESS" | translate }}</span>
-        <span class="pf-hint">{{ "RE_PF_ENDLESS_HINT" | translate }}</span>
+        <span class="pf-title">{{ "RE_PF_FREE" | translate }}</span>
+        <span class="pf-hint">{{ "RE_PF_FREE_HINT" | translate }}</span>
       </span>
     </label>
     <label
@@ -36,7 +36,7 @@
         [disabled]="locked()"
         (change)="pick('sessions')"
       />
-      <span class="material-icons" aria-hidden="true">timer</span>
+      <span class="material-icons" aria-hidden="true">groups</span>
       <span class="pf-text">
         <span class="pf-title">{{ "RE_PF_SESSIONS" | translate }}</span>
         <span class="pf-hint">{{ "RE_PF_SESSIONS_HINT" | translate }}</span>
@@ -51,6 +51,34 @@
     </p>
   }
 
+  @if (format === "free") {
+    <div class="pf-group">
+      <label class="pf-switch" id="practice-free-keep-going">
+        <input
+          type="checkbox"
+          role="switch"
+          data-testid="practice-free-keep-going"
+          [checked]="!freeEnds"
+          [disabled]="locked()"
+          (change)="setFreeEnds(!$any($event.target).checked)"
+        />
+        <span class="pf-track" aria-hidden="true"></span>
+        <span class="pf-text">
+          <span class="pf-title">{{ "RE_PF_KEEP_GOING" | translate }}</span>
+          <span class="pf-hint">{{
+            "RE_PF_FREE_KEEP_GOING_HINT" | translate
+          }}</span>
+        </span>
+      </label>
+      @if (freeEnds) {
+        <div class="pf-field" id="practice-free-time">
+          <span class="pf-label">{{ "RE_PF_FREE_TIME" | translate }}</span>
+          <ng-container [ngTemplateOutlet]="time"></ng-container>
+        </div>
+      }
+    </div>
+  }
+
   @if (format === "sessions") {
     <div class="pf-grid">
       <div class="pf-group">
@@ -58,29 +86,7 @@
         <div class="pf-fields">
           <div class="pf-field" id="practice-session-time">
             <span class="pf-label">{{ "RE_PF_SESSION_TIME" | translate }}</span>
-            <div class="pf-time">
-              <input
-                type="number"
-                min="0"
-                data-testid="practice-session-minutes"
-                [attr.aria-label]="'RE_PF_MINUTES' | translate"
-                [disabled]="locked()"
-                [ngModel]="minutes"
-                (ngModelChange)="setTime($event, seconds)"
-              />
-              <span>{{ "RE_PF_MINUTES" | translate }}</span>
-              <input
-                type="number"
-                min="0"
-                max="59"
-                data-testid="practice-session-seconds"
-                [attr.aria-label]="'RE_PF_SECONDS' | translate"
-                [disabled]="locked()"
-                [ngModel]="seconds"
-                (ngModelChange)="setTime(minutes, $event)"
-              />
-              <span>{{ "RE_PF_SECONDS" | translate }}</span>
-            </div>
+            <ng-container [ngTemplateOutlet]="time"></ng-container>
           </div>
           <div class="pf-field" id="practice-session-count">
             <label class="pf-label" for="practice-session-count-input">{{
@@ -89,7 +95,7 @@
             <input
               id="practice-session-count-input"
               type="number"
-              min="1"
+              [min]="minCount"
               max="100"
               data-testid="practice-session-count"
               [disabled]="locked() || keepsGoing"
@@ -156,10 +162,58 @@
         <p class="pf-hint">{{ "RE_PF_BREAK_HINT" | translate }}</p>
       </div>
     </div>
+    <div class="pf-order" data-testid="practice-order">
+      <h2 class="pf-header">{{ "RE_PF_ORDER" | translate }}</h2>
+      <ol>
+        <li>{{ "RE_PF_ORDER_START" | translate }}</li>
+        <li>
+          {{
+            (changesLanes ? "RE_PF_ORDER_CHANGE" : "RE_PF_ORDER_STAY")
+              | translate
+          }}
+        </li>
+        <li>
+          {{
+            (keepsGoing ? "RE_PF_ORDER_END_OPEN" : "RE_PF_ORDER_END")
+              | translate
+          }}
+        </li>
+      </ol>
+    </div>
   }
 
   <p class="pf-note" data-testid="practice-format-drivers">
-    <span class="material-icons" aria-hidden="true">groups</span>
+    <span class="material-icons" aria-hidden="true">touch_app</span>
     {{ "RE_PF_NO_DRIVERS" | translate }}
   </p>
+  <p class="pf-note" data-testid="practice-format-sounds">
+    <span class="material-icons" aria-hidden="true">volume_up</span>
+    {{ "RE_PF_SOUNDS" | translate }}
+  </p>
 </div>
+
+<ng-template #time>
+  <div class="pf-time">
+    <input
+      type="number"
+      min="0"
+      data-testid="practice-session-minutes"
+      [attr.aria-label]="'RE_PF_MINUTES' | translate"
+      [disabled]="locked()"
+      [ngModel]="minutes"
+      (ngModelChange)="setTime($event, seconds)"
+    />
+    <span>{{ "RE_PF_MINUTES" | translate }}</span>
+    <input
+      type="number"
+      min="0"
+      max="59"
+      data-testid="practice-session-seconds"
+      [attr.aria-label]="'RE_PF_SECONDS' | translate"
+      [disabled]="locked()"
+      [ngModel]="seconds"
+      (ngModelChange)="setTime(minutes, $event)"
+    />
+    <span>{{ "RE_PF_SECONDS" | translate }}</span>
+  </div>
+</ng-template>

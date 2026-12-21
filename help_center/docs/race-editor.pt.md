@@ -196,15 +196,19 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 Visível quando **Practice** está ligado em Geral. Escolha como o treino funciona:
 
-- **Uma única sessão sem fim**: uma sessão sem limite de tempo.
-- **Sessões com tempo**: sessões de duração fixa, com uma pausa entre elas.
+- **Treino livre**: Uma sessão. Não precisa de pilotos: qualquer um pode usar qualquer pista.
+    - **Continuar até eu parar**: Desligue para encerrar a sessão após um tempo fixo.
+- **Sessões por pilotos**: Várias sessões com uma pausa entre elas. Os pilotos escolhidos se revezam.
     - **Continuar até eu parar**: após cada pausa começa uma nova sessão, até você encerrar a corrida. Caso contrário, você define o número de sessões.
+    - **Quem corre e quando**: Os pilotos ocupam as pistas na ordem da preparação do dia de corrida.
     - **Os pilotos mudam de pista**: Ligado: todos correm em cada pista. Desligado: os pilotos ficam na sua pista e quem espera reveza.
     - **Pausa entre sessões**: Tempo auto-avanço (s), Tempo auto-início (s). Com 0, espera pelo seu clique.
 
 São as mesmas configurações de Baterias e Pontuação: uma mudança aqui aparece lá também. Num treino, 0 repetições significa ilimitado.
 
 Um treino pode começar sem pilotos. Pistas sem piloto se chamam Lane 1, Lane 2 etc. e contam voltas. Clique no número de uma pista na tela de corrida para pôr um piloto; durante uma pausa, vale para a próxima sessão.
+
+Todas as pistas emitem sons, mesmo sem piloto. Escolha os sons em Substituições de áudio do piloto.
 
 ---
 

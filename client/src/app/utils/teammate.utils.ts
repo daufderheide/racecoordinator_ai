@@ -93,7 +93,7 @@ export class TeammateUtils {
       isPractice?: boolean;
       participants?: RaceParticipant[] | any[];
       emptyLaneLabel?: string;
-      /** Open practice (Times Through 0): fixed lanes, any driver (#471). */
+      /** Offer every driver, not only the ones picked for the race (#471). */
       openPractice?: boolean;
     },
   ): any[] {
@@ -106,7 +106,7 @@ export class TeammateUtils {
       };
 
       // Lane practice (#471): a practice started without drivers ("Lane N"
-      // placeholders) or an open practice (Times Through 0). Offer this lane's
+      // placeholders) or an open one. Offer this lane's
       // placeholder, an empty lane, the drivers present today and then everyone
       // else, so anyone can be put on a lane.
       const participants = options.participants || [];

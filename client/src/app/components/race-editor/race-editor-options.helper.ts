@@ -64,9 +64,9 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
 
   // Practice Format (only for a practice)
   {
-    id: "practice-format-endless",
+    id: "practice-format-free",
     sectionId: "practice-format-section",
-    labelKey: "RE_PF_ENDLESS",
+    labelKey: "RE_PF_FREE",
     hintKey: "RE_PRACTICE_FORMAT_HEADER",
     extraKeywords:
       "unlimited practice, endless practice, never-ending, open practice, practice sessions, until I stop it",

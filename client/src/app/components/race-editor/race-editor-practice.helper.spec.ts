@@ -16,10 +16,19 @@ describe("RaceEditorPracticeHelper", () => {
   };
 
   it("reads the format from the finish settings", () => {
-    expect(Practice.format(race())).toBe("endless");
+    expect(Practice.format(race())).toBe("free");
     expect(
       Practice.format(
         race({ heat_scoring: { finish_method: "Timed", finish_value: 180 } }),
+      ),
+    ).toBe("free");
+    const timed = { finish_method: "Timed", finish_value: 180 };
+    expect(
+      Practice.format(race({ heat_times_through: 3, heat_scoring: timed })),
+    ).toBe("sessions");
+    expect(
+      Practice.format(
+        race({ heat_rotation_type: "RoundRobin", heat_scoring: timed }),
       ),
     ).toBe("sessions");
     expect(
@@ -30,6 +39,7 @@ describe("RaceEditorPracticeHelper", () => {
     // The race day model writes them in camel case
     expect(
       Practice.format({
+        heat_times_through: 0,
         heat_scoring: { finishMethod: "Timed", finishValue: 60 },
       }),
     ).toBe("sessions");
@@ -56,10 +66,29 @@ describe("RaceEditorPracticeHelper", () => {
       heat_rotation_type: "RoundRobin",
       heat_scoring: { finish_method: "Lap", finish_value: 10 },
     });
-    Practice.setEndless(r);
-    expect(Practice.format(r)).toBe("endless");
+    Practice.setFree(r);
+    expect(Practice.format(r)).toBe("free");
+    expect(r.heat_scoring.finish_value).toBe(0);
     expect(r.heat_times_through).toBe(1);
     expect(r.heat_rotation_type).toBe("SingleHeat");
+  });
+
+  it("makes one session that ends after a set time", () => {
+    const r = race({ heat_times_through: 5 });
+    Practice.setFree(r, [], 300);
+    expect(r.heat_scoring.finish_value).toBe(300);
+    expect(r.heat_times_through).toBe(1);
+    expect(Practice.format(r)).toBe("free");
+  });
+
+  it("stays with sessions when drivers stop changing lanes", () => {
+    const r = race({
+      heat_rotation_type: "RoundRobin",
+      heat_scoring: { finish_method: "Timed", finish_value: 60 },
+    });
+    Practice.setChangesLanes(r, false);
+    expect(r.heat_times_through).toBe(2);
+    expect(Practice.format(r)).toBe("sessions");
   });
 
   it("sees from the rotation set itself whether drivers change lanes", () => {
@@ -87,23 +116,14 @@ describe("RaceEditorPracticeHelper", () => {
     expect(r.heat_times_through).toBe(1);
   });
 
-  it("knows when anyone can be put on a lane", () => {
-    expect(Practice.isOpen(race())).toBeTrue();
-    expect(Practice.isOpen(race({ practice: false }))).toBeFalse();
-    const fixed = race({
-      heat_times_through: 3,
-      heat_scoring: { finish_method: "Timed", finish_value: 60 },
-    });
-    expect(Practice.isOpen(fixed)).toBeFalse();
-  });
-
   it("sums the practice up in one line", () => {
     const timed = (over: any) =>
       race({
         heat_scoring: { finish_method: "Timed", finish_value: 90 },
         ...over,
       });
-    expect(Practice.summary(race(), t)).toBe("RE_PF_ENDLESS");
+    expect(Practice.summary(race(), t)).toBe("RE_PF_SUM_FREE");
+    expect(Practice.summary(timed({}), t)).toContain("RE_PF_SUM_FREE_TIME");
     expect(Practice.summary(timed({ heat_times_through: 0 }), t)).toBe(
       "RE_PF_SUM_KEEP_GOING 0 1:30",
     );

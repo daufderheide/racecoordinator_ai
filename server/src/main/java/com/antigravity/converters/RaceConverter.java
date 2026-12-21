@@ -22,6 +22,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
 public class RaceConverter {
@@ -44,8 +45,7 @@ public class RaceConverter {
 
   private static void populateAudioMap(
       Map<String, AudioConfig> source,
-      java.util.function.BiConsumer<String, com.antigravity.proto.AudioConfig>
-          sink) { // fqn-collision
+      BiConsumer<String, com.antigravity.proto.AudioConfig> sink) { // fqn-collision
     if (source == null) {
       return;
     }

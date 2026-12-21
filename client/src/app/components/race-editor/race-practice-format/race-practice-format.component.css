@@ -241,3 +241,16 @@
   font-size: 19px;
   color: #38bdf8;
 }
+
+/* Who drives when, in plain words. */
+.pf-order ol {
+  margin: 0;
+  padding-left: 22px;
+  font: 400 14px/1.5 var(--app-font-family);
+  color: #cbd5e1;
+}
+
+#practice-free-time {
+  max-width: 260px;
+  margin-top: 12px;
+}
