@@ -1,8 +1,11 @@
 import { TranslationService } from "@app/services/translation.service";
 
+import { RaceEditorPracticeHelper } from "./race-editor-practice.helper";
+
 /** One line under each section card's title, with the values that matter most. */
 export interface RaceEditorSummaries {
   general: string;
+  practiceFormat: string;
   heats: string;
   groups: string;
   teams: string;
@@ -22,6 +25,7 @@ export interface RaceEditorSummaryContext {
   layoutName?: string;
   heatCount: number;
   hasDigitalFuel: boolean;
+  rotationAssets?: any[];
 }
 
 const SEP = " · ";
@@ -91,6 +95,7 @@ class Lines {
 
 const EMPTY: RaceEditorSummaries = {
   general: "",
+  practiceFormat: "",
   heats: "",
   groups: "",
   teams: "",
@@ -114,6 +119,11 @@ export class RaceEditorSummaryHelper {
     const l = new Lines(ts);
     const summaries: RaceEditorSummaries = {
       ...this.race(race, ctx, l),
+      practiceFormat: RaceEditorPracticeHelper.summary(
+        race,
+        ts,
+        ctx.rotationAssets,
+      ),
       ...this.startAndScoring(race, l),
       ...this.points(race, l),
       ...this.fuel(race, ctx, l),

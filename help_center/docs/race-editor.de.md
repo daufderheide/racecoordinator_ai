@@ -192,6 +192,22 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
+## Trainingsformat {: #practice-format }
+
+Sichtbar, wenn unter Allgemein **Practice** eingeschaltet ist. Wählen Sie, wie das Training läuft:
+
+- **Eine Sitzung ohne Ende**: eine Sitzung ohne Zeitlimit.
+- **Sitzungen auf Zeit**: Sitzungen mit fester Länge und einer Pause dazwischen.
+    - **Weiter, bis ich stoppe**: nach jeder Pause beginnt eine neue Sitzung, bis Sie das Rennen beenden. Sonst legen Sie die Anzahl der Sitzungen fest.
+    - **Fahrer wechseln die Spur**: An: Jeder fährt auf jeder Spur. Aus: Fahrer bleiben auf ihrer Spur, wartende Fahrer wechseln sich ab.
+    - **Pause zwischen Sitzungen**: Auto-Weiterzeit (s), Auto-Startzeit (s). Bei 0 wird auf Ihren Klick gewartet.
+
+Es sind dieselben Einstellungen wie bei Heats und Wertung: Eine Änderung hier sehen Sie auch dort. In einem Training bedeuten 0 Durchgänge unbegrenzt.
+
+Ein Training kann ohne Fahrer starten. Spuren ohne Fahrer heißen Lane 1, Lane 2 usw. und zählen Runden. Klicken Sie im Rennbildschirm auf eine Spurnummer, um einen Fahrer darauf zu setzen; in der Pause gilt das für die nächste Sitzung.
+
+---
+
 ## Lauf-Optionen {: #heat-options }
 
 Der Bereich Lauf-Optionen konfiguriert automatisierte Zeitsteuerungen, Durchläufe und die Reihenfolge:

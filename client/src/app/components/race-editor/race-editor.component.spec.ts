@@ -402,6 +402,7 @@ describe("RaceEditorComponent", () => {
       false,
       jasmine.any(Object),
       0,
+      false,
     );
     expect(component.generatedHeats.length).toBeGreaterThan(0);
   }));
@@ -426,6 +427,7 @@ describe("RaceEditorComponent", () => {
       false,
       jasmine.any(Object),
       0,
+      false,
     );
 
     component.driverCount = 12;
@@ -444,6 +446,7 @@ describe("RaceEditorComponent", () => {
       false,
       jasmine.any(Object),
       0,
+      false,
     );
   }));
 
@@ -2101,6 +2104,7 @@ describe("RaceEditorComponent", () => {
         false,
         jasmine.any(Object),
         0,
+        false,
       );
     }));
   });
@@ -2255,6 +2259,7 @@ describe("RaceEditorComponent", () => {
         jasmine.any(Boolean),
         jasmine.any(Object),
         jasmine.any(Number),
+        false,
       );
     }));
 
@@ -2282,6 +2287,7 @@ describe("RaceEditorComponent", () => {
         true, // reverseHeats
         jasmine.any(Object),
         jasmine.any(Number),
+        false,
       );
     }));
 
@@ -3460,7 +3466,32 @@ describe("RaceEditorComponent", () => {
       component.generatedHeats = [{}, {}, {}];
       component.driverCount = 3;
       const summaries = cards().summaries;
-      expect(Object.keys(summaries).length).toBe(12);
+      expect(Object.keys(summaries).length).toBe(13);
+    });
+
+    it("has the Practice Format card only for a practice (#471)", () => {
+      component.isLoading = false;
+      const card = () =>
+        fixture.nativeElement.querySelector("#practice-format-section");
+      const inMenu = () =>
+        component.raceNavGroups.some((g) =>
+          g.items.some((i) => i.id === "practice-format-section"),
+        );
+      const inTour = () =>
+        component
+          .getHelpSteps()
+          .some((s) => s.targetId === "practice-format-section");
+      component.onPracticeChange(false);
+      fixture.detectChanges();
+      expect([!!card(), inMenu(), inTour()]).toEqual([false, false, false]);
+
+      component.onPracticeChange(true);
+      fixture.detectChanges();
+      expect([!!card(), inMenu(), inTour()]).toEqual([true, true, true]);
+
+      component.editingRace.heat_times_through = 0;
+      component.onPracticeChange(false);
+      expect(component.editingRace.heat_times_through).toBe(1);
     });
 
     it("remembers whether the menu is folded", () => {

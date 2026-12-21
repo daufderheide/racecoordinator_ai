@@ -1,4 +1,5 @@
 import * as QRCode from "qrcode";
+import { RaceEditorPracticeHelper } from "@app/components/race-editor/race-editor-practice.helper";
 import { ColumnDefinition } from "@app/components/raceday/column_definition";
 import { HeatConverter } from "@app/converters/heat.converter";
 import { Driver } from "@app/models/driver";
@@ -521,6 +522,11 @@ export class RacedayDriverStandingsHelper {
     }
     const prop = col.propertyName || "";
     const baseKey = prop.split("_")[0];
+    // Practice (#471): clicking the lane number picks the driver for that lane,
+    // also on the default Practice layout, which has no driver-name field.
+    if (host.race?.practice && baseKey === "laneNumber") {
+      return true;
+    }
     let isTeamOrName =
       host.isNameProperty?.(prop) ||
       baseKey === "participant.team.name" ||
@@ -575,6 +581,7 @@ export class RacedayDriverStandingsHelper {
       isPractice: !!host.race?.practice,
       participants: host.participants,
       emptyLaneLabel: host.translationService?.translate("RD_EMPTY_LANE"),
+      openPractice: RaceEditorPracticeHelper.isOpen(host.race),
     });
   }
 

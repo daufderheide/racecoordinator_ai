@@ -192,6 +192,22 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
+## Formato delle prove {: #practice-format }
+
+Visibile quando **Practice** è attivo in Generale. Scegli come si svolgono:
+
+- **Una sola sessione senza fine**: una sessione senza limite di tempo.
+- **Sessioni a tempo**: sessioni di durata fissa, con una pausa in mezzo.
+    - **Continua finché non la fermo**: dopo ogni pausa inizia una nuova sessione, finché non termini la gara. Altrimenti imposti il numero di sessioni.
+    - **I piloti cambiano corsia**: Attivo: tutti corrono su ogni corsia. Spento: i piloti restano sulla loro corsia e chi aspetta fa a turno.
+    - **Pausa tra le sessioni**: Tempo auto-avanzamento (s), Tempo auto-avvio (s). Con 0 aspetta il tuo clic.
+
+Sono le stesse impostazioni di Manche e Punteggio: una modifica qui si vede anche lì. Nelle prove, 0 ripetizioni significa illimitato.
+
+Le prove possono iniziare senza piloti. Le corsie senza pilota si chiamano Lane 1, Lane 2 e così via e contano i giri. Fai clic sul numero di una corsia nella schermata di gara per metterci un pilota; durante una pausa vale per la sessione successiva.
+
+---
+
 ## Opzioni manche {: #heat-options }
 
 La sezione Opzioni manche definisce la gestione automatica dei tempi, i cicli e la sequenza delle manche:

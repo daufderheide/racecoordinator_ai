@@ -190,6 +190,22 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
+## Practice Format {: #practice-format }
+
+Shown when **Practice** is on in General. Choose how the practice runs:
+
+- **One never-ending session**: one session without a time limit.
+- **Timed sessions**: sessions of a set length, with a break in between.
+    - **Keep going until I stop it**: a new session starts after every break, until you end the race. Without it, you set the number of sessions.
+    - **Drivers change lanes**: On: everyone drives every lane. Off: drivers stay on their lane, and waiting drivers take turns.
+    - **Break between sessions**: Auto-Advance Time (s), Auto-Start Time (s). Set one to 0 and it waits for your click.
+
+It uses the same settings as the Heats and Scoring cards, so a change in one shows in the other. In a practice, **Heat Times Through** 0 means unlimited.
+
+You can start a practice without drivers. Lanes without one are called Lane 1, Lane 2 and so on, and they count laps. Click a lane number on the race screen to put a driver on it; during a break the change is for the next session.
+
+---
+
 ## Heat Options {: #heat-options }
 
 The Heat Options expander configures automated pacing, heat cycle counts, and rotation sequencing:
