@@ -40,7 +40,7 @@ export const RACE_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
     path: "practice",
     type: "boolean",
     label:
-      "Practice Mode (true ONLY for non-scoring practice/qualifying; default false)",
+      "Practice Mode (true ONLY for non-scoring practice/qualifying; default false). One never-ending session: finish_method Timed, finish_value 0. Timed sessions until stopped: finish_value = session seconds, heat_times_through 0",
   },
   {
     path: "exclude_from_rankings",
@@ -71,8 +71,9 @@ export const RACE_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
   {
     path: "heat_times_through",
     type: "number",
-    label: "Heat Times Through",
-    min: 1,
+    label:
+      "Heat Times Through (0 = keep going until stopped; 0 ONLY when practice is true)",
+    min: 0,
   },
   { path: "reverse_heats", type: "boolean", label: "Reverse Heats" },
   { path: "cars_stay_in_lanes", type: "boolean", label: "Cars Stay in Lanes" },
@@ -524,6 +525,9 @@ export function buildRaceUiTargets(
   return targets;
 }
 
+/** The Practice Format card and its settings. */
+const PRACTICE_CARD_TARGET = /^practice-(format|keep|session|change)/;
+
 export function resolveRaceHelpSteps(
   host: any,
   targetIds: string[],
@@ -531,7 +535,14 @@ export function resolveRaceHelpSteps(
 ): GuideStep[] {
   if (!targetIds || targetIds.length === 0) return [];
   const t: TranslationService | undefined = host?.translationService;
-  const normalized = targetIds.map((id) => id.replace(/^#/, "").trim());
+  // The Practice Format card is only there with Practice on (#471): show that switch first.
+  const practice = !!host?.editingRace?.practice;
+  const normalized = targetIds
+    .map((id) => id.replace(/^#/, "").trim())
+    .map((id) =>
+      !practice && PRACTICE_CARD_TARGET.test(id) ? "practice-input" : id,
+    )
+    .filter((id, i, all) => all.indexOf(id) === i);
   const steps: GuideStep[] = [];
   const allHelpSteps: GuideStep[] = host?.getHelpSteps?.() || [];
   const helpStepById = new Map<string, GuideStep>();

@@ -96,7 +96,7 @@ test("Race Editor allowed enumValues and UI target IDs match HTML templates", ()
     ),
     "utf8",
   );
-  const raceHtml = fs.readFileSync(
+  const raceEditorHtml = fs.readFileSync(
     path.join(
       ROOT_DIR,
       "client",
@@ -108,6 +108,15 @@ test("Race Editor allowed enumValues and UI target IDs match HTML templates", ()
     ),
     "utf8",
   );
+  // The Practice Format card has a template of its own.
+  const practiceHtml = fs.readFileSync(
+    path.join(
+      ROOT_DIR,
+      "client/src/app/components/race-editor/race-practice-format/race-practice-format.component.html",
+    ),
+    "utf8",
+  );
+  const raceHtml = raceEditorHtml + practiceHtml;
   const raceOptionsTs = fs.readFileSync(
     path.join(
       ROOT_DIR,

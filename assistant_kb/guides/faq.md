@@ -14,13 +14,13 @@ Page: `database-manager`
 
 ### How do I create a Practice race that runs forever and lets any driver come and go from the track?
 
-You can do most of this. The factory race called Practice is already set up this way, so the easy way is to pick Practice on Race Day Setup.
+The factory race called Practice is already set up this way: pick Practice on Race Day Setup and click Start Race. You don't have to add drivers first. Lanes without a driver are called Lane 1, Lane 2 and so on, and they count laps.
 
-To make your own: Race Day Setup: Manage > Races. Click Add (+) or copy Practice. Under General, turn on Practice. Under Scoring, set Finish Method to Timed and Time (seconds) to 0. A timed heat with time 0 has no time limit. It runs until you end it.
+To make your own: open the Race Editor, click Add (+) or copy Practice, and under General turn on Practice. A Practice Format card appears. Choose One never-ending session. It has no time limit and runs until you end it.
 
-Drivers coming and going: before you click Start Race, add everyone who might drive to the Racing list. During practice, click the driver name on a lane and pick another driver, or Empty Lane. Changing the driver clears that lane's laps. The Reset Lane Data button (or Ctrl+Alt+F1 to F4) clears one lane. Ctrl+Alt+F12 clears all lanes.
+Drivers coming and going: during practice, click the lane number or the driver name on a lane and pick any driver, or Empty Lane. Changing the driver clears that lane's laps. The Reset Lane Data button (or Ctrl+Alt+F1 to F4) clears one lane. Ctrl+Alt+F12 clears all lanes.
 
-What is not possible: only drivers who were on the Racing list at Start Race are in that pick list. A brand new driver cannot join a session that is already running. Add them and start the practice again.
+If you want breaks, choose Timed sessions and turn on Keep going until I stop it. See: How do I run unlimited practice sessions with breaks?
 
 Page: `race-editor`
 
@@ -134,6 +134,33 @@ Change how the pretend cars drive in Options > Demo Configuration: Min Lap Time 
 Demo races are kept apart from real races. They have their own ELO ranking and don't change your real rankings.
 
 Page: `raceday-setup`
+
+### How do I run unlimited practice sessions with breaks (endless practice, rotating practice)?
+
+Use the Practice Format card in the Race Editor. It shows when Practice is on (General).
+
+1. Choose Timed sessions.
+2. Set Session time, for example 3 min.
+3. Turn on Keep going until I stop it. Or leave it off and fill in Number of sessions.
+4. Break between sessions: Auto-Advance Time is the pause before the next session is shown, Auto-Start Time is the countdown before it starts. With 0 it waits for your click.
+5. Drivers change lanes: on means everyone drives every lane in turn. Off means drivers stay on their lane; with more drivers than lanes, the waiting drivers take turns, so everyone drives about the same number of sessions.
+
+The clock counts up in a practice. To stop, end the race from the Race Control menu.
+
+You can start without any drivers. Click a lane number to put a driver on it. During a break, the change is for the next session.
+
+Page: `race-editor`
+
+### What does the Practice Format card do?
+
+It appears in the Race Editor, under General, when Practice is on. You choose how the practice runs:
+
+- One never-ending session: one session without a time limit.
+- Timed sessions: sessions of a set length with a break in between, a set number of times or until you stop them.
+
+It uses the same settings as the Heats and Scoring cards (Heat Times Through, Finish Method, Time, Auto-Start and Auto-Advance), so a change in one shows in the other. If the race ends on laps, neither choice is picked: pick one to switch to time.
+
+Page: `race-editor`
 
 ### What does Practice mode change?
 
@@ -257,6 +284,8 @@ Page: `race-editor`
 ### What does Heat Times Through mean?
 
 Heat Times Through is in Race Editor > Heats. It is how many times the whole heat rotation is run.
+
+Only in a practice, 0 means unlimited: the rotation repeats until you stop. The easy way to set that is the Practice Format card: Keep going until I stop it.
 
 With 1, every driver runs the rotation once, for example once on each lane in a Round Robin. With 2, the full set of heats is run twice, so each driver gets every lane twice.
 

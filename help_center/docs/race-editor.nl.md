@@ -192,6 +192,22 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
+## Trainingsvorm {: #practice-format }
+
+Zichtbaar als **Practice** aan staat bij Algemeen. Kies hoe de training loopt:
+
+- **Eén sessie zonder einde**: één sessie zonder tijdslimiet.
+- **Sessies op tijd**: sessies van een vaste duur, met een pauze ertussen.
+    - **Doorgaan tot ik stop**: na elke pauze begint een nieuwe sessie, tot je de race beëindigt. Zonder deze keuze stel je het aantal sessies in.
+    - **Coureurs wisselen van baan**: Aan: iedereen rijdt op elke baan. Uit: coureurs blijven op hun baan en wie wacht, rijdt om de beurt.
+    - **Pauze tussen sessies**: Auto-doorstroom tijd (s), Auto-start tijd (s). Zet er een op 0 en hij wacht op jouw klik.
+
+Dit zijn dezelfde instellingen als bij Heats en Scoren: een wijziging bij de een zie je ook bij de ander. In een training betekent 0 keer doorlopen onbeperkt.
+
+Je kunt een training zonder coureurs starten. Banen zonder coureur heten Lane 1, Lane 2 enzovoort en tellen ronden. Klik op het racescherm op een baannummer om er een coureur op te zetten; tijdens een pauze geldt dat voor de volgende sessie.
+
+---
+
 ## Heat-opties {: #heat-options }
 
 Het uitklapgedeelte Heat-opties regelt geautomatiseerde timing, herhalingscycli en de heat-volgorde:

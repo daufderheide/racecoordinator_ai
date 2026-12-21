@@ -192,6 +192,22 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
+## Formato de práctica {: #practice-format }
+
+Visible cuando **Practice** está activada en General. Elige cómo funciona:
+
+- **Una sola sesión sin fin**: una sesión sin límite de tiempo.
+- **Sesiones con tiempo**: sesiones de duración fija, con un descanso entre ellas.
+    - **Seguir hasta que yo pare**: tras cada descanso empieza una nueva sesión, hasta que termines la carrera. Si no, fijas el número de sesiones.
+    - **Los pilotos cambian de carril**: Activado: todos corren en cada carril. Desactivado: los pilotos siguen en su carril y los que esperan se turnan.
+    - **Descanso entre sesiones**: Tiempo de auto-avance (s), Tiempo de auto-inicio (s). Con 0 espera a tu clic.
+
+Son los mismos ajustes que en Mangas y Puntuación: un cambio aquí se ve también allí. En una práctica, 0 repeticiones significa ilimitado.
+
+Una práctica puede empezar sin pilotos. Los carriles sin piloto se llaman Lane 1, Lane 2, etc. y cuentan vueltas. Haz clic en un número de carril en la pantalla de carrera para poner un piloto; en un descanso, el cambio vale para la siguiente sesión.
+
+---
+
 ## Opciones de tanda {: #heat-options }
 
 El expansor de Opciones de tanda configura los tiempos automatizados, los ciclos de carrera y la secuencia de rotación:

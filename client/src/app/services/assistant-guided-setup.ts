@@ -69,6 +69,10 @@ export interface GuidedSummaryRow {
   params?: Record<string, string | number>;
 }
 
+/** A practice: timed sessions until stopped, or one session without an end (#471). */
+const PRACTICE_FORMATS = ["sessions", "endless"];
+const PRACTICE_SESSIONS = ["T3", "T5", "T10", "T20"];
+const PRACTICE_START_SECONDS = 10;
 const RACE_KINDS = ["club", "practice", "endurance", "fun"];
 const RACE_ENDS = ["T3", "T5", "T10", "T60", "L10", "L20", "L50"];
 const RACE_WINS = ["LAP_COUNT", "TOTAL_TIME", "FASTEST_LAP", "AVERAGE_LAP"];
@@ -236,7 +240,12 @@ function choice(
 function raceSteps(answers: GuidedAnswers): GuidedStep[] {
   const practice = answers["kind"] === "practice";
   const steps: GuidedStep[] = [choice("kind", RACE_KINDS, undefined, true)];
-  if (!practice) {
+  if (practice) {
+    steps.push(choice("format", PRACTICE_FORMATS, "sessions", true));
+    if (answers["format"] !== "endless") {
+      steps.push(choice("session", PRACTICE_SESSIONS, "T10"));
+    }
+  } else {
     steps.push(choice("end", RACE_ENDS, suggestedRaceEnd(answers["kind"])));
     steps.push(choice("win", RACE_WINS, suggestedRaceWin(answers["end"])));
     const groups = choice("groups", RACE_GROUPS, "1", true);
@@ -528,6 +537,13 @@ export function buildRaceChanges(
   if (answers["kind"] === "practice") {
     add("practice", true);
     add("exclude_from_rankings", true);
+    const endless = answers["format"] === "endless";
+    const minutes = Number(String(answers["session"] || "T10").slice(1));
+    add("heat_scoring.finish_method", "Timed");
+    add("heat_scoring.finish_value", endless ? 0 : minutes * 60);
+    add("heat_times_through", endless ? 1 : 0);
+    add("heat_rotation_type", "SingleHeat");
+    if (!endless) add("auto_start_time", PRACTICE_START_SECONDS);
   } else {
     const end = String(answers["end"] || suggestedRaceEnd(answers["kind"]));
     const amount = Number(end.slice(1));
@@ -610,6 +626,18 @@ function guidedLane(existing: any, index: number, lengthFt: number | null) {
   };
 }
 
+/** "Sessions of 10:00 until you stop", or the never-ending session (#471). */
+function practiceRow(answers: GuidedAnswers) {
+  return {
+    labelKey: `${P}SUMMARY_HEATS`,
+    valueKey:
+      answers["format"] === "endless"
+        ? "RE_PF_ENDLESS"
+        : "RE_PF_SUM_KEEP_GOING",
+    params: { time: `${String(answers["session"] || "T10").slice(1)}:00` },
+  };
+}
+
 /** Rows for the summary card, as translation keys plus plain values. */
 export function buildGuidedSummary(
   flow: GuidedFlowId,
@@ -671,10 +699,7 @@ export function buildGuidedSummary(
   });
   const extras = answers["extras"] || {};
   if (kind === "practice") {
-    rows.push({
-      labelKey: `${P}SUMMARY_HEATS`,
-      valueKey: `${P}SUMMARY_PRACTICE_VALUE`,
-    });
+    rows.push(practiceRow(answers));
   } else {
     const end = String(answers["end"] || suggestedRaceEnd(kind));
     rows.push({

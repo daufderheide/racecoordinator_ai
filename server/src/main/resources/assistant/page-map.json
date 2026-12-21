@@ -61,6 +61,7 @@
       "purpose": "Create and edit race formats: heats, rotation, how heats end, scoring, points, fuel, start rules, images and sounds. Click Edit (pencil) to change; changes auto-save.",
       "sections": [
         "General",
+        "Practice Format (only when Practice is on)",
         "Heats",
         "Groups",
         "Teams",
@@ -77,6 +78,7 @@
       ],
       "commonTasks": [
         "Practice session: turn on Practice (General); this also turns off Use for driver rankings, so it won't change ELO",
+        "Unlimited or timed practice: with Practice on, use the Practice Format card (One never-ending session, or Timed sessions with Keep going until I stop it)",
         "Timed or lap race: Scoring > Finish Method = Timed or Lap",
         "Rotation: Heats > Heat Rotation Type (Round Robin, Single Heat, Custom Rotation Set...)",
         "Points race: Scoring > Overall Ranking = Points, then set Points Scoring",
@@ -412,6 +414,10 @@
       "keywords": [
         "practice session",
         "practice race",
+        "practice format",
+        "unlimited practice",
+        "endless practice",
+        "rotating practice",
         "free practice",
         "open practice",
         "warm up session",

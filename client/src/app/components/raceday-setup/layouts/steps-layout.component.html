@@ -198,7 +198,12 @@
           </div>
         } @empty {
           <p class="rdl-empty-note" id="rdl-no-drivers">
-            {{ "RDL_CHECK_NO_DRIVERS" | translate }}
+            {{
+              (canStartEmpty()
+                ? "RDL_PRACTICE_NO_DRIVERS"
+                : "RDL_CHECK_NO_DRIVERS"
+              ) | translate
+            }}
           </p>
         }
       </div>

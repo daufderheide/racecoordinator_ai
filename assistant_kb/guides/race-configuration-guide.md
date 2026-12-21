@@ -15,7 +15,12 @@ Use this guide when helping users understand or configure races on **Race Editor
   - `RoundRobin` (every driver races on every lane fairly)
   - `Bracket` / `Tournament` / `Ladder` / `Swiss` / `Custom`
   - `Solo` (single driver)
-- `heat_times_through`: Integer >= 1 (how many full cycles through the rotation).
+- `heat_times_through`: Integer >= 1 (how many full cycles through the rotation). `0` is allowed ONLY when `practice` is `true`: the rotation repeats until the director stops it.
+- Practice formats (the Practice Format card), with `practice: true`:
+  - One never-ending session: `heat_scoring.finish_method: "Timed"`, `heat_scoring.finish_value: 0`, `heat_times_through: 1`, `heat_rotation_type: "SingleHeat"`.
+  - Timed sessions until stopped (unlimited practice with breaks): `finish_method: "Timed"`, `finish_value: <session seconds>`, `heat_times_through: 0`, `auto_advance_time: 20`, `auto_start_time: 10`.
+  - A set number of timed sessions: the same, with `heat_times_through: <number of sessions>` and `heat_rotation_type: "SingleHeat"`.
+  - Drivers stay on their lane: `heat_rotation_type: "SingleHeat"`. Drivers change lanes: `"FriendlyRoundRobin"`.
 - `reverse_heats`: Boolean (reverses heat order).
 - `min_lap_time`: Number in seconds (filters out false double-triggers; typical 1.0–2.5s).
 - `drift_time`: Number in seconds (coasting window after power cut; typical 0.5s).

@@ -138,11 +138,13 @@ describe("assistant guided setup", () => {
       const steps = getGuidedSteps("race", answers);
       expect(steps.map((s) => s.id)).toEqual([
         "kind",
+        "format",
+        "session",
         "extras",
         "name",
         "summary",
       ]);
-      expect(steps[1].options.map((o) => o.key)).not.toContain("rank");
+      expect(steps[3].options.map((o) => o.key)).not.toContain("rank");
     });
 
     it("pre-selects fitting answers when the kind changes", () => {
@@ -499,7 +501,7 @@ describe("assistant guided setup", () => {
       );
       expect(valueOf(changes, "practice")).toBeTrue();
       expect(valueOf(changes, "exclude_from_rankings")).toBeTrue();
-      expect(valueOf(changes, "heat_scoring.finish_method")).toBeUndefined();
+      expect(valueOf(changes, "heat_rotation_type")).toBe("SingleHeat");
     });
   });
 
@@ -620,11 +622,41 @@ describe("assistant guided setup", () => {
       ).toBeTrue();
     });
 
+    it("sets a practice up to run until it is stopped (#471)", () => {
+      const values = (answers: any) =>
+        Object.fromEntries(
+          buildRaceChanges({ kind: "practice", ...answers }, "P").map((c) => [
+            c.path,
+            c.value,
+          ]),
+        );
+      expect(values({ session: "T5" })).toEqual(
+        jasmine.objectContaining({
+          practice: true,
+          "heat_scoring.finish_method": "Timed",
+          "heat_scoring.finish_value": 300,
+          heat_times_through: 0,
+          auto_start_time: 10,
+        }),
+      );
+      expect(values({ format: "endless" })).toEqual(
+        jasmine.objectContaining({
+          "heat_scoring.finish_method": "Timed",
+          "heat_scoring.finish_value": 0,
+          heat_times_through: 1,
+        }),
+      );
+      const ids = (answers: any) =>
+        getGuidedSteps("race", { kind: "practice", ...answers }).map(
+          (s) => s.id,
+        );
+      expect(ids({})).toContain("session");
+      expect(ids({ format: "endless" })).not.toContain("session");
+    });
+
     it("shows practice without heats, winner or rankings", () => {
       const rows = buildGuidedSummary("race", { kind: "practice" }, "P");
-      expect(rows.map((r) => r.valueKey)).toContain(
-        "ASSISTANT_GUIDE_SUMMARY_PRACTICE_VALUE",
-      );
+      expect(rows.map((r) => r.valueKey)).toContain("RE_PF_SUM_KEEP_GOING");
       expect(
         rows.some((r) => r.labelKey === "ASSISTANT_GUIDE_SUMMARY_WIN"),
       ).toBeFalse();

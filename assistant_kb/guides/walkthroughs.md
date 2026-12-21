@@ -24,12 +24,12 @@ Pages: `raceday-setup`, `raceday`
 
 ### How to set up a practice session (free practice)
 A practice session is a race with the Practice switch on.
-1. Quick way: on Race Day Setup pick the race called Practice, add the drivers to Racing, click Start Race.
+1. Quick way: on Race Day Setup pick the race called Practice and click Start Race. Adding drivers to Racing is optional: lanes without one are called Lane 1, Lane 2 and so on.
 2. To make your own: Manage > Races. Pick Practice and click DUPLICATE (copy button), or click Add (+) for an empty race.
 3. Click Edit (pencil) and type a NAME.
 4. In General > Options turn on Practice. This also turns off Use for driver rankings.
 5. In General > Track and look set TRACK, and set LAYOUT to RC AI (Practice).
-6. Set the length in Scoring: Finish Method Timed or Lap.
+6. In the Practice Format card choose One never-ending session, or Timed sessions. For timed sessions set Session time, the break, and Number of sessions or Keep going until I stop it.
 7. Click Done Editing (check mark). Pick the new race on Race Day Setup.
 If the Practice race was deleted, see How to restore deleted default races.
 Pages: `race-editor`, `raceday-setup`

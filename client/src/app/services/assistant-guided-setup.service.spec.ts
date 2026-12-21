@@ -141,7 +141,7 @@ describe("AssistantGuidedSetupService", () => {
     service.start("race");
     service.choose("practice");
     service.next();
-    expect(service.step()?.id).toBe("extras");
+    expect(service.step()?.id).toBe("format");
     service.back();
     expect(service.step()?.id).toBe("kind");
     service.back();

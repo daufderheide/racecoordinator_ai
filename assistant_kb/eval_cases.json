@@ -127,6 +127,57 @@
     "expectedNavigateTo": null
   },
   {
+    "id": "race-practice-unlimited-sessions",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Make this practice run in 3 minute sessions that keep going until I stop it",
+    "editorState": {
+      "name": "Club Practice",
+      "min_lap_time": 1.5,
+      "drift_time": 0.5,
+      "practice": true,
+      "exclude_from_rankings": true,
+      "heat_rotation_type": "SingleHeat",
+      "heat_times_through": 1,
+      "heat_scoring": { "finish_method": "Lap", "finish_value": 20, "heat_ranking": "LAP_COUNT" },
+      "overall_scoring": { "ranking_method": "LAP_COUNT" }
+    },
+    "topKbChunksInclude": ["Practice Format"],
+    "expectedCreateNew": false,
+    "proposedChangesInclude": {
+      "heat_scoring.finish_method": "Timed",
+      "heat_scoring.finish_value": 180,
+      "heat_times_through": 0
+    },
+    "forbiddenChangePaths": ["min_lap_time"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "race-practice-never-ending",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Make this one practice session without a time limit",
+    "editorState": {
+      "name": "Club Practice",
+      "min_lap_time": 1.5,
+      "drift_time": 0.5,
+      "practice": true,
+      "exclude_from_rankings": true,
+      "heat_rotation_type": "SingleHeat",
+      "heat_times_through": 1,
+      "heat_scoring": { "finish_method": "Lap", "finish_value": 20, "heat_ranking": "LAP_COUNT" },
+      "overall_scoring": { "ranking_method": "LAP_COUNT" }
+    },
+    "topKbChunksInclude": ["Practice Format"],
+    "expectedCreateNew": false,
+    "proposedChangesInclude": {
+      "heat_scoring.finish_method": "Timed",
+      "heat_scoring.finish_value": 0
+    },
+    "forbiddenChangePaths": ["min_lap_time"],
+    "expectedNavigateTo": null
+  },
+  {
     "id": "race-explain-drift-time",
     "page": "race-editor",
     "locale": "en",
@@ -295,7 +346,7 @@
     "page": "car-editor",
     "locale": "en",
     "question": "Create a new car named \"Porsche GT3\" in 1/32 scale that is not modified",
-    "topKbChunksInclude": ["Slotcar"],
+    "topKbChunksInclude": ["Slot Car", "Slotcar"],
     "expectedCreateNew": true,
     "proposedChangesInclude": {
       "name": "Porsche GT3",

@@ -96,6 +96,10 @@ describe("AssistantGuidedSetupComponent", () => {
     guided.start("race");
     guided.choose("practice");
     guided.next();
+    guided.choose("sessions");
+    guided.next();
+    guided.choose("T5");
+    guided.next();
     fixture.detectChanges();
     const fuel = el('[data-option="autonext"]') as HTMLButtonElement;
     expect(fuel.getAttribute("role")).toBe("switch");
@@ -122,6 +126,10 @@ describe("AssistantGuidedSetupComponent", () => {
   it("offers to open the right editor when the summary is on another page", () => {
     guided.start("race");
     guided.choose("practice");
+    guided.next();
+    guided.choose("sessions");
+    guided.next();
+    guided.choose("T5");
     guided.next();
     guided.next();
     guided.next();

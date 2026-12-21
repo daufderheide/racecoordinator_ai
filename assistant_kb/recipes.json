@@ -50,6 +50,39 @@
     ]
   },
   {
+    "id": "race-practice-unlimited-sessions",
+    "page": "race-editor",
+    "min_version": "1.0.0",
+    "title": "Unlimited Practice Sessions With Breaks",
+    "description": "Practice in 10-minute sessions with a short break, repeating until the director stops it. No drivers needed.",
+    "tags": ["practice", "unlimited practice", "endless practice", "rotating practice", "open practice", "sessions", "keep going"],
+    "changes": [
+      { "path": "practice", "value": true, "reason": "Enable practice mode" },
+      { "path": "exclude_from_rankings", "value": true, "reason": "Keep practice laps from affecting ELO ratings" },
+      { "path": "heat_scoring.finish_method", "value": "Timed", "reason": "Timed sessions" },
+      { "path": "heat_scoring.finish_value", "value": 600, "reason": "10-minute (600s) sessions" },
+      { "path": "heat_times_through", "value": 0, "reason": "0 = keep going until stopped (practice only)" },
+      { "path": "auto_advance_time", "value": 20, "reason": "Go to the next session by itself" },
+      { "path": "auto_start_time", "value": 10, "reason": "Start the next session by itself" }
+    ]
+  },
+  {
+    "id": "race-practice-never-ending",
+    "page": "race-editor",
+    "min_version": "1.0.0",
+    "title": "One Never-Ending Practice Session",
+    "description": "One practice session without a time limit: the clock counts up until the director ends it.",
+    "tags": ["practice", "never-ending", "endless practice", "no time limit", "free practice"],
+    "changes": [
+      { "path": "practice", "value": true, "reason": "Enable practice mode" },
+      { "path": "exclude_from_rankings", "value": true, "reason": "Keep practice laps from affecting ELO ratings" },
+      { "path": "heat_scoring.finish_method", "value": "Timed", "reason": "A session without laps to reach" },
+      { "path": "heat_scoring.finish_value", "value": 0, "reason": "0 = no time limit" },
+      { "path": "heat_times_through", "value": 1, "reason": "One session" },
+      { "path": "heat_rotation_type", "value": "SingleHeat", "reason": "Everyone stays on their lane" }
+    ]
+  },
+  {
     "id": "race-analog-fuel-enduro",
     "page": "race-editor",
     "min_version": "1.0.0",

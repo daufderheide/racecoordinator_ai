@@ -113,6 +113,7 @@ import {
   RaceEditorPersistenceHelper,
   RacePersistenceHost,
 } from "./race-editor-persistence.helper";
+import { RaceEditorPracticeHelper } from "./race-editor-practice.helper";
 import { RaceEditorScoringHelper } from "./race-editor-scoring.helper";
 import {
   RaceEditorSections,
@@ -123,6 +124,7 @@ import {
   RaceEditorValidationHelper,
   RaceValidationHost,
 } from "./race-editor-validation.helper";
+import { RacePracticeFormatComponent } from "./race-practice-format/race-practice-format.component";
 
 @Component({
   standalone: true,
@@ -143,6 +145,7 @@ import {
     FormsModule,
     HeatListComponent,
     ImageSelectorComponent,
+    RacePracticeFormatComponent,
     TranslatePipe,
     ConfirmationModalComponent,
     CustomSelectComponent,
@@ -743,6 +746,7 @@ export class RaceEditorComponent
   onPracticeChange(practice: boolean): void {
     this.editingRace.practice = practice;
     this.editingRace.exclude_from_rankings = practice;
+    if (!practice) RaceEditorPracticeHelper.onPracticeOff(this.editingRace);
     this.captureState();
   }
 
@@ -1126,6 +1130,7 @@ export class RaceEditorComponent
       this.translationService,
       this.sectionsExpanded,
       () => this.cdr.detectChanges(),
+      !!this.editingRace?.practice,
     );
   }
 

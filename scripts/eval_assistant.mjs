@@ -49,7 +49,7 @@ const RACE_ALLOWED_FIELDS = [
       "Custom",
     ],
   },
-  { path: "heat_times_through", type: "number", label: "Heat Times Through", min: 1 },
+  { path: "heat_times_through", type: "number", label: "Heat Times Through (0 = keep going until stopped; 0 ONLY when practice is true)", min: 0 },
   {
     path: "heat_scoring.finish_method",
     type: "string",

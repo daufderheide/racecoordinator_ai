@@ -1,3 +1,4 @@
+import { RaceEditorPracticeHelper } from "@app/components/race-editor/race-editor-practice.helper";
 import {
   getItemRaceId,
   hasWarmup,
@@ -207,6 +208,23 @@ function finishText(
   return host.formatEnumDisplay(method);
 }
 
+/** The number of heats, or ∞ for a practice that goes on until it is stopped (#471). */
+function heatsText(host: RacedayLayoutHost, race: any): string {
+  if (race.practice && RaceEditorPracticeHelper.keepsGoing(race)) return "∞";
+  return host.heatCount ? String(host.heatCount) : "";
+}
+
+/** "Sessions of 10:00 until you stop": how a practice runs, unless it ends on laps (#471). */
+function practiceDetail(race: any, t: TranslationService): RaceDetail | null {
+  if (!race.practice || RaceEditorPracticeHelper.format(race) === "laps") {
+    return null;
+  }
+  return {
+    labelKey: "RE_PRACTICE_FORMAT_HEADER",
+    value: RaceEditorPracticeHelper.summary(race, t),
+  };
+}
+
 /** The selected race's settings, as label and value. */
 export function raceDetails(
   host: RacedayLayoutHost,
@@ -227,7 +245,10 @@ export function raceDetails(
         : "",
     },
     { labelKey: "RM_LABEL_LAYOUT", value: host.getLayoutDisplay(race) },
-    { labelKey: "RM_LABEL_FINISH_METHOD", value: finishText(host, race, t) },
+    practiceDetail(race, t) ?? {
+      labelKey: "RM_LABEL_FINISH_METHOD",
+      value: finishText(host, race, t),
+    },
     {
       labelKey: "RM_LABEL_HEAT_RANKING",
       value: host.getHeatRankingDisplay(race),
@@ -242,7 +263,7 @@ export function raceDetails(
     },
     {
       labelKey: "RDL_LABEL_HEATS",
-      value: host.heatCount ? String(host.heatCount) : "",
+      value: heatsText(host, race),
     },
     {
       labelKey: "RM_LABEL_FUEL_RACE",
@@ -296,7 +317,9 @@ export function startBlocker(
   host: RacedayLayoutHost,
   t: TranslationService,
 ): string {
-  if (host.selectedParticipants.length === 0) {
+  // A practice can start empty: every lane gets a "Lane N" placeholder (#471).
+  const practice = !host.isEventMode && !!host.selectedRace?.practice;
+  if (host.selectedParticipants.length === 0 && !practice) {
     return t.translate("RDL_WHY_NO_DRIVERS");
   }
   if (host.isEventMode && !(host.selectedEvent?.races?.length ?? 0)) {
