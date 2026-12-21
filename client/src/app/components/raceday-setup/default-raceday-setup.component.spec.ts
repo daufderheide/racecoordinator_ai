@@ -25,6 +25,7 @@ import { Settings as _Settings } from "@app/models/settings";
 import { Team } from "@app/models/team";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { InitializeRaceResponse, Race } from "@app/proto/antigravity";
+import { DemoConfigService } from "@app/services/demo-config.service";
 import { EloRankingsService } from "@app/services/elo-rankings.service";
 import { FileSystemService } from "@app/services/file-system.service";
 import { HelpService } from "@app/services/help.service";
@@ -1461,6 +1462,18 @@ describe("DefaultRacedaySetupComponent", () => {
     // Re-initialize to trigger ngOnInit loading
     component.ngOnInit();
     expect(component.demoConfig).toEqual(customConfig);
+  });
+
+  it("shows the demo settings before a demo race and starts it on Start Demo", () => {
+    const demo = TestBed.inject(DemoConfigService);
+    const start = spyOn(component, "startRace");
+    component.startDemo();
+    expect(demo.isOpen()).toBeTrue();
+    expect(demo.startMode()).toBeTrue();
+    expect(start).not.toHaveBeenCalled();
+
+    demo.save({ minLapTimeMs: 3000 });
+    expect(start).toHaveBeenCalledOnceWith(true);
   });
 
   it("should save demo configuration to settings when confirmed", () => {

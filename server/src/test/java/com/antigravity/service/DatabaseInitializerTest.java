@@ -460,7 +460,7 @@ public class DatabaseInitializerTest {
   }
 
   @Test
-  public void testBackfillCustomUIs_MigratesDriverStationUseLaneColors() {
+  public void testBackfillCustomUIs_KeepsDriverStationLaneColourChoice() {
     SqliteRepository<CustomUI> uiRepo =
         new SqliteRepository<>(context, "custom_uis", CustomUI.class);
     uiRepo.drop();
@@ -482,8 +482,8 @@ public class DatabaseInitializerTest {
 
     CustomUI driverStationUi = uiRepo.findByEntityId(CustomUI.DRIVER_STATION_UI_ID);
     assertNotNull(driverStationUi);
-    assertTrue(driverStationUi.getLayoutJson().contains("\"useLaneColors\":true"));
-    assertFalse(driverStationUi.getLayoutJson().contains("\"useLaneColors\":false"));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"useLaneColors\":false"));
+    assertFalse(driverStationUi.getLayoutJson().contains("\"useLaneColors\":true"));
     assertTrue(driverStationUi.getLayoutJson().contains("\"highlightLapStyle\":\"full-glow\""));
     assertTrue(driverStationUi.getLayoutJson().contains("\"highlightRowOnLap\":true"));
   }
@@ -511,9 +511,9 @@ public class DatabaseInitializerTest {
 
     CustomUI driverStationUi = uiRepo.findByEntityId(CustomUI.DRIVER_STATION_UI_ID);
     assertNotNull(driverStationUi);
-    assertTrue(driverStationUi.getLayoutJson().contains("\"borderColor\":\"#ffffff\""));
-    assertTrue(driverStationUi.getLayoutJson().contains("\"textColor\":\"#ffffff\""));
-    assertTrue(driverStationUi.getLayoutJson().contains("\"fillColor\":\"#d3d3d3\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"borderColor\":\"#24406e\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"textColor\":\"#cbd5e1\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"fillColor\":\"#38bdf8\""));
   }
 
   @Test
@@ -814,12 +814,12 @@ public class DatabaseInitializerTest {
 
   @Test
   public void testBackfillDatabase_NewerVersionDowngradeGating() {
-    // Database was previously initialized/backfilled by a newer release (e.g. 1.2.0)
-    context.setSystemInfo("backfill_version", "1.2.0");
+    // Database was previously initialized/backfilled by a newer release
+    context.setSystemInfo("backfill_version", "9.9.9");
 
     // Calling backfill on an older version should fast-exit and not overwrite or re-backfill
     initializer.backfillDatabase(context);
-    assertEquals("1.2.0", context.getSystemInfo("backfill_version"));
+    assertEquals("9.9.9", context.getSystemInfo("backfill_version"));
   }
 
   @Test

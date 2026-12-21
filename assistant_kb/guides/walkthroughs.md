@@ -16,9 +16,9 @@ Pages: `raceday-setup`, `track-editor`, `driver-editor`, `raceday`
 ### How to try RC AI without a track (Demo Race, test mode)
 1. On Race Day Setup pick any race in the race selector.
 2. Add at least one driver to Racing (double-click a name in Available). Demo Race stays greyed out until Racing has a driver.
-3. Click Demo Race. RC AI makes up the laps, so no track, sensors or Arduino are needed.
+3. Click Demo Race. Its settings open first; click Start Demo. RC AI makes up the laps, so no track, sensors or Arduino are needed.
 4. On Race Day use Race Director > Start/Resume Heat to run the heats.
-5. To change how fast the fake cars are: Options > Demo Configuration (Min Lap Time, Max Lap Time, pit and reaction times). Reset Defaults puts them back.
+5. To change how fast the fake cars are: use the settings that open when you click Demo Race (Min Lap Time, Max Lap Time, pit and reaction times). Reset Defaults puts them back.
 Demo races are marked DEMO in Race History and do not count for ELO rankings.
 Pages: `raceday-setup`, `raceday`
 

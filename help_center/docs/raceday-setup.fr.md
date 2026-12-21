@@ -49,7 +49,7 @@ Au-dessus du sélecteur, deux cartes **Démarrage Rapide** proposent un accès d
 ## Démarrer une Course {: #starting-a-race }
 
 - **Démarrer Course** : Lance l'épreuve officielle avec le matériel de piste actif (Arduino, Trackmate, Phidget ou DS).
-- **Course Démo** : Simule une course sans capteurs physiques (réglable dans **Options → Configuration Démo**).
+- **Course Démo** : Simule une course sans capteurs physiques (les réglages de la démo s'ouvrent d'abord ; **Lancer la démo** démarre la course).
 - **Rejoindre / Terminer Course** : Lorsqu'une course est déjà active sur le serveur, ces boutons remplacent Démarrer et Démo (avec confirmation avant arrêt).
 
 ## Courses Sauvegardées, Sauvegarde Auto & Historique {: #saved-races }
@@ -70,7 +70,7 @@ Au-dessus du sélecteur, deux cartes **Démarrage Rapide** proposent un accès d
 La barre de menu supérieure regroupe tout selon ce que vous voulez faire. L'écran de course utilise les mêmes noms : ce que vous apprenez ici s'applique aussi là-bas.
 
 - **Accueil** : Reprendre une course enregistrée, ouvrir l'Historique des courses ou l'Explorateur ELO, ou quitter l'application.
-- **Préparation de course** : Tout ce qui compose une course : Pilotes, Équipes, Voitures slot, Pistes, Course, Événements et Saisons, ainsi que Configurer la course démo.
+- **Préparation de course** : Tout ce qui compose une course : Pilotes, Équipes, Voitures slot, Pistes, Course, Événements et Saisons.
 - **Personnalisation** : L'apparence de Race Coordinator : l'Éditeur de mises en page, l'Éditeur de thèmes, Personnaliser l'UI et la bibliothèque d'Assets.
 - **Paramètres** : Langue, Serveur, Bases de données, mises à jour du logiciel, Exporter les paramètres et Importer les paramètres (une sauvegarde de vos paramètres au format JSON), et les Niveaux de log du client et du serveur.
 - **Aide** : Ouvrir le Centre d'aide ou la boîte de dialogue À propos.

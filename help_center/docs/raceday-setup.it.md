@@ -49,7 +49,7 @@ Sopra il selettore gare, due schede **Avvio Rapido** offrono l'accesso immediato
 ## Avviare una Gara {: #starting-a-race }
 
 - **Avvia Gara**: Avvia la competizione ufficiale con hardware di rilevamento attivo (Arduino, Trackmate, Phidget o DS).
-- **Gara Demo**: Simula una gara senza sensori fisici (configurabile in **Opzioni → Configurazione Demo**).
+- **Gara Demo**: Simula una gara senza sensori fisici (prima si aprono le impostazioni della demo; **Avvia demo** avvia la gara).
 - **Rientra / Termina Gara**: Se una gara è già in corso sul server, sostituiscono Avvia e Demo (con conferma per terminare).
 
 ## Gare Salvate, Salvataggio Automatico e Storico {: #saved-races }
@@ -70,7 +70,7 @@ Sopra il selettore gare, due schede **Avvio Rapido** offrono l'accesso immediato
 La barra dei menu superiore raggruppa tutto in base a ciò che vuoi fare. La schermata di gara usa gli stessi nomi, quindi ciò che impari qui vale anche lì.
 
 - **Home**: Riprendi una gara salvata, apri la Cronologia gare o Esplora ELO, oppure esci dall'applicazione.
-- **Preparazione gara**: Tutto ciò che serve per una gara: Piloti, Squadre, Auto slot, Piste, Gara, Eventi e Stagioni, oltre a Configura gara demo.
+- **Preparazione gara**: Tutto ciò che serve per una gara: Piloti, Squadre, Auto slot, Piste, Gara, Eventi e Stagioni.
 - **Personalizzazione**: L'aspetto di Race Coordinator: l'Editor dei layout, l'Editor dei temi, Personalizza UI e la libreria degli Asset.
 - **Impostazioni**: Lingua, Server, Database, aggiornamenti software, Esporta impostazioni e Importa impostazioni (un backup delle impostazioni in JSON) e i Livelli di log di client e server.
 - **Aiuto**: Apri il Centro assistenza o la finestra Informazioni.

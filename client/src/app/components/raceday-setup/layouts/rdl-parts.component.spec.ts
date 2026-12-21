@@ -54,6 +54,7 @@ function makeHost(over: Record<string, unknown> = {}): any {
     selectEvent: jasmine.createSpy("selectEvent"),
     selectSeason: jasmine.createSpy("selectSeason"),
     startRace: jasmine.createSpy("startRace"),
+    startDemo: jasmine.createSpy("startDemo"),
     joinRace: jasmine.createSpy("joinRace"),
     promptEndRace: jasmine.createSpy("promptEndRace"),
     editSelectedRace: jasmine.createSpy("editSelectedRace"),
@@ -272,7 +273,8 @@ describe("Race Day layout parts", () => {
       start.click();
       expect(host.startRace).toHaveBeenCalledWith(false);
       f.nativeElement.querySelector("#demo-race-btn").click();
-      expect(host.startRace).toHaveBeenCalledWith(true);
+      expect(host.startDemo).toHaveBeenCalled();
+      expect(host.startRace).not.toHaveBeenCalledWith(true);
     });
 
     it("offers Join and End while a race runs", () => {

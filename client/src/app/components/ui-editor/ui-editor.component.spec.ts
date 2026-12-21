@@ -520,4 +520,71 @@ describe("UIEditorComponent", () => {
       expect(allowed).toBeTrue();
     });
   });
+
+  describe("Cards and the left menu", () => {
+    it("shows the three groups in the left menu with their cards", () => {
+      const groups = component.nav.groups.map(
+        (g: any) => g.label ?? g.labelKey,
+      );
+      expect(groups.length).toBe(3);
+      expect(component.nav.sectionIds()).toEqual([
+        "ue-layouts-card",
+        "ue-transition-card",
+        "ue-folders-card",
+        "ue-excel-card",
+        "ue-sound-card",
+        "ue-voice-card",
+      ]);
+      expect(fixture.nativeElement.querySelector("#ue-nav")).toBeTruthy();
+    });
+
+    it("opens a closed card picked in the menu and remembers it", () => {
+      component.setSection("voice", false);
+      expect(component.sectionsExpanded["voice"]).toBeFalse();
+      spyOn(component.nav, "openSection");
+      component.openCard("ue-voice-card");
+      expect(component.sectionsExpanded["voice"]).toBeTrue();
+      expect(component.nav.openSection).toHaveBeenCalledWith("ue-voice-card");
+    });
+
+    it("shows only the card and field the assistant wants to change", () => {
+      component.setSection("voice", false);
+      component.assistantHelper.context.startReview!([
+        { path: "ttsRate", value: 0.9, reason: "Slower" },
+      ]);
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      const shown = (sel: string) => {
+        const e = fixture.nativeElement.querySelector(sel) as HTMLElement;
+        return !!e && e.getClientRects().length > 0;
+      };
+      expect(shown("#help-tts-rate")).toBeTrue();
+      expect(
+        fixture.nativeElement.querySelector(
+          "#help-tts-rate app-editor-diff-control",
+        ),
+      ).toBeTruthy();
+      expect(shown("#help-tts-pitch")).toBeFalse();
+      expect(shown("#ue-sound-card")).toBeFalse();
+      expect(shown("#ui-config-section")).toBeFalse();
+      expect(shown("#ue-menu-panel")).toBeFalse();
+    });
+
+    it("sums up each card in one line", () => {
+      component.editingSettings.pageTransition = "fade";
+      component.editingSettings.masterVolume = 80;
+      component.editingSettings.ttsRate = 1.5;
+      component.customDirectoryName = null;
+      component.customWidgetDirectoryName = null;
+      expect(component.transitionSummary).toBe("UE_TRANSITION_FADE");
+      expect(component.foldersSummary).toBe("UE_FOLDERS_SUMMARY_NONE");
+      expect(component.excelSummary).toBe("UE_TEMPLATE_DEFAULT");
+      expect(component.soundSummary).toBe("UE_LABEL_MASTER_VOLUME 80%");
+      expect(component.voiceSummary).toBe("UE_OPTION_TTS_VOICE_DEFAULT · 1.5x");
+
+      component.customDirectoryName = "MyLook";
+      component.customWidgetDirectoryName = "Widgets";
+      expect(component.foldersSummary).toBe("MyLook · Widgets");
+    });
+  });
 });

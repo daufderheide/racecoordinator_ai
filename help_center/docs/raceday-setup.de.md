@@ -53,7 +53,7 @@ Wählen Sie das Wettbewerbsformat und prüfen Sie die Live-Übersicht rechts:
 ## Rennen starten {: #starting-a-race }
 
 - **Rennen starten**: Beginnt das offizielle Rennen mit Ihrer aktiven Streckenhardware (Arduino, Trackmate, Phidget oder DS).
-- **Demo-Rennen**: Simuliert ein Rennen ohne Hardware-Sensoren (konfigurierbar unter **Optionen → Demo-Konfiguration**).
+- **Demo-Rennen**: Simuliert ein Rennen ohne Hardware-Sensoren (zuerst öffnen sich die Demo-Einstellungen; **Demo starten** startet das Rennen).
 - **Rennen beitreten / beenden**: Läuft bereits ein Rennen auf dem Server, ersetzen **Rennen beitreten** und **Rennen beenden** (mit Sicherheitsabfrage) die Start-Schaltflächen.
 
 ## Gespeicherte Rennen, Auto-Speicherung & Verlauf {: #saved-races }
@@ -74,7 +74,7 @@ Wählen Sie das Wettbewerbsformat und prüfen Sie die Live-Übersicht rechts:
 Die obere Menüleiste ordnet alles danach, was Sie tun möchten. Der Rennbildschirm verwendet dieselben Namen, sodass Sie sich dort sofort zurechtfinden.
 
 - **Start**: Ein gespeichertes Rennen fortsetzen, die Rennhistorie oder den ELO-Explorer öffnen oder das Programm beenden.
-- **Rennvorbereitung**: Alles, was zu einem Rennen gehört: Fahrer, Teams, Slotcars, Strecken, Rennen, Events und Saisons sowie Demo-Rennen einrichten.
+- **Rennvorbereitung**: Alles, was zu einem Rennen gehört: Fahrer, Teams, Slotcars, Strecken, Rennen, Events und Saisons.
 - **Anpassen**: Wie Race Coordinator aussieht: der Layout-Editor, der Theme-Editor, UI anpassen und die Asset-Bibliothek.
 - **Einstellungen**: Sprache, Server, Datenbanken, Software-Updates, Einstellungen exportieren und Einstellungen importieren (eine Sicherung Ihrer Einstellungen als JSON) sowie die Protokollebenen von Client und Server.
 - **Hilfe**: Das Hilfezentrum oder den Über-Dialog öffnen.

@@ -60,7 +60,7 @@ Page: `layout-editor`
 
 Demo Race pretends to be a track. Besides laps, it also sends pretend sector (segment) times, as if your track had extra sensors part way round the lap. Those show as split times.
 
-The setting is Number of Segments. Open Race Day Setup: Options > Demo Configuration. Number of Segments is how many pieces each pretend lap is cut into. The default is 2, which gives one split per lap. Set Number of Segments to 0 to stop all split times, then click OK. Reset Defaults puts it back to 2.
+The setting is Number of Segments. On Race Day Setup, click Demo Race: its settings open first. Number of Segments is how many pieces each pretend lap is cut into. The default is 2, which gives one split per lap. Set Number of Segments to 0 to stop all split times, then click Start Demo. Reset Defaults puts it back to 2.
 
 This only changes Demo Race. A real race only shows split times if your track has segment sensors.
 
@@ -81,9 +81,9 @@ Page: `elo-explorer`
 Customize UI is the page for app-wide settings. Open it from Options > Customize UI, on Race Day Setup or on Race Day.
 
 It has three parts:
-- Custom UI Settings: the Asset / Custom UI Directory, the Custom Widgets Folder, the Custom Excel Template used for Excel exports, and Page Transition.
-- UI Layouts: the Open Layout Editor button, where you design the race screens.
-- Audio Settings: Master Volume, Pause Between Announcements, Text-to-Speech Voice, Speech Speed, Speech Pitch, Voice Volume and Test Voice.
+- Race Screens: the Open Layout Editor button, where you design the race screens, and Page Transition.
+- Your Own Files: the Asset / Custom UI Directory, the Custom Widgets Folder, and the Custom Excel Template used for Excel exports.
+- Sound and Voice: Master Volume, Pause Between Announcements, Text-to-Speech Voice, Speech Speed, Speech Pitch, Voice Volume and Test Voice.
 
 It does not change race rules. Those are in the Race Editor.
 
@@ -125,11 +125,11 @@ Page: `driver-editor`
 
 ### How do I run a demo race without a track?
 
-Click Demo Race on Race Day Setup. RC AI pretends to be a track and drives pretend cars, so you can test a race format, your screens and sounds with no hardware.
+Click Demo Race on Race Day Setup, then Start Demo. RC AI pretends to be a track and drives pretend cars, so you can test a race format, your screens and sounds with no hardware.
 
 Pick the race and add drivers to Racing first, like a real race.
 
-Change how the pretend cars drive in Options > Demo Configuration: Min Lap Time and Max Lap Time, refuel times, laps between pits, reaction times and Number of Segments (split times).
+The settings that open when you click Demo Race change how the pretend cars drive: Min Lap Time and Max Lap Time, refuel times, laps between pits, reaction times and Number of Segments (split times).
 
 Demo races are kept apart from real races. They have their own ELO ranking and don't change your real rankings.
 
@@ -378,7 +378,7 @@ Page: `raceday-setup`
 ### How do I change voice callouts and sounds?
 
 Sounds are set in three places:
-- Voice and volume for the whole app: Options > Customize UI > Audio Settings. Here you set Master Volume, Text-to-Speech Voice, Speech Speed, Speech Pitch, Voice Volume and Pause Between Announcements. Use Test Voice to hear it.
+- Voice and volume for the whole app: Options > Customize UI > Sound and Voice. Here you set Master Volume, Text-to-Speech Voice, Speech Speed, Speech Pitch, Voice Volume and Pause Between Announcements. Use Test Voice to hear it.
 - Sounds of one race (start, flags, finish and so on): Race Editor > Audio.
 - Personal sounds for a driver (lap sound, best lap and so on): Driver Editor > AUDIO CONFIGURATION.
 

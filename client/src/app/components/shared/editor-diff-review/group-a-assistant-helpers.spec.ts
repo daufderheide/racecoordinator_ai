@@ -304,8 +304,9 @@ describe("Group A Editor Assistant Helpers & Group B UI Targets", () => {
       editingSettings: settings,
       sectionsExpanded: {
         customUIs: true,
-        config: false,
+        transition: false,
         audioSettings: false,
+        voice: false,
       },
       undoManager: { resetTracking: jasmine.createSpy("resetTracking") },
       captureState: jasmine.createSpy("captureState"),
@@ -327,8 +328,10 @@ describe("Group A Editor Assistant Helpers & Group B UI Targets", () => {
     expect(filtered.map((c) => c.path)).toEqual(["pageTransition", "ttsRate"]);
 
     context.startReview!(filtered, { createNew: true });
-    expect(host.sectionsExpanded.config).toBeTrue();
-    expect(host.sectionsExpanded.audioSettings).toBeTrue();
+    expect(host.sectionsExpanded.transition).toBeTrue();
+    expect(host.sectionsExpanded.voice).toBeTrue();
+    // Nothing in the Sound card changes, so it stays closed.
+    expect(host.sectionsExpanded.audioSettings).toBeFalse();
 
     host.diffReview.acceptAll();
     coordinator.finishReview();

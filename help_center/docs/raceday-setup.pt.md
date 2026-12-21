@@ -49,7 +49,7 @@ Acima do seletor de corridas, dois cartões de **Início Rápido** exibem as dua
 ## Iniciar uma Corrida {: #starting-a-race }
 
 - **Iniciar Corrida**: Começa a prova oficial com o hardware ativo (Arduino, Trackmate, Phidget ou DS).
-- **Corrida Demo**: Simula uma prova sem sensores físicos (configure em **Opções → Configuração Demo**).
+- **Corrida Demo**: Simula uma prova sem sensores físicos (primeiro abrem-se as definições da demo; **Iniciar demo** inicia a corrida).
 - **Retornar / Encerrar Corrida**: Se já houver corrida em andamento no servidor, substituem Iniciar e Demo (com confirmação ao encerrar).
 
 ## Corridas Salvas, Salvamento Automático e Histórico {: #saved-races }
@@ -70,7 +70,7 @@ Acima do seletor de corridas, dois cartões de **Início Rápido** exibem as dua
 A barra de menus superior agrupa tudo pelo que você quer fazer. A tela de corrida usa os mesmos nomes, então o que você aprende aqui também vale lá.
 
 - **Início**: Retomar uma corrida salva, abrir o Histórico de corridas ou o Explorador ELO, ou sair do aplicativo.
-- **Preparação da corrida**: Tudo o que faz parte de uma corrida: Pilotos, Equipas, Carros slot, Pistas, Corrida, Eventos e Temporadas, além de Configurar corrida demo.
+- **Preparação da corrida**: Tudo o que faz parte de uma corrida: Pilotos, Equipas, Carros slot, Pistas, Corrida, Eventos e Temporadas.
 - **Personalização**: A aparência do Race Coordinator: o Editor de layouts, o Editor de temas, Personalizar UI e a biblioteca de Ativos.
 - **Configurações**: Idioma, Servidor, Bancos de dados, atualizações de software, Exportar configurações e Importar configurações (um backup das suas configurações em JSON), e os Níveis de log do cliente e do servidor.
 - **Ajuda**: Abrir a Central de ajuda ou a janela Sobre.

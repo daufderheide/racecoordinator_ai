@@ -65,7 +65,7 @@ export const UI_EDITOR_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
 export const UI_EDITOR_DIFF_DESCRIPTORS: Record<string, DiffFieldDescriptor> = {
   pageTransition: {
     label: "Page Transition",
-    sectionId: "ui-config-section",
+    sectionId: "help-custom-uis",
   },
   masterVolume: {
     label: "Master Volume (%)",
@@ -86,6 +86,18 @@ export const UI_EDITOR_DIFF_DESCRIPTORS: Record<string, DiffFieldDescriptor> = {
     label: "TTS Speech Volume (%)",
     sectionId: "audio-settings-section",
   },
+};
+
+/** The card (its key in sectionsExpanded) that holds each field. */
+const CARD_OF_FIELD: Record<string, string> = {
+  pageTransition: "transition",
+  masterVolume: "audioSettings",
+  urgentQueueTtl: "audioSettings",
+  calloutSpacing: "audioSettings",
+  ttsVoice: "voice",
+  ttsRate: "voice",
+  ttsPitch: "voice",
+  ttsVolume: "voice",
 };
 
 /** Creates the Assistant coordinator and EditorContext for UIEditorComponent. */
@@ -110,11 +122,9 @@ export function createUiEditorAssistantHelper(host: any): {
     },
     expandReviewSections: (items) => {
       if (!host.sectionsExpanded || !items) return;
-      if (items.some((i) => i.path === "pageTransition")) {
-        host.sectionsExpanded["config"] = true;
-      }
-      if (items.some((i) => i.path !== "pageTransition")) {
-        host.sectionsExpanded["audioSettings"] = true;
+      for (const item of items) {
+        const card = CARD_OF_FIELD[item.path];
+        if (card) host.sectionsExpanded[card] = true;
       }
     },
     onChangesApplied: () => {

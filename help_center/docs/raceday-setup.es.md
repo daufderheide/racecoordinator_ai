@@ -53,7 +53,7 @@ Encima del selector de carreras, dos tarjetas de **Inicio Rápido** muestran los
 ## Iniciar una Carrera {: #starting-a-race }
 
 - **Iniciar Carrera**: Comienza la competencia oficial con su hardware activo (Arduino, Trackmate, Phidget o DS).
-- **Carrera Demo**: Simula una carrera sin sensores físicos (configurable en **Opciones → Configuración Demo**).
+- **Carrera Demo**: Simula una carrera sin sensores físicos (primero se abren los ajustes de la demo; **Iniciar demo** inicia la carrera).
 - **Unirse / Finalizar Carrera**: Si ya hay una carrera activa en el servidor, estos botones reemplazan a Iniciar y Demo (con confirmación al finalizar).
 
 ## Carreras Guardadas, Auto-Guardado e Historial {: #saved-races }
@@ -74,7 +74,7 @@ Encima del selector de carreras, dos tarjetas de **Inicio Rápido** muestran los
 La barra de menú superior agrupa todo según lo que quiera hacer. La pantalla de carrera usa los mismos nombres, así que lo que aprenda aquí también sirve allí.
 
 - **Inicio**: Reanudar una carrera guardada, abrir el Historial de carreras o el Explorador ELO, o salir de la aplicación.
-- **Preparación de carrera**: Todo lo que forma parte de una carrera: Pilotos, Equipos, Coches de slot, Pistas, Carrera, Eventos y Temporadas, además de Configurar carrera demo.
+- **Preparación de carrera**: Todo lo que forma parte de una carrera: Pilotos, Equipos, Coches de slot, Pistas, Carrera, Eventos y Temporadas.
 - **Personalización**: El aspecto de Race Coordinator: el Editor de diseños, el Editor de temas, Personalizar UI y la biblioteca de Recursos.
 - **Configuración**: Idioma, Servidor, Bases de datos, actualizaciones de software, Exportar ajustes e Importar ajustes (una copia de seguridad de su configuración en JSON), y los Niveles de log del cliente y del servidor.
 - **Ayuda**: Abrir el Centro de ayuda o el diálogo Acerca de.
