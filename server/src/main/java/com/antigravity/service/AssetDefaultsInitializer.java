@@ -175,6 +175,7 @@ public class AssetDefaultsInitializer {
   private static final List<FuelDefaultAsset> DEFAULT_FUEL_IMAGE_ASSETS = new ArrayList<>();
 
   static {
+    DEFAULT_IMAGE_ASSETS.addAll(RaceImageDefaults.ASSETS);
     DEFAULT_FUEL_IMAGE_ASSETS.add(
         new FuelDefaultAsset("default_fuel_100", "fuel_100.png", "Fuel Gauge 100%", 100));
     DEFAULT_FUEL_IMAGE_ASSETS.add(

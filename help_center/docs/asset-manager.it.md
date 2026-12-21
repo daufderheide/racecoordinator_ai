@@ -8,7 +8,7 @@ Le risorse sono elementi personalizzati utilizzati per rendere unica l'esperienz
 
 - **File audio:** Annunci vocali personalizzati, segnali acustici di partenza, trombe di traguardo e commenti.
 - **Set audio:** Raccolte raggruppate di suoni o frasi di sintesi vocale (TTS) mappate su soglie specifiche (secondi rimanenti, giri rimanenti o livello carburante).
-- **Immagini:** Grafiche delle auto, avatar dei piloti, bandiere personalizzate, loghi degli sponsor e sfondi.
+- **Immagini:** Grafiche delle auto, avatar dei piloti, bandiere personalizzate, loghi degli sponsor e sfondi. RC AI include bandiere che sventolano e tre set aggiuntivi di luci di partenza (**Neon**, **Panel**, **Dial**). Si scelgono per ogni gara nell'editor gara, nella sezione delle immagini.
 - **Set di immagini:** Sequenze di immagini collegate (come indicatori di carburante o semafori di partenza).
 - **Set di rotazioni personalizzate:** Schemi di rotazione delle corsie definiti dall'utente per formati di gara specifici.
 

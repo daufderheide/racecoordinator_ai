@@ -656,8 +656,8 @@ The Race Editor toolbar provides export and import capabilities for sharing and 
 
 The **Images** section configures all race-level visual assets used by Race Day screens and any child windows launched from Race Day (such as Driver Station, Driver View, Results windows, and custom layouts):
 
-- **Flag Images**: Green racing, yellow paused, racing yellow caution, heat/race checkered finishes, warmup, not started, starting, restarting, one lap to go, penalty, driver finished, and disqualified flags.
-- **Start Lamps**: Red dim (off), red illuminated (on), and green GO countdown sequence lights.
+- **Flag Images**: Green racing, yellow paused, racing yellow caution, heat/race checkered finishes, warmup, not started, starting, restarting, one lap to go, penalty, driver finished, and disqualified flags. Besides the standard flags you can pick flags that move: search the image list for **Waving** or **moving**. Choose one for each flag you want to change.
+- **Start Lamps**: Red dim (off), red illuminated (on), and green GO countdown sequence lights. Three extra sets are built in: **Neon**, **Panel** and **Dial**. Choose the red, dim and green lamp of the same set.
 - **Fuel Gauge Image**: Multi-frame fuel gauge image set for fuel races.
 - **Copy / Paste Images & Audio**: Use **Copy Images & Audio** and **Paste Images & Audio** in this section's header to copy flag images, start lamps, fuel gauge, and all audio settings between races without affecting your race layout selection or scoring rules.
 
