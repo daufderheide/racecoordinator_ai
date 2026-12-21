@@ -408,6 +408,20 @@ To make a new one, click Add (+) and choose a template (RC AI, Practice, Fuel, D
 
 Page: `layout-editor`
 
+### How do I get waving flags or other start lights?
+
+The flags and start lights are chosen per race.
+
+1. Open Manage > Races, select the race and click Edit.
+2. Open Images in the left menu.
+3. Click a flag and pick another picture. The moving flags have names such as Green Flag (Waving), Green Flag (Neon, waving), Green Flag (Crossed, waving) and Green Flag (Panel, moving). Do this for each flag you want to change.
+4. For the start lights, choose Start Lamp Red, Start Lamp Dim and Start Lamp Green of the same set: Neon, Panel or Dial.
+5. Save.
+
+The standard flags don't move and stay the default. To use the same pictures in another race, use Copy Images & Audio and then Paste Images & Audio in that race.
+
+Page: `race-editor`
+
 ### What do the toolbar buttons do? (Edit, Add, Copy, Delete, Import, Export, Undo icons)
 
 Every editor (Races, Tracks, Drivers, Teams, Slotcars, Layouts and more) has the same row of icon buttons at the top right, next to the page title. There is no three-dots menu. Point at an icon to see its name.

@@ -8,7 +8,7 @@ Assets are custom resources used across the application to personalize the race 
 
 - **Sound Files:** Custom audio callouts, start beeps, finish horns, and commentary clips.
 - **Audio Sets:** Single unified audio resources whose entries (sound clips or Text-to-Speech phrases) are parameterized by trigger variables such as seconds remaining/elapsed, remaining/elapsed laps, or fuel percentage (`%`).
-- **Images:** Car graphics, driver avatars, custom flags, sponsor logos, and background images.
+- **Images:** Car graphics, driver avatars, custom flags, sponsor logos, and background images. RC AI includes flags that wave and three extra sets of start lights (**Neon**, **Panel**, **Dial**). Choose them per race in the Race Editor under **Images**.
 - **Image Sets:** Single unified multi-frame visual resources (such as progressive fuel gauges) whose image frames are parameterized from `0%` to `100%`.
 - **Custom Rotation Sets:** User-defined heat rotation set assets parameterized by driver count and heat/step sequences for custom rotation schemes.
 

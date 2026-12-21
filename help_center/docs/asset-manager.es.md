@@ -8,7 +8,7 @@ Los recursos son elementos personalizables que enriquecen la experiencia de carr
 
 - **Archivos de sonido:** Avisos de audio, pitidos de salida, bocinas de meta y comentarios.
 - **Conjuntos de audio:** Recursos de audio unificados cuyas entradas (clips o frases TTS) se parametrizan mediante variables de activación como segundos restantes/transcurridos, vueltas o porcentaje de combustible (`%`).
-- **Imágenes:** Gráficos de coches, avatares de pilotos, banderas personalizadas, logotipos y fondos.
+- **Imágenes:** Gráficos de coches, avatares de pilotos, banderas personalizadas, logotipos y fondos. RC AI incluye banderas que ondean y tres juegos adicionales de luces de salida (**Neon**, **Panel**, **Dial**). Se eligen por carrera en el editor de carreras, en la sección de imágenes.
 - **Conjuntos de imágenes:** Recursos visuales multifotograma unificados (como indicadores progresivos de combustible) parametrizados de `0%` a `100%`.
 - **Conjuntos de rotaciones personalizadas:** Esquemas de rotación parametrizados por número de pilotos y secuencias de mangas/fases.
 

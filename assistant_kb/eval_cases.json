@@ -295,7 +295,7 @@
     "page": "car-editor",
     "locale": "en",
     "question": "Create a new car named \"Porsche GT3\" in 1/32 scale that is not modified",
-    "topKbChunksInclude": ["Slotcar"],
+    "topKbChunksInclude": ["Slot Car", "Slotcar"],
     "expectedCreateNew": true,
     "proposedChangesInclude": {
       "name": "Porsche GT3",
@@ -585,6 +585,13 @@
     "page": "raceday-setup",
     "question": "Why does a race show a lock or warning badge and disable Start Race?",
     "answerMustContainAny": ["Duplicate to Run", "duplicate", "Read-Only"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "race-waving-flags",
+    "page": "race-editor",
+    "question": "How do I get waving flags or different start lights?",
+    "answerMustContainAny": ["Waving", "Neon", "Images"],
     "expectedNavigateTo": null
   }
 ]

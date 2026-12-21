@@ -8,7 +8,7 @@ Assets sind anpassbare Ressourcen, mit denen das Rennerlebnis personalisiert wir
 
 - **Sounddateien:** Benutzerdefinierte Audioansagen, Startsignale, Zielhörner und Kommentarausschnitte.
 - **Audiosets:** Einheitliche Audio-Ressourcen, deren Einträge (Soundclips oder Text-to-Speech-Ansagen) durch Auslösevariablen wie verbleibende/verstrichene Sekunden, Runden oder den Kraftstoffprozentsatz (`%`) parametrisiert sind.
-- **Bilder:** Fahrzeuggrafiken, Fahrer-Avatare, Flaggen, Sponsorenlogos und Hintergrundbilder.
+- **Bilder:** Fahrzeuggrafiken, Fahrer-Avatare, Flaggen, Sponsorenlogos und Hintergrundbilder. RC AI enthält wehende Flaggen und drei zusätzliche Sätze Startlampen (**Neon**, **Panel**, **Dial**). Sie wählen sie pro Rennen im Renneditor im Bereich für Bilder.
 - **Bilderserien:** Einheitliche mehrstufige Grafikressourcen (z. B. Kraftstoffanzeigen), deren Einzelbilder von `0%` bis `100%` parametrisiert sind.
 - **Benutzerdefinierte Rotationssets:** Benutzerdefinierte Heat-Rotationssets, die nach Fahreranzahl sowie Heat-/Schrittfolgen parametrisiert sind.
 
