@@ -232,7 +232,7 @@ export function computeLaneColumnFitSnapshot(
     : params.isBadgeIndicatorColumn
       ? params.mainBadgeDisplayText
       : params.formattedValue;
-  const fontKey = `${s.minFontSize ?? ""}|${s.maxFontSize ?? ""}|${s.valueFontSize ?? ""}|${s.valueFontFamily ?? ""}|${s.headerFontSize ?? ""}|${s.headerFontFamily ?? ""}|${s.showHeader ?? ""}|${params.widget?.scaleMode ?? ""}`;
+  const fontKey = `${s.minFontSize ?? ""}|${s.maxFontSize ?? ""}|${s.valueFontSize ?? ""}|${s.valueFontFamily ?? ""}|${s.valueFontBold ?? ""}|${(s as any).valueFontWeight ?? ""}|${s.valueLetterSpacing ?? ""}|${s.valueTextTransform ?? ""}|${s.headerFontSize ?? ""}|${s.headerFontFamily ?? ""}|${s.showHeader ?? ""}|${params.widget?.scaleMode ?? ""}`;
   if (params.isLastLaps) {
     return `${base}||lastLaps|${params.lastLapsLength}|${s.lastLapsCount ?? ""}|${params.isVerticalLapsFlow}|${fontKey}`;
   }
@@ -265,12 +265,18 @@ export interface LaneColumnFitInput {
   setMaxVisibleLaps: (count: number | undefined) => void;
 }
 
+function resolveBadgeFitText(input: LaneColumnFitInput): string {
+  return input.settings.valueTextTransform === "none"
+    ? input.mainBadgeDisplayText
+    : input.mainBadgeDisplayText.toUpperCase();
+}
+
 export function fitLaneColumnText(
   el: HTMLElement,
   input: LaneColumnFitInput,
 ): void {
   const valueText = input.isBadgeIndicatorColumn
-    ? input.mainBadgeDisplayText.toUpperCase()
+    ? resolveBadgeFitText(input)
     : input.formattedValue?.trim() || "";
   fitColumnTextValue(
     el,
@@ -301,7 +307,7 @@ export function buildLaneColumnFitContext(
     isImageProperty: input.isImageProperty || input.isBadgeImageMode,
     isPacingProperty: input.isPacingProperty,
     formattedValue: input.isBadgeIndicatorColumn
-      ? input.mainBadgeDisplayText.toUpperCase()
+      ? resolveBadgeFitText(input)
       : input.formattedValue,
     cachedWidth: input.cachedWidth,
     cachedHeight: input.cachedHeight,

@@ -6,9 +6,9 @@ A tela **Configuração do Dia de Corrida** é o ponto de partida de todas as pr
 
 A tela é organizada em três regiões:
 
-- **Painel de Pilotos (Esquerda)**: Dividido em **Pilotos Disponíveis** (todo o banco pronto para correr) e **Pilotos na Corrida** (participantes ativos na ordem de largada).
-- **Configuração e Controles (Direita)**: Traz dois cartões de **Início Rápido**, seletores pesquisáveis de **Corrida/Evento** e **Temporada**, resumos em tempo real de regras, cronograma de evento, tabela de temporada ou ELO, além dos botões **Iniciar Corrida**, **Corrida Demo**, **Duplicar para executar** e **Retornar / Encerrar**.
-- **Barra de Menus e Título**: Menus **Arquivo**, **Gerenciar**, **Opções**, **Ajuda**, e botões superiores para **Tour guiado**, **Assistente IA**, **Central de Ajuda** e **Relatar problema**.
+- **Painel de Pilotos (Esquerda)**: Dividido em **Pilotos Disponíveis** (todos os pilotos disponíveis para correr) e **Pilotos na Corrida** (os participantes ativos e sua ordem de largada).
+- **Configuração e Controles (Direita)**: Cartões de Início Rápido para corridas recentes, seletores de corrida e temporada, resumos de configuração em tempo real e botões de largada.
+- **Barra de Menus Superior**: Cinco menus (Início, Preparação da corrida, Personalização, Configurações e Ajuda) dão acesso rápido às corridas salvas, a todos os editores e às configurações do aplicativo.
 
 ## Pilotos Disponíveis {: #available-drivers }
 
@@ -33,13 +33,14 @@ A tela é organizada em três regiões:
 
 ## Seleção de Corrida e Temporada {: #race-and-season-selection }
 
-- **Seletor de Corrida e Evento**: Menu pesquisável com corridas únicas e **Eventos** de várias etapas. Digite para filtrar por nome, navegue com **Cima/Baixo** + **Enter**, ou feche com **Esc**.
-- **Resumo de Eventos**: Mostra o tempo de **Auto-Advance** e a tabela de provas (**#**, **Nome**, **Método**, **Valor**, **Máx. Pilotos** / **Ilimitado**), além de aviso caso seu grid exceda algum limite.
-- **Resumo da Corrida e Edição**: Exibe **Classificação da Bateria**, **Classificação Geral**, **Método**, **Valor**, **Rotação**, **Combustível**, **Mãos Livres**, **Aquecimento**, **Layout** e **Pista**. O lápis (`edit`) abre o Editor de Corridas.
-- **Selos de Compatibilidade e Duplicar para Executar**:
-    - Os selos **Somente Leitura (`lock`)** ou **Configurações Ignoradas (`warning_amber`)** indicam restrições na pista ou banco atual.
-    - Quando a corrida não pode ser iniciada diretamente, **Duplicar para executar (`content_copy`)** cria uma cópia editável compatível.
-- **Temporada e ELO**: Vincule uma **Temporada** (com tabela ao vivo e botão Editar) ou selecione **Nenhuma** para ver a [classificação ELO](elo-rankings.md) real (`PROV` = provisório) e abrir o **ELO Explorer**.
+Permite escolher o formato da prova a ser disputada:
+
+- **Seletor de Corrida**: Escolha entre corridas individuais ou eventos de várias etapas. Clique para abrir a lista e comece a digitar imediatamente para filtrar corridas e eventos pelo nome, use as setas Cima/Baixo e Enter para selecionar, ou pressione Esc para fechar. Cada formato define regras de rotação, pontuação e condições de término.
+- **Seletor de Temporada**: Associe a corrida a um campeonato ou escolha **Nenhuma** para corrida avulsa.
+- **Resumo de Configurações e Classificação**: Mostra detalhes (regras, combustível, modo mãos livres, pista, tema) ou a classificação atual da temporada.
+- **Classificação ELO**: sem temporada selecionada, o cartão mostra a [classificação ELO](elo-rankings.md) de todas as corridas reais: posição, pontuação, corridas e vitórias, com **PROV** junto a uma pontuação provisória. As corridas de demonstração nunca contam. O botão de bússola abre o ELO Explorer.
+- **Projeções**: nos layouts Passos, Grelha e Cartões, mude para o separador **Projeções** para pré-visualizar as previsões pré-corrida de Monte Carlo (posição projetada, probabilidade de vitória, probabilidade de pódio e voltas ou tempo esperados) para a corrida e grelha selecionadas. Tal como as classificações ELO na configuração do dia de corrida, as projeções utilizam apenas o histórico de corridas reais e excluem corridas demo.
+- **Editar Corrida Selecionada**: Clique no ícone de lápis para ajustar parâmetros no Editor de Corrida.
 
 ## Corridas de Início Rápido {: #quick-start-races }
 
@@ -66,7 +67,10 @@ Acima do seletor de corridas, dois cartões de **Início Rápido** exibem as dua
 
 ## Barra de Menus {: #menu-bar }
 
-- **Arquivo**: **Carregar Corrida**, **Histórico**, **ELO Explorer**, **Exportar/Importar Ajustes**, **Sair** (`Cmd+Q` / `Alt+F4`).
-- **Gerenciar**: Gerenciadores de **Pilotos**, **Equipes**, **Slotcars** (Prévia), **Corridas**, **Eventos**, **Temporadas**, **Pistas** (avisa se houver corrida ativa), **Layouts**, **Recursos**, **Bancos de Dados**.
-- **Opções**: **Interface Personalizada**, **Servidor**, **Idioma** (`en`, `de`, `es`, `fr`, `it`, `nl`, `pt`), **Atualizações / Canal**, **Configuração Demo**.
-- **Ajuda**: **Níveis de Log** (**Cliente**: `DEBUG`/`INFO`/`WARN`/`ERROR`; **Servidor**: `TRACE`/`DEBUG`/`INFO`/`WARN`/`ERROR`), **Assistente IA**, **Central de Ajuda**, **Relatar Problema**, **Sobre**.
+A barra de menus superior agrupa tudo pelo que você quer fazer. A tela de corrida usa os mesmos nomes, então o que você aprende aqui também vale lá.
+
+- **Início**: Retomar uma corrida salva, abrir o Histórico de corridas ou o Explorador ELO, ou sair do aplicativo.
+- **Preparação da corrida**: Tudo o que faz parte de uma corrida: Pilotos, Equipas, Carros slot, Pistas, Corrida, Eventos e Temporadas, além de Configurar corrida demo.
+- **Personalização**: A aparência do Race Coordinator: o Editor de layouts, o Editor de temas, Personalizar UI e a biblioteca de Ativos.
+- **Configurações**: Idioma, Servidor, Bancos de dados, atualizações de software, Exportar configurações e Importar configurações (um backup das suas configurações em JSON), e os Níveis de log do cliente e do servidor.
+- **Ajuda**: Abrir a Central de ajuda ou a janela Sobre.

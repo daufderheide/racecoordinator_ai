@@ -196,4 +196,28 @@ describe("HeatsFilterBarComponent", () => {
 
     expect(toggleBtn.classList).not.toContain("active");
   });
+
+  it("should hide the step divider toggle when showStepDividerToggle is false", () => {
+    fixture.componentRef.setInput("hasGroupFilter", true);
+    fixture.componentRef.setInput("hasStepFilter", true);
+    fixture.componentRef.setInput("showStepDividerToggle", false);
+    fixture.detectChanges();
+
+    // The step filter tabs and the group divider toggle stay
+    expect(
+      fixture.nativeElement.querySelector(".step-filter-section"),
+    ).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelector(".btn-toggle-group-dividers"),
+    ).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelector(".btn-toggle-step-dividers"),
+    ).toBeNull();
+
+    fixture.componentRef.setInput("showStepDividerToggle", true);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector(".btn-toggle-step-dividers"),
+    ).toBeTruthy();
+  });
 });

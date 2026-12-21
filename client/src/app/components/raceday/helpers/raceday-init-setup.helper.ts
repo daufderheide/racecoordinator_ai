@@ -1,3 +1,7 @@
+import { RacedayLongTaskMonitor } from "@app/components/raceday/helpers/raceday-long-task-monitor.helper";
+import { RacedayRaceLifecycleHelper } from "@app/components/raceday/helpers/raceday-race-lifecycle.helper";
+import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
+import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
 import { createMockEditorData } from "@app/components/raceday/utils/raceday-mock.utils";
 import { DriverConverter } from "@app/converters/driver.converter";
 import { HeatConverter } from "@app/converters/heat.converter";
@@ -6,6 +10,7 @@ import { RaceConverter } from "@app/converters/race.converter";
 import { RaceParticipantConverter } from "@app/converters/race_participant.converter";
 import { TeamConverter } from "@app/converters/team.converter";
 import { TrackConverter } from "@app/converters/track.converter";
+import { RaceState } from "@app/proto/antigravity";
 import { ViewerRaceEndedHandler } from "@app/utils/viewer-race-ended-handler";
 
 export class RacedayInitSetupHelper {
@@ -73,6 +78,70 @@ export class RacedayInitSetupHelper {
       host._wrapperResizeObserver.disconnect();
       host._wrapperResizeObserver = undefined;
     }
+    if (
+      typeof window !== "undefined" &&
+      window.visualViewport &&
+      typeof window.visualViewport.removeEventListener === "function" &&
+      host.visualViewportHandler
+    ) {
+      window.visualViewport.removeEventListener(
+        "resize",
+        host.visualViewportHandler,
+      );
+      window.visualViewport.removeEventListener(
+        "scroll",
+        host.visualViewportHandler,
+      );
+    }
+  }
+
+  static destroyComponent(host: any): void {
+    RacedayWindowContextHelper.clearInitialDataSafetyTimer(host);
+    RacedayLongTaskMonitor.stop(host);
+    RacedayRaceLifecycleHelper.cancelScheduledGo(host);
+    if (host.countdownOverlayTimeout) {
+      clearTimeout(host.countdownOverlayTimeout);
+      host.countdownOverlayTimeout = null;
+    }
+    RacedayInitSetupHelper.teardownVisualViewport(host);
+    LaneGridAnimationHelper.reset();
+    host.lapHighlightTimers.forEach((timer: any) => clearTimeout(timer));
+    host.lapHighlightTimers.clear();
+    host.highlightedDrivers.clear();
+    host.audioService.reset();
+
+    if (host.isUIEditorMode()) {
+      host.isDestroyed = true;
+      host.subscriptions.forEach((sub: any) => sub.unsubscribe());
+      host.subscriptions = [];
+      return;
+    }
+
+    if (host.viewerRaceEndedHandler) {
+      host.viewerRaceEndedHandler.stopListening();
+    }
+    host.isDestroyed = true;
+    const currentNav = host.router.getCurrentNavigation();
+    let destUrl = host.pendingNavigationUrl || host.router.url || "";
+    if (currentNav && currentNav.extractedUrl) {
+      destUrl = currentNav.extractedUrl.toString();
+    }
+    const isNavigatingToSetup = destUrl.includes("raceday-setup");
+    if (
+      isNavigatingToSetup &&
+      !host.raceHasEnded &&
+      host.raceState !== RaceState.RACE_OVER
+    ) {
+      sessionStorage.setItem("skipIntro", "true");
+    }
+    host.raceConnectionService.disconnect(isNavigatingToSetup);
+
+    host.subscriptions.forEach((sub: any) => sub.unsubscribe());
+    host.subscriptions = [];
+
+    if (!host.childWindowManagerService.isRacePreservingRoute(destUrl)) {
+      host.childWindowManagerService.closeAllWindows();
+    }
   }
 
   static initHelpStepSubscription(host: any): void {
@@ -99,12 +168,17 @@ export class RacedayInitSetupHelper {
 
   static initLayoutAndTranslationSubscriptions(host: any): void {
     if (host.translationService?.getTranslationsLoaded) {
+      host._translationsReady = false;
       host.subscriptions.push(
         host.translationService
           .getTranslationsLoaded()
           .subscribe((loaded: boolean) => {
             if (loaded) {
+              host._translationsReady = true;
               host.updateTabTitle();
+              if (!host.isDestroyed) {
+                host.cdr?.markForCheck?.();
+              }
             }
           }),
       );
@@ -128,6 +202,22 @@ export class RacedayInitSetupHelper {
     if (host.route?.snapshot?.params?.["driverId"]) {
       host.routeDriverId = host.route.snapshot.params["driverId"];
       host.checkDriverStatus();
+    }
+    RacedayWindowContextHelper.applyRouteContext(
+      host,
+      host.route?.snapshot?.data,
+      host.route?.snapshot?.queryParams,
+    );
+    if (
+      !host.isUIEditorMode?.() &&
+      host.customUiService &&
+      typeof host.customUiService.isInitialized === "function" &&
+      !host.customUiService.isInitialized()
+    ) {
+      const initPromise = host.customUiService.ensureInitialized
+        ? host.customUiService.ensureInitialized()
+        : host.customUiService.initialize?.();
+      initPromise?.catch?.(() => {});
     }
     host.viewerRaceEndedHandler = new ViewerRaceEndedHandler(
       host.dataService,

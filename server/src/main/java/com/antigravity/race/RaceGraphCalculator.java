@@ -28,6 +28,18 @@ public class RaceGraphCalculator {
     "#6366f1", "#14b8a6", "#eab308"
   };
 
+  private static class RawRankPoint {
+    final double x;
+    final int rank;
+    final int laps;
+
+    RawRankPoint(double x, int rank, int laps) {
+      this.x = x;
+      this.rank = rank;
+      this.laps = laps;
+    }
+  }
+
   private static class TimelineState implements StandingsParticipant {
     final String seriesId;
     final String driverId;
@@ -42,6 +54,7 @@ public class RaceGraphCalculator {
     double bestLapRecordedTime = Double.MAX_VALUE;
     final List<Double> validLapTimes = new ArrayList<>();
     final List<GraphPoint> lapTimePoints = new ArrayList<>();
+    final List<RawRankPoint> rawRankHistory = new ArrayList<>();
     final List<GraphPoint> rankingPoints = new ArrayList<>();
     final List<LapBarPoint> lapBars = new ArrayList<>();
 
@@ -92,6 +105,35 @@ public class RaceGraphCalculator {
                 bar.getDriverId()));
       }
       return result;
+    }
+
+    /**
+     * Compresses the raw per-event rank timeline while preserving step corners before and at every
+     * rank transition, then extends flat to {@code maxRankX}.
+     */
+    void finalizeRankingPoints(double maxRankX) {
+      rankingPoints.clear();
+      if (rawRankHistory.isEmpty()) {
+        return;
+      }
+      RawRankPoint first = rawRankHistory.get(0);
+      rankingPoints.add(new GraphPoint(first.x, first.rank, first.laps));
+      for (int idx = 1; idx < rawRankHistory.size() - 1; idx++) {
+        RawRankPoint prev = rawRankHistory.get(idx - 1);
+        RawRankPoint curr = rawRankHistory.get(idx);
+        RawRankPoint next = rawRankHistory.get(idx + 1);
+        if (curr.rank != prev.rank || curr.rank != next.rank) {
+          rankingPoints.add(new GraphPoint(curr.x, curr.rank, curr.laps));
+        }
+      }
+      if (rawRankHistory.size() > 1) {
+        RawRankPoint lastRaw = rawRankHistory.get(rawRankHistory.size() - 1);
+        rankingPoints.add(new GraphPoint(lastRaw.x, lastRaw.rank, lastRaw.laps));
+      }
+      GraphPoint last = rankingPoints.get(rankingPoints.size() - 1);
+      if (last.getX() < maxRankX) {
+        rankingPoints.add(new GraphPoint(maxRankX, last.getY(), laps));
+      }
     }
 
     @Override
@@ -246,28 +288,68 @@ public class RaceGraphCalculator {
     TiebreakerMethod tiebreakerMethod =
         HeatStandings.resolveOverallTiebreakerMethod(overallScoring);
 
+    Map<String, TimelineState> states = buildRaceTimelineStates(race.getDrivers());
+    List<Heat> heats = new ArrayList<>(race.getHeats());
+    heats.sort(Comparator.comparingInt(Heat::getHeatNumber));
+    List<LapEvent> events = collectParallelRaceLapEvents(heats, states);
+
+    return buildGraphResult(
+        -1, heats.size(), rankingMethod, tiebreakerMethod, states, events, false);
+  }
+
+  private static Map<String, TimelineState> buildRaceTimelineStates(
+      List<RaceParticipant> participants) {
     Map<String, TimelineState> states = new LinkedHashMap<>();
-    List<RaceParticipant> participants =
-        race.getDrivers() != null ? race.getDrivers() : Collections.emptyList();
+    if (participants == null) {
+      return states;
+    }
+    List<Integer> seedOrder = new ArrayList<>();
     for (int i = 0; i < participants.size(); i++) {
       RaceParticipant rp = participants.get(i);
-      if (rp == null || rp.isEmptyParticipant()) {
-        continue;
+      if (rp != null && !rp.isEmptyParticipant()) {
+        seedOrder.add(i);
       }
+    }
+    // Order series by seed (then name/id) rather than live standings order so colors and legend
+    // positions stay stable when drivers overtake each other during a race.
+    seedOrder.sort(
+        Comparator.comparingInt(
+                (Integer idx) -> {
+                  int s = participants.get(idx).getSeed();
+                  return s > 0 ? s : Integer.MAX_VALUE;
+                })
+            .thenComparing(
+                idx -> {
+                  RaceParticipant rp = participants.get(idx);
+                  return resolveParticipantName(rp, rp.getDriver(), idx).toLowerCase();
+                })
+            .thenComparing(
+                idx -> {
+                  String oid = participants.get(idx).getObjectId();
+                  return oid != null ? oid : "";
+                }));
+
+    for (int rankIdx = 0; rankIdx < seedOrder.size(); rankIdx++) {
+      int origIdx = seedOrder.get(rankIdx);
+      RaceParticipant rp = participants.get(origIdx);
       Driver drv = rp.getDriver();
-      String id = rp.getObjectId() != null ? rp.getObjectId() : "driver_" + i;
+      String id = rp.getObjectId() != null ? rp.getObjectId() : "driver_" + origIdx;
       String dId = drv != null && drv.getEntityId() != null ? drv.getEntityId() : "";
-      String name = resolveDriverName(drv, i);
-      String color = PALETTE[i % PALETTE.length];
-      int initRank = rp.getRank() > 0 ? rp.getRank() : (rp.getSeed() > 0 ? rp.getSeed() : i + 1);
+      String name = resolveParticipantName(rp, drv, origIdx);
+      String color = PALETTE[rankIdx % PALETTE.length];
+      int initRank = rankIdx + 1;
       states.put(id, new TimelineState(id, dId, name, color, 0, rp.getSeed(), initRank));
     }
+    return states;
+  }
 
+  private static List<LapEvent> collectParallelRaceLapEvents(
+      List<Heat> heats, Map<String, TimelineState> states) {
     List<LapEvent> events = new ArrayList<>();
-    double heatTimeOffset = 0.0;
-    List<Heat> heats = race.getHeats();
+    // Track each participant's cumulative driving time across only the heats they ran so drivers
+    // are plotted in parallel from t=0 rather than serially across sit-out heats.
+    Map<String, Double> driverElapsedTime = new LinkedHashMap<>();
     for (Heat heat : heats) {
-      double heatMaxTime = 0.0;
       List<DriverHeatData> drivers =
           heat.getDrivers() != null ? heat.getDrivers() : Collections.emptyList();
       for (int i = 0; i < drivers.size(); i++) {
@@ -275,30 +357,25 @@ public class RaceGraphCalculator {
         if (isEmptyHeatDriver(dhd)) continue;
         String rpId = resolveParticipantSeriesId(dhd, states);
         if (rpId == null) continue;
-        double localT = dhd.getReactionTime() >= 0 ? dhd.getReactionTime() : 0.0;
+        double t = driverElapsedTime.getOrDefault(rpId, 0.0);
+        boolean addedReaction = false;
         for (DriverHeatData.LapData lap : dhd.getLaps()) {
           double lapTime = lap != null ? lap.getLapTime() : 0.0;
           if (lapTime <= 0) continue;
-          localT += lapTime;
-          if (localT > heatMaxTime) {
-            heatMaxTime = localT;
+          if (!addedReaction) {
+            if (dhd.getReactionTime() >= 0) {
+              t += dhd.getReactionTime();
+            }
+            addedReaction = true;
           }
+          t += lapTime;
           events.add(
-              new LapEvent(
-                  heatTimeOffset + localT,
-                  i,
-                  rpId,
-                  lapTime,
-                  false,
-                  lap.getSegments(),
-                  lap.getDriverId()));
+              new LapEvent(t, i, rpId, lapTime, false, lap.getSegments(), lap.getDriverId()));
         }
+        driverElapsedTime.put(rpId, t);
       }
-      heatTimeOffset += heatMaxTime;
     }
-
-    return buildGraphResult(
-        -1, heats.size(), rankingMethod, tiebreakerMethod, states, events, false);
+    return events;
   }
 
   private static RaceGraphData buildGraphResult(
@@ -317,32 +394,33 @@ public class RaceGraphCalculator {
 
     for (TimelineState state : states.values()) {
       int startRank = state.initialRank > 0 ? state.initialRank : (heatMode ? state.lane : 1);
-      state.rankingPoints.add(new GraphPoint(0.0, startRank, 0));
+      state.rawRankHistory.add(new RawRankPoint(0.0, startRank, 0));
     }
 
     double maxLapTime = 0.0;
     double maxRankX = 0.0;
     double maxX = 0.0;
 
-    for (LapEvent ev : events) {
+    for (int i = 0; i < events.size(); i++) {
+      LapEvent ev = events.get(i);
       TimelineState state = states.get(ev.seriesId);
-      if (state == null) continue;
-      double pointX = ev.useLapNumberAsX ? (state.laps + 1) : ev.sortTime;
-      state.recordLap(ev.sortTime, ev.lapTime, pointX, ev.segments, ev.driverId);
+      if (state != null) {
+        double pointX = ev.useLapNumberAsX ? (state.laps + 1) : ev.sortTime;
+        state.recordLap(ev.sortTime, ev.lapTime, pointX, ev.segments, ev.driverId);
 
-      if (ev.lapTime > maxLapTime) maxLapTime = ev.lapTime;
-      if (pointX > maxX) maxX = pointX;
-      if (ev.sortTime > maxRankX) maxRankX = ev.sortTime;
+        if (ev.lapTime > maxLapTime) maxLapTime = ev.lapTime;
+        if (pointX > maxX) maxX = pointX;
+        if (ev.sortTime > maxRankX) maxRankX = ev.sortTime;
+      }
 
-      List<TimelineState> sorted = new ArrayList<>(states.values());
-      sorted.sort(comparator);
-      for (int r = 0; r < sorted.size(); r++) {
-        TimelineState candidate = sorted.get(r);
-        int rank = r + 1;
-        List<GraphPoint> hist = candidate.rankingPoints;
-        GraphPoint last = hist.isEmpty() ? null : hist.get(hist.size() - 1);
-        if (last == null || (int) last.getY() != rank) {
-          hist.add(new GraphPoint(ev.sortTime, rank, candidate.laps));
+      boolean isLastAtTimestamp =
+          (i + 1 == events.size()) || Math.abs(events.get(i + 1).sortTime - ev.sortTime) > 1e-9;
+      if (isLastAtTimestamp) {
+        List<TimelineState> sorted = new ArrayList<>(states.values());
+        sorted.sort(comparator);
+        for (int r = 0; r < sorted.size(); r++) {
+          TimelineState candidate = sorted.get(r);
+          candidate.rawRankHistory.add(new RawRankPoint(ev.sortTime, r + 1, candidate.laps));
         }
       }
     }
@@ -351,13 +429,7 @@ public class RaceGraphCalculator {
       maxRankX = 1.0;
     }
     for (TimelineState state : states.values()) {
-      List<GraphPoint> hist = state.rankingPoints;
-      if (!hist.isEmpty()) {
-        GraphPoint last = hist.get(hist.size() - 1);
-        if (last.getX() < maxRankX) {
-          hist.add(new GraphPoint(maxRankX, last.getY(), state.laps));
-        }
-      }
+      state.finalizeRankingPoints(maxRankX);
     }
 
     List<DriverSeries> seriesList = new ArrayList<>();
@@ -432,6 +504,16 @@ public class RaceGraphCalculator {
       }
     }
     return PALETTE[fallbackIdx % PALETTE.length];
+  }
+
+  private static String resolveParticipantName(RaceParticipant rp, Driver drv, int index) {
+    if (rp != null && rp.getTeam() != null && drv == null) {
+      String teamName = rp.getTeam().getName();
+      if (teamName != null && !teamName.trim().isEmpty()) {
+        return teamName;
+      }
+    }
+    return resolveDriverName(drv, index);
   }
 
   private static String resolveDriverName(Driver drv, int index) {

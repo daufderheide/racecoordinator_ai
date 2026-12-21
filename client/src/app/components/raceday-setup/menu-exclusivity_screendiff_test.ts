@@ -82,7 +82,11 @@ test.describe("Raceday Setup Menu Exclusivity", () => {
     await harness.openOptionsMenu();
     // Options menu open
 
-    await harness.clickRaceDropdown();
+    // The open menu now hangs over the race picker, so send the click to the
+    // picker itself; the menu must still close.
+    await page
+      .locator(".setup-container .dropdown-trigger .dropdown-arrow")
+      .dispatchEvent("click");
 
     // Exclusivity checked by screenshot
     await expect(page.locator(".dropdown-menu")).toBeVisible();
@@ -104,7 +108,11 @@ test.describe("Raceday Setup Menu Exclusivity", () => {
       page.locator('[data-testid="submenu-localization"]'),
     ).toBeVisible();
 
-    await harness.clickRaceDropdown();
+    // The open menu now hangs over the race picker, so send the click to the
+    // picker itself; the menu must still close.
+    await page
+      .locator(".setup-container .dropdown-trigger .dropdown-arrow")
+      .dispatchEvent("click");
 
     // Exclusivity checked by screenshot
     await expect(

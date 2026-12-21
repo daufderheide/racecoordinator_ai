@@ -118,44 +118,80 @@ public class DatabaseStatisticsServiceTest {
             .build();
 
     runtimeRace.changeState(new Racing());
-    DriverHeatData dhd1 = runtimeRace.getCurrentHeat().getDrivers().get(0);
-    DriverHeatData dhd2 = runtimeRace.getCurrentHeat().getDrivers().get(1);
+    try {
+      DriverHeatData dhd1 = runtimeRace.getCurrentHeat().getDrivers().get(0);
+      DriverHeatData dhd2 = runtimeRace.getCurrentHeat().getDrivers().get(1);
 
-    dhd1.addLap(3.45, false, true);
-    dhd1.addLap(3.40, false, true);
-    dhd2.addLap(3.60, false, true);
+      dhd1.addLap(3.45, false, true);
+      dhd1.addLap(3.40, false, true);
+      dhd2.addLap(3.60, false, true);
 
-    runtimeRace.getRecordsManager().onLap(dhd1, 3.40, 0);
-    runtimeRace.getRecordsManager().onLap(dhd2, 3.60, 1);
+      runtimeRace.getRecordsManager().onLap(dhd1, 3.40, 0);
+      runtimeRace.getRecordsManager().onLap(dhd2, 3.60, 1);
 
-    // Update Global Statistics
-    statsService.updateGlobalStatistics(context, runtimeRace);
+      // Update Global Statistics
+      statsService.updateGlobalStatistics(context, runtimeRace);
 
-    GlobalStatistics globalStats =
-        statsService.getGlobalStatistics(context, "race_championship_1", true);
-    assertNotNull(globalStats);
-    assertEquals("race_championship_1", globalStats.getRaceEntityId());
-    assertTrue(globalStats.getTotalRaces() >= 1);
+      GlobalStatistics globalStats =
+          statsService.getGlobalStatistics(context, "race_championship_1", true);
+      assertNotNull(globalStats);
+      assertEquals("race_championship_1", globalStats.getRaceEntityId());
+      assertTrue(globalStats.getTotalRaces() >= 1);
 
-    // Save Driver Statistics
-    statsService.saveDriverStatistics(context, runtimeRace);
-    DriverStatistics d1Stats =
-        statsService.getDriverStatistics(context, "d1", "race_championship_1", true);
-    assertNotNull(d1Stats);
-    assertEquals(3.40, d1Stats.getBestLapTime(), 0.001);
-    assertEquals(2.0, d1Stats.getBestLapCount(), 0.001);
-    assertEquals(3.40, d1Stats.getLaneBestLapTimes().get(0), 0.001);
+      // Save Driver Statistics
+      statsService.saveDriverStatistics(context, runtimeRace);
+      DriverStatistics d1Stats =
+          statsService.getDriverStatistics(context, "d1", "race_championship_1", true);
+      assertNotNull(d1Stats);
+      assertEquals(3.40, d1Stats.getBestLapTime(), 0.001);
+      assertEquals(2.0, d1Stats.getBestLapCount(), 0.001);
+      assertEquals(3.40, d1Stats.getLaneBestLapTimes().get(0), 0.001);
 
-    // Live merge adds better current-race laps before RaceOver persists to DB
-    dhd1.addLap(2.95, false, true);
-    statsService.mergeLiveRaceStatistics(d1Stats, "d1", "race_championship_1", runtimeRace);
-    assertEquals(2.95, d1Stats.getBestLapTime(), 0.001);
-    assertEquals(3.0, d1Stats.getBestLapCount(), 0.001);
+      // Live merge adds better current-race laps before RaceOver persists to DB
+      dhd1.addLap(2.95, false, true);
+      statsService.mergeLiveRaceStatistics(d1Stats, "d1", "race_championship_1", runtimeRace);
+      assertEquals(2.95, d1Stats.getBestLapTime(), 0.001);
+      assertEquals(3.0, d1Stats.getBestLapCount(), 0.001);
 
-    // Update Driver Track Stats
-    statsService.updateDriverTrackStats(context, runtimeRace, true);
-    DriverTrackStats dtStats = statsService.getDriverTrackStats(context, "d1", "track_gp", true);
-    assertNotNull(dtStats);
-    assertTrue(dtStats.getTotalRaces() >= 1);
+      // Update Driver Track Stats
+      statsService.updateDriverTrackStats(context, runtimeRace, true);
+      DriverTrackStats dtStats = statsService.getDriverTrackStats(context, "d1", "track_gp", true);
+      assertNotNull(dtStats);
+      assertTrue(dtStats.getTotalRaces() >= 1);
+    } finally {
+      runtimeRace.stop();
+    }
+  }
+
+  @Test
+  public void testGetDriverTrackStats_LegacyUuidFallback() {
+    DriverTrackStats legacy = new DriverTrackStats();
+    legacy.setId("legacy-random-uuid-1");
+    legacy.setDriverId("d_legacy");
+    legacy.setTrackId("track_legacy");
+    legacy.setOverallMedianLapTime(4.25);
+    legacy.setTotalLaps(18);
+    new com.antigravity.repository.SqliteRepository<>(
+            context, "driver_track_stats", DriverTrackStats.class)
+        .insert(legacy);
+
+    DriverTrackStats found =
+        statsService.getDriverTrackStats(context, "d_legacy", "track_legacy", false);
+    assertNotNull(found);
+    assertEquals(4.25, found.getOverallMedianLapTime(), 0.001);
+    assertEquals(18, found.getTotalLaps());
+
+    // Even if a zero-pace composite row exists, usable fallback wins
+    DriverTrackStats emptyComposite = new DriverTrackStats();
+    emptyComposite.setId("d_legacy_track_legacy");
+    emptyComposite.setDriverId("d_legacy");
+    emptyComposite.setTrackId("track_legacy");
+    emptyComposite.setOverallMedianLapTime(0.0);
+    statsService.saveDriverTrackStats(context, emptyComposite, false);
+
+    DriverTrackStats preferred =
+        statsService.getDriverTrackStats(context, "d_legacy", "track_legacy", false);
+    assertNotNull(preferred);
+    assertEquals(4.25, preferred.getOverallMedianLapTime(), 0.001);
   }
 }

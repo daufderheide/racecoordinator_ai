@@ -58,6 +58,43 @@ export class RacedayCountdownComponent {
     return typeof at === "number" && at > 0 ? at : 0;
   }
 
+  /**
+   * `performance.now()` time each red lamp lights while a countdown runs on
+   * the server's clock, else [] (#1367). Only used when there is one time per
+   * lamp on screen.
+   */
+  get redRevealAts(): number[] {
+    if (this.isCustomizing() || this.isPreview()) return [];
+    const at = this.parent()?.redRevealAts;
+    return Array.isArray(at) && at.length === this.displayLamps.length
+      ? at
+      : [];
+  }
+
+  /** The red lamps of the countdown layer, one per lamp on screen. */
+  get redLamps(): LampState[] {
+    const count = this.displayLamps.length;
+    if (!count) return [];
+    const url =
+      this.parent()?.resolveAssetUrlBySlot?.("lamp.red.on") ||
+      this.parent()?.getAssetUrl?.("Start Lamp Red") ||
+      "";
+    if (
+      this.cachedRedLamps?.count === count &&
+      this.cachedRedLamps.url === url
+    ) {
+      return this.cachedRedLamps.lamps;
+    }
+    const lamps = Array.from({ length: count }, () => ({ url, state: "on" }));
+    this.cachedRedLamps = { count, url, lamps };
+    return lamps;
+  }
+  private cachedRedLamps: {
+    count: number;
+    url: string;
+    lamps: LampState[];
+  } | null = null;
+
   /** The green lamps of the "Go" layer, one per lamp on screen. */
   get goLamps(): LampState[] {
     const count = this.displayLamps.length;

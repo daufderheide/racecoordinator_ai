@@ -70,7 +70,9 @@ public class Racing implements IRaceState {
         && scoring.getAllowFinish() != AllowFinish.None
         && scoring.getAllowFinish() != AllowFinish.NoneAutoSegments) {
       // For timed races, show checkered flag immediately when counter reaches 0
-      if (scoring.getFinishMethod() == FinishMethod.Timed && race.getRaceTime() <= 0) {
+      if (scoring.getFinishMethod() == FinishMethod.Timed
+          && scoring.getFinishValue() > 0
+          && race.getRaceTime() <= 0) {
         return IRaceState.resolveRaceFlag(race, "flag.heat_finishing", RaceFlag.CHECKERED);
       }
       // For lap-based races, show checkered when any driver finishes
@@ -164,9 +166,7 @@ public class Racing implements IRaceState {
   }
 
   private void startScheduler() {
-    if (scheduler != null) {
-      scheduler.shutdown();
-    }
+    stopTimer();
     scheduler =
         Executors.newSingleThreadScheduledExecutor(
             r -> {
@@ -175,6 +175,17 @@ public class Racing implements IRaceState {
               return t;
             });
     timerHandle = scheduler.scheduleAtFixedRate(createTicker(), 0, 100, TimeUnit.MILLISECONDS);
+  }
+
+  private void stopTimer() {
+    if (timerHandle != null) {
+      timerHandle.cancel(false);
+      timerHandle = null;
+    }
+    if (scheduler != null) {
+      scheduler.shutdown();
+      scheduler = null;
+    }
   }
 
   private Runnable createTicker() {
@@ -377,13 +388,7 @@ public class Racing implements IRaceState {
     // A pause or the end of the heat ends the caution; the next state sets the power.
     racingYellow = false;
     restartCountdownRemaining = 0;
-    if (timerHandle != null) {
-      timerHandle.cancel(false);
-    }
-    if (scheduler != null) {
-      scheduler.shutdown();
-      scheduler = null;
-    }
+    stopTimer();
 
     if (race.getRaceModel().isStartAtCurrent() && race.getCurrentHeat() != null) {
       List<DriverHeatData> drivers = race.getCurrentHeat().getDrivers();

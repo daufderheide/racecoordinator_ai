@@ -117,9 +117,9 @@ public class RaceHeatManagerTest {
 
   @After
   public void tearDown() {
-    if (testRace != null && testRace.getState() != null) {
+    if (testRace != null) {
       try {
-        testRace.getState().exit(testRace);
+        testRace.stop();
       } catch (Exception ignored) {
       }
     }

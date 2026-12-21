@@ -11,6 +11,7 @@ import com.antigravity.models.HeatScoring;
 import com.antigravity.models.RaceMediaDefaults;
 import com.antigravity.proto.RaceFlag;
 import com.antigravity.race.Race;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -32,6 +33,13 @@ public class StartingTest {
     when(race.getRaceModel()).thenReturn(raceModel);
     when(race.resolveFlag(anyString(), any())).thenAnswer(inv -> inv.getArgument(1));
     starting = new Starting();
+  }
+
+  @After
+  public void tearDown() {
+    if (starting != null && race != null) {
+      starting.exit(race);
+    }
   }
 
   @Test
@@ -224,6 +232,7 @@ public class StartingTest {
       // First false start on lane 0 is processed
       org.junit.Assert.assertTrue(starting.onLap(0, 0.1, 7, false));
       assertEquals(1, dhd0.getFalseStarts());
+      org.junit.Assert.assertTrue(dhd0.isFalseStart());
       assertEquals(2.0, dhd0.getPenaltyLaps(), 0.001);
       assertEquals(3.0, dhd0.getRemainingFalseStartTimePenalty(), 0.001);
       assertEquals(0.0, dhd0.getReactionTime(), 0.001);
@@ -286,6 +295,7 @@ public class StartingTest {
     try {
       org.junit.Assert.assertTrue(starting.onLap(0, 0.1, 7, false));
       assertEquals(1, dhd0.getFalseStarts());
+      org.junit.Assert.assertTrue(dhd0.isFalseStart());
       assertEquals(0.0, dhd0.getReactionTime(), 0.001);
       assertEquals(0.0, dhd0.getAdjustedLapCount(), 0.001);
 
@@ -297,5 +307,14 @@ public class StartingTest {
     } finally {
       starting.exit(race);
     }
+  }
+
+  @Test
+  public void testCreateTicker_SkipsWhenStopped() {
+    when(race.isStopped()).thenReturn(true);
+    Runnable ticker = starting.createTicker(race, System.nanoTime(), 5.0, 5.0);
+    ticker.run();
+    verify(race, org.mockito.Mockito.never()).broadcastTime();
+    verify(race, org.mockito.Mockito.never()).changeState(any());
   }
 }

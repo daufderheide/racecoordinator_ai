@@ -1,0 +1,158 @@
+<div
+  class="season-summary-container projection-summary"
+  [class.compact]="compact()"
+>
+  <div class="detail-header">
+    <div class="header-title-row">
+      <h2 id="projection-summary-title">
+        {{ "RDL_PROJECTIONS_TITLE" | translate }}
+      </h2>
+      <button
+        type="button"
+        class="action-btn edit-season-btn"
+        id="rdl-projections-help"
+        (click)="onHelp($event)"
+        (mousedown)="$event.preventDefault()"
+        [title]="'RDL_PROJ_HELP_TITLE' | translate"
+        [attr.aria-label]="'RDL_PROJ_HELP_TITLE' | translate"
+        data-testid="rdl-projections-help"
+      >
+        <span class="material-icons" aria-hidden="true">help_outline</span>
+      </button>
+    </div>
+    <div class="season-meta">
+      @if (raceName()) {
+        <span id="projection-summary-race" class="meta-pill">{{
+          raceName()
+        }}</span>
+      }
+      <span id="projection-summary-scope" class="meta-pill">{{
+        "RDL_PROJECTIONS_SCOPE" | translate
+      }}</span>
+    </div>
+  </div>
+
+  <div id="projection-summary-standings" class="detail-content">
+    @if (!hasRace()) {
+      <div class="empty-standings">
+        {{ "RDL_PROJECTIONS_NO_RACE" | translate }}
+      </div>
+    } @else if (!hasDrivers()) {
+      <div class="empty-standings">
+        {{ "RDL_PROJECTIONS_NO_DRIVERS" | translate }}
+      </div>
+    } @else if (loading()) {
+      <div class="empty-standings">
+        {{ "RDL_PROJECTIONS_LOADING" | translate }}
+      </div>
+    } @else if (rows().length === 0) {
+      <div class="empty-standings">
+        {{ "RDL_PROJECTIONS_EMPTY" | translate }}
+      </div>
+    } @else if (!hasSimulations()) {
+      <div class="empty-standings">
+        {{ "RDL_PROJECTIONS_NO_HISTORY" | translate }}
+      </div>
+    } @else {
+      <div class="standings-wrapper">
+        <div class="standings-header-container">
+          <table class="standings-table">
+            <thead>
+              <tr>
+                <th class="col-rank">{{ "SM_RANK" | translate }}</th>
+                <th class="col-driver">{{ "SM_DRIVER" | translate }}</th>
+                <th
+                  class="col-win"
+                  [title]="'PRED_TOOLTIP_WIN_PROB' | translate"
+                >
+                  {{ "RDL_PROJ_COL_WIN" | translate }}
+                </th>
+                <th
+                  class="col-podium"
+                  [title]="'PRED_TOOLTIP_PODIUM_PROB' | translate"
+                >
+                  {{ "RD_PRED_PODIUM_PROB" | translate }}
+                </th>
+                <th
+                  class="col-proj"
+                  [title]="
+                    (isTimedRace()
+                      ? 'PRED_TOOLTIP_PROJECTED_LAPS'
+                      : 'RD_COL_TOTAL_TIME'
+                    ) | translate
+                  "
+                >
+                  {{
+                    (isTimedRace() ? "RDL_PROJ_COL_LAPS" : "RDL_PROJ_COL_TIME")
+                      | translate
+                  }}
+                </th>
+              </tr>
+            </thead>
+          </table>
+        </div>
+        <div class="standings-body-container">
+          <table class="standings-table">
+            <tbody>
+              @for (row of rows(); track row.driver_id; let i = $index) {
+                <tr
+                  [class.podium-1]="row.projected_rank === 1"
+                  [class.podium-2]="row.projected_rank === 2"
+                  [class.podium-3]="row.projected_rank === 3"
+                  [attr.title]="
+                    (row.historical_laps && row.historical_laps > 0
+                      ? 'RDL_PROJ_ROW_SUMMARY'
+                      : 'RDL_PROJ_ROW_SUMMARY_COLD'
+                    )
+                      | translate
+                        : {
+                            rank: row.projected_rank,
+                            win: formatProb(row.win_probability),
+                            podium: formatProb(row.podium_probability),
+                            laps: (row.projected_laps | number: '1.0-1'),
+                            time:
+                              (row.projected_time_seconds | number: '1.1-1'),
+                            pace: formatPace(row),
+                            samples: row.historical_laps || 0,
+                          }
+                  "
+                >
+                  <td class="col-rank" [attr.title]="row.projected_rank">
+                    @if (row.projected_rank >= 1 && row.projected_rank <= 3) {
+                      <span aria-hidden="true">{{
+                        row.projected_rank === 1
+                          ? "🥇"
+                          : row.projected_rank === 2
+                            ? "🥈"
+                            : "🥉"
+                      }}</span>
+                      <span class="sr-only">{{ row.projected_rank }}</span>
+                    } @else {
+                      {{ row.projected_rank }}
+                    }
+                  </td>
+                  <td class="col-driver">
+                    <strong>{{ displayName(row) }}</strong>
+                  </td>
+                  <td class="col-win net-highlight">
+                    <strong>{{ formatProb(row.win_probability) }}</strong>
+                  </td>
+                  <td class="col-podium">
+                    {{ formatProb(row.podium_probability) }}
+                  </td>
+                  <td class="col-proj">
+                    @if (isTimedRace()) {
+                      {{ row.projected_laps | number: "1.1-1" }}
+                    } @else {
+                      {{ row.projected_time_seconds | number: "1.1-1" }}s
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  </div>
+</div>

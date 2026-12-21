@@ -6,10 +6,16 @@
     [items]="seasonSelectItems"
     [selectedId]="selectedSeasonId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
+    [showEdit]="!isEmpty"
+    [showExpandCollapse]="!isEmpty"
+    [allExpanded]="nav.allOpen"
+    (expandCollapse)="nav.toggleAll()"
+    [showItemNav]="!isEmpty"
+    [showUndo]="!isEmpty"
+    [showRedo]="!isEmpty"
+    [showCopy]="!isEmpty"
+    [showDelete]="!isEmpty"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
     [disabledCopy]="!isFormValid || isSaving"
     [disabledDelete]="
       !editingSeason ||
@@ -43,7 +49,14 @@
     </div>
   </app-editor-title>
 
-  @if (!isLoading) {
+  @if (isEmpty && !diffReview.isReviewing) {
+    <app-editor-empty
+      icon="emoji_events"
+      textKey="EDITOR_EMPTY_SEASON"
+      createKey="EDITOR_EMPTY_SEASON_NEW"
+      (create)="startNewSeason()"
+    ></app-editor-empty>
+  } @else if (!isLoading) {
     <app-editor-diff-banner
       [controller]="diffReview"
       (acceptAll)="diffReview.acceptAll()"
@@ -52,23 +65,28 @@
       (finish)="assistantHelper.coordinator.finishReview()"
     ></app-editor-diff-banner>
     <div class="content-split">
-      <!-- Left Panel: Form Settings -->
+      <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
         id="season-config-panel"
-        class="editor-panel-left"
+        class="editor-panel"
+        [class.read-only]="!isEditMode"
+        [class.panel-collapsed]="sidePanelCollapsed"
         [style.display]="
-          diffReview.hasSection('season-config-panel') ? null : 'none'
+          !diffReview.isReviewing || diffReview.hasField('name') ? null : 'none'
         "
       >
+        <app-editor-panel-toggle
+          [(collapsed)]="sidePanelCollapsed"
+        ></app-editor-panel-toggle>
         <div
-          class="editor-section"
+          id="season-name-section"
+          class="editor-section fixed-header"
           [class.invalid]="isNameDuplicate || (!editingSeason.name && isDirty)"
           [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
-          <label class="section-label"
-            >{{ "SE_LABEL_NAME" | translate }}
-            <span class="required">*</span></label
-          >
+          <label class="section-label" for="season-name">{{
+            "SE_LABEL_NAME" | translate
+          }}</label>
           <input
             id="season-name"
             name="season-name"
@@ -103,267 +121,365 @@
             (reject)="diffReview.reject($event)"
           ></app-editor-diff-control>
         </div>
-
-        <div
-          class="editor-section"
-          [style.display]="diffReview.hasField('drops') ? null : 'none'"
-        >
-          <label class="section-label">{{
-            "SE_LABEL_DROPS" | translate
-          }}</label>
-          <input
-            id="season-drops"
-            type="number"
-            min="0"
-            max="50"
-            step="1"
-            [disabled]="!isEditMode"
-            [attr.disabled]="!isEditMode ? '' : null"
-            [(ngModel)]="editingSeason.drops"
-            (ngModelChange)="onInputChange()"
-            (focus)="onInputFocus()"
-            (blur)="onInputBlur()"
-            autocomplete="off"
-            data-dashlane-ignore="true"
-            data-1p-ignore="true"
-            data-lpignore="true"
-            data-bwignore="true"
-            data-form-type="other"
-          />
-          <span class="help-text">
-            {{ "SE_DROPS_HELP" | translate }}
-          </span>
-          <app-editor-diff-control
-            [item]="diffReview.getItem('drops')"
-            (accept)="diffReview.accept($event)"
-            (reject)="diffReview.reject($event)"
-          ></app-editor-diff-control>
-        </div>
+        <app-editor-section-nav
+          id="season-editor-nav"
+          [groups]="nav.groups"
+          [options]="nav.options"
+          [activeId]="nav.activeSectionId"
+          [activeOptionId]="nav.activeOptionId"
+          [collapsible]="true"
+          [(collapsed)]="nav.navCollapsed"
+          [style.display]="!diffReview.isReviewing ? null : 'none'"
+          (itemClicked)="nav.openSection($event)"
+          (optionClicked)="nav.openOption($event)"
+        ></app-editor-section-nav>
       </div>
 
-      <!-- Right Panel: Summary & Race Expanders -->
+      <!-- Right: the cards -->
       <div
-        class="editor-panel-right"
-        [style.display]="!diffReview.isReviewing ? null : 'none'"
+        class="rhs-wrapper"
+        [style.display]="
+          !diffReview.isReviewing || diffReview.hasField('drops')
+            ? null
+            : 'none'
+        "
       >
-        <div id="season-info-bar" class="panel-header">
-          <div class="header-title-group">
-            <div id="season-editor-meta" class="season-meta">
-              <span id="season-editor-races-run" class="meta-pill">
-                {{ "SM_RACES_RUN" | translate }}:
-                <strong>{{
-                  editingSeason.races ? editingSeason.races.length : 0
-                }}</strong>
-              </span>
-              @if (hasDemoRaces) {
-                <span id="season-editor-demo-badge" class="demo-badge">{{
-                  "SE_DEMO_RACES_INCLUDED" | translate
-                }}</span>
-              }
-            </div>
-          </div>
-          @if (isEditMode) {
-            <button
-              id="btn-add-race"
-              class="btn-add-race"
-              (click)="openAddRaceModal()"
+        <div class="preview-panel" [class.read-only]="!isEditMode">
+          <div
+            class="sections-wrapper season-sections-wrapper"
+            (scroll)="nav.onScroll($event)"
+          >
+            <div
+              class="group-band"
+              id="season-group-band"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
             >
-              + {{ "SE_BTN_ADD_RACE" | translate }}
-            </button>
-          }
-        </div>
-
-        <div class="editor-scroll-content">
-          <!-- Standings Section -->
-          <div id="season-editor-standings" class="summary-section">
-            <div class="sub-section-header">
-              <h4>{{ "SM_STANDINGS_TITLE" | translate }}</h4>
+              <h2>{{ "SE_GROUP_SEASON" | translate }}</h2>
+              <p>{{ "SE_GROUP_SEASON_BLURB" | translate }}</p>
             </div>
-            @if (standings.length === 0) {
-              <div class="empty-standings">
-                {{ "SM_NO_RACES_RUN" | translate }}
-              </div>
-            } @else {
-              <table class="standings-table">
-                <thead>
-                  <tr>
-                    <th class="col-rank">{{ "SM_RANK" | translate }}</th>
-                    <th class="col-driver">{{ "SM_DRIVER" | translate }}</th>
-                    <th class="col-pts">{{ "SM_NET_POINTS" | translate }}</th>
-                    <th class="col-pts">
-                      {{ "SM_DROPPED_POINTS" | translate }}
-                    </th>
-                    <th class="col-pts">{{ "SM_GROSS_POINTS" | translate }}</th>
-                    <th class="col-races">{{ "SM_RACES" | translate }}</th>
-                    <th class="col-elo-rank">
-                      {{ "SM_ELO_RANK" | translate }}
-                    </th>
-                    <th class="col-elo">{{ "SM_ELO_RATING" | translate }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (
-                    item of standings;
-                    track item.driver_id;
-                    let rankIdx = $index
-                  ) {
-                    <tr
-                      [class.podium-1]="rankIdx === 0"
-                      [class.podium-2]="rankIdx === 1"
-                      [class.podium-3]="rankIdx === 2"
-                    >
-                      <td class="col-rank">
-                        @if (rankIdx === 0) {
-                          🥇 1
-                        } @else if (rankIdx === 1) {
-                          🥈 2
-                        } @else if (rankIdx === 2) {
-                          🥉 3
-                        } @else {
-                          {{ rankIdx + 1 }}
-                        }
-                      </td>
-                      <td class="col-driver">
-                        <strong>{{ item.driver_name }}</strong>
-                      </td>
-                      <td class="col-pts net-highlight">
-                        <strong>{{ item.net_points | number: "1.0-2" }}</strong>
-                      </td>
-                      <td class="col-pts">
-                        {{ getDroppedPoints(item) | number: "1.0-2" }}
-                      </td>
-                      <td class="col-pts">
-                        {{ item.gross_points | number: "1.0-2" }}
-                      </td>
-                      <td class="col-races">{{ item.races_run }}</td>
-                      <td class="col-elo-rank">
-                        @if (getSeasonElo(item.driver_id); as elo) {
-                          #{{ elo.position }}
-                        } @else {
-                          <span class="muted-dash">--</span>
-                        }
-                      </td>
-                      <td class="col-elo">
-                        @if (getSeasonElo(item.driver_id); as elo) {
-                          {{ elo.rating.toFixed(1) }}
-                        } @else {
-                          <span class="muted-dash">--</span>
-                        }
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            }
-          </div>
 
-          <!-- Race Expanders Section -->
-          <div id="season-editor-breakdown" class="races-expander-section">
-            <div class="sub-section-header">
-              <h4>{{ "SM_BREAKDOWN_TITLE" | translate }}</h4>
-            </div>
-            @if (!editingSeason.races || editingSeason.races.length === 0) {
-              <div class="empty-races">
-                <p>{{ "SM_NO_RACES_RUN" | translate }}</p>
-              </div>
-            } @else {
-              <div class="expander-list">
-                @for (
-                  race of editingSeason.races;
-                  track getRaceExpanderKey(race, idx);
-                  let idx = $index
-                ) {
-                  <div class="race-expander-card">
+            <app-editor-section
+              sectionId="season-settings-card"
+              variant="card"
+              icon="tune"
+              titleKey="SE_CARD_SETTINGS"
+              [summary]="settingsSummary"
+              [expanded]="nav.isOpen('season-settings-card')"
+              [style.display]="
+                !diffReview.isReviewing || diffReview.hasField('drops')
+                  ? null
+                  : 'none'
+              "
+              (toggle)="nav.setOpen('season-settings-card', $event)"
+            >
+              <div class="card-grid">
+                <div class="card-group">
+                  <div class="card-fields cols-1">
                     <div
-                      class="expander-title-bar"
-                      (click)="toggleRaceExpanded(race, idx)"
+                      class="editor-section"
+                      id="season-drops-section"
+                      [style.display]="
+                        diffReview.hasField('drops') ? null : 'none'
+                      "
                     >
-                      <div class="expander-title-left">
-                        <span
-                          class="expander-icon"
-                          [class.collapsed]="!isRaceExpanded(race, idx)"
-                          >▼</span
-                        >
-                        <span class="race-step">#{{ idx + 1 }}</span>
-                        <span class="race-name">{{ race.race_name }}</span>
-                        @if (race.is_demo) {
-                          <span class="badge-demo">{{
-                            "SE_BADGE_DEMO" | translate
-                          }}</span>
-                        }
-                        @if (race.timestamp) {
-                          <span class="race-date"
-                            >({{ race.timestamp | localDate: "short" }})</span
-                          >
-                        }
-                      </div>
-                      @if (isEditMode) {
-                        <button
-                          class="btn-remove-race"
-                          (click)="removeRaceFromSeason(idx, $event)"
-                          title="Remove Race"
-                        >
-                          {{ "SE_REMOVE_RACE" | translate }}
-                        </button>
-                      }
+                      <label for="season-drops">{{
+                        "SE_LABEL_DROPS" | translate
+                      }}</label>
+                      <input
+                        id="season-drops"
+                        type="number"
+                        min="0"
+                        max="50"
+                        step="1"
+                        [disabled]="!isEditMode"
+                        [attr.disabled]="!isEditMode ? '' : null"
+                        [(ngModel)]="editingSeason.drops"
+                        (ngModelChange)="onInputChange()"
+                        (focus)="onInputFocus()"
+                        (blur)="onInputBlur()"
+                        autocomplete="off"
+                        data-dashlane-ignore="true"
+                        data-1p-ignore="true"
+                        data-lpignore="true"
+                        data-bwignore="true"
+                        data-form-type="other"
+                      />
+                      <span class="help-text">
+                        {{ "SE_DROPS_HELP" | translate }}
+                      </span>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('drops')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    @if (isRaceExpanded(race, idx)) {
-                      <div class="expander-body">
-                        <table class="race-breakdown-table">
-                          <thead>
-                            <tr>
-                              <th>{{ "SM_RANK" | translate }}</th>
-                              <th>{{ "SM_DRIVER" | translate }}</th>
-                              <th>{{ "SM_OVERALL_POS_POINTS" | translate }}</th>
-                              <th>
-                                {{ "SM_OVERALL_BONUS_POINTS" | translate }}
-                              </th>
-                              <th>{{ "SM_HEAT_POS_POINTS" | translate }}</th>
-                              <th>{{ "SM_HEAT_BONUS_POINTS" | translate }}</th>
-                              <th>{{ "SM_TOTAL_POINTS" | translate }}</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            @for (
-                              res of race.driver_results;
-                              track res.driver_id;
-                              let rIdx = $index
-                            ) {
-                              <tr>
-                                <td>#{{ res.overall_rank || rIdx + 1 }}</td>
-                                <td>
-                                  <strong>{{ res.driver_name }}</strong>
-                                </td>
-                                <td>
-                                  {{ res.overall_points | number: "1.0-2" }}
-                                </td>
-                                <td>
-                                  {{
-                                    res.overall_bonus_points ?? 0
-                                      | number: "1.0-2"
-                                  }}
-                                </td>
-                                <td>{{ res.heat_points | number: "1.0-2" }}</td>
-                                <td>
-                                  {{
-                                    res.heat_bonus_points ?? 0 | number: "1.0-2"
-                                  }}
-                                </td>
-                                <td>
-                                  <strong>{{
-                                    res.total_points | number: "1.0-2"
-                                  }}</strong>
-                                </td>
-                              </tr>
+                  </div>
+                </div>
+              </div>
+            </app-editor-section>
+
+            <app-editor-section
+              sectionId="season-standings-card"
+              variant="card"
+              icon="emoji_events"
+              titleKey="SE_CARD_STANDINGS"
+              [summary]="standingsSummary"
+              [expanded]="nav.isOpen('season-standings-card')"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+              (toggle)="nav.setOpen('season-standings-card', $event)"
+            >
+              <div id="season-info-bar" class="panel-header">
+                <div id="season-editor-meta" class="season-meta">
+                  <span id="season-editor-races-run" class="meta-pill">
+                    {{ "SM_RACES_RUN" | translate }}:
+                    <strong>{{
+                      editingSeason.races ? editingSeason.races.length : 0
+                    }}</strong>
+                  </span>
+                  @if (hasDemoRaces) {
+                    <span id="season-editor-demo-badge" class="demo-badge">{{
+                      "SE_DEMO_RACES_INCLUDED" | translate
+                    }}</span>
+                  }
+                </div>
+                @if (isEditMode) {
+                  <button
+                    id="btn-add-race"
+                    type="button"
+                    class="card-add-btn"
+                    (click)="openAddRaceModal()"
+                  >
+                    <span class="material-icons" aria-hidden="true">add</span>
+                    {{ "SE_BTN_ADD_RACE" | translate }}
+                  </button>
+                }
+              </div>
+              <!-- Standings Section -->
+              <div id="season-editor-standings" class="summary-section">
+                @if (standings.length === 0) {
+                  <div class="empty-standings">
+                    {{ "SM_NO_RACES_RUN" | translate }}
+                  </div>
+                } @else {
+                  <table class="standings-table">
+                    <thead>
+                      <tr>
+                        <th class="col-rank">{{ "SM_RANK" | translate }}</th>
+                        <th class="col-driver">
+                          {{ "SM_DRIVER" | translate }}
+                        </th>
+                        <th class="col-pts">
+                          {{ "SM_NET_POINTS" | translate }}
+                        </th>
+                        <th class="col-pts">
+                          {{ "SM_DROPPED_POINTS" | translate }}
+                        </th>
+                        <th class="col-pts">
+                          {{ "SM_GROSS_POINTS" | translate }}
+                        </th>
+                        <th class="col-races">{{ "SM_RACES" | translate }}</th>
+                        <th class="col-elo-rank">
+                          {{ "SM_ELO_RANK" | translate }}
+                        </th>
+                        <th class="col-elo">
+                          {{ "SM_ELO_RATING" | translate }}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (
+                        item of standings;
+                        track item.driver_id;
+                        let rankIdx = $index
+                      ) {
+                        <tr
+                          [class.podium-1]="rankIdx === 0"
+                          [class.podium-2]="rankIdx === 1"
+                          [class.podium-3]="rankIdx === 2"
+                        >
+                          <td class="col-rank" [attr.title]="rankIdx + 1">
+                            @if (rankIdx < 3) {
+                              <!-- The medal shows the place; the number stays for screen readers. -->
+                              <span aria-hidden="true">{{
+                                rankIdx === 0
+                                  ? "🥇"
+                                  : rankIdx === 1
+                                    ? "🥈"
+                                    : "🥉"
+                              }}</span>
+                              <span class="sr-only">{{ rankIdx + 1 }}</span>
+                            } @else {
+                              {{ rankIdx + 1 }}
                             }
-                          </tbody>
-                        </table>
+                          </td>
+                          <td class="col-driver">
+                            <strong>{{ item.driver_name }}</strong>
+                          </td>
+                          <td class="col-pts net-highlight">
+                            <strong>{{
+                              item.net_points | number: "1.0-2"
+                            }}</strong>
+                          </td>
+                          <td class="col-pts">
+                            {{ getDroppedPoints(item) | number: "1.0-2" }}
+                          </td>
+                          <td class="col-pts">
+                            {{ item.gross_points | number: "1.0-2" }}
+                          </td>
+                          <td class="col-races">{{ item.races_run }}</td>
+                          <td class="col-elo-rank">
+                            @if (getSeasonElo(item.driver_id); as elo) {
+                              #{{ elo.position }}
+                            } @else {
+                              <span class="muted-dash">--</span>
+                            }
+                          </td>
+                          <td class="col-elo">
+                            @if (getSeasonElo(item.driver_id); as elo) {
+                              {{ elo.rating.toFixed(1) }}
+                            } @else {
+                              <span class="muted-dash">--</span>
+                            }
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                }
+              </div>
+            </app-editor-section>
+
+            <app-editor-section
+              sectionId="season-races-card"
+              variant="card"
+              icon="format_list_numbered"
+              titleKey="SM_RACES"
+              [summary]="racesSummary"
+              [expanded]="nav.isOpen('season-races-card')"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+              (toggle)="nav.setOpen('season-races-card', $event)"
+            >
+              <!-- Race Expanders Section -->
+              <div id="season-editor-breakdown" class="races-expander-section">
+                @if (!editingSeason.races || editingSeason.races.length === 0) {
+                  <div class="empty-races">
+                    <p>{{ "SM_NO_RACES_RUN" | translate }}</p>
+                  </div>
+                } @else {
+                  <div class="expander-list">
+                    @for (
+                      race of editingSeason.races;
+                      track getRaceExpanderKey(race, idx);
+                      let idx = $index
+                    ) {
+                      <div class="race-expander-card">
+                        <div
+                          class="expander-title-bar"
+                          (click)="toggleRaceExpanded(race, idx)"
+                        >
+                          <div class="expander-title-left">
+                            <span
+                              class="expander-icon"
+                              [class.collapsed]="!isRaceExpanded(race, idx)"
+                              >▼</span
+                            >
+                            <span class="race-step">#{{ idx + 1 }}</span>
+                            <span class="race-name">{{ race.race_name }}</span>
+                            @if (race.is_demo) {
+                              <span class="badge-demo">{{
+                                "SE_BADGE_DEMO" | translate
+                              }}</span>
+                            }
+                            @if (race.timestamp) {
+                              <span class="race-date"
+                                >({{
+                                  race.timestamp | localDate: "short"
+                                }})</span
+                              >
+                            }
+                          </div>
+                          @if (isEditMode) {
+                            <button
+                              type="button"
+                              class="card-remove-btn"
+                              (click)="removeRaceFromSeason(idx, $event)"
+                              [title]="'SE_REMOVE_RACE' | translate"
+                              [attr.aria-label]="'SE_REMOVE_RACE' | translate"
+                            >
+                              <span class="material-icons" aria-hidden="true"
+                                >delete</span
+                              >
+                            </button>
+                          }
+                        </div>
+                        @if (isRaceExpanded(race, idx)) {
+                          <div class="expander-body">
+                            <table class="race-breakdown-table">
+                              <thead>
+                                <tr>
+                                  <th>{{ "SM_RANK" | translate }}</th>
+                                  <th>{{ "SM_DRIVER" | translate }}</th>
+                                  <th>
+                                    {{ "SM_OVERALL_POS_POINTS" | translate }}
+                                  </th>
+                                  <th>
+                                    {{ "SM_OVERALL_BONUS_POINTS" | translate }}
+                                  </th>
+                                  <th>
+                                    {{ "SM_HEAT_POS_POINTS" | translate }}
+                                  </th>
+                                  <th>
+                                    {{ "SM_HEAT_BONUS_POINTS" | translate }}
+                                  </th>
+                                  <th>{{ "SM_TOTAL_POINTS" | translate }}</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                @for (
+                                  res of race.driver_results;
+                                  track res.driver_id;
+                                  let rIdx = $index
+                                ) {
+                                  <tr>
+                                    <td>#{{ res.overall_rank || rIdx + 1 }}</td>
+                                    <td>
+                                      <strong>{{ res.driver_name }}</strong>
+                                    </td>
+                                    <td>
+                                      {{ res.overall_points | number: "1.0-2" }}
+                                    </td>
+                                    <td>
+                                      {{
+                                        res.overall_bonus_points ?? 0
+                                          | number: "1.0-2"
+                                      }}
+                                    </td>
+                                    <td>
+                                      {{ res.heat_points | number: "1.0-2" }}
+                                    </td>
+                                    <td>
+                                      {{
+                                        res.heat_bonus_points ?? 0
+                                          | number: "1.0-2"
+                                      }}
+                                    </td>
+                                    <td>
+                                      <strong>{{
+                                        res.total_points | number: "1.0-2"
+                                      }}</strong>
+                                    </td>
+                                  </tr>
+                                }
+                              </tbody>
+                            </table>
+                          </div>
+                        }
                       </div>
                     }
                   </div>
                 }
               </div>
-            }
+            </app-editor-section>
           </div>
         </div>
       </div>

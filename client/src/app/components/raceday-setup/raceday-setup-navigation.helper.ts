@@ -6,45 +6,109 @@ import {
   Participant,
 } from "./raceday-setup-participant.helper";
 
+/** The five top menus of the Race Day Setup screen. */
+export type SetupMenuId = "home" | "setup" | "customize" | "settings" | "help";
+
 export class RacedaySetupNavigationHelper {
-  static buildMenuItems(
-    host: any,
-  ): { label: string; tooltip: string; action: (event: MouseEvent) => void }[] {
+  static buildMenuItems(host: any): {
+    id: SetupMenuId;
+    label: string;
+    tooltip: string;
+    action: (event: MouseEvent) => void;
+  }[] {
     return [
       {
-        label: "RDS_MENU_FILE",
-        tooltip: "RDS_TOOLTIP_MENU_FILE",
-        action: (event: MouseEvent) => host.toggleFileDropdown(event),
+        id: "home",
+        label: "MENU_HOME",
+        tooltip: "MENU_TOOLTIP_HOME",
+        action: (event: MouseEvent) => host.toggleMenu("home", event),
       },
       {
-        label: "RDS_MENU_CONFIG",
-        tooltip: "RDS_TOOLTIP_MENU_CONFIG",
-        action: (event: MouseEvent) => host.toggleConfigDropdown(event),
+        id: "setup",
+        label: "MENU_RACE_SETUP",
+        tooltip: "MENU_TOOLTIP_RACE_SETUP",
+        action: (event: MouseEvent) => host.toggleMenu("setup", event),
       },
       {
-        label: "RDS_MENU_OPTIONS",
-        tooltip: "RDS_TOOLTIP_MENU_OPTIONS",
-        action: (event: MouseEvent) => host.toggleOptionsDropdown(event),
+        id: "customize",
+        label: "MENU_CUSTOMIZATION",
+        tooltip: "MENU_TOOLTIP_CUSTOMIZATION",
+        action: (event: MouseEvent) => host.toggleMenu("customize", event),
       },
       {
-        label: "RDS_MENU_HELP",
-        tooltip: "RDS_TOOLTIP_MENU_HELP",
-        action: (event: MouseEvent) => host.toggleHelpDropdown(event),
+        id: "settings",
+        label: "MENU_SETTINGS",
+        tooltip: "MENU_TOOLTIP_SETTINGS",
+        action: (event: MouseEvent) => host.toggleMenu("settings", event),
+      },
+      {
+        id: "help",
+        label: "MENU_HELP",
+        tooltip: "MENU_TOOLTIP_HELP",
+        action: (event: MouseEvent) => host.toggleMenu("help", event),
       },
     ];
   }
 
-  static toggleOptionsDropdown(host: any, event: Event): void {
-    event.stopPropagation();
-    const newState = !host.isOptionsDropdownOpen;
-    if (newState) {
-      host.closeFileDropdown();
-      host.closeConfigDropdown();
-      host.closeHelpDropdown();
-      host.closeDropdown();
+  /** Closes every top menu before another one opens. */
+  static closeAllMenus(host: any): void {
+    host.closeFileDropdown();
+    host.closeConfigDropdown();
+    host.closeCustomizeDropdown();
+    host.closeOptionsDropdown();
+    host.closeHelpDropdown();
+  }
+
+  static isMenuOpen(host: any, id: SetupMenuId): boolean {
+    switch (id) {
+      case "home":
+        return host.isFileDropdownOpen;
+      case "setup":
+        return host.isConfigDropdownOpen;
+      case "customize":
+        return host.isCustomizeDropdownOpen;
+      case "settings":
+        return host.isOptionsDropdownOpen;
+      case "help":
+        return host.isHelpDropdownOpen;
     }
-    host.isOptionsDropdownOpen = newState;
+  }
+
+  static openMenu(host: any, id: SetupMenuId): void {
+    switch (id) {
+      case "home":
+        host.isFileDropdownOpen = true;
+        break;
+      case "setup":
+        host.isConfigDropdownOpen = true;
+        break;
+      case "customize":
+        host.isCustomizeDropdownOpen = true;
+        break;
+      case "settings":
+        host.isOptionsDropdownOpen = true;
+        break;
+      case "help":
+        host.isHelpDropdownOpen = true;
+        break;
+    }
+  }
+
+  static toggleMenu(host: any, id: SetupMenuId, event: Event): void {
+    event.stopPropagation();
+    const wasOpen = RacedaySetupNavigationHelper.isMenuOpen(host, id);
+    RacedaySetupNavigationHelper.closeAllMenus(host);
+    if (!wasOpen) {
+      RacedaySetupNavigationHelper.openMenu(host, id);
+    }
     host.cdr.detectChanges();
+  }
+
+  static closeOptionsDropdown(host: any): void {
+    host.isOptionsDropdownOpen = false;
+    host.isLogDropdownOpen = false;
+    host.isClientLogOpen = false;
+    host.isServerLogOpen = false;
   }
 
   static toggleLogDropdown(host: any, event: Event): void {
@@ -81,7 +145,7 @@ export class RacedaySetupNavigationHelper {
     host.settingsService.saveSettings(settings);
     host.currentClientLogLevel = level;
     host.logger.setLevel(level as any);
-    host.closeHelpDropdown();
+    host.closeOptionsDropdown();
   }
 
   static setServerLogLevel(host: any, level: string): void {
@@ -94,67 +158,23 @@ export class RacedaySetupNavigationHelper {
       error: (err: any) =>
         host.logger.error("Failed to set server log level", err),
     });
-    host.closeHelpDropdown();
-  }
-
-  static toggleFileDropdown(host: any, event: Event): void {
-    event.stopPropagation();
-    const newState = !host.isFileDropdownOpen;
-    if (newState) {
-      host.closeConfigDropdown();
-      host.closeOptionsDropdown();
-      host.closeHelpDropdown();
-      host.closeDropdown();
-    }
-    host.isFileDropdownOpen = newState;
-    host.cdr.detectChanges();
-  }
-
-  static toggleConfigDropdown(host: any, event: Event): void {
-    event.stopPropagation();
-    const newState = !host.isConfigDropdownOpen;
-    if (newState) {
-      host.closeFileDropdown();
-      host.closeOptionsDropdown();
-      host.closeHelpDropdown();
-      host.closeDropdown();
-    }
-    host.isConfigDropdownOpen = newState;
-    host.cdr.detectChanges();
-  }
-
-  static toggleHelpDropdown(host: any, event: Event): void {
-    event.stopPropagation();
-    const newState = !host.isHelpDropdownOpen;
-    if (newState) {
-      host.closeFileDropdown();
-      host.closeConfigDropdown();
-      host.closeOptionsDropdown();
-      host.closeDropdown();
-      host.isHelpDropdownOpen = true;
-    } else {
-      host.closeHelpDropdown();
-    }
-    host.cdr.detectChanges();
+    host.closeOptionsDropdown();
   }
 
   static closeHelpDropdown(host: any): void {
     host.isHelpDropdownOpen = false;
-    host.isLogDropdownOpen = false;
-    host.isClientLogOpen = false;
-    host.isServerLogOpen = false;
   }
 
   static isAnyMenuDropdownOpen(host: any): boolean {
     return (
       host.isFileDropdownOpen ||
       host.isConfigDropdownOpen ||
+      host.isCustomizeDropdownOpen ||
       host.isOptionsDropdownOpen ||
       host.isHelpDropdownOpen ||
-      host.isDropdownOpen ||
-      host.isEventDropdownOpen ||
       host.showErrorModal ||
       host.showDemoConfigModal ||
+      host.demoConfigService?.isOpen() ||
       host.showRacingRosterDialog ||
       host.showQuitBlockedModal ||
       host.showEndRacePrompt ||
@@ -165,30 +185,12 @@ export class RacedaySetupNavigationHelper {
     );
   }
 
-  static onMenuItemHover(host: any, label: string): void {
-    if (host.isAnyMenuDropdownOpen()) {
-      if (label === "RDS_MENU_FILE" && host.isFileDropdownOpen) return;
-      if (label === "RDS_MENU_CONFIG" && host.isConfigDropdownOpen) return;
-      if (label === "RDS_MENU_OPTIONS" && host.isOptionsDropdownOpen) return;
-      if (label === "RDS_MENU_HELP" && host.isHelpDropdownOpen) return;
-
-      host.closeFileDropdown();
-      host.closeConfigDropdown();
-      host.closeOptionsDropdown();
-      host.closeHelpDropdown();
-      host.closeDropdown();
-
-      if (label === "RDS_MENU_FILE") {
-        host.isFileDropdownOpen = true;
-      } else if (label === "RDS_MENU_CONFIG") {
-        host.isConfigDropdownOpen = true;
-      } else if (label === "RDS_MENU_OPTIONS") {
-        host.isOptionsDropdownOpen = true;
-      } else if (label === "RDS_MENU_HELP") {
-        host.isHelpDropdownOpen = true;
-      }
-      host.cdr.detectChanges();
-    }
+  static onMenuItemHover(host: any, id: SetupMenuId): void {
+    if (!host.isAnyMenuDropdownOpen()) return;
+    if (RacedaySetupNavigationHelper.isMenuOpen(host, id)) return;
+    RacedaySetupNavigationHelper.closeAllMenus(host);
+    RacedaySetupNavigationHelper.openMenu(host, id);
+    host.cdr.detectChanges();
   }
 
   static openDriverManager(host: any): void {
@@ -249,13 +251,33 @@ export class RacedaySetupNavigationHelper {
   }
 
   static openLayoutEditor(host: any): void {
-    host.closeConfigDropdown();
+    host.closeCustomizeDropdown();
     const returnUrl = host.router?.url
       ? host.router.url.split("?")[0]
       : "/raceday-setup";
     host.router.navigate(["/layout-editor"], {
       queryParams: { returnUrl },
     });
+  }
+
+  static configureCustomUI(host: any): void {
+    host.closeOptionsDropdown();
+    host.router.navigate(["/ui-editor"]);
+  }
+
+  static openHelpCenter(host: any): void {
+    host.closeHelpDropdown();
+    host.helpLinkService.openHelp("");
+  }
+
+  static openBugReport(host: any): void {
+    host.closeHelpDropdown();
+    host.bugReportService?.open("Raceday Setup");
+  }
+
+  static openAbout(host: any): void {
+    host.closeHelpDropdown();
+    host.requestAbout.emit();
   }
 
   static onConfirmTrackEditor(host: any): void {
@@ -291,6 +313,18 @@ export class RacedaySetupNavigationHelper {
     host.router.navigate(["/race-editor"], { queryParams });
   }
 
+  static editSelectedEvent(host: any): void {
+    if (!host.selectedEvent) return;
+    sessionStorage.setItem("skipIntro", "true");
+    const queryParams = {
+      id: host.selectedEvent.entity_id,
+      edit: "true",
+      from: "raceday-setup",
+      returnUrl: "/raceday-setup",
+    };
+    host.router.navigate(["/event-editor"], { queryParams });
+  }
+
   static editSelectedSeason(host: any): void {
     if (!host.selectedSeason) return;
     sessionStorage.setItem("skipIntro", "true");
@@ -311,6 +345,12 @@ export class RacedaySetupNavigationHelper {
     }
     host.closeConfigDropdown();
     host.router.navigate(["/race-editor"], { queryParams });
+  }
+
+  /** Home > Race History: opens the Race History page. */
+  static openRaceHistory(host: any): void {
+    host.isFileDropdownOpen = false;
+    host.router.navigate(["/race-history"]);
   }
 
   static openEventManager(host: any): void {
@@ -358,6 +398,12 @@ export class RacedaySetupNavigationHelper {
     host.saveSettings();
   }
 
+  static compareSeasons(s1?: Season, s2?: Season): boolean {
+    if (!s1 && !s2) return true;
+    if (!s1 || !s2) return false;
+    return s1.entity_id === s2.entity_id;
+  }
+
   static openSeasonManager(host: any): void {
     const queryParams: any = host.selectedSeason
       ? { id: host.selectedSeason.entity_id }
@@ -367,11 +413,7 @@ export class RacedaySetupNavigationHelper {
   }
 
   static onBrandingClick(host: any): void {
-    host.closeFileDropdown();
-    host.closeConfigDropdown();
-    host.closeOptionsDropdown();
-    host.closeHelpDropdown();
-    host.closeDropdown();
+    RacedaySetupNavigationHelper.closeAllMenus(host);
     host.openHelpCenter();
   }
 

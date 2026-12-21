@@ -1998,5 +1998,80 @@ describe("ui-editor-widget.helper", () => {
       expect(comp.onInputChange).toHaveBeenCalled();
       expect(comp.captureState).not.toHaveBeenCalled();
     });
+
+    it("allows y, height, nudge, arrange, and duplicate below baseHeight on scrollable layouts", () => {
+      const {
+        handleArrange,
+        handleDuplicateWidgets,
+        handleNudgeSelectedWidget,
+        handleWidgetHeightChange,
+        handleWidgetYChange,
+      } = require("./ui-editor-widget.helper");
+      const w1: any = {
+        id: "w1",
+        widgetType: "label",
+        x: 40,
+        y: 1400,
+        width: 300,
+        height: 200,
+      };
+      const w2: any = {
+        id: "w2",
+        widgetType: "label",
+        x: 400,
+        y: 1500,
+        width: 300,
+        height: 200,
+      };
+      const layout: any = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        widgets: [w1, w2],
+      };
+      const ui: any = {
+        entity_id: "ui-scroll",
+        layoutJson: JSON.stringify(layout),
+      };
+      const comp: any = {
+        selectedWidgetId: "w1",
+        selectedWidgetIds: ["w1"],
+        activeCustomUi: ui,
+        editingSettings: {},
+        parsedLayouts: new Map(),
+        getLayout: () => layout,
+        getLayoutBaseWidth: () => 1920,
+        getLayoutBaseHeight: () => 1080,
+        isCustomUiPractice: () => false,
+        syncRacedayPreview: jasmine.createSpy("syncRacedayPreview"),
+        captureState: jasmine.createSpy("captureState"),
+        onWidgetInspectorChange: jasmine.createSpy("onWidgetInspectorChange"),
+        cdr: { markForCheck: jasmine.createSpy("markForCheck") },
+      };
+
+      handleWidgetYChange(comp, 1600, w1, ui);
+      expect(w1.y).toBe(1600);
+
+      handleWidgetHeightChange(comp, 350, w1, ui);
+      expect(w1.height).toBe(350);
+
+      handleNudgeSelectedWidget(comp, 0, 50, ui);
+      expect(w1.y).toBe(1650);
+
+      comp.selectedWidgetIds = ["w1", "w2"];
+      handleNudgeSelectedWidget(comp, 0, 20, ui);
+      expect(w1.y).toBe(1670);
+      expect(w2.y).toBe(1520);
+
+      handleArrange(comp, "top", ui);
+      expect(w1.y).toBe(1520);
+      expect(w2.y).toBe(1520);
+
+      const newIds = handleDuplicateWidgets(comp, ["w1"], ui);
+      expect(newIds.length).toBe(1);
+      const copy = layout.widgets.find((w: any) => w.id === newIds[0]);
+      expect(copy.y).toBe(1540);
+    });
   });
 });

@@ -4,15 +4,19 @@
 >
   <app-editor-title
     titleKey="TE_TITLE"
+    [itemName]="editingTrack?.name"
     [items]="trackSelectItems"
     [selectedId]="selectedTrackId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
-    [showExpandCollapse]="true"
+    [showEdit]="!isEmpty"
+    [showItemNav]="!isEmpty"
+    [showUndo]="!isEmpty"
+    [showRedo]="!isEmpty"
+    [showCopy]="!isEmpty"
+    [showDelete]="!isEmpty"
+    [showExpandCollapse]="!isEmpty"
     [allExpanded]="areAllSectionsExpanded()"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
     [disabledCopy]="!isConfigValid() || isSaving"
     [disabledDelete]="!selectedTrack || isSaving"
     [copyDisabledTooltipKey]="'TE_TOOLTIP_COPY_DISABLED'"
@@ -30,501 +34,627 @@
   >
   </app-editor-title>
 
-  @if (editingTrack) {
+  @if (isEmpty && !diffReview.isReviewing) {
+    <app-editor-empty
+      icon="route"
+      textKey="EDITOR_EMPTY_TRACK"
+      createKey="EDITOR_EMPTY_TRACK_NEW"
+      (create)="startNewTrack()"
+    ></app-editor-empty>
+  } @else if (editingTrack) {
+    <app-editor-diff-banner
+      [controller]="diffReview"
+      (acceptAll)="diffReview.acceptAll()"
+      (rejectAll)="diffReview.rejectAll()"
+      (cancel)="diffActions.cancel()"
+      (finish)="diffActions.finish()"
+    ></app-editor-diff-banner>
     <div class="content-split">
-      <!-- Editor Panel -->
-      <div class="editor-panel">
-        <app-editor-diff-banner
-          [controller]="diffReview"
-          (acceptAll)="diffReview.acceptAll()"
-          (rejectAll)="diffReview.rejectAll()"
-          (cancel)="diffActions.cancel()"
-          (finish)="diffActions.finish()"
-        ></app-editor-diff-banner>
+      <!-- Left: the name and the section menu (switch records in the title row) -->
+      <div
+        id="track-config-panel"
+        class="editor-panel"
+        [class.read-only]="!isEditMode"
+        [class.panel-collapsed]="sidePanelCollapsed"
+        [style.display]="
+          !diffReview.isReviewing || diffReview.hasField('name') ? null : 'none'
+        "
+      >
+        <app-editor-panel-toggle
+          [(collapsed)]="sidePanelCollapsed"
+        ></app-editor-panel-toggle>
         <div
-          id="track-general-settings"
-          class="track-general-settings"
-          [style.display]="
-            diffReview.hasAnyField([
-              'name',
-              'num_track_sections',
-              'track_scale',
-            ])
-              ? null
-              : 'none'
-          "
+          id="track-name-section"
+          class="editor-section fixed-header"
+          [class.invalid]="isNameInvalid"
+          [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
-          <div
-            id="track-name-section"
-            class="editor-section fixed-header"
-            [class.invalid]="isNameInvalid"
-            [style.display]="diffReview.hasField('name') ? null : 'none'"
-          >
-            <label class="track-name-label">{{
-              "TE_TRACK_NAME" | translate
-            }}</label>
-            <input
-              id="track-name-input"
-              type="text"
-              [disabled]="!isEditMode"
-              [(ngModel)]="trackName"
-              [appAutoSelectDefault]="defaultTrackName"
-              (focus)="onInputFocus()"
-              (blur)="onInputBlur()"
-              (ngModelChange)="onInputChange()"
-            />
-            <app-editor-diff-control
-              [item]="diffReview.getItem('name')"
-              (accept)="diffReview.accept($event)"
-              (reject)="diffReview.reject($event)"
-            ></app-editor-diff-control>
-          </div>
-
-          <div
-            id="num-track-sections-section"
-            class="editor-section"
-            [style.display]="
-              diffReview.hasField('num_track_sections') ? null : 'none'
-            "
-          >
-            <label>{{ "TE_NUM_TRACK_SECTIONS" | translate }}</label>
-            <input
-              id="num-track-sections-input"
-              type="number"
-              [disabled]="!isEditMode"
-              [(ngModel)]="numTrackSections"
-              (focus)="onInputFocus()"
-              (blur)="onInputBlur()"
-              (ngModelChange)="onInputChange()"
-              min="1"
-            />
-            <app-editor-diff-control
-              [item]="diffReview.getItem('num_track_sections')"
-              (accept)="diffReview.accept($event)"
-              (reject)="diffReview.reject($event)"
-            ></app-editor-diff-control>
-          </div>
-
-          <div
-            id="track-scale-section"
-            class="editor-section"
-            [style.display]="diffReview.hasField('track_scale') ? null : 'none'"
-          >
-            <label for="track-scale-select">{{
-              "TE_TRACK_SCALE" | translate
-            }}</label>
-            <app-custom-select
-              id="track-scale-select"
-              [disabled]="!isEditMode"
-              [ngModel]="trackScale"
-              (ngModelChange)="onTrackScaleChange($event)"
-              (focus)="onInputFocus()"
-              (blur)="onInputBlur()"
-              name="trackScaleSelect"
-            >
-              @for (opt of trackScaleOptions; track opt.label) {
-                <app-custom-option [value]="opt.value">{{
-                  opt.label
-                }}</app-custom-option>
-              }
-            </app-custom-select>
-            <app-editor-diff-control
-              [item]="diffReview.getItem('track_scale')"
-              (accept)="diffReview.accept($event)"
-              (reject)="diffReview.reject($event)"
-            ></app-editor-diff-control>
-          </div>
+          <label class="section-label" for="track-name-input">{{
+            "TE_TRACK_NAME" | translate
+          }}</label>
+          <input
+            id="track-name-input"
+            type="text"
+            [disabled]="!isEditMode"
+            [(ngModel)]="trackName"
+            [appAutoSelectDefault]="defaultTrackName"
+            (focus)="onInputFocus()"
+            (blur)="onInputBlur()"
+            (ngModelChange)="onInputChange()"
+          />
+          <app-editor-diff-control
+            [item]="diffReview.getItem('name')"
+            (accept)="diffReview.accept($event)"
+            (reject)="diffReview.reject($event)"
+          ></app-editor-diff-control>
         </div>
-
-        <div class="sections-wrapper">
-          <app-editor-section
-            sectionId="lane-editor-section"
-            [style.display]="
-              diffReview.hasSection('lane-editor-section') ? null : 'none'
-            "
-            titleKey="TE_LANE_EDITOR"
-            [(expanded)]="sectionsExpanded.lanes"
-            (toggle)="toggleSection('lanes', $event)"
-          >
-            <button
-              header-actions
-              class="action-btn small add-list-btn"
-              [disabled]="!isEditMode"
-              (click)="addLane(); $event.stopPropagation()"
-            >
-              <span class="material-icons">add</span>
-            </button>
-            @if (diffReview.hasField("lanes")) {
-              <app-editor-diff-control
-                [item]="diffReview.getItem('lanes')"
-                (accept)="diffReview.accept($event)"
-                (reject)="diffReview.reject($event)"
-              ></app-editor-diff-control>
-            }
-            <div
-              class="lanes-list"
-              cdkDropList
-              [cdkDropListDisabled]="!isEditMode"
-              (cdkDropListDropped)="onLaneDropped($event)"
-            >
-              @for (lane of lanes; track trackByLane(i, lane); let i = $index) {
-                <div class="lane-item" cdkDrag>
-                  <div class="lane-actions">
-                    <div
-                      [id]="'lane-drag-' + i"
-                      class="lane-drag-handle"
-                      [class.disabled]="!isEditMode"
-                      cdkDragHandle
-                      [cdkDragHandleDisabled]="!isEditMode"
-                    >
-                      <span class="material-icons">drag_indicator</span>
-                    </div>
-                    <button
-                      [id]="'lane-delete-' + i"
-                      class="action-btn danger small"
-                      [disabled]="!isEditMode"
-                      (click)="removeLane(i)"
-                      [title]="'TM_DELETE' | translate"
-                    >
-                      <span class="material-icons">delete</span>
-                    </button>
-                  </div>
-                  <div
-                    class="lane-preview-badge"
-                    [style.background-color]="lane.background_color"
-                    [style.color]="lane.foreground_color"
-                  >
-                    <span class="preview-number">#{{ i + 1 }}</span>
-                    <div class="preview-length-wrapper">
-                      <input
-                        [id]="'lane-length-' + i"
-                        type="number"
-                        step="any"
-                        class="preview-length-input"
-                        [disabled]="!isEditMode"
-                        [ngModel]="lane.length"
-                        (ngModelChange)="updateLaneLength(i, $event)"
-                        (focus)="onInputFocus()"
-                        (blur)="onInputBlur()"
-                      />
-                      <span class="preview-length-unit">{{
-                        "TE_FEET_UNIT" | translate
-                      }}</span>
-                    </div>
-                  </div>
-                  <div class="lane-controls">
-                    <div class="control-group">
-                      <input
-                        [id]="'lane-bg-' + i"
-                        type="color"
-                        [disabled]="!isEditMode"
-                        [ngModel]="lane.background_color"
-                        (ngModelChange)="updateLaneBackgroundColor(i, $event)"
-                        (focus)="onInputFocus()"
-                        (blur)="onInputBlur()"
-                      />
-                      <label>{{ "TE_BACKGROUND_COLOR" | translate }}</label>
-                    </div>
-                    <div class="control-group">
-                      <input
-                        [id]="'lane-fg-' + i"
-                        type="color"
-                        [disabled]="!isEditMode"
-                        [ngModel]="lane.foreground_color"
-                        (ngModelChange)="updateLaneForegroundColor(i, $event)"
-                        (focus)="onInputFocus()"
-                        (blur)="onInputBlur()"
-                      />
-                      <label>{{ "TE_FOREGROUND_COLOR" | translate }}</label>
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-          </app-editor-section>
-
-          <app-editor-section
-            sectionId="interface-list-section"
-            [style.display]="
-              diffReview.hasSection('interface-list-section') ? null : 'none'
-            "
-            customClass="interface-config-section"
-            titleKey="TE_INTERFACES"
-            [(expanded)]="sectionsExpanded.interfaces"
-            (toggle)="toggleSection('interfaces', $event)"
-          >
-            <div class="editor-section">
-              <div
-                class="section-header"
-                style="
-                  cursor: default;
-                  background: transparent;
-                  padding-left: 0;
-                  min-height: auto;
-                  margin-bottom: 0;
-                "
-              >
-                <span
-                  style="
-                    font-size: 1.1rem;
-                    color: #94a3b8;
-                    font-weight: 600;
-                    text-transform: uppercase;
-                  "
-                  >Arduino</span
-                >
-                <div class="spacer"></div>
-                <button
-                  id="add-interface-btn"
-                  class="action-btn small add-list-btn"
-                  [disabled]="!isEditMode"
-                  (click)="addArduinoConfig(); $event.stopPropagation()"
-                >
-                  <span class="material-icons">add</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="editor-section">
-              <div
-                class="section-header"
-                style="
-                  cursor: default;
-                  background: transparent;
-                  padding-left: 0;
-                  min-height: auto;
-                  margin-bottom: 0;
-                "
-              >
-                <span
-                  style="
-                    font-size: 1.1rem;
-                    color: #94a3b8;
-                    font-weight: 600;
-                    text-transform: uppercase;
-                  "
-                  >DS</span
-                >
-                <div class="spacer"></div>
-                <button
-                  id="add-ds-btn"
-                  class="action-btn small add-list-btn"
-                  [disabled]="!isEditMode"
-                  (click)="addDsConfig(); $event.stopPropagation()"
-                >
-                  <span class="material-icons">add</span>
-                </button>
-              </div>
-            </div>
-            <div class="editor-section">
-              <div
-                class="section-header"
-                style="
-                  cursor: default;
-                  background: transparent;
-                  padding-left: 0;
-                  min-height: auto;
-                  margin-bottom: 0;
-                "
-              >
-                <span
-                  style="
-                    font-size: 1.1rem;
-                    color: #94a3b8;
-                    font-weight: 600;
-                    text-transform: uppercase;
-                  "
-                  >Phidget</span
-                >
-                <div class="spacer"></div>
-                <button
-                  id="add-phidget-btn"
-                  class="action-btn small add-list-btn"
-                  [disabled]="!isEditMode"
-                  (click)="addPhidgetConfig(); $event.stopPropagation()"
-                >
-                  <span class="material-icons">add</span>
-                </button>
-              </div>
-            </div>
-            <div class="editor-section">
-              <div
-                class="section-header"
-                style="
-                  cursor: default;
-                  background: transparent;
-                  padding-left: 0;
-                  min-height: auto;
-                  margin-bottom: 0;
-                "
-              >
-                <span
-                  style="
-                    font-size: 1.1rem;
-                    color: #94a3b8;
-                    font-weight: 600;
-                    text-transform: uppercase;
-                  "
-                  >Trackmate</span
-                >
-                <div class="spacer"></div>
-                <button
-                  id="add-trakmate-btn"
-                  class="action-btn small add-list-btn"
-                  [disabled]="!isEditMode"
-                  (click)="addTrackmateConfig(); $event.stopPropagation()"
-                >
-                  <span class="material-icons">add</span>
-                </button>
-              </div>
-            </div>
-          </app-editor-section>
-        </div>
-
-        <div class="editor-actions">
-          <div class="spacer"></div>
-        </div>
+        <app-editor-section-nav
+          id="track-editor-nav"
+          [groups]="nav.groups"
+          [options]="nav.options"
+          [activeId]="nav.activeSectionId"
+          [activeOptionId]="nav.activeOptionId"
+          [collapsible]="true"
+          [searchPlaceholderKey]="'RE_NAV_SEARCH'"
+          [noMatchKey]="'RE_NAV_NO_MATCH'"
+          [(collapsed)]="nav.navCollapsed"
+          [style.display]="!diffReview.isReviewing ? null : 'none'"
+          (itemClicked)="nav.openSection($event)"
+          (optionClicked)="nav.openOption($event)"
+        ></app-editor-section-nav>
       </div>
 
-      <!-- Track Interface Visualization -->
-      <div class="rhs-interface-wrapper">
-        <app-editor-tabs
-          [tabs]="interfaceTabs"
-          (tabClicked)="scrollToAndExpandInterface($event)"
-        ></app-editor-tabs>
-
-        <div
-          class="preview-panel"
-          [class.read-only]="!isEditMode"
-          [style.overflow-y]="
-            arduinoConfigs.length +
-              bartConfigs.length +
-              phidgetConfigs.length +
-              trackmateConfigs.length +
-              dsConfigs.length >
-            0
-              ? 'auto'
-              : 'hidden'
-          "
-        >
-          @if (
-            arduinoConfigs.length === 0 &&
-            bartConfigs.length === 0 &&
-            phidgetConfigs.length === 0 &&
-            trackmateConfigs.length === 0 &&
-            dsConfigs.length === 0
-          ) {
-            <div class="empty-state">
-              <h3>{{ "TE_NO_INTERFACES_ADDED" | translate }}</h3>
-              <p>{{ "TE_NO_INTERFACES_DESC" | translate }}</p>
+      <!-- Right: the cards -->
+      <div
+        class="rhs-wrapper rhs-interface-wrapper"
+        [style.display]="
+          !diffReview.isReviewing ||
+          diffReview.hasAnyField(['num_track_sections', 'track_scale', 'lanes'])
+            ? null
+            : 'none'
+        "
+      >
+        <div class="preview-panel" [class.read-only]="!isEditMode">
+          <div
+            class="sections-wrapper track-sections-wrapper"
+            (scroll)="nav.onScroll($event)"
+          >
+            <div
+              class="group-band"
+              id="track-group-band"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+            >
+              <h2>{{ "TE_GROUP_TRACK" | translate }}</h2>
+              <p>{{ "TE_GROUP_TRACK_BLURB" | translate }}</p>
             </div>
-          }
 
-          @for (
-            config of arduinoConfigs;
-            track trackByArduinoConfig(i, config);
-            let i = $index
-          ) {
-            <div class="interface-container" [id]="'interface-arduino-' + i">
-              <app-arduino-editor
-                [config]="config"
-                [lanes]="lanes"
-                [isEditMode]="isEditMode"
-                (configChange)="onArduinoConfigChange()"
-                [index]="i"
-                [count]="arduinoConfigs.length"
-                (remove)="removeArduinoConfig(i)"
-                (requestLedStringDialog)="onRequestLedStringDialog(i)"
+            <app-editor-section
+              sectionId="track-general-settings"
+              variant="card"
+              icon="route"
+              titleKey="TE_CARD_TRACK_LANES"
+              [summary]="
+                cards.trackLanesSummary(lanes, translationService) +
+                ' · ' +
+                cards.trackGeneralSummary(
+                  numTrackSections,
+                  trackScale,
+                  translationService
+                )
+              "
+              [expanded]="nav.isOpen('track-general-settings')"
+              [style.display]="
+                !diffReview.isReviewing ||
+                diffReview.hasAnyField([
+                  'num_track_sections',
+                  'track_scale',
+                  'lanes',
+                ])
+                  ? null
+                  : 'none'
+              "
+              (toggle)="nav.setOpen('track-general-settings', $event)"
+            >
+              <div class="track-card">
+                <div
+                  class="track-card-settings"
+                  [style.display]="
+                    !diffReview.isReviewing ||
+                    diffReview.hasAnyField([
+                      'num_track_sections',
+                      'track_scale',
+                    ])
+                      ? null
+                      : 'none'
+                  "
+                >
+                  <div class="card-fields cols-2">
+                    <div
+                      id="track-scale-section"
+                      class="editor-section"
+                      [style.display]="
+                        diffReview.hasField('track_scale') ? null : 'none'
+                      "
+                    >
+                      <label for="track-scale-select">{{
+                        "TE_TRACK_SCALE" | translate
+                      }}</label>
+                      <app-custom-select
+                        id="track-scale-select"
+                        [disabled]="!isEditMode"
+                        [ngModel]="trackScale"
+                        (ngModelChange)="onTrackScaleChange($event)"
+                        (focus)="onInputFocus()"
+                        (blur)="onInputBlur()"
+                        name="trackScaleSelect"
+                      >
+                        @for (opt of trackScaleOptions; track opt.label) {
+                          <app-custom-option [value]="opt.value">{{
+                            opt.label
+                          }}</app-custom-option>
+                        }
+                      </app-custom-select>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('track_scale')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
+                    </div>
+                    <div
+                      id="num-track-sections-section"
+                      class="editor-section"
+                      [style.display]="
+                        diffReview.hasField('num_track_sections')
+                          ? null
+                          : 'none'
+                      "
+                    >
+                      <label for="num-track-sections-input">{{
+                        "TE_NUM_TRACK_SECTIONS" | translate
+                      }}</label>
+                      <input
+                        id="num-track-sections-input"
+                        type="number"
+                        [disabled]="!isEditMode"
+                        [(ngModel)]="numTrackSections"
+                        (focus)="onInputFocus()"
+                        (blur)="onInputBlur()"
+                        (ngModelChange)="onInputChange()"
+                        min="1"
+                      />
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('num_track_sections')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
+                    </div>
+                  </div>
+                  <p
+                    class="track-card-note"
+                    [style.display]="!diffReview.isReviewing ? null : 'none'"
+                  >
+                    {{ "TE_LANES_NOTE" | translate }}
+                  </p>
+                </div>
+
+                <!-- The lanes, drawn like the track: start line, one band per lane -->
+                <div
+                  id="lane-editor-section"
+                  class="track-lanes"
+                  [style.display]="
+                    !diffReview.isReviewing || diffReview.hasField('lanes')
+                      ? null
+                      : 'none'
+                  "
+                >
+                  @if (diffReview.hasField("lanes")) {
+                    <app-editor-diff-control
+                      [item]="diffReview.getItem('lanes')"
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
+                  }
+                  <div
+                    class="lanes-list"
+                    cdkDropList
+                    cdkDropListOrientation="mixed"
+                    [cdkDropListDisabled]="!isEditMode"
+                    (cdkDropListDropped)="onLaneDropped($event)"
+                  >
+                    @for (
+                      lane of lanes;
+                      track trackByLane(i, lane);
+                      let i = $index
+                    ) {
+                      <div
+                        class="lane-item"
+                        cdkDrag
+                        [style.--lc]="lane.background_color"
+                      >
+                        <div class="lane-actions">
+                          <div
+                            [id]="'lane-drag-' + i"
+                            class="lane-drag-handle"
+                            [class.disabled]="!isEditMode"
+                            cdkDragHandle
+                            [cdkDragHandleDisabled]="!isEditMode"
+                          >
+                            <span class="material-icons">drag_indicator</span>
+                          </div>
+                          <button
+                            [id]="'lane-delete-' + i"
+                            class="card-remove-btn"
+                            [disabled]="!isEditMode"
+                            (click)="removeLane(i)"
+                            [title]="'TM_DELETE' | translate"
+                          >
+                            <span class="material-icons">delete</span>
+                          </button>
+                        </div>
+                        <div
+                          class="lane-preview-badge"
+                          [style.background-color]="lane.background_color"
+                          [style.color]="lane.foreground_color"
+                        >
+                          <span class="preview-number">#{{ i + 1 }}</span>
+                          <div class="preview-length-wrapper">
+                            <input
+                              [id]="'lane-length-' + i"
+                              type="number"
+                              step="any"
+                              class="preview-length-input"
+                              [disabled]="!isEditMode"
+                              [ngModel]="lane.length"
+                              (ngModelChange)="updateLaneLength(i, $event)"
+                              (focus)="onInputFocus()"
+                              (blur)="onInputBlur()"
+                            />
+                            <span class="preview-length-unit">{{
+                              "TE_FEET_UNIT" | translate
+                            }}</span>
+                          </div>
+                        </div>
+                        <div class="lane-controls">
+                          <div class="control-group">
+                            <input
+                              [id]="'lane-bg-' + i"
+                              type="color"
+                              [disabled]="!isEditMode"
+                              [ngModel]="lane.background_color"
+                              (ngModelChange)="
+                                updateLaneBackgroundColor(i, $event)
+                              "
+                              (focus)="onInputFocus()"
+                              (blur)="onInputBlur()"
+                            />
+                            <label>{{
+                              "TE_BACKGROUND_COLOR" | translate
+                            }}</label>
+                          </div>
+                          <div class="control-group">
+                            <input
+                              [id]="'lane-fg-' + i"
+                              type="color"
+                              [disabled]="!isEditMode"
+                              [ngModel]="lane.foreground_color"
+                              (ngModelChange)="
+                                updateLaneForegroundColor(i, $event)
+                              "
+                              (focus)="onInputFocus()"
+                              (blur)="onInputBlur()"
+                            />
+                            <label>{{
+                              "TE_FOREGROUND_COLOR" | translate
+                            }}</label>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                  <button
+                    type="button"
+                    class="card-add-btn wide"
+                    [disabled]="!isEditMode"
+                    (click)="addLane()"
+                    [title]="'TE_ADD_LANE' | translate"
+                  >
+                    <span class="material-icons">add</span>
+                    {{ "TE_ADD_LANE" | translate }}
+                  </button>
+                </div>
+              </div>
+            </app-editor-section>
+
+            <div
+              class="group-band"
+              id="hardware-group-band"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+            >
+              <h2>{{ "TE_GROUP_HARDWARE" | translate }}</h2>
+              <p>{{ "TE_GROUP_HARDWARE_BLURB" | translate }}</p>
+            </div>
+
+            <app-editor-section
+              sectionId="interface-list-section"
+              variant="card"
+              icon="add_circle"
+              customClass="interface-config-section"
+              titleKey="TE_CARD_ADD_INTERFACE"
+              [summary]="
+                cards.trackInterfacesSummary(interfaceLists, translationService)
+              "
+              [expanded]="nav.isOpen('interface-list-section')"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+              (toggle)="nav.setOpen('interface-list-section', $event)"
+            >
+              <div class="hw-tiles">
+                @for (tile of hardwareTiles; track tile.kind) {
+                  <button
+                    type="button"
+                    class="hw-tile"
+                    [id]="tile.buttonId"
+                    [disabled]="!isEditMode"
+                    (click)="addHardware(tile.kind); $event.stopPropagation()"
+                  >
+                    @if (hardwareCount(tile.kind) > 0) {
+                      <span class="hw-tile-count">{{
+                        "TE_HW_ADDED"
+                          | translate: { n: hardwareCount(tile.kind) }
+                      }}</span>
+                    }
+                    <app-hw-art
+                      class="hw-tile-art"
+                      [kind]="tile.kind"
+                    ></app-hw-art>
+                    <span class="hw-tile-name">{{
+                      tile.nameKey | translate
+                    }}</span>
+                    <span class="hw-tile-desc">{{
+                      tile.descKey | translate
+                    }}</span>
+                    <span class="hw-tile-add"
+                      ><span class="material-icons" aria-hidden="true">add</span
+                      >{{
+                        "TE_HW_ADD"
+                          | translate: { name: (tile.nameKey | translate) }
+                      }}</span
+                    >
+                  </button>
+                }
+              </div>
+            </app-editor-section>
+
+            @if (!hasInterfaces && !diffReview.isReviewing) {
+              <div class="empty-state">
+                <h3>{{ "TE_NO_INTERFACES_ADDED" | translate }}</h3>
+                <p>{{ "TE_NO_INTERFACES_DESC_CARD" | translate }}</p>
+              </div>
+            }
+
+            @for (config of arduinoConfigs; track i; let i = $index) {
+              <app-editor-section
+                [sectionId]="'interface-arduino-' + i"
+                variant="card"
+                icon="memory"
+                customClass="interface-card"
+                [titleText]="'Arduino ' + (i + 1)"
+                [summary]="cards.arduinoSummary(config, translationService)"
+                [expanded]="nav.isOpen('interface-arduino-' + i)"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
+                (toggle)="nav.setOpen('interface-arduino-' + i, $event)"
               >
-              </app-arduino-editor>
-            </div>
-          }
+                <button
+                  type="button"
+                  header-actions
+                  [id]="'interface-arduino-remove-' + i"
+                  class="action-btn danger small interface-remove-btn"
+                  [disabled]="!isEditMode"
+                  (click)="
+                    isEditMode && removeArduinoConfig(i);
+                    $event.stopPropagation()
+                  "
+                  [title]="'TM_DELETE' | translate"
+                >
+                  <span class="material-icons">delete</span>
+                </button>
+                <div class="interface-container">
+                  <app-arduino-editor
+                    [config]="config"
+                    [lanes]="lanes"
+                    [isEditMode]="isEditMode"
+                    [embedded]="true"
+                    (configChange)="onArduinoConfigChange()"
+                    [index]="i"
+                    [count]="arduinoConfigs.length"
+                    (remove)="removeArduinoConfig(i)"
+                    (requestLedStringDialog)="onRequestLedStringDialog(i)"
+                  >
+                  </app-arduino-editor>
+                </div>
+              </app-editor-section>
+            }
 
-          @for (
-            config of trackmateConfigs;
-            track trackByTrackmateConfig(i, config);
-            let i = $index
-          ) {
-            <div class="interface-container" [id]="'interface-trackmate-' + i">
-              <app-trakmate-editor
-                [config]="config"
-                [lanes]="lanes.length"
-                [isEditMode]="isEditMode"
-                [interfaceIndex]="i + arduinoConfigs.length"
-                (change)="onTrackmateConfigChange()"
-                (remove)="removeTrackmateConfig(i)"
+            @for (config of trackmateConfigs; track i; let i = $index) {
+              <app-editor-section
+                [sectionId]="'interface-trackmate-' + i"
+                variant="card"
+                icon="settings_input_component"
+                customClass="interface-card"
+                [titleText]="'Trackmate ' + (i + 1)"
+                [summary]="cards.trackmateSummary(config, translationService)"
+                [expanded]="nav.isOpen('interface-trackmate-' + i)"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
+                (toggle)="nav.setOpen('interface-trackmate-' + i, $event)"
               >
-              </app-trakmate-editor>
-            </div>
-          }
+                <button
+                  type="button"
+                  header-actions
+                  [id]="'interface-trackmate-remove-' + i"
+                  class="action-btn danger small interface-remove-btn"
+                  [disabled]="!isEditMode"
+                  (click)="
+                    isEditMode && removeTrackmateConfig(i);
+                    $event.stopPropagation()
+                  "
+                  [title]="'TM_DELETE' | translate"
+                >
+                  <span class="material-icons">delete</span>
+                </button>
+                <div class="interface-container">
+                  <app-trakmate-editor
+                    [config]="config"
+                    [lanes]="lanes.length"
+                    [laneColors]="laneColors()"
+                    [isEditMode]="isEditMode"
+                    [embedded]="true"
+                    [interfaceIndex]="i + arduinoConfigs.length"
+                    (change)="onTrackmateConfigChange()"
+                    (remove)="removeTrackmateConfig(i)"
+                  >
+                  </app-trakmate-editor>
+                </div>
+              </app-editor-section>
+            }
 
-          @for (
-            config of phidgetConfigs;
-            track trackByPhidgetConfig(i, config);
-            let i = $index
-          ) {
-            <div class="interface-container" [id]="'interface-phidget-' + i">
-              <app-phidget-editor
-                [config]="config"
-                [allPhidgetConfigs]="phidgetConfigs"
-                [lanes]="lanes.length"
-                [isEditMode]="isEditMode"
-                [interfaceIndex]="
-                  i + arduinoConfigs.length + trackmateConfigs.length
-                "
-                (change)="onPhidgetConfigChange()"
-                (remove)="removePhidgetConfig(i)"
-                (driverError)="onPhidgetDriverError()"
+            @for (config of phidgetConfigs; track i; let i = $index) {
+              <app-editor-section
+                [sectionId]="'interface-phidget-' + i"
+                variant="card"
+                icon="developer_board"
+                customClass="interface-card"
+                [titleText]="'Phidget ' + (i + 1)"
+                [summary]="cards.phidgetSummary(config, translationService)"
+                [expanded]="nav.isOpen('interface-phidget-' + i)"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
+                (toggle)="nav.setOpen('interface-phidget-' + i, $event)"
               >
-              </app-phidget-editor>
-            </div>
-          }
+                <button
+                  type="button"
+                  header-actions
+                  [id]="'interface-phidget-remove-' + i"
+                  class="action-btn danger small interface-remove-btn"
+                  [disabled]="!isEditMode"
+                  (click)="
+                    isEditMode && removePhidgetConfig(i);
+                    $event.stopPropagation()
+                  "
+                  [title]="'TM_DELETE' | translate"
+                >
+                  <span class="material-icons">delete</span>
+                </button>
+                <div class="interface-container">
+                  <app-phidget-editor
+                    [config]="config"
+                    [allPhidgetConfigs]="phidgetConfigs"
+                    [lanes]="lanes"
+                    [isEditMode]="isEditMode"
+                    [embedded]="true"
+                    [interfaceIndex]="
+                      i + arduinoConfigs.length + trackmateConfigs.length
+                    "
+                    (change)="onPhidgetConfigChange()"
+                    (remove)="removePhidgetConfig(i)"
+                    (driverError)="onPhidgetDriverError()"
+                  >
+                  </app-phidget-editor>
+                </div>
+              </app-editor-section>
+            }
 
-          @for (
-            config of bartConfigs;
-            track trackByBartConfig(i, config);
-            let i = $index
-          ) {
-            <div class="interface-container" [id]="'interface-bart-' + i">
-              <app-bart-editor
-                [config]="config"
-                [lanes]="lanes.length"
-                [isEditMode]="isEditMode"
-                [interfaceIndex]="
-                  i +
-                  arduinoConfigs.length +
-                  trackmateConfigs.length +
-                  phidgetConfigs.length
-                "
-                (change)="onBartConfigChange()"
-                (remove)="removeBartConfig(i)"
+            @for (config of bartConfigs; track i; let i = $index) {
+              <app-editor-section
+                [sectionId]="'interface-bart-' + i"
+                variant="card"
+                icon="bluetooth"
+                customClass="interface-card"
+                [titleText]="'BART ' + (i + 1)"
+                [summary]="cards.bartSummary(config, translationService)"
+                [expanded]="nav.isOpen('interface-bart-' + i)"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
+                (toggle)="nav.setOpen('interface-bart-' + i, $event)"
               >
-              </app-bart-editor>
-            </div>
-          }
+                <span header-badge class="interface-badge alpha-badge"
+                  >ALPHA</span
+                >
+                <button
+                  type="button"
+                  header-actions
+                  [id]="'interface-bart-remove-' + i"
+                  class="action-btn danger small interface-remove-btn"
+                  [disabled]="!isEditMode"
+                  (click)="
+                    isEditMode && removeBartConfig(i); $event.stopPropagation()
+                  "
+                  [title]="'TM_DELETE' | translate"
+                >
+                  <span class="material-icons">delete</span>
+                </button>
+                <div class="interface-container">
+                  <app-bart-editor
+                    [config]="config"
+                    [lanes]="lanes.length"
+                    [isEditMode]="isEditMode"
+                    [embedded]="true"
+                    [interfaceIndex]="
+                      i +
+                      arduinoConfigs.length +
+                      trackmateConfigs.length +
+                      phidgetConfigs.length
+                    "
+                    (change)="onBartConfigChange()"
+                    (remove)="removeBartConfig(i)"
+                  >
+                  </app-bart-editor>
+                </div>
+              </app-editor-section>
+            }
 
-          @for (
-            config of dsConfigs;
-            track trackByDsConfig(i, config);
-            let i = $index
-          ) {
-            <div class="interface-container" [id]="'interface-ds-' + i">
-              <app-ds-editor
-                [config]="config"
-                [isEditMode]="isEditMode"
-                [interfaceIndex]="
-                  i +
-                  arduinoConfigs.length +
-                  trackmateConfigs.length +
-                  phidgetConfigs.length +
-                  bartConfigs.length
-                "
-                (change)="onDsConfigChange()"
-                (remove)="removeDsConfig(i)"
+            @for (config of dsConfigs; track i; let i = $index) {
+              <app-editor-section
+                [sectionId]="'interface-ds-' + i"
+                variant="card"
+                icon="timer"
+                customClass="interface-card"
+                [titleText]="'DS ' + (i + 1)"
+                [summary]="cards.dsSummary(config, translationService)"
+                [expanded]="nav.isOpen('interface-ds-' + i)"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
+                (toggle)="nav.setOpen('interface-ds-' + i, $event)"
               >
-              </app-ds-editor>
-            </div>
-          }
+                <button
+                  type="button"
+                  header-actions
+                  [id]="'interface-ds-remove-' + i"
+                  class="action-btn danger small interface-remove-btn"
+                  [disabled]="!isEditMode"
+                  (click)="
+                    isEditMode && removeDsConfig(i); $event.stopPropagation()
+                  "
+                  [title]="'TM_DELETE' | translate"
+                >
+                  <span class="material-icons">delete</span>
+                </button>
+                <div class="interface-container">
+                  <app-ds-editor
+                    [config]="config"
+                    [laneColors]="laneColors()"
+                    [isEditMode]="isEditMode"
+                    [embedded]="true"
+                    [interfaceIndex]="
+                      i +
+                      arduinoConfigs.length +
+                      trackmateConfigs.length +
+                      phidgetConfigs.length +
+                      bartConfigs.length
+                    "
+                    (change)="onDsConfigChange()"
+                    (remove)="removeDsConfig(i)"
+                  >
+                  </app-ds-editor>
+                </div>
+              </app-editor-section>
+            }
+          </div>
         </div>
 
         <app-input-dialog

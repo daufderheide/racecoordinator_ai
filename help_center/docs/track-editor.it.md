@@ -17,10 +17,18 @@ L'Editor dei Tracciati fornisce un'interfaccia unificata per selezionare, visual
 - **Fine Modifica**: Facendo clic sull'icona **Fine Modifica** (segno di spunta), le modifiche vengono convalidate, rese persistenti sul server e l'editor torna in modalità sola lettura.
 - **Annulla Modifiche**: Se si tenta di uscire dall'editor con modifiche non salvate o non valide, una finestra di dialogo richiede conferma. L'annullamento ripristina tutte le modifiche all'ultima versione salvata e ripristina la modalità sola lettura.
 
-L'area di lavoro è suddivisa in due pannelli sincronizzati:
+### Orientarsi {: #section-menu }
 
-- **Pannello Sinistro (Proprietà Generali e Corsie)**: Configura il nome della pista, il numero di sezioni, la scala fisica e le caratteristiche di ciascuna corsia (dimensioni, ordinamento e colori). Aggiungi nuove interfacce hardware nella parte inferiore di questo pannello.
-- **Pannello Destro (Interfacce Hardware e Test Interattivi)**: Configura i controller hardware collegati, assegna pin e canali alle funzioni di pista, imposta le strisce LED RGB indirizzabili e testa sensori e relè in tempo reale.
+L'Editor dei Tracciati funziona come l'[Editor di Gara](race-editor.md): il nome della pista, le piste salvate e un menu delle sezioni si trovano nella colonna di sinistra, e le impostazioni sono schede sulla destra, in due gruppi:
+
+- **Pista:** Generale (sezioni e scala) e Corsie.
+- **Hardware:** Aggiungi interfaccia, poi una scheda per ogni interfaccia della pista, ad esempio **Arduino 1**. Qui assegni pin e canali alle funzioni di pista, imposti le strisce LED RGB indirizzabili e testi sensori e relè in tempo reale.
+
+Ogni scheda mostra un riepilogo di una riga nell'intestazione; fai clic sull'intestazione per aprire o chiudere la scheda. Fai clic su una sezione del menu per aprirla e andarci; ogni interfaccia ha la sua voce nel menu.
+
+L'elenco **Piste salvate** sotto il nome della pista mostra tutte le tue piste. Fai clic su una pista per aprirla; se ci sono modifiche non salvate, ti viene chiesto prima. Con più di sei piste compare una casella di filtro, e l'elenco si chiude su una riga come il menu delle sezioni.
+
+Usa il pulsante **«** in cima alla colonna di sinistra per chiuderla in una barra sottile e dare alle schede tutta la larghezza; **»** la riapre. Ogni editor con un menu delle sezioni ricorda questa scelta.
 
 Tutte le modifiche apportate nell'Editor dei Tracciati vengono **validate e salvate automaticamente in tempo reale**. Se viene rilevata una configurazione non valida (come un nome vuoto o duplicato, o un pin obbligatorio non assegnato), il salvataggio viene temporaneamente sospeso e avvisi visivi evidenziano i campi da correggere.
 
@@ -28,7 +36,7 @@ Tutte le modifiche apportate nell'Editor dei Tracciati vengono **validate e salv
 
 ## Configurazione Generale del Tracciato {: #track-settings }
 
-La sezione superiore definisce le proprietà fondamentali del tracciato:
+Il nome della pista in cima alla colonna di sinistra e la scheda **Generale** definiscono le proprietà fondamentali del tracciato:
 
 ### Nome del Tracciato (Track Name)
 L'identificatore univoco della tua pista nel database di Race Coordinator AI. Ogni tracciato deve avere un nome distinto.
@@ -58,25 +66,14 @@ Seleziona la scala fisica della pista dal menu a discesa:
 
 ## Configurazione delle Corsie (Lane Configuration) {: #lane-configuration }
 
-La sezione **Editor delle Corsie (Lane Editor)** consente di personalizzare la geometria, l'ordine di partenza in griglia e l'aspetto visivo di ogni corsia.
-
-```
-+---------------+-------------------+--------------------+-------------------+
-|  Riordina / X |  Corsia # e Lung. |  Colore di Sfondo  |  Colore del Testo |
-+---------------+-------------------+--------------------+-------------------+
-|  [::]   [X]   |  #1  [ 48.50 ] ft |      [ Rosso ]     |     [ Bianco ]    |
-|  [::]   [X]   |  #2  [ 50.25 ] ft |     [ Bianco ]     |      [ Nero ]     |
-|  [::]   [X]   |  #3  [ 52.00 ] ft |       [ Blu ]      |     [ Bianco ]    |
-|  [::]   [X]   |  #4  [ 53.75 ] ft |     [ Giallo ]     |      [ Nero ]     |
-+---------------+-------------------+--------------------+-------------------+
-```
+La scheda **Corsie** consente di personalizzare la geometria, l'ordine di partenza in griglia e l'aspetto visivo di ogni corsia. Le corsie sono affiancate; ognuna mostra il proprio numero e la lunghezza sui colori della corsia, con i due selettori di colore sotto.
 
 ### Aggiunta ed Eliminazione delle Corsie
-- **Aggiungi Corsia (`+`)**: Clicca sul pulsante **`+`** nell'intestazione per inserire una nuova corsia. Vengono assegnati automaticamente colori di contrasto predefiniti.
-- **Elimina Corsia (`X`)**: Clicca sul pulsante **`X`** rosso accanto alla corsia per rimuoverla. Le interfacce hardware aggiornano automaticamente le assegnazioni.
+- **Aggiungi Corsia (`+`)**: Clicca sul pulsante **`+`** nell'intestazione della scheda **Corsie** per inserire una nuova corsia. Vengono assegnati automaticamente colori di contrasto predefiniti.
+- **Elimina Corsia**: Clicca sul pulsante rosso di eliminazione (<span class="material-icons">delete</span>) di una corsia per rimuoverla. Le interfacce hardware aggiornano automaticamente le assegnazioni.
 
 ### Riordinamento tramite Trascinamento (Drag-and-Drop)
-Afferra l'icona di trascinamento (**`::`**) a sinistra di una corsia per spostarla verso l'alto o verso il basso. Il riordinamento aggiorna all'istante le rotazioni delle manche, le postazioni dei piloti e i tabelloni.
+In modalità modifica, afferra la maniglia di trascinamento (<span class="material-icons">drag_indicator</span>) di una corsia e trascinala in una nuova posizione. Il riordinamento aggiorna all'istante le rotazioni delle manche, le postazioni dei piloti e i tabelloni.
 
 ### Lunghezza della Corsia (Piedi / Metri)
 Inserisci la lunghezza fisica lungo la linea centrale di ciascuna corsia in **piedi (ft)**.
@@ -113,8 +110,8 @@ Puoi combinare diversi controller sulla stessa pista:
 - Collegare contemporaneamente un **Arduino** con lo sketch di Race Coordinator AI per pilotare semafori di partenza FastLED RGB, barre di rifornimento e luci di bandiera gialla.
 - Aggiungere un modulo digitale **Phidget** per pulsanti di interruzione di gara (chaos) o sensori di intertempo.
 
-### Schede di Navigazione Rapida
-I pulsanti a scheda in alto nel pannello destro consentono di scorrere direttamente alle impostazioni del controller desiderato.
+### Aggiunta delle Interfacce e Navigazione Rapida
+In modalità modifica, la scheda **Aggiungi interfaccia** in cima al gruppo **Hardware** ha un pulsante per ogni tipo di interfaccia: **+ Arduino**, **+ DS**, **+ Phidget** e **+ Trackmate**. Ogni interfaccia aggiunta ottiene una propria scheda sotto, ad esempio **Arduino 1**, con un pulsante di eliminazione nell'intestazione. Ogni interfaccia ha anche una propria voce nel menu delle sezioni; fai clic su di essa per andare direttamente alla scheda di quel controller.
 
 ### Indicatori di Connessione in Tempo Reale
 Ogni scheda di interfaccia include un badge di stato ben visibile:
@@ -254,7 +251,7 @@ La barra degli strumenti superiore dell'Editor dei Tracciati fornisce strumenti 
 - **Aggiungi Tracciato (+)**: Crea un nuovo modello di tracciato ed entra in modalità modifica.
 - **Duplica Tracciato**: Crea una copia esatta con un nuovo nome univoco, perfetta per testare configurazioni alternative senza ripartire da zero.
 - **Modifica / Fine Modifica (`Cmd/Ctrl+E`)**: Passa dalla modalità sola lettura alla modalità modifica e viceversa. Uscendo dalla modalità modifica, le modifiche vengono convalidate e salvate.
-- **Espandi / Comprimi tutto**: Espande o comprime tutte le sezioni di configurazione e i pannelli delle interfacce contemporaneamente.
+- **Espandi / Comprimi tutto**: Apre o chiude tutte le schede, comprese quelle delle interfacce hardware, contemporaneamente.
 - **Elimina Tracciato**: Elimina il tracciato selezionato previa conferma.
 - **Annulla (`Ctrl+Z`) / Ripristina (`Ctrl+Y`)**: Ripristina con facilità qualsiasi modifica a corsie, colori o pin.
 - **Guida (`?`)**: Avvia un tour guidato interattivo a video su tutti i comandi.

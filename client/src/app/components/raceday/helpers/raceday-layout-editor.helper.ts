@@ -15,13 +15,17 @@ import {
   boxFromPoints,
   widgetsInBox,
 } from "@app/components/ui-editor/multi-select.utils";
-import { getEditableCanvasHeight } from "@app/components/ui-editor/ui-editor-resolution.helper";
+import {
+  getEditableCanvasHeight,
+  getEffectiveCanvasHeight,
+} from "@app/components/ui-editor/ui-editor-resolution.helper";
 import { WIDGET_REGISTRY } from "@app/components/ui-editor/widget-registry";
 import {
   AbsoluteWidgetNode,
   LayoutConfig,
   Settings,
 } from "@app/models/settings";
+import { resolveBadgeIndicatorSpec } from "@app/utils/badge-indicator.utils";
 
 export class RacedayLayoutEditorHelper {
   public static toggleLayoutCustomize(host: any): void {
@@ -245,20 +249,18 @@ export class RacedayLayoutEditorHelper {
       height = 80;
     }
 
+    const badgeSpec = resolveBadgeIndicatorSpec(draggedType);
     const isLaneColumn =
       draggedType?.startsWith("lane-col:") ||
-      draggedType === "drift-indicator" ||
-      draggedType === "min-lap-time-indicator" ||
+      Boolean(badgeSpec) ||
       draggedType === "last-lap-time-indicator" ||
       draggedType === "overall-last-lap-time-indicator" ||
       draggedType === "average-score" ||
       draggedType === "step-up-status";
     let laneColumnKey: string | undefined = undefined;
     if (isLaneColumn) {
-      if (draggedType === "drift-indicator") {
-        laneColumnKey = "driftIndicator";
-      } else if (draggedType === "min-lap-time-indicator") {
-        laneColumnKey = "minLapTimeIndicator";
+      if (badgeSpec) {
+        laneColumnKey = badgeSpec.columnKey;
       } else if (draggedType === "last-lap-time-indicator") {
         laneColumnKey = "lastLapTimeIndicator";
       } else if (draggedType === "overall-last-lap-time-indicator") {
@@ -292,15 +294,11 @@ export class RacedayLayoutEditorHelper {
     if (draggedType === "image") {
       newWidget.customSettings = { imageUrl: "" };
     } else if (isLaneColumn) {
-      if (laneColumnKey === "driftIndicator") {
-        const driftRegistry = WIDGET_REGISTRY["drift-indicator"];
-        newWidget.customSettings = driftRegistry?.defaultSettings
-          ? driftRegistry.defaultSettings()
-          : {};
-      } else if (laneColumnKey === "minLapTimeIndicator") {
-        const minLapRegistry = WIDGET_REGISTRY["min-lap-time-indicator"];
-        newWidget.customSettings = minLapRegistry?.defaultSettings
-          ? minLapRegistry.defaultSettings()
+      const badgeSpec = resolveBadgeIndicatorSpec(laneColumnKey);
+      if (badgeSpec) {
+        const badgeRegistry = WIDGET_REGISTRY[badgeSpec.widgetType];
+        newWidget.customSettings = badgeRegistry?.defaultSettings
+          ? badgeRegistry.defaultSettings()
           : {};
       } else if (laneColumnKey === "lastLapTimeIndicator") {
         const lastLapRegistry = WIDGET_REGISTRY["last-lap-time-indicator"];
@@ -516,7 +514,9 @@ export class RacedayLayoutEditorHelper {
     const rect = root.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const baseW = host.layout?.baseWidth || 1920;
-    const baseH = host.layout?.baseHeight || 1080;
+    const baseH = host.isUIEditorMode?.()
+      ? getEffectiveCanvasHeight(host.layout)
+      : host.layout?.baseHeight || 1080;
     const toLayout = (e: PointerEvent) => ({
       x: ((e.clientX - rect.left) / rect.width) * baseW,
       y: ((e.clientY - rect.top) / rect.height) * baseH,

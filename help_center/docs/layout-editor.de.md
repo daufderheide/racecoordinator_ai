@@ -8,8 +8,8 @@ Der **Layout-Editor** bietet eine dedizierte Vollbild-Oberfläche zum Anpassen, 
 
 Der Layout-Editor kann an mehreren Stellen in der Anwendung aufgerufen werden:
 
-- **Renntag-Setup-Menüleiste**: Wählen Sie **Verwalten > Layouts** (`/layout-editor` oder `/layout-manager`).
-- **Renntag-Verwalten-Menü**: Wählen Sie **Verwalten > Layout-Editor** (`/layout-editor`). Das Navigieren während eines laufenden Rennens behält den Rennstatus bei.
+- **Renntag-Setup-Symbolleiste**: Wählen Sie **Anpassen > Layout-Editor** (`/layout-editor` oder `/layout-manager`).
+- **Renntag-Anpassen-Menü**: Wählen Sie **Anpassen > Layout-Editor** (`/layout-editor`). Das Navigieren während eines laufenden Rennens behält den Rennstatus bei.
 - **UI-Editor**: Klicken Sie auf **Layout-Editor öffnen** im Bereich "UI-Layouts" des UI-Editors (`/ui-editor`).
 
 ### Schreibgeschützter Modus und Bearbeitungsmodus
@@ -20,7 +20,7 @@ Der Layout-Editor kann an mehreren Stellen in der Anwendung aufgerufen werden:
 - **Änderungen verwerfen**: Beim Verlassen oder Navigieren mit ungespeicherten Änderungen wird das standardmäßige Bestätigungs-Modal angezeigt, um Datenverlust zu verhindern.
 - **Rückgängig / Wiederholen**: Vollständig integriert mit Standard-Tastenkombinationen (<kbd>Strg</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> und <kbd>Strg</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
-Alle integrierten Renntag-Sekundärfenster (**Laufergebnisse**, **Rennergebnisse**, **Saisonergebnisse**, **Prognoseergebnisse**, **ELO-Rangliste** und **Fahrerergebnisse**) sind im Layout-Editor frei aus elementaren Widgets gestaltbar (Raster, Linien-/Balkendiagramme, Laufauswahl, ELO-Filter, Statusbanner, Labels und Aktionsschaltflächen). Konfigurieren Sie die Einträge und benutzerdefinierten Layouts des Fenstermenüs direkt im **Menüleisten**-Widget.
+Alle integrierten Renntag-Sekundärfenster (**Laufergebnisse**, **Rennergebnisse**, **Saisonergebnisse**, **Prognoseergebnisse**, **ELO-Rangliste** und **Fahrerergebnisse**) sind im Layout-Editor frei aus elementaren Widgets gestaltbar (Raster, Linien-/Balkendiagramme, Laufauswahl, ELO-Filter, Statusbanner, Labels und Aktionsschaltflächen). Konfigurieren Sie die Einträge und benutzerdefinierten Layouts des Ansicht-Menüs direkt im **Menüleisten**-Widget.
 
 ---
 
@@ -118,8 +118,8 @@ Race Coordinator AI enthält eine umfangreiche Sammlung integrierter Widgets:
    - **Zweck**: Zeigt dynamische Rennmetadaten (Rennname, Aktueller Lauf, Streckenname, Eventname, Saisonname) an.
    - **Konfigurationsoptionen**: Bei **Heat-Info** und **Rennname** lässt sich die Beschriftung unter **Inhalt** ein-/ausblenden (**Beschriftung anzeigen**) und anpassen (**Beschriftungstext**), zusätzlich zu Schriftart, Größe, Stil, Ausrichtung und Farben.
 9. **Menüleisten-Widget (Menu Bar)**:
-   - **Zweck**: Obere Renntag-Menüleiste für Dateiverwaltung, Rennleiter-Steuerung, Editoren, Optionen, Zusatzfenster und Hilfe.
-   - **Konfigurationsoptionen**: Sichtbarkeit von **Datei**, **Rennleiter**, **Verwalten**, **Optionen** und **Fenster** unter **Inhalt** umschalten (standardmäßig alle aktiviert; **Hilfe** wird immer angezeigt und kann nicht entfernt werden), sowie Menütext-Typografie, Farben, Hintergrund, Rahmen (einschließlich **Rahmenleuchten**) und Layout-Optionen.
+   - **Zweck**: Obere Renntag-Menüleiste: **Start** (zurück zur Vorbereitung, Speichern, Export, Verlauf), **Rennsteuerung** (Laufsteuerung, Bahnstrom, Korrekturen), **Ansicht** (Zusatzfenster), **Anpassen** (Editoren), **Einstellungen** (Sprache) und **Hilfe**. Ein Abzeichen rechts zeigt, wer angemeldet ist (Zuschauer, Rennleiter oder Admin); ein Klick darauf meldet an oder ab.
+   - **Konfigurationsoptionen**: Sichtbarkeit von **Start**, **Rennsteuerung**, **Ansicht**, **Anpassen** und **Einstellungen** unter **Inhalt** umschalten (standardmäßig alle aktiviert; **Hilfe** wird immer angezeigt und kann nicht entfernt werden), sowie Menütext-Typografie, Farben, Hintergrund, Rahmen (einschließlich **Rahmenleuchten**) und Layout-Optionen.
 10. **Kommende Läufe (Nächster Heat & On Deck)**:
     - **Zweck**: Informiert Fahrer über die Aufstellung des nächsten Laufs und anstehende Spurenwechsel.
     - **Konfigurationsoptionen**: Bei **Nächster Heat** lässt sich der Titel unter **Inhalt** ein-/ausblenden (**Titel anzeigen**) und anpassen (**Titeltext**); zudem stehen Titel-Leuchten, Zeilenschattierung, Kontrast abwechselnder Zeilen und Typografie zur Verfügung. Sowohl **Nächster Heat** als auch **On Deck** unterstützen unter **Layout** einen konfigurierbaren **Zeilenabstand** (**Auto**, **Kompakt** oder **Benutzerdefiniert** mit Pixelwerten für **Zeilenlücke** und **Zeilenpolsterung**).
@@ -132,17 +132,20 @@ Race Coordinator AI enthält eine umfangreiche Sammlung integrierter Widgets:
 13. **Mindestrundenzeit-Anzeige-Widget (Min Lap Time Indicator)**:
     - **Zweck**: Zeigt eine Anzeige an, wenn ein Fahrer ein Mindestrundenzeit-Ereignis auslöst, und bleibt sichtbar, bis der Fahrer seine nächste gültige Runde beendet. Unterstützt eigenständige Widgets, Tabellenspalten und Inset-Slots.
     - **Konfigurationsoptionen**: Anzeigemodus (**Statischer Text** mit anpassbarem Text, Typografie und Textfarbe oder **Asset-Bild** aus der Bildbibliothek), Spurenzuordnung, Hintergrundfarbe (mit optionaler Spurfarbenübernahme), Rahmen und Inset-Platzierung.
-14. **Uhr-Widget (Clock)**:
+14. **Fehlstart-Anzeige-Widget (False Start Indicator)**:
+    - **Zweck**: Zeigt eine Anzeige an, wenn ein Fahrer einen Fehlstart auslöst, und bleibt sichtbar, bis der Fahrer seine nächste gezählte Runde beendet oder ein neuer Lauf gestartet wird. Unterstützt eigenständige Widgets, Tabellenspalten und Inset-Slots.
+    - **Konfigurationsoptionen**: Anzeigemodus (**Statischer Text** mit anpassbarem Text, Typografie und Textfarbe oder **Asset-Bild** aus der Bildbibliothek), Spurenzuordnung, Hintergrundfarbe (mit optionaler Spurfarbenübernahme), Rahmen und Inset-Platzierung.
+15. **Uhr-Widget (Clock)**:
     - **Zweck**: Zeigt die lokale PC-Zeit (oder eine beliebige IANA-Zeitzone) digital, analog oder kombiniert an.
     - **Konfigurationsoptionen**: Anzeigestil (**Digital**, **Analog** oder **Beide** gestapelt, nebeneinander oder im Zifferblatt), 12/24-Stunden- oder Auto-Format, Sekunden, führende Nullen, AM/PM, blinkendes/benutzerdefiniertes Trennzeichen, feste Ziffernbreite, Leuchteffekt, optionale Datumsanzeige (oben, unten oder in einer Zeile mit Vorlagen oder eigenem Muster), Zeitzonenlabel, analoge Zifferblatt-Vorlagen (*Klassisch*, *Modern*, *Bahnhofsuhr*, *Motorsport-Chronograph*, *Retro-Vintage*), Zifferblattform, Ziffern, Skalenstriche, Zeigerstile, tickender oder gleitender Sekundenzeiger sowie individuelle Typografie- und Farboptionen für alle Elemente.
 
 Ausführliche Informationen zur Widget-Gestaltung und Entwicklung eigener Widgets finden Sie im [UI-Editor-Leitfaden](ui-editor.de.md) und im [Leitfaden für benutzerdefinierte Widgets](custom-widgets.de.md).
 
-15. **Diagramme, Analysen & Elementare Fenster-Widgets**:
+16. **Diagramme, Analysen & Elementare Fenster-Widgets**:
     - **Renn-Liniendiagramm (`race-line-graph`)**, **Runden-Balkendiagramm (`lap-bar-chart`)**, **ELO-Verlaufsdiagramm (`elo-history-graph`)**, **Streckenrekorde (`track-records`)**, **Lauf-Spurdetails (`heat-expanders`)**, **Fahrerergebnisse (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Laufauswahl (`heat-selector`)**, **ELO-Filterleiste (`elo-filter-bar`)**, **Statusbanner (`status-banner`)**, **Saisonrennen-Aufschlüsselung (`season-race-breakdown`)**, **ELO-Direktvergleiche (`elo-matchups`)**, **ELO-Tabelle (`elo-table`)** und **Prognosetabelle (`prediction-table`)** ermöglichen vollständig frei konfigurierbare Ergebnis- und Analysefenster (einschließlich Gesamt- und Spurrekorden).
-    - **Erweiterungen**: Raster unterstützen die Spalte **Fahrzeugname (`car.name`)**, **Laufquelle**, **Klick auf Zeile** (*Fahrerergebnisse öffnen*) und **Mit Inhalt erweitern (Seite verschieben)** für vertikale Raster und Ergebnistabellen (auf Ergebnis-, Saison-, Prognose- und ELO-Seiten aktiviert, sodass nur eine Seitenbildlaufleiste benötigt wird); die **Menüleiste** erlaubt eigene **Fenstermenü-Einträge**.
+    - **Erweiterungen**: Raster unterstützen die Spalte **Fahrzeugname (`car.name`)**, **Laufquelle**, **Klick auf Zeile** (*Fahrerergebnisse öffnen*) und **Mit Inhalt erweitern (Seite verschieben)** für vertikale Raster und Ergebnistabellen (auf Ergebnis-, Saison-, Prognose- und ELO-Seiten aktiviert, sodass nur eine Seitenbildlaufleiste benötigt wird); die **Menüleiste** erlaubt eigene **Einträge im Ansicht-Menü**.
 
-16. **Letzte-Rundenzeit-Anzeige-Widget (Lauf- & Gesamtdaten)**:
+17. **Letzte-Rundenzeit-Anzeige-Widget (Lauf- & Gesamtdaten)**:
     - **Zweck**: Zeigt einen grünen oder roten Richtungspfeil an, der die letzte Rundenzeit eines Fahrers mit einem konfigurierbaren Vergleichswert vergleicht (z. B. persönlicher Durchschnitt, Median, vorherige Runde, persönliche Bestzeit, Werte des Lauf- oder Gesamtführenden, Spur-/Streckenrekorde oder eine benutzerdefinierte Zielzeit). Verfügbar unter **Heat Data** (`lastLapTimeIndicator`) und **Overall Race Data** (`overallLastLapTimeIndicator`), unterstützt eigenständige Karten, Rasterspalten, `lane-view`-Spalten und Inset-Slots.
     - **Konfigurationsoptionen**: **Vergleichswert**, **Zielzeit (s)** (bei benutzerdefiniertem Ziel), **Pfeilrichtung** (**Grün hoch / Rot runter** oder **Grün runter / Rot hoch**), Zuordnung, Ausrichtung und Rahmenstil.
 
@@ -171,4 +174,5 @@ Im Standardbetrieb verwendet jeder Fahrer die im [Fahrer-Editor](driver-editor.d
 
 - **Standardmäßig Vererbung**: Standardmäßig erbt jeder Slot das individuelle Profil des jeweiligen Fahrers.
 - **Slot-Überschreibung**: Aktivieren Sie im Bearbeitungsmodus beliebige Slots für Preset-Sounds, hochgeladene Audio-Assets, Sprachansagen (Text-to-Speech) oder **Keine** (Stumm).
+- **Alle auf „Keine“ setzen**: Klicken Sie im Bearbeitungsmodus auf **Alle auf „Keine“ setzen**, um alle Fahrer-Audio-Slots für dieses Layout in einem Schritt stummzuschalten. Mit **Rückgängig** stellen Sie die vorherigen Überschreibungen wieder her.
 - **Alle zurücksetzen**: Mit **Alle Überschreibungen zurücksetzen** erben wieder alle Slots die Fahrerprofile.

@@ -6,9 +6,9 @@ Die **Renntag-Einrichtung** ist die zentrale Startseite für alle Rennveranstalt
 
 Die Renntag-Einrichtung gliedert sich in drei Bereiche:
 
-- **Fahrer-Pool (Linker Bereich)**: Unterteilt in **Verfügbare Fahrer** (alle startbereiten Fahrer und Teams Ihrer Datenbank) und **Teilnehmende Fahrer** (das aktive Teilnehmerfeld in Startreihenfolge).
-- **Rennkonfiguration & Steuerung (Rechter Bereich)**: Enthält zwei **Schnellstart-Karten** für zuletzt gefahrene Rennen, durchsuchbare **Renn-/Event-** und **Saison-Auswahl**, Live-Übersichten für Einstellungen, Event-Zeitplan, Saisonstände oder ELO-Wertungen sowie die Startschaltflächen (**Rennen starten**, **Demo-Rennen**, **Duplizieren zum Starten**, **Beitreten / Beenden**).
-- **Obere Menüleiste & Titelleiste**: Bietet Zugriff auf alle Menüs (**Datei**, **Verwalten**, **Optionen**, **Hilfe**) sowie in der Titelleiste auf die **Geführte Tour**, den **RC KI-Assistenten**, das **Hilfezentrum** und **Problem melden**.
+- **Fahrer-Pool (Linker Bereich)**: Aufgeteilt in **Verfügbare Fahrer** (alle Fahrer Ihrer Datenbank, die startbereit sind) und **Teilnehmende Fahrer** (die für das Rennen ausgewählten Fahrer samt ihrer Startreihenfolge).
+- **Rennkonfiguration & Steuerung (Rechter Bereich)**: Beinhaltet Schnellstart-Karten für zuletzt gefahrene Rennen, Renn- und Saison-Auswahl, Konfigurationsübersichten und Schaltflächen zum Starten offizieller oder simulierter Rennen.
+- **Obere Menüleiste**: Fünf Menüs (Start, Rennvorbereitung, Anpassen, Einstellungen und Hilfe) bieten schnellen Zugriff auf gespeicherte Rennen, alle Editoren und die Programmeinstellungen.
 
 ## Verfügbare Fahrer {: #available-drivers }
 
@@ -39,13 +39,12 @@ Der Bereich **Teilnehmende Fahrer** zeigt die gewählten Starter in ihrer Startr
 
 Wählen Sie das Wettbewerbsformat und prüfen Sie die Live-Übersicht rechts:
 
-- **Renn- & Event-Auswahl**: Öffnen Sie das durchsuchbare Menü für Einzelrennen oder Mehretappen-**Events**. Tippen Sie sofort zum Filtern, wählen Sie mit **Auf/Ab** + **Enter** oder schließen Sie mit **Esc**.
-- **Event-Zeitplan-Übersicht**: Bei ausgewähltem **Event** erscheinen der **Auto-Advance**-Countdown sowie eine Tabelle aller Etappen (**#**, **Rennname**, **Zielmethode**, **Zielwert**, **Max. Fahrer** / **Unbegrenzt**). Überschreitet das Starterfeld ein Limit, warnt ein Hinweisbanner vor dem Start.
-- **Rennübersicht & Bearbeiten**: Zeigt **Laufwertung**, **Gesamtwertung**, **Zielmethode**, **Zielwert**, **Heat-Rotation**, **Kraftstoff-Rennen**, **Hands-Free** (Auto-Start), **Aufwärmzeit**, **Layout** und **Strecke**. Das Stift-Symbol (`edit`) öffnet direkt den Renn-Editor.
-- **Kompatibilitäts-Abzeichen & Duplizieren zum Starten**:
-    - Die Abzeichen **Schreibgeschützt (`lock`)** oder **Ignorierte Einstellungen (`warning_amber`)** weisen auf nicht unterstützte oder gesperrte Formate hin.
-    - Kann ein Rennen nicht gestartet werden, erscheint im Kartenkopf und unten rechts **Duplizieren zum Starten (`content_copy`)**, um eine bearbeitbare Kopie anzulegen.
-- **Saison- & ELO-Übersicht**: Verknüpfen Sie optional eine Meisterschafts-**Saison** (mit Live-Tabelle und Bearbeiten-Symbol) oder wählen Sie **Keine** für die Live-[ELO-Wertung](elo-rankings.md) aller echten Rennen (`PROV` = vorläufig) mit Kompass-Taste zum **ELO Explorer**.
+- **Renn-Auswahl**: Wählen Sie aus Einzelrennen oder Mehretappen-Events. Klicken Sie in das Feld, um die Liste zu öffnen, und tippen Sie sofort los, um Rennen und Events nach Namen zu filtern. Navigieren Sie mit den Pfeiltasten Auf/Ab, bestätigen Sie mit der Eingabetaste oder schließen Sie die Liste mit Esc. Jedes Format definiert Rotationspläne, Wertungen (Runden oder Zeit) und Rennabschlüsse.
+- **Saison-Auswahl**: Verknüpfen Sie das Rennen mit einer Meisterschaftssaison, oder wählen Sie **Keine** für einen Einzellauf.
+- **Konfigurations- & Stand-Übersicht**: Zeigt Details zu Wertungsmethode, Kraftstoffoptionen, Hands-Free-Modus, Strecke und Theme bzw. den Meisterschaftsstand.
+- **ELO-Wertung**: Ohne ausgewählte Saison zeigt die Karte stattdessen die [ELO-Wertung](elo-rankings.md) aller echten Rennen: Platz, Wertung, Rennen und Siege, mit **PROV** bei einer vorläufigen Wertung. Demo-Rennen zählen nie. Das Kompass-Symbol öffnet den ELO Explorer.
+- **Prognosen**: In den Layouts „Schritte“, „Startaufstellung“ und „Karten“ können Sie auf den Tab **Prognosen** wechseln, um Monte-Carlo-Vorstart-Prognosen (voraussichtliche Platzierung, Siegwahrscheinlichkeit, Podiumswahrscheinlichkeit und erwartete Runden oder Zeit) für das gewählte Rennen und Starterfeld anzuzeigen. Genau wie die ELO-Rangliste beim Renntag-Setup verwenden die Prognosen ausschließlich echte Rennverläufe und schließen Demo-Rennen aus.
+- **Ausgewähltes Rennen bearbeiten**: Klicken Sie auf das Stift-Symbol, um das Rennen im Renn-Editor anzupassen.
 
 ## Schnellstart-Rennen {: #quick-start-races }
 
@@ -72,7 +71,10 @@ Wählen Sie das Wettbewerbsformat und prüfen Sie die Live-Übersicht rechts:
 
 ## Menüleiste {: #menu-bar }
 
-- **Datei**: **Rennen laden**, **Rennverlauf**, **ELO-Explorer**, **Einstellungen exportieren/importieren**, **Beenden** (`Cmd+Q` / `Alt+F4`).
-- **Verwalten**: Manager für **Fahrer**, **Teams**, **Slotcars** (Vorschau), **Rennen**, **Events**, **Saisons**, **Strecken** (mit Warnhinweis bei laufendem Rennen), **Layouts**, **Assets** und **Datenbanken**.
-- **Optionen**: **Benutzeroberfläche**, **Server**, **Sprache** (`en`, `de`, `es`, `fr`, `it`, `nl`, `pt`), **Updates / Release-Kanal**, **Demo-Konfiguration**.
-- **Hilfe**: **Protokollstufen** (**Client**: `DEBUG`/`INFO`/`WARN`/`ERROR`; **Server**: `TRACE`/`DEBUG`/`INFO`/`WARN`/`ERROR`), **RC KI-Assistent**, **Hilfezentrum**, **Fehler melden** und **Über**.
+Die obere Menüleiste ordnet alles danach, was Sie tun möchten. Der Rennbildschirm verwendet dieselben Namen, sodass Sie sich dort sofort zurechtfinden.
+
+- **Start**: Ein gespeichertes Rennen fortsetzen, die Rennhistorie oder den ELO-Explorer öffnen oder das Programm beenden.
+- **Rennvorbereitung**: Alles, was zu einem Rennen gehört: Fahrer, Teams, Slotcars, Strecken, Rennen, Events und Saisons sowie Demo-Rennen einrichten.
+- **Anpassen**: Wie Race Coordinator aussieht: der Layout-Editor, der Theme-Editor, UI anpassen und die Asset-Bibliothek.
+- **Einstellungen**: Sprache, Server, Datenbanken, Software-Updates, Einstellungen exportieren und Einstellungen importieren (eine Sicherung Ihrer Einstellungen als JSON) sowie die Protokollebenen von Client und Server.
+- **Hilfe**: Das Hilfezentrum oder den Über-Dialog öffnen.

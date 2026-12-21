@@ -6,22 +6,25 @@ Het scherm **Databasebeheer** stelt u in staat om geïsoleerde SQLite-databases 
 
 ## Overzicht {: #overview }
 
-Het scherm Databasebeheer is onderverdeeld in twee hoofdsecties:
+Het scherm Databasebeheer is ingedeeld zoals de editors:
 
-1. **Databaselijst (Linkerzijbalk)**: Toont alle beschikbare databasebestanden die zijn opgeslagen in uw lokale applicatiemap. De actieve database wordt aangeduid met een **ACTIEF**-badge. Door een database in de lijst te selecteren, worden de details en statistieken in het rechterpaneel geladen.
-2. **Detailpaneel (Rechterzijde)**: Toont uitgebreide statistieken, opslagstatistieken en de activeringsknop voor de geselecteerde database.
+1. **Linkerkolom**: De naam van de geselecteerde database, de lijst **Opgeslagen databases** en een onderdelenmenu. De lijst toont alle databasebestanden die zijn opgeslagen in uw lokale applicatiemap; de actieve is gemarkeerd met **Actief**. Klik op een database om de details rechts te tonen. Bij meer dan zes databases verschijnt een filtervak, en de lijst klapt net als het onderdelenmenu in tot één regel.
+2. **Kaarten (rechterkant)**: De geselecteerde database in kaarten in de groep **Database**: **Status** (of hij in gebruik is, en de knop om te wisselen), **Inhoud** (aantallen coureurs, teams en meer) en **Opslag** (racerecords, opgeslagen races en bestandsgrootte). Elke kaart toont in de kop een samenvatting van één regel; klik op de kop om de kaart open of dicht te klappen.
 3. **Beheerwerkbalk (Bovenste koptekst)**: Biedt acties om databases aan te maken, te importeren, te exporteren, te dupliceren, te resetten of te verwijderen.
+
+Met de knop **«** bovenaan de linkerkolom klapt u die in tot een smalle strook; **»** haalt hem terug.
 
 ---
 
 ## Databasestatistieken {: #database-statistics }
 
-Wanneer een database uit de lijst is geselecteerd, toont het paneel **Databaseoverzicht** realtime statistieken en het schijfruimtegebruik:
+Wanneer een database uit de lijst is geselecteerd, tonen de kaarten **Inhoud** en **Opslag** realtime statistieken en het schijfruimtegebruik:
 
 | Statistiek | Beschrijving |
 | :--- | :--- |
 | **Coureurs** | Totaal aantal geconfigureerde coureursprofielen. |
 | **Teams** | Totaal aantal raceteams. |
+| **Slotcars** | Totaal aantal slotcars. |
 | **Banen** | Totaal aantal baanconfiguraties en hardware-aansluitingen. |
 | **Races** | Totaal aantal geconfigureerde raceformaten en heat-rotaties. |
 | **Evenementen** | Totaal aantal meerdelige evenementen. |
@@ -35,15 +38,15 @@ Wanneer een database uit de lijst is geselecteerd, toont het paneel **Databaseov
 
 ## Schakelen tussen Databases {: #switching-databases }
 
-Race Coordinator werkt met één actieve database tegelijk. De status van de geselecteerde database wordt direct naast de naam in de detailkop weergegeven:
+Race Coordinator werkt met één actieve database tegelijk. De status van de geselecteerde database staat in de kaart **Status**:
 
-- <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Actieve Database (Groen vinkje)**: Geeft aan dat de database momenteel door het systeem wordt gebruikt voor tijdwaarneming, racebeheer en gegevensopslag.
-- <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Inactieve Database (Grijs vinkje)**: Geeft een alternatieve database aan die op dit moment niet actief is.
+- <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Actief**: De database die momenteel door het systeem wordt gebruikt voor tijdwaarneming, racebeheer en gegevensopslag.
+- <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Database Gebruiken**: Verschijnt bij een database die op dit moment niet actief is.
 
 ### Hoe te schakelen
 
-1. Klik op een inactieve database in de linkerzijbalk.
-2. Klik in de detailkop op het **Grijze Vinkje**.
+1. Klik op een inactieve database in de lijst **Opgeslagen databases**.
+2. Klik in de kaart **Status** op **Database Gebruiken**.
 3. Bevestig de wissel in het dialoogvenster.
 
 > [!WARNING]
@@ -65,7 +68,7 @@ Om een nieuwe database aan te maken:
 
 Om een bestaande database te dupliceren:
 
-1. Selecteer de gewenste database in de zijbalklijst.
+1. Selecteer de gewenste database in de lijst **Opgeslagen databases**.
 2. Klik op de knop **Kopiëren** (<span class="material-icons" style="vertical-align: middle;">content_copy</span>) op de werkbalk.
 3. Voer een unieke naam in voor het duplicaat.
 4. Klik op **OK**. Alle coureurs, banen, races, seizoenen, assets en racehistorie worden naar het nieuwe bestand gekloond.
@@ -76,7 +79,7 @@ Om een bestaande database te dupliceren:
 
 Om een database definitief te verwijderen:
 
-1. Selecteer de te verwijderen database in de zijbalklijst.
+1. Selecteer de te verwijderen database in de lijst **Opgeslagen databases**.
 2. Klik op de knop **Verwijderen** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">delete</span>) op de werkbalk.
 3. Bevestig de verwijdering in het dialoogvenster.
 

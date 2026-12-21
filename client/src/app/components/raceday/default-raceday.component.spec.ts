@@ -58,6 +58,7 @@ import { AuthService } from "@app/services/auth.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import * as _audio from "@app/utils/audio";
 
+import { RacedayGridColumnHelper } from "./helpers/raceday-grid-column.helper";
 import { RacedayInitSetupHelper } from "./helpers/raceday-init-setup.helper";
 import { RacedayTimedAudioHelper } from "./helpers/raceday-timed-audio.helper";
 import {
@@ -4901,9 +4902,11 @@ describe("DefaultRacedayComponent", () => {
       );
     });
 
-    it("should open race history dialog when RACE_HISTORY is selected in file menu", () => {
+    it("should open the Race History page when RACE_HISTORY is selected in file menu", () => {
+      const router = (component as any).router;
+      if (!jasmine.isSpy(router.navigate)) spyOn(router, "navigate");
       component.onFileMenuSelect("RACE_HISTORY");
-      expect(component.showRaceHistoryDialog).toBeTrue();
+      expect(router.navigate).toHaveBeenCalledWith(["/race-history"]);
     });
 
     it("should handle BACK action in file menu respecting isBackDisabled", () => {
@@ -7147,14 +7150,14 @@ describe("DefaultRacedayComponent", () => {
       );
       playCalloutSpy.calls.reset();
 
-      // Min lap time (urgent)
+      // Min lap time (critical)
       component["playRaceSound"](RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME);
       expect(playCalloutSpy).toHaveBeenCalledWith(
         jasmine.objectContaining({
           type: "tts",
           text: "TTS for audio.min_lap_time",
         }),
-        "urgent",
+        "critical",
         undefined,
         undefined,
         {
@@ -8372,6 +8375,28 @@ describe("DefaultRacedayComponent", () => {
       component["updateCountdownLamps"](5.0);
 
       expect(component["lastPlayedCountdownSecond"]).toBe(5);
+    });
+
+    it("leaves the countdown numbers to the clock schedule once the server sends its clock (#1367)", () => {
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+          type: "audio_set",
+          url: "audio-set-1",
+        },
+      });
+      spyOn<any>(component, "playAudioFromSet").and.callThrough();
+      component["raceState"] = RaceState.STARTING;
+      (component as any).serverClockSamples = [12];
+      component["showCountdownOverlay"] = true;
+      component["countdownTotalLamps"] = 4;
+      component["lastPlayedCountdownSecond"] = -1;
+
+      // A 3.5 s restart: the lamps show "4", but "4" is not announced.
+      component["updateCountdownLamps"](3.5);
+
+      expect(component["playAudioFromSet"]).not.toHaveBeenCalled();
+      expect(component["lastPlayedCountdownSecond"]).toBe(-1);
+      expect(component["countdownText"]).toBe("4");
     });
 
     it("should skip countdown sound if triggered rapidly (<250ms) after previous countdown sound without advancing lastCountdownSoundTime", () => {
@@ -14311,6 +14336,146 @@ describe("DefaultRacedayComponent", () => {
         },
       );
     });
+
+    it("should suppress yellow flag audio when min lap time audio plays and auto_yellow_on_min_lap_time is enabled", () => {
+      const audioService = (component as any).audioService as AudioService;
+      const playCalloutSpy = spyOn(audioService, "playCallout").and.returnValue(
+        true,
+      );
+
+      const race = {
+        ...MOCK_RACES[0],
+        auto_yellow_on_min_lap_time: true,
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME]: {
+            type: "preset",
+            url: "minlap.wav",
+          },
+          [RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG]: {
+            type: "preset",
+            url: "yellowflag.wav",
+          },
+        },
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
+      fixture.detectChanges();
+      component["raceState"] = RaceState.RACING;
+
+      const driverData = component["heat"]!.heatDrivers[0];
+      lapsSubject.next({
+        objectId: driverData.objectId,
+        lapNumber: 1,
+        lapTime: 0.8,
+        type: LapType.MIN_LAP_TIME,
+      } as any);
+
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ type: "preset" }),
+        "critical",
+        jasmine.any(Object),
+        jasmine.any(String),
+        jasmine.objectContaining({ widgetType: "lane-view" }),
+      );
+      playCalloutSpy.calls.reset();
+
+      // Transition to PAUSED / RACING_YELLOW and CAUTION right after min lap pause
+      raceStateSubject.next(RaceState.RACING_YELLOW);
+      if (mockRaceConnectionService.raceFlag$) {
+        (component as any).playRaceSound(RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG);
+      }
+
+      expect(playCalloutSpy).not.toHaveBeenCalled();
+    });
+
+    it("should still play yellow flag audio when auto_yellow_on_min_lap_time is enabled if audio.min_lap_time is not configured", () => {
+      const audioService = (component as any).audioService as AudioService;
+      const playCalloutSpy = spyOn(audioService, "playCallout").and.returnValue(
+        true,
+      );
+
+      const race = {
+        ...MOCK_RACES[0],
+        auto_yellow_on_min_lap_time: true,
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME]: { type: "none" },
+          [RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG]: {
+            type: "preset",
+            url: "yellowflag.wav",
+          },
+        },
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
+      fixture.detectChanges();
+      component["raceState"] = RaceState.RACING;
+
+      const driverData = component["heat"]!.heatDrivers[0];
+      lapsSubject.next({
+        objectId: driverData.objectId,
+        lapNumber: 1,
+        lapTime: 0.8,
+        type: LapType.MIN_LAP_TIME,
+      } as any);
+
+      raceStateSubject.next(RaceState.PAUSED);
+
+      expect(playCalloutSpy).toHaveBeenCalledTimes(1);
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ type: "preset" }),
+        "urgent",
+        undefined,
+        jasmine.any(String),
+        { widgetType: "flag" },
+      );
+    });
+
+    it("should still play yellow flag audio on pause when min lap time plays but auto_yellow_on_min_lap_time is false", () => {
+      const audioService = (component as any).audioService as AudioService;
+      const playCalloutSpy = spyOn(audioService, "playCallout").and.returnValue(
+        true,
+      );
+
+      const race = {
+        ...MOCK_RACES[0],
+        auto_yellow_on_min_lap_time: false,
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME]: {
+            type: "preset",
+            url: "minlap.wav",
+          },
+          [RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG]: {
+            type: "preset",
+            url: "yellowflag.wav",
+          },
+        },
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
+      fixture.detectChanges();
+      component["raceState"] = RaceState.RACING;
+
+      const driverData = component["heat"]!.heatDrivers[0];
+      lapsSubject.next({
+        objectId: driverData.objectId,
+        lapNumber: 1,
+        lapTime: 0.8,
+        type: LapType.MIN_LAP_TIME,
+      } as any);
+
+      expect(playCalloutSpy).toHaveBeenCalledTimes(1);
+      playCalloutSpy.calls.reset();
+
+      raceStateSubject.next(RaceState.PAUSED);
+      expect(playCalloutSpy).toHaveBeenCalledTimes(1);
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ type: "preset" }),
+        "urgent",
+        undefined,
+        jasmine.any(String),
+        { widgetType: "flag" },
+      );
+    });
   });
 
   describe("Simultaneous Lap Audio Arbitration (Option 2)", () => {
@@ -14895,7 +15060,6 @@ describe("DefaultRacedayComponent", () => {
       fixture.componentRef.setInput("isUIEditorMode", true);
       fixture.componentRef.setInput("uiScale", 1);
       fixture.componentRef.setInput("gridSession", session);
-      fixture.detectChanges();
       component.layout = { baseWidth: 1920, baseHeight: 1080, widgets: [] };
 
       const layoutSpy = spyOn(component.layoutChanged, "emit");
@@ -18533,6 +18697,344 @@ describe("DefaultRacedayComponent", () => {
       expect(component.isDriverView).toBeFalse();
       expect(component.activeLaneIndex).toBeUndefined();
       expect(component.isDriverStation).toBeFalse();
+    });
+  });
+
+  describe("Secondary window initial load isolation (#1389)", () => {
+    it("should show loading overlay instead of drawing racedayLayout while CustomUiService initializes for a windowRole", () => {
+      const customUiSvc = TestBed.inject(CustomUiService) as any;
+      const route = TestBed.inject(ActivatedRoute) as any;
+      const customUIsSubject = new BehaviorSubject<any[]>([]);
+      customUiSvc.customUIs$ = customUIsSubject.asObservable();
+
+      let initialized = false;
+      let loadedEloUi: any = undefined;
+      customUiSvc.isInitialized.and.callFake(() => initialized);
+      customUiSvc.getCustomUI.and.callFake((id: string) =>
+        id === "elo_rankings_ui_layout_rc_ai" ? loadedEloUi : undefined,
+      );
+      customUiSvc.ensureInitialized = jasmine
+        .createSpy("ensureInitialized")
+        .and.returnValue(Promise.resolve());
+
+      mockSettings.racedayLayout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: [
+          {
+            id: "raceday-timer-w",
+            widgetType: "timer",
+            x: 10,
+            y: 10,
+            width: 200,
+            height: 100,
+            zIndex: 1,
+          },
+        ],
+      };
+
+      route.snapshot.data = { windowRole: "elo-rankings" };
+      route.data = of({ windowRole: "elo-rankings" });
+
+      fixture.detectChanges();
+
+      expect(customUiSvc.ensureInitialized).toHaveBeenCalled();
+      expect(component.windowRole).toBe("elo-rankings");
+      expect(component.isWaitingForTargetLayout).toBeTrue();
+      expect((component as any).layout?.widgets).toEqual([]);
+      expect(
+        fixture.nativeElement.querySelector(
+          "[data-testid='target-layout-loading-overlay']",
+        ),
+      ).toBeTruthy();
+      expect(
+        fixture.nativeElement.querySelector("app-layout-background"),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector("app-raceday-absolute-widget"),
+      ).toBeNull();
+
+      loadedEloUi = {
+        entity_id: "elo_rankings_ui_layout_rc_ai",
+        name: "ELO Rankings",
+        is_default: true,
+        layoutJson: JSON.stringify({
+          baseWidth: 1920,
+          baseHeight: 1080,
+          widgets: [
+            {
+              id: "elo-title-w",
+              widgetType: "label",
+              x: 40,
+              y: 40,
+              width: 300,
+              height: 50,
+              customSettings: { text: "ELO RANKINGS" },
+            },
+          ],
+        }),
+      };
+      initialized = true;
+      customUIsSubject.next([loadedEloUi]);
+      fixture.detectChanges();
+
+      expect(component.isWaitingForTargetLayout).toBeFalse();
+      expect((component as any).layout?.widgets?.[0]?.id).toBe("elo-title-w");
+      expect(
+        fixture.nativeElement.querySelector(
+          "[data-testid='target-layout-loading-overlay']",
+        ),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector("app-raceday-absolute-widget"),
+      ).toBeTruthy();
+    });
+
+    it("should show loading overlay instead of racedayLayout when layoutId queryParam is waiting for CustomUiService", () => {
+      const customUiSvc = TestBed.inject(CustomUiService) as any;
+      const route = TestBed.inject(ActivatedRoute) as any;
+      const customUIsSubject = new BehaviorSubject<any[]>([]);
+      customUiSvc.customUIs$ = customUIsSubject.asObservable();
+
+      let initialized = false;
+      let loadedCustomUi: any = undefined;
+      customUiSvc.isInitialized.and.callFake(() => initialized);
+      customUiSvc.getCustomUI.and.callFake((id: string) =>
+        id === "custom_pit_board" ? loadedCustomUi : undefined,
+      );
+      customUiSvc.ensureInitialized = jasmine
+        .createSpy("ensureInitialized")
+        .and.returnValue(Promise.resolve());
+
+      mockSettings.racedayLayout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: [
+          {
+            id: "raceday-timer-w",
+            widgetType: "timer",
+            x: 10,
+            y: 10,
+            width: 200,
+            height: 100,
+            zIndex: 1,
+          },
+        ],
+      };
+
+      route.snapshot.queryParams = { layoutId: "custom_pit_board" };
+      route.queryParams = of({ layoutId: "custom_pit_board" });
+
+      fixture.detectChanges();
+
+      expect(customUiSvc.ensureInitialized).toHaveBeenCalled();
+      expect(component.isWaitingForTargetLayout).toBeTrue();
+      expect((component as any).layout?.widgets).toEqual([]);
+      expect(
+        fixture.nativeElement.querySelector(
+          "[data-testid='target-layout-loading-overlay']",
+        ),
+      ).toBeTruthy();
+      expect(
+        fixture.nativeElement.querySelector("app-raceday-absolute-widget"),
+      ).toBeNull();
+
+      loadedCustomUi = {
+        entity_id: "custom_pit_board",
+        name: "Custom Pit Board",
+        is_default: false,
+        layoutJson: JSON.stringify({
+          baseWidth: 1920,
+          baseHeight: 1080,
+          widgets: [
+            {
+              id: "pit-board-label-w",
+              widgetType: "label",
+              x: 20,
+              y: 20,
+              width: 250,
+              height: 40,
+              customSettings: { text: "PIT BOARD" },
+            },
+          ],
+        }),
+      };
+      initialized = true;
+      customUIsSubject.next([loadedCustomUi]);
+      fixture.detectChanges();
+
+      expect(component.isWaitingForTargetLayout).toBeFalse();
+      expect((component as any).layout?.widgets?.[0]?.id).toBe(
+        "pit-board-label-w",
+      );
+      expect(
+        fixture.nativeElement.querySelector(
+          "[data-testid='target-layout-loading-overlay']",
+        ),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector("app-raceday-absolute-widget"),
+      ).toBeTruthy();
+    });
+
+    it("sizes editor canvas to full scrollable height in UI editor mode without changing runtime sizing", () => {
+      const scrollableLayout: any = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        widgets: [
+          {
+            id: "w-bottom",
+            widgetType: "label",
+            x: 40,
+            y: 1200,
+            width: 300,
+            height: 480,
+            customSettings: { text: "Bottom" },
+          },
+        ],
+      };
+      fixture.componentRef.setInput("isUIEditorMode", true);
+      fixture.detectChanges();
+      component.syncLayoutFromEditor(scrollableLayout);
+      fixture.detectChanges();
+
+      expect(component.editorCanvasHeight).toBe(1720);
+      const scalableContent = fixture.nativeElement.querySelector(
+        ".scalable-content",
+      ) as HTMLElement;
+      expect(scalableContent.style.height).toBe("1720px");
+
+      const widgetWrapper = fixture.nativeElement.querySelector(
+        "app-raceday-absolute-widget .widget-wrapper",
+      ) as HTMLElement;
+      expect(parseFloat(widgetWrapper.style.top)).toBeCloseTo(
+        (1200 / 1720) * 100,
+        2,
+      );
+      expect(parseFloat(widgetWrapper.style.height)).toBeCloseTo(
+        (480 / 1720) * 100,
+        2,
+      );
+
+      // Runtime mode (isUIEditorMode=false) remains completely unaffected
+      fixture.componentRef.setInput("isUIEditorMode", false);
+      fixture.detectChanges();
+      expect(component.editorCanvasHeight).toBeNull();
+    });
+
+    it("preserves tall grid bounds (> baseHeight) during grid move and resize on scrollable layouts", () => {
+      const boundsChanges: any[] = [];
+      const host: any = {
+        visualScale: 1,
+        layout: {
+          baseWidth: 1920,
+          baseHeight: 1080,
+          scaleMode: "fit-width",
+          dynamicHeight: true,
+          widgets: [
+            {
+              id: "g1",
+              x: 40,
+              y: 122,
+              width: 1840,
+              height: 2760,
+              customSettings: { gridId: "grid-heat-cards" },
+            },
+          ],
+        },
+        gridSession: () => ({
+          gridId: "grid-heat-cards",
+          bounds: { x: 40, y: 122, width: 1840, height: 2760 },
+        }),
+        gridBoundsChange: { emit: (b: any) => boundsChanges.push(b) },
+      };
+
+      RacedayGridColumnHelper.onGridResizeStart(
+        host,
+        new PointerEvent("pointerdown", { clientX: 100, clientY: 100 }),
+        "s",
+      );
+      document.dispatchEvent(
+        new PointerEvent("pointermove", { clientX: 100, clientY: 120 }),
+      );
+      document.dispatchEvent(new PointerEvent("pointerup"));
+
+      expect(boundsChanges.length).toBeGreaterThan(0);
+      expect(boundsChanges[boundsChanges.length - 1].height).toBe(2780);
+
+      boundsChanges.length = 0;
+      RacedayGridColumnHelper.onGridMoveStart(
+        host,
+        new PointerEvent("pointerdown", { clientX: 100, clientY: 100 }),
+      );
+      document.dispatchEvent(
+        new PointerEvent("pointermove", { clientX: 100, clientY: 130 }),
+      );
+      document.dispatchEvent(new PointerEvent("pointerup"));
+
+      expect(boundsChanges.length).toBeGreaterThan(0);
+      expect(boundsChanges[boundsChanges.length - 1].y).toBe(152);
+      expect(boundsChanges[boundsChanges.length - 1].height).toBe(2760);
+    });
+
+    it("runs dynamic runtime flow in editor view mode and snaps back to authored coordinates in edit mode", () => {
+      const flowLayout: any = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        widgets: [
+          {
+            id: "w-flow",
+            widgetType: "lap-history-list",
+            x: 40,
+            y: 40,
+            width: 800,
+            height: 180,
+            customSettings: { expandWithContent: true },
+          },
+          {
+            id: "w-below",
+            widgetType: "label",
+            x: 40,
+            y: 260,
+            width: 800,
+            height: 200,
+            customSettings: { text: "Below" },
+          },
+        ],
+      };
+
+      const flowEmissions: number[] = [];
+      const sub = component.flowHeightChanged.subscribe(() => {
+        flowEmissions.push(flowEmissions.length + 1);
+      });
+
+      fixture.componentRef.setInput("isUIEditorMode", true);
+      fixture.componentRef.setInput("layoutCustomizing", false);
+      fixture.detectChanges();
+      component.syncLayoutFromEditor(flowLayout);
+      fixture.detectChanges();
+
+      const emissionsBefore = flowEmissions.length;
+      component.onFlowWidgetHeightChange("w-flow", 900);
+      fixture.detectChanges();
+
+      expect(component.layout?.baseHeight).toBe(1080);
+      expect(component.editorCanvasHeight).toBeGreaterThan(1080);
+      expect(flowEmissions.length).toBeGreaterThan(emissionsBefore);
+
+      // Switching to Edit Mode resets runtime flow baseline and snaps back to authored height
+      fixture.componentRef.setInput("layoutCustomizing", true);
+      fixture.detectChanges();
+
+      expect(component.editorCanvasHeight).toBe(1080);
+      expect(
+        component.getNonGridWidgets().find((w: any) => w.id === "w-below")?.y,
+      ).toBe(260);
+      sub.unsubscribe();
     });
   });
 });

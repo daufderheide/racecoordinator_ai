@@ -14,6 +14,8 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { DataService } from "@app/data.service";
 import { Car } from "@app/models/car";
@@ -56,6 +58,8 @@ type FilterKey = "carId" | "carClass" | "trackId" | "driverId";
     TranslatePipe,
     LocalDatePipe,
     EditorTitleComponent,
+    EditorPanelToggleComponent,
+    EditorSectionComponent,
     CustomSelectComponent,
     CustomOptionComponent,
   ],
@@ -65,6 +69,10 @@ export class CarStatsComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private assistantService = inject(AssistantService, { optional: true });
   private translationService = inject(TranslationService, { optional: true });
+  private translation = inject(TranslationService, { optional: true });
+
+  /** The filters column folded to a rail. */
+  sidePanelCollapsed = false;
 
   protected readonly groups = signal<CarStatsGroup[]>(CAR_STATS_FIXED_GROUPS);
   protected readonly cars = signal<Choice[]>([]);
@@ -85,6 +93,25 @@ export class CarStatsComponent implements OnInit, OnDestroy {
       this.groups().find((g) => g.value === this.query().groupBy) ??
       CAR_STATS_FIXED_GROUPS[0],
   );
+
+  /** The results card's title follows "Group by": "Per Car", "Per Track". */
+  protected get resultsTitle(): string {
+    const g = this.groupHeader();
+    const group = g.custom ? g.label : this.t(g.label);
+    return this.t("CS_CARD_PER", { group });
+  }
+
+  /** Under the card title: "4 cars · 3,821 laps". */
+  protected get resultsSummary(): string {
+    if (this.loading() || this.failed()) return "";
+    const rows = this.rows();
+    const laps = rows.reduce((sum, r) => sum + (r.laps || 0), 0);
+    const parts = [this.countText(rows.length)];
+    if (rows.length > 0) {
+      parts.push(this.t("CS_SUMMARY_LAPS", { count: laps.toLocaleString() }));
+    }
+    return parts.join(" · ");
+  }
 
   ngOnInit(): void {
     const params = this.route.snapshot?.queryParamMap;
@@ -163,6 +190,23 @@ export class CarStatsComponent implements OnInit, OnDestroy {
   protected setDemo(isDemo: boolean): void {
     this.query.update((q) => ({ ...q, isDemo }));
     this.load();
+  }
+
+  /** "4 cars", "1 track", "3 groups": the rows, named after the chosen group. */
+  private countText(count: number): string {
+    const nouns: Record<string, string> = {
+      car: "CAR",
+      track: "TRACK",
+      driver: "DRIVER",
+    };
+    const noun = nouns[this.query().groupBy || ""] ?? "GROUP";
+    return count === 1
+      ? this.t(`CS_SUMMARY_${noun}_ONE`)
+      : this.t(`CS_SUMMARY_${noun}S`, { count });
+  }
+
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translation?.translate(key, params) ?? key;
   }
 
   private load(): void {

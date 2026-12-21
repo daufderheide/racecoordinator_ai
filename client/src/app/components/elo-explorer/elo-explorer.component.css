@@ -1,3 +1,8 @@
+/* ELO Explorer: scope, filters and the ranked drivers in the left column;
+   the tabs and their cards on the right. */
+@import '../shared/shared-editor-layout.css';
+@import '../shared/editor-card-layout.css';
+
 :host {
   display: block;
   inline-size: 100%;
@@ -36,14 +41,14 @@
     30px 30px;
 }
 
-.explorer-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
+/* Left column: the scope and the filters, stacked. */
+.scope-toolbar {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 6px 30px 28px;
+  align-items: stretch;
+  gap: 14px;
+  margin-bottom: 20px;
+  flex-shrink: 0;
 }
 
 .elo-title-actions {
@@ -201,19 +206,9 @@
   color: #ffffff;
 }
 
-.scope-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 14px;
-  padding: 14px 16px;
-  background: rgba(15, 23, 42, 0.65);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  border-radius: 10px;
-}
-
 .scope-group {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -221,7 +216,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 9px 14px;
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: 8px 10px;
   border-radius: 8px;
   background: rgba(30, 41, 59, 0.7);
   border: 1px solid rgba(148, 163, 184, 0.25);
@@ -250,6 +247,27 @@
 
 .control-item.wide {
   min-width: 220px;
+}
+
+/* In the left column every control takes the column's width. */
+.scope-toolbar .control-item,
+.scope-toolbar .control-item.wide {
+  min-width: 0;
+  width: 100%;
+}
+
+.scope-toolbar app-custom-select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.scope-toolbar .mini-toggle {
+  display: flex;
+}
+
+.scope-toolbar .mini-btn {
+  flex: 1;
 }
 
 .control-label {
@@ -297,8 +315,7 @@
 }
 
 .search-box {
-  flex: 1;
-  min-width: 190px;
+  flex: none;
 }
 
 .search-input-wrap {
@@ -330,6 +347,7 @@
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+  margin-bottom: 16px;
 }
 
 .view-tab {
@@ -367,7 +385,54 @@
 .content-area {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+}
+
+/* KPI tiles and the driver pickers sit above the cards. */
+.content-area > .kpi-grid,
+.content-area > .driver-toolbar {
+  margin-bottom: 14px;
+}
+
+/* Tables and graphs inside a card drop their own frame: the card is the frame. */
+app-editor-section .table-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+app-editor-section .empty-panel {
+  background: transparent;
+  border: none;
+}
+
+app-editor-section app-elo-history-graph ::ng-deep .graphs-container {
+  margin: 8px 0 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* The card title already names the graph. */
+app-editor-section app-elo-history-graph ::ng-deep .graphs-section-title {
+  display: none;
+}
+
+app-editor-section app-elo-simulator ::ng-deep .sim-controls-card,
+app-editor-section app-elo-simulator ::ng-deep .sim-results-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 8px 0 0;
+}
+
+app-editor-section app-elo-simulator ::ng-deep .sim-results-card {
+  border-top: 1px solid rgba(56, 189, 248, 0.18);
+  padding-top: 16px;
 }
 
 .kpi-grid {
@@ -589,12 +654,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
-}
-
-.split-ledgers {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 16px;
 }
 
 .drawer-row td {

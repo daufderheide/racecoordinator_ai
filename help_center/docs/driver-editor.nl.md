@@ -12,6 +12,19 @@ De Coureureditor combineert het selecteren en bewerken van coureurs in één ove
 - **Wijzigingen opslaan**: Door op het icoon **Klaar met bewerken** (vinkje) te klikken, worden de wijzigingen gevalideerd, opgeslagen op de server en keert de editor terug naar de alleen-lezen modus.
 - **Wijzigingen verwerpen**: Als u de editor verlaat met niet-opgeslagen wijzigingen, vraagt het bevestigingsvenster om akkoord. Bij verwerpen keren alle gegevens terug naar de laatst opgeslagen versie.
 
+### De weg vinden {: #section-menu }
+
+De Coureureditor werkt net als de [Race-editor](race-editor.md): de naam van de coureur, de opgeslagen coureurs en een onderdelenmenu staan in de linkerkolom, en de instellingen zijn kaarten aan de rechterkant, in twee groepen:
+
+- **Coureur:** Profiel, Labels en Clubsync.
+- **Geluiden:** Persoonlijke Ronde Geluiden, Race ronde geluiden, Algemeen / Baan Beste Ronde Geluiden en Evenement Geluiden.
+
+Elke kaart toont in de kop een samenvatting van één regel, bijvoorbeeld hoeveel van de geluiden aan staan ("3 van 5 aan"). Klik op de kop van een kaart om die open of dicht te klappen. Klik op een onderdeel in het menu om het te openen en ernaartoe te scrollen; het vak **Onderdeel zoeken** filtert het menu.
+
+De lijst **Opgeslagen coureurs** onder de naam toont al uw coureurs. Klik op een coureur om die te openen; heeft u niet-opgeslagen wijzigingen, dan wordt u eerst iets gevraagd. Bij meer dan zes coureurs verschijnt een filtervak, en de lijst klapt net als het onderdelenmenu in tot één regel.
+
+Met de knop **«** bovenaan de linkerkolom klapt u die in tot een smalle strook, zodat de kaarten de volle breedte krijgen; **»** haalt hem terug. Elke editor met een onderdelenmenu onthoudt deze keuze.
+
 ## Werkbalkacties
 
 De bovenste werkbalk biedt de volgende opties:
@@ -22,13 +35,13 @@ De bovenste werkbalk biedt de volgende opties:
 - **Bewerken / Klaar**: Schakelt tussen alleen-lezen modus en bewerkingsmodus (sneltoets: Cmd/Ctrl+E).
 - **Coureurs importeren**: Opent het dialoogvenster om coureurprofielen, avatars en audio-instellingen te importeren uit externe bestanden.
 - **Coureurs exporteren**: Opent het dialoogvenster om coureurs en hun bijbehorende audio- en avatarbestanden te exporteren naar een downloadbaar ZIP-archief in CSV-, Excel- of JSON-formaat.
-- **Alles uitvouwen / samenvouwen**: Vouwt alle accordeonsecties in één keer uit of samen.
+- **Alles uitvouwen / samenvouwen**: Klapt alle kaarten in één keer open of dicht.
 - **Coureur verwijderen**: Verwijdert het geselecteerde coureurprofiel na bevestiging.
 - **Help (?)**: Start de interactieve rondleiding door de verschillende onderdelen van de editor.
 
 ## Coureurprofiel {: #driver-profile }
 
-Configureer de visuele identiteit, namen en classificatielabels van de coureur:
+De naam van de coureur staat bovenaan de linkerkolom; de kaart **Profiel** bevat de avatar en de bijnaam, en de kaart **Labels** de coureur-labels:
 
 - **Avatar**: Kies een afbeelding of pictogram voor de coureur. Klik in de bewerkingsmodus op de avatar-kiezer om een afbeelding te uploaden of een bestaand bestand te kiezen.
 - **Naam**: De volledige officiële naam van de coureur zoals getoond op scoreborden en rapporten.
@@ -38,7 +51,7 @@ Configureer de visuele identiteit, namen en classificatielabels van de coureur:
 
 ## Club Sync-ID {: #club-sync-id }
 
-Elke opgeslagen coureur heeft een **Club Sync-ID**: een globale ID die met zijn races meereist als je club zijn ELO-ratings synchroniseert. Elke pc geeft zijn eigen coureurs een eigen ID. Dezelfde persoon op twee pc's heeft dus twee ID's, en Club Sync voegt ze nooit alleen op naam samen.
+De kaart **Clubsync** toont de **Club Sync-ID** van de coureur. Elke opgeslagen coureur heeft er een: een globale ID die met zijn races meereist als je club zijn ELO-ratings synchroniseert. Elke pc geeft zijn eigen coureurs een eigen ID. Dezelfde persoon op twee pc's heeft dus twee ID's, en Club Sync voegt ze nooit alleen op naam samen.
 
 - **Kopiëren**: kopieert de ID, om op een andere pc van je club te plakken.
 - **Coureur van een andere pc koppelen** (directors, met Club Sync aan): plak de ID van dezelfde coureur van de andere pc en klik **Controleren**. RC AI laat zien van wie die ID is; klik **Koppelen** om er één coureur van te maken. De koppeling gaat met de volgende sync of het volgende USB-bestand naar alle pc's van de club.
@@ -48,31 +61,31 @@ De ID is geen wachtwoord: hij staat ook in de gesynchroniseerde racebestanden. A
 
 ## Audiomeldingen & Geluiden {: #audio-callouts-sounds }
 
-Configureer aangepaste geluidseffecten of TTS-meldingen voor deze coureur. Elke audioslot biedt keuze uit **Vooraf ingesteld geluid**, **Tekst-naar-spraak (TTS)**, **Audioset** (voor brandstofniveaus) of **Geen** (gedempt).
+Configureer aangepaste geluidseffecten of TTS-meldingen voor deze coureur. De groep **Geluiden** heeft vier kaarten; elke kop telt hoeveel van de geluiden aan staan. Kies in de bewerkingsmodus **Alles op Geen zetten** om alle audio-slots van de coureur in één keer te dempen en gebruik **Ongedaan maken** om eerdere instellingen in één stap te herstellen:
 
 ### Wat is een vooraf ingesteld geluid (Preset Sound)? {: #preset-sound }
 
 **Vooraf ingesteld geluid (Preset Sound)** speelt **elk willekeurig los geluidsbestand uit Assetbeheer** af — zowel de standaard meegeleverde geluiden (zoals `Beep`, `Driveby` of `Cheer`) **als** eigen geüploade `.wav`-, `.mp3`- of `.ogg`-bestanden in Assetbeheer (of rechtstreeks naar de audiokiezer gesleept).
 
-### Persoonlijke rondegeluiden {: #personal-lap-sounds }
+### Persoonlijke Ronde Geluiden {: #personal-lap-sounds }
 
 - **Rondemelding**: Wordt afgespeeld bij het voltooien van een standaardronde wanneer er geen prioriteitsrecord is.
 - **Persoonlijk ronderecord**: Wordt afgespeeld wanneer de coureur zijn beste ronde van de huidige sessie rijdt.
 
-### Race- en manche-rondegeluiden {: #race-lap-sounds }
+### Race- en heat-rondegeluiden {: #race-lap-sounds }
 
 - **Race ronderecord**: Wordt afgespeeld wanneer de coureur de snelste ronde van de actieve race rijdt.
 - **Baanvak ronderecord in race**: Wordt afgespeeld wanneer de coureur de snelste ronde op zijn baanvak neerzet.
-- **Manche ronderecord**: Wordt afgespeeld bij de snelste ronde in de huidige manche.
+- **Heat ronderecord**: Wordt afgespeeld bij de snelste ronde in de huidige heat.
 - **Nieuwe raceleider**: Wordt afgespeeld wanneer de coureur de leiding in het algemeen klassement overneemt.
-- **Nieuwe mancheleider**: Wordt afgespeeld wanneer de coureur de leiding in de manche pakt.
+- **Nieuwe heatleider**: Wordt afgespeeld wanneer de coureur de leiding in de heat pakt.
 
-### Algemene ronderecordgeluiden {: #overall-best-lap-sounds }
+### Algemeen / Baan Beste Ronde Geluiden {: #overall-best-lap-sounds }
 
 - **Algemeen baanrecord**: Wordt afgespeeld wanneer de coureur het all-time baanrecord verbreekt.
 - **Algemeen baanvakrecord**: Wordt afgespeeld wanneer de coureur het all-time record voor een specifiek baanvak verbreekt.
 
-### Event- en strafgeluiden {: #event-sounds }
+### Evenement Geluiden {: #event-sounds }
 
 - **Pitstraat in**: Wordt afgespeeld wanneer de coureur de pitstraat binnenrijdt om bij te tanken.
 - **Brandstofniveau**: Gesproken waarschuwingen of geluiden voor brandstofniveaus (bv. Waarschuwing, Laag, Leeg, Vol).

@@ -1,4 +1,20 @@
 @import '../shared/shared-manager-layout.css';
+@import '../shared/editor-card-layout.css';
+
+/* Left column: the Library list, storage use, upload and the new-set buttons. */
+.asset-side-panel {
+  gap: 14px;
+  padding-top: 16px;
+  padding-right: 6px;
+}
+
+.asset-side-panel > * {
+  flex-shrink: 0;
+}
+
+.asset-side-panel app-editor-saved-list {
+  margin-bottom: 0;
+}
 
 /* Stats Panel Specifics */
 .panel-header {
@@ -242,63 +258,22 @@
   border-color: #38bdf8;
 }
 
-/* Library Panel Specifics */
-.library-header {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  border-bottom: 2px solid rgba(56, 189, 248, 0.5);
-  padding-bottom: 10px;
-  margin-bottom: 15px;
+/* Right column: the band with the type and count, then the toolbar. */
+.library-band,
+.library-band:first-child {
+  margin-top: 0;
 }
 
-.library-header span {
-  font-size: 3rem;
-  color: #f8fafc;
-  font-weight: 700;
-}
-
-.library-controls {
+.library-toolbar {
   display: flex;
   align-items: center;
-  gap: 20px;
-}
-
-.filter-tabs {
-  display: flex;
-  background: rgba(15, 23, 42, 0.6);
-  padding: 4px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.tab {
-  padding: 8px 16px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #94a3b8;
-  cursor: pointer;
-  border-radius: 6px;
-  transition: all 0.2s;
-}
-
-.tab:hover {
-  color: #f1f5f9;
-}
-
-.tab.active {
-  background: #38bdf8;
-  color: #0f172a;
-}
-
-.filter-bar-container {
-  margin-bottom: 20px;
-  display: flex;
-  justify-content: flex-end;
+  gap: 16px;
+  margin-bottom: 18px;
 }
 
 .filter-input {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   max-width: 771px;
   background: rgba(15, 23, 42, 0.4);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -907,4 +882,57 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Sound tiles: the preview area is one big play / stop button. */
+.sound-preview-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 50%;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.sound-preview-btn .material-icons {
+  font-size: 32px;
+}
+
+.sound-preview-btn:hover {
+  background: rgba(56, 189, 248, 0.22);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+  transform: scale(1.06);
+}
+
+.sound-preview-btn.playing {
+  color: #ffffff;
+  background: #0284c7;
+  border-color: #38bdf8;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
+}
+
+.sound-set-badge {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #0f172a;
+  background: #38bdf8;
+  border-radius: 6px;
 }

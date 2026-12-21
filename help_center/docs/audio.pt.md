@@ -42,13 +42,14 @@ O motor de áudio divide os sons em dois canais independentes:
 
 ## O Sistema de Prioridades
 
-Para lidar com eventos simultâneos, o Race Coordinator AI utiliza uma hierarquia com 4 níveis de prioridade:
+Para lidar com eventos simultâneos, o Race Coordinator AI utiliza uma hierarquia com 5 níveis de prioridade:
 
 ### Níveis de Prioridade
 
 | Nível | Peso | Eventos Típicos | Comportamento em Conflito |
 | :--- | :---: | :--- | :--- |
-| **`urgent`** (Urgente) | 4 | Bandeira amarela, manga concluída, corrida terminada, falsa partida, tempo mínimo por volta, volta de drift, paragem nas boxes, alertas de combustível (aviso, crítico, vazio), contagem de partida verde / PARTIDA (`audio.countdown`), **Bandeira branca / Última volta** (`audio.laps_left` com voltas restantes <= 1, ex.: "Última volta" ou 0 restantes "Líder terminou") e **Tempo crítico restante** (`audio.seconds_left` com segundos restantes <= 5s, ex.: "Restam 3 segundos / Bandeira branca - termine a sua volta"). | **Interrompe** imediatamente avisos de menor prioridade. Se já houver um aviso urgente a falar, os novos avisos urgentes entram na **Fila Urgente** em vez de serem descartados. Ignora a pausa de cadência de imediato. |
+| **`critical`** (Crítica) | 5 | Infração de tempo mínimo por volta (`audio.min_lap_time`). | **Interrompe** imediatamente avisos `urgent` e qualquer prioridade inferior (incluindo bandeira amarela). Quando **Pausar no tempo mínimo por volta** pausa a corrida automaticamente, este áudio suprime `audio.yellowflag` para evitar que ambos toquem. Ignora a pausa de cadência de imediato. |
+| **`urgent`** (Urgente) | 4 | Bandeira amarela, manga concluída, corrida terminada, falsa partida, volta de drift, paragem nas boxes, alertas de combustível (aviso, crítico, vazio), contagem de partida verde / PARTIDA (`audio.countdown`), **Bandeira branca / Última volta** (`audio.laps_left` com voltas restantes <= 1, ex.: "Última volta" ou 0 restantes "Líder terminou") e **Tempo crítico restante** (`audio.seconds_left` com segundos restantes <= 5s, ex.: "Restam 3 segundos / Bandeira branca - termine a sua volta"). | **Interrompe** imediatamente avisos de menor prioridade. Se já houver um aviso urgente a falar, os novos avisos urgentes entram na **Fila Urgente** em vez de serem descartados. Ignora a pausa de cadência de imediato. |
 | **`high`** (Alta) | 3 | Recorde absoluto da pista, recorde da calha, novo líder da corrida, melhor volta da corrida, **Tempo de manga / Segundos restantes** (`audio.seconds_left` com segundos restantes > 5s ou decorridos, ex.: 15s, 30s, 60s), **Metade da manga** (`audio.seconds_left.halfway`). | **Interrompe** avisos de prioridade `normal` ou `low`. Ultrapassa a pausa de cadência se o canal de voz estiver livre. Ao entrar na fila, caso um aviso de prioridade igual ou superior esteja a falar, entra na **Fila Sequencial de Avisos** para tocar após a voz ativa em vez de ser descartado. |
 | **`normal`** (Normal) | 2 | Contagem de voltas do líder / Voltas restantes (`audio.laps_left` com voltas restantes > 1 ou decorridas, ex.: "Restam 10 voltas"), Segundos restantes para início automático (`audio.auto_start`, ex.: "A manga começa em 30 segundos"), Segundos restantes para avanço automático (`audio.auto_advance`), melhor volta da manga, melhor volta da calha na corrida, novo líder da manga, recorde pessoal do piloto (em modo TTS). | **Interrompe** avisos de prioridade `low`. Pode ser enfileirado na fila sequencial ou descartado se um aviso sem fila chegar enquanto um aviso `urgent`, `high` ou outro aviso `normal` estiver ativo. |
 | **`low`** (Baixa) | 1 | Som de volta padrão do piloto (em modo TTS). | Toca apenas se o canal de voz estiver livre. Pode ser enfileirado com desduplicação automática por piloto/calha para que em voltas rápidas apenas o tempo mais recente seja anunciado. É **interrompido** imediatamente se surgir qualquer aviso de nível superior. |
@@ -187,7 +188,7 @@ As seguintes tabelas detalham todos os eventos de áudio no Race Coordinator AI,
 | **Manga Terminada** | `audio.heat_over` | **Aviso de Voz** | `urgent` (Peso 4) | `flag`: Toca no Ecrã Principal (se houver widget de bandeira) e em todos os Postos de Piloto. |
 | **Segundos Restantes para Avanço Automático** | `audio.auto_advance` | **Aviso de Voz** / Conjunto de Áudio (Padrão: TTS) | `normal` (Peso 2) | `timer`: Toca no Ecrã Principal (se houver widget de cronómetro) e em todos os Postos de Piloto. |
 | **Corrida Terminada** | `audio.race_over` | **Aviso de Voz** | `urgent` (Peso 4) | `flag`: Toca no Ecrã Principal (se houver widget de bandeira) e em todos os Postos de Piloto. |
-| **Tempo Mínimo por Volta** | `audio.min_lap_time` | **Aviso de Voz** | `urgent` (Peso 4) | `lane-view`: Toca no Ecrã Principal e no Posto de Piloto dessa calha/piloto. |
+| **Tempo Mínimo por Volta** | `audio.min_lap_time` | **Aviso de Voz** | `critical` (Peso 5) | `lane-view`: Toca no Ecrã Principal e no Posto de Piloto dessa calha/piloto. Sobrepõe-se a `audio.yellowflag` e suprime-o quando **Pausar no tempo mínimo por volta** pausa automaticamente a corrida. |
 
 ---
 

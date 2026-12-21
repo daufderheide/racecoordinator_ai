@@ -26,7 +26,8 @@ export interface RaceEditorSummaryContext {
 
 const SEP = " · ";
 
-const ROTATION_KEYS: Record<string, string> = {
+/** The translation key of each heat rotation (also used on the overview cards). */
+export const ROTATION_KEYS: Record<string, string> = {
   RoundRobin: "RE_ROTATION_ROUND_ROBIN",
   FriendlyRoundRobin: "RE_ROTATION_FRIENDLY_ROUND_ROBIN",
   EuropeanRoundRobin: "RE_ROTATION_EUROPEAN_ROUND_ROBIN",

@@ -94,13 +94,15 @@ async function openImportDialog(page: Page, preview: object) {
   );
 
   await page.locator(".setup-menu-item").first().click();
-  await page.locator(".setup-menu-dropdown-item").nth(1).click();
-  const history = page.locator(
-    "app-race-history-dialog .race-history-container",
-  );
-  await expect(history).toBeVisible();
+  await page.locator('[data-testid="menu-race-history"]').click();
+  // Race History is a page now; its title bar's Import button feeds this
+  // hidden file input.
+  await expect(page).toHaveURL(/\/race-history/);
+  await expect(
+    page.locator("app-race-history .race-history-page"),
+  ).toBeVisible();
 
-  await history.locator('input[type="file"]').setInputFiles({
+  await page.locator("#race-history-package-input").setInputFiles({
     name: "race.rcpack",
     mimeType: "application/zip",
     buffer: Buffer.from("PK"),

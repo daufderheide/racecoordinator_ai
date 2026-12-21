@@ -35,6 +35,7 @@ import {
   MOCK_TRACKS,
 } from "@app/testing/data/tracks_data";
 import { GuideStepTestHelper } from "@app/testing/guide-step-test.helper";
+import { provideMockAuthService } from "@app/testing/mock-auth.service";
 import {
   mockAnalyticsService,
   mockRouter,
@@ -57,6 +58,7 @@ import {
   RaceEditorComponent,
 } from "./race-editor.component";
 import { buildRaceEditorContext } from "./race-editor-assistant.helper";
+import { RaceEditorExportHelper } from "./race-editor-export.helper";
 import { RaceEditorNavHelper } from "./race-editor-nav.helper";
 import { RaceEditorUiHelper } from "./race-editor-ui.helper";
 import { RaceEditorHarness } from "./testing/race-editor.harness";
@@ -106,6 +108,7 @@ describe("RaceEditorComponent", () => {
     TestBed.configureTestingModule({
       imports: [FormsModule, RaceEditorComponent, TranslatePipe],
       providers: [
+        provideMockAuthService(),
         { provide: DataService, useValue: createRaceEditorDataServiceMock() },
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
@@ -170,32 +173,62 @@ describe("RaceEditorComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  it("should map the race format conflict choices to import resolutions", () => {
-    const resolve = spyOn(component, "onResolveConfigConflict");
-    component.onFormatConflictChoice("USE_MINE");
-    component.onFormatConflictChoice("SAVE_COPY");
-    component.onFormatConflictChoice("REPLACE_MINE");
-    expect(resolve.calls.allArgs()).toEqual([
-      ["CANCEL"],
-      ["AUTO_RENAME"],
-      ["OVERWRITE"],
-    ]);
+  it("should render the race editor without an overview page and use Race Name label", () => {
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector("app-entity-overview")).toBeNull();
+    expect(el.querySelector("#overview-back-btn")).toBeNull();
+    expect(el.querySelector(".content-split")).not.toBeNull();
+    const labelEl = el.querySelector("#race-name-section .section-label");
+    expect(labelEl?.textContent?.trim()).toBe("RE_FORMAT_NAME");
+    expect(enJson.RE_FORMAT_NAME).toBe("Race Name");
+    expect(deJson.RE_FORMAT_NAME).toBe("Rennname");
+    expect(esJson.RE_FORMAT_NAME).toBe("Nombre de Carrera");
+    expect(frJson.RE_FORMAT_NAME).toBe("Nom de la Course");
+    expect(itJson.RE_FORMAT_NAME).toBe("Nome Gara");
+    expect(nlJson.RE_FORMAT_NAME).toBe("Racenaam");
+    expect(ptJson.RE_FORMAT_NAME).toBe("Nome da Corrida");
   });
 
-  it("should show the shared race format conflict popup instead of the unstyled one", () => {
-    component.showConfigConflictModal = true;
-    component.configConflictExistingName = "Club Sprint";
-    component.configConflictSuggestedName = "Club Sprint (1)";
+  it("should only allow import in view mode and allow export in both view and edit modes", () => {
+    dataService.getRaces.and.returnValue(of(MOCK_RACES));
     fixture.detectChanges();
-    const el = fixture.nativeElement as HTMLElement;
-    expect(
-      el.querySelector("app-format-conflict-modal .fcm-dialog"),
-    ).toBeTruthy();
-    // only the shared popup is left
-    expect(el.querySelectorAll("#config-conflict-modal-content").length).toBe(
-      1,
-    );
-    expect(el.querySelector(".modal-backdrop")).toBeNull();
+
+    const triggerSpy = spyOn(RaceEditorExportHelper, "triggerImport");
+    const exportSpy = spyOn(RaceEditorExportHelper, "exportRaceConfig");
+    const fileSpy = spyOn(RaceEditorExportHelper, "handleFileSelected");
+
+    component.selectedRace = MOCK_RACES[0];
+    component.isEditMode = false;
+    component.isSaving = false;
+    fixture.detectChanges();
+
+    const importBtn = fixture.nativeElement.querySelector(
+      "#import-btn",
+    ) as HTMLButtonElement;
+    const exportBtn = fixture.nativeElement.querySelector(
+      "#export-btn",
+    ) as HTMLButtonElement;
+    expect(importBtn.disabled).toBeFalse();
+    expect(exportBtn.disabled).toBeFalse();
+
+    component.onImportRaceConfig();
+    expect(triggerSpy).toHaveBeenCalledTimes(1);
+    component.onExportRaceConfig();
+    expect(exportSpy).toHaveBeenCalledTimes(1);
+
+    component.isEditMode = true;
+    fixture.detectChanges();
+    expect(importBtn.disabled).toBeTrue();
+    expect(exportBtn.disabled).toBeFalse();
+
+    component.onImportRaceConfig();
+    component.onConfigFileSelected({} as Event);
+    expect(triggerSpy).toHaveBeenCalledTimes(1);
+    expect(fileSpy).not.toHaveBeenCalled();
+
+    component.onExportRaceConfig();
+    expect(exportSpy).toHaveBeenCalledTimes(2);
   });
 
   it("should render page container without hardcoded transform scaling", () => {
@@ -2697,28 +2730,27 @@ describe("RaceEditorComponent", () => {
   describe("Guided Help", () => {
     it("should return complete guided help steps in expected order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(19);
+      expect(steps.length).toBe(18);
       expect(steps[0].title).toBe("RE_HELP_WELCOME_TITLE");
       expect(steps[1].selector).toBe("#editor-object-nav");
       expect(steps[2].selector).toBe("#edit-track-btn");
       expect(steps[2].highlightTargetId).toBe("toolbar-container");
       expect(steps[2].highlightSelector).toBe(".toolbar-container");
       expect(steps[3].selector).toBe("#race-config-panel");
-      expect(steps[4].selector).toBe("#race-editor-nav");
-      expect(steps[5].selector).toBe("#general-section");
-      expect(steps[6].selector).toBe("#heats-section");
-      expect(steps[11].selector).toBe("#scoring-section");
-      expect(steps[12].selector).toBe("#points-scoring-section");
-      expect(steps[7].selector).toBe("#group-section");
-      expect(steps[10].selector).toBe("#start-method-section");
-      expect(steps[8].selector).toBe("#team-options-section");
-      expect(steps[9].selector).toBe("#crash-and-learn-section");
-      expect(steps[16].selector).toBe("#media-images-section");
-      expect(steps[17].selector).toBe("#media-audio-section");
-      expect(steps[18].selector).toBe("#tech-flags-section");
-      expect(steps[14].selector).toBe("#analog-fuel-section");
-      expect(steps[15].selector).toBe("#digital-fuel-outer-section");
-      expect(steps[13].selector).toBe("#season-points-section");
+      expect(steps[4].selector).toBe("#general-section");
+      expect(steps[5].selector).toBe("#heats-section");
+      expect(steps[10].selector).toBe("#scoring-section");
+      expect(steps[11].selector).toBe("#points-scoring-section");
+      expect(steps[6].selector).toBe("#group-section");
+      expect(steps[9].selector).toBe("#start-method-section");
+      expect(steps[7].selector).toBe("#team-options-section");
+      expect(steps[8].selector).toBe("#crash-and-learn-section");
+      expect(steps[15].selector).toBe("#media-images-section");
+      expect(steps[16].selector).toBe("#media-audio-section");
+      expect(steps[17].selector).toBe("#tech-flags-section");
+      expect(steps[13].selector).toBe("#analog-fuel-section");
+      expect(steps[14].selector).toBe("#digital-fuel-outer-section");
+      expect(steps[12].selector).toBe("#season-points-section");
     });
 
     it("should expand corresponding sections when executing onEnter hooks", () => {
@@ -2738,46 +2770,46 @@ describe("RaceEditorComponent", () => {
       component.sectionsExpanded.media_audio = false;
 
       const steps = component.getHelpSteps();
-      steps[5].onEnter!();
+      steps[4].onEnter!();
       expect(component.sectionsExpanded.general).toBeTrue();
 
-      steps[6].onEnter!();
+      steps[5].onEnter!();
       expect(component.sectionsExpanded.heats).toBeTrue();
 
-      steps[11].onEnter!();
+      steps[10].onEnter!();
       expect(component.sectionsExpanded.scoring).toBeTrue();
 
-      steps[12].onEnter!();
+      steps[11].onEnter!();
       expect(component.sectionsExpanded.points_scoring).toBeTrue();
 
-      steps[7].onEnter!();
+      steps[6].onEnter!();
       expect(component.sectionsExpanded.groups).toBeTrue();
 
-      steps[10].onEnter!();
+      steps[9].onEnter!();
       expect(component.sectionsExpanded.start_method).toBeTrue();
 
-      steps[8].onEnter!();
+      steps[7].onEnter!();
       expect(component.sectionsExpanded.team).toBeTrue();
 
-      steps[9].onEnter!();
+      steps[8].onEnter!();
       expect(component.sectionsExpanded.crash_and_learn).toBeTrue();
 
-      steps[16].onEnter!();
+      steps[15].onEnter!();
       expect(component.sectionsExpanded.media_images).toBeTrue();
 
-      steps[17].onEnter!();
+      steps[16].onEnter!();
       expect(component.sectionsExpanded.media_audio).toBeTrue();
 
-      steps[18].onEnter!();
+      steps[17].onEnter!();
       expect(component.sectionsExpanded.tech_flags).toBeTrue();
 
-      steps[14].onEnter!();
+      steps[13].onEnter!();
       expect(component.sectionsExpanded.fuel_analog).toBeTrue();
 
-      steps[15].onEnter!();
+      steps[14].onEnter!();
       expect(component.sectionsExpanded.fuel_digital).toBeTrue();
 
-      steps[13].onEnter!();
+      steps[12].onEnter!();
       expect(component.sectionsExpanded.season_points).toBeTrue();
     });
 
@@ -2788,17 +2820,16 @@ describe("RaceEditorComponent", () => {
       const calledSteps = (
         helpService.startGuide as jasmine.Spy
       ).calls.mostRecent().args[0];
-      expect(calledSteps.length).toBe(19);
+      expect(calledSteps.length).toBe(18);
       expect(calledSteps[0].title).toBe("RE_HELP_WELCOME_TITLE");
       expect(calledSteps[1].selector).toBe("#editor-object-nav");
       expect(calledSteps[2].selector).toBe("#edit-track-btn");
       expect(calledSteps[3].selector).toBe("#race-config-panel");
-      expect(calledSteps[4].selector).toBe("#race-editor-nav");
-      expect(calledSteps[5].selector).toBe("#general-section");
-      expect(calledSteps[12].selector).toBe("#points-scoring-section");
-      expect(calledSteps[9].selector).toBe("#crash-and-learn-section");
-      expect(calledSteps[18].selector).toBe("#tech-flags-section");
-      expect(calledSteps[13].selector).toBe("#season-points-section");
+      expect(calledSteps[4].selector).toBe("#general-section");
+      expect(calledSteps[11].selector).toBe("#points-scoring-section");
+      expect(calledSteps[8].selector).toBe("#crash-and-learn-section");
+      expect(calledSteps[17].selector).toBe("#tech-flags-section");
+      expect(calledSteps[12].selector).toBe("#season-points-section");
     });
 
     it("should verify that all guide step DOM targets exist in the component DOM", () => {
@@ -3811,6 +3842,61 @@ describe("RaceEditorComponent", () => {
       });
     });
 
+    it("should mute all race audio slots in one undoable edit via Set All to None", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+
+      component.editingRace.audio_slots = {
+        "audio.yellowflag": { type: "preset", url: "sound1" },
+        "audio.min_lap_time": { type: "tts", text: "Lap too fast" },
+      };
+      component.originalRace = JSON.parse(
+        JSON.stringify(component.editingRace),
+      );
+      component.undoManager.initialize(component.editingRace);
+      component.sectionsExpanded.media_audio = true;
+      component.isEditMode = false;
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector("#race-set-all-audio-none"),
+      ).toBeNull();
+
+      component.isEditMode = true;
+      fixture.detectChanges();
+
+      const btn = fixture.nativeElement.querySelector(
+        "#race-set-all-audio-none",
+      ) as HTMLButtonElement;
+      expect(btn).not.toBeNull();
+      expect(btn.disabled).toBeFalse();
+
+      const undoCountBefore = component.undoManager.undoStackCount;
+      btn.click();
+      fixture.detectChanges();
+
+      expect(component.undoManager.undoStackCount).toBe(undoCountBefore + 1);
+      for (const def of component.audioSlotDefs) {
+        expect(component.editingRace.audio_slots[def.slot].type)
+          .withContext(def.slot)
+          .toBe("none");
+      }
+      expect(component.editingRace.audio_slots["audio.yellowflag"].url).toBe(
+        "sound1",
+      );
+      expect(component.editingRace.audio_slots["audio.min_lap_time"].text).toBe(
+        "Lap too fast",
+      );
+      expect(btn.disabled).toBeTrue();
+
+      component.undoManager.undo();
+      fixture.detectChanges();
+      expect(component.editingRace.audio_slots["audio.yellowflag"].type).toBe(
+        "preset",
+      );
+      expect(btn.disabled).toBeFalse();
+    }));
+
     it("should set defaultRaceName and focus name input when isNew is true", fakeAsync(() => {
       activatedRoute.snapshot.queryParamMap.get.and.callFake((key: string) => {
         if (key === "id") return "r1";
@@ -4579,6 +4665,83 @@ describe("RaceEditorComponent", () => {
             )
             .toBeGreaterThan(0);
         });
+      });
+    });
+
+    describe("scoring dropdown localization", () => {
+      const i18nFiles = [
+        { lang: "en", json: enJson },
+        { lang: "de", json: deJson },
+        { lang: "es", json: esJson },
+        { lang: "fr", json: frJson },
+        { lang: "it", json: itJson },
+        { lang: "nl", json: nlJson },
+        { lang: "pt", json: ptJson },
+      ];
+
+      it("should translate all scoring select options using translation keys instead of hardcoded English", () => {
+        component.editingRace = deepCopy(MOCK_RACES[0]);
+        component.sectionsExpanded.scoring = true;
+        fixture.detectChanges();
+
+        const getOptions = (selectId: string) =>
+          Array.from(
+            fixture.nativeElement.querySelectorAll(
+              `#${selectId} app-custom-option`,
+            ),
+          ).map((el: any) => el.textContent?.trim());
+
+        expect(getOptions("heat-ranking-select")).toEqual([
+          "RE_LAP_COUNT",
+          "SS_BONUS_FASTEST_LAP",
+          "DR_HEADER_TOTAL",
+        ]);
+        expect(getOptions("finish-method-select")).toEqual([
+          "RE_FINISH_METHOD_LAP",
+          "RE_FINISH_METHOD_TIMED",
+        ]);
+        expect(getOptions("overall-ranking-select")).toEqual([
+          "RE_LAP_COUNT",
+          "SS_BONUS_FASTEST_LAP",
+          "DR_HEADER_TOTAL",
+          "UE_INSPECTOR_HEAT_LIST_SUMMARY_COL_AVG_LAP",
+          "RE_OR_POINTS",
+        ]);
+        expect(getOptions("overall-tiebreaker-select")).toEqual([
+          "RE_ORT_LAP_COUNT",
+          "RE_TIEBREAKER_FASTEST_LAP",
+          "RE_TIEBREAKER_MEDIAN_LAP",
+          "RE_TIEBREAKER_AVERAGE_LAP",
+          "DR_HEADER_TOTAL",
+        ]);
+      });
+
+      it("should define all scoring dropdown translation keys across all 7 languages", () => {
+        const keys = [
+          "RE_LAP_COUNT",
+          "SS_BONUS_FASTEST_LAP",
+          "DR_HEADER_TOTAL",
+          "RE_FINISH_METHOD_LAP",
+          "RE_FINISH_METHOD_TIMED",
+          "UE_INSPECTOR_HEAT_LIST_SUMMARY_COL_AVG_LAP",
+          "RE_OR_POINTS",
+          "RE_ORT_LAP_COUNT",
+          "RE_TIEBREAKER_FASTEST_LAP",
+          "RE_TIEBREAKER_MEDIAN_LAP",
+          "RE_TIEBREAKER_AVERAGE_LAP",
+        ];
+
+        for (const key of keys) {
+          for (const { lang, json } of i18nFiles) {
+            const langData = json as Record<string, string>;
+            expect(langData[key])
+              .withContext(`Missing ${key} in ${lang}.json`)
+              .toBeDefined();
+            expect(langData[key].trim().length)
+              .withContext(`Empty ${key} in ${lang}.json`)
+              .toBeGreaterThan(0);
+          }
+        }
       });
     });
   });

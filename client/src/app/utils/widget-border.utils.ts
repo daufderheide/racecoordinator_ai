@@ -67,6 +67,14 @@ const DEFAULT_BORDER_CONFIG: WidgetBorderConfig = {
   borderRadius: 4,
 };
 
+const LANE_COLUMN_BORDER_CONFIG: WidgetBorderConfig = {
+  showBorder: true,
+  borderStyle: "solid",
+  borderColor: "",
+  borderWidth: 1,
+  borderRadius: 8,
+};
+
 const WIDGET_BORDER_DEFAULTS_MAP: Record<string, WidgetBorderConfig> = {
   timer: {
     showBorder: true,
@@ -82,55 +90,14 @@ const WIDGET_BORDER_DEFAULTS_MAP: Record<string, WidgetBorderConfig> = {
     borderWidth: 2,
     borderRadius: 8,
   },
-  "lane-column": {
-    showBorder: true,
-    borderStyle: "solid",
-    borderColor: "",
-    borderWidth: 1,
-    borderRadius: 8,
-  },
-  "average-score": {
-    showBorder: true,
-    borderStyle: "solid",
-    borderColor: "",
-    borderWidth: 1,
-    borderRadius: 8,
-  },
-  "drift-indicator": {
-    showBorder: true,
-    borderStyle: "solid",
-    borderColor: "",
-    borderWidth: 1,
-    borderRadius: 8,
-  },
-  "min-lap-time-indicator": {
-    showBorder: true,
-    borderStyle: "solid",
-    borderColor: "",
-    borderWidth: 1,
-    borderRadius: 8,
-  },
-  "last-lap-time-indicator": {
-    showBorder: true,
-    borderStyle: "solid",
-    borderColor: "",
-    borderWidth: 1,
-    borderRadius: 8,
-  },
-  "overall-last-lap-time-indicator": {
-    showBorder: true,
-    borderStyle: "solid",
-    borderColor: "",
-    borderWidth: 1,
-    borderRadius: 8,
-  },
-  "step-up-status": {
-    showBorder: true,
-    borderStyle: "solid",
-    borderColor: "",
-    borderWidth: 1,
-    borderRadius: 8,
-  },
+  "lane-column": LANE_COLUMN_BORDER_CONFIG,
+  "average-score": LANE_COLUMN_BORDER_CONFIG,
+  "drift-indicator": LANE_COLUMN_BORDER_CONFIG,
+  "min-lap-time-indicator": LANE_COLUMN_BORDER_CONFIG,
+  "false-start-indicator": LANE_COLUMN_BORDER_CONFIG,
+  "last-lap-time-indicator": LANE_COLUMN_BORDER_CONFIG,
+  "overall-last-lap-time-indicator": LANE_COLUMN_BORDER_CONFIG,
+  "step-up-status": LANE_COLUMN_BORDER_CONFIG,
   image: {
     showBorder: true,
     borderStyle: "solid",

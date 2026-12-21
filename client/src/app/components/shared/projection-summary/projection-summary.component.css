@@ -1,0 +1,44 @@
+.season-summary-container.compact .col-win,
+.season-summary-container.compact .standings-table th.col-win,
+.season-summary-container.compact .standings-table td.col-win {
+  width: 17%;
+  text-align: right;
+  padding-right: 4px;
+  padding-left: 2px;
+}
+
+.season-summary-container.compact .col-podium,
+.season-summary-container.compact .standings-table th.col-podium,
+.season-summary-container.compact .standings-table td.col-podium {
+  width: 21%;
+  text-align: right;
+  padding-right: 4px;
+  padding-left: 2px;
+}
+
+.season-summary-container.compact .col-proj,
+.season-summary-container.compact .standings-table th.col-proj,
+.season-summary-container.compact .standings-table td.col-proj {
+  width: 18%;
+  text-align: right;
+  padding-right: 4px;
+  padding-left: 2px;
+}
+
+.col-win {
+  width: 120px;
+  text-align: right;
+  padding-right: 14px;
+}
+
+.col-podium {
+  width: 130px;
+  text-align: right;
+  padding-right: 14px;
+}
+
+.col-proj {
+  width: 120px;
+  text-align: right;
+  padding-right: 14px;
+}

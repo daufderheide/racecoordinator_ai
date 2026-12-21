@@ -360,7 +360,9 @@
                       diffReview.hasField('urgentQueueTtl') ? null : 'none'
                     "
                   >
-                    <label>{{ "UE_LABEL_URGENT_QUEUE_TTL" | translate }}</label>
+                    <label>{{
+                      "UE_LABEL_URGENT_QUEUE_TIMEOUT" | translate
+                    }}</label>
                     <div class="select-container">
                       <app-custom-select
                         [ngModel]="editingSettings.urgentQueueTtl"

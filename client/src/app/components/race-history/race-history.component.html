@@ -1,0 +1,346 @@
+<div class="page-container race-history-page">
+  <app-editor-title
+    titleKey="RHD_TITLE"
+    [showUndo]="false"
+    [showRedo]="false"
+    [showImport]="canEdit"
+    importTitleKey="RHD_BTN_IMPORT_PACKAGE"
+    [disabledImport]="isImportingPackage"
+    [helpSteps]="getHelpSteps()"
+    (import)="packageFileInput.click()"
+  >
+  </app-editor-title>
+  <input
+    #packageFileInput
+    id="race-history-package-input"
+    type="file"
+    accept=".rcpack,application/zip"
+    style="display: none"
+    (change)="onPackageFileSelected($event)"
+  />
+
+  <div class="content-split">
+    <!-- Left: search and the list of races -->
+    <div
+      id="race-history-panel"
+      class="editor-panel"
+      [class.panel-collapsed]="sidePanelCollapsed"
+    >
+      <app-editor-panel-toggle
+        [(collapsed)]="sidePanelCollapsed"
+      ></app-editor-panel-toggle>
+      <div class="editor-section fixed-header race-history-search">
+        <label class="section-label" for="race-history-search">{{
+          "ELO_EXPLORER_LABEL_SEARCH" | translate
+        }}</label>
+        <div class="search-input-wrapper">
+          <span class="material-icons search-icon" aria-hidden="true"
+            >search</span
+          >
+          <input
+            id="race-history-search"
+            type="text"
+            class="search-input"
+            [(ngModel)]="searchTerm"
+            [placeholder]="'RHD_SEARCH_PLACEHOLDER' | translate"
+            autocomplete="off"
+            data-dashlane-ignore="true"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+          />
+          @if (searchTerm) {
+            <button
+              type="button"
+              class="clear-search-btn"
+              [attr.aria-label]="'RHD_CLOSE_ARIA' | translate"
+              (click)="searchTerm = ''"
+            >
+              <span class="material-icons">close</span>
+            </button>
+          }
+        </div>
+      </div>
+      <app-editor-saved-list
+        id="race-history-saved-list"
+        titleKey="RHD_PAGE_LIST_TITLE"
+        filterPlaceholderKey="RHD_SEARCH_PLACEHOLDER"
+        icon="history"
+        [items]="savedItems"
+        [selectedId]="pickedGroup?.id"
+        [(collapsed)]="savedListCollapsed"
+        (picked)="onPickGroup($event)"
+      ></app-editor-saved-list>
+      <app-editor-section-nav
+        id="race-history-nav"
+        [groups]="nav.groups"
+        [options]="nav.options"
+        [activeId]="nav.activeSectionId"
+        [activeOptionId]="nav.activeOptionId"
+        [collapsible]="true"
+        [(collapsed)]="nav.navCollapsed"
+        (itemClicked)="nav.openSection($event)"
+        (optionClicked)="nav.openOption($event)"
+      ></app-editor-section-nav>
+    </div>
+
+    <!-- Right: the picked race -->
+    <div class="rhs-wrapper">
+      <div class="preview-panel">
+        <div
+          class="sections-wrapper race-history-sections-wrapper"
+          (scroll)="nav.onScroll($event)"
+        >
+          @if (isLoading) {
+            <div class="race-history-state">
+              <span class="material-icons spin-icon">sync</span>
+              <p>{{ "RHD_LOADING" | translate }}</p>
+            </div>
+          } @else if (pickedGroup; as group) {
+            <div class="group-band" id="race-history-band">
+              <h2>
+                {{ group.raceName }}
+                @if (group.isDemo) {
+                  <span class="badge-demo">{{
+                    "RHD_BADGE_DEMO" | translate
+                  }}</span>
+                }
+              </h2>
+              <p>{{ bandBlurb }}</p>
+            </div>
+
+            <!-- Runs -->
+            <app-editor-section
+              sectionId="race-history-runs-section"
+              variant="card"
+              icon="sports_score"
+              titleKey="RHD_CARD_RUNS"
+              [summary]="runsSummary"
+              [expanded]="nav.isOpen('race-history-runs-section')"
+              (toggle)="nav.setOpen('race-history-runs-section', $event)"
+            >
+              <table
+                id="race-history-runs-table"
+                class="runs-table"
+                data-testid="race-history-runs"
+              >
+                <thead>
+                  <tr>
+                    <th>{{ "DLR_DATE_LABEL" | translate }}</th>
+                    <th>{{ "RDS_LABEL_TRACK" | translate }}</th>
+                    <th>{{ "RPM_SECTION_DRIVERS" | translate }}</th>
+                    <th class="col-action"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (run of group.races; track runId(run) || $index) {
+                    <tr
+                      class="run-row"
+                      [class.selected]="isSelectedRun(group, run)"
+                      (click)="onSelectRaceForGroup(group.id, runId(run))"
+                    >
+                      <td class="col-date">
+                        @if (getNumericRaceTimestamp(run); as ts) {
+                          {{ ts | localDate: "short" }}
+                        } @else {
+                          {{
+                            "RHD_RACE_RUN_FALLBACK"
+                              | translate: { index: $index + 1 }
+                          }}
+                        }
+                      </td>
+                      <td>{{ runTrack(group, run) }}</td>
+                      <td class="col-drivers" [title]="runDrivers(run)">
+                        {{ runDrivers(run) }}
+                      </td>
+                      <td class="col-action">
+                        <button
+                          type="button"
+                          class="rh-btn btn-open-race"
+                          [disabled]="isLoadingDetails"
+                          (click)="
+                            $event.stopPropagation(); openRun(group, run)
+                          "
+                          [title]="'RHD_BTN_OPEN_RACE' | translate"
+                        >
+                          <span class="material-icons">open_in_new</span>
+                          <span>{{ "RHD_BTN_OPEN_RACE" | translate }}</span>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </app-editor-section>
+
+            <!-- Lap records -->
+            <app-editor-section
+              sectionId="race-history-records-section"
+              variant="card"
+              icon="emoji_events"
+              titleKey="RHD_CARD_LAP_RECORDS"
+              [summary]="recordsSummary"
+              [expanded]="nav.isOpen('race-history-records-section')"
+              (toggle)="nav.setOpen('race-history-records-section', $event)"
+            >
+              <p class="card-text">{{ "RHD_RECORDS_HELP" | translate }}</p>
+              <p class="card-text selected-run">
+                {{ "RHD_SELECTED_RUN" | translate: { date: selectedRunLabel } }}
+              </p>
+              <div class="card-actions">
+                <button
+                  type="button"
+                  id="race-history-edit-laps-btn"
+                  class="rh-btn btn-edit-laps"
+                  [disabled]="isLoadingDetails || isResetting"
+                  (click)="editRaceLaps(group)"
+                >
+                  <span class="material-icons">edit_note</span>
+                  <span>{{ "RHD_BTN_EDIT_LAPS" | translate }}</span>
+                </button>
+                <button
+                  type="button"
+                  id="race-history-reset-records-btn"
+                  class="rh-btn danger btn-reset-records"
+                  [disabled]="
+                    isLoadingDetails ||
+                    !isAdmin ||
+                    isResetting ||
+                    !getRaceEntityId(group)
+                  "
+                  (click)="onResetRecords(group)"
+                  [title]="getResetTooltip()"
+                >
+                  <span class="material-icons">restart_alt</span>
+                  <span>{{ "RHD_BTN_RESET_RECORDS" | translate }}</span>
+                </button>
+              </div>
+            </app-editor-section>
+
+            <!-- Share -->
+            <app-editor-section
+              sectionId="race-history-share-section"
+              variant="card"
+              icon="ios_share"
+              titleKey="RHD_CARD_SHARE"
+              [summary]="shareSummary"
+              [expanded]="nav.isOpen('race-history-share-section')"
+              (toggle)="nav.setOpen('race-history-share-section', $event)"
+            >
+              <p class="card-text">{{ "RHD_SHARE_HELP" | translate }}</p>
+              <div class="card-actions">
+                <button
+                  type="button"
+                  id="race-history-export-package-btn"
+                  class="rh-btn btn-export-package"
+                  [disabled]="
+                    isLoadingDetails || isResetting || isExportingPackage
+                  "
+                  (click)="exportRacePackage(group)"
+                >
+                  <span class="material-icons">file_download</span>
+                  <span>{{ "RHD_BTN_EXPORT_PACKAGE" | translate }}</span>
+                  <app-preview-badge></app-preview-badge>
+                </button>
+              </div>
+            </app-editor-section>
+          } @else {
+            @if (searchTerm) {
+              <div class="race-history-state">
+                <span class="material-icons">search_off</span>
+                <p>{{ "RHD_NO_RACES" | translate }}</p>
+              </div>
+            } @else {
+              <div class="page-empty-state" id="race-history-empty">
+                <span class="material-icons page-empty-icon">history</span>
+                <h3>{{ "RHD_EMPTY_TITLE" | translate }}</h3>
+                <p>{{ "RHD_EMPTY_TEXT" | translate }}</p>
+                <button
+                  type="button"
+                  class="page-empty-btn"
+                  id="race-history-empty-btn"
+                  (click)="goToRaceDaySetup()"
+                >
+                  <span class="material-icons">flag</span>
+                  {{ "RHD_EMPTY_BTN" | translate }}
+                </button>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (showDisallowDialog && selectedRaceGroup) {
+  <app-disallow-lap-records-dialog
+    [visible]="showDisallowDialog"
+    [races]="selectedRaceGroup.races"
+    [allRaces]="raceHistories"
+    [heats]="
+      selectedHistoryDetails?.heats || selectedRaceGroup.races[0]?.heats || []
+    "
+    [drivers]="
+      selectedHistoryDetails?.drivers ||
+      selectedRaceGroup.races[0]?.drivers ||
+      []
+    "
+    [track]="selectedHistoryDetails?.track || selectedRaceGroup.races[0]?.track"
+    [currentHeatNumber]="1"
+    [raceHistoryId]="
+      selectedHistoryDetails?._id ||
+      selectedHistoryDetails?.id ||
+      selectedHistoryDetails?.entity_id ||
+      selectedRaceGroup.races[0]?._id ||
+      selectedRaceGroup.races[0]?.id ||
+      selectedRaceGroup.races[0]?.entity_id
+    "
+    [raceName]="selectedRaceGroup.raceName"
+    [raceDate]="
+      getNumericRaceTimestamp(selectedHistoryDetails) ||
+      selectedRaceGroup.latestDate
+    "
+    [isDemo]="selectedRaceGroup.isDemo"
+    (recordsUpdated)="onRecordsUpdated($event)"
+    (close)="closeDisallowDialog()"
+  ></app-disallow-lap-records-dialog>
+}
+
+<app-confirmation-modal
+  [visible]="showResetConfirmation"
+  [title]="'RM_CONFIRM_RESET_RECORDS_TITLE' | translate"
+  [message]="
+    'RM_CONFIRM_RESET_RECORDS_MSG' | translate: { name: resetRaceName }
+  "
+  (confirm)="onConfirmReset()"
+  (cancel)="onCancelReset()"
+>
+</app-confirmation-modal>
+
+<app-acknowledgement-modal
+  [visible]="showResetSuccess"
+  [title]="'RM_SUCCESS_RESET_RECORDS_TITLE' | translate"
+  [message]="
+    'RM_SUCCESS_RESET_RECORDS_MSG' | translate: { name: resetRaceName }
+  "
+  (acknowledge)="onCloseResetSuccess()"
+>
+</app-acknowledgement-modal>
+
+<app-race-package-modal
+  [visible]="showPackageModal"
+  [preview]="packagePreview"
+  [seasons]="availableSeasons"
+  (close)="closePackageModal()"
+  (committed)="onPackageCommitted($event)"
+></app-race-package-modal>
+
+<app-acknowledgement-modal
+  [visible]="showPackageAckModal"
+  [title]="packageAckTitle"
+  [message]="packageAckMessage"
+  [messageParams]="packageAckParams"
+  (acknowledge)="closePackageAckModal()"
+></app-acknowledgement-modal>

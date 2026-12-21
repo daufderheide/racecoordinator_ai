@@ -263,4 +263,79 @@ describe("RacedayActiveLayoutHelper", () => {
       RacedayActiveLayoutHelper.getCurrentRacedayLayout(host);
     expect(explicitLayout?.widgets?.[0]?.id).toBe("explicit-w");
   });
+
+  it("does not fall back to racedayLayout while CustomUiService is still initializing for a windowRole or layoutId", () => {
+    let initialized = false;
+    let eloUi: CustomUI | undefined = undefined;
+    const host = createHost({
+      activeWindowRole: "elo-rankings",
+      customUiService: {
+        isInitialized: () => initialized,
+        getCustomUI: (id: string) =>
+          id === "elo_rankings_ui_layout_rc_ai" ? eloUi : undefined,
+      },
+    });
+
+    expect(RacedayActiveLayoutHelper.isWaitingForTargetLayout(host)).toBeTrue();
+    const pendingLayout =
+      RacedayActiveLayoutHelper.getCurrentRacedayLayout(host);
+    expect(pendingLayout?.widgets).toEqual([]);
+
+    // Also applies when an explicit layoutId query param is present
+    const explicitHost = createHost({
+      route: { snapshot: { queryParams: { layoutId: "custom_layout_2" } } },
+      customUiService: {
+        isInitialized: () => false,
+        getCustomUI: () => undefined,
+      },
+    });
+    expect(
+      RacedayActiveLayoutHelper.isWaitingForTargetLayout(explicitHost),
+    ).toBeTrue();
+    expect(
+      RacedayActiveLayoutHelper.getCurrentRacedayLayout(explicitHost)?.widgets,
+    ).toEqual([]);
+
+    // Main raceday window without windowRole/layoutId/driverStation is not blocked
+    const mainHost = createHost({
+      customUiService: {
+        isInitialized: () => false,
+        getCustomUI: () => undefined,
+      },
+    });
+    expect(
+      RacedayActiveLayoutHelper.isWaitingForTargetLayout(mainHost),
+    ).toBeFalse();
+    expect(
+      RacedayActiveLayoutHelper.getCurrentRacedayLayout(mainHost)?.widgets?.[0]
+        ?.id,
+    ).toBe("fallback-w");
+
+    // Once CustomUiService finishes initializing, the target layout resolves cleanly
+    initialized = true;
+    eloUi = {
+      entity_id: "elo_rankings_ui_layout_rc_ai",
+      name: "ELO Rankings",
+      is_default: true,
+      layoutJson: JSON.stringify({
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: [
+          {
+            id: "elo-w",
+            widgetType: "elo-table",
+            x: 0,
+            y: 0,
+            width: 800,
+            height: 600,
+          },
+        ],
+      }),
+    };
+    RacedayActiveLayoutHelper.updateRacedayLayout(host);
+    expect(
+      RacedayActiveLayoutHelper.isWaitingForTargetLayout(host),
+    ).toBeFalse();
+    expect(host.layout?.widgets?.[0]?.id).toBe("elo-w");
+  });
 });

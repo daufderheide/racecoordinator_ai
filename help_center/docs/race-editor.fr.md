@@ -47,6 +47,7 @@ Le menu de la colonne de gauche, sous le nom de la course, présente les réglag
 - Cliquez sur une section pour l'ouvrir et y aller. La section affichée est mise en évidence, et la case **Trouver une option** recherche toutes les options de configuration dans toutes les sections afin d'accéder directement à n'importe quel paramètre correspondant.
 - **Oui** ou **Non** à côté de Groupes, Crash and Learn, des sections carburant et du Contrôle technique indique si la fonction est activée.
 - Le menu se replie en une seule barre **Sections** avec la flèche à droite. La barre indique toujours la section affichée.
+- Le bouton **«** en haut de la colonne de gauche replie toute la colonne en un rail étroit, pour que les cartes occupent toute la largeur ; **»** la fait réapparaître. Ce choix est mémorisé pour chaque éditeur doté d'un menu des sections.
 
 ## Cartes de section {: #section-cards }
 
@@ -411,7 +412,7 @@ La section **Groupes** répartit les pilotes en groupes distincts (par exemple p
 
 ## Méthodes de départ {: #start-methods }
 
-Activez **Neutralisation en piste** pour lancer une neutralisation avec le bouton principal, un bouton de voie, le widget Track Call ou la barre d’espace. Le chronomètre et le comptage des tours continuent. Utilisez le bouton principal, le widget ou la barre d’espace pour revenir au vert. Choisissez **Pause** dans le menu de direction de course pour couper l’alimentation. La piste reste alimentée pendant la neutralisation, les pilotes ralentissent d’eux-mêmes.
+Activez **Neutralisation en piste** pour lancer une neutralisation avec le bouton principal, un bouton de voie, le widget Track Call ou la barre d’espace. Le chronomètre et le comptage des tours continuent. Utilisez le bouton principal, le widget ou la barre d’espace pour revenir au vert. Choisissez **Pause** dans le menu Contrôle de course pour couper l’alimentation. La piste reste alimentée pendant la neutralisation, les pilotes ralentissent d’eux-mêmes.
 
 À la fin de la neutralisation, RC AI fait d'abord un compte à rebours jusqu'au vert. Le bandeau affiche les secondes restantes, les drapeaux jaunes restent et la manche continue. Réglez la durée dans **Compte à rebours avant le vert (s)** ; avec `0`, on repasse directement au vert. Un appel de piste pendant le compte à rebours maintient la neutralisation.
 
@@ -572,4 +573,4 @@ La section **Images** configure tous les visuels de la course (drapeaux, feux de
 
 ## Audio {: #media-audio }
 
-La section **Audio** configure les effets sonores système, annonces vocales (TTS) et ensembles audio de la course. Les remplacements audio par pilote propres à une fenêtre se configurent dans sa disposition via l'[Éditeur de disposition](layout-editor.fr.md#driver-audio).
+La section **Audio** configure les effets sonores système, annonces vocales (TTS) et ensembles audio de la course. En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les emplacements audio de la course en une seule fois. Les remplacements audio par pilote propres à une fenêtre se configurent dans sa disposition via l'[Éditeur de disposition](layout-editor.fr.md#driver-audio).

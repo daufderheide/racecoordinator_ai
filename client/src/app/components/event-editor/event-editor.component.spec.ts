@@ -4,6 +4,7 @@ import { FormsModule } from "@angular/forms";
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { of } from "rxjs";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { DataService } from "@app/data.service";
 import { Event } from "@app/models/event";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -33,6 +34,9 @@ import { EventEditorComponent } from "./event-editor.component";
   `,
 })
 class MockEditorTitleComponent {
+  showExpandCollapse = input(false);
+  allExpanded = input(false);
+  expandCollapse = output<void>();
   titleKey = input<string>("");
   itemName = input<string | undefined>(undefined);
   items = input<{ id: string; name: string }[]>([]);
@@ -54,6 +58,7 @@ class MockEditorTitleComponent {
   helpSteps = input<any[]>([]);
   helpTitle = input<string>("");
   helpRecordName = input<string | undefined>();
+  showItemNav = input<boolean>(true);
   help = output<void>();
   copy = output<void>();
   add = output<void>();
@@ -159,6 +164,7 @@ describe("EventEditorComponent", () => {
           imports: [
             MockEditorTitleComponent,
             MockConfirmationModalComponent,
+            EditorSectionComponent,
             TranslatePipe,
             FormsModule,
           ],
@@ -169,6 +175,13 @@ describe("EventEditorComponent", () => {
 
     fixture = TestBed.createComponent(EventEditorComponent);
     component = fixture.componentInstance;
+  });
+
+  it("should render the event editor without an overview page", () => {
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector("app-entity-overview")).toBeNull();
+    expect(el.querySelector(".content-split")).not.toBeNull();
   });
 
   it("should create component and load target event for editing", () => {
@@ -406,7 +419,7 @@ describe("EventEditorComponent", () => {
   describe("Guided Help", () => {
     it("should return complete guided help steps in expected order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(5);
+      expect(steps.length).toBe(6);
 
       // Step 0: Welcome Step
       expect(steps[0].title).toBe("EE_HELP_WELCOME_TITLE");
@@ -428,17 +441,23 @@ describe("EventEditorComponent", () => {
       expect(steps[2].title).toBe("TOOLBAR_HELP_TITLE");
       expect(steps[2].position).toBe("bottom");
 
-      // Step 3: LHS Panel (Event Configuration)
+      // Step 3: LHS Panel (Event Name & Navigation)
       expect(steps[3].targetId).toBe("event-config-panel");
       expect(steps[3].selector).toBe("#event-config-panel");
       expect(steps[3].title).toBe("EE_HELP_LHS_TITLE");
       expect(steps[3].position).toBe("right");
 
-      // Step 4: Right Panel (Race Sequence)
-      expect(steps[4].targetId).toBe("event-race-list");
-      expect(steps[4].selector).toBe("#event-race-list");
-      expect(steps[4].title).toBe("EE_HELP_RACE_LIST_TITLE");
+      // Step 4: Right Panel (General Card)
+      expect(steps[4].targetId).toBe("event-general-section");
+      expect(steps[4].selector).toBe("#event-general-section");
+      expect(steps[4].title).toBe("EE_HELP_GENERAL_TITLE");
       expect(steps[4].position).toBe("left");
+
+      // Step 5: Right Panel (Race Sequence)
+      expect(steps[5].targetId).toBe("event-race-list");
+      expect(steps[5].selector).toBe("#event-race-list");
+      expect(steps[5].title).toBe("EE_HELP_RACE_LIST_TITLE");
+      expect(steps[5].position).toBe("left");
     });
 
     it("should verify that all guide step DOM targets exist in the component DOM", () => {
@@ -462,6 +481,24 @@ describe("EventEditorComponent", () => {
       component.loadData();
       tick(200);
 
+      expect(component.defaultEventName).toBe("Existing Event");
+      expect(component.focusNameInput).toHaveBeenCalled();
+    }));
+
+    it("should enter edit mode and focus name input when edit query param is true", fakeAsync(() => {
+      const route = TestBed.inject(ActivatedRoute);
+      spyOn(route.snapshot.queryParamMap, "get").and.callFake((key: string) => {
+        if (key === "id") return "evt_1";
+        if (key === "edit") return "true";
+        return null;
+      });
+      spyOn(component, "focusNameInput").and.callThrough();
+
+      component.loadData();
+      tick(200);
+
+      expect(component.selectedEventId).toBe("evt_1");
+      expect(component.isEditMode).toBeTrue();
       expect(component.defaultEventName).toBe("Existing Event");
       expect(component.focusNameInput).toHaveBeenCalled();
     }));
@@ -497,7 +534,7 @@ describe("EventEditorComponent", () => {
       const addBtn = fixture.nativeElement.querySelector("#btn-add-race");
       expect(addBtn).toBeNull();
 
-      const removeBtn = fixture.nativeElement.querySelector(".btn-remove");
+      const removeBtn = fixture.nativeElement.querySelector(".card-remove-btn");
       expect(removeBtn).toBeNull();
     }));
 
@@ -678,7 +715,7 @@ describe("EventEditorComponent", () => {
       expect(mockDataService.deleteEvent).not.toHaveBeenCalled();
     });
 
-    it("should start new event if last remaining event is deleted", fakeAsync(() => {
+    it("should show the empty screen if last remaining event is deleted", fakeAsync(() => {
       fixture.detectChanges();
       mockDataService.deleteEvent.and.returnValue(of({ success: true }));
       spyOn(component, "startNewEvent").and.callThrough();
@@ -700,7 +737,8 @@ describe("EventEditorComponent", () => {
       tick(200);
 
       expect(mockDataService.deleteEvent).toHaveBeenCalledWith("evt_1");
-      expect(component.startNewEvent).toHaveBeenCalled();
+      expect(component.startNewEvent).not.toHaveBeenCalled();
+      expect(component.isEmpty).toBeTrue();
     }));
 
     it("should disable keyboard undo/redo in read-only mode, and enable in edit mode", () => {
@@ -763,6 +801,15 @@ describe("EventEditorComponent", () => {
         replaceUrl: true,
       });
       expect(component.loadData).not.toHaveBeenCalled();
+    });
+
+    it("provides searchable options for event settings and races", () => {
+      expect(component.nav.options.map((o) => o.id)).toEqual([
+        "event-description",
+        "event-auto-advance",
+        "event-race-list",
+        "btn-add-race",
+      ]);
     });
   });
 });

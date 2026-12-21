@@ -179,6 +179,7 @@ public class HeatOver implements IRaceState {
   public void onCarData(CarData carData) {}
 
   private void startAutoAdvanceTimer(final Race race) {
+    stopTimer();
     scheduler =
         Executors.newSingleThreadScheduledExecutor(
             r -> {
@@ -199,6 +200,9 @@ public class HeatOver implements IRaceState {
       @Override
       public void run() {
         try {
+          if (race == null || race.isStopped() || race.isStateTransitionInProgress()) {
+            return;
+          }
           long now = System.nanoTime();
           if (lastTime == 0) {
             lastTime = now;
@@ -247,9 +251,11 @@ public class HeatOver implements IRaceState {
   private void stopTimer() {
     if (timerHandle != null) {
       timerHandle.cancel(false);
+      timerHandle = null;
     }
     if (scheduler != null) {
       scheduler.shutdown();
+      scheduler = null;
     }
   }
 

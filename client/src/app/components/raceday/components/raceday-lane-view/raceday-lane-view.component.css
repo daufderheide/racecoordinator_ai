@@ -505,8 +505,9 @@
   background-position: right 4px center;
 }
 
-.drift-indicator,
-.min-lap-time-indicator {
+app-raceday-lane-view .drift-indicator,
+app-raceday-lane-view .min-lap-time-indicator,
+app-raceday-lane-view .false-start-indicator {
   position: absolute;
   bottom: 0px;
   left: 50%;
@@ -520,8 +521,9 @@
   white-space: nowrap;
 }
 
-.body-cell [class*="anchor-"] .drift-indicator,
-.body-cell [class*="anchor-"] .min-lap-time-indicator {
+app-raceday-lane-view .body-cell [class*="anchor-"] .drift-indicator,
+app-raceday-lane-view .body-cell [class*="anchor-"] .min-lap-time-indicator,
+app-raceday-lane-view .body-cell [class*="anchor-"] .false-start-indicator {
   position: static;
   transform: none;
   left: auto;

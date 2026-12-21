@@ -15,17 +15,20 @@
     [items]="raceSelectItems"
     [selectedId]="selectedRaceId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
+    [showEdit]="!isEmpty"
+    [showItemNav]="!isEmpty"
+    [showUndo]="!isEmpty"
+    [showRedo]="!isEmpty"
+    [showCopy]="!isEmpty"
+    [showDelete]="!isEmpty"
     [disabledEdit]="selectedRace?.compatibility?.is_read_only"
-    [showExpandCollapse]="true"
+    [showExpandCollapse]="!isEmpty"
     [allExpanded]="areAllSectionsExpanded()"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
     [showExport]="true"
     [showImport]="true"
     [disabledExport]="!selectedRace || isSaving"
-    [disabledImport]="isSaving"
+    [disabledImport]="isEditMode || isSaving"
     [importTitleKey]="'RE_BTN_IMPORT_CONFIG'"
     [exportTitleKey]="'RE_BTN_EXPORT_CONFIG'"
     [disabledCopy]="
@@ -64,14 +67,25 @@
     </div>
   </app-editor-title>
 
-  @if (!isLoading) {
+  @if (isEmpty) {
+    <app-editor-empty
+      icon="sports_score"
+      textKey="EDITOR_EMPTY_RACE"
+      createKey="EDITOR_EMPTY_RACE_NEW"
+      (create)="startNewRace()"
+    ></app-editor-empty>
+  } @else if (!isLoading) {
     <div class="content-split">
       <!-- Editor Panel (Left) -->
       <div
         class="editor-panel"
         id="race-config-panel"
         [class.read-only]="!isEditMode"
+        [class.panel-collapsed]="sidePanelCollapsed"
       >
+        <app-editor-panel-toggle
+          [(collapsed)]="sidePanelCollapsed"
+        ></app-editor-panel-toggle>
         @if (selectedRace?.compatibility?.is_read_only) {
           <div
             class="compatibility-banner read-only-banner"
@@ -119,7 +133,9 @@
           [class.invalid]="isNameInvalid"
           [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
-          <label class="section-label">{{ "RM_LABEL_NAME" | translate }}</label>
+          <label class="section-label">{{
+            "RE_FORMAT_NAME" | translate
+          }}</label>
           <input
             id="race-name-input"
             type="text"
@@ -190,6 +206,7 @@
             </div>
             <!-- General Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="general-section"
               [style.display]="
                 diffReview.hasSection('general-section') ? null : 'none'
@@ -491,6 +508,7 @@
 
             <!-- Heats Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="heats-section"
               [style.display]="
                 diffReview.hasSection('heats-section') ? null : 'none'
@@ -983,6 +1001,7 @@
 
             <!-- Group Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="group-section"
               [style.display]="
                 diffReview.hasSection('group-section') ? null : 'none'
@@ -1367,6 +1386,7 @@
 
             <!-- Team Options Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="team-options-section"
               [style.display]="
                 diffReview.hasSection('team-options-section') ? null : 'none'
@@ -1505,6 +1525,7 @@
 
             <!-- Crash and Learn Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="crash-and-learn-section"
               [style.display]="
                 diffReview.hasSection('crash-and-learn-section') ? null : 'none'
@@ -1807,6 +1828,7 @@
             </div>
             <!-- Start Method Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="start-method-section"
               [style.display]="
                 diffReview.hasSection('start-method-section') ? null : 'none'
@@ -2189,6 +2211,7 @@
 
             <!-- Scoring Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="scoring-section"
               [style.display]="
                 diffReview.hasSection('scoring-section') ? null : 'none'
@@ -2238,15 +2261,15 @@
                       (ngModelChange)="captureState()"
                       [title]="'RE_TOOLTIP_HEAT_RANKING' | translate"
                     >
-                      <app-custom-option value="LAP_COUNT"
-                        >Lap Count</app-custom-option
-                      >
-                      <app-custom-option value="FASTEST_LAP"
-                        >Fastest Lap</app-custom-option
-                      >
-                      <app-custom-option value="TOTAL_TIME"
-                        >Total Time</app-custom-option
-                      >
+                      <app-custom-option value="LAP_COUNT">
+                        {{ "RE_LAP_COUNT" | translate }}
+                      </app-custom-option>
+                      <app-custom-option value="FASTEST_LAP">
+                        {{ "SS_BONUS_FASTEST_LAP" | translate }}
+                      </app-custom-option>
+                      <app-custom-option value="TOTAL_TIME">
+                        {{ "DR_HEADER_TOTAL" | translate }}
+                      </app-custom-option>
                     </app-custom-select>
                     <app-editor-diff-control
                       [item]="diffReview.getItem('heat_scoring.heat_ranking')"
@@ -2323,10 +2346,12 @@
                         [(ngModel)]="editingRace.heat_scoring.finish_method"
                         (ngModelChange)="captureState()"
                       >
-                        <app-custom-option value="Lap">Lap</app-custom-option>
-                        <app-custom-option value="Timed"
-                          >Timed</app-custom-option
-                        >
+                        <app-custom-option value="Lap">
+                          {{ "RE_FINISH_METHOD_LAP" | translate }}
+                        </app-custom-option>
+                        <app-custom-option value="Timed">
+                          {{ "RE_FINISH_METHOD_TIMED" | translate }}
+                        </app-custom-option>
                       </app-custom-select>
                       <app-editor-diff-control
                         [item]="
@@ -2477,18 +2502,21 @@
                       (ngModelChange)="onOverallRankingMethodChange($event)"
                       [title]="'RE_TOOLTIP_OVERALL_RANKING' | translate"
                     >
-                      <app-custom-option value="LAP_COUNT"
-                        >Lap Count</app-custom-option
-                      >
-                      <app-custom-option value="FASTEST_LAP"
-                        >Fastest Lap</app-custom-option
-                      >
-                      <app-custom-option value="TOTAL_TIME"
-                        >Total Time</app-custom-option
-                      >
-                      <app-custom-option value="AVERAGE_LAP"
-                        >Average Lap</app-custom-option
-                      >
+                      <app-custom-option value="LAP_COUNT">
+                        {{ "RE_LAP_COUNT" | translate }}
+                      </app-custom-option>
+                      <app-custom-option value="FASTEST_LAP">
+                        {{ "SS_BONUS_FASTEST_LAP" | translate }}
+                      </app-custom-option>
+                      <app-custom-option value="TOTAL_TIME">
+                        {{ "DR_HEADER_TOTAL" | translate }}
+                      </app-custom-option>
+                      <app-custom-option value="AVERAGE_LAP">
+                        {{
+                          "UE_INSPECTOR_HEAT_LIST_SUMMARY_COL_AVG_LAP"
+                            | translate
+                        }}
+                      </app-custom-option>
                       <app-custom-option value="POINTS">
                         {{ "RE_OR_POINTS" | translate }}
                       </app-custom-option>
@@ -2522,17 +2550,17 @@
                         {{ "RE_ORT_LAP_COUNT" | translate }}
                       </app-custom-option>
                       <app-custom-option value="FASTEST_LAP_TIME">
-                        Fastest Lap Time
+                        {{ "RE_TIEBREAKER_FASTEST_LAP" | translate }}
                       </app-custom-option>
                       <app-custom-option value="MEDIAN_LAP_TIME">
-                        Median Lap Time
+                        {{ "RE_TIEBREAKER_MEDIAN_LAP" | translate }}
                       </app-custom-option>
                       <app-custom-option value="AVERAGE_LAP_TIME">
-                        Average Lap Time
+                        {{ "RE_TIEBREAKER_AVERAGE_LAP" | translate }}
                       </app-custom-option>
-                      <app-custom-option value="TOTAL_TIME"
-                        >Total Time</app-custom-option
-                      >
+                      <app-custom-option value="TOTAL_TIME">
+                        {{ "DR_HEADER_TOTAL" | translate }}
+                      </app-custom-option>
                     </app-custom-select>
                     <app-editor-diff-control
                       [item]="diffReview.getItem('overall_scoring.tiebreaker')"
@@ -2599,6 +2627,7 @@
             </div>
             <!-- Points Scoring Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="points-scoring-section"
               [style.display]="
                 diffReview.hasSection('points-scoring-section') ? null : 'none'
@@ -2918,6 +2947,7 @@
 
             <!-- Season Points Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="season-points-section"
               [style.display]="
                 diffReview.hasSection('season-points-section') ? null : 'none'
@@ -3250,6 +3280,7 @@
             </div>
             <!-- Analog Fuel Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="analog-fuel-section"
               [style.display]="
                 diffReview.hasSection('analog-fuel-section') ? null : 'none'
@@ -4196,6 +4227,7 @@
 
             <!-- Digital Fuel Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="digital-fuel-outer-section"
               [style.display]="
                 diffReview.hasSection('digital-fuel-outer-section')
@@ -4971,6 +5003,7 @@
 
             <!-- Images (Flags, Start Lamps, Fuel Gauge) -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="media-images-section"
               [style.display]="
                 diffReview.hasSection('media-images-section') ? null : 'none'
@@ -5059,6 +5092,7 @@
 
             <!-- Audio (Countdown, System Sounds, Calls) -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="media-audio-section"
               [style.display]="
                 diffReview.hasSection('media-audio-section') ? null : 'none'
@@ -5122,6 +5156,7 @@
             </div>
             <!-- Tech-inspection flags on the results (#1262) -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="tech-flags-section"
               [style.display]="
                 diffReview.hasSection('tech-flags-section') ? null : 'none'
@@ -5564,12 +5599,4 @@
     (change)="onConfigFileSelected($event)"
     style="display: none"
   />
-
-  <!-- Import Conflict Modal -->
-  <app-format-conflict-modal
-    [visible]="showConfigConflictModal"
-    [existingName]="configConflictExistingName"
-    [suggestedName]="configConflictSuggestedName"
-    (choose)="onFormatConflictChoice($event)"
-  ></app-format-conflict-modal>
 </div>

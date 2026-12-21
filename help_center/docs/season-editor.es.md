@@ -12,6 +12,16 @@ El Editor de Temporadas proporciona una interfaz completa para la gestión del c
 - **Guardado Automático Continuo**: Los cambios en nombres, descartes y asignación de carreras se guardan automáticamente en segundo plano.
 - **Salir del Modo de Edición**: Al hacer clic en el icono de **Edición Completada** (marca de verificación), se valida la temporada, se persisten los cambios y se restaura el modo de solo lectura.
 
+### Cómo orientarse {: #section-menu }
+
+El Editor de Temporadas funciona como el [Editor de Carreras](race-editor.es.md): el nombre de la temporada, las temporadas guardadas y un menú de secciones están en la columna izquierda, y la temporada se muestra en tarjetas a la derecha, en el grupo **Temporada**: **Ajustes**, **Clasificación** y **Carreras**.
+
+Cada tarjeta muestra un resumen de una línea en su encabezado; haga clic en el encabezado para abrir o cerrar la tarjeta. Haga clic en una sección del menú para abrirla e ir a ella.
+
+La lista **Temporadas guardadas** bajo el nombre de la temporada muestra todas sus temporadas. Haga clic en una temporada para abrirla; si tiene cambios sin guardar, se le pregunta primero. Con más de seis temporadas aparece un cuadro de filtro, y la lista se pliega en una línea como el menú de secciones.
+
+Use el botón **«** de la parte superior de la columna izquierda para plegarla en un carril estrecho y dar todo el ancho a las tarjetas; **»** la vuelve a mostrar. Cada editor con menú de secciones recuerda esta elección.
+
 ---
 
 ## Acciones de la Barra de Herramientas
@@ -30,7 +40,7 @@ La barra de herramientas superior proporciona acciones esenciales de gestión y 
 
 ## Configuración de la Temporada {: #season-configuration }
 
-El panel izquierdo configura las reglas generales del campeonato y los parámetros de puntuación:
+El nombre de la temporada está en la parte superior de la columna izquierda; la tarjeta **Ajustes** contiene las reglas de puntuación:
 
 - **Nombre de la Temporada**: Un nombre único para el campeonato que se muestra en clasificaciones, informes y en el Día de Carrera.
 - **Carreras Descartadas (Drops)**: El número de carreras con menor puntuación que se descartan del total de puntos de campeonato de cada piloto.
@@ -39,7 +49,7 @@ El panel izquierdo configura las reglas generales del campeonato y los parámetr
 
 ## Información de Temporada y Gestión de Carreras {: #season-info-bar }
 
-La barra superior sobre el panel derecho ofrece métricas de estado y controles para agregar carreras:
+La parte superior de la tarjeta **Clasificación** muestra el estado de la temporada y el control para agregar carreras:
 
 - **Carreras Disputadas**: Muestra el total de carreras y eventos finalizados incluidos en la temporada.
 - **Insignia de Carreras Demo**: Indica si se han incluido carreras de entrenamiento o demostración en el historial.
@@ -49,7 +59,7 @@ La barra superior sobre el panel derecho ofrece métricas de estado y controles 
 
 ## Clasificación de la Temporada {: #season-standings }
 
-La sección de clasificación calcula y muestra las posiciones del campeonato en tiempo real:
+La tarjeta **Clasificación** calcula y muestra las posiciones del campeonato en tiempo real:
 
 - **Posición y Podio**: Los pilotos se ordenan por puntos totales; las medallas de oro, plata y bronce destacan a los tres primeros competidores.
 - **Nombre del Piloto**: Nombre completo de cada competidor participante.
@@ -64,7 +74,7 @@ La sección de clasificación calcula y muestra las posiciones del campeonato en
 
 ## Desgloses de Carreras {: #race-breakdowns }
 
-La sección de desglose ofrece tarjetas detalladas para cada carrera incluida en la temporada:
+La tarjeta **Carreras** enumera cada carrera incluida en la temporada:
 
 - **Tarjetas de Carreras Desplegables**: Haga clic en cualquier tarjeta para ver la tabla de resultados de los pilotos con puntos de posición y bonificaciones.
 - **Eliminar Carreras**: En Modo de Edición, haga clic en el icono de papelera (<span class="material-icons">delete</span>) para quitar una carrera de la temporada.
@@ -75,7 +85,7 @@ La sección de desglose ofrece tarjetas detalladas para cada carrera incluida en
 
 Para agregar resultados de carreras de otras computadoras a su temporada:
 
-- **Exportar carreras finalizadas**: En la PC de origen, abra el diálogo **Historial de carreras** en la barra de herramientas y haga clic en **Exportar paquete** (<span class="material-icons">file_download</span>) en la carrera completada. Esto empaqueta el historial, configuración de la carrera, tiempos de vuelta, puntos calculados de la temporada y perfiles de pilotos en un archivo `.rcpack`.
+- **Exportar carreras finalizadas**: En la PC de origen, abra el **Historial de carreras** (**Inicio → Historial de carreras** en la Configuración del Día de Carrera, o **Archivo → Historial de carreras** en la pantalla de carrera), elija la carrera finalizada y su ejecución, y haga clic en **Exportar paquete** (<span class="material-icons">file_download</span>) en la tarjeta **Compartir**. Esto empaqueta el historial, configuración de la carrera, tiempos de vuelta, puntos calculados de la temporada y perfiles de pilotos en un archivo `.rcpack`.
 - **Ingesta en un solo paso**: En la computadora de destino, abra el Editor de temporadas, entre en Modo de Edición y haga clic en **+ Agregar carrera**. En el diálogo, haga clic en **Importar paquete de carrera...** (<span class="material-icons">file_upload</span>) y seleccione el archivo `.rcpack`.
 - **Configuración de carrera y resolución de pilotos**: Un diálogo interactivo asigna pilotos y resuelve conflictos de configuración de carrera (**Renombrar automáticamente**, **Sobrescribir** o **Usar existente**).
 - **Integración automática**: La configuración de la carrera, los resultados y puntos de la temporada se guardan en la base de datos local y se agregan a la temporada, recalculando la clasificación, descartes y desempates en tiempo real.

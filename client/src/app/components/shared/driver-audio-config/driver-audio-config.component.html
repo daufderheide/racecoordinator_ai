@@ -5,25 +5,57 @@
         "DAC_OVERRIDE_DESCRIPTION" | translate
       }}</span>
     </div>
-    @if (!readonly() && hasAnyOverrides()) {
-      <button
-        type="button"
-        class="btn-reset-overrides"
-        (click)="onResetAll()"
-        [title]="'DAC_RESET_ALL_TOOLTIP' | translate"
-      >
-        <span class="material-icons">restart_alt</span>
-        <span>{{ "UE_BTN_RESET_DRIVER_OVERRIDES" | translate }}</span>
-      </button>
+    @if (!readonly()) {
+      <div class="toolbar-actions">
+        <button
+          [id]="getSetAllNoneId()"
+          type="button"
+          class="btn-set-all-none"
+          [disabled]="!canSetAllToNone()"
+          (click)="onSetAllToNone()"
+          [title]="'DAC_SET_ALL_NONE_TOOLTIP' | translate"
+        >
+          <span class="material-icons" aria-hidden="true">volume_off</span>
+          <span>{{ "THM_SET_ALL_AUDIO_NONE" | translate }}</span>
+        </button>
+        @if (hasAnyOverrides()) {
+          <button
+            [id]="getResetOverridesId()"
+            type="button"
+            class="btn-reset-overrides"
+            (click)="onResetAll()"
+            [title]="'DAC_RESET_ALL_TOOLTIP' | translate"
+          >
+            <span class="material-icons" aria-hidden="true">restart_alt</span>
+            <span>{{ "UE_BTN_RESET_DRIVER_OVERRIDES" | translate }}</span>
+          </button>
+        }
+      </div>
     }
+  </div>
+} @else if (!readonly() && showSetAllNone()) {
+  <div class="driver-audio-actions">
+    <button
+      [id]="getSetAllNoneId()"
+      type="button"
+      class="btn-set-all-none"
+      [disabled]="!canSetAllToNone()"
+      (click)="onSetAllToNone()"
+      [title]="'DAC_SET_ALL_NONE_TOOLTIP' | translate"
+    >
+      <span class="material-icons" aria-hidden="true">volume_off</span>
+      <span>{{ "THM_SET_ALL_AUDIO_NONE" | translate }}</span>
+    </button>
   </div>
 }
 
-@for (group of groups; track group.groupId) {
+@for (group of visibleGroups(); track group.groupId) {
   <div class="audio-group" [id]="getGroupId(group)">
-    <div class="audio-group-header">
-      <h2>{{ group.titleKey | translate }}</h2>
-    </div>
+    @if (showGroupTitles()) {
+      <div class="audio-group-header">
+        <h2>{{ group.titleKey | translate }}</h2>
+      </div>
+    }
     <div class="audio-grid">
       @for (item of group.items; track item.key) {
         <div class="audio-section" [id]="getElementId(item)">

@@ -6,9 +6,9 @@ La pantalla de **Configuración del Día de Carrera** es el punto de partida de 
 
 La pantalla está organizada en tres áreas:
 
-- **Panel de Pilotos (Izquierda)**: Dividido en **Pilotos Disponibles** (el plantel en la base de datos listo para competir) y **Pilotos en Carrera** (participantes activos con su orden de salida).
-- **Configuración y Controles (Derecha)**: Muestra dos tarjetas de **Inicio Rápido**, selectores buscables de **Carrera/Evento** y **Temporada**, resúmenes en tiempo real de reglas, calendario del evento, tabla de temporada o clasificación ELO, y los botones de inicio (**Iniciar Carrera**, **Carrera Demo**, **Duplicar para ejecutar**, **Unirse / Finalizar**).
-- **Barra de Menú Superior y Titular**: Acceso a **Archivo**, **Administrar**, **Opciones** y **Ayuda**, junto a los botones superiores del **Recorrido guiado**, **Asistente IA**, **Centro de Ayuda** y **Reportar problema**.
+- **Panel de Pilotos (Izquierda)**: Dividido en **Pilotos Disponibles** (el plantel listo para correr) y **Pilotos en Carrera** (los participantes activos y su orden de salida).
+- **Configuración de Carrera y Controles (Derecha)**: Incluye tarjetas de Inicio Rápido de carreras recientes, selectores de carrera y temporada, resúmenes en tiempo real y botones para iniciar la carrera.
+- **Barra de Menú Superior**: Cinco menús (Inicio, Preparación de carrera, Personalización, Configuración y Ayuda) dan acceso rápido a las carreras guardadas, a todos los editores y a la configuración de la aplicación.
 
 ## Pilotos Disponibles {: #available-drivers }
 
@@ -37,13 +37,14 @@ La sección **Pilotos en Carrera** muestra a los participantes elegidos y su ord
 
 ## Selección de Carrera y Temporada {: #race-and-season-selection }
 
-- **Selector de Carrera y Evento**: Abra el menú desplegable buscable para elegir una **Carrera** o un **Evento** multietapa. Escriba para filtrar por nombre, navegue con **Arriba/Abajo** + **Enter**, o cierre con **Esc**.
-- **Resumen de Eventos Multietapa**: Al elegir un **Evento**, se muestra el tiempo de **Auto-Advance** y una tabla con cada carrera (**#**, **Nombre**, **Método**, **Valor**, **Máx. Pilotos** / **Ilimitado**), además de un banner de advertencia si su alineación supera el límite.
-- **Resumen de Carrera y Edición**: Muestra **Clasificación de Manga**, **Clasificación General**, **Método**, **Valor**, **Rotación**, **Combustible**, **Manos Libres** (auto-inicio), **Calentamiento**, **Diseño** y **Circuito**. Pulse el lápiz (`edit`) para abrir el Editor de Carreras.
-- **Insignias de Compatibilidad y Duplicar para Ejecutar**:
-    - Las insignias **Solo Lectura (`lock`)** o **Ajustes Ignorados (`warning_amber`)** advierten incompatibilidades con la pista o base de datos actual.
-    - Si una carrera no puede ejecutarse directamente, aparece **Duplicar para ejecutar (`content_copy`)** en el encabezado y pie inferior para crear una copia editable.
-- **Resumen de Temporada y ELO**: Vincule una **Temporada** activa (con tabla en vivo y botón Editar) o elija **Ninguna** para mostrar la [clasificación ELO](elo-rankings.md) de carreras reales (`PROV` indica provisional) con botón brújula hacia **ELO Explorer**.
+Permite seleccionar el formato de competencia a disputar:
+
+- **Selector de Carrera**: Elija entre carreras individuales o eventos multietapa. Haga clic para abrir la lista y comience a escribir de inmediato para filtrar carreras y eventos por nombre, use las teclas de flecha Arriba/Abajo y Enter para seleccionar, o presione Esc para cerrar. Cada carrera define rotaciones, método de finalización y puntuación.
+- **Selector de Temporada**: Asocie la carrera a una temporada para computar puntos, o elija **Ninguna** para carreras independientes.
+- **Resumen de Configuración y Puntos**: Muestra reglas, combustible, modo manos libres, circuito, tema o la tabla de posiciones en vivo.
+- **Clasificación ELO**: Sin temporada seleccionada, la tarjeta muestra la [clasificación ELO](elo-rankings.md) de todas las carreras reales: posición, puntuación, carreras y victorias, con **PROV** junto a una puntuación provisional. Las carreras de demostración nunca cuentan. El botón de brújula abre ELO Explorer.
+- **Proyecciones**: En los diseños Pasos, Parrilla y Tarjetas, cambia a la pestaña **Proyecciones** para previsualizar las predicciones previas de Monte Carlo (posición proyectada, probabilidad de victoria, probabilidad de podio y vueltas o tiempo esperados) para la carrera y alineación seleccionadas. Al igual que la clasificación ELO en la configuración de carrera, las proyecciones utilizan únicamente el historial de carreras reales y excluyen las carreras demo.
+- **Editar Carrera Seleccionada**: Pulse el icono de lápiz para modificar los parámetros en el Editor de Carrera.
 
 ## Carreras de Inicio Rápido {: #quick-start-races }
 
@@ -70,7 +71,10 @@ Encima del selector de carreras, dos tarjetas de **Inicio Rápido** muestran los
 
 ## Barra de Menú {: #menu-bar }
 
-- **Archivo**: **Cargar Carrera**, **Historial de Carreras**, **ELO Explorer**, **Exportar/Importar Ajustes** y **Salir** (`Cmd+Q` / `Alt+F4`).
-- **Administrar**: Gestores de **Pilotos**, **Equipos**, **Slotcars** (Vista previa), **Carreras**, **Eventos**, **Temporadas**, **Pistas** (avisa si hay una carrera en curso), **Diseños**, **Recursos** y **Bases de datos**.
-- **Opciones**: **Interfaz personalizada**, **Servidor**, **Idioma** (`en`, `de`, `es`, `fr`, `it`, `nl`, `pt`), **Actualizaciones / Canal** y **Configuración Demo**.
-- **Ayuda**: **Niveles de registro** (**Cliente**: `DEBUG`/`INFO`/`WARN`/`ERROR`; **Servidor**: `TRACE`/`DEBUG`/`INFO`/`WARN`/`ERROR`), **Asistente IA**, **Centro de Ayuda**, **Reportar problema** y **Acerca de**.
+La barra de menú superior agrupa todo según lo que quiera hacer. La pantalla de carrera usa los mismos nombres, así que lo que aprenda aquí también sirve allí.
+
+- **Inicio**: Reanudar una carrera guardada, abrir el Historial de carreras o el Explorador ELO, o salir de la aplicación.
+- **Preparación de carrera**: Todo lo que forma parte de una carrera: Pilotos, Equipos, Coches de slot, Pistas, Carrera, Eventos y Temporadas, además de Configurar carrera demo.
+- **Personalización**: El aspecto de Race Coordinator: el Editor de diseños, el Editor de temas, Personalizar UI y la biblioteca de Recursos.
+- **Configuración**: Idioma, Servidor, Bases de datos, actualizaciones de software, Exportar ajustes e Importar ajustes (una copia de seguridad de su configuración en JSON), y los Niveles de log del cliente y del servidor.
+- **Ayuda**: Abrir el Centro de ayuda o el diálogo Acerca de.

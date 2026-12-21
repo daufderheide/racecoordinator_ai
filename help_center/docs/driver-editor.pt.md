@@ -12,6 +12,19 @@ O Editor de Pilotos unifica a seleção e a edição de pilotos numa interface c
 - **Salvar Alterações**: Clicar no ícone **Concluir Edição** (marca de verificação) valida as alterações, salva-as no servidor e retorna o editor ao modo somente leitura.
 - **Descartar Alterações**: Se tentar sair com alterações não salvas, a caixa de diálogo de confirmação solicitará sua decisão. Ao descartar, todas as alterações retornarão à versão salva anteriormente.
 
+### Orientação {: #section-menu }
+
+O Editor de Pilotos funciona como o [Editor de Corridas](race-editor.md): o nome do piloto, os pilotos salvos e um menu de secções ficam na coluna da esquerda, e as definições são cartões à direita, em dois grupos:
+
+- **Piloto:** Perfil, Etiquetas e Sincronização do clube.
+- **Sons:** Sons de Volta Pessoal, Sons de volta da corrida, Sons de Melhor Volta Geral / Pista e Sons de Eventos.
+
+Cada cartão mostra um resumo de uma linha no cabeçalho, como quantos dos seus sons estão ligados ("3 de 5 ativados"). Clique no cabeçalho de um cartão para o abrir ou fechar. Clique numa secção do menu para a abrir e ir até ela; a caixa **Encontrar uma secção** filtra o menu.
+
+A lista **Pilotos salvos** sob o nome mostra todos os seus pilotos. Clique num piloto para o abrir; se tiver alterações por salvar, é-lhe perguntado primeiro. Com mais de seis pilotos aparece uma caixa de filtro, e a lista recolhe-se numa linha tal como o menu de secções.
+
+Use o botão **«** no topo da coluna da esquerda para a recolher numa barra estreita e dar toda a largura aos cartões; **»** volta a mostrá-la. Cada editor com menu de secções memoriza esta escolha.
+
 ## Ações da Barra de Ferramentas
 
 A barra de ferramentas superior oferece as seguintes ações:
@@ -22,13 +35,13 @@ A barra de ferramentas superior oferece as seguintes ações:
 - **Editar / Concluir**: Alterna entre modo somente leitura e modo de edição (atalho de teclado: Cmd/Ctrl+E).
 - **Importar Pilotos**: Abre o diálogo para importar perfis de pilotos, avatares e configurações de áudio de arquivos externos.
 - **Exportar Pilotos**: Abre o diálogo para exportar pilotos e seus arquivos de áudio e avatar associados em um pacote ZIP baixável no formato CSV, Excel ou JSON.
-- **Expandir / Recolher tudo**: Expande ou recolhe todas as seções acordeão de uma vez.
+- **Expandir / Recolher tudo**: Abre ou fecha todos os cartões de uma vez.
 - **Excluir Piloto**: Remove o perfil do piloto selecionado após confirmação.
 - **Ajuda (?)**: Inicia o tour guiado interativo sobre as seções do editor.
 
 ## Perfil do Piloto {: #driver-profile }
 
-Configure a identidade visual, nomes e etiquetas de classificação do piloto:
+O nome do piloto fica no topo da coluna da esquerda; o cartão **Perfil** contém o avatar e o apelido, e o cartão **Etiquetas** as etiquetas do piloto:
 
 - **Avatar**: Escolha uma imagem ou ícone para o piloto. No Modo de Edição, clique para carregar uma nova imagem ou escolher uma existente.
 - **Nome**: O nome completo oficial do piloto exibido nas classificações.
@@ -38,7 +51,7 @@ Configure a identidade visual, nomes e etiquetas de classificação do piloto:
 
 ## ID do Club Sync {: #club-sync-id }
 
-Cada piloto guardado tem um **ID do Club Sync**: um ID global que viaja com as suas corridas quando o seu clube sincroniza as classificações ELO. Cada PC dá aos seus pilotos um ID próprio, por isso a mesma pessoa em dois PCs tem dois IDs, e o Club Sync nunca os une só pelo nome.
+O cartão **Sincronização do clube** mostra o **ID do Club Sync** do piloto. Cada piloto guardado tem um: um ID global que viaja com as suas corridas quando o seu clube sincroniza as classificações ELO. Cada PC dá aos seus pilotos um ID próprio, por isso a mesma pessoa em dois PCs tem dois IDs, e o Club Sync nunca os une só pelo nome.
 
 - **Copiar**: copia o ID para colar noutro PC do seu clube.
 - **Vincular um piloto de outro PC** (diretores, com o Club Sync ligado): cole o ID do mesmo piloto do outro PC e clique em **Verificar**. O RC AI mostra a quem pertence esse ID; clique em **Vincular** para que sejam um só piloto. O vínculo vai para todos os PCs do clube na próxima sincronização ou arquivo USB.
@@ -48,18 +61,18 @@ O ID não é uma palavra-passe: também está nos arquivos de corridas sincroniz
 
 ## Avisos de Áudio e Sons {: #audio-callouts-sounds }
 
-Configure efeitos sonoros ou anúncios de voz (TTS) para este piloto. Cada espaço de áudio permite escolher **Som Predefinido**, **Texto para Voz (TTS)**, **Conjunto de Áudio** (para níveis de combustível) ou **Nenhum** (silenciado).
+Configure efeitos sonoros ou anúncios de voz (TTS) para este piloto. O grupo **Sons** tem quatro cartões; cada cabeçalho conta quantos dos seus sons estão ligados. No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os slots de áudio do piloto de uma só vez e use **Desfazer** para restaurar as configurações anteriores em uma única etapa:
 
 ### O que é um som predefinido (Preset Sound)? {: #preset-sound }
 
 **Som Predefinido (Preset Sound)** reproduz **qualquer ficheiro de áudio individual armazenado no Gestor de Recursos** — incluindo tanto os sons predefinidos de fábrica (como `Beep`, `Driveby` ou `Cheer`) **como** quaisquer ficheiros `.wav`, `.mp3` ou `.ogg` personalizados carregados para o Gestor de Recursos ou arrastados diretamente para o seletor de áudio.
 
-### Sons de volta pessoal {: #personal-lap-sounds }
+### Sons de Volta Pessoal {: #personal-lap-sounds }
 
 - **Áudio de Volta**: Tocado ao completar uma volta padrão quando não há recorde prioritário.
 - **Melhor Volta Pessoal**: Tocado quando o piloto faz sua melhor volta da sessão atual.
 
-### Sons de volta de corrida e bateria {: #race-lap-sounds }
+### Sons de volta da corrida {: #race-lap-sounds }
 
 - **Melhor Volta da Corrida**: Tocado quando o piloto estabelece a volta mais rápida da corrida ativa.
 - **Melhor Volta da Pista na Corrida**: Tocado quando o piloto marca a volta mais rápida em sua pista atribuída.
@@ -67,12 +80,12 @@ Configure efeitos sonoros ou anúncios de voz (TTS) para este piloto. Cada espa�
 - **Novo Líder da Corrida**: Tocado quando este piloto assume a liderança geral da corrida.
 - **Novo Líder da Bateria**: Tocado quando este piloto assume a liderança da bateria.
 
-### Sons de melhor volta geral {: #overall-best-lap-sounds }
+### Sons de Melhor Volta Geral / Pista {: #overall-best-lap-sounds }
 
 - **Melhor Volta Geral**: Tocado quando o piloto quebra o recorde histórico absoluto da pista.
 - **Melhor Volta Geral por Pista**: Tocado quando o piloto quebra o recorde histórico de uma pista específica.
 
-### Sons de eventos e penalidades {: #event-sounds }
+### Sons de Eventos {: #event-sounds }
 
 - **Entrada nos Boxes**: Tocado quando o piloto entra nos boxes para reabastecer.
 - **Níveis de Combustível**: Alertas verbais ou sons correspondentes aos níveis de combustível (Alerta, Baixo, Vazio, Cheio).

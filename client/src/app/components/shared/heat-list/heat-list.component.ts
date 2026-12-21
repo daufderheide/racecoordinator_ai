@@ -38,11 +38,6 @@ export class HeatListComponent {
     return this.heats()[0]?.lanes ?? [];
   }
 
-  /** With many lanes the table shows only the driver number. */
-  isCompact(): boolean {
-    return this.tableLanes().length > 4;
-  }
-
   /** A row with the group (or step) name goes above the first heat of each. */
   tableGroupLabel(index: number): string | null {
     if (!this.showGroups()) return null;

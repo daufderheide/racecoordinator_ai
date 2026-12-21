@@ -7,6 +7,7 @@ import {
   input,
   ViewEncapsulation,
 } from "@angular/core";
+import { RacedayWidgetVisibilityHelper } from "@app/components/raceday/components/raceday-absolute-widget/raceday-widget-visibility.helper";
 import { RacedayFormatUtils } from "@app/components/raceday/utils/raceday-format.utils";
 import { createMockEditorData } from "@app/components/raceday/utils/raceday-mock.utils";
 import {
@@ -65,7 +66,10 @@ export class RacedayHeatExpandersComponent {
   );
 
   get isExpandWithContent(): boolean {
-    return Boolean(this.widget()?.customSettings?.["expandWithContent"]);
+    return RacedayWidgetVisibilityHelper.isExpandWithContentRuntime(
+      this.widget(),
+      this.parent(),
+    );
   }
 
   get activeRace(): Race | undefined {

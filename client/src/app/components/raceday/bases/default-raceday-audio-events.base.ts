@@ -380,8 +380,13 @@ export abstract class DefaultRacedayAudioEventsBase extends DefaultRacedayLayout
     slotKey: string,
     context?: any,
     association?: AudioAssociation,
-  ): void {
-    RacedayTimedAudioHelper.playRaceSound(this, slotKey, context, association);
+  ): boolean {
+    return RacedayTimedAudioHelper.playRaceSound(
+      this,
+      slotKey,
+      context,
+      association,
+    );
   }
 
   protected updateAudioRelevance(): void {

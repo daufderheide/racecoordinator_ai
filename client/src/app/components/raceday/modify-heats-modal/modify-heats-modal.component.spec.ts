@@ -25,6 +25,7 @@ import { Heat } from "@app/race/heat";
 import { ParticipantValidationService } from "@app/services/participant-validation.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { TranslationService } from "@app/services/translation.service";
+import { provideMockAuthService } from "@app/testing/mock-auth.service";
 
 import { ModifyHeatsModalComponent } from "./modify-heats-modal.component";
 import {
@@ -101,6 +102,7 @@ describe("ModifyHeatsModalComponent", () => {
         NoopAnimationsModule,
       ],
       providers: [
+        provideMockAuthService(),
         { provide: DataService, useValue: mockDataService },
         { provide: TranslationService, useValue: mockTranslationService },
         {

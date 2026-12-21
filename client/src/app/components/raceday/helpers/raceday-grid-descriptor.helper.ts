@@ -224,13 +224,9 @@ export class RacedayGridDescriptorHelper {
 
   static getNonGridWidgets(host: any): any[] {
     const widgets = host.getWidgets();
-    const isEditor = Boolean(
-      (typeof host.isUIEditorMode === "function"
-        ? host.isUIEditorMode()
-        : host.isUIEditorMode) || host.isLayoutCustomizing,
-    );
+    const isCustomizing = Boolean(host.isLayoutCustomizing);
     if (
-      !isEditor &&
+      !isCustomizing &&
       RacedayRuntimeFlowHelper.hasAnyExpandWithContent(widgets)
     ) {
       const flowResult = RacedayRuntimeFlowHelper.syncRuntimeFlow(host, true);
@@ -300,13 +296,10 @@ export class RacedayGridDescriptorHelper {
     }
     const gridIds = host.cachedGridIds;
 
-    const isEditor = Boolean(
-      (typeof host.isUIEditorMode === "function"
-        ? host.isUIEditorMode()
-        : host.isUIEditorMode) || host.isLayoutCustomizing,
-    );
+    const isCustomizing = Boolean(host.isLayoutCustomizing);
     const hasExpandFlow =
-      !isEditor && RacedayRuntimeFlowHelper.hasAnyExpandWithContent(widgets);
+      !isCustomizing &&
+      RacedayRuntimeFlowHelper.hasAnyExpandWithContent(widgets);
     const flowResult = hasExpandFlow
       ? RacedayRuntimeFlowHelper.syncRuntimeFlow(host, true)
       : null;

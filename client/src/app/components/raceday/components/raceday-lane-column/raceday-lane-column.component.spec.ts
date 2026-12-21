@@ -1222,6 +1222,129 @@ describe("RacedayLaneColumnComponent", () => {
     expect(insetBadge.textContent.trim()).toBe("MIN LAP!");
   });
 
+  it("should render false start indicator column, inset badge, and text styling options when driver has isFalseStart", () => {
+    mockDrivers[1].isFalseStart = true;
+    mockDrivers[0].isFalseStart = false;
+    fixture.componentRef.setInput("parent", mockParent);
+    fixture.componentRef.setInput(
+      "widget",
+      createWidget({
+        targetIndex: 1,
+        columnKey: "falseStartIndicator",
+        displayMode: "text",
+        falseStartText: "JUMPED!",
+        valueFontBold: false,
+        valueFontItalic: true,
+        valueLetterSpacing: 2,
+        valueTextTransform: "none",
+        valueHorizontalOffset: 4,
+        valueVerticalOffset: -3,
+        valueVerticalAlignment: "top",
+      }),
+    );
+    fixture.detectChanges();
+
+    expect(component.isFalseStartIndicatorColumn).toBeTrue();
+    expect(component.isBadgeIndicatorColumn).toBeTrue();
+    expect(component.isFalseStartActive()).toBeTrue();
+    const badge = fixture.nativeElement.querySelector(
+      ".false-start-indicator",
+    ) as HTMLElement;
+    expect(badge).toBeTruthy();
+    expect(badge.getAttribute("data-testid")).toBe("false-start-badge");
+    expect(badge.textContent?.trim()).toBe("JUMPED!");
+    expect(badge.style.fontWeight).toBe("normal");
+    expect(badge.style.fontStyle).toBe("italic");
+    expect(badge.style.letterSpacing).toBe("2px");
+    expect(badge.style.textTransform).toBe("none");
+    expect(badge.style.left).toBe("4px");
+    expect(badge.style.top).toBe("-3px");
+
+    const valWrapper = fixture.nativeElement.querySelector(
+      ".lane-col-value",
+    ) as HTMLElement;
+    expect(valWrapper.style.height).toBe("100%");
+    expect(valWrapper.style.alignItems).toBe("flex-start");
+    const badgeComputed = window.getComputedStyle(badge);
+    expect(badgeComputed.position).toBe("relative");
+    expect(badgeComputed.transform).toBe("none");
+
+    // Horizontal alignment without offsets stays in static flex flow (not bottom-pinned)
+    fixture.componentRef.setInput(
+      "widget",
+      createWidget({
+        targetIndex: 1,
+        columnKey: "falseStartIndicator",
+        displayMode: "text",
+        falseStartText: "False Start",
+        valueAlignment: "start",
+      }),
+    );
+    fixture.detectChanges();
+    const leftBadge = fixture.nativeElement.querySelector(
+      ".false-start-indicator",
+    ) as HTMLElement;
+    expect(leftBadge.style.marginRight).toBe("auto");
+    expect(window.getComputedStyle(leftBadge).position).toBe("static");
+    expect(window.getComputedStyle(leftBadge).transform).toBe("none");
+
+    // Inactive driver adds false-start-inactive class and hides badge
+    fixture.componentRef.setInput(
+      "widget",
+      createWidget({
+        targetIndex: 0,
+        columnKey: "falseStartIndicator",
+        displayMode: "text",
+      }),
+    );
+    fixture.detectChanges();
+    expect(component.isFalseStartActive()).toBeFalse();
+    const card = fixture.nativeElement.querySelector(
+      ".raceday-lane-column-card",
+    );
+    expect(card.classList.contains("false-start-inactive")).toBeTrue();
+    expect(
+      fixture.nativeElement.querySelector(".false-start-indicator"),
+    ).toBeNull();
+
+    // Inset mode with weight, italic, spacing, case, and offsets
+    fixture.componentRef.setInput(
+      "widget",
+      createWidget({
+        targetIndex: 1,
+        columnKey: "lastLapTime",
+        insets: { "bottom-center": "falseStartIndicator" },
+        insetsConfig: {
+          "bottom-center": {
+            displayMode: "text",
+            falseStartText: "Fs!",
+            fontWeight: "normal",
+            fontStyle: "italic",
+            letterSpacing: 3,
+            textTransform: "none",
+            horizontalOffset: 5,
+            verticalOffset: -4,
+          },
+        },
+      }),
+    );
+    fixture.detectChanges();
+    const insetBadge = fixture.nativeElement.querySelector(
+      ".inset-cell.bc .false-start-indicator",
+    ) as HTMLElement;
+    expect(insetBadge).toBeTruthy();
+    expect(insetBadge.getAttribute("data-testid")).toBe("false-start-badge");
+    expect(insetBadge.textContent?.trim()).toBe("Fs!");
+    expect(insetBadge.style.fontWeight).toBe("normal");
+    expect(insetBadge.style.fontStyle).toBe("italic");
+    expect(insetBadge.style.letterSpacing).toBe("3px");
+    expect(insetBadge.style.textTransform).toBe("none");
+    const insetComputed = window.getComputedStyle(insetBadge);
+    expect(insetComputed.position).toBe("relative");
+    expect(insetComputed.left).toBe("5px");
+    expect(insetComputed.top).toBe("-4px");
+  });
+
   it("should map pacing properties to benchmark types", () => {
     fixture.componentRef.setInput("parent", mockParent);
     fixture.componentRef.setInput(

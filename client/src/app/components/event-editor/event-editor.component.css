@@ -1,4 +1,5 @@
-@import '../shared/shared-editor-layout.css';
+@import "../shared/shared-editor-layout.css";
+@import "../shared/editor-card-layout.css";
 
 :host {
   display: block;
@@ -21,11 +22,23 @@
   flex-direction: column;
   background-color: #0f172a;
   background-image:
-    radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.15), transparent 40%),
-    radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 40%),
+    radial-gradient(
+      circle at 15% 50%,
+      rgba(56, 189, 248, 0.15),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 85% 30%,
+      rgba(139, 92, 246, 0.15),
+      transparent 40%
+    ),
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+  background-size:
+    100% 100%,
+    100% 100%,
+    30px 30px,
+    30px 30px;
   overflow: hidden;
 }
 
@@ -127,21 +140,6 @@
   margin: 0;
 }
 
-.btn-add-race {
-  padding: 8px 16px;
-  background: #0284c7;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.btn-add-race:hover {
-  background: #0369a1;
-}
-
 .race-list-container {
   flex: 1;
   overflow-y: auto;
@@ -196,7 +194,10 @@
   padding: 12px 18px;
   cursor: grab;
   user-select: none;
-  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .race-card:hover {
@@ -224,7 +225,9 @@
 .cdk-drag-preview {
   box-sizing: border-box;
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 12px rgba(56, 189, 248, 0.4);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.5),
+    0 0 12px rgba(56, 189, 248, 0.4);
   background: rgba(15, 23, 42, 0.95);
   border: 1px solid #38bdf8;
   display: flex;
@@ -257,13 +260,13 @@
 }
 
 .race-step-number {
-  font-size: 1.2rem;
+  font-size: 15px;
   font-weight: 800;
   color: #38bdf8;
 }
 
 .race-name {
-  font-size: 1.2rem;
+  font-size: 15px;
   font-weight: 700;
   color: #f8fafc;
 }
@@ -302,19 +305,6 @@
   border-color: #38bdf8;
   outline: none;
   box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
-}
-
-.btn-remove {
-  padding: 6px 12px;
-  background: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.btn-remove:hover {
-  background: rgba(239, 68, 68, 0.4);
 }
 
 .bottom-bar {
@@ -406,8 +396,6 @@
   color-scheme: dark;
 }
 
-
-
 .modal-body select:focus {
   border-color: #38bdf8;
   outline: none;
@@ -418,4 +406,102 @@
   display: flex;
   justify-content: flex-end;
   gap: 12px;
+}
+
+/* ---------- card layout ---------- */
+.event-general-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.sections-wrapper .description-textarea {
+  min-height: 96px;
+}
+
+.sections-wrapper .race-list-container {
+  flex: none;
+  overflow: visible;
+  padding-right: 0;
+  gap: 10px;
+}
+
+.sections-wrapper .unlimited-toggle,
+.sections-wrapper .driver-limit-label {
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #cbd5e1;
+  margin: 0;
+}
+
+/* "Who races": Everyone | Top [n], with one line underneath saying who goes in. */
+.sections-wrapper .driver-limit-section {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: end;
+  column-gap: 10px;
+  row-gap: 4px;
+}
+
+.who-races-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+}
+
+.who-btn {
+  padding: 5px 12px;
+  font: 600 13px var(--app-font-family);
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  cursor: pointer;
+}
+
+.who-btn:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.who-btn + .who-btn {
+  border-left: none;
+  border-radius: 0 6px 6px 0;
+}
+
+.who-btn.active {
+  color: #ffffff;
+  background: #0284c7;
+  border-color: #38bdf8;
+}
+
+.who-btn:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.who-btn:disabled:not(.active) {
+  opacity: 0.45;
+}
+
+.who-races-choice .driver-limit-input {
+  width: 58px;
+  margin-left: 8px;
+}
+
+.who-races-hint {
+  grid-column: 1 / -1;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+
+.who-races-hint .material-icons {
+  font-size: 15px;
+  color: #38bdf8;
 }

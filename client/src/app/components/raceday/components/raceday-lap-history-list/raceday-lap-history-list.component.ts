@@ -1,5 +1,6 @@
 import { CommonModule, DecimalPipe } from "@angular/common";
 import { Component, computed, input, ViewEncapsulation } from "@angular/core";
+import { RacedayWidgetVisibilityHelper } from "@app/components/raceday/components/raceday-absolute-widget/raceday-widget-visibility.helper";
 import { TechFlagIconComponent } from "@app/components/shared/tech-flag-icon/tech-flag-icon.component";
 import { DriverConverter } from "@app/converters/driver.converter";
 import { AbsoluteWidgetNode } from "@app/models/settings";
@@ -93,7 +94,10 @@ export class RacedayLapHistoryListComponent {
   }
 
   get isExpandWithContent(): boolean {
-    return Boolean(this.widget()?.customSettings?.["expandWithContent"]);
+    return RacedayWidgetVisibilityHelper.isExpandWithContentRuntime(
+      this.widget(),
+      this.parent(),
+    );
   }
 
   get activeHeat(): any {

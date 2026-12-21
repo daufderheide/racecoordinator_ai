@@ -47,6 +47,7 @@ Das Menü in der linken Spalte, unter dem Rennnamen, zeigt die Renneinstellungen
 - Klicke auf einen Bereich, um ihn zu öffnen und dorthin zu scrollen. Der Bereich, den du gerade siehst, ist hervorgehoben, und das Feld **Option suchen** durchsucht alle Konfigurationsoptionen in allen Bereichen, sodass du direkt zu jeder passenden Einstellung springen kannst.
 - **An** oder **Aus** neben Gruppen, Crash and Learn, den Kraftstoffbereichen und der technischen Abnahme zeigt, ob diese Funktion eingeschaltet ist.
 - Das Menü lässt sich zu einer einzigen Leiste **Bereiche** einklappen, mit dem Pfeil rechts. Die Leiste nennt weiterhin den Bereich, den du gerade siehst.
+- Die Schaltfläche **«** oben in der linken Spalte klappt die ganze Spalte zu einer schmalen Leiste ein, sodass die Karten die volle Breite bekommen; **»** holt sie zurück. Die Wahl wird für jeden Editor mit Bereichsmenü gespeichert.
 
 ## Bereichskarten {: #section-cards }
 
@@ -411,7 +412,7 @@ Der Bereich **Gruppen** teilt Fahrer in getrennte Renngruppen ein (z. B. Leistun
 
 ## Startmethoden {: #start-methods }
 
-Aktivieren Sie **Racing Yellow**, um mit dem Haupttaster, einem Bahntaster, dem Track-Call-Widget oder der Leertaste eine rollende Gelbphase auszulösen. Rennzeit und Rundenzählung laufen weiter. Mit dem Haupttaster, dem Widget oder der Leertaste wird das Rennen wieder freigegeben. Für eine Pause mit Stromabschaltung wählen Sie **Pause** im Rennleitungsmenü. Der Bahnstrom bleibt während der Gelbphase eingeschaltet, die Fahrer fahren selbst langsamer.
+Aktivieren Sie **Racing Yellow**, um mit dem Haupttaster, einem Bahntaster, dem Track-Call-Widget oder der Leertaste eine rollende Gelbphase auszulösen. Rennzeit und Rundenzählung laufen weiter. Mit dem Haupttaster, dem Widget oder der Leertaste wird das Rennen wieder freigegeben. Für eine Pause mit Stromabschaltung wählen Sie **Heat pausieren** im Menü Rennsteuerung. Der Bahnstrom bleibt während der Gelbphase eingeschaltet, die Fahrer fahren selbst langsamer.
 
 Beim Beenden der Gelbphase zählt RC AI zuerst bis Grün herunter. Das Banner zeigt die restlichen Sekunden, die gelben Flaggen bleiben, und der Lauf geht weiter. Die Dauer stellen Sie unter **Countdown bis Grün (s)** ein; mit `0` geht es sofort auf Grün. Ein Track Call während des Countdowns behält die Gelbphase bei.
 
@@ -564,4 +565,4 @@ Der Bereich **Bilder** konfiguriert alle rennspezifischen Grafiken (Flaggen, Sta
 
 ## Audio {: #media-audio }
 
-Der Bereich **Audio** konfiguriert systemweite Rennsoundeffekte, TTS-Ansagen und Audio-Sets (Start-Countdown, GO, Gelbphase, Restzeit, Halbzeit, Restrunden, Durchgangs-/Rennende, Mindestrundenzeit). Fahrerspezifische Überschreibungen pro Fenster werden im jeweiligen Layout im [Layout-Editor](layout-editor.de.md#driver-audio) konfiguriert.
+Der Bereich **Audio** konfiguriert systemweite Rennsoundeffekte, TTS-Ansagen und Audio-Sets (Start-Countdown, GO, Gelbphase, Restzeit, Halbzeit, Restrunden, Durchgangs-/Rennende, Mindestrundenzeit). Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Renn-Audio-Slots auf einmal stummzuschalten. Fahrerspezifische Überschreibungen pro Fenster werden im jeweiligen Layout im [Layout-Editor](layout-editor.de.md#driver-audio) konfiguriert.

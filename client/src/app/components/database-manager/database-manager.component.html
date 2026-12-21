@@ -23,133 +23,210 @@
   >
   </app-manager-header>
 
-  <div class="content-area">
-    <div class="sidebar-list" id="sidebar-list">
-      <div class="list-container">
-        @for (db of databases; track db; let i = $index) {
-          <div
-            class="list-item"
-            [class.selected]="
-              selectedDatabase && db.name === selectedDatabase.name
-            "
-            [class.odd]="i % 2 !== 0"
-            (click)="selectDatabase(db)"
-          >
-            <div class="item-name">{{ db.name }}</div>
-            <div class="item-nickname">
-              {{
-                db.name === currentDatabaseName
-                  ? ("DBM_BADGE_ACTIVE" | translate)
-                  : ""
-              }}
-            </div>
-          </div>
-        }
-      </div>
+  <div class="content-split">
+    <!-- Left: the selected database's name, the saved databases and the section menu -->
+    <div
+      class="editor-panel"
+      id="sidebar-list"
+      [class.panel-collapsed]="sidePanelCollapsed"
+    >
+      <app-editor-panel-toggle
+        [(collapsed)]="sidePanelCollapsed"
+      ></app-editor-panel-toggle>
+      @if (selectedDatabase) {
+        <div id="database-name-section" class="editor-section fixed-header">
+          <label class="section-label" for="database-name">{{
+            "DBM_LABEL_DATABASE" | translate
+          }}</label>
+          <input
+            id="database-name"
+            type="text"
+            disabled
+            readonly
+            [value]="selectedDatabase.name"
+            autocomplete="off"
+            data-dashlane-ignore="true"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+          />
+        </div>
+      }
+      <app-editor-saved-list
+        id="database-saved-list"
+        titleKey="DBM_SAVED_TITLE"
+        filterPlaceholderKey="DBM_SAVED_FILTER"
+        icon="storage"
+        [items]="savedItems"
+        [selectedId]="selectedDatabase?.name ?? null"
+        [(collapsed)]="savedListCollapsed"
+        (picked)="onPickDatabase($event)"
+      ></app-editor-saved-list>
+      <app-editor-section-nav
+        id="database-manager-nav"
+        [groups]="nav.groups"
+        [options]="nav.options"
+        [activeId]="nav.activeSectionId"
+        [activeOptionId]="nav.activeOptionId"
+        [collapsible]="true"
+        [(collapsed)]="nav.navCollapsed"
+        (itemClicked)="nav.openSection($event)"
+        (optionClicked)="nav.openOption($event)"
+      ></app-editor-section-nav>
     </div>
 
+    <!-- Right: the cards -->
     <div class="rhs-wrapper">
       @if (selectedDatabase) {
-        <div class="detail-panel" id="detail-panel">
-          <div class="detail-header">
-            <h2>{{ selectedDatabase.name }}</h2>
-            <div id="database-active-status" class="database-status-wrapper">
+        <div class="preview-panel" id="detail-panel">
+          <div
+            class="sections-wrapper database-sections-wrapper"
+            (scroll)="nav.onScroll($event)"
+          >
+            <div class="group-band" id="database-group-band">
+              <h2>{{ "DBM_GROUP_DATABASE" | translate }}</h2>
+              <p>{{ "DBM_GROUP_DATABASE_BLURB" | translate }}</p>
+            </div>
+
+            <app-editor-section
+              sectionId="database-status-section"
+              variant="card"
+              icon="check_circle"
+              titleKey="DBM_CARD_STATUS"
+              [summary]="statusSummary"
+              [expanded]="nav.isOpen('database-status-section')"
+              (toggle)="nav.setOpen('database-status-section', $event)"
+            >
+              <div id="database-active-status" class="database-status-wrapper">
+                @if (selectedDatabase.name !== currentDatabaseName) {
+                  <button
+                    type="button"
+                    id="activate-db-btn"
+                    class="activate-btn"
+                    (click)="useDatabase()"
+                    [title]="'DBM_BTN_USE' | translate"
+                  >
+                    <span class="material-icons">check_circle_outline</span>
+                    <span>{{ "DBM_BTN_USE" | translate }}</span>
+                  </button>
+                } @else {
+                  <div
+                    class="active-indicator"
+                    [title]="'DBM_BADGE_ACTIVE' | translate"
+                  >
+                    <span class="material-icons">check_circle</span>
+                    <span>{{ "DBM_BADGE_ACTIVE" | translate }}</span>
+                  </div>
+                }
+              </div>
               @if (selectedDatabase.name !== currentDatabaseName) {
-                <button
-                  id="activate-db-btn"
-                  class="activate-btn"
-                  (click)="useDatabase()"
-                  [title]="'DBM_BTN_USE' | translate"
-                >
-                  <span class="material-icons">check_circle_outline</span>
-                </button>
-              } @else {
-                <div
-                  class="active-indicator"
-                  [title]="'DBM_BADGE_ACTIVE' | translate"
-                >
-                  <span class="material-icons">check_circle</span>
-                </div>
+                <p class="hint">
+                  {{ "DBM_HINT_SWITCH" | translate }}
+                </p>
               }
-            </div>
-          </div>
-          <div class="detail-content">
-            <div class="stats-grid">
-              <div class="stat-item">
-                <span class="label">{{ "DBM_STAT_DRIVERS" | translate }}</span>
-                <span class="value">{{ selectedDatabase.driverCount }}</span>
+            </app-editor-section>
+
+            <app-editor-section
+              sectionId="database-contents-section"
+              variant="card"
+              icon="inventory_2"
+              titleKey="DBM_CARD_CONTENTS"
+              [summary]="contentsSummary"
+              [expanded]="nav.isOpen('database-contents-section')"
+              (toggle)="nav.setOpen('database-contents-section', $event)"
+            >
+              <div class="stats-grid">
+                <div id="db-stat-drivers" class="stat-item">
+                  <span class="label">{{
+                    "DBM_STAT_DRIVERS" | translate
+                  }}</span>
+                  <span class="value">{{ selectedDatabase.driverCount }}</span>
+                </div>
+                <div id="db-stat-teams" class="stat-item">
+                  <span class="label">{{ "DBM_STAT_TEAMS" | translate }}</span>
+                  <span class="value">{{ selectedDatabase.teamCount }}</span>
+                </div>
+                <div id="db-stat-cars" class="stat-item">
+                  <span class="label">{{ "DBM_STAT_CARS" | translate }}</span>
+                  <span class="value">{{
+                    selectedDatabase.carCount ?? 0
+                  }}</span>
+                </div>
+                <div id="db-stat-tracks" class="stat-item">
+                  <span class="label">{{ "DBM_STAT_TRACKS" | translate }}</span>
+                  <span class="value">{{ selectedDatabase.trackCount }}</span>
+                </div>
+                <div id="db-stat-races" class="stat-item">
+                  <span class="label">{{ "DBM_STAT_RACES" | translate }}</span>
+                  <span class="value">{{ selectedDatabase.raceCount }}</span>
+                </div>
+                <div id="db-stat-events" class="stat-item">
+                  <span class="label">{{ "DBM_STAT_EVENTS" | translate }}</span>
+                  <span class="value">{{
+                    selectedDatabase.eventCount ?? 0
+                  }}</span>
+                </div>
+                <div id="db-stat-seasons" class="stat-item">
+                  <span class="label">{{
+                    "DBM_STAT_SEASONS" | translate
+                  }}</span>
+                  <span class="value">{{
+                    selectedDatabase.seasonCount ?? 0
+                  }}</span>
+                </div>
+                <div id="db-stat-assets" class="stat-item">
+                  <span class="label">{{ "DBM_STAT_ASSETS" | translate }}</span>
+                  <span class="value">{{ selectedDatabase.assetCount }}</span>
+                </div>
               </div>
-              <div class="stat-item">
-                <span class="label">{{ "DBM_STAT_TEAMS" | translate }}</span>
-                <span class="value">{{ selectedDatabase.teamCount }}</span>
+            </app-editor-section>
+
+            <app-editor-section
+              sectionId="database-storage-section"
+              variant="card"
+              icon="storage"
+              titleKey="DBM_CARD_STORAGE"
+              [summary]="storageSummary"
+              [expanded]="nav.isOpen('database-storage-section')"
+              (toggle)="nav.setOpen('database-storage-section', $event)"
+            >
+              <div class="stats-grid">
+                <div id="db-stat-race-records" class="stat-item size-stat-item">
+                  <span class="label">{{
+                    "DBM_STAT_RACE_RECORDS" | translate
+                  }}</span>
+                  <span class="value"
+                    >{{ selectedDatabase.raceRecordCount }} ({{
+                      selectedDatabase.raceRecordSizeBytes / 1024 / 1024
+                        | number: "1.2-2"
+                    }}
+                    MB)</span
+                  >
+                </div>
+                <div id="db-stat-saved-races" class="stat-item">
+                  <span class="label">{{
+                    "DBM_STAT_SAVED_RACES" | translate
+                  }}</span>
+                  <span class="value"
+                    >{{ selectedDatabase.savedRaceCount }} ({{
+                      selectedDatabase.savedRaceSizeBytes / 1024 / 1024
+                        | number: "1.2-2"
+                    }}
+                    MB)</span
+                  >
+                </div>
+                <div id="db-stat-size" class="stat-item">
+                  <span class="label">{{ "DBM_STAT_SIZE" | translate }}</span>
+                  <span class="value"
+                    >{{
+                      selectedDatabase.sizeBytes / 1024 / 1024 | number: "1.2-2"
+                    }}
+                    MB</span
+                  >
+                </div>
               </div>
-              <div class="stat-item">
-                <span class="label">{{ "DBM_STAT_CARS" | translate }}</span>
-                <span class="value">{{ selectedDatabase.carCount ?? 0 }}</span>
-              </div>
-              <div class="stat-item">
-                <span class="label">{{ "DBM_STAT_TRACKS" | translate }}</span>
-                <span class="value">{{ selectedDatabase.trackCount }}</span>
-              </div>
-              <div class="stat-item">
-                <span class="label">{{ "DBM_STAT_RACES" | translate }}</span>
-                <span class="value">{{ selectedDatabase.raceCount }}</span>
-              </div>
-              <div class="stat-item">
-                <span class="label">{{ "DBM_STAT_EVENTS" | translate }}</span>
-                <span class="value">{{
-                  selectedDatabase.eventCount ?? 0
-                }}</span>
-              </div>
-              <div class="stat-item">
-                <span class="label">{{ "DBM_STAT_SEASONS" | translate }}</span>
-                <span class="value">{{
-                  selectedDatabase.seasonCount ?? 0
-                }}</span>
-              </div>
-              <div class="stat-item">
-                <span class="label">{{ "DBM_STAT_ASSETS" | translate }}</span>
-                <span class="value">{{ selectedDatabase.assetCount }}</span>
-              </div>
-              <div class="stat-item size-stat-item">
-                <span class="label">{{
-                  "DBM_STAT_RACE_RECORDS" | translate
-                }}</span>
-                <span class="value"
-                  >{{ selectedDatabase.raceRecordCount }} ({{
-                    selectedDatabase.raceRecordSizeBytes / 1024 / 1024
-                      | number: "1.2-2"
-                  }}
-                  MB)</span
-                >
-              </div>
-              <div class="stat-item">
-                <span class="label">{{
-                  "DBM_STAT_SAVED_RACES" | translate
-                }}</span>
-                <span class="value"
-                  >{{ selectedDatabase.savedRaceCount }} ({{
-                    selectedDatabase.savedRaceSizeBytes / 1024 / 1024
-                      | number: "1.2-2"
-                  }}
-                  MB)</span
-                >
-              </div>
-              <div class="stat-item">
-                <span class="label">{{ "DBM_STAT_SIZE" | translate }}</span>
-                <span class="value"
-                  >{{
-                    selectedDatabase.sizeBytes / 1024 / 1024 | number: "1.2-2"
-                  }}
-                  MB</span
-                >
-              </div>
-            </div>
-            @if (selectedDatabase.name !== currentDatabaseName) {
-              <p class="hint">
-                {{ "DBM_HINT_SWITCH" | translate }}
-              </p>
-            }
+            </app-editor-section>
           </div>
         </div>
       }

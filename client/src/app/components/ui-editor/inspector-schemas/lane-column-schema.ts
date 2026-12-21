@@ -4,6 +4,7 @@ import {
   InspectorSchema,
 } from "@app/components/ui-editor/inspector-kit/inspector-schema";
 import { LaneColumnInspectorComponent } from "@app/components/ui-editor/widget-inspector-fields/lane-column-inspector/lane-column-inspector.component";
+import { BADGE_INDICATOR_SPECS } from "@app/utils/badge-indicator.utils";
 
 import { layoutFolder } from "./common";
 
@@ -82,10 +83,11 @@ export function laneColumnSchema(
 export const LANE_COLUMN_SCHEMAS: Record<string, InspectorSchema> = {
   "lane-column": laneColumnSchema("lane-column", "view_column"),
   "average-score": laneColumnSchema("average-score", "functions"),
-  "drift-indicator": laneColumnSchema("drift-indicator", "drive_eta"),
-  "min-lap-time-indicator": laneColumnSchema(
-    "min-lap-time-indicator",
-    "timer_off",
+  ...Object.fromEntries(
+    BADGE_INDICATOR_SPECS.map((spec) => [
+      spec.widgetType,
+      laneColumnSchema(spec.widgetType, spec.schemaIcon),
+    ]),
   ),
   "last-lap-time-indicator": laneColumnSchema(
     "last-lap-time-indicator",

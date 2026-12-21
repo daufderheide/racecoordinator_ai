@@ -587,6 +587,96 @@ describe("AudioService", () => {
       expect(utterance2.text).toBe("Drift lap for Driver 2");
       expect(mockSpeechSynthesis.cancel).not.toHaveBeenCalled();
     });
+
+    it("should preempt active urgent preset and urgent TTS immediately when critical callout arrives", () => {
+      const urgentPreset: AudioConfig = { type: "preset", url: "yellow.wav" };
+      service.playCallout(urgentPreset, "urgent");
+      expect(service.getActiveVoice()?.priority).toBe("urgent");
+
+      const criticalTts: AudioConfig = { type: "tts", text: "Min lap time" };
+      service.playCallout(criticalTts, "critical");
+
+      expect(mockAudioInstance.pause).toHaveBeenCalled();
+      expect(service.getActiveVoice()?.priority).toBe("critical");
+      expect(service.getUrgentQueue().length).toBe(0);
+      expect(mockSpeechSynthesis.speak).toHaveBeenCalled();
+
+      // Now active is critical TTS; finish it and test critical preset preempting urgent TTS
+      const critUtt = mockSpeechSynthesis.speak.calls.mostRecent().args[0];
+      critUtt.onend();
+      service.reset();
+
+      const urgentTts: AudioConfig = { type: "tts", text: "Yellow flag" };
+      service.playCallout(urgentTts, "urgent");
+      expect(service.getActiveVoice()?.priority).toBe("urgent");
+
+      const criticalPreset: AudioConfig = {
+        type: "preset",
+        url: "minlap.wav",
+      };
+      service.playCallout(criticalPreset, "critical");
+
+      expect(mockSpeechSynthesis.cancel).toHaveBeenCalled();
+      expect(service.getActiveVoice()?.priority).toBe("critical");
+      expect(service.getUrgentQueue().length).toBe(0);
+    });
+
+    it("should queue incoming urgent preset behind active critical TTS instead of playing concurrently", () => {
+      const criticalTts: AudioConfig = { type: "tts", text: "Min lap time" };
+      service.playCallout(criticalTts, "critical");
+      expect(service.getActiveVoice()?.priority).toBe("critical");
+
+      const urgentPreset: AudioConfig = { type: "preset", url: "yellow.wav" };
+      service.playCallout(urgentPreset, "urgent");
+
+      expect(mockAudioInstance.play).not.toHaveBeenCalled();
+      expect(service.getActiveVoice()?.priority).toBe("critical");
+      expect(service.getUrgentQueue().length).toBe(1);
+      expect(service.getUrgentQueue()[0].priority).toBe("urgent");
+    });
+
+    it("should drain queued critical callout ahead of queued urgent callouts", fakeAsync(() => {
+      const activeCritical: AudioConfig = {
+        type: "preset",
+        url: "minlap1.wav",
+      };
+      const queuedUrgent: AudioConfig = { type: "preset", url: "yellow.wav" };
+      const queuedCritical: AudioConfig = {
+        type: "preset",
+        url: "minlap2.wav",
+      };
+
+      service.playCallout(activeCritical, "critical");
+      service.playCallout(queuedUrgent, "urgent");
+      service.playCallout(queuedCritical, "critical");
+
+      expect(service.getUrgentQueue().length).toBe(2);
+      expect(service.getUrgentQueue()[0].priority).toBe("critical");
+      expect(service.getUrgentQueue()[1].priority).toBe("urgent");
+
+      // Finish active critical -> queuedCritical should play first
+      mockAudioInstance.onended();
+      expect(service.getActiveVoice()?.priority).toBe("critical");
+      expect(service.getUrgentQueue().length).toBe(1);
+      expect(service.getUrgentQueue()[0].priority).toBe("urgent");
+    }));
+
+    it("should allow critical callout to break through cadence cooldown", fakeAsync(() => {
+      const highConfig: AudioConfig = { type: "preset", url: "halfway.wav" };
+      service.playCallout(highConfig, "high");
+      mockAudioInstance.onended();
+      expect(service.isCoolingDown()).toBeTrue();
+
+      const criticalConfig: AudioConfig = {
+        type: "preset",
+        url: "minlap.wav",
+      };
+      const played = service.playCallout(criticalConfig, "critical");
+
+      expect(played).toBeTrue();
+      expect(service.isCoolingDown()).toBeFalse();
+      expect(service.getActiveVoice()?.priority).toBe("critical");
+    }));
   });
 
   describe("Cadence Spacing (Option B)", () => {

@@ -88,11 +88,24 @@ Stel dat uw aangepaste rotatieset-asset drie rotaties bevat: **4 Rijders**, **6 
 Om een nieuw aangepast rotatieset-asset aan te maken:
 
 1. Open **Assetbeheer** vanuit het hoofdmenu of instellingenscherm.
-2. Klik in het linkerpaneel op de knop **Nieuwe Aangepaste Rotatieset** (of filter op **Aangepaste Rotatiesets** en klik op een bestaande kaart om deze te bewerken).
+2. Klik in de linkerkolom op de knop **Nieuwe aangepaste rotatieset** (of kies **Aangepaste rotatiesets** in de lijst **Bibliotheek** en klik op een bestaande kaart om deze te bewerken).
 3. De **Rotatie-editor** wordt geopend:
-   - Bij het aanmaken van een nieuw asset toont de editor eerst een lege statuskaart met uitleg en een link **Meer informatie over aangepaste rotatiesets** naar deze documentatie.
-   - Voer een unieke **Assetnaam** in het configuratiepaneel in.
-   - Selecteer uw gewenste **Baan**. Deze selectie stelt automatisch het aantal banen in voor alle rotaties binnen de set.
+   - Een nieuwe set begint leeg, met een korte uitleg en een link **Meer informatie over aangepaste rotatiesets** naar deze pagina.
+   - Voer bovenaan de linkerkolom een unieke **Naam set** in.
+   - Kies daaronder uw **Baan** (het circuit). Die bepaalt het aantal banen voor alle rotaties in de set.
+4. Klik op **+ Rotatie** om uw eerste rotatie toe te voegen (zie [Rotaties aan de Set Toevoegen](#adding-rotations)).
+
+### De weg vinden {: #section-menu }
+
+De Rotatie-editor heeft drie kolommen:
+
+- **Links:** de **Naam set**, de **Baan**, de lijst **Opgeslagen rotatiesets** en het palet **Coureurs** van de geopende rotatie.
+- **Midden:** een tabblad per rotatie, de balk van de geopende rotatie en het **heatraster**.
+- **Rechts:** live controles van de geopende rotatie: **Baanverdeling**, **Rust tussen heats** en **Veldgroottes**.
+
+De lijst **Opgeslagen rotatiesets** toont al uw rotatiesets. Klik op een set om die te openen; heeft u niet-opgeslagen wijzigingen, dan wordt u eerst iets gevraagd. Bij meer dan zes sets verschijnt een filtervak, en de lijst kan worden ingeklapt tot één regel.
+
+Met de knop **«** bovenaan de linkerkolom klapt u die in tot een smalle strook, zodat het raster meer ruimte krijgt; **»** haalt hem terug.
 
 ---
 
@@ -100,46 +113,67 @@ Om een nieuw aangepast rotatieset-asset aan te maken:
 
 ### Rotaties aan de Set Toevoegen {: #adding-rotations }
 
-1. Klik op de knop **Rotatie Toevoegen** (`+`) in de bovenste werkbalk om uw eerste rotatiekaart te maken.
-2. Stel het veld **Aantal Rijders** in de kop van de kaart in. Dit definieert de maximale rijderscapaciteit voor die specifieke rotatie.
-3. Voer desgewenst een **Beschrijving** (label) in de kop in om de rotatie te identificeren (bijv. `EURO D18 G3-666 X>1`, `Sprintformaat` of `Exhibitie`). Bij het aanmaken van een nieuwe rotatie is dit veld leeg; bij het importeren van een bestand krijgt het standaard automatisch de bestandsnaam van het geïmporteerde bestand.
-4. De kaart wordt automatisch gevuld met een eerste heat met baanposities voor uw circuit.
+Elke rotatie heeft een eigen tabblad boven het raster, genoemd naar het aantal rijders (bijvoorbeeld **6 coureurs**). Klik op een tabblad om die rotatie te openen.
+
+1. Klik op **+ Rotatie** achter het laatste tabblad (of op `+` in de titelbalk). De nieuwe rotatie krijgt het laagste aantal rijders, vanaf het aantal banen, dat nog niet in de set zit, en één lege heat.
+2. Stel **Coureurs** in de balk onder de tabbladen in. Dit is de maximale rijderscapaciteit van de rotatie; het palet **Coureurs** volgt dit aantal.
+3. Voer desgewenst een **Beschrijving** in om de rotatie te herkennen (bijv. `EURO D18 G3-666 X>1`, `Sprintformaat` of `Exhibitie`). Een nieuwe rotatie begint leeg; een geïmporteerde rotatie krijgt de bestandsnaam.
+4. Klik op **Vullen als round robin** om de heats te vervangen door een round robin: één heat per rijder, en elke rijder schuift per heat één baan op. Met minstens evenveel rijders als banen rijdt elke rijder elke baan één keer.
+
+De balk toont ook het aantal heats en heeft de knoppen **+ Heat**, **Exporteren**, **Baangelijkheid** en **Rotatie verwijderen**.
 
 ### Heats Toevoegen en Herschikken {: #adding-heats }
 
-- **Heat Toevoegen:** Klik op het `+`-icoon in de rotatiekop om extra heats toe te voegen.
-- **Oorspronkelijk Heatnummer:** Elke heatkaartsubkop toont een badge **Oorspronkelijke heat** met het initiële volgnummer (`Oorspronkelijke heat: 1`, `Oorspronkelijke heat: 2`). Wanneer heats via slepen en neerzetten worden herschikt of verplaatst, blijft deze badge vaststaan om de oorspronkelijke volgorde te volgen; nieuw toegevoegde heats tonen `--`.
-- **Heats Herschikken:** Versleep heatkaarten binnen het raster om de volgorde van heats te wijzigen.
-- **Heat Verwijderen:** Klik op het prullenbakicoon van een heatkaart om deze te verwijderen.
+Het **heatraster** heeft één rij per heat, één kolom per baan in de kleur van die baan, en een kolom **Rust** met de rijders die die heat niet rijden.
+
+- **Heat Toevoegen:** klik op **+ Heat** in de rotatiebalk.
+- **Heatlabel:** elke rij toont **Heat k**, de groep (en de trede, als de rotatie treden gebruikt) en `#n`, het oorspronkelijke heatnummer. De `#n` blijft bij de heat als u die verplaatst; nieuwe heats tonen `#--`.
+- **Heats Herschikken:** sleep een rij aan de greep (`drag_indicator`) rechts.
+- **Heat Verwijderen:** klik op het prullenbakje aan het eind van de rij.
 
 ### Rijders aan Banen Toewijzen {: #assigning-drivers }
 
-- **Pool van Virtuele Rijders:** Het linkerpaneel biedt een verzameling virtuele rijders (`Rijder 1`, `Rijder 2`, enz.). U kunt het aantal rijders in de pool aanpassen om zoveel plaatsingen te maken als nodig is.
-- **Pool van Promotiecoureurs:** Bevindt zich direct onder de virtuele rijders; biedt dynamische doorstroomfiches voor Step Up races (zie [Step Up Races & Promotieladders](#step-up-races) hieronder).
-- **Rijder Markeren:** Klik op een rijdersnaam in de rijderspool, promotiepool of op een heatbaan om de visuele markering in of uit te schakelen. Gemarkeerde rijders krijgen een unieke accentkleur uit een dynamisch palet, stippen en indicatorstippen (pips) in de koppen van deelnemende heats. Niet-deelnemende heats en niet-gemarkeerde rijders worden gedimd om rustintervallen en beurtverdelingen in één oogopslag te controleren. Meerdere rijders kunnen tegelijkertijd worden gemarkeerd; nogmaals klikken of kiezen voor **Markeringen wissen** herstelt de standaardweergave.
-- **Slepen en Neerzetten:** Sleep rijdersfiches vanuit de pool direct naar de baanposities van een heatkaart.
-- **Banen Wisselen:** Sleep een rijdersfiche van de ene baan naar de andere om hun toewijzingen om te wisselen.
-- **Baan Legen:** Dubbelklik op een geplaatste rijder in een heatbaan om deze positie direct te wissen en leeg te maken. U kunt een rijder ook uit een baan slepen om deze onbezet te laten.
+Het palet **Coureurs** in de linkerkolom heeft een fiche voor elke rijder van de geopende rotatie (1 tot N). De kleine **×k** op een fiche is het aantal heats dat die rijder rijdt. Onder de fiches staat de rij **Promotie** met de promotiefiches (zie [Pool van Promotiecoureurs](#step-up-driver-pool)).
+
+- **Slepen en neerzetten:** sleep een fiche naar een baan.
+- **Toetsenbord:** klik op een baan en typ 1–9 om die rijder te plaatsen, of `s` en dan een nummer voor een promotiecoureur. Na een nummer gaat de selectie naar de volgende baan. Delete of Backspace maakt de baan leeg, de pijltoetsen verplaatsen de selectie en Escape heft hem op. Nummers boven het aantal rijders van de rotatie worden genegeerd.
+- **Wisselen:** typt of plaatst u een rijder die al in die heat zit, dan wisselen de twee van baan. Sleep een rijder van de ene baan naar een andere om ze te wisselen, ook tussen heats.
+- **Baan Legen:** dubbelklik op een baan om die leeg te maken.
+- **Rijder Markeren:** klik op een fiche (of op een rijdernaam in de controles rechts) om die rijder in alle heats te markeren. Heats zonder die rijder worden gedimd, en heats met een gemarkeerde rijder krijgen een gekleurde stip. U kunt meerdere rijders markeren, elk in een eigen kleur; klik nogmaals op een rijder om de markering weg te halen.
 
 ### Groepstoewijzingen {: #group-assignments }
 
-Elke heatkaart bevat een invoerveld voor de **Groep**:
+Elke heatrij heeft naast de sleepgreep een vakje voor het **Groep**-nummer:
 
-- Wijs heats toe aan verschillende groepsnummers (bijv. Groep 1, Groep 2) bij races met meerdere groepen of fasen.
+- Wijs heats toe aan verschillende groepsnummers (bijv. Groep 1, Groep 2) bij races met meerdere groepen.
 - Rijders in verschillende groepen racen onafhankelijk van elkaar, en klassementen kunnen in de raceconfiguratie per groep worden gescheiden.
+- Gebruikt de rotatie groepen of treden, dan verschijnt boven het raster een filterbalk waarmee u één groep of trede tegelijk toont.
 
 ### Controle op Baangelijkheid {: #lane-equality-validation }
 
-Eerlijkheid is cruciaal bij slotcar-racing. Race Coordinator AI controleert continu de baanverdeling voor elke rotatie:
+Eerlijkheid is cruciaal bij slotcar-racing. Race Coordinator AI controleert de baanverdeling van elke rotatie terwijl u werkt:
 
-- **Groen Vinkje:** Geeft aan dat elke rijder binnen de rotatie even vaak op elke baan rijdt.
-- **Oranje Waarschuwingsbadge:** Geeft aan dat de baantoewijzingen onevenwichtig zijn (bijv. Rijder 1 rijdt tweemaal op Baan 1, maar nooit op Baan 4).
-- **Gelijkheidsrapport:** Klik op de gelijkheidsbadge om het gedetailleerde **Baangelijkheidsrapport** te openen. Dit toont een matrix met het exacte aantal ritten van elke rijder op elke baan.
+- **Tabbladicoon:** elk rotatietabblad toont een groen vinkje als elke rijder elke baan even vaak rijdt, en een oranje waarschuwing als dat niet zo is.
+- **Baanverdeling:** het paneel rechtsboven toont hoe vaak elke rijder elke baan rijdt. Groen is een gelijk aandeel, oranje is te weinig (vaak 0), rood is te veel (2 of meer). Boven de tabel staat of elke rijder elke baan even vaak rijdt, of hoeveel rijders niet.
+- **Gelijkheidsrapport:** klik op **Baangelijkheid** in de rotatiebalk om het **Rapport baangelijkheid** te openen. Dat noemt per baan welke rijders die vaker of minder vaak rijden dan de anderen.
+
+### Rust tussen heats {: #rest-between-heats }
+
+Het paneel **Rust tussen heats** heeft per rijder een strook met één blokje per heat; de gevulde blokjes zijn de heats die die rijder rijdt. De gaten tonen hoe lang een rijder wacht, en als u over een strook beweegt ziet u de langste wachttijd. Zo ziet u snel wie heats direct achter elkaar rijdt of te lang moet wachten.
+
+### Veldgroottes {: #field-sizes }
+
+Het paneel **Veldgroottes** toont voor elk aantal rijders welke rotatie van de set een race zou gebruiken:
+
+- **exact:** de set heeft een rotatie voor precies dat aantal rijders.
+- **k leeg:** de dichtstbijzijnde grotere rotatie wordt gebruikt, en de k extra rijderplaatsen rijden als lege banen.
+- **k rijden niet:** er zijn alleen kleinere rotaties, dus de dichtstbijzijnde wordt gebruikt en k rijders racen niet.
+
+Dit is dezelfde regel als het [Algoritme voor Rotatieselectie](#rotation-selection-algorithm). Rijen die de geopende rotatie gebruiken, zijn gemarkeerd.
 
 ### Rotaties Sorteren & Organiseren {: #sorting-rotations }
 
-- **Rotaties Sorteren:** Klik op de knop **Rotaties Sorteren** (`swap_vert`) in de titelwerkbalk om alle rotatiekaarten automatisch oplopend te rangschikken op hun maximale aantal rijders.
-- **Alles Uitvouwen / Samenvouwen:** Bij het openen van een bestaande rotatieset beginnen alle rotatiekaarten samengevouwen zodat u eenvoudig kunt zien wat er in de set zit. Klik op de kop van een rotatie om deze afzonderlijk te schakelen, of klik op **Alles Uitvouwen / Samenvouwen** (`unfold_more` / `unfold_less`, sneltoets `X`) in de werkbalk om alle rotaties in één keer te openen of te sluiten.
+- **Rotaties Sorteren:** klik op de knop **Rotaties sorteren op aantal coureurs** (`swap_vert`) in de titelbalk om de rotatietabbladen oplopend op aantal rijders te zetten (bijv. 4 rijders, dan 5, dan 6).
 
 ---
 
@@ -149,19 +183,19 @@ Race Coordinator AI biedt volledige ondersteuning voor **Step Up races** (ook be
 
 ### Pool van Promotiecoureurs {: #step-up-driver-pool }
 
-De linkerzijbalk bevat een speciale pool voor **Promotie**, direct onder de lijst met virtuele rijders:
+Het palet **Coureurs** heeft onder de rijderfiches een rij **Promotie**:
 
-- **Aantal Promotieplaatsen Instellen:** Vul het gewenste aantal promotieplaatsen in bij het invoerveld **Aantal rijders**. Standaard wordt dit ingesteld op het aantal banen min één ($\text{numLanes} - 1$), maar dit kan flexibel worden aangepast tussen 1 en 99.
-- **Promotiefiches:** Virtuele promotiecoureurs worden aangeduid met een pijl omhoog (`arrow_upward`) en genummerde labels (`Promotie 1`, `Promotie 2`, enz.).
-- **Toewijzen aan Banen:** Sleep promotiefiches naar baanposities van heats in Trede 2 of hoger. Tijdens de race worden deze tijdelijke posities automatisch ingevuld door de gekwalificeerde rijders uit de voorafgaande trede.
+- **Aantal Promotieplaatsen Instellen:** het getalvakje op de rij **Promotie** bepaalt hoeveel promotiefiches er zijn. Het begint op het aantal banen min één ($\text{numLanes} - 1$) en kan van 1 tot 99 worden ingesteld.
+- **Promotiefiches:** promotiecoureurs tonen een pijl omhoog (`arrow_upward`) en een nummer (`Promotie 1`, `Promotie 2`, enz.).
+- **Toewijzen aan Banen:** sleep een promotiefiche naar een baan in Trede 2 of hoger, of klik op de baan en typ `s` en dan het nummer. Tijdens de race worden deze plaatsen gevuld door de rijders die uit de vorige trede doorstromen.
 
 ### Promotiegrenzen & Treden {: #step-up-boundaries }
 
 De overgang tussen treden wordt geregeld door **Promotiegrenzen**:
 
-- **Grenzen Inschakelen:** Elke heatkop bevat een knop **Promotiegrens**. Klik hierop om die heat aan te merken als de beslissende slotheat van die trede.
-- **Visuele Aanduiding:** Grensheats worden duidelijk gemarkeerd met een actieve grensbadge en een opvallende rand om scharnierpunten in het schema direct herkenbaar te maken.
-- **Automatische Tredeberekening:** Het markeren van een heat als grens schuift alle volgende heats binnen die groep automatisch door naar de volgende trede op de ladder (bijv. heats in Trede 1 gaan over naar **Trede 2**, vervolgens **Trede 3**, enz.). De actieve trede wordt getoond in de heatkop (`- Trede N`).
+- **Een Trede Beëindigen:** beweeg tussen twee heats en klik op **+ trede hier beëindigen**. Er verschijnt een paarse rij, zoals *"Trede 1 eindigt hier · de beste finishers gaan door naar trede 2"*. De heat erboven is de laatste heat van die trede.
+- **Grens Verwijderen:** klik op **Verwijderen** in de paarse rij.
+- **Automatische Tredeberekening:** elke heat na een grens in die groep schuift door naar de volgende trede (Trede 1, dan **Trede 2**, **Trede 3**, enz.). De trede staat in het label van elke heat (`Trede N`), en met de filterbalk toont u één trede tegelijk.
 - **Dynamische Promotie op de Racedag:** Zodra de aangewezen grensheat op de racedag is voltooid, berekent de race-engine het tussenklassement van die trede en plaatst de best geklasseerde rijders direct op de startposities `Promotie 1`, `Promotie 2`, enz. van de volgende trede.
 
 ### Variabele Promoties per Trede {: #variable-step-ups }
@@ -189,7 +223,7 @@ De editor handhaaft strenge regels om een eerlijk en correct wedstrijdverloop te
 U kunt rotaties uitwisselen tussen computers of archiveren:
 
 - **Volledig Asset Exporteren:** Klik op **Exporteren** in de bovenste werkbalk om het volledige aangepaste rotatieset-asset als `.json`-bestand te downloaden.
-- **Enkele Rotatie Exporteren:** Klik op het exporticoon (`upload`) op een individuele rotatiekaart om alleen die specifieke configuratie te exporteren.
+- **Enkele Rotatie Exporteren:** klik op **Exporteren** in de rotatiebalk om alleen de geopende rotatie te exporteren.
 - **Rotaties Importeren:** Klik op **Importeren** om `.json`-rotatiebestanden of oudere Race Coordinator-bestanden (`.txt` in RC1-formaat) in uw asset te laden. De beschrijving van de rotatie krijgt automatisch de geïmporteerde bestandsnaam als standaardwaarde.
 
 ---

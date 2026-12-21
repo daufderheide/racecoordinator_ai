@@ -29,10 +29,12 @@ import {
   getLayoutAspectRatioOptions,
   getLayoutBaseHeight,
   getLayoutBaseWidth,
+  getLayoutEditableHeight,
   getLayoutScaleMode,
   getLayoutWidgets,
   getLayoutZoom,
   getMinLayoutZoom,
+  getPreviewCanvasHeight,
   getPreviewContainerHeight,
   getPreviewContainerWidth,
   getPreviewScale,
@@ -86,6 +88,7 @@ export abstract class LayoutEditorBase {
   abstract editingLayout: CustomUI | null;
   abstract editingSettings: any;
   abstract isEditMode: boolean;
+  abstract isSaving: boolean;
   isWidgetConfigVisible: boolean = true;
   abstract selectedWidgetId: string | null;
   abstract currentSelectedWidget: any | null;
@@ -199,6 +202,21 @@ export abstract class LayoutEditorBase {
     return target ? getLayoutBaseHeight(target) : 1080;
   }
 
+  getPreviewCanvasHeight(ui?: CustomUI): number {
+    const target = ui || this.editingLayout;
+    const racedayHeight =
+      !this.isEditMode && (this as any).racedayComp?.editorCanvasHeight;
+    if (typeof racedayHeight === "number" && racedayHeight > 0) {
+      return racedayHeight;
+    }
+    return target ? getPreviewCanvasHeight(target) : 1080;
+  }
+
+  getLayoutEditableHeight(ui?: CustomUI, minRequiredHeight = 0): number {
+    const target = ui || this.editingLayout;
+    return target ? getLayoutEditableHeight(target, minRequiredHeight) : 1080;
+  }
+
   getPreviewContainerWidth(): number {
     return this.editingLayout
       ? getPreviewContainerWidth(this.editingLayout, this.layoutZoom, this)
@@ -206,9 +224,13 @@ export abstract class LayoutEditorBase {
   }
 
   getPreviewContainerHeight(): number {
-    return this.editingLayout
-      ? getPreviewContainerHeight(this.editingLayout, this.layoutZoom, this)
-      : 562;
+    if (!this.editingLayout) return 562;
+    const racedayHeight =
+      !this.isEditMode && (this as any).racedayComp?.editorCanvasHeight;
+    if (typeof racedayHeight === "number" && racedayHeight > 0) {
+      return racedayHeight * this.getPreviewScaleNumber();
+    }
+    return getPreviewContainerHeight(this.editingLayout, this.layoutZoom, this);
   }
 
   getPreviewScale(): string {
@@ -587,7 +609,7 @@ export abstract class LayoutEditorBase {
 
   // --- Import & Export ---
   onImportLayout(event: Event): Promise<void> | void {
-    if (this.editingLayout && this.isEditMode) {
+    if (!this.isEditMode && !this.isSaving) {
       return onImportLayout(
         event,
         this.editingLayout,

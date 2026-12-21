@@ -123,7 +123,7 @@ export class RaceEditorHelpHelper {
       },
       // 3) Toolbar, use the same text and help center link as the driver. Point to pencil directly
       getEditorToolbarHelpStep(t, true),
-      // 4) LHS: Points entire left panel. Generically describe with link to help center
+      // 4) LHS: Points entire left panel (race name + section navigation)
       {
         targetId: "race-config-panel",
         selector: "#race-config-panel",
@@ -131,15 +131,7 @@ export class RaceEditorHelpHelper {
         content: t.translate("RE_HELP_LHS_CONTENT"),
         position: "right",
       },
-      // 5) Point to the section menu in the left column
-      {
-        targetId: "race-editor-nav",
-        selector: "#race-editor-nav",
-        title: t.translate("RE_HELP_TABS_TITLE"),
-        content: t.translate("RE_HELP_TABS_CONTENT"),
-        position: "right",
-      },
-      // 6) Point to each expander title and explain at a high level what each expander controls
+      // 5) Point to each expander title and explain at a high level what each expander controls
       ...EXPANDER_HELP_DEFS.map((def) => ({
         targetId: def.targetId,
         selector: `#${def.targetId}`,

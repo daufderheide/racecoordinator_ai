@@ -38,7 +38,13 @@ describe("RacedaySetupRankingHelper", () => {
       ["team:1", 1550],
     ]);
     const sorted = sortParticipantsByRating([bob, ann, dan, red, cat], ratings);
-    expect(sorted.map((p) => p.name)).toEqual(["Cat", "Red", "Ann", "Bob", "Dan"]);
+    expect(sorted.map((p) => p.name)).toEqual([
+      "Cat",
+      "Red",
+      "Ann",
+      "Bob",
+      "Dan",
+    ]);
   });
 
   it("loads the real ranking only", () => {

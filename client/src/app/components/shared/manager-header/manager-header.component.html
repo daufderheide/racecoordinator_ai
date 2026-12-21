@@ -1,42 +1,59 @@
 <div class="header">
-  <div class="header-left">
-    <app-browser-navigation></app-browser-navigation>
-    <h1 class="page-title">{{ title() | translate }}</h1>
+  <div class="header-row">
+    <div class="header-left">
+      <app-browser-navigation></app-browser-navigation>
+      <h1 class="page-title" [title]="title() | translate">
+        {{ title() | translate }}
+      </h1>
+    </div>
+    <app-main-menu class="header-main-menu"></app-main-menu>
+    <div class="header-right">
+      <ng-container
+        *ngTemplateOutlet="toolbarTpl; context: { $implicit: 'utility' }"
+      ></ng-container>
+    </div>
   </div>
-  <div class="header-right">
-    @if (showActions()) {
+  @if (showActions()) {
+    <div class="header-tools-row">
       <div class="header-actions">
-        <app-toolbar
-          [showAdd]="showAdd()"
-          [showEdit]="showEdit()"
-          [showHelp]="showHelp()"
-          [showDelete]="showDelete()"
-          [showCopy]="showCopy()"
-          [showImport]="showImport()"
-          [showExport]="showExport()"
-          [showReset]="showReset()"
-          [resetTitleKey]="resetTitleKey()"
-          [resetDisabledTooltipKey]="resetDisabledTooltipKey()"
-          [disabledImport]="disabledImport()"
-          [disabledExport]="disabledExport()"
-          [disabledReset]="disabledReset()"
-          [disabledCopy]="disabledCopy()"
-          [disabledDelete]="disabledDelete()"
-          [isSaving]="isSaving()"
-          [helpSteps]="helpSteps()"
-          [helpTitle]="helpTitle()"
-          [helpRecordName]="helpRecordName()"
-          (add)="onAdd()"
-          (edit)="onEdit()"
-          (help)="onHelp()"
-          (delete)="onDelete()"
-          (copy)="onCopy()"
-          (import)="onImport()"
-          (export)="onExport()"
-          (reset)="onReset()"
-        >
-        </app-toolbar>
+        <ng-container
+          *ngTemplateOutlet="toolbarTpl; context: { $implicit: 'tools' }"
+        ></ng-container>
       </div>
-    }
-  </div>
+    </div>
+  }
 </div>
+
+<ng-template #toolbarTpl let-section>
+  <app-toolbar
+    [section]="section"
+    [showAdd]="showAdd()"
+    [showEdit]="showEdit()"
+    [showHelp]="showHelp()"
+    [showDelete]="showDelete()"
+    [showCopy]="showCopy()"
+    [showImport]="showImport()"
+    [showExport]="showExport()"
+    [showReset]="showReset()"
+    [resetTitleKey]="resetTitleKey()"
+    [resetDisabledTooltipKey]="resetDisabledTooltipKey()"
+    [disabledImport]="disabledImport()"
+    [disabledExport]="disabledExport()"
+    [disabledReset]="disabledReset()"
+    [disabledCopy]="disabledCopy()"
+    [disabledDelete]="disabledDelete()"
+    [isSaving]="isSaving()"
+    [helpSteps]="helpSteps()"
+    [helpTitle]="helpTitle()"
+    [helpRecordName]="helpRecordName()"
+    (add)="onAdd()"
+    (edit)="onEdit()"
+    (help)="onHelp()"
+    (delete)="onDelete()"
+    (copy)="onCopy()"
+    (import)="onImport()"
+    (export)="onExport()"
+    (reset)="onReset()"
+  >
+  </app-toolbar>
+</ng-template>

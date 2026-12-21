@@ -47,6 +47,7 @@ Het menu in de linkerkolom, onder de racenaam, toont de race-instellingen in gro
 - Klik op een onderdeel om het te openen en ernaartoe te scrollen. Het onderdeel dat je bekijkt is gemarkeerd, en het vak **Optie zoeken** doorzoekt alle configuratie-opties in alle onderdelen zodat je direct naar elke overeenkomende instelling kunt springen.
 - **Aan** of **Uit** naast Groepen, Crash and Learn, de brandstofonderdelen en de Technische keuring laat zien of die functie aan staat.
 - Het menu klapt in tot één balk **Onderdelen** met de pijl rechts. De balk noemt nog steeds het onderdeel dat je bekijkt.
+- De knop **«** bovenaan de linkerkolom klapt de hele kolom in tot een smalle strook, zodat de kaarten de volle breedte krijgen; **»** haalt hem terug. Deze keuze wordt onthouden voor elke editor met een onderdelenmenu.
 
 ## Onderdeelkaarten {: #section-cards }
 
@@ -411,7 +412,7 @@ Het onderdeel **Groepen** verdeelt coureurs in afzonderlijke racegroepen (bijvoo
 
 ## Startmethoden {: #start-methods }
 
-Schakel **Racing Yellow** in om met de hoofdtaster, een baanknop, de Track Call-widget of de spatiebalk een rijdende neutralisatie te starten. De wedstrijdklok en rondetelling lopen door. Gebruik de hoofdtaster, de widget of de spatiebalk om terug te keren naar groen. Kies **Pauze** in het wedstrijdleidingsmenu om de baanstroom uit te schakelen. De baanstroom blijft aan tijdens de neutralisatie, de coureurs rijden zelf langzamer.
+Schakel **Racing Yellow** in om met de hoofdtaster, een baanknop, de Track Call-widget of de spatiebalk een rijdende neutralisatie te starten. De wedstrijdklok en rondetelling lopen door. Gebruik de hoofdtaster, de widget of de spatiebalk om terug te keren naar groen. Kies **Heat Pauzeren** in het menu Racebesturing om de baanstroom uit te schakelen. De baanstroom blijft aan tijdens de neutralisatie, de coureurs rijden zelf langzamer.
 
 Bij het beëindigen van de neutralisatie telt RC AI eerst af tot groen. De banner toont de resterende seconden, de gele vlaggen blijven staan en de heat loopt door. Stel de duur in bij **Aftellen tot groen (s)**; met `0` gaat het direct naar groen. Een Track Call tijdens het aftellen houdt de neutralisatie aan.
 
@@ -564,4 +565,4 @@ De sectie **Afbeeldingen** configureert alle visuele race-items (vlaggen, startl
 
 ## Audio {: #media-audio }
 
-De sectie **Audio** configureert systeembrede racegeluiden, TTS-meldingen en audiosets voor deze race. Coureurspecifieke overschrijvingen per venster stelt u in binnen de betreffende lay-out in de [Layout-editor](layout-editor.nl.md#driver-audio).
+De sectie **Audio** configureert systeembrede racegeluiden, TTS-meldingen en audiosets voor deze race. Kies in de bewerkingsmodus **Alles op Geen zetten** om alle race-audio-slots in één keer te dempen. Coureurspecifieke overschrijvingen per venster stelt u in binnen de betreffende lay-out in de [Layout-editor](layout-editor.nl.md#driver-audio).

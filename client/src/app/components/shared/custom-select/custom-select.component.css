@@ -102,7 +102,9 @@
   background-color: #0f172a;
   border: 1px solid #334155;
   border-radius: 4px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.5),
+    0 2px 4px -1px rgba(0, 0, 0, 0.3);
   z-index: 1000;
   max-height: var(--custom-select-max-height, 250px);
   overflow-y: auto;
@@ -113,7 +115,9 @@
 .custom-select-dropdown.open-upward {
   top: auto;
   bottom: calc(100% + 4px);
-  box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.5), 0 -2px 4px -1px rgba(0, 0, 0, 0.3);
+  box-shadow:
+    0 -4px 6px -1px rgba(0, 0, 0, 0.5),
+    0 -2px 4px -1px rgba(0, 0, 0, 0.3);
 }
 
 .custom-select-dropdown.align-right {
@@ -253,6 +257,51 @@
   pointer-events: none;
 }
 
+/* Find-an-option box at the top of a searchable list; stays put while the list scrolls. */
+.custom-select-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background-color: #0f172a;
+  border-bottom: 1px solid #334155;
+}
+
+.custom-select-search .material-icons {
+  font-size: 18px;
+  color: #94a3b8;
+}
+
+.custom-select-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  background: rgba(30, 41, 59, 0.8);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  text-transform: none;
+}
+
+.custom-select-search input:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+.custom-select-no-match {
+  padding: 0.5rem 0.75rem;
+  color: #94a3b8;
+  font-style: italic;
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
 /* Teammate select overlay mode */
 :host(.teammate-select) {
   position: absolute;
@@ -345,4 +394,3 @@
   font-size: 11px;
   text-align: center;
 }
-

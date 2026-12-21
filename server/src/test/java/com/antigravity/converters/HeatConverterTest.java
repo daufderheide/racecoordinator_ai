@@ -196,4 +196,21 @@ public class HeatConverterTest {
     dhd.reset();
     assertFalse(HeatConverter.toProto(dhd, new HashSet<>()).getIsMinLapTime());
   }
+
+  @Test
+  public void testToProto_IsFalseStart() {
+    com.antigravity.models.Team team =
+        new com.antigravity.models.Team("Team", null, new ArrayList<>(), "t1", null);
+    com.antigravity.race.RaceParticipant participant =
+        new com.antigravity.race.RaceParticipant(team);
+    com.antigravity.race.DriverHeatData dhd = new com.antigravity.race.DriverHeatData(participant);
+
+    assertFalse(HeatConverter.toProto(dhd, new HashSet<>()).getIsFalseStart());
+
+    dhd.setFalseStart(true);
+    assertTrue(HeatConverter.toProto(dhd, new HashSet<>()).getIsFalseStart());
+
+    dhd.reset();
+    assertFalse(HeatConverter.toProto(dhd, new HashSet<>()).getIsFalseStart());
+  }
 }

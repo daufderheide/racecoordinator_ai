@@ -23,7 +23,7 @@ Welcome to the **Race Coordinator AI** download and release portal. Download the
 
 ## Release Channels & Auto-Updates { #release-channels }
 
-Race Coordinator AI offers multiple update channels so race directors can choose the release stream that best fits their needs. You can configure your channel at any time from **Options → Automatic Updates** in Raceday Setup or the Raceday Menu Bar.
+Race Coordinator AI offers multiple update channels so race directors can choose the release stream that best fits their needs. You can configure your channel at any time from **Settings → Automatic Updates** on the Race Day Setup screen.
 
 ### 🟢 Production Releases
 Official, production-ready releases that have undergone extensive verification and are fully validated for all club, tournament, and general racing operations. Recommended when maximum operational stability is your primary priority.

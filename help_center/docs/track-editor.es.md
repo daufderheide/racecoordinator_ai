@@ -17,10 +17,18 @@ El Editor de Pistas proporciona una interfaz unificada para seleccionar, visuali
 - **Finalizar Edición**: Al hacer clic en el icono **Finalizar Edición** (marca de verificación), se validan los cambios, se asegura su persistencia en el servidor y se regresa al modo solo lectura.
 - **Descartar Cambios**: Si intenta salir del editor con cambios no guardados o no válidos, un cuadro de diálogo solicitará confirmación. Al descartar, se revierten todas las modificaciones a la última versión guardada y se restaura el modo solo lectura.
 
-El área de trabajo se divide en dos paneles sincronizados:
+### Cómo orientarse {: #section-menu }
 
-- **Panel Izquierdo (Propiedades Generales de la Pista y Carriles)**: Configure el nombre de la pista, cantidad de secciones, escala física y propiedades de cada carril (dimensiones, orden y colores). Añada nuevas interfaces de hardware en la parte inferior de este panel.
-- **Panel Derecho (Interfaces de Hardware y Pruebas Interactivas)**: Configure los controladores conectados, asigne pines y canales a las funciones de la pista, configure tiras LED RGB direccionables y pruebe sensores y relés en tiempo real.
+El Editor de Pistas funciona como el [Editor de Carreras](race-editor.es.md): el nombre de la pista, las pistas guardadas y un menú de secciones están en la columna izquierda, y los ajustes son tarjetas a la derecha, en dos grupos:
+
+- **Pista:** General (secciones y escala) y Carriles.
+- **Hardware:** Añadir interfaz y, después, una tarjeta por cada interfaz de la pista, como **Arduino 1**. Aquí asigna pines y canales a las funciones de la pista, configura tiras LED RGB direccionables y prueba sensores y relés en tiempo real.
+
+Cada tarjeta muestra un resumen de una línea en su encabezado; haga clic en el encabezado para abrir o cerrar la tarjeta. Haga clic en una sección del menú para abrirla e ir a ella; cada interfaz tiene su propia entrada en el menú.
+
+La lista **Pistas guardadas** bajo el nombre de la pista muestra todas sus pistas. Haga clic en una pista para abrirla; si tiene cambios sin guardar, se le pregunta primero. Con más de seis pistas aparece un cuadro de filtro, y la lista se pliega en una línea como el menú de secciones.
+
+Use el botón **«** de la parte superior de la columna izquierda para plegarla en un carril estrecho y dar todo el ancho a las tarjetas; **»** la vuelve a mostrar. Cada editor con menú de secciones recuerda esta elección.
 
 Todas las modificaciones realizadas en el Editor de Pistas se **validan y guardan automáticamente en tiempo real**. Si se detecta una configuración no válida (como un nombre en blanco o duplicado, o un pin requerido sin asignar), el guardado se detiene temporalmente y avisos visuales destacan los campos que requieren corrección.
 
@@ -28,7 +36,7 @@ Todas las modificaciones realizadas en el Editor de Pistas se **validan y guarda
 
 ## Configuración General de la Pista {: #track-settings }
 
-La sección superior define las propiedades fundamentales de su circuito:
+El nombre de la pista, en la parte superior de la columna izquierda, y la tarjeta **General** definen las propiedades fundamentales de su circuito:
 
 ### Nombre de la Pista (Track Name)
 Identificador único para su circuito en la base de datos de Race Coordinator AI. Cada pista debe tener un nombre distintivo.
@@ -58,25 +66,14 @@ Seleccione la escala física de su trazado en el menú desplegable:
 
 ## Configuración de Carriles (Lane Configuration) {: #lane-configuration }
 
-La sección **Editor de Carriles (Lane Editor)** permite personalizar la geometría, el orden de salida en parrilla y el aspecto visual de cada carril.
-
-```
-+---------------+-------------------+--------------------+-------------------+
-|  Reordenar/X  |  Carril # y Long. |  Color de Fondo    |  Color de Texto   |
-+---------------+-------------------+--------------------+-------------------+
-|  [::]   [X]   |  #1  [ 48.50 ] ft |      [ Rojo ]      |     [ Blanco ]    |
-|  [::]   [X]   |  #2  [ 50.25 ] ft |     [ Blanco ]     |     [ Negro ]     |
-|  [::]   [X]   |  #3  [ 52.00 ] ft |      [ Azul ]      |     [ Blanco ]    |
-|  [::]   [X]   |  #4  [ 53.75 ] ft |    [ Amarillo ]    |     [ Negro ]     |
-+---------------+-------------------+--------------------+-------------------+
-```
+La tarjeta **Carriles** permite personalizar la geometría, el orden de salida en parrilla y el aspecto visual de cada carril. Los carriles están uno al lado del otro; cada carril muestra su número y su longitud sobre sus propios colores, con los dos selectores de color debajo.
 
 ### Añadir y Eliminar Carriles
-- **Añadir Carril (`+`)**: Haga clic en el botón **`+`** del encabezado del Editor de Carriles para agregar uno nuevo. Race Coordinator AI asigna automáticamente colores de contraste predeterminados.
-- **Eliminar Carril (`X`)**: Haga clic en la **`X`** roja junto a cualquier carril para eliminarlo. Todas las interfaces de hardware reajustan automáticamente sus asignaciones.
+- **Añadir Carril (`+`)**: Haga clic en el botón **`+`** del encabezado de la tarjeta **Carriles** para agregar uno nuevo. Race Coordinator AI asigna automáticamente colores de contraste predeterminados.
+- **Eliminar Carril**: Haga clic en el botón rojo de eliminar (<span class="material-icons">delete</span>) de cualquier carril para eliminarlo. Todas las interfaces de hardware reajustan automáticamente sus asignaciones.
 
 ### Reordenación mediante Arrastrar y Soltar
-Tome el icono de agarre (**`::`**) a la izquierda de un carril para arrastrarlo hacia arriba o hacia abajo en el orden de parrilla. Reordenar los carriles actualiza de inmediato las rotaciones de mangas, los puestos de piloto y los marcadores.
+En el modo de edición, tome el tirador (<span class="material-icons">drag_indicator</span>) de cualquier carril y arrástrelo a un nuevo lugar en el orden. Reordenar los carriles actualiza de inmediato las rotaciones de mangas, los puestos de piloto y los marcadores.
 
 ### Longitud del Carril (Pies / Metros)
 Introduzca la longitud física por la línea central de cada carril en **pies (ft)**.
@@ -113,8 +110,8 @@ Puede combinar distintos controladores en el mismo circuito:
 - Conectar simultáneamente un **Arduino** con el sketch de Race Coordinator AI para semáforos de salida FastLED RGB, gráficos de nivel de repostaje y luces de bandera amarilla.
 - Añadir un módulo digital **Phidget** para pulsadores de pausa de pilotos o sensores de sector.
 
-### Pestañas de Interfaz y Navegación Rápida
-En la parte superior del panel derecho encontrará pestañas para cada interfaz configurada. Al pulsar una pestaña, la vista se desplaza directamente a esa sección.
+### Añadir Interfaces y Navegación Rápida
+En el modo de edición, la tarjeta **Añadir interfaz**, al principio del grupo **Hardware**, tiene un botón por cada tipo de interfaz: **+ Arduino**, **+ DS**, **+ Phidget** y **+ Trackmate**. Cada interfaz que añade obtiene su propia tarjeta debajo, como **Arduino 1**, con un botón de eliminar en su encabezado. Cada interfaz tiene además su propia entrada en el menú de secciones; haga clic en ella para ir directamente a la tarjeta de ese controlador.
 
 ### Indicadores de Estado de Conexión en Vivo
 Cada interfaz muestra un distintivo en tiempo real:
@@ -254,7 +251,7 @@ La barra de herramientas superior del Editor de Pistas proporciona herramientas 
 - **Añadir Pista (+)**: Crea una nueva plantilla de pista y activa el modo de edición.
 - **Duplicar Pista**: Crea una copia exacta bajo otro nombre único, ideal para probar configuraciones distintas sin rehacer el trazado.
 - **Editar / Finalizar Edición (`Cmd/Ctrl+E`)**: Alterna entre el modo solo lectura y el modo de edición. Al salir del modo de edición, los cambios se validan y se guardan.
-- **Expandir / Contraer todo**: Expande o contrae todas las secciones de configuración y paneles de interfaces a la vez.
+- **Expandir / Contraer todo**: Abre o cierra todas las tarjetas a la vez, incluidas las de las interfaces de hardware.
 - **Eliminar Pista**: Elimina la pista seleccionada tras confirmar la acción.
 - **Deshacer (`Ctrl+Z`) / Rehacer (`Ctrl+Y`)**: Reversión instantánea de cambios en dimensiones, colores o pines.
 - **Ayuda (`?`)**: Inicia un recorrido visual guiado paso a paso por todos los controles de la pantalla.

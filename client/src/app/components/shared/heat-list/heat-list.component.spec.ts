@@ -255,20 +255,34 @@ describe("HeatListComponent", () => {
       expect(q(".heat-number").length).toBe(0);
     });
 
-    it("names the driver, and marks an empty lane", () => {
+    it("labels each lane header and names each seed, marking empty lanes", () => {
       fixture.componentRef.setInput("heats", heats(4));
       fixture.detectChanges();
+      expect(q(".ht-lane").map((e) => e.textContent!.trim())).toEqual([
+        "RM_LABEL_LANE 1",
+        "RM_LABEL_LANE 2",
+        "RM_LABEL_LANE 3",
+        "RM_LABEL_LANE 4",
+      ]);
       const cells = q(".ht-cell");
-      expect(cells[0].textContent).toContain("RM_LABEL_DRIVER 1");
+      expect(cells[0].textContent!.trim()).toBe("RM_LABEL_SEED 1");
       expect(cells[4].classList).toContain("empty");
       expect(cells[4].textContent!.trim()).toBe("–");
     });
 
-    it("shows only the driver number with more than 4 lanes", () => {
+    it("keeps Lane N headers and Seed N labels even with more than 4 lanes", () => {
       fixture.componentRef.setInput("heats", heats(6));
       fixture.detectChanges();
-      expect(component.isCompact()).toBeTrue();
-      expect(q(".ht-cell")[0].textContent!.trim()).toBe("1");
+      expect(q(".ht-lane").map((e) => e.textContent!.trim())).toEqual([
+        "RM_LABEL_LANE 1",
+        "RM_LABEL_LANE 2",
+        "RM_LABEL_LANE 3",
+        "RM_LABEL_LANE 4",
+        "RM_LABEL_LANE 5",
+        "RM_LABEL_LANE 6",
+      ]);
+      expect(q(".ht-cell")[0].textContent!.trim()).toBe("RM_LABEL_SEED 1");
+      expect(q(".ht-cell")[5].textContent!.trim()).toBe("RM_LABEL_SEED 6");
     });
 
     it("puts a group row above the first heat of each group", () => {

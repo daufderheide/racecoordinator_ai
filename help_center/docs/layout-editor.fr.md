@@ -8,8 +8,8 @@ L'**Éditeur de Dispositions** offre une interface canevas plein écran dédiée
 
 L'Éditeur de Dispositions est accessible depuis plusieurs emplacements dans l'application :
 
-- **Barre de menu Configuration Jour de Course** : Sélectionnez **Gérer > Dispositions** (`/layout-editor` ou `/layout-manager`).
-- **Menu de gestion du jour de course** : Sélectionnez **Gérer > Éditeur de Dispositions** (`/layout-editor`). La navigation pendant une course active préserve la connexion et l'état.
+- **Barre d'outils Configuration Jour de Course** : Sélectionnez **Personnalisation > Éditeur de mises en page** (`/layout-editor` ou `/layout-manager`).
+- **Menu Personnalisation du jour de course** : Sélectionnez **Personnalisation > Éditeur de mises en page** (`/layout-editor`). La navigation pendant une course active préserve la connexion et l'état.
 - **Éditeur d'Interface** : Cliquez sur **Ouvrir l'Éditeur de Dispositions** depuis la section Dispositions d'IU dans l'Éditeur d'Interface (`/ui-editor`).
 
 ### Cycle de Vie Lecture Seule et Mode Édition
@@ -122,8 +122,8 @@ Race Coordinator AI comprend une collection complète de widgets intégrés :
    - **Rôle** : Affiche des métadonnées de course dynamiques (Nom de la Course, Série Actuelle, Nom de la Piste, Événement et Saison).
    - **Options de Configuration** : **Info Série** et **Nom de la Course** permettent d'afficher ou masquer (**Afficher l'étiquette**) et de personnaliser (**Texte de l'étiquette**) le préfixe dans **Contenu**, ainsi que la police, la taille, le style, l'alignement et les couleurs.
 9. **Widget Barre de Menu** :
-   - **Rôle** : Barre de menu supérieure du jour de course pour la gestion des fichiers, les commandes du directeur de course, les éditeurs, les options, les fenêtres secondaires et l'aide.
-   - **Options de Configuration** : Afficher ou masquer **Fichier**, **Directeur de Course**, **Gérer**, **Options** et **Fenêtres** sous **Contenu** (tous activés par défaut ; **Aide** est toujours affiché et ne peut pas être supprimé), ainsi que la typographie du texte du menu, les couleurs, l'arrière-plan, la bordure (y compris **Halo de bordure**) et les options de disposition.
+   - **Rôle** : Barre de menu supérieure du jour de course : **Accueil** (retour à la préparation, enregistrement, export, historique), **Contrôle de course** (commandes de manche, alimentation de la piste, corrections), **Affichage** (fenêtres secondaires), **Personnalisation** (éditeurs), **Paramètres** (langue) et **Aide**. Un badge à droite indique qui est connecté (Spectateur, Directeur de Course ou Admin) ; cliquez dessus pour vous connecter ou vous déconnecter.
+   - **Options de Configuration** : Afficher ou masquer **Accueil**, **Contrôle de course**, **Affichage**, **Personnalisation** et **Paramètres** sous **Contenu** (tous activés par défaut ; **Aide** est toujours affiché et ne peut pas être supprimé), ainsi que la typographie du texte du menu, les couleurs, l'arrière-plan, la bordure (y compris **Halo de bordure**) et les options de disposition.
 10. **Manches à Venir (Manche Suivante & On Deck)** :
     - **Rôle** : Informe les pilotes de la composition de la prochaine manche et des rotations de voies.
     - **Options de Configuration** : **Manche Suivante** permet d'afficher ou masquer (**Afficher le titre**) et de personnaliser (**Texte du titre**) son en-tête dans **Contenu**, ainsi que le halo du titre, l'ombrage et le contraste des lignes alternées, et la typographie. **Manche Suivante** et **On Deck** prennent tous deux en charge l'**Espacement des lignes** configurable sous **Disposition** (**Auto**, **Compact** ou **Personnalisé** avec **Écart entre lignes** et **Marge de ligne** en pixels).
@@ -136,15 +136,18 @@ Race Coordinator AI comprend une collection complète de widgets intégrés :
 13. **Widget Indicateur de Tour Minimum** :
     - **Rôle** : Affiche un indicateur lorsqu'un pilote déclenche un événement de temps au tour minimum pendant la manche, et reste visible jusqu'à son prochain tour valide. Prend en charge les widgets autonomes, les colonnes de tableau et les emplacements d'encadré (insets).
     - **Options de Configuration** : Mode d'affichage (**Texte statique** avec texte personnalisable, typographie et couleur de texte, ou **Image de ressource** sélectionnée dans votre bibliothèque d'images), liaison de voie, couleur d'arrière-plan (avec héritage facultatif de la couleur de voie), bordures et disposition en encart (inset).
-14. **Widget Horloge (Clock)** :
+14. **Widget Indicateur de Faux Départ** :
+    - **Rôle** : Affiche un indicateur lorsqu'un pilote déclenche un faux départ, et reste visible jusqu'à ce qu'il termine son prochain tour comptabilisé ou qu'une nouvelle manche commence. Prend en charge les widgets autonomes, les colonnes de tableau et les emplacements d'encadré (insets).
+    - **Options de Configuration** : Mode d'affichage (**Texte statique** avec texte personnalisable, typographie et couleur de texte, ou **Image de ressource** sélectionnée dans votre bibliothèque d'images), liaison de voie, couleur d'arrière-plan (avec héritage facultatif de la couleur de voie), bordures et disposition en encart (inset).
+15. **Widget Horloge (Clock)** :
     - **Rôle** : Affiche l'heure locale du PC (ou tout fuseau horaire IANA) en mode numérique, analogique ou combiné.
     - **Options de Configuration** : Style d'affichage (**Numérique**, **Analogique** ou **Les deux** empilé, côte à côte ou dans le cadran), format 12/24 heures ou automatique, secondes, zéro initial, AM/PM, séparateur clignotant ou personnalisé, chiffres à largeur fixe, halo numérique, affichage optionnel de la date (dessus, dessous ou en ligne avec préréglages ou modèle personnalisé), fuseau horaire, styles de cadran (*Classique*, *Moderne*, *Chemin de fer suisse*, *Chronographe sport auto*, *Rétro vintage*), forme du cadran, chiffres, graduations, styles d'aiguilles, mouvement sautant ou fluide, et typographie/couleurs indépendantes pour chaque élément.
 
-15. **Graphiques, Analyses et Widgets Élémentaires de Fenêtre** :
+16. **Graphiques, Analyses et Widgets Élémentaires de Fenêtre** :
     - **Graphique Linéaire (`race-line-graph`)**, **Histogramme des Tours (`lap-bar-chart`)**, **Historique ELO (`elo-history-graph`)**, **Records de Piste (`track-records`)**, **Détails des Voies (`heat-expanders`)**, **Résultats Pilote (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Sélecteur de Manche (`heat-selector`)**, **Filtres ELO (`elo-filter-bar`)**, **Bannière d'État (`status-banner`)**, **Détail de Saison (`season-race-breakdown`)**, **Confrontations ELO (`elo-matchups`)**, **Tableau ELO (`elo-table`)** et **Tableau des Prédictions (`prediction-table`)** (y compris les records globaux et par voie).
-    - Les grilles prennent en charge **Nom de Voiture (`car.name`)**, **Source de Manche**, **Action au Clic** (*Ouvrir Résultats Pilote*) et **Étendre selon le contenu (pousser la page)** pour les grilles verticales et tableaux de résultats (activé sur Résultats, Saison, Prédictions et ELO afin de conserver une seule barre de défilement de page); la **Barre de Menus** offre la personnalisation du menu **Fenêtres**.
+    - Les grilles prennent en charge **Nom de Voiture (`car.name`)**, **Source de Manche**, **Action au Clic** (*Ouvrir Résultats Pilote*) et **Étendre selon le contenu (pousser la page)** pour les grilles verticales et tableaux de résultats (activé sur Résultats, Saison, Prédictions et ELO afin de conserver une seule barre de défilement de page); la **Barre de Menus** offre des **Éléments du menu Affichage** modifiables.
 
-16. **Widget Indicateur de Dernier Tour (Données de Manche & Générales)** :
+17. **Widget Indicateur de Dernier Tour (Données de Manche & Générales)** :
     - **Objectif** : Affiche une flèche directionnelle verte ou rouge comparant le dernier temps au tour d'un pilote à une métrique de référence configurable (moyenne personnelle, médiane, tour précédent, meilleur tour personnel, temps du leader de manche ou général, records de voie/circuit ou temps cible personnalisé). Disponible dans **Données de Manche** (`lastLapTimeIndicator`) et **Données Générales de Course** (`overallLastLapTimeIndicator`), compatible avec les cartes autonomes, colonnes de grille, `lane-view` et emplacements inset.
     - **Options de configuration** : **Métrique de comparaison**, **Temps cible (s)** (pour cible personnalisée), **Sens de la flèche** (**Vert Haut / Rouge Bas** ou **Vert Bas / Rouge Haut**), liaison, alignement et bordures.
 
@@ -175,4 +178,5 @@ Par défaut, chaque pilote utilise les sons définis dans l'[Éditeur de pilotes
 
 - **Héritage par défaut** : Tous les emplacements non cochés héritent automatiquement du profil de chaque pilote.
 - **Remplacement ciblé** : En mode édition, activez un emplacement pour choisir un son prédéfini, un fichier audio, une annonce vocale (TTS) ou **Aucun** (muet).
+- **Tout régler sur Aucun** : En mode édition, cliquez sur **Tout régler sur Aucun** pour remplacer et couper tous les emplacements audio du pilote de cette disposition en une seule étape. Utilisez **Annuler** pour rétablir les remplacements précédents.
 - **Tout réinitialiser** : Réinitialisez tous les emplacements pour revenir aux profils pilotes.

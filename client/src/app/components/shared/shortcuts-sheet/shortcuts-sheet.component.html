@@ -1,0 +1,95 @@
+@if (isOpen()) {
+  <div
+    class="ks-backdrop"
+    id="keyboard-shortcuts-sheet"
+    (click)="onBackdrop($event)"
+  >
+    <div
+      class="ks-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ks-title"
+    >
+      <header class="ks-head">
+        <span class="material-icons ks-head-icon" aria-hidden="true"
+          >keyboard</span
+        >
+        <h2 id="ks-title">{{ "KS_TITLE" | translate }}</h2>
+        <button
+          #closeBtn
+          type="button"
+          class="ks-close"
+          id="keyboard-shortcuts-close"
+          (click)="close()"
+          [title]="'KS_CLOSE_BTN' | translate"
+          [attr.aria-label]="'KS_CLOSE_BTN' | translate"
+        >
+          <span class="material-icons" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <p class="ks-sub">{{ "KS_SUBTITLE" | translate }}</p>
+      <div class="ks-tabs" role="tablist">
+        @for (tab of tabs; track tab.id) {
+          <button
+            type="button"
+            role="tab"
+            class="ks-tab"
+            [id]="'ks-tab-' + tab.id"
+            [class.active]="activeTab() === tab.id"
+            [class.here]="pageTab() === tab.id"
+            [attr.aria-selected]="activeTab() === tab.id"
+            (click)="selectTab(tab.id)"
+          >
+            <span class="material-icons" aria-hidden="true">{{
+              tab.icon
+            }}</span>
+            {{ tab.title | translate }}
+          </button>
+        }
+      </div>
+      <div class="ks-groups">
+        @for (group of groups(); track group.id) {
+          <section
+            class="ks-group"
+            [class.ks-everywhere]="group.id === 'everywhere'"
+            [attr.data-testid]="'ks-group-' + group.id"
+          >
+            <h3>
+              <span class="material-icons" aria-hidden="true">{{
+                group.icon
+              }}</span>
+              {{ group.title | translate }}
+            </h3>
+            @for (row of group.rows; track $index) {
+              <div class="ks-row">
+                <span class="ks-label">{{
+                  row.text || (row.label | translate)
+                }}</span>
+                <span class="ks-keys">
+                  @for (combo of row.keys; track $index; let last = $last) {
+                    @for (
+                      cap of caps(combo);
+                      track $index;
+                      let lastCap = $last
+                    ) {
+                      <kbd>{{ cap }}</kbd>
+                      @if (!lastCap) {
+                        <span class="ks-plus" aria-hidden="true">+</span>
+                      }
+                    }
+                    @if (!last && row.join !== "space") {
+                      <span class="ks-or">{{
+                        (row.join === "then" ? "KS_THEN" : "KS_OR") | translate
+                      }}</span>
+                    }
+                  }
+                </span>
+              </div>
+            }
+          </section>
+        }
+      </div>
+      <p class="ks-foot"><kbd>Esc</kbd> {{ "KS_FOOT" | translate }}</p>
+    </div>
+  </div>
+}

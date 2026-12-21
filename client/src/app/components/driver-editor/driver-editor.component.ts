@@ -7,6 +7,7 @@ import {
   OnDestroy,
   OnInit,
   ViewChild,
+  viewChild,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -18,7 +19,11 @@ import { DriverLabelManagerModalComponent } from "@app/components/shared/driver-
 import { DiffReviewController } from "@app/components/shared/editor-diff-review/diff-review.controller";
 import { EditorDiffBannerComponent } from "@app/components/shared/editor-diff-review/editor-diff-banner.component";
 import { EditorDiffFieldControlComponent } from "@app/components/shared/editor-diff-review/editor-diff-field-control.component";
+import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
 import { ImportModalComponent } from "@app/components/shared/import-modal/import-modal.component";
@@ -45,21 +50,22 @@ import { TranslationService } from "@app/services/translation.service";
 import { createTTSContext, mockTTSContext } from "@app/utils/audio";
 import { getContrastColor } from "@app/utils/color.utils";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
+import { showEmptyEditor } from "@app/utils/editor-utils";
 
 import { DriverClubIdComponent } from "./driver-club-id/driver-club-id.component";
 import {
   areDriversEqual,
+  canMuteAllDriverAudio,
   cloneDriver,
   DriverAudioSlot,
   focusDriverNameInput,
   generateUniqueDriverName,
   generateUniqueDriverNickname,
-  getAudioSlotFallbackName,
   getDriverUnsavedReasons,
   isDriverNameUnique,
   isDriverNicknameUnique,
   mergeDriverAsset,
-  resolveDriverAvatarUrl,
+  muteAllDriverAudio,
   syncLinkedNameAndNickname,
   toDriver,
   updateDriverAudioText,
@@ -70,21 +76,31 @@ import {
   applySavedDriver,
   buildDriverSelectItems,
   buildNewDriverTemplate,
+  executeDeleteDriver,
   formatSaveErrorMessage,
-  loadExpanderState,
   loadLinkState,
   mapRawDrivers,
   navigateDriverEditorBack,
   navigateNewDriver,
   prepareDriverForSaveAsNew,
   processImportedAssets,
-  removeDriverFromList,
+  refreshDriverEditorList,
   resolveInitialDriverId,
   resolveTargetDriverIdAfterImport,
-  saveExpanderState,
   saveLinkState,
+  startDriverConnectionLossWatch,
 } from "./driver-editor-actions.helper";
 import { createDriverAssistantHelper } from "./driver-editor-assistant.helper";
+import {
+  DRIVER_CARD_NAV_GROUPS,
+  DRIVER_SOUND_CARDS,
+  driverClubSyncSummary,
+  driverLabelsSummary,
+  driverNavOptions,
+  driverProfileSummary,
+  DriverSoundCard,
+  driverSoundsSummary,
+} from "./driver-editor-cards.helper";
 import { buildDriverEditorHelpSteps } from "./driver-editor-help.helper";
 
 export { DriverAudioSlot } from "./driver-editor.helper";
@@ -95,9 +111,12 @@ export { DriverAudioSlot } from "./driver-editor.helper";
   templateUrl: "./driver-editor.component.html",
   styleUrls: ["./driver-editor.component.css"],
   imports: [
+    EditorEmptyComponent,
     AutoSelectDefaultDirective,
     EditorTitleComponent,
+    EditorPanelToggleComponent,
     EditorSectionComponent,
+    EditorSectionNavComponent,
     ImageSelectorComponent,
     FormsModule,
     DriverAudioConfigComponent,
@@ -192,47 +211,53 @@ export class DriverEditorComponent
   private connectionSubscription: Subscription | null = null;
   private subscriptions: Subscription[] = [];
 
-  sectionsExpanded = { audio: true };
-
   isNameNicknameLinked: boolean = false;
 
-  toggleSection(
-    section: keyof typeof this.sectionsExpanded,
-    forcedState?: boolean,
-  ) {
-    this.sectionsExpanded[section] =
-      typeof forcedState === "boolean"
-        ? forcedState
-        : !this.sectionsExpanded[section];
-    this.saveExpanderState();
-  }
+  /** The left column folded into a rail. */
+  sidePanelCollapsed = false;
+  /** The four Sounds cards. */
+  readonly soundCards: readonly DriverSoundCard[] = DRIVER_SOUND_CARDS;
+  /** The section menu and which cards are open. */
+  readonly nav: EditorCardNav;
+  readonly clubId = viewChild(DriverClubIdComponent);
 
-  areAllSectionsExpanded(): boolean {
-    return Object.values(this.sectionsExpanded).every(Boolean);
-  }
-
-  toggleAllSections(forcedState?: boolean) {
-    const next =
-      forcedState !== undefined ? forcedState : !this.areAllSectionsExpanded();
-    (
-      Object.keys(this.sectionsExpanded) as Array<
-        keyof typeof this.sectionsExpanded
-      >
-    ).forEach((key) => {
-      this.sectionsExpanded[key] = next;
-    });
-    this.saveExpanderState();
-  }
-
-  saveExpanderState() {
-    saveExpanderState(this.sectionsExpanded, this.logger);
-  }
-
-  loadExpanderState() {
-    this.sectionsExpanded = loadExpanderState(
-      this.sectionsExpanded,
-      this.logger,
+  /** One line for the Profile card. */
+  get profileSummary(): string {
+    return driverProfileSummary(
+      this.translationService,
+      this.editingDriver,
+      this.isNameNicknameLinked,
     );
+  }
+
+  /** One line for the Labels card. */
+  get labelsSummary(): string {
+    return driverLabelsSummary(
+      this.translationService,
+      this.getAssignedLabels(),
+    );
+  }
+
+  /** One line for the Club Sync card. */
+  get clubSyncSummary(): string {
+    return driverClubSyncSummary(
+      this.translationService,
+      this.clubId()?.info(),
+    );
+  }
+
+  /** One line for a Sounds card: how many of its sounds are on. */
+  soundsSummary(card: DriverSoundCard): string {
+    return driverSoundsSummary(
+      this.translationService,
+      this.editingDriver,
+      card.group,
+    );
+  }
+
+  /** Opens every Sounds card (the help tour points into them). */
+  openSoundCards(): void {
+    for (const card of this.soundCards) this.nav.setOpen(card.id, true);
   }
 
   saveLinkState() {
@@ -283,6 +308,13 @@ export class DriverEditorComponent
       },
       () => this.editingDriver, // snapshotGetter
     );
+    this.nav = new EditorCardNav({
+      groups: DRIVER_CARD_NAV_GROUPS,
+      container: ".driver-sections-wrapper",
+      storageKey: "driver_editor_cards",
+      translation: this.translationService,
+      options: () => driverNavOptions(this.translationService),
+    });
     this.lifecycle = new EditorLifecycleHelper({
       cdr: this.cdr,
       translationService: this.translationService,
@@ -303,7 +335,6 @@ export class DriverEditorComponent
     this.connectionMonitor.startMonitoring();
     this.monitorConnection();
     this.raceConnectionService.connect();
-    this.loadExpanderState();
     this.loadLinkState();
 
     this.subscriptions.push(
@@ -312,7 +343,7 @@ export class DriverEditorComponent
           step?.selector?.includes("audio") ||
           step?.selector?.includes("-group")
         ) {
-          this.sectionsExpanded.audio = true;
+          this.openSoundCards();
           this.cdr.detectChanges();
         }
       }),
@@ -493,18 +524,7 @@ export class DriverEditorComponent
   }
 
   handleConnectionLoss() {
-    let startTime = Date.now();
-    const intervalId = setInterval(() => {
-      if (!this.isConnectionLost) {
-        clearInterval(intervalId);
-        return;
-      }
-
-      if (Date.now() - startTime > 5000) {
-        clearInterval(intervalId);
-        this.router.navigate(["/raceday-setup"]);
-      }
-    }, 1000);
+    startDriverConnectionLossWatch(this);
   }
 
   onBack() {
@@ -526,9 +546,7 @@ export class DriverEditorComponent
     return umChanges || manualChanges;
   }
 
-  hasChanges(): boolean {
-    return this.isDirtyState();
-  }
+  hasChanges = (): boolean => this.isDirtyState();
 
   getUnsavedReasons(): string[] {
     return getDriverUnsavedReasons(
@@ -544,9 +562,7 @@ export class DriverEditorComponent
     return this.lifecycle.discardMessage;
   }
 
-  confirmDiscard(): Promise<boolean> {
-    return this.lifecycle.confirmDiscard();
-  }
+  confirmDiscard = (): Promise<boolean> => this.lifecycle.confirmDiscard();
 
   onConfirmDiscard() {
     this.lifecycle.onConfirmDiscard(() => {
@@ -634,8 +650,10 @@ export class DriverEditorComponent
       this.initialLastEditedId,
       this.navigationService.getLastEditedId("driver"),
     );
-    if (resolved.isNew || !resolved.target) {
+    if (resolved.isNew) {
       this.startNewDriver();
+    } else if (!resolved.target) {
+      this.showEmpty();
     } else {
       this.selectDriver(resolved.target);
       this.isEditMode = false;
@@ -738,6 +756,17 @@ export class DriverEditorComponent
     this.cdr.markForCheck();
   }
 
+  canSetAllDriverAudioToNone(): boolean {
+    return this.isEditMode && canMuteAllDriverAudio(this.editingDriver);
+  }
+
+  onSetAllDriverAudioToNone() {
+    if (!this.canSetAllDriverAudioToNone() || !this.editingDriver) return;
+    muteAllDriverAudio(this.editingDriver);
+    this.captureState();
+    this.cdr.markForCheck();
+  }
+
   onAssetSelected(asset: any) {
     if (!asset) return;
     const type = normalizeAssetType(asset.type);
@@ -749,8 +778,6 @@ export class DriverEditorComponent
     this.captureState();
     this.cdr.markForCheck();
   }
-
-  getAudioSlotFallbackName = getAudioSlotFallbackName;
 
   selectDriver(driver: Driver) {
     this.selectedDriver = driver;
@@ -813,6 +840,13 @@ export class DriverEditorComponent
       this.startNewDriver();
     }
   }
+
+  get isEmpty(): boolean {
+    return !this.isLoading && !this.isSaving && this.allDrivers.length === 0;
+  }
+
+  readonly showEmpty = () =>
+    showEmptyEditor(this, "selectedDriver", "selectedDriverId");
 
   startNewDriver() {
     this.isSaving = true;
@@ -963,38 +997,15 @@ export class DriverEditorComponent
   }
 
   refreshDriverList(targetIdToSelect?: string) {
-    this.dataSubscription = forkJoin({
-      drivers: this.dataService.getDrivers(),
-      assets: this.dataService.listAssets(),
-      labels: this.dataService.getDriverLabels(),
-    }).subscribe({
-      next: ({ drivers, assets, labels }) => {
-        this.allDrivers = mapRawDrivers(drivers);
-        this.allLabels = labels || [];
-        this.updateDriverSelectItems();
-
-        const processed = processImportedAssets(assets);
-        this.avatarAssets = processed.avatarAssets;
-        this.soundAssets = processed.soundAssets;
-
-        if (targetIdToSelect) {
-          const found = this.allDrivers.find(
-            (d) => d.entity_id === targetIdToSelect,
-          );
-          if (found) {
-            this.isEditMode = false;
-            this.selectDriver(found);
-          }
-        }
-        this.cdr.detectChanges();
-      },
-      error: (err) => this.logger.error("Failed to refresh driver list", err),
-    });
+    refreshDriverEditorList(this, targetIdToSelect);
   }
 
   showImportModal = false;
 
   onOpenImportModal() {
+    if (this.isEditMode || this.isSaving) {
+      return;
+    }
     this.showImportModal = true;
   }
 
@@ -1012,7 +1023,9 @@ export class DriverEditorComponent
   showExportModal = false;
 
   onOpenExportModal() {
-    if (this.isEditMode || this.isSaving || !this.allDrivers?.length) return;
+    if (this.isSaving || !this.allDrivers || this.allDrivers.length === 0) {
+      return;
+    }
     this.showExportModal = true;
   }
 
@@ -1021,39 +1034,7 @@ export class DriverEditorComponent
   }
 
   onConfirmDelete() {
-    this.showDeleteConfirm = false;
-    if (!this.editingDriver || this.editingDriver.entity_id === "new") return;
-    this.isSaving = true;
-    const idToDelete = this.editingDriver.entity_id;
-    this.dataService.deleteDriver(idToDelete).subscribe({
-      next: () => {
-        this.isSaving = false;
-        this.isEditMode = false;
-        const { nextDriver, updatedDrivers } = removeDriverFromList(
-          this.allDrivers,
-          idToDelete,
-        );
-        this.allDrivers = updatedDrivers;
-        this.updateDriverSelectItems();
-        if (nextDriver) {
-          this.selectDriver(nextDriver);
-          this.router.navigate([], {
-            relativeTo: this.route,
-            queryParams: { id: nextDriver.entity_id },
-            queryParamsHandling: "merge",
-            replaceUrl: true,
-          });
-        } else {
-          this.startNewDriver();
-        }
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        this.logger.error("Failed to delete driver", err);
-        this.isSaving = false;
-        this.cdr.detectChanges();
-      },
-    });
+    executeDeleteDriver(this);
   }
 
   openLabelManager() {
@@ -1089,20 +1070,13 @@ export class DriverEditorComponent
     return this.allLabels.filter((l) => ids.has(l.entity_id));
   }
 
-  getContrastColor(color: string | undefined): string {
-    return getContrastColor(color);
-  }
-
-  getAvatarUrl(url?: string): string {
-    return resolveDriverAvatarUrl(url, this.dataService);
-  }
+  readonly getContrastColor = getContrastColor;
 
   getHelpSteps(): GuideStep[] {
     return buildDriverEditorHelpSteps({
       translationService: this.translationService,
-      expandAudioSection: () => {
-        this.sectionsExpanded.audio = true;
-      },
+      expandAudioSection: () => this.openSoundCards(),
+      nav: this.nav,
     });
   }
 

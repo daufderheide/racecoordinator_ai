@@ -110,3 +110,14 @@ export function handleResetDriverAudioOverrides(comp: any): void {
   comp.captureState();
   comp.cdr.markForCheck();
 }
+
+/** Sets all layout-level driver audio overrides to "none" and captures undo state. */
+export function handleSetAllDriverAudioOverridesToNone(
+  comp: any,
+  overrides: Record<string, AudioConfig>,
+): void {
+  if (!comp.isEditMode || !comp.editingLayout) return;
+  comp.editingLayout.driver_audio_overrides = { ...overrides };
+  comp.captureState();
+  comp.cdr.markForCheck();
+}

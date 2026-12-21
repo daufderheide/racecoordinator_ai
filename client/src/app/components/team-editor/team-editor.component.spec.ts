@@ -77,6 +77,10 @@ class MockImageSelectorComponent {
   imports: [FormsModule, DragDropModule],
 })
 class MockEditorTitleComponent {
+  showItemNav = input(true);
+  showExpandCollapse = input(false);
+  allExpanded = input(false);
+  expandCollapse = output<void>();
   titleKey = input<string>("");
   selectorTooltipKey = input<string>("");
   itemName = input<string | undefined>(undefined);
@@ -272,6 +276,26 @@ describe("TeamEditorComponent", () => {
     expect(editorTitle.componentInstance.titleKey()).toBe("TEM_TITLE");
     expect(editorTitle.componentInstance.selectedId()).toBe("t1");
     expect(component.teamSelectItems.length).toBeGreaterThan(0);
+  });
+
+  it("names the team in the title without an overview page", () => {
+    fixture.detectChanges();
+    const title = fixture.debugElement.query(By.directive(EditorTitleComponent))
+      .componentInstance as EditorTitleComponent;
+    expect(title.itemName()).toBe(component.editingTeam?.name);
+    expect(
+      fixture.nativeElement.querySelector("#overview-back-btn"),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("app-entity-overview"),
+    ).toBeNull();
+  });
+
+  it("has no saved teams list on the left any more", () => {
+    expect(fixture.nativeElement.querySelector("#team-saved-list")).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("app-editor-saved-list"),
+    ).toBeNull();
   });
 
   it("should have password manager ignore attributes on team name input field", () => {
@@ -1024,17 +1048,49 @@ describe("TeamEditorComponent", () => {
     });
   });
 
+  describe("profile and labels expanders", () => {
+    it("should render only the large avatar selector inside the profile expander and separate labels into their own expander", () => {
+      component.isEditMode = true;
+      fixture.detectChanges();
+
+      const profileCard = fixture.nativeElement.querySelector(
+        "#team-profile-panel",
+      ) as HTMLElement;
+      expect(profileCard).not.toBeNull();
+      expect(profileCard.querySelector("#avatar-selector")).not.toBeNull();
+      expect(
+        profileCard.querySelector("#avatar-selector .image-preview.large"),
+      ).not.toBeNull();
+      expect(profileCard.querySelector("#team-labels-section")).toBeNull();
+      expect(profileCard.querySelector("#team-manage-labels-btn")).toBeNull();
+
+      const labelsCard = fixture.nativeElement.querySelector(
+        "#team-labels-card",
+      ) as HTMLElement;
+      expect(labelsCard).not.toBeNull();
+      expect(labelsCard.querySelector("#team-labels-section")).not.toBeNull();
+      expect(
+        labelsCard.querySelector("#team-assigned-labels-list"),
+      ).not.toBeNull();
+      expect(
+        labelsCard.querySelector("#team-manage-labels-btn"),
+      ).not.toBeNull();
+    });
+  });
+
   describe("guided help", () => {
-    it("should provide all 6 guide steps in correct order", () => {
+    it("should provide all 8 guide steps in correct order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(6);
+      expect(steps.length).toBe(8);
 
       const targetIds = steps.map((s) => s.targetId);
       expect(targetIds).toEqual([
         undefined,
         "editor-object-nav",
         "edit-track-btn",
+        "team-config-panel",
         "team-profile-panel",
+        "team-labels-card",
         "assigned-drivers-section",
         "available-drivers-section",
       ]);
@@ -1044,7 +1100,9 @@ describe("TeamEditorComponent", () => {
         undefined,
         "#editor-object-nav",
         "#edit-track-btn",
+        "#team-config-panel",
         "#team-profile-panel",
+        "#team-labels-card",
         "#assigned-drivers-section",
         "#available-drivers-section",
       ]);

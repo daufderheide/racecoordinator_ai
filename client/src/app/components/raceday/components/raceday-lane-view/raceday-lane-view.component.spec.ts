@@ -211,6 +211,33 @@ describe("RacedayLaneViewComponent", () => {
     expect(badges.length).toBe(1);
   });
 
+  it("should render falseStartIndicator badge in lane-view only for drivers with isFalseStart", () => {
+    mockParent.sortedHeatDrivers[0].isFalseStart = false;
+    mockParent.sortedHeatDrivers[1].isFalseStart = true;
+    layoutEntriesMap.set("lapCount", [
+      { anchor: "center-center", property: "lapCount" },
+      { anchor: "bottom-center", property: "falseStartIndicator" },
+    ]);
+    fixture.detectChanges();
+
+    expect(
+      component.isFalseStartIndicatorProperty("falseStartIndicator"),
+    ).toBeTrue();
+    expect(
+      component.isBadgeIndicatorProperty("falseStartIndicator"),
+    ).toBeTrue();
+    expect(
+      component.isFalseStartActive(mockParent.sortedHeatDrivers[0]),
+    ).toBeFalse();
+    expect(
+      component.isFalseStartActive(mockParent.sortedHeatDrivers[1]),
+    ).toBeTrue();
+    const badges = fixture.nativeElement.querySelectorAll(
+      "[data-testid='false-start-badge']",
+    );
+    expect(badges.length).toBe(1);
+  });
+
   it("should resolve drift indicator font size and font family in lane view", () => {
     const mockCol = {
       propertyName: "lastLapTime",
@@ -1921,6 +1948,60 @@ describe("RacedayLaneViewComponent", () => {
           anchorRects["bottom-right"].top + 1,
         );
       }
+    });
+
+    it("applies weight, italic, spacing, case, and h/v offsets to badge indicators inside lane-view cells", () => {
+      mockParent.columns = [
+        {
+          propertyName: "falseStartIndicator",
+          labelKey: "RD_COL_FALSE_START_INDICATOR",
+          layout: { "center-center": "falseStartIndicator" },
+        },
+      ];
+      layoutEntriesMap.set("falseStartIndicator", [
+        { anchor: "center-center", property: "falseStartIndicator" },
+      ]);
+      mockParent.sortedHeatDrivers = [
+        {
+          objectId: "d1",
+          laneIndex: 0,
+          isFalseStart: true,
+          driver: { name: "Driver 1" },
+        },
+      ];
+      mockParent.formatColumnValue = () => "False Start";
+
+      fixture.componentRef.setInput("widget", {
+        widgetType: "lane-view",
+        customSettings: {
+          dataAlignment: "right",
+          dataVerticalAlignment: "top",
+          dataHorizontalOffset: 6,
+          dataVerticalOffset: -3,
+          dataFontWeight: "normal",
+          dataFontStyle: "italic",
+          dataLetterSpacing: 2,
+          dataTextTransform: "none",
+        },
+      } as any);
+      fixture.detectChanges();
+
+      const anchor = fixture.nativeElement.querySelector(
+        ".anchor-center-center",
+      ) as HTMLElement;
+      const badge = anchor.querySelector(
+        ".false-start-indicator",
+      ) as HTMLElement;
+      expect(badge).toBeTruthy();
+      expect(anchor.style.justifyContent).toBe("flex-end");
+      expect(anchor.style.alignItems).toBe("flex-start");
+      expect(badge.style.position).toBe("relative");
+      expect(badge.style.left).toBe("6px");
+      expect(badge.style.top).toBe("-3px");
+      expect(badge.style.fontWeight).toBe("normal");
+      expect(badge.style.fontStyle).toBe("italic");
+      expect(badge.style.letterSpacing).toBe("2px");
+      expect(badge.style.textTransform).toBe("none");
     });
   });
 });

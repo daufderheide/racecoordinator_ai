@@ -1,12 +1,13 @@
 /* eslint-disable no-restricted-syntax */
 import { CommonModule, DecimalPipe } from "@angular/common";
-import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { Component, EventEmitter, inject, Input, Output } from "@angular/core";
 import { TechFlagIconComponent } from "@app/components/shared/tech-flag-icon/tech-flag-icon.component";
 import { DriverConverter } from "@app/converters/driver.converter";
 import { RaceParticipant } from "@app/models/race_participant";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
+import { TranslationService } from "@app/services/translation.service";
 import { carTooltip } from "@app/utils/car-results.utils";
 import {
   isTechFlaggedLap,
@@ -54,6 +55,61 @@ export class HeatDriverExpanderComponent {
   @Input() groupNames: string[] = [];
   /** This racer's tech-inspection flags for the race (#1262). */
   @Input() techFlags: TechFlag[] = [];
+  /**
+   * "card": the editor card look (icon box, "Heat N · Lane L", one-line summary, chevron),
+   * used by the Driver Results window. "classic" keeps the lane-badge header.
+   */
+  @Input() variant: "classic" | "card" = "classic";
+
+  private readonly translation = inject(TranslationService);
+
+  /** Card title, such as "Heat 3 · Lane 2". */
+  get cardTitle(): string {
+    return this.translation.translate("DR_HEAT_CARD_TITLE", {
+      heat: this.heatData?.heat?.heatNumber ?? "",
+      lane: this.heatData?.laneColor?.name ?? "",
+    });
+  }
+
+  /** Card summary, such as "53 laps · best 5.980 · 2nd". */
+  get cardSummary(): string {
+    const row = this.heatData?.row;
+    if (!row) return "";
+    const parts: string[] = [];
+    if (row.laps > 0) {
+      const laps = Math.round(row.laps * 100) / 100;
+      parts.push(
+        this.translation.translate(
+          laps === 1 ? "DR_HEAT_CARD_LAP_ONE" : "DR_HEAT_CARD_LAPS",
+          { count: laps },
+        ),
+      );
+    }
+    if (row.bestLapTime > 0 && isFinite(row.bestLapTime)) {
+      parts.push(
+        this.translation.translate("DR_HEAT_CARD_BEST", {
+          time: row.bestLapTime.toFixed(3),
+        }),
+      );
+    }
+    if (row.rank > 0) parts.push(this.ordinal(row.rank));
+    return parts.join(" · ");
+  }
+
+  /** "2nd", "2e", "2." … from the language's ordinal rules. */
+  private ordinal(rank: number): string {
+    const lang = this.translation.getCurrentLanguageValue?.() || "en";
+    let category = "other";
+    try {
+      category = new Intl.PluralRules(lang, { type: "ordinal" }).select(rank);
+    } catch {
+      category = "other";
+    }
+    return this.translation.translate(
+      `DR_HEAT_CARD_PLACE_${category.toUpperCase()}`,
+      { rank },
+    );
+  }
 
   /** True for the lap the best-lap rule flagged (#1262). */
   protected isTechFlaggedLap(lapTime: number): boolean {

@@ -17,10 +17,18 @@ Der Strecken-Editor bietet eine einheitliche Oberfläche zum Auswählen, Anzeige
 - **Bearbeitung abschließen**: Ein Klick auf das Symbol **Bearbeitung abschließen** (Häkchen) validiert Ihre Änderungen, stellt die dauerhafte Speicherung sicher und kehrt in den schreibgeschützten Modus zurück.
 - **Änderungen verwerfen**: Wenn Sie versuchen, den Editor mit ungespeicherten oder ungültigen Änderungen zu verlassen, fordert Sie der Bestätigungsdialog auf. Beim Verwerfen werden alle Änderungen auf den zuletzt gespeicherten Stand zurückgesetzt und der schreibgeschützte Modus wiederhergestellt.
 
-Der Arbeitsbereich ist in zwei synchronisierte Bereiche unterteilt:
+### Orientierung {: #section-menu }
 
-- **Linkes Panel (Allgemeine Strecken- & Spureigenschaften)**: Konfigurieren Sie Streckenbezeichnung, Sektorenanzahl, Maßstab sowie individuelle Spureigenschaften (Abmessungen, Reihenfolge und Farben). Am unteren Rand dieses Panels können neue Hardware-Schnittstellen hinzugefügt werden.
-- **Rechtes Panel (Hardware-Schnittstellen & Interaktive Tests)**: Konfigurieren Sie angeschlossene Hardware-Controller, weisen Sie physische Pins und Kanäle den Streckenfunktionen zu, richten Sie adressierbare RGB-LED-Streifen ein und testen Sie Sensoren sowie Relais in Echtzeit.
+Der Strecken-Editor funktioniert wie der [Rennen-Editor](race-editor.de.md): Der Streckenname, die gespeicherten Strecken und ein Bereichsmenü stehen in der linken Spalte, die Einstellungen sind Karten auf der rechten Seite, in zwei Gruppen:
+
+- **Bahn:** Allgemein (Abschnitte und Maßstab) und Spuren.
+- **Hardware:** Schnittstelle hinzufügen, danach eine Karte für jede Schnittstelle der Strecke, etwa **Arduino 1**. Hier weisen Sie Pins und Kanäle den Streckenfunktionen zu, richten adressierbare RGB-LED-Streifen ein und testen Sensoren und Relais in Echtzeit.
+
+Jede Karte zeigt in ihrer Kopfzeile eine einzeilige Zusammenfassung; ein Klick auf die Kopfzeile klappt die Karte auf oder zu. Klicken Sie im Menü auf einen Bereich, um ihn zu öffnen und dorthin zu scrollen; jede Schnittstelle hat einen eigenen Eintrag im Menü.
+
+Die Liste **Gespeicherte Bahnen** unter dem Streckennamen zeigt alle Ihre Strecken. Klicken Sie auf eine Strecke, um sie zu öffnen; bei ungespeicherten Änderungen werden Sie vorher gefragt. Ab sieben Strecken erscheint ein Filterfeld, und die Liste lässt sich wie das Bereichsmenü auf eine Zeile einklappen.
+
+Mit der Schaltfläche **«** oben in der linken Spalte klappen Sie diese zu einer schmalen Leiste ein, sodass die Karten die volle Breite bekommen; **»** holt sie zurück. Jeder Editor mit Bereichsmenü merkt sich diese Wahl.
 
 Alle Änderungen im Strecken-Editor werden **automatisch validiert und in Echtzeit gespeichert**. Wird eine ungültige Konfiguration festgestellt (z. B. ein leerer oder doppelter Streckenname oder ein fehlender Pflicht-Pin), wird das Speichern vorübergehend angehalten und optische Warnhinweise heben die zu korrigierenden Felder hervor.
 
@@ -28,7 +36,7 @@ Alle Änderungen im Strecken-Editor werden **automatisch validiert und in Echtze
 
 ## Allgemeine Streckenkonfiguration {: #track-settings }
 
-Im oberen Bereich des Strecken-Editors legen Sie die grundlegenden Eigenschaften Ihres Streckenlayouts fest:
+Mit dem Streckennamen oben in der linken Spalte und der Karte **Allgemein** legen Sie die grundlegenden Eigenschaften Ihres Streckenlayouts fest:
 
 ### Streckenname (Track Name)
 Die eindeutige Bezeichnung Ihrer Rennstrecke in der Datenbank von Race Coordinator AI. Jede Strecke muss einen unverwechselbaren Namen tragen.
@@ -58,25 +66,14 @@ Wählen Sie den Maßstab Ihrer Rennstrecke aus dem Dropdown-Menü:
 
 ## Spurkonfiguration (Lane Configuration) {: #lane-configuration }
 
-Im Bereich **Spur-Editor (Lane Editor)** passen Sie die Geometrie, Startaufstellung und Farbgebung jeder Spur an.
-
-```
-+---------------+-------------------+--------------------+-------------------+
-| Sortieren / X |  Spur # & Länge   |  Hintergrundfarbe  |  Schriftfarbe     |
-+---------------+-------------------+--------------------+-------------------+
-|  [::]   [X]   |  #1  [ 48.50 ] ft |      [ Rot ]       |     [ Weiß ]      |
-|  [::]   [X]   |  #2  [ 50.25 ] ft |     [ Weiß ]       |     [ Schwarz ]   |
-|  [::]   [X]   |  #3  [ 52.00 ] ft |      [ Blau ]      |     [ Weiß ]      |
-|  [::]   [X]   |  #4  [ 53.75 ] ft |      [ Gelb ]      |     [ Schwarz ]   |
-+---------------+-------------------+--------------------+-------------------+
-```
+In der Karte **Spuren** passen Sie die Geometrie, Startaufstellung und Farbgebung jeder Spur an. Die Spuren stehen nebeneinander; jede zeigt ihre Nummer und Länge in den eigenen Spurfarben, darunter die beiden Farbwähler.
 
 ### Spuren hinzufügen und löschen
-- **Spur hinzufügen (`+`)**: Klicken Sie auf **`+`** im Kopfbereich des Spur-Editors, um eine neue Spur anzuhängen. Race Coordinator AI wählt automatisch passende Standard-Kontrastfarben aus.
-- **Spur löschen (`X`)**: Klicken Sie auf das rote **`X`** neben einer Spur, um diese zu entfernen. Alle Hardware-Schnittstellen passen ihre Pin-Zuordnungen automatisch an.
+- **Spur hinzufügen (`+`)**: Klicken Sie auf **`+`** in der Kopfzeile der Karte **Spuren**, um eine neue Spur anzuhängen. Race Coordinator AI wählt automatisch passende Standard-Kontrastfarben aus.
+- **Spur löschen**: Klicken Sie auf die rote Löschen-Schaltfläche (<span class="material-icons">delete</span>) einer Spur, um diese zu entfernen. Alle Hardware-Schnittstellen passen ihre Pin-Zuordnungen automatisch an.
 
 ### Spuranordnung per Drag-and-Drop
-Greifen Sie das Griff-Symbol (**`::`**) links neben einer Spur, um sie in der Startaufstellung nach oben oder unten zu ziehen. Die Neuanordnung aktualisiert sofort Rotationspläne, Fahrerstand-Zuweisungen und Ranglisten.
+Greifen Sie im Bearbeitungsmodus den Ziehpunkt (<span class="material-icons">drag_indicator</span>) einer Spur und ziehen Sie sie an eine neue Stelle der Reihenfolge. Die Neuanordnung aktualisiert sofort Rotationspläne, Fahrerstand-Zuweisungen und Ranglisten.
 
 ### Spurlänge (Fuß / Meter)
 Geben Sie die physische Mittellinienlänge jeder Spur in **Fuß (ft)** ein.
@@ -113,8 +110,8 @@ Sie können unterschiedliche Controller auf derselben Strecke kombinieren:
 - Schließen Sie gleichzeitig einen **Arduino** mit dem Race Coordinator AI Sketch an, um adressierbare FastLED RGB-Startampeln, Boxenstopp-Füllstandsanzeigen und Gelbflaggen-Blinker anzusteuern.
 - Integrieren Sie ein **Phidget**-Digital-I/O-Modul für Bahnruftasten, Boxensensoren oder Sektorzeiten.
 
-### Schnittstellen-Reiter & Schnellnavigation
-Im rechten Panel finden Sie am oberen Rand Tabs für jede konfigurierte Schnittstelle. Ein Klick auf einen Tab scrollt direkt zum entsprechenden Konfigurationsbereich.
+### Schnittstellen hinzufügen & Schnellnavigation
+Im Bearbeitungsmodus hat die Karte **Schnittstelle hinzufügen** oben in der Gruppe **Hardware** eine Schaltfläche für jeden Schnittstellentyp: **+ Arduino**, **+ DS**, **+ Phidget** und **+ Trackmate**. Jede hinzugefügte Schnittstelle bekommt darunter eine eigene Karte, etwa **Arduino 1**, mit einer Löschen-Schaltfläche in der Kopfzeile. Jede Schnittstelle hat außerdem einen eigenen Eintrag im Bereichsmenü; ein Klick darauf springt direkt zur Karte dieses Controllers.
 
 ### Live-Verbindungsstatus
 Jede Schnittstellenkarte besitzt eine gut sichtbare Statusanzeige:
@@ -257,7 +254,7 @@ Die obere Symbolleiste des Strecken-Editors bietet wichtige Steuerungsfunktionen
 - **Strecke hinzufügen (+)**: Erstellt eine neue Streckenvorlage und öffnet den Bearbeitungsmodus.
 - **Strecke duplizieren**: Erstellt eine exakte Kopie der aktuellen Strecke unter einem neuen Namen, ideal zum Testen alternativer Einstellungen.
 - **Bearbeiten / Bearbeitung abschließen (`Cmd/Ctrl+E`)**: Schaltet zwischen schreibgeschütztem Modus und Bearbeitungsmodus um. Beim Verlassen des Bearbeitungsmodus werden Änderungen validiert und gespeichert.
-- **Alle erweitern / reduzieren**: Erweitert oder reduziert alle Konfigurationsabschnitte und Hardware-Schnittstellen auf einmal.
+- **Alle erweitern / reduzieren**: Klappt alle Karten, auch die der Hardware-Schnittstellen, auf einmal auf oder zu.
 - **Strecke löschen**: Löscht die ausgewählte Strecke nach Sicherheitsbestätigung.
 - **Rückgängig (`Ctrl+Z`) / Wiederholen (`Ctrl+Y`)**: Schritthafte Wiederherstellung aller Spur-, Farb- und Pin-Änderungen.
 - **Hilfe (`?`)**: Startet einen interaktiven geführten Rundgang über alle Elemente der Seite.

@@ -49,6 +49,7 @@ export type WidgetType =
   | "average-score"
   | "drift-indicator"
   | "min-lap-time-indicator"
+  | "false-start-indicator"
   | "last-lap-time-indicator"
   | "overall-last-lap-time-indicator"
   | "step-up-status"
@@ -251,6 +252,7 @@ export interface InsetConfig {
   displayMode?: "text" | "image" | string;
   driftText?: string;
   minLapTimeText?: string;
+  falseStartText?: string;
   imageUrl?: string;
   timeDisplayFormat?: TimerDisplayFormat;
   timeSubsecondMode?: TimerSubsecondMode;
@@ -298,6 +300,7 @@ export interface LaneColumnWidgetSettings {
   displayMode?: "text" | "image" | string;
   driftText?: string;
   minLapTimeText?: string;
+  falseStartText?: string;
   imageUrl?: string;
   bindingMode:
     | "lane"

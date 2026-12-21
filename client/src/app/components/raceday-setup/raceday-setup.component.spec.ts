@@ -1230,6 +1230,33 @@ describe("RacedaySetupComponent", () => {
       expect(mockUpdateService.snoozeUpdate).toHaveBeenCalledWith("v1.2.3", 7);
     });
 
+    it("should keep the update banner centred on the splash and move it beside the title on the setup page", fakeAsync(() => {
+      mockUpdateService.checkForUpdates.and.returnValue(
+        of({
+          updateAvailable: true,
+          latestVersion: "v1.2.3",
+          releaseNotes: "",
+          downloadUrl: "http://example.com/dl",
+          releaseUrl: "http://example.com/release",
+          isWindows: true,
+        }),
+      );
+      fixture.detectChanges();
+      tick();
+      component.checkForUpdates(true);
+
+      component.showSplash = true;
+      fixture.detectChanges();
+      let banner = fixture.nativeElement.querySelector(".update-banner");
+      expect(banner.classList).not.toContain("beside-title");
+
+      component.showSplash = false;
+      fixture.detectChanges();
+      banner = fixture.nativeElement.querySelector(".update-banner");
+      expect(banner.classList).toContain("beside-title");
+      expect(window.getComputedStyle(banner).transform).toBe("none");
+    }));
+
     it("should render update banner as a single line with nowrap", fakeAsync(() => {
       const mockResult = {
         updateAvailable: true,

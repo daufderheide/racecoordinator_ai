@@ -1,8 +1,12 @@
+import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
 import { getEditorToolbarHelpStep } from "@app/components/shared/toolbar/toolbar.component";
+import { Driver } from "@app/models/driver";
+import { DriverLabel } from "@app/models/driver-label";
 import { Team } from "@app/models/team";
 import { GuideStep } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 import { isEntityNameUnique } from "@app/utils/editor-utils";
+import { naturalSortCompare } from "@app/utils/sorting.utils";
 
 export function cloneTeam(team: Team): Team {
   return new Team(
@@ -59,6 +63,35 @@ export function resolveTeamAvatarUrl(
   return resolved;
 }
 
+export function getAssignedTeamDrivers(
+  team: Team | null | undefined,
+  allDrivers: Driver[],
+): Driver[] {
+  if (!team) return [];
+  return team.driverIds
+    .map((id) => allDrivers.find((d) => d.entity_id === id))
+    .filter((d): d is Driver => !!d);
+}
+
+export function getAvailableTeamDrivers(
+  team: Team | null | undefined,
+  allDrivers: Driver[],
+): Driver[] {
+  if (!allDrivers) return [];
+  return allDrivers
+    .filter((d) => !team || !team.driverIds.includes(d.entity_id))
+    .sort((a, b) => naturalSortCompare(a.name, b.name));
+}
+
+export function filterLabelsByIds(
+  labelIds: string[] | undefined,
+  allLabels: DriverLabel[],
+): DriverLabel[] {
+  if (!labelIds?.length) return [];
+  const ids = new Set(labelIds);
+  return allLabels.filter((l) => ids.has(l.entity_id));
+}
+
 export function getTeamUnsavedReasons(
   editingTeam: Team | undefined,
   allTeams: Team[],
@@ -88,8 +121,10 @@ export function getTeamUnsavedReasons(
 
 export function getTeamEditorHelpSteps(
   translationService: TranslationService,
+  nav?: EditorCardNav,
 ): GuideStep[] {
   const t = translationService;
+  const openCard = (id: string) => () => nav?.highlightForHelp(id);
   return [
     // 1) Team editor: Brief overview of the team editor and a link to the help center
     {
@@ -107,29 +142,49 @@ export function getTeamEditorHelpSteps(
     },
     // 3) Toolbar: use the same text and help center link as the driver. Point to the pencil directly.
     getEditorToolbarHelpStep(t, true),
-    // 4) LHS: Points to the avatar, name, and label selector. Generically describe with link to help center
+    // 4) LHS: Team name and section navigation menu
+    {
+      targetId: "team-config-panel",
+      selector: "#team-config-panel",
+      title: t.translate("TEM_HELP_LHS_TITLE"),
+      content: t.translate("TEM_HELP_LHS_CONTENT"),
+      position: "right",
+    },
+    // 5) Team profile card (avatar selector)
     {
       targetId: "team-profile-panel",
       selector: "#team-profile-panel",
       title: t.translate("TEM_HELP_PROFILE_TITLE"),
       content: t.translate("TEM_HELP_PROFILE_CONTENT"),
-      position: "right",
+      position: "left",
+      onEnter: openCard("team-profile-panel"),
     },
-    // 5) Point to the entire team member section and quickly explain it
+    // 6) Team labels card
+    {
+      targetId: "team-labels-card",
+      selector: "#team-labels-card",
+      title: t.translate("TEM_HELP_LABELS_TITLE"),
+      content: t.translate("TEM_HELP_LABELS_CONTENT"),
+      position: "left",
+      onEnter: openCard("team-labels-card"),
+    },
+    // 7) Point to the entire team member section and quickly explain it
     {
       targetId: "assigned-drivers-section",
       selector: "#assigned-drivers-section",
       title: t.translate("TEM_HELP_MEMBERS_TITLE"),
       content: t.translate("TEM_HELP_MEMBERS_CONTENT"),
       position: "left",
+      onEnter: openCard("team-members-card"),
     },
-    // 6) Point to the available driver section with a brief description and help center link
+    // 8) Point to the available driver section with a brief description and help center link
     {
       targetId: "available-drivers-section",
       selector: "#available-drivers-section",
       title: t.translate("TEM_HELP_AVAILABLE_TITLE"),
       content: t.translate("TEM_HELP_AVAILABLE_CONTENT"),
       position: "left",
+      onEnter: openCard("team-members-card"),
     },
   ];
 }

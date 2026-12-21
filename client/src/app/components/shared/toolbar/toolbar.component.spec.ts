@@ -652,6 +652,32 @@ describe("ToolbarComponent", () => {
 
       expect(helpServiceSpy.startGuide).toHaveBeenCalledWith([toolbarStep]);
     });
+
+    it("should use utility-toolbar-container for utility section so editor tools keep #toolbar-container", () => {
+      fixture.componentRef.setInput("section", "utility");
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector("#utility-toolbar-container"),
+      ).toBeTruthy();
+      expect(
+        fixture.nativeElement.querySelector(".utility-toolbar-container"),
+      ).toBeTruthy();
+      expect(
+        fixture.nativeElement.querySelector("#toolbar-container"),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector(".toolbar-container"),
+      ).toBeNull();
+
+      fixture.componentRef.setInput("section", "tools");
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector("#toolbar-container"),
+      ).toBeTruthy();
+      expect(
+        fixture.nativeElement.querySelector(".toolbar-container"),
+      ).toBeTruthy();
+    });
   });
 
   describe("Button DOM order", () => {

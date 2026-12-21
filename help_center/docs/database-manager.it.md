@@ -6,22 +6,25 @@ Il pannello **Gestione Database** consente di organizzare, eseguire il backup, r
 
 ## Panoramica {: #overview }
 
-La schermata Gestione Database è articolata in due sezioni principali:
+La schermata Gestione Database è organizzata come gli editor:
 
-1. **Elenco Database (Barra laterale sinistra)**: Mostra tutti i file di database disponibili salvati nella cartella locale dell'applicazione. Il database attivo è contrassegnato con l'etichetta **ATTIVO**. Selezionando un database dall'elenco, i suoi dettagli e le relative statistiche verranno caricati nel riquadro di destra.
-2. **Pannello Dettagli (Lato destro)**: Visualizza statistiche complete, parametri di archiviazione su disco e il comando di attivazione del database attualmente selezionato.
+1. **Colonna di sinistra**: Il nome del database selezionato, l'elenco **Database salvati** e un menu delle sezioni. L'elenco mostra tutti i file di database salvati nella cartella locale dell'applicazione, con quello attivo contrassegnato come **Attivo**. Fai clic su un database per mostrarne i dettagli sulla destra. Con più di sei database compare una casella di filtro, e l'elenco si chiude su una riga come il menu delle sezioni.
+2. **Schede (lato destro)**: Il database selezionato come schede nel gruppo **Database**: **Stato** (se è in uso, e il comando per passare a esso), **Contenuto** (numero di piloti, scuderie e altro) e **Archiviazione** (record di gara, gare salvate e dimensione del file). Ogni scheda mostra un riepilogo di una riga nell'intestazione; fai clic sull'intestazione per aprirla o chiuderla.
 3. **Barra degli Strumenti (Intestazione superiore)**: Fornisce azioni per creare, importare, esportare, duplicare, ripristinare o eliminare i database.
+
+Usa il pulsante **«** in cima alla colonna di sinistra per chiuderla in una barra sottile; **»** la riapre.
 
 ---
 
 ## Statistiche del Database {: #database-statistics }
 
-Quando si seleziona un database dall'elenco, il riquadro **Riepilogo Database** mostra le statistiche in tempo reale e l'occupazione del disco:
+Quando si seleziona un database dall'elenco, le schede **Contenuto** e **Archiviazione** mostrano le statistiche in tempo reale e l'occupazione del disco:
 
 | Metrica | Descrizione |
 | :--- | :--- |
 | **Piloti** | Numero totale di profili pilota configurati. |
 | **Scuderie** | Numero totale di scuderie da corsa. |
+| **Auto slot** | Numero totale di auto slot. |
 | **Piste** | Numero totale di configurazioni di pista e interfacce hardware. |
 | **Gare** | Numero totale di formati di gara e rotazioni delle manche. |
 | **Eventi** | Numero totale di eventi multi-round. |
@@ -35,15 +38,15 @@ Quando si seleziona un database dall'elenco, il riquadro **Riepilogo Database** 
 
 ## Cambio di Database {: #switching-databases }
 
-Race Coordinator opera con un solo database attivo alla volta. Lo stato del database selezionato è mostrato accanto al suo nome nell'intestazione del pannello dettagli:
+Race Coordinator opera con un solo database attivo alla volta. Lo stato del database selezionato è mostrato nella scheda **Stato**:
 
-- <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Database Attivo (Segno di spunta verde)**: Indica il database attualmente utilizzato dal sistema per il cronometraggio in tempo reale, la gestione delle corse e l'archiviazione dei dati.
-- <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Database Inattivo (Segno di spunta grigio)**: Indica un database alternativo attualmente non attivo.
+- <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Attivo**: Il database attualmente utilizzato dal sistema per il cronometraggio in tempo reale, la gestione delle corse e l'archiviazione dei dati.
+- <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Usa Database**: Compare per un database attualmente non attivo.
 
 ### Come cambiare database
 
-1. Fai clic su un database inattivo nell'elenco laterale sinistro.
-2. Nell'intestazione dei dettagli, fai clic sul pulsante con il **Segno di Spunta Grigio**.
+1. Fai clic su un database inattivo nell'elenco **Database salvati**.
+2. Nella scheda **Stato**, fai clic su **Usa Database**.
 3. Conferma il cambio nella finestra di dialogo.
 
 > [!WARNING]
@@ -65,7 +68,7 @@ Per creare un nuovo database da zero:
 
 Per duplicare un database esistente:
 
-1. Seleziona il database da copiare nell'elenco laterale.
+1. Seleziona il database da copiare nell'elenco **Database salvati**.
 2. Fai clic sul pulsante **Copia** (<span class="material-icons" style="vertical-align: middle;">content_copy</span>) sulla barra degli strumenti.
 3. Inserisci un nome univoco per la copia.
 4. Fai clic su **OK**. Tutti i piloti, le piste, le gare, i campionati, le risorse e la cronologia verranno clonati nel nuovo file.
@@ -76,7 +79,7 @@ Per duplicare un database esistente:
 
 Per rimuovere definitivamente un database:
 
-1. Seleziona il database da eliminare nell'elenco laterale.
+1. Seleziona il database da eliminare nell'elenco **Database salvati**.
 2. Fai clic sul pulsante **Elimina** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">delete</span>) sulla barra degli strumenti.
 3. Conferma l'eliminazione nella finestra di dialogo.
 

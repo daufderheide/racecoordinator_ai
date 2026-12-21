@@ -1065,6 +1065,9 @@ public class HeatExecutionManager {
 
     driverData.addLap(effectiveLapTime, isDrift, countTowardsRecords);
     driverData.setMinLapTime(false);
+    if (!isWarmup) {
+      driverData.setFalseStart(false);
+    }
     if (timeSinceLastLap != null && lane >= 0 && lane < timeSinceLastLap.length) {
       timeSinceLastLap[lane] = 0.0;
     }

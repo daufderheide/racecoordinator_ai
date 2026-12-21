@@ -27,6 +27,7 @@ import {
   resetMocks,
 } from "@app/testing/unit-test-mocks";
 
+import enJson from "../../../assets/i18n/en.json";
 import { CarEditorComponent } from "./car-editor.component";
 import { CarEditorHarness } from "./testing/car-editor.harness";
 import { createCarEditorDataServiceMock } from "./testing/car-editor_helper";
@@ -51,8 +52,16 @@ class MockImageSelectorComponent {
   `,
 })
 class MockEditorTitleComponent {
+  allExpanded = input(false);
+  expandCollapse = output<void>();
   titleKey = input<string>("");
   showPreviewBadge = input<boolean>(false);
+  itemName = input<string | undefined>(undefined);
+  showItemNav = input<boolean>(true);
+  showUndo = input<boolean>(true);
+  showRedo = input<boolean>(true);
+  showExpandCollapse = input<boolean>(true);
+  showMainMenu = input<boolean>(true);
   items = input<{ id: string; name: string }[]>([]);
   selectedId = input<string | undefined>(undefined);
   isEditMode = input<boolean>(false);
@@ -184,6 +193,23 @@ describe("CarEditorComponent", () => {
       expect(navigation.setLastEditedId).toHaveBeenCalledWith("car", "c1");
     });
 
+    it("names the car in the title without an overview page", () => {
+      const title = fixture.debugElement.query(
+        By.directive(MockEditorTitleComponent),
+      ).componentInstance as MockEditorTitleComponent;
+      expect(title.itemName()).toBe("Porsche 911 RSR #92");
+      expect(
+        fixture.nativeElement.querySelector("app-entity-overview"),
+      ).toBeNull();
+    });
+
+    it("has no saved slotcars list on the left any more", () => {
+      expect(fixture.nativeElement.querySelector("#car-saved-list")).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector("app-editor-saved-list"),
+      ).toBeNull();
+    });
+
     it("marks the editor as a preview feature", () => {
       const title = fixture.debugElement.query(
         By.directive(MockEditorTitleComponent),
@@ -229,12 +255,18 @@ describe("CarEditorComponent", () => {
       await fixture.whenStable();
     }
 
-    it("creates a car when there are none", async () => {
+    it("offers to make the first car, without creating one unasked", async () => {
       await setUp(null);
       dataService.getCars.and.returnValue(of([]));
       dataService.createCar.calls.reset();
       component.loadData();
       await fixture.whenStable();
+      fixture.detectChanges();
+      expect(dataService.createCar).not.toHaveBeenCalled();
+      expect(component.isEmpty).toBeTrue();
+      expect(component.isEditMode).toBeFalse();
+
+      fixture.nativeElement.querySelector("#editor-empty button").click();
       expect(dataService.createCar).toHaveBeenCalledTimes(1);
       const sent = dataService.createCar.calls.mostRecent().args[0];
       expect(sent.entity_id).toBe("new");
@@ -433,14 +465,16 @@ describe("CarEditorComponent", () => {
       expect(component.selectedCarId).toBeTruthy();
     });
 
-    it("creates a new car after deleting the last one", () => {
+    it("shows the empty screen after deleting the last one", () => {
       component.allCars = [
         component.allCars.find((c) => c.entity_id === "c1")!,
       ];
       dataService.createCar.calls.reset();
       component.onDeleteCar();
       component.onConfirmDelete();
-      expect(dataService.createCar).toHaveBeenCalledTimes(1);
+      expect(dataService.createCar).not.toHaveBeenCalled();
+      expect(component.isEmpty).toBeTrue();
+      expect(component.selectedCar).toBeUndefined();
     });
   });
 
@@ -672,10 +706,13 @@ describe("CarEditorComponent", () => {
       ).toContain("CEM_CAR_COUNT");
     });
 
-    it("can't export in Edit Mode", () => {
+    it("can export in Edit Mode", () => {
       component.isEditMode = true;
       fixture.detectChanges();
-      expect(title().disabledExport()).toBeTrue();
+      expect(title().disabledExport()).toBeFalse();
+      title().export.emit();
+      fixture.detectChanges();
+      expect(component.showExportModal).toBeTrue();
     });
   });
 
@@ -686,13 +723,16 @@ describe("CarEditorComponent", () => {
       fixture.debugElement.query(By.directive(MockEditorTitleComponent))
         .componentInstance as MockEditorTitleComponent;
 
-    it("shows an Import button with the car texts", () => {
+    it("shows an Import button with the car texts and disables it in Edit Mode", () => {
       expect(title().showImport()).toBeTrue();
+      expect(title().disabledImport()).toBeFalse();
       expect(title().importTitleKey()).toBe("CIM_TITLE");
       expect(title().importHelpTitleKey()).toBe("CE_HELP_IMPORT_TITLE");
       component.isEditMode = true;
       fixture.detectChanges();
       expect(title().disabledImport()).toBeTrue();
+      component.onOpenImportModal();
+      expect(component.showImportModal).toBeFalse();
     });
 
     it("opens the import dialog for cars", () => {
@@ -735,7 +775,34 @@ describe("CarEditorComponent", () => {
     it("starts the guide", () => {
       const help = TestBed.inject(HelpService) as any;
       component.startHelp();
-      expect(help.startGuide).toHaveBeenCalledWith(component.getHelpSteps());
+      expect(help.startGuide).toHaveBeenCalled();
+      const calledSteps = (help.startGuide as jasmine.Spy).calls.mostRecent()
+        .args[0];
+      expect(calledSteps.length).toBe(8);
+      expect(calledSteps.map((s: any) => s.selector)).toEqual([
+        undefined,
+        "#editor-object-nav",
+        "#edit-track-btn",
+        "#car-config-panel",
+        "#car-profile-panel",
+        "#car-setup-section",
+        "#car-custom-section",
+        "#car-notes-section",
+      ]);
+      expect(calledSteps[0].title).toBe("CE_HELP_WELCOME_TITLE");
+      expect(calledSteps[2].highlightSelector).toBe(".toolbar-container");
+    });
+
+    it("uses two-word Slot Car phrasing across English UI strings", () => {
+      expect(enJson.CE_TITLE).toBe("SLOT CAR EDITOR");
+      expect(enJson.CE_DEFAULT_CAR_NAME).toBe("New Slot Car");
+      expect(enJson.RDS_MENU_CAR_MANAGER).toBe("Slot Cars");
+      expect(enJson.RD_MENU_SLOTCARS).toBe("Slot Cars");
+      expect(enJson.CPD_TITLE).toBe("Slot Car");
+      const legacySingleWord = Object.entries(enJson).filter(([, val]) =>
+        /\bslotcars?\b/i.test(val),
+      );
+      expect(legacySingleWord).toEqual([]);
     });
   });
 });

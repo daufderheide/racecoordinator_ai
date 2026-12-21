@@ -1,15 +1,20 @@
 package com.antigravity.service;
 
 import com.antigravity.context.DatabaseContext;
+import com.antigravity.handlers.RaceControlHandler;
 import com.antigravity.models.Driver;
 import com.antigravity.models.DriverTrackStats;
 import com.antigravity.models.PredictionEvaluationRecord;
 import com.antigravity.models.Race;
+import com.antigravity.models.RaceHistoryRecord;
 import com.antigravity.models.RacePredictionRecord;
 import com.antigravity.models.RacePredictionRecord.PredictionSnapshot;
+import com.antigravity.models.Track;
+import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.Heat;
 import com.antigravity.race.RaceParticipant;
 import com.antigravity.race.prediction.PredictionEngine;
+import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -32,6 +37,82 @@ public class RacePredictionService {
 
   public RacePredictionService(PredictionEngine engine) {
     this.engine = engine;
+  }
+
+  /**
+   * Computes a transient pre-race prediction snapshot for a setup lineup without persisting to DB.
+   */
+  public PredictionSnapshot previewForLineup(
+      DatabaseContext context,
+      Race raceModel,
+      Track track,
+      List<String> driverIds,
+      boolean isDemo) {
+    PredictionSnapshot empty =
+        new PredictionSnapshot(
+            0, 0, new HashMap<>(), new HashMap<>(), new ArrayList<>(), new ArrayList<>());
+    if (raceModel == null || track == null || driverIds == null || driverIds.isEmpty()) {
+      return empty;
+    }
+    List<RaceParticipant> participants = RaceControlHandler.resolveParticipants(context, driverIds);
+    if (participants.isEmpty()) {
+      return empty;
+    }
+    com.antigravity.race.Race tempRace = null; // fqn-collision
+    try {
+      tempRace =
+          new com.antigravity.race.Race.Builder() // fqn-collision
+              .model(raceModel)
+              .drivers(participants)
+              .track(track)
+              .databaseContext(context)
+              .skipHardwareInterface(true)
+              .ephemeral(true)
+              .build();
+      PredictionSnapshot snap =
+          previewPreRacePrediction(
+              context, raceModel, tempRace.getDrivers(), tempRace.getHeats(), isDemo);
+      return snap != null ? snap : empty;
+    } finally {
+      if (tempRace != null) {
+        tempRace.stop();
+      }
+    }
+  }
+
+  public static List<String> extractPreviewDriverIds(JsonNode root) {
+    List<String> driverIds = new ArrayList<>();
+    if (root == null) {
+      return driverIds;
+    }
+    JsonNode idsNode = root.has("driverIds") ? root.get("driverIds") : root.get("driver_ids");
+    if (idsNode != null && idsNode.isArray()) {
+      for (JsonNode idNode : idsNode) {
+        String id = idNode.asText("").trim();
+        if (!id.isEmpty()) {
+          driverIds.add(id);
+        }
+      }
+    }
+    return driverIds;
+  }
+
+  /**
+   * Computes a transient pre-race prediction snapshot for a setup lineup without persisting to DB.
+   */
+  public PredictionSnapshot previewPreRacePrediction(
+      DatabaseContext context,
+      Race raceModel,
+      List<RaceParticipant> participants,
+      List<Heat> heats,
+      boolean isDemo) {
+    if (raceModel == null || participants == null || heats == null) {
+      return null;
+    }
+    String trackId = raceModel.getTrackEntityId() != null ? raceModel.getTrackEntityId() : "";
+    Map<String, DriverTrackStats> statsMap =
+        loadDriverStatsMap(context, trackId, participants, isDemo);
+    return engine.generatePreRacePrediction(raceModel, participants, heats, statsMap);
   }
 
   public RacePredictionRecord generateAndSavePreRacePrediction(
@@ -195,6 +276,7 @@ public class RacePredictionService {
       return statsMap;
     }
     DatabaseService db = DatabaseService.getInstance();
+    Set<String> missingIds = new HashSet<>();
     for (RaceParticipant rp : participants) {
       if (rp == null || PredictionEngine.isParticipantEmpty(rp)) {
         continue;
@@ -204,6 +286,9 @@ public class RacePredictionService {
         DriverTrackStats dts = db.getDriverTrackStats(context, driverId, trackId, isDemo);
         if (dts != null) {
           statsMap.put(driverId, dts);
+        }
+        if (!DatabaseStatisticsService.hasUsableTrackPace(dts)) {
+          missingIds.add(driverId);
         }
       }
       if (rp.isTeamParticipant() && rp.getTeamDrivers() != null) {
@@ -218,11 +303,156 @@ public class RacePredictionService {
             if (memberStats != null) {
               statsMap.put(memberId, memberStats);
             }
+            if (!DatabaseStatisticsService.hasUsableTrackPace(memberStats)) {
+              missingIds.add(memberId);
+            }
           }
         }
       }
     }
+    if (!missingIds.isEmpty()) {
+      synthesizeTrackStatsFromHistory(context, trackId, missingIds, isDemo, statsMap);
+    }
     return statsMap;
+  }
+
+  private void synthesizeTrackStatsFromHistory(
+      DatabaseContext context,
+      String trackId,
+      Set<String> missingIds,
+      boolean isDemo,
+      Map<String, DriverTrackStats> statsMap) {
+    List<RaceHistoryRecord> records = DatabaseService.getInstance().getRaceHistory(context, isDemo);
+    if (records == null || records.isEmpty()) {
+      return;
+    }
+    Map<String, List<Double>> allLapsByDriver = new HashMap<>();
+    Map<String, Map<Integer, List<Double>>> laneLapsByDriver = new HashMap<>();
+    for (RaceHistoryRecord rec : records) {
+      if (rec == null || rec.isEventSummary()) {
+        continue;
+      }
+      String recTrackId =
+          rec.getTrack() != null && rec.getTrack().getEntityId() != null
+              ? rec.getTrack().getEntityId()
+              : (rec.getModel() != null ? rec.getModel().getTrackEntityId() : null);
+      if (!trackId.equals(recTrackId)) {
+        continue;
+      }
+      double minLap = rec.getModel() != null ? rec.getModel().getMinLapTime() : 0.0;
+      collectLapsFromRecord(rec, minLap, missingIds, allLapsByDriver, laneLapsByDriver);
+    }
+    for (Map.Entry<String, List<Double>> entry : allLapsByDriver.entrySet()) {
+      DriverTrackStats synthesized =
+          buildSynthesizedStats(
+              entry.getKey(), trackId, entry.getValue(), laneLapsByDriver.get(entry.getKey()));
+      if (DatabaseStatisticsService.hasUsableTrackPace(synthesized)) {
+        statsMap.put(entry.getKey(), synthesized);
+      }
+    }
+  }
+
+  private void collectLapsFromRecord(
+      RaceHistoryRecord rec,
+      double minLap,
+      Set<String> missingIds,
+      Map<String, List<Double>> allLapsByDriver,
+      Map<String, Map<Integer, List<Double>>> laneLapsByDriver) {
+    if (rec.getHeats() == null) {
+      return;
+    }
+    for (Heat heat : rec.getHeats()) {
+      if (heat == null || heat.getDrivers() == null) {
+        continue;
+      }
+      for (DriverHeatData dhd : heat.getDrivers()) {
+        if (dhd == null || dhd.getLaps() == null || dhd.getLaps().isEmpty()) {
+          continue;
+        }
+        String participantId =
+            dhd.getDriver() != null ? PredictionEngine.getParticipantId(dhd.getDriver()) : null;
+        String actualId =
+            dhd.getActualDriver() != null ? dhd.getActualDriver().getEntityId() : null;
+        int laneIdx = dhd.getLane();
+        for (DriverHeatData.LapData lap : dhd.getLaps()) {
+          if (lap == null) {
+            continue;
+          }
+          double t = lap.getLapTime();
+          if (t <= 0 || (minLap > 0 && t < minLap)) {
+            continue;
+          }
+          if (participantId != null && missingIds.contains(participantId)) {
+            recordSyntheticLap(participantId, laneIdx, t, allLapsByDriver, laneLapsByDriver);
+          }
+          String memberId =
+              (lap.getDriverId() != null && !lap.getDriverId().isEmpty())
+                  ? lap.getDriverId()
+                  : actualId;
+          if (memberId != null
+              && !memberId.equals(participantId)
+              && missingIds.contains(memberId)) {
+            recordSyntheticLap(memberId, laneIdx, t, allLapsByDriver, laneLapsByDriver);
+          }
+        }
+      }
+    }
+  }
+
+  private void recordSyntheticLap(
+      String driverId,
+      int laneIdx,
+      double lapTime,
+      Map<String, List<Double>> allLapsByDriver,
+      Map<String, Map<Integer, List<Double>>> laneLapsByDriver) {
+    allLapsByDriver.computeIfAbsent(driverId, k -> new ArrayList<>()).add(lapTime);
+    laneLapsByDriver
+        .computeIfAbsent(driverId, k -> new HashMap<>())
+        .computeIfAbsent(laneIdx, k -> new ArrayList<>())
+        .add(lapTime);
+  }
+
+  private DriverTrackStats buildSynthesizedStats(
+      String driverId, String trackId, List<Double> allLaps, Map<Integer, List<Double>> byLane) {
+    DriverTrackStats stats = new DriverTrackStats();
+    stats.setDriverId(driverId);
+    stats.setTrackId(trackId);
+    stats.setTotalLaps(allLaps.size());
+    stats.setOverallMedianLapTime(DatabaseStatisticsService.calculateMedian(allLaps));
+    List<DriverTrackStats.LanePaceStats> laneStatsList = new ArrayList<>();
+    if (byLane != null) {
+      for (Map.Entry<Integer, List<Double>> laneEntry : byLane.entrySet()) {
+        List<Double> laneLaps = laneEntry.getValue();
+        if (laneLaps == null || laneLaps.isEmpty()) {
+          continue;
+        }
+        DriverTrackStats.LanePaceStats lps = new DriverTrackStats.LanePaceStats();
+        lps.setLaneIndex(laneEntry.getKey());
+        lps.setSampleSizeLaps(laneLaps.size());
+        lps.setMedianLapTime(DatabaseStatisticsService.calculateMedian(laneLaps));
+        lps.setStdDev(calculateSampleStdDev(laneLaps));
+        laneStatsList.add(lps);
+      }
+    }
+    stats.setLaneStats(laneStatsList);
+    return stats;
+  }
+
+  private double calculateSampleStdDev(List<Double> values) {
+    if (values == null || values.size() < 2) {
+      return 0.0;
+    }
+    double sum = 0.0;
+    for (double v : values) {
+      sum += v;
+    }
+    double mean = sum / values.size();
+    double sq = 0.0;
+    for (double v : values) {
+      double diff = v - mean;
+      sq += diff * diff;
+    }
+    return Math.sqrt(sq / (values.size() - 1));
   }
 
   public PredictionSnapshot updateRealtimePrediction(

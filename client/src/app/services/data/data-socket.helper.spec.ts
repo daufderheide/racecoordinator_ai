@@ -108,6 +108,10 @@ describe("DataSocketHelper", () => {
       expect(mockLogger.warn).toHaveBeenCalledWith(
         jasmine.stringMatching(/WebSocket interval lag: 900ms/),
       );
+      // #1367: the event timestamp can't show a frozen page; not reported.
+      expect(mockLogger.warn.calls.mostRecent().args[0]).not.toContain(
+        "dispatch delay",
+      );
       expect(helper.lastRaceTimeReceivedAt).toBe(1000);
     });
 
@@ -209,6 +213,23 @@ describe("DataSocketHelper", () => {
 
       expect(mockNgZone.run).not.toHaveBeenCalled();
       expect(helper.raceTimeSubject.value?.time).toBeCloseTo(59.4);
+    });
+
+    it("stamps race time with when the message arrived (#1367)", () => {
+      const encoded = RaceData.encode(
+        RaceData.create({ raceTime: { time: 1 } }),
+      ).finish();
+      const before = Date.now();
+      helper.handleRaceDataMessage({
+        data: encoded.buffer.slice(
+          encoded.byteOffset,
+          encoded.byteOffset + encoded.byteLength,
+        ),
+        timeStamp: 100,
+      } as MessageEvent);
+      const at = (helper.raceTimeSubject.value as any)?.receivedAtMs;
+      expect(at).toBeGreaterThanOrEqual(before - 5);
+      expect(at).toBeLessThanOrEqual(Date.now() + 5);
     });
 
     it("should process pure Segment messages outside ngZone", () => {

@@ -4,6 +4,7 @@
 >
   <app-editor-title
     titleKey="RD_MODIFY_HEATS"
+    [showMainMenu]="false"
     [undoManager]="activeUndoManager"
     [showAdd]="laneChoice.viewMode() === 'grid'"
     [showRegenerate]="laneChoice.viewMode() === 'grid'"
@@ -1140,415 +1141,517 @@
           (clearFilters)="clearFilters()"
         />
 
-        <div
-          class="heats-grid"
-          [class.has-driver-highlight]="hasHighlightedDrivers()"
-          cdkDropList
-          cdkDropListOrientation="horizontal"
-          [cdkDropListData]="localHeats"
-          [cdkDropListAutoScrollDisabled]="true"
-          [cdkDropListSortingDisabled]="true"
-          [cdkDropListEnterPredicate]="canEnterHeatsGrid"
-          (cdkDropListDropped)="onHeatDrop($event)"
-          (mousemove)="onGridMouseMove($event)"
-          [style.zoom]="zoomLevel / 100"
-        >
-          @for (
-            heat of filteredHeats();
-            track heat.objectId;
-            let fIdx = $index
-          ) {
-            @if (getHeatDivider(fIdx); as divider) {
-              <app-heats-grid-divider [divider]="divider" />
-            }
-            @let hIdx = getHeatIndex(heat);
-            <div
-              class="heat-card"
-              [attr.data-heat-idx]="hIdx"
-              [class.started]="isHeatStarted(heat)"
-              [class.heat-has-highlight]="isHeatHighlighted(heat)"
-              [class.is-step-boundary]="heat.isStepUpBoundary"
-              [class.heat-dimmed]="
-                hasHighlightedDrivers() && !isHeatHighlighted(heat)
-              "
-              [class.heat-incompatible]="isHeatIncompatible(heat)"
-              [class.heat-compatible]="isHeatCompatible(heat)"
-              [class.has-warning]="!!getHeatWarning(heat)"
-              [class.drop-target]="isHeatSwapHighlight(hIdx, heat)"
-              [class.has-insert-indicator]="
-                activeInsertSlot === hIdx ||
-                (hIdx === localHeats.length - 1 &&
-                  activeInsertSlot === localHeats.length)
-              "
-              cdkDrag
-              cdkDragBoundary=".preview-panel"
-              cdkDragPreviewContainer="parent"
-              [cdkDragData]="heat"
-              [cdkDragDisabled]="isHeatStarted(heat)"
-              (cdkDragStarted)="onHeatDragStarted()"
-              (cdkDragMoved)="onHeatDragMoved($event)"
-              (cdkDragEnded)="onHeatDragEnded()"
-              (mouseenter)="onHeatMouseEnter(hIdx, $event)"
-              (mousemove)="onHeatMouseMove(hIdx, $event)"
-            >
-              <!-- Highlight Overlay -->
-              @if (isHeatSwapHighlight(hIdx, heat)) {
-                <div class="swap-highlight">
-                  <span class="material-icons">swap_horiz</span>
-                  <span>{{ "RD_SWAP" | translate }}</span>
-                </div>
-              }
-
-              <!-- Insertion Indicator (Before this heat) -->
-              @if (activeInsertSlot === hIdx) {
-                <div class="heat-insert-indicator insert-before">
-                  <div class="indicator-line"></div>
-                  <div class="indicator-badge">
-                    <span class="material-icons">arrow_downward</span>
-                    <span>{{ "RD_MOVE_HEAT" | translate }}</span>
-                  </div>
-                </div>
-              }
-
-              <!-- Insertion Indicator (After last heat) -->
-              @if (
-                hIdx === localHeats.length - 1 &&
-                activeInsertSlot === localHeats.length
-              ) {
-                <div class="heat-insert-indicator insert-after">
-                  <div class="indicator-line"></div>
-                  <div class="indicator-badge">
-                    <span class="material-icons">arrow_downward</span>
-                    <span>{{ "RD_MOVE_HEAT" | translate }}</span>
-                  </div>
-                </div>
-              }
-
-              @if (isHeatStarted(heat)) {
-                <div class="locked-overlay">
-                  <span class="material-icons">lock</span>
-                  <span>{{ "RD_HEAT_LOCKED" | translate }}</span>
-                </div>
-              }
-              <div class="heat-header">
-                <div class="header-title" cdkDragHandle>
-                  <span class="material-icons drag-handle-icon"
-                    >drag_indicator</span
-                  >
-                  <h4 class="heat-title-text">
-                    {{ "RD_HEAT" | translate }} {{ heat.heatNumber }}
-                    @if (isStepUpEnabled) {
-                      <span class="step-badge"
-                        >-
-                        {{
-                          "RD_STEP_LADDER_STEP"
-                            | translate: { step: heat.step || 1 }
-                        }}</span
-                      >
-                    }
-                    @if (getHeatWarning(heat); as warnMsg) {
-                      <span class="heat-warning-indicator" [title]="warnMsg">
-                        <span class="material-icons">warning</span>
-                      </span>
-                    }
-                  </h4>
-                  @if (getHeatHighlightColors(heat); as pips) {
-                    @if (pips.length > 0) {
-                      <span class="heat-highlight-pips">
-                        @for (pipColor of pips; track pipColor) {
-                          <span
-                            class="heat-pip"
-                            [style.background-color]="pipColor"
-                            [style.box-shadow]="'0 0 6px ' + pipColor"
-                          ></span>
-                        }
-                      </span>
-                    }
-                  }
-                </div>
-                @if (
-                  race() && race().group_options && race().group_options.enabled
-                ) {
-                  <div class="header-group-container">
-                    <app-custom-select
-                      class="group-select header-group-select"
-                      [disabled]="isHeatStarted(heat)"
-                      [ngModel]="heat.group"
-                      (change)="onGroupSelectChange(heat, $event)"
-                      (click)="$event.stopPropagation()"
-                      (mousedown)="$event.stopPropagation()"
-                    >
-                      @for (grp of availableGroups(); track grp.index) {
-                        <app-custom-option [value]="grp.index">
-                          {{ grp.name }}
-                        </app-custom-option>
-                      }
-                    </app-custom-select>
-                  </div>
-                }
-                <div class="header-actions">
-                  @if (isHeatStarted(heat)) {
-                    <span
-                      class="lock-icon"
-                      [title]="'RD_HEAT_LOCKED' | translate"
-                    >
-                      <span class="material-icons">lock</span>
-                    </span>
-                  } @else {
-                    <button
-                      class="btn-remove"
-                      (click)="onRemoveHeat(hIdx); $event.stopPropagation()"
-                      [title]="'REMOVE' | translate"
-                    >
-                      <span class="material-icons">delete</span>
-                    </button>
-                  }
-                </div>
-              </div>
-              <div class="heat-subheader">
-                <span
-                  class="original-heat-tag"
-                  [attr.data-original-heat]="getOriginalHeatDisplay(heat)"
-                >
-                  <span class="original-heat-label"
-                    >{{ "RD_ORIGINAL_HEAT" | translate }}:</span
-                  >
-                  <span
-                    class="original-heat-value"
-                    [class.is-new]="getOriginalHeatDisplay(heat) === '--'"
-                    >{{ getOriginalHeatDisplay(heat) }}</span
-                  >
-                </span>
-                @if (isStepUpEnabled) {
-                  <button
-                    type="button"
-                    class="boundary-badge"
-                    [class.is-boundary]="heat.isStepUpBoundary"
-                    (click)="
-                      toggleStepUpBoundary(heat); $event.stopPropagation()
-                    "
-                    [attr.aria-label]="'RD_STEP_UP_BOUNDARY' | translate"
-                    [title]="'RD_STEP_UP_BOUNDARY' | translate"
-                  >
-                    {{ "RD_STEP_UP_BOUNDARY" | translate }}
-                  </button>
-                }
-              </div>
-              <div class="heat-lanes">
+        <div class="heat-grid-layout">
+          <div
+            class="heats-grid heat-rows"
+            [style.--mh-lanes]="track().lanes.length"
+            [class.has-driver-highlight]="hasHighlightedDrivers()"
+            cdkDropList
+            cdkDropListOrientation="vertical"
+            [cdkDropListData]="localHeats"
+            [cdkDropListAutoScrollDisabled]="true"
+            [cdkDropListSortingDisabled]="true"
+            [cdkDropListEnterPredicate]="canEnterHeatsGrid"
+            (cdkDropListDropped)="onHeatDrop($event)"
+            (mousemove)="onGridMouseMove($event)"
+            [style.zoom]="zoomLevel / 100"
+          >
+            <!-- Lane header: one column per lane, in the track's colours -->
+            <div class="heat-grid-head" aria-hidden="true">
+              <span class="hgh-heat">{{ "RD_HEAT" | translate }}</span>
+              <div class="hgh-lanes">
                 @for (lane of track().lanes; track $index; let lIdx = $index) {
-                  <div class="lane-row">
-                    <div
-                      [id]="'heat-' + hIdx + '-lane-' + lIdx"
-                      cdkDropList
-                      [cdkDropListData]="{ heatIndex: hIdx, laneIndex: lIdx }"
-                      [cdkDropListConnectedTo]="connectedTo"
-                      [cdkDropListEnterPredicate]="canEnterDriverDropList"
-                      [cdkDropListDisabled]="isHeatStarted(heat)"
-                      (cdkDropListDropped)="onDrop($event)"
-                      style="flex: 1; min-height: 40px"
-                    >
-                      @if (getDriverHeatDataInLane(hIdx, lIdx); as dhd) {
-                        <div
-                          class="driver-item populated"
-                          cdkDrag
-                          [cdkDragData]="dhd.participant"
-                          (cdkDragStarted)="
-                            onDriverDragStarted(dhd.participant)
-                          "
-                          (cdkDragEnded)="onDriverDragEnded()"
-                          [cdkDragDisabled]="isHeatStarted(heat)"
-                          [class.driver-highlighted]="
-                            isDriverHighlighted(dhd.participant)
-                          "
-                          [class.driver-dimmed]="
-                            hasHighlightedDrivers() &&
-                            !isDriverHighlighted(dhd.participant)
-                          "
-                          [style.--driver-highlight-color]="
-                            getDriverHighlightColor(dhd.participant)
-                          "
-                          [style.background-color]="
-                            track().lanes[lIdx].background_color
-                          "
-                          [style.color]="track().lanes[lIdx].foreground_color"
-                          (dblclick)="onRemoveFromHeat(hIdx, lIdx)"
-                        >
-                          @if (isStepUpParticipant(dhd.participant)) {
-                            <span
-                              class="material-icons step-up-icon"
-                              style="
-                                font-size: 24px;
-                                margin-right: 6px;
-                                display: inline-flex;
-                                align-items: center;
-                                justify-content: center;
-                              "
-                              >arrow_upward</span
-                            >
-                          } @else {
-                            <img
-                              [src]="
-                                getParticipantAvatar(dhd.participant)
-                                  | avatarUrl
-                              "
-                              class="driver-avatar"
-                              [style.border-color]="
-                                track().lanes[lIdx].foreground_color
-                              "
-                            />
-                          }
-                          <div
-                            class="driver-details"
-                            style="position: relative; flex: 1; min-width: 0"
-                          >
-                            <div
-                              class="driver-name clickable-driver-name"
-                              [style.color]="
-                                track().lanes[lIdx].foreground_color
-                              "
-                              (click)="
-                                toggleDriverHighlight(dhd.participant, $event)
-                              "
-                              (dblclick)="$event.stopPropagation()"
-                              [title]="
-                                isDriverHighlighted(dhd.participant)
-                                  ? ('RDS_REMOVE_HIGHLIGHT' | translate)
-                                  : ('RDS_HIGHLIGHT_DRIVER' | translate)
-                              "
-                            >
-                              <span class="driver-name-text">{{
-                                getParticipantName(dhd.participant)
-                              }}</span>
-                              @if (
-                                getDriverHighlightColor(dhd.participant);
-                                as hlColor
-                              ) {
-                                <span
-                                  class="driver-highlight-badge"
-                                  [style.background-color]="hlColor"
-                                  [style.box-shadow]="'0 0 6px ' + hlColor"
-                                ></span>
-                              }
-                            </div>
-                            @if (isTeamLane(dhd)) {
-                              <div
-                                class="teammate-select-wrapper"
-                                style="
-                                  position: relative;
-                                  display: flex;
-                                  align-items: center;
-                                  width: 100%;
-                                "
-                              >
-                                <div
-                                  class="driver-meta teammate-display-name"
-                                  [style.color]="
-                                    track().lanes[lIdx].foreground_color
-                                  "
-                                  [style.background-image]="
-                                    getDropdownArrowBg(
-                                      track().lanes[lIdx].foreground_color
-                                    )
-                                  "
-                                  style="
-                                    opacity: 0.8;
-                                    padding-right: 24px;
-                                    white-space: nowrap;
-                                    overflow: hidden;
-                                    text-overflow: ellipsis;
-                                    flex: 1;
-                                    background-repeat: no-repeat;
-                                    background-position: right center;
-                                  "
-                                >
-                                  {{ getHeatDriverMeta(dhd) }}
-                                </div>
-                                <app-custom-select
-                                  class="teammate-select"
-                                  (change)="onTeammateChange(hIdx, dhd, $event)"
-                                  [disabled]="isHeatStarted(heat)"
-                                  [ngModel]="
-                                    dhd.actualDriver?.entity_id ||
-                                    dhd.participant.driver.entity_id
-                                  "
-                                >
-                                  @for (tm of getTeammates(dhd); track tm) {
-                                    <app-custom-option [value]="tm.entity_id">
-                                      {{ tm.nickname || tm.name }}
-                                      {{ getDriverStats(dhd, tm.entity_id) }}
-                                    </app-custom-option>
-                                  }
-                                </app-custom-select>
-                              </div>
-                            } @else {
-                              <div
-                                class="driver-meta"
-                                [style.color]="
-                                  track().lanes[lIdx].foreground_color
-                                "
-                                style="opacity: 0.8"
-                              >
-                                {{ getParticipantMeta(dhd.participant) }}
-                              </div>
-                            }
-                          </div>
-                          @if (
-                            getDriverHighlightColor(dhd.participant);
-                            as hlColor
-                          ) {
-                            <div
-                              class="driver-highlight-chip"
-                              [style.background-color]="hlColor"
-                              [style.color]="getContrastTextColor(hlColor)"
-                              [style.box-shadow]="'0 0 10px ' + hlColor"
-                              [title]="
-                                isDriverHighlighted(dhd.participant)
-                                  ? ('RDS_REMOVE_HIGHLIGHT' | translate)
-                                  : ('RDS_HIGHLIGHT_DRIVER' | translate)
-                              "
-                              (click)="
-                                toggleDriverHighlight(dhd.participant, $event)
-                              "
-                              (dblclick)="$event.stopPropagation()"
-                            >
-                              <span class="chip-dot"></span>
-                              <span class="chip-text">{{
-                                getParticipantName(dhd.participant)
-                              }}</span>
-                            </div>
-                          }
-                        </div>
-                      } @else {
-                        <div
-                          class="driver-item empty"
-                          [style.border-color]="
-                            track().lanes[lIdx].background_color
-                          "
-                          [style.color]="track().lanes[lIdx].background_color"
-                        >
-                          {{ "RD_EMPTY_LANE" | translate }}
-                        </div>
-                      }
+                  <span
+                    class="hgh-lane"
+                    [style.--lc]="lane.background_color"
+                    [style.color]="lane.foreground_color"
+                    >{{ "RDL_LANE_N" | translate: { n: lIdx + 1 } }}</span
+                  >
+                }
+              </div>
+              <span class="hgh-out">{{ "MH_SITS_OUT" | translate }}</span>
+            </div>
+            @for (
+              heat of filteredHeats();
+              track heat.objectId;
+              let fIdx = $index
+            ) {
+              @if (getHeatDivider(fIdx); as divider) {
+                <app-heats-grid-divider [divider]="divider" />
+              }
+              @let hIdx = getHeatIndex(heat);
+              <div
+                class="heat-card"
+                [attr.data-heat-idx]="hIdx"
+                [class.started]="isHeatStarted(heat)"
+                [class.heat-has-highlight]="isHeatHighlighted(heat)"
+                [class.is-step-boundary]="heat.isStepUpBoundary"
+                [class.heat-dimmed]="
+                  hasHighlightedDrivers() && !isHeatHighlighted(heat)
+                "
+                [class.heat-incompatible]="isHeatIncompatible(heat)"
+                [class.heat-compatible]="isHeatCompatible(heat)"
+                [class.has-warning]="!!getHeatWarning(heat)"
+                [class.drop-target]="isHeatSwapHighlight(hIdx, heat)"
+                [class.has-insert-indicator]="
+                  activeInsertSlot === hIdx ||
+                  (hIdx === localHeats.length - 1 &&
+                    activeInsertSlot === localHeats.length)
+                "
+                cdkDrag
+                cdkDragBoundary=".preview-panel"
+                cdkDragPreviewContainer="parent"
+                [cdkDragData]="heat"
+                [cdkDragDisabled]="isHeatStarted(heat)"
+                (cdkDragStarted)="onHeatDragStarted()"
+                (cdkDragMoved)="onHeatDragMoved($event)"
+                (cdkDragEnded)="onHeatDragEnded()"
+                (mouseenter)="onHeatMouseEnter(hIdx, $event)"
+                (mousemove)="onHeatMouseMove(hIdx, $event)"
+              >
+                <!-- Highlight Overlay -->
+                @if (isHeatSwapHighlight(hIdx, heat)) {
+                  <div class="swap-highlight">
+                    <span class="material-icons">swap_horiz</span>
+                    <span>{{ "RD_SWAP" | translate }}</span>
+                  </div>
+                }
+
+                <!-- Insertion Indicator (Before this heat) -->
+                @if (activeInsertSlot === hIdx) {
+                  <div class="heat-insert-indicator insert-before">
+                    <div class="indicator-line"></div>
+                    <div class="indicator-badge">
+                      <span class="material-icons">arrow_downward</span>
+                      <span>{{ "RD_MOVE_HEAT" | translate }}</span>
                     </div>
                   </div>
                 }
+
+                <!-- Insertion Indicator (After last heat) -->
+                @if (
+                  hIdx === localHeats.length - 1 &&
+                  activeInsertSlot === localHeats.length
+                ) {
+                  <div class="heat-insert-indicator insert-after">
+                    <div class="indicator-line"></div>
+                    <div class="indicator-badge">
+                      <span class="material-icons">arrow_downward</span>
+                      <span>{{ "RD_MOVE_HEAT" | translate }}</span>
+                    </div>
+                  </div>
+                }
+
+                @if (isHeatStarted(heat)) {
+                  <div class="locked-overlay">
+                    <span class="material-icons">lock</span>
+                    <span>{{ "RD_HEAT_LOCKED" | translate }}</span>
+                  </div>
+                }
+                <div class="heat-head-cell">
+                  <div class="heat-header">
+                    <div class="header-title" cdkDragHandle>
+                      <span class="material-icons drag-handle-icon"
+                        >drag_indicator</span
+                      >
+                      <h4 class="heat-title-text">
+                        {{ "RD_HEAT" | translate }} {{ heat.heatNumber }}
+                        @if (isStepUpEnabled) {
+                          <span class="step-badge"
+                            >-
+                            {{
+                              "RD_STEP_LADDER_STEP"
+                                | translate: { step: heat.step || 1 }
+                            }}</span
+                          >
+                        }
+                        @if (getHeatWarning(heat); as warnMsg) {
+                          <span
+                            class="heat-warning-indicator"
+                            [title]="warnMsg"
+                          >
+                            <span class="material-icons">warning</span>
+                          </span>
+                        }
+                      </h4>
+                      @if (getHeatHighlightColors(heat); as pips) {
+                        @if (pips.length > 0) {
+                          <span class="heat-highlight-pips">
+                            @for (pipColor of pips; track pipColor) {
+                              <span
+                                class="heat-pip"
+                                [style.background-color]="pipColor"
+                                [style.box-shadow]="'0 0 6px ' + pipColor"
+                              ></span>
+                            }
+                          </span>
+                        }
+                      }
+                    </div>
+                    @if (
+                      race() &&
+                      race().group_options &&
+                      race().group_options.enabled
+                    ) {
+                      <div class="header-group-container">
+                        <app-custom-select
+                          class="group-select header-group-select"
+                          [disabled]="isHeatStarted(heat)"
+                          [ngModel]="heat.group"
+                          (change)="onGroupSelectChange(heat, $event)"
+                          (click)="$event.stopPropagation()"
+                          (mousedown)="$event.stopPropagation()"
+                        >
+                          @for (grp of availableGroups(); track grp.index) {
+                            <app-custom-option [value]="grp.index">
+                              {{ grp.name }}
+                            </app-custom-option>
+                          }
+                        </app-custom-select>
+                      </div>
+                    }
+                    <div class="header-actions">
+                      @if (isHeatStarted(heat)) {
+                        <span
+                          class="lock-icon"
+                          [title]="'RD_HEAT_LOCKED' | translate"
+                        >
+                          <span class="material-icons">lock</span>
+                        </span>
+                      } @else {
+                        <button
+                          class="btn-remove"
+                          (click)="onRemoveHeat(hIdx); $event.stopPropagation()"
+                          [title]="'REMOVE' | translate"
+                        >
+                          <span class="material-icons">delete</span>
+                        </button>
+                      }
+                    </div>
+                  </div>
+                  <div class="heat-subheader">
+                    <span
+                      class="original-heat-tag"
+                      [attr.data-original-heat]="getOriginalHeatDisplay(heat)"
+                    >
+                      <span class="original-heat-label"
+                        >{{ "RD_ORIGINAL_HEAT" | translate }}:</span
+                      >
+                      <span
+                        class="original-heat-value"
+                        [class.is-new]="getOriginalHeatDisplay(heat) === '--'"
+                        >{{ getOriginalHeatDisplay(heat) }}</span
+                      >
+                    </span>
+                    @if (isStepUpEnabled) {
+                      <button
+                        type="button"
+                        class="boundary-badge"
+                        [class.is-boundary]="heat.isStepUpBoundary"
+                        (click)="
+                          toggleStepUpBoundary(heat); $event.stopPropagation()
+                        "
+                        [attr.aria-label]="'RD_STEP_UP_BOUNDARY' | translate"
+                        [title]="'RD_STEP_UP_BOUNDARY' | translate"
+                      >
+                        {{ "RD_STEP_UP_BOUNDARY" | translate }}
+                      </button>
+                    }
+                  </div>
+                </div>
+                <div class="heat-lanes">
+                  @for (
+                    lane of track().lanes;
+                    track $index;
+                    let lIdx = $index
+                  ) {
+                    <div class="lane-row">
+                      <div
+                        [id]="'heat-' + hIdx + '-lane-' + lIdx"
+                        cdkDropList
+                        [cdkDropListData]="{ heatIndex: hIdx, laneIndex: lIdx }"
+                        [cdkDropListConnectedTo]="connectedTo"
+                        [cdkDropListEnterPredicate]="canEnterDriverDropList"
+                        [cdkDropListDisabled]="isHeatStarted(heat)"
+                        (cdkDropListDropped)="onDrop($event)"
+                        class="lane-cell"
+                        [style.--lc]="track().lanes[lIdx].background_color"
+                      >
+                        @if (getDriverHeatDataInLane(hIdx, lIdx); as dhd) {
+                          <div
+                            class="driver-item populated"
+                            cdkDrag
+                            [cdkDragData]="dhd.participant"
+                            (cdkDragStarted)="
+                              onDriverDragStarted(dhd.participant)
+                            "
+                            (cdkDragEnded)="onDriverDragEnded()"
+                            [cdkDragDisabled]="isHeatStarted(heat)"
+                            [class.driver-highlighted]="
+                              isDriverHighlighted(dhd.participant)
+                            "
+                            [class.driver-dimmed]="
+                              hasHighlightedDrivers() &&
+                              !isDriverHighlighted(dhd.participant)
+                            "
+                            [style.--driver-highlight-color]="
+                              getDriverHighlightColor(dhd.participant)
+                            "
+                            (dblclick)="onRemoveFromHeat(hIdx, lIdx)"
+                          >
+                            @if (isStepUpParticipant(dhd.participant)) {
+                              <span
+                                class="material-icons step-up-icon"
+                                style="
+                                  font-size: 24px;
+                                  margin-right: 6px;
+                                  display: inline-flex;
+                                  align-items: center;
+                                  justify-content: center;
+                                "
+                                >arrow_upward</span
+                              >
+                            } @else {
+                              <img
+                                [src]="
+                                  getParticipantAvatar(dhd.participant)
+                                    | avatarUrl
+                                "
+                                class="driver-avatar"
+                                [style.border-color]="
+                                  track().lanes[lIdx].background_color
+                                "
+                              />
+                            }
+                            <div
+                              class="driver-details"
+                              style="position: relative; flex: 1; min-width: 0"
+                            >
+                              <div
+                                class="driver-name clickable-driver-name"
+                                (click)="
+                                  toggleDriverHighlight(dhd.participant, $event)
+                                "
+                                (dblclick)="$event.stopPropagation()"
+                                [title]="
+                                  isDriverHighlighted(dhd.participant)
+                                    ? ('RDS_REMOVE_HIGHLIGHT' | translate)
+                                    : ('RDS_HIGHLIGHT_DRIVER' | translate)
+                                "
+                              >
+                                <span class="driver-name-text">{{
+                                  getParticipantName(dhd.participant)
+                                }}</span>
+                                @if (
+                                  getDriverHighlightColor(dhd.participant);
+                                  as hlColor
+                                ) {
+                                  <span
+                                    class="driver-highlight-badge"
+                                    [style.background-color]="hlColor"
+                                    [style.box-shadow]="'0 0 6px ' + hlColor"
+                                  ></span>
+                                }
+                              </div>
+                              @if (isTeamLane(dhd)) {
+                                <div
+                                  class="teammate-select-wrapper"
+                                  style="
+                                    position: relative;
+                                    display: flex;
+                                    align-items: center;
+                                    width: 100%;
+                                  "
+                                >
+                                  <div
+                                    class="driver-meta teammate-display-name"
+                                    [style.background-image]="
+                                      getDropdownArrowBg('#cbd5e1')
+                                    "
+                                    style="
+                                      opacity: 0.8;
+                                      padding-right: 24px;
+                                      white-space: nowrap;
+                                      overflow: hidden;
+                                      text-overflow: ellipsis;
+                                      flex: 1;
+                                      background-repeat: no-repeat;
+                                      background-position: right center;
+                                    "
+                                  >
+                                    {{ getHeatDriverMeta(dhd) }}
+                                  </div>
+                                  <app-custom-select
+                                    class="teammate-select"
+                                    (change)="
+                                      onTeammateChange(hIdx, dhd, $event)
+                                    "
+                                    [disabled]="isHeatStarted(heat)"
+                                    [ngModel]="
+                                      dhd.actualDriver?.entity_id ||
+                                      dhd.participant.driver.entity_id
+                                    "
+                                  >
+                                    @for (tm of getTeammates(dhd); track tm) {
+                                      <app-custom-option [value]="tm.entity_id">
+                                        {{ tm.nickname || tm.name }}
+                                        {{ getDriverStats(dhd, tm.entity_id) }}
+                                      </app-custom-option>
+                                    }
+                                  </app-custom-select>
+                                </div>
+                              } @else {
+                                <div class="driver-meta" style="opacity: 0.8">
+                                  {{ getParticipantMeta(dhd.participant) }}
+                                </div>
+                              }
+                            </div>
+                            @if (
+                              getDriverHighlightColor(dhd.participant);
+                              as hlColor
+                            ) {
+                              <div
+                                class="driver-highlight-chip"
+                                [style.background-color]="hlColor"
+                                [style.color]="getContrastTextColor(hlColor)"
+                                [style.box-shadow]="'0 0 10px ' + hlColor"
+                                [title]="
+                                  isDriverHighlighted(dhd.participant)
+                                    ? ('RDS_REMOVE_HIGHLIGHT' | translate)
+                                    : ('RDS_HIGHLIGHT_DRIVER' | translate)
+                                "
+                                (click)="
+                                  toggleDriverHighlight(dhd.participant, $event)
+                                "
+                                (dblclick)="$event.stopPropagation()"
+                              >
+                                <span class="chip-dot"></span>
+                                <span class="chip-text">{{
+                                  getParticipantName(dhd.participant)
+                                }}</span>
+                              </div>
+                            }
+                          </div>
+                        } @else {
+                          <div
+                            class="driver-item empty"
+                            [style.border-color]="
+                              track().lanes[lIdx].background_color
+                            "
+                            [style.color]="track().lanes[lIdx].background_color"
+                          >
+                            {{ "RD_EMPTY_LANE" | translate }}
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+                <div class="heat-sits-out">
+                  @for (p of grid.sitsOut(heat); track $index) {
+                    <img
+                      [src]="getParticipantAvatar(p) | avatarUrl"
+                      [title]="getParticipantName(p)"
+                      [alt]="getParticipantName(p)"
+                      [class.highlighted]="isDriverHighlighted(p)"
+                      (click)="toggleDriverHighlight(p, $event)"
+                    />
+                  }
+                </div>
+                <div class="heat-placeholder" *cdkDragPlaceholder></div>
               </div>
-              <div class="heat-placeholder" *cdkDragPlaceholder></div>
-            </div>
-          }
-          @if (filteredHeats().length === 0 && localHeats.length > 0) {
-            <div class="empty-filter-state">
-              <span class="material-icons">filter_list_off</span>
-              <p>{{ "RD_NO_HEATS_MATCH_FILTER" | translate }}</p>
-              <button
-                type="button"
-                class="btn-clear-filter-empty"
-                (click)="clearFilters()"
-              >
-                {{ "RD_CLEAR_FILTERS" | translate }}
-              </button>
-            </div>
-          }
+            }
+            @if (filteredHeats().length === 0 && localHeats.length > 0) {
+              <div class="empty-filter-state">
+                <span class="material-icons">filter_list_off</span>
+                <p>{{ "RD_NO_HEATS_MATCH_FILTER" | translate }}</p>
+                <button
+                  type="button"
+                  class="btn-clear-filter-empty"
+                  (click)="clearFilters()"
+                >
+                  {{ "RD_CLEAR_FILTERS" | translate }}
+                </button>
+              </div>
+            }
+          </div>
+          <!-- Helpers beside the grid: lane balance and rest between heats -->
+          <aside class="heat-grid-aside">
+            @let balance = grid.balance();
+            <section class="mh-panel" id="mh-lane-balance">
+              <h3 class="mh-panel-title">
+                <span class="material-icons" aria-hidden="true">balance</span
+                >{{ "MH_LANE_BALANCE" | translate }}
+              </h3>
+              <div class="mh-balance-state" [class.uneven]="!balance.even">
+                <span class="material-icons" aria-hidden="true">{{
+                  balance.even ? "check_circle" : "error"
+                }}</span
+                >{{
+                  (balance.even ? "MH_BALANCE_EVEN" : "MH_BALANCE_UNEVEN")
+                    | translate
+                }}
+              </div>
+              <div class="mh-balance" [style.--mh-lanes]="track().lanes.length">
+                <span></span>
+                @for (lane of track().lanes; track $index; let lIdx = $index) {
+                  <span
+                    class="mh-lh"
+                    [style.background]="lane.background_color"
+                    [style.color]="lane.foreground_color"
+                    >L{{ lIdx + 1 }}</span
+                  >
+                }
+                @for (row of balance.rows; track $index) {
+                  <button
+                    type="button"
+                    class="mh-name"
+                    [class.highlighted]="isDriverHighlighted(row.participant)"
+                    [style.--driver-highlight-color]="
+                      getDriverHighlightColor(row.participant)
+                    "
+                    (click)="toggleDriverHighlight(row.participant, $event)"
+                  >
+                    {{ getParticipantName(row.participant) }}
+                  </button>
+                  @for (c of row.counts; track $index) {
+                    <span class="mh-count" [class.zero]="c === 0">{{ c }}</span>
+                  }
+                }
+              </div>
+            </section>
+            <section class="mh-panel" id="mh-rest">
+              <h3 class="mh-panel-title">
+                <span class="material-icons" aria-hidden="true">schedule</span
+                >{{ "MH_REST" | translate }}
+              </h3>
+              <div class="mh-rest">
+                @for (row of grid.rest(); track $index) {
+                  <button
+                    type="button"
+                    class="mh-name"
+                    [class.highlighted]="isDriverHighlighted(row.participant)"
+                    [style.--driver-highlight-color]="
+                      getDriverHighlightColor(row.participant)
+                    "
+                    (click)="toggleDriverHighlight(row.participant, $event)"
+                  >
+                    {{ getParticipantName(row.participant) }}
+                  </button>
+                  <span class="mh-rest-bar">
+                    @for (r of row.races; track $index; let hi = $index) {
+                      <i
+                        [class.on]="r"
+                        [class.done]="r && isHeatStarted(localHeats[hi])"
+                        [title]="('RD_HEAT' | translate) + ' ' + (hi + 1)"
+                      ></i>
+                    }
+                  </span>
+                }
+              </div>
+              <p class="mh-panel-note">{{ "MH_REST_HINT" | translate }}</p>
+            </section>
+          </aside>
         </div>
       </div>
     </div>

@@ -45,6 +45,7 @@ The menu in the left column, under the race name, lists the race settings in gro
 - Click a section to open it and scroll to it. The section you're looking at is highlighted, and the **Find an option** box searches all configuration options across every section so you can jump directly to any matching setting.
 - **On** or **Off** next to Groups, Crash and Learn, the fuel sections and Tech Inspection Flags shows whether that feature is switched on.
 - The menu folds away to a single **Sections** bar with the arrow on its right. The bar still names the section you're looking at.
+- The **«** button at the top of the left column folds the whole column into a slim rail, so the cards get the full width; **»** brings it back. The choice is remembered for every editor with a section menu.
 
 ## Section Cards {: #section-cards }
 
@@ -208,7 +209,7 @@ During both **Cooldown Time** and **Warmup Time**, **track power remains ON** so
 - **Continuous Powered Practice Window:** Because Cooldown ends right as Auto-Start Warmup begins, configuring both creates one **continuous period with track power ON** across heat transitions for drivers to practice on the track without affecting their heat score.
 - **Heat Times Through**: Specifies how many times each driver cycles through the entire heat rotation schedule.
 - **Reverse Heats**: Inverts the scheduled heat sequence so drivers run heats in reverse order.
-- **Cars Stay in Their Lanes (IROC)**: Off by default. Each car stays in its lane for the whole race while the drivers rotate through the lanes. You pick the car for each lane in Race Day Setup, and the results show which driver raced which car. Only useful when the [Slotcar database](car-editor.md) has cars. See [Cars Stay in Their Lanes](car-editor.md#cars-in-lanes).
+- **Cars Stay in Their Lanes (IROC)**: Off by default. Each car stays in its lane for the whole race while the drivers rotate through the lanes. You pick the car for each lane in Race Day Setup, and the results show which driver raced which car. Only useful when the [Slot Car database](car-editor.md) has cars. See [Cars Stay in Their Lanes](car-editor.md#cars-in-lanes).
 - **Driver Lane Selection**: Controls whether the Modify Heats screen automatically opens in Lane Choice mode for drivers to select their lane assignments:
     - **Enabled**: Automatically opens the Modify Heats screen in Lane Choice mode whenever lane choices are needed (at the start of the race for standard races and group-only races, and at the start of each step/group set in step-up races). For group-only races without step-ups, all groups complete their lane assignments at the start of the race using the group tabs (which indicate which groups are done or still need picks), so Lane Choice does not reopen before subsequent groups' first heats. Drivers select their starting lane (or sit-out position) in seed order, and all heats for that set are derived from their picks.
     - **Disabled** (Default): Heats run in standard rotation without opening the Lane Choice screen.
@@ -380,7 +381,7 @@ When the heat ranking method is **Most Laps**, the adjusted lap count determines
 
 ### Lap and Time Adjustments (Impact on Rankings and Metrics)
 
-Race Coordinator AI allows race directors to manually adjust a driver's lap count and total heat time during or after a heat (via cell click on lap/time columns, keyboard shortcuts, or the Race Director Menu). Because the server acts as the authoritative source of truth for all calculations, manual adjustments flow deterministically into heat standings, overall rankings, and telemetry statistics:
+Race Coordinator AI allows race directors to manually adjust a driver's lap count and total heat time during or after a heat (via cell click on lap/time columns, keyboard shortcuts, or the Race Control menu). Because the server acts as the authoritative source of truth for all calculations, manual adjustments flow deterministically into heat standings, overall rankings, and telemetry statistics:
 
 - **Adjusted Laps (`userLaps`)**:
   - **Formula**: $\text{Adjusted Lap Count} = \text{Physical Laps} + \text{Penalty Laps} + \text{User Laps} + \text{Auto Segments}$.
@@ -448,7 +449,7 @@ The **Groups** section divides drivers into separate racing groups (such as skil
 
 ## Start Methods {: #start-methods }
 
-Enable **Racing Yellow** to start a rolling caution from the main or any individual lane call button, the Race Day Track Call widget, or Spacebar. The heat clock and laps continue. Use the main Track Call, its Race Day widget, or Spacebar again to return to green. Lane buttons can still report an incident while the caution is active. Use **Pause** in the Race Director menu for a full power-cut pause.
+Enable **Racing Yellow** to start a rolling caution from the main or any individual lane call button, the Race Day Track Call widget, or Spacebar. The heat clock and laps continue. Use the main Track Call, its Race Day widget, or Spacebar again to return to green. Lane buttons can still report an incident while the caution is active. Use **Pause Heat** in the Race Control menu for a full power-cut pause.
 
 Track power stays on during the caution, so drivers slow down themselves. Racing Yellow is its own race state: RC AI keeps timing the heat and shows a caution flag.
 

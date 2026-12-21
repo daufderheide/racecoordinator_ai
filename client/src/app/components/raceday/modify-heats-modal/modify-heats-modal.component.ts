@@ -72,7 +72,6 @@ import {
   ModifyHeatsService,
 } from "./modify-heats.service";
 import {
-  ApplyLaneChoiceConfig,
   createLaneChoiceController,
   createModifyHeatsUndoManager,
   executeApplyLaneChoice,
@@ -95,6 +94,7 @@ import {
   syncStepUpBoundaries,
 } from "./modify-heats-actions.helper";
 import { ModifyHeatsCars } from "./modify-heats-cars";
+import { HeatGridStats } from "./modify-heats-grid-stats";
 import { LaneChoiceSlot } from "./modify-heats-lane-choice.helper";
 import {
   calculateModalScale,
@@ -151,7 +151,10 @@ import { executeRegenerateHeats } from "./modify-heats-validation.helper";
   standalone: true,
   selector: "app-modify-heats-modal",
   templateUrl: "./modify-heats-modal.component.html",
-  styleUrls: ["./modify-heats-modal.component.css"],
+  styleUrls: [
+    "./modify-heats-modal.component.css",
+    "./modify-heats-grid.component.css",
+  ],
   imports: [
     CommonModule,
     FormsModule,
@@ -538,6 +541,14 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   protected getParticipantMeta = (p: RaceParticipant): string =>
     getParticipantMeta(p, this.translationService);
   protected validateGroupSequence = validateGroupSequence;
+
+  /** Racing participants shown in the heat grid's helper panels. */
+  /** Sits-out column, lane balance and rest panels of the heat grid. */
+  protected grid = new HeatGridStats(() => ({
+    heats: this.localHeats,
+    participants: this.localParticipants,
+    lanes: this.track()?.lanes?.length || 0,
+  }));
 
   protected isDriverHighlighted = (p: RaceParticipant | null | undefined) =>
     this.highlightManager.isDriverHighlighted(p);
@@ -942,7 +953,7 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   }
 
   protected applyLaneChoiceAndSave(): void {
-    const config: ApplyLaneChoiceConfig = {
+    executeApplyLaneChoice({
       laneChoice: this.laneChoice,
       localHeats: this.localHeats,
       isStepUpEnabled: this.isStepUpEnabled,
@@ -952,8 +963,7 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
       captureState: () => this.undoManager.captureState(),
       autoSave: () => this.autoSave("push"),
       exitToReturnUrl: () => this.exitToReturnUrl(),
-    };
-    executeApplyLaneChoice(config);
+    });
   }
 
   protected onSlotDropped = (
@@ -1058,14 +1068,14 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
     );
   }
 
-  getParticipantGroupBadge = (participant: RaceParticipant): string | null =>
-    getParticipantGroupBadge(participant, this.localHeats, this.race());
+  getParticipantGroupBadge = (p: RaceParticipant): string | null =>
+    getParticipantGroupBadge(p, this.localHeats, this.race());
 
-  getParticipantStepBadge = (participant: RaceParticipant): string | null =>
-    getParticipantStepBadge(participant, this.localHeats, this.isStepUpEnabled);
+  getParticipantStepBadge = (p: RaceParticipant): string | null =>
+    getParticipantStepBadge(p, this.localHeats, this.isStepUpEnabled);
 
-  protected onGroupSelectChange = (heat: Heat, newValue: any): void =>
-    this.onGroupChange(heat, Number(newValue) + 1);
+  protected onGroupSelectChange = (heat: Heat, val: any): void =>
+    this.onGroupChange(heat, Number(val) + 1);
 
   protected onGroupChange(heat: Heat, newValue: number) {
     if (!handleGroupChange(heat, newValue)) return;
@@ -1075,13 +1085,11 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   }
 
   private updateSeeds() {
-    this.localParticipants.forEach((p, i) => {
-      p.seed = i + 1;
-    });
+    this.localParticipants.forEach((p, i) => (p.seed = i + 1));
   }
 
   protected onLaneCheck(showModal = true) {
-    const result = executeLaneCheck(
+    const res = executeLaneCheck(
       this.localParticipants,
       this.localHeats,
       this.track(),
@@ -1089,10 +1097,8 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
       this.isStepUpEnabled,
       this.race(),
     );
-    this.isHeatsEqual = result.allEqual;
-    if (showModal) {
-      this.equalityReport = result.reports;
-    }
+    this.isHeatsEqual = res.allEqual;
+    if (showModal) this.equalityReport = res.reports;
   }
 
   protected closeReport = (): void => {

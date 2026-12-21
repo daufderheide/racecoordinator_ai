@@ -45,7 +45,7 @@ Race directors can manually adjust driver lap counts and elapsed heat times dire
 
 ### Opening the Adjustment Dialog
 - **Cell Click**: Left-click any **Lap Count** (`lapCount`, `physicalLapCount`) or **Total Time** (`totalTime`, `overallTotalTime`) card or table cell for that lane.
-- **Race Director Menu**: Open the **Race Director Menu** and select **Adjust Lap Sections/Time** to modify any driver across any current, previous, or unstarted heat in batch.
+- **Race Control Menu**: Open the **Race Control** menu and select **Adjust Lap Sections/Time** to modify any driver across any current, previous, or unstarted heat in batch.
 - **Results Screens**: Also accessible from the **Heat Results** and **Race Results** screens to edit recorded heats post-race.
 
 ### Quick Shortcuts (Laps)

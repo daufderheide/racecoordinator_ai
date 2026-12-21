@@ -4,24 +4,26 @@
 >
   <app-editor-title
     titleKey="DE_TITLE"
+    [itemName]="editingDriver?.name"
     [items]="driverSelectItems"
     [selectedId]="selectedDriverId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
-    [showExpandCollapse]="true"
-    [allExpanded]="areAllSectionsExpanded()"
+    [showEdit]="!isEmpty"
+    [showItemNav]="!isEmpty"
+    [showUndo]="!isEmpty"
+    [showRedo]="!isEmpty"
+    [showCopy]="!isEmpty"
+    [showDelete]="!isEmpty"
+    [showExpandCollapse]="!isEmpty"
+    [allExpanded]="nav.allOpen"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
     [showImport]="true"
     [disabledImport]="isEditMode || isSaving"
     [importTitleKey]="'DIM_TITLE'"
     [importHelpTitleKey]="'DE_HELP_IMPORT_TITLE'"
     [importHelpContentKey]="'DE_HELP_IMPORT_CONTENT'"
     [showExport]="true"
-    [disabledExport]="
-      isEditMode || isSaving || !allDrivers || allDrivers.length === 0
-    "
+    [disabledExport]="isSaving || !allDrivers || allDrivers.length === 0"
     [exportTitleKey]="'DEM_TITLE'"
     [exportHelpTitleKey]="'DE_HELP_EXPORT_TITLE'"
     [exportHelpContentKey]="'DE_HELP_EXPORT_CONTENT'"
@@ -35,7 +37,7 @@
     [helpRecordName]="'driverEditorHelpShown'"
     (selectedIdChange)="onSelectDriverById($event)"
     (edit)="onToggleEditMode()"
-    (expandCollapse)="toggleAllSections()"
+    (expandCollapse)="nav.toggleAll()"
     (add)="onAddNewDriver()"
     (copy)="onCopyDriver()"
     (delete)="onDeleteDriver()"
@@ -59,7 +61,14 @@
     </div>
   </app-editor-title>
 
-  @if (!isLoading && editingDriver) {
+  @if (isEmpty && !diffReview.isReviewing) {
+    <app-editor-empty
+      icon="person"
+      textKey="EDITOR_EMPTY_DRIVER"
+      createKey="EDITOR_EMPTY_DRIVER_NEW"
+      (create)="startNewDriver()"
+    ></app-editor-empty>
+  } @else if (!isLoading && editingDriver) {
     <app-editor-diff-banner
       [controller]="diffReview"
       (acceptAll)="diffReview.acceptAll()"
@@ -68,40 +77,27 @@
       (finish)="assistantHelper.coordinator.finishReview()"
     ></app-editor-diff-banner>
     <div class="content-split">
-      <!-- Left Panel: Driver Config -->
+      <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
         class="editor-panel"
         id="driver-profile-panel"
+        [class.read-only]="!isEditMode"
+        [class.panel-collapsed]="sidePanelCollapsed"
         [style.display]="
-          diffReview.hasSection('driver-profile-panel') ? null : 'none'
+          !diffReview.isReviewing || diffReview.hasField('name') ? null : 'none'
         "
       >
-        <!-- Avatar Section -->
-        <div
-          id="driver-avatar-section"
-          class="editor-section"
-          [style.display]="!diffReview.isReviewing ? null : 'none'"
-        >
-          <app-image-selector
-            [(imageUrl)]="editingDriver.avatarUrl"
-            (imageUrlChange)="captureState()"
-            (assetSelected)="onAssetSelected($event)"
-            [assets]="avatarAssets"
-            [size]="'large'"
-            [disabled]="!isEditMode"
-            [title]="'DE_TOOLTIP_AVATAR' | translate"
-          >
-          </app-image-selector>
-        </div>
-        <!-- Name Section -->
+        <app-editor-panel-toggle
+          [(collapsed)]="sidePanelCollapsed"
+        ></app-editor-panel-toggle>
         <div
           id="driver-name-section"
-          class="editor-section"
+          class="editor-section fixed-header"
           [class.invalid]="isNameInvalid"
           [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
-          <label class="section-label">{{
-            "RDS_LABEL_NAME" | translate
+          <label class="section-label" for="driver-name-input">{{
+            "DE_LABEL_DRIVER_NAME" | translate
           }}</label>
           <input
             id="driver-name-input"
@@ -114,6 +110,12 @@
             (blur)="onInputBlur()"
             [title]="'DE_TOOLTIP_NAME' | translate"
             class="dm-input"
+            autocomplete="off"
+            data-dashlane-ignore="true"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
           />
           <app-editor-diff-control
             [item]="diffReview.getItem('name')"
@@ -121,200 +123,332 @@
             (reject)="diffReview.reject($event)"
           ></app-editor-diff-control>
         </div>
-        <!-- Link / Unlink Visualization and Toggle -->
-        <div
-          id="driver-name-nickname-link-section"
-          class="name-nickname-link-divider"
-          [class.linked]="isNameNicknameLinked"
+        <app-editor-section-nav
+          id="driver-editor-nav"
+          [groups]="nav.groups"
+          [options]="nav.options"
+          [activeId]="nav.activeSectionId"
+          [activeOptionId]="nav.activeOptionId"
+          [collapsible]="true"
+          [(collapsed)]="nav.navCollapsed"
           [style.display]="!diffReview.isReviewing ? null : 'none'"
-        >
-          <div class="link-divider-line"></div>
-          <button
-            type="button"
-            id="driver-link-toggle-btn"
-            class="driver-link-btn"
-            [disabled]="!isEditMode"
-            [class.linked]="isNameNicknameLinked"
-            (click)="toggleNameNicknameLink()"
-            [title]="
-              (isNameNicknameLinked
-                ? 'DE_LINK_TOOLTIP_LINKED'
-                : 'DE_LINK_TOOLTIP_UNLINKED'
-              ) | translate
-            "
-            [attr.aria-label]="
-              (isNameNicknameLinked
-                ? 'DE_LINK_TOOLTIP_LINKED'
-                : 'DE_LINK_TOOLTIP_UNLINKED'
-              ) | translate
-            "
-          >
-            <span class="material-icons link-icon">{{
-              isNameNicknameLinked ? "link" : "link_off"
-            }}</span>
-            <span class="link-status-text">{{
-              (isNameNicknameLinked ? "DE_LINKED" : "DE_UNLINKED") | translate
-            }}</span>
-          </button>
-          <div class="link-divider-line"></div>
-        </div>
-        <!-- Nickname Section -->
-        <div
-          id="driver-nickname-section"
-          class="editor-section"
-          [class.invalid]="isNicknameInvalid"
-          [style.display]="diffReview.hasField('nickname') ? null : 'none'"
-        >
-          <label class="section-label">{{
-            "RDS_LABEL_NICKNAME" | translate
-          }}</label>
-          <input
-            id="driver-nickname-input"
-            type="text"
-            [disabled]="!isEditMode"
-            [ngModel]="editingDriver.nickname"
-            [appAutoSelectDefault]="defaultDriverNickname"
-            (ngModelChange)="onNicknameChange($event)"
-            (focus)="onInputFocus()"
-            (blur)="onInputBlur()"
-            [title]="'DE_TOOLTIP_NICKNAME' | translate"
-            class="dm-input"
-          />
-          <app-editor-diff-control
-            [item]="diffReview.getItem('nickname')"
-            (accept)="diffReview.accept($event)"
-            (reject)="diffReview.reject($event)"
-          ></app-editor-diff-control>
-        </div>
-        <!-- Labels Section -->
-        <div
-          id="driver-labels-section"
-          class="editor-section"
-          [style.display]="!diffReview.isReviewing ? null : 'none'"
-        >
-          <div class="labels-section-header">
-            <label class="section-label">{{
-              "DE_SECTION_LABELS" | translate
-            }}</label>
-            @if (isEditMode) {
-              <button
-                type="button"
-                id="driver-manage-labels-btn"
-                class="btn-manage-labels"
-                (click)="openLabelManager()"
-                [title]="'DE_MANAGE_LABELS_TOOLTIP' | translate"
-              >
-                <span class="material-icons">label</span>
-                <span>{{ "DE_MANAGE_LABELS" | translate }}</span>
-              </button>
-            }
-          </div>
+          (itemClicked)="nav.openSection($event)"
+          (optionClicked)="nav.openOption($event)"
+        ></app-editor-section-nav>
+      </div>
 
-          <div class="driver-labels-list" id="driver-assigned-labels-list">
-            @for (label of getAssignedLabels(); track label.entity_id) {
-              <span
-                class="driver-label-pill"
-                [style.background-color]="label.color"
-                [style.color]="getContrastColor(label.color)"
-              >
-                <span class="label-name">{{ label.name }}</span>
+      <!-- Right: the cards -->
+      <div
+        class="rhs-wrapper"
+        [style.display]="
+          !diffReview.isReviewing ||
+          diffReview.hasField('nickname') ||
+          diffReview.hasSection('driver-audio-section')
+            ? null
+            : 'none'
+        "
+      >
+        <div class="preview-panel" [class.read-only]="!isEditMode">
+          <div
+            class="sections-wrapper driver-sections-wrapper"
+            (scroll)="nav.onScroll($event)"
+          >
+            <div
+              class="group-band"
+              id="driver-group-band"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+            >
+              <h2>{{ "DE_GROUP_DRIVER" | translate }}</h2>
+              <p>{{ "DE_GROUP_DRIVER_BLURB" | translate }}</p>
+            </div>
+
+            <app-editor-section
+              sectionId="driver-profile-card"
+              variant="card"
+              icon="person"
+              titleKey="DE_CARD_PROFILE"
+              [summary]="profileSummary"
+              [expanded]="nav.isOpen('driver-profile-card')"
+              [style.display]="
+                !diffReview.isReviewing || diffReview.hasField('nickname')
+                  ? null
+                  : 'none'
+              "
+              (toggle)="nav.setOpen('driver-profile-card', $event)"
+            >
+              <div class="profile-layout">
+                <!-- Avatar Section -->
+                <div
+                  id="driver-avatar-section"
+                  class="editor-section"
+                  [style.display]="!diffReview.isReviewing ? null : 'none'"
+                >
+                  <app-image-selector
+                    [(imageUrl)]="editingDriver.avatarUrl"
+                    (imageUrlChange)="captureState()"
+                    (assetSelected)="onAssetSelected($event)"
+                    [assets]="avatarAssets"
+                    [size]="'large'"
+                    [disabled]="!isEditMode"
+                    [title]="'DE_TOOLTIP_AVATAR' | translate"
+                  >
+                  </app-image-selector>
+                </div>
+                <div class="profile-fields">
+                  <!-- Link / Unlink Visualization and Toggle -->
+                  <div
+                    id="driver-name-nickname-link-section"
+                    class="name-nickname-link-divider"
+                    [class.linked]="isNameNicknameLinked"
+                    [style.display]="!diffReview.isReviewing ? null : 'none'"
+                  >
+                    <div class="link-divider-line"></div>
+                    <button
+                      type="button"
+                      id="driver-link-toggle-btn"
+                      class="driver-link-btn"
+                      [disabled]="!isEditMode"
+                      [class.linked]="isNameNicknameLinked"
+                      (click)="toggleNameNicknameLink()"
+                      [title]="
+                        (isNameNicknameLinked
+                          ? 'DE_LINK_TOOLTIP_LINKED'
+                          : 'DE_LINK_TOOLTIP_UNLINKED'
+                        ) | translate
+                      "
+                      [attr.aria-label]="
+                        (isNameNicknameLinked
+                          ? 'DE_LINK_TOOLTIP_LINKED'
+                          : 'DE_LINK_TOOLTIP_UNLINKED'
+                        ) | translate
+                      "
+                    >
+                      <span class="material-icons link-icon">{{
+                        isNameNicknameLinked ? "link" : "link_off"
+                      }}</span>
+                      <span class="link-status-text">{{
+                        (isNameNicknameLinked ? "DE_LINKED" : "DE_UNLINKED")
+                          | translate
+                      }}</span>
+                    </button>
+                    <div class="link-divider-line"></div>
+                  </div>
+                  <!-- Nickname Section -->
+                  <div
+                    id="driver-nickname-section"
+                    class="editor-section"
+                    [class.invalid]="isNicknameInvalid"
+                    [style.display]="
+                      diffReview.hasField('nickname') ? null : 'none'
+                    "
+                  >
+                    <label for="driver-nickname-input">{{
+                      "RDS_LABEL_NICKNAME" | translate
+                    }}</label>
+                    <input
+                      id="driver-nickname-input"
+                      type="text"
+                      [disabled]="!isEditMode"
+                      [ngModel]="editingDriver.nickname"
+                      [appAutoSelectDefault]="defaultDriverNickname"
+                      (ngModelChange)="onNicknameChange($event)"
+                      (focus)="onInputFocus()"
+                      (blur)="onInputBlur()"
+                      [title]="'DE_TOOLTIP_NICKNAME' | translate"
+                      class="dm-input"
+                      autocomplete="off"
+                      data-dashlane-ignore="true"
+                      data-1p-ignore="true"
+                      data-lpignore="true"
+                      data-bwignore="true"
+                      data-form-type="other"
+                    />
+                    <app-editor-diff-control
+                      [item]="diffReview.getItem('nickname')"
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
+                  </div>
+                </div>
+              </div>
+            </app-editor-section>
+
+            <app-editor-section
+              sectionId="driver-labels-card"
+              variant="card"
+              icon="label"
+              titleKey="DE_SECTION_LABELS"
+              [summary]="labelsSummary"
+              [expanded]="nav.isOpen('driver-labels-card')"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+              (toggle)="nav.setOpen('driver-labels-card', $event)"
+            >
+              <div id="driver-labels-section" class="editor-section">
+                <div
+                  class="driver-labels-list"
+                  id="driver-assigned-labels-list"
+                >
+                  @for (label of getAssignedLabels(); track label.entity_id) {
+                    <span
+                      class="driver-label-pill"
+                      [style.background-color]="label.color"
+                      [style.color]="getContrastColor(label.color)"
+                    >
+                      <span class="label-name">{{ label.name }}</span>
+                      @if (isEditMode) {
+                        <button
+                          type="button"
+                          class="btn-remove-label"
+                          (click)="unassignLabel(label.entity_id)"
+                          [title]="'DE_REMOVE_LABEL_TOOLTIP' | translate"
+                          [attr.aria-label]="'DE_REMOVE_LABEL' | translate"
+                        >
+                          <span class="material-icons">delete</span>
+                        </button>
+                      }
+                    </span>
+                  }
+                  @if (getAssignedLabels().length === 0) {
+                    <span class="no-labels-text">{{
+                      "DE_NO_LABELS" | translate
+                    }}</span>
+                  }
+                </div>
                 @if (isEditMode) {
                   <button
                     type="button"
-                    class="btn-remove-label"
-                    (click)="unassignLabel(label.entity_id)"
-                    [title]="'DE_REMOVE_LABEL_TOOLTIP' | translate"
-                    [attr.aria-label]="'DE_REMOVE_LABEL' | translate"
+                    id="driver-manage-labels-btn"
+                    class="card-manage-btn"
+                    (click)="openLabelManager()"
+                    [title]="'DE_MANAGE_LABELS_TOOLTIP' | translate"
                   >
-                    <span class="material-icons">delete</span>
+                    <span class="material-icons">label</span>
+                    <span>{{ "DE_MANAGE_LABELS" | translate }}</span>
                   </button>
                 }
-              </span>
-            }
-            @if (getAssignedLabels().length === 0) {
-              <span class="no-labels-text">{{
-                "DE_NO_LABELS" | translate
-              }}</span>
-            }
+              </div>
+            </app-editor-section>
+
+            <app-editor-section
+              sectionId="driver-club-sync-card"
+              variant="card"
+              icon="sync"
+              titleKey="DE_CARD_CLUB_SYNC"
+              helpKey="DE_CLUB_SYNC_HELP"
+              [summary]="clubSyncSummary"
+              [expanded]="nav.isOpen('driver-club-sync-card')"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+              (toggle)="nav.setOpen('driver-club-sync-card', $event)"
+            >
+              <!-- Club Sync id (#1328) -->
+              <app-driver-club-id [driverId]="editingDriver.entity_id" />
+              @if (!clubId()?.info()) {
+                <p class="field-hint club-sync-empty">
+                  {{ "DE_CLUB_SYNC_EMPTY" | translate }}
+                </p>
+              }
+            </app-editor-section>
+
+            <div
+              class="group-band sounds-group-band"
+              id="driver-sounds-group-band"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+            >
+              <h2>{{ "DE_GROUP_SOUNDS" | translate }}</h2>
+              <p>{{ "DE_GROUP_SOUNDS_BLURB" | translate }}</p>
+              @if (isEditMode) {
+                <button
+                  id="driver-audio-set-all-none"
+                  type="button"
+                  class="btn-set-all-none"
+                  [disabled]="!canSetAllDriverAudioToNone()"
+                  (click)="onSetAllDriverAudioToNone()"
+                  [title]="'DAC_SET_ALL_NONE_TOOLTIP' | translate"
+                >
+                  <span class="material-icons" aria-hidden="true"
+                    >volume_off</span
+                  >
+                  <span>{{ "THM_SET_ALL_AUDIO_NONE" | translate }}</span>
+                </button>
+              }
+            </div>
+
+            <div
+              id="driver-audio-section"
+              [style.display]="
+                diffReview.hasSection('driver-audio-section') ? null : 'none'
+              "
+            >
+              @if (diffReview.isReviewing) {
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('lapAudio.type')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('lapAudio.text')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('bestLapAudio.type')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('bestLapAudio.text')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('penaltyAudio.type')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('penaltyAudio.text')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('driftLapAudio.type')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('driftLapAudio.text')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
+              }
+              @for (card of soundCards; track card.id) {
+                <app-editor-section
+                  [sectionId]="card.id"
+                  variant="card"
+                  [icon]="card.icon"
+                  [titleKey]="card.group.titleKey"
+                  [summary]="soundsSummary(card)"
+                  [expanded]="nav.isOpen(card.id)"
+                  (toggle)="nav.setOpen(card.id, $event)"
+                >
+                  <app-driver-audio-config
+                    [driver]="editingDriver"
+                    [isOverrideMode]="false"
+                    [readonly]="!isEditMode"
+                    [assets]="soundAssets"
+                    [ttsContext]="ttsContext"
+                    [groupIds]="[card.group.groupId]"
+                    [showGroupTitles]="false"
+                    [showSetAllNone]="false"
+                    (driverAudioChange)="onDriverAudioConfigChange($event)"
+                    (assetSelected)="onAssetSelected($event)"
+                  >
+                  </app-driver-audio-config>
+                </app-editor-section>
+              }
+            </div>
           </div>
         </div>
-        <!-- Club Sync id (#1328) -->
-        <app-driver-club-id
-          [driverId]="editingDriver.entity_id"
-          [style.display]="!diffReview.isReviewing ? null : 'none'"
-        />
-        <div class="editor-actions">
-          <div class="spacer"></div>
-        </div>
-      </div>
-      <!-- Right Panel: Audio Config -->
-      <div
-        class="preview-panel"
-        [style.display]="
-          diffReview.hasSection('driver-audio-section') ? null : 'none'
-        "
-      >
-        <app-editor-section
-          sectionId="driver-audio-section"
-          titleKey="DE_HEADER_AUDIO_CONFIG"
-          [(expanded)]="sectionsExpanded.audio"
-          (toggle)="toggleSection('audio', $event)"
-        >
-          @if (diffReview.isReviewing) {
-            <app-editor-diff-control
-              [item]="diffReview.getItem('lapAudio.type')"
-              (accept)="diffReview.accept($event)"
-              (reject)="diffReview.reject($event)"
-            ></app-editor-diff-control>
-            <app-editor-diff-control
-              [item]="diffReview.getItem('lapAudio.text')"
-              (accept)="diffReview.accept($event)"
-              (reject)="diffReview.reject($event)"
-            ></app-editor-diff-control>
-            <app-editor-diff-control
-              [item]="diffReview.getItem('bestLapAudio.type')"
-              (accept)="diffReview.accept($event)"
-              (reject)="diffReview.reject($event)"
-            ></app-editor-diff-control>
-            <app-editor-diff-control
-              [item]="diffReview.getItem('bestLapAudio.text')"
-              (accept)="diffReview.accept($event)"
-              (reject)="diffReview.reject($event)"
-            ></app-editor-diff-control>
-            <app-editor-diff-control
-              [item]="diffReview.getItem('penaltyAudio.type')"
-              (accept)="diffReview.accept($event)"
-              (reject)="diffReview.reject($event)"
-            ></app-editor-diff-control>
-            <app-editor-diff-control
-              [item]="diffReview.getItem('penaltyAudio.text')"
-              (accept)="diffReview.accept($event)"
-              (reject)="diffReview.reject($event)"
-            ></app-editor-diff-control>
-            <app-editor-diff-control
-              [item]="diffReview.getItem('driftLapAudio.type')"
-              (accept)="diffReview.accept($event)"
-              (reject)="diffReview.reject($event)"
-            ></app-editor-diff-control>
-            <app-editor-diff-control
-              [item]="diffReview.getItem('driftLapAudio.text')"
-              (accept)="diffReview.accept($event)"
-              (reject)="diffReview.reject($event)"
-            ></app-editor-diff-control>
-          }
-          @if (editingDriver) {
-            <app-driver-audio-config
-              [driver]="editingDriver"
-              [isOverrideMode]="false"
-              [readonly]="!isEditMode"
-              [assets]="soundAssets"
-              [ttsContext]="ttsContext"
-              (driverAudioChange)="onDriverAudioConfigChange($event)"
-              (assetSelected)="onAssetSelected($event)"
-            >
-            </app-driver-audio-config>
-          }
-        </app-editor-section>
       </div>
     </div>
   }

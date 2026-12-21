@@ -47,6 +47,7 @@ O menu na coluna da esquerda, sob o nome da corrida, mostra as definições da c
 - Clique numa secção para a abrir e ir até ela. A secção que está a ver fica realçada, e a caixa **Encontrar uma opção** pesquisa todas as opções de configuração em todas as secções para saltar diretamente para qualquer definição correspondente.
 - **Sim** ou **Não** junto a Grupos, Crash and Learn, às secções de combustível e à Inspeção técnica mostra se essa função está ligada.
 - O menu recolhe-se numa única barra **Secções** com a seta à direita. A barra continua a indicar a secção que está a ver.
+- O botão **«** no topo da coluna da esquerda recolhe toda a coluna numa barra estreita, para que os cartões ocupem toda a largura; **»** volta a mostrá-la. A escolha é memorizada para todos os editores com menu de secções.
 
 ## Cartões de secção {: #section-cards }
 
@@ -419,7 +420,7 @@ A secção **Grupos** divide os pilotos em grupos de corrida independentes (por 
 
 ## Métodos de largada {: #start-methods }
 
-Ative **Bandeira amarela em movimento** para iniciar uma neutralização com o botão principal, qualquer botão de pista, o widget Track Call ou a barra de espaço. O cronômetro e a contagem de voltas continuam. Use o botão principal, o widget ou a barra de espaço para voltar à bandeira verde. Use **Pausa** no menu da direção de corrida para cortar a alimentação. A pista continua energizada durante a neutralização e os pilotos reduzem a velocidade por conta própria.
+Ative **Bandeira amarela em movimento** para iniciar uma neutralização com o botão principal, qualquer botão de pista, o widget Track Call ou a barra de espaço. O cronômetro e a contagem de voltas continuam. Use o botão principal, o widget ou a barra de espaço para voltar à bandeira verde. Use **Pausar** no menu Controle da corrida para cortar a alimentação. A pista continua energizada durante a neutralização e os pilotos reduzem a velocidade por conta própria.
 
 Ao encerrar a bandeira amarela, o RC AI faz primeiro uma contagem regressiva até o verde. O banner mostra os segundos restantes, as bandeiras amarelas continuam e a bateria segue. Ajuste a duração em **Contagem regressiva até o verde (s)**; com `0` volta direto ao verde. Uma chamada de pista durante a contagem mantém a amarela.
 
@@ -584,4 +585,4 @@ A seção **Imagens** configura todas as imagens da corrida (bandeiras, luzes de
 
 ## Áudio {: #media-audio }
 
-A seção **Áudio** configura os efeitos sonoros globais, avisos de voz (TTS) e conjuntos de áudio desta corrida. Substituições de áudio de piloto por janela são configuradas no respectivo layout no [Editor de layouts](layout-editor.pt.md#driver-audio).
+A seção **Áudio** configura os efeitos sonoros globais, avisos de voz (TTS) e conjuntos de áudio desta corrida. No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os slots de áudio da corrida de uma só vez. Substituições de áudio de piloto por janela são configuradas no respectivo layout no [Editor de layouts](layout-editor.pt.md#driver-audio).

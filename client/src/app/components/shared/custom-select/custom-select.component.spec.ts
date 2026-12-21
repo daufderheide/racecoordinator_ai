@@ -987,3 +987,116 @@ class NarrowTriggerLongOptionsHostComponent {
 class EmptyOptionTestHostComponent {
   val?: string = undefined;
 }
+
+@Component({
+  standalone: true,
+  imports: [CustomSelectComponent, CustomOptionComponent],
+  template: `
+    <app-custom-select
+      [value]="val"
+      [searchable]="searchable"
+      searchPlaceholder="Find"
+      searchNoMatch="Nothing found"
+      (change)="picked = $event"
+    >
+      <app-custom-option value="a">Alice</app-custom-option>
+      <app-custom-option value="b">Bob</app-custom-option>
+      <app-custom-option value="c">Alfred</app-custom-option>
+    </app-custom-select>
+  `,
+})
+class SearchableHostComponent {
+  val = "a";
+  searchable = true;
+  picked: string | undefined;
+}
+
+describe("CustomSelectComponent (searchable)", () => {
+  let fixture: ComponentFixture<SearchableHostComponent>;
+  let select: CustomSelectComponent;
+
+  const optionTexts = () =>
+    Array.from(
+      fixture.nativeElement.querySelectorAll(".custom-select-option-text"),
+    ).map((el) => (el as HTMLElement).textContent?.trim());
+
+  const searchBox = () =>
+    fixture.nativeElement.querySelector(
+      ".custom-select-search input",
+    ) as HTMLInputElement | null;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SearchableHostComponent],
+    }).compileComponents();
+    fixture = TestBed.createComponent(SearchableHostComponent);
+    fixture.detectChanges();
+    select = fixture.debugElement.children[0].componentInstance;
+  });
+
+  it("shows a find box at the top of the open list", fakeAsync(() => {
+    select.toggleOpen();
+    fixture.detectChanges();
+    tick();
+    const box = searchBox();
+    expect(box).not.toBeNull();
+    expect(box!.placeholder).toBe("Find");
+    expect(document.activeElement).toBe(box);
+  }));
+
+  it("shows only the options matching the typed text", () => {
+    select.toggleOpen();
+    fixture.detectChanges();
+    const box = searchBox()!;
+    box.value = "al";
+    box.dispatchEvent(new Event("input"));
+    fixture.detectChanges();
+    expect(optionTexts()).toEqual(["Alice", "Alfred"]);
+  });
+
+  it("says so when nothing matches", () => {
+    select.toggleOpen();
+    fixture.detectChanges();
+    select.onSearchInput("zzz");
+    fixture.detectChanges();
+    expect(optionTexts()).toEqual([]);
+    expect(
+      fixture.nativeElement
+        .querySelector(".custom-select-no-match")
+        ?.textContent?.trim(),
+    ).toBe("Nothing found");
+  });
+
+  it("picks the first match on Enter and closes", () => {
+    select.toggleOpen();
+    fixture.detectChanges();
+    select.onSearchInput("bo");
+    fixture.detectChanges();
+    searchBox()!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+    );
+    fixture.detectChanges();
+    expect(fixture.componentInstance.picked).toBe("b");
+    expect(select.isOpen).toBeFalse();
+  });
+
+  it("starts with an empty find box each time it opens", () => {
+    select.toggleOpen();
+    select.onSearchInput("bo");
+    select.toggleOpen();
+    select.toggleOpen();
+    fixture.detectChanges();
+    expect(select.searchQuery).toBe("");
+    expect(optionTexts()).toEqual(["Alice", "Bob", "Alfred"]);
+  });
+
+  it("has no find box and ignores the query when not searchable", () => {
+    fixture.componentInstance.searchable = false;
+    fixture.detectChanges();
+    select.toggleOpen();
+    select.searchQuery = "bo";
+    fixture.detectChanges();
+    expect(searchBox()).toBeNull();
+    expect(optionTexts()).toEqual(["Alice", "Bob", "Alfred"]);
+  });
+});

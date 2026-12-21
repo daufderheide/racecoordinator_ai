@@ -1,20 +1,18 @@
 @if (layout() === "table" && heats().length > 0) {
-  <div
-    class="heat-table"
-    [class.compact]="isCompact()"
-    [style.--lane-count]="tableLanes().length"
-  >
+  <div class="heat-table" [style.--lane-count]="tableLanes().length">
     <div class="ht-row ht-head">
       <span></span>
       @for (lane of tableLanes(); track trackByLaneNumber($index, lane)) {
         <span class="ht-lane" [style.--lane]="lane.backgroundColor">
-          {{ isCompact() ? "" : ("RM_LABEL_LANE" | translate) + " " }}{{
-            lane.laneNumber
-          }}
+          {{ ("RM_LABEL_LANE" | translate) + " " + lane.laneNumber }}
         </span>
       }
     </div>
-    @for (heat of heats(); track trackByHeatNumber($index, heat); let i = $index) {
+    @for (
+      heat of heats();
+      track trackByHeatNumber($index, heat);
+      let i = $index
+    ) {
       @if (tableGroupLabel(i) !== null) {
         <div class="ht-group">
           {{
@@ -31,7 +29,9 @@
       >
         <span
           class="ht-heat"
-          [title]="'RM_LABEL_HEAT_NUMBER' | translate: { number: heat.heatNumber }"
+          [title]="
+            'RM_LABEL_HEAT_NUMBER' | translate: { number: heat.heatNumber }
+          "
           >{{ heat.heatNumber }}</span
         >
         @for (lane of heat.lanes; track trackByLaneNumber($index, lane)) {
@@ -57,9 +57,7 @@
                       })
                 : !lane.driverNumber || lane.driverNumber <= 0
                   ? "–"
-                  : isCompact()
-                    ? lane.driverNumber
-                    : ("RM_LABEL_DRIVER" | translate) + " " + lane.driverNumber
+                  : ("RM_LABEL_SEED" | translate) + " " + lane.driverNumber
             }}</span>
             <div *cdkDragPlaceholder></div>
           </div>
@@ -138,7 +136,7 @@
                               })
                         : !lane.driverNumber || lane.driverNumber <= 0
                           ? ("RD_EMPTY_LANE" | translate)
-                          : ("RM_LABEL_DRIVER" | translate) +
+                          : ("RM_LABEL_SEED" | translate) +
                             " " +
                             lane.driverNumber
                     }}

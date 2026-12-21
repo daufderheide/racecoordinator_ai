@@ -508,4 +508,78 @@ describe("RacedayWindowContextHelper", () => {
 
     host.subscriptions.forEach((s: any) => s.unsubscribe());
   }));
+
+  it("should gate window data visibility until translations and initial role data settle or safety timer elapses", fakeAsync(() => {
+    const cdr = jasmine.createSpyObj("ChangeDetectorRef", ["markForCheck"]);
+    const eloResponse$ = new Subject<any>();
+    const eloHost: any = {
+      windowRole: "elo-rankings",
+      _translationsReady: false,
+      eloRatingsData: null,
+      eloRankingsService: {
+        getLiveRatings: jasmine
+          .createSpy("getLiveRatings")
+          .and.returnValue(eloResponse$.asObservable()),
+      },
+      translationService: {
+        getTranslationsLoaded: () => of(true),
+      },
+      cdr,
+    };
+
+    expect(
+      RacedayWindowContextHelper.isWaitingForWindowData(eloHost),
+    ).toBeTrue();
+    eloHost._translationsReady = true;
+    expect(
+      RacedayWindowContextHelper.isWaitingForWindowData(eloHost),
+    ).toBeTrue();
+
+    RacedayWindowContextHelper.ensureEloDataLoaded(eloHost, true);
+    eloResponse$.next({ rankings: [], active_race: false });
+    expect(
+      RacedayWindowContextHelper.isWaitingForWindowData(eloHost),
+    ).toBeFalse();
+
+    // Heat results waits for race or IDLE systemState or safety timer
+    const heatHost: any = {
+      windowRole: "heat-results",
+      _translationsReady: true,
+      race: undefined,
+      cdr,
+    };
+    expect(
+      RacedayWindowContextHelper.isWaitingForWindowData(heatHost),
+    ).toBeTrue();
+    RacedayWindowContextHelper.startInitialDataSafetyTimer(heatHost, 1200);
+    tick(1199);
+    expect(
+      RacedayWindowContextHelper.isWaitingForWindowData(heatHost),
+    ).toBeTrue();
+    tick(1);
+    expect(
+      RacedayWindowContextHelper.isWaitingForWindowData(heatHost),
+    ).toBeFalse();
+    RacedayWindowContextHelper.clearInitialDataSafetyTimer(heatHost);
+
+    // System state IDLE also unblocks heat-results immediately
+    const idleSysState$ = new Subject<any>();
+    const idleHeatHost: any = {
+      windowRole: "race-results",
+      _translationsReady: true,
+      race: undefined,
+      subscriptions: [],
+      dataService: { getSystemState: () => idleSysState$.asObservable() },
+      cdr,
+    };
+    RacedayWindowContextHelper.subscribeToGraphRefresh(idleHeatHost);
+    expect(
+      RacedayWindowContextHelper.isWaitingForWindowData(idleHeatHost),
+    ).toBeTrue();
+    idleSysState$.next({ resourceLockState: "IDLE" });
+    expect(
+      RacedayWindowContextHelper.isWaitingForWindowData(idleHeatHost),
+    ).toBeFalse();
+    idleHeatHost.subscriptions.forEach((s: any) => s.unsubscribe());
+  }));
 });

@@ -140,6 +140,7 @@ public class DriverHeatData extends ServerToClientObject
   private int trackCalls = 0;
   private double points = 0.0;
   private boolean isMinLapTime = false;
+  private boolean isFalseStart = false;
 
   @JsonProperty("points")
   @JsonAlias({"heat_points", "heatPoints"})
@@ -501,10 +502,12 @@ public class DriverHeatData extends ServerToClientObject
     currentLocation = null;
     flag = RaceFlag.UNKNOWN_FLAG;
     isMinLapTime = false;
+    isFalseStart = false;
   }
 
   public void resetForFalseStart() {
     int savedFalseStarts = falseStarts;
+    boolean savedIsFalseStart = isFalseStart;
     double savedRemainingPenalty = remainingFalseStartTimePenalty;
     double savedPenaltyLaps = penaltyLaps;
     double savedPenaltyTime = penaltyTime;
@@ -515,6 +518,7 @@ public class DriverHeatData extends ServerToClientObject
     double savedUserTime = userTime;
     reset();
     falseStarts = savedFalseStarts;
+    isFalseStart = savedIsFalseStart;
     remainingFalseStartTimePenalty = savedRemainingPenalty;
     penaltyLaps = savedPenaltyLaps;
     penaltyTime = savedPenaltyTime;
@@ -854,5 +858,17 @@ public class DriverHeatData extends ServerToClientObject
   @JsonAlias("isMinLapTime")
   public void setMinLapTime(boolean isMinLapTime) {
     this.isMinLapTime = isMinLapTime;
+  }
+
+  @JsonProperty("is_false_start")
+  @JsonAlias("isFalseStart")
+  public boolean isFalseStart() {
+    return isFalseStart;
+  }
+
+  @JsonProperty("is_false_start")
+  @JsonAlias("isFalseStart")
+  public void setFalseStart(boolean isFalseStart) {
+    this.isFalseStart = isFalseStart;
   }
 }

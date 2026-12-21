@@ -22,6 +22,8 @@ import {
 import { DiffReviewController } from "@app/components/shared/editor-diff-review/diff-review.controller";
 import { EditorDiffBannerComponent } from "@app/components/shared/editor-diff-review/editor-diff-banner.component";
 import { EditorDiffFieldControlComponent } from "@app/components/shared/editor-diff-review/editor-diff-field-control.component";
+import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import {
   EditorNavGroup,
@@ -29,10 +31,6 @@ import {
   EditorSectionNavComponent,
 } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
-import {
-  FormatConflictChoice,
-  FormatConflictModalComponent,
-} from "@app/components/shared/format-conflict-modal/format-conflict-modal.component";
 import { HeatListComponent } from "@app/components/shared/heat-list/heat-list.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
@@ -58,7 +56,7 @@ import { RaceMediaClipboardService } from "@app/services/race-media-clipboard.se
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
-import { mapToSelectItems } from "@app/utils/editor-utils";
+import { mapToSelectItems, showEmptyEditor } from "@app/utils/editor-utils";
 import {
   applyBestLapLevel,
   BestLapLevel,
@@ -132,9 +130,11 @@ import {
   templateUrl: "./race-editor.component.html",
   styleUrls: ["./race-editor.component.css"],
   imports: [
+    EditorEmptyComponent,
     AcknowledgementModalComponent,
     AudioSelectorComponent,
     AutoSelectDefaultDirective,
+    EditorPanelToggleComponent,
     EditorSectionComponent,
     EditorSectionNavComponent,
     EditorTitleComponent,
@@ -145,7 +145,6 @@ import {
     ImageSelectorComponent,
     TranslatePipe,
     ConfirmationModalComponent,
-    FormatConflictModalComponent,
     CustomSelectComponent,
     CustomOptionComponent,
   ],
@@ -162,6 +161,9 @@ export class RaceEditorComponent
     RaceValidationHost,
     RaceConnectionHost
 {
+  /** The left column folded into a rail. */
+  sidePanelCollapsed = false;
+
   lifecycle!: EditorLifecycleHelper;
   readonly diffReview = new DiffReviewController();
   private assistantService = inject(AssistantService, { optional: true });
@@ -319,6 +321,13 @@ export class RaceEditorComponent
   onAddNewRace() {
     RaceEditorUiHelper.onAddNewRace(this);
   }
+
+  get isEmpty(): boolean {
+    return !this.isLoading && !this.isSaving && this.allRaces.length === 0;
+  }
+
+  readonly showEmpty = () =>
+    showEmptyEditor(this, "selectedRace", "selectedRaceId");
 
   startNewRace() {
     RaceEditorPersistenceHelper.startNewRace(this);
@@ -819,10 +828,6 @@ export class RaceEditorComponent
   }
 
   // Export / Import Configuration
-  showConfigConflictModal = false;
-  configConflictExistingName = "";
-  configConflictSuggestedName = "";
-  pendingImportFile: File | null = null;
   @ViewChild("configFileInput")
   configFileInputRef!: ElementRef<HTMLInputElement>;
 
@@ -831,30 +836,19 @@ export class RaceEditorComponent
   }
 
   onImportRaceConfig(): void {
+    if (this.isEditMode || this.isSaving) {
+      return;
+    }
     RaceEditorExportHelper.triggerImport(
       this.configFileInputRef?.nativeElement,
     );
   }
 
   onConfigFileSelected(event: Event): void {
+    if (this.isEditMode || this.isSaving) {
+      return;
+    }
     RaceEditorExportHelper.handleFileSelected(this, event);
-  }
-
-  onResolveConfigConflict(
-    resolution: "OVERWRITE" | "AUTO_RENAME" | "CANCEL",
-  ): void {
-    RaceEditorExportHelper.resolveConflict(this, resolution);
-  }
-
-  /** "Use mine" keeps the Race Editor as it is, so nothing is imported. */
-  onFormatConflictChoice(choice: FormatConflictChoice): void {
-    this.onResolveConfigConflict(
-      choice === "SAVE_COPY"
-        ? "AUTO_RENAME"
-        : choice === "REPLACE_MINE"
-          ? "OVERWRITE"
-          : "CANCEL",
-    );
   }
 
   isNameDuplicate(): boolean {

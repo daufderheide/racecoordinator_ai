@@ -4,116 +4,92 @@ import { DataService } from "@app/data.service";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { IDemoConfig } from "@app/proto/antigravity";
 
+/** One number field of the dialog: its uiConfig key, label and step (seconds fields use 0.5). */
+interface DemoConfigField {
+  key: string;
+  labelKey: string;
+  step?: string;
+}
+
 @Component({
   standalone: true,
   selector: "app-demo-config-modal",
   template: `
     @if (visible()) {
-      <div class="modal-overlay">
-        <div class="modal-content demo-config-modal">
-          <div class="modal-header">
-            <h2>{{ "RDS_DEMO_CONFIG_TITLE" | translate }}</h2>
-            <button class="close-btn" (click)="onCancel()">&times;</button>
-          </div>
-          <div class="modal-body">
-            <div class="config-grid">
-              <div class="config-group">
-                <label>{{ "RDS_DEMO_MIN_LAP_TIME" | translate }}</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  [(ngModel)]="uiConfig.minLapTime"
-                />
-              </div>
-              <div class="config-group">
-                <label>{{ "RDS_DEMO_MAX_LAP_TIME" | translate }}</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  [(ngModel)]="uiConfig.maxLapTime"
-                />
-              </div>
-              <div class="config-group">
-                <label>{{ "RDS_DEMO_MIN_REFUEL_TIME" | translate }}</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  [(ngModel)]="uiConfig.minRefuelTime"
-                />
-              </div>
-              <div class="config-group">
-                <label>{{ "RDS_DEMO_MAX_REFUEL_TIME" | translate }}</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  [(ngModel)]="uiConfig.maxRefuelTime"
-                />
-              </div>
-              <div class="config-group">
-                <label>{{ "RDS_DEMO_NUM_SEGMENTS" | translate }}</label>
-                <input type="number" [(ngModel)]="uiConfig.numSegments" />
-              </div>
-              <div class="config-group">
-                <label>{{
-                  "RDS_DEMO_MIN_LAPS_BETWEEN_PITS" | translate
-                }}</label>
-                <input
-                  type="number"
-                  [(ngModel)]="uiConfig.minLapsBetweenPits"
-                />
-              </div>
-              <div class="config-group">
-                <label>{{
-                  "RDS_DEMO_MAX_LAPS_BETWEEN_PITS" | translate
-                }}</label>
-                <input
-                  type="number"
-                  [(ngModel)]="uiConfig.maxLapsBetweenPits"
-                />
-              </div>
-              <div class="config-group">
-                <label>{{ "RDS_DEMO_MIN_REACTION_TIME" | translate }}</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  [(ngModel)]="uiConfig.minReactionTime"
-                />
-              </div>
-              <div class="config-group">
-                <label>{{ "RDS_DEMO_MAX_REACTION_TIME" | translate }}</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  [(ngModel)]="uiConfig.maxReactionTime"
-                />
-              </div>
-              <div class="config-group">
-                <label>{{ "RDS_DEMO_MIN_PIT_ENTRY_OFFSET" | translate }}</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  [(ngModel)]="uiConfig.minPitEntryOffset"
-                />
-              </div>
-              <div class="config-group">
-                <label>{{ "RDS_DEMO_MAX_PIT_ENTRY_OFFSET" | translate }}</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  [(ngModel)]="uiConfig.maxPitEntryOffset"
-                />
-              </div>
+      <div class="rc-dialog-backdrop modal-overlay">
+        <div
+          class="rc-dialog rc-dialog-wide demo-config-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="demo-config-title"
+        >
+          <div class="rc-dialog-header">
+            <span class="rc-dialog-icon" aria-hidden="true">
+              <span class="material-icons">smart_toy</span>
+            </span>
+            <div class="rc-dialog-titles">
+              <h2 class="rc-dialog-title" id="demo-config-title">
+                {{ "RDS_DEMO_CONFIG_TITLE" | translate }}
+              </h2>
+              <p class="rc-dialog-subtitle">
+                {{ "RDS_DEMO_CONFIG_SUBTITLE" | translate }}
+              </p>
             </div>
+            <button
+              type="button"
+              class="rc-dialog-close close-btn"
+              [attr.aria-label]="'COMMON_CLOSE' | translate"
+              (click)="onCancel()"
+            >
+              <span class="material-icons">close</span>
+            </button>
           </div>
-          <div class="modal-footer">
-            <button class="modal-btn reset" (click)="onReset()">
+          <div class="rc-dialog-body">
+            @for (group of fieldGroups; track group.titleKey) {
+              <h3 class="rc-dialog-section">
+                {{ group.titleKey | translate }}
+              </h3>
+              <div class="rc-dialog-grid config-grid">
+                @for (field of group.fields; track field.key) {
+                  <div class="rc-dialog-field config-group">
+                    <label
+                      class="rc-dialog-label"
+                      [for]="'demo-cfg-' + field.key"
+                      >{{ field.labelKey | translate }}</label
+                    >
+                    <input
+                      class="rc-dialog-input"
+                      type="number"
+                      [id]="'demo-cfg-' + field.key"
+                      [attr.step]="field.step ?? null"
+                      [(ngModel)]="uiConfig[field.key]"
+                    />
+                  </div>
+                }
+              </div>
+            }
+          </div>
+          <div class="rc-dialog-footer">
+            <button
+              type="button"
+              class="rc-dialog-btn danger modal-btn reset"
+              (click)="onReset()"
+            >
               {{ "RDS_DEMO_BTN_RESET_DEFAULTS" | translate }}
             </button>
-            <div class="spacer"></div>
-            <button class="modal-btn cancel" (click)="onCancel()">
+            <div class="rc-dialog-spacer"></div>
+            <button
+              type="button"
+              class="rc-dialog-btn modal-btn cancel"
+              (click)="onCancel()"
+            >
               {{ "RDS_BTN_CANCEL" | translate }}
             </button>
-            <button class="modal-btn confirm" (click)="onConfirm()">
+            <button
+              type="button"
+              class="rc-dialog-btn primary modal-btn confirm"
+              (click)="onConfirm()"
+            >
               {{ "GEN_OK" | translate }}
             </button>
           </div>
@@ -121,148 +97,69 @@ import { IDemoConfig } from "@app/proto/antigravity";
       </div>
     }
   `,
-  styles: [
-    `
-      .modal-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.7);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        z-index: 1000;
-      }
-      .modal-content {
-        background: #0a0a12;
-        border: 1px solid #00f0ff;
-        border-radius: 8px;
-        width: 600px;
-        max-height: 90vh;
-        display: flex;
-        flex-direction: column;
-        box-shadow: 0 0 50px rgba(0, 240, 255, 0.2);
-      }
-      .modal-header {
-        padding: 15px 20px;
-        border-bottom: 1px solid rgba(0, 240, 255, 0.3);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: rgba(0, 240, 255, 0.05);
-      }
-      .modal-header h2 {
-        margin: 0;
-        color: #00f0ff;
-        font-size: 1.25rem;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        font-family: var(--app-font-family);
-      }
-      .close-btn {
-        background: none;
-        border: none;
-        color: #00f0ff;
-        font-size: 24px;
-        cursor: pointer;
-        opacity: 0.7;
-      }
-      .close-btn:hover {
-        opacity: 1;
-      }
-      .modal-body {
-        padding: 20px;
-        overflow-y: auto;
-        background: radial-gradient(circle at center, #1a1a24 0%, #0a0a12 100%);
-      }
-      .config-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
-      }
-      .config-group {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-      }
-      .config-group label {
-        font-size: 11px;
-        color: #00f0ff;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        opacity: 0.8;
-      }
-      .config-group input {
-        background: rgba(0, 0, 0, 0.3);
-        border: 1px solid #444;
-        border-radius: 4px;
-        padding: 10px 12px;
-        color: #fff;
-        font-size: 14px;
-        transition: all 0.2s;
-      }
-      .config-group input:focus {
-        outline: none;
-        border-color: #00f0ff;
-        box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
-        background: rgba(0, 240, 255, 0.05);
-      }
-      .modal-footer {
-        padding: 15px 20px;
-        border-top: 1px solid rgba(0, 240, 255, 0.3);
-        display: flex;
-        gap: 15px;
-        align-items: center;
-        background: rgba(0, 240, 255, 0.05);
-      }
-      .spacer {
-        flex: 1;
-      }
-      .modal-btn {
-        padding: 10px 20px;
-        border-radius: 4px;
-        font-weight: 700;
-        cursor: pointer;
-        border: 1px solid transparent;
-        transition: all 0.2s;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        font-size: 12px;
-      }
-      .modal-btn.confirm {
-        background: #00f0ff;
-        color: #000;
-      }
-      .modal-btn.confirm:hover {
-        background: #33f3ff;
-        box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
-      }
-      .modal-btn.cancel {
-        background: rgba(255, 255, 255, 0.05);
-        border-color: rgba(255, 255, 255, 0.2);
-        color: #fff;
-      }
-      .modal-btn.cancel:hover {
-        background: rgba(255, 255, 255, 0.15);
-        border-color: #fff;
-      }
-      .modal-btn.reset {
-        background: rgba(239, 68, 68, 0.1);
-        color: #ef4444;
-        border-color: rgba(239, 68, 68, 0.3);
-      }
-      .modal-btn.reset:hover {
-        background: rgba(239, 68, 68, 0.2);
-        border-color: #ef4444;
-        box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
-      }
-    `,
-  ],
   imports: [FormsModule, TranslatePipe],
 })
 export class DemoConfigModalComponent implements OnInit {
+  /** The 11 fields under the sub-headings Laps, Pit stops and Reactions. */
+  readonly fieldGroups: { titleKey: string; fields: DemoConfigField[] }[] = [
+    {
+      titleKey: "RDS_DEMO_GROUP_LAPS",
+      fields: [
+        { key: "minLapTime", labelKey: "RDS_DEMO_MIN_LAP_TIME", step: "0.5" },
+        { key: "maxLapTime", labelKey: "RDS_DEMO_MAX_LAP_TIME", step: "0.5" },
+        { key: "numSegments", labelKey: "RDS_DEMO_NUM_SEGMENTS" },
+      ],
+    },
+    {
+      titleKey: "RDS_DEMO_GROUP_PITS",
+      fields: [
+        {
+          key: "minLapsBetweenPits",
+          labelKey: "RDS_DEMO_MIN_LAPS_BETWEEN_PITS",
+        },
+        {
+          key: "maxLapsBetweenPits",
+          labelKey: "RDS_DEMO_MAX_LAPS_BETWEEN_PITS",
+        },
+        {
+          key: "minRefuelTime",
+          labelKey: "RDS_DEMO_MIN_REFUEL_TIME",
+          step: "0.5",
+        },
+        {
+          key: "maxRefuelTime",
+          labelKey: "RDS_DEMO_MAX_REFUEL_TIME",
+          step: "0.5",
+        },
+        {
+          key: "minPitEntryOffset",
+          labelKey: "RDS_DEMO_MIN_PIT_ENTRY_OFFSET",
+          step: "0.5",
+        },
+        {
+          key: "maxPitEntryOffset",
+          labelKey: "RDS_DEMO_MAX_PIT_ENTRY_OFFSET",
+          step: "0.5",
+        },
+      ],
+    },
+    {
+      titleKey: "RDS_DEMO_GROUP_REACTIONS",
+      fields: [
+        {
+          key: "minReactionTime",
+          labelKey: "RDS_DEMO_MIN_REACTION_TIME",
+          step: "0.5",
+        },
+        {
+          key: "maxReactionTime",
+          labelKey: "RDS_DEMO_MAX_REACTION_TIME",
+          step: "0.5",
+        },
+      ],
+    },
+  ];
+
   visible = input(false);
   initialConfig = input<IDemoConfig | undefined>();
 
@@ -286,7 +183,9 @@ export class DemoConfigModalComponent implements OnInit {
 
   resetToInitial() {
     const initial = this.initialConfig();
-    this.loadConfig(initial || this.dataService.getDefaultDemoConfig());
+    this.loadConfig(
+      initial || this.dataService?.getDefaultDemoConfig?.() || {},
+    );
   }
 
   loadConfig(config: IDemoConfig) {
@@ -307,7 +206,7 @@ export class DemoConfigModalComponent implements OnInit {
   }
 
   onReset() {
-    this.loadConfig(this.dataService.getDefaultDemoConfig());
+    this.loadConfig(this.dataService?.getDefaultDemoConfig?.() || {});
   }
 
   onCancel() {

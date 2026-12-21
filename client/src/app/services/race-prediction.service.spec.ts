@@ -215,4 +215,55 @@ describe("RacePredictionService", () => {
     expect(result1).toEqual(mockEvaluation);
     expect(result2).toEqual(mockEvaluation);
   });
+
+  it("should POST to /api/predictions/preview when previewing pre-race predictions", () => {
+    const mockSnapshot: PredictionSnapshot = {
+      heat_index: 0,
+      completed_laps: 0,
+      win_probabilities: { d1: 0.7, d2: 0.3 },
+      podium_probabilities: { d1: 1.0, d2: 1.0 },
+      projected_standings: [],
+      heat_forecasts: [],
+    };
+
+    let result: any = null;
+    service
+      .previewPreRacePredictions("race_1", ["d_d1", "d_d2"], false)
+      .subscribe((r) => (result = r));
+
+    const req = httpMock.expectOne(
+      "http://localhost:8080/api/predictions/preview",
+    );
+    expect(req.request.method).toBe("POST");
+    expect(req.request.body).toEqual({
+      raceId: "race_1",
+      driverIds: ["d_d1", "d_d2"],
+      isDemo: false,
+    });
+    req.flush(mockSnapshot);
+    expect(result).toEqual(mockSnapshot);
+  });
+
+  it("should return null without HTTP call when raceId or driverIds is empty", () => {
+    let r1: any = { heat_index: 0 };
+    service.previewPreRacePredictions("", ["d_d1"]).subscribe((r) => (r1 = r));
+    expect(r1).toBeNull();
+
+    let r2: any = { heat_index: 0 };
+    service.previewPreRacePredictions("race_1", []).subscribe((r) => (r2 = r));
+    expect(r2).toBeNull();
+  });
+
+  it("should return null when previewPreRacePredictions fails", () => {
+    let result: any = { heat_index: 0 };
+    service
+      .previewPreRacePredictions("race_1", ["d_d1"])
+      .subscribe((r) => (result = r));
+
+    const req = httpMock.expectOne(
+      "http://localhost:8080/api/predictions/preview",
+    );
+    req.flush("Error", { status: 500, statusText: "Server Error" });
+    expect(result).toBeNull();
+  });
 });

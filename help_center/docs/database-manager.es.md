@@ -6,22 +6,25 @@ El **Gestor de Bases de Datos** permite organizar, respaldar, restaurar y altern
 
 ## Resumen {: #overview }
 
-La pantalla del Gestor de Bases de Datos se organiza en dos secciones principales:
+La pantalla del Gestor de Bases de Datos se organiza como los editores:
 
-1. **Lista de Bases de Datos (Barra lateral izquierda)**: Muestra todos los archivos de bases de datos disponibles almacenados en su directorio local. La base de datos activa se resalta con la etiqueta **ACTIVA**. Al seleccionar cualquier base de datos de la lista, sus detalles y estadísticas se cargan en el panel derecho.
-2. **Panel de Detalles (Lado derecho)**: Muestra estadísticas completas, métricas de almacenamiento y el control de activación de la base de datos seleccionada.
+1. **Columna izquierda**: El nombre de la base de datos seleccionada, la lista **Bases de datos guardadas** y un menú de secciones. La lista muestra todos los archivos de bases de datos almacenados en su directorio local, con la activa marcada como **Activa**. Haga clic en una base de datos para ver sus detalles a la derecha. Con más de seis bases de datos aparece un cuadro de filtro, y la lista se pliega en una línea como el menú de secciones.
+2. **Tarjetas (lado derecho)**: La base de datos seleccionada en tarjetas del grupo **Base de datos**: **Estado** (si está en uso y el control para cambiar a ella), **Contenido** (número de pilotos, equipos y más) y **Almacenamiento** (registros de carreras, carreras guardadas y tamaño del archivo). Cada tarjeta muestra un resumen de una línea en su encabezado; haga clic en el encabezado para abrirla o cerrarla.
 3. **Barra de Herramientas del Gestor (Encabezado superior)**: Proporciona acciones para crear, importar, exportar, duplicar, restablecer o eliminar bases de datos.
+
+Use el botón **«** de la parte superior de la columna izquierda para plegarla en un carril estrecho; **»** la vuelve a mostrar.
 
 ---
 
 ## Estadísticas de la Base de Datos {: #database-statistics }
 
-Cuando se selecciona una base de datos de la lista, el panel **Resumen de la Base de Datos** muestra estadísticas en tiempo real y el uso del espacio en disco:
+Cuando se selecciona una base de datos de la lista, las tarjetas **Contenido** y **Almacenamiento** muestran estadísticas en tiempo real y el uso del espacio en disco:
 
 | Métrica | Descripción |
 | :--- | :--- |
 | **Pilotos** | Número total de perfiles de piloto configurados. |
 | **Equipos** | Número total de equipos de carreras. |
+| **Coches de slot** | Número total de coches de slot. |
 | **Pistas** | Número total de configuraciones de pistas e interfaces de hardware. |
 | **Carreras** | Número total de formatos de carreras y rotaciones de tandas. |
 | **Eventos** | Número total de eventos multironda. |
@@ -35,15 +38,15 @@ Cuando se selecciona una base de datos de la lista, el panel **Resumen de la Bas
 
 ## Cambio de Bases de Datos {: #switching-databases }
 
-Race Coordinator opera con una base de datos activa a la vez. El estado de la base de datos seleccionada se muestra junto a su nombre en el encabezado de detalles:
+Race Coordinator opera con una base de datos activa a la vez. El estado de la base de datos seleccionada se muestra en la tarjeta **Estado**:
 
-- <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Base de Datos Activa (Marca verde)**: Indica la base de datos actualmente en uso por el sistema para cronometraje en vivo, operaciones de carrera y almacenamiento.
-- <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Base de Datos Inactiva (Marca gris)**: Indica una base de datos alternativa que no está activa en este momento.
+- <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Activa**: La base de datos actualmente en uso por el sistema para cronometraje en vivo, operaciones de carrera y almacenamiento.
+- <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Usar base de datos**: Se muestra para una base de datos que no está activa en este momento.
 
 ### Cómo cambiar de base de datos
 
-1. Haga clic en cualquier base de datos inactiva en la lista lateral izquierda.
-2. En el encabezado de detalles, haga clic en el botón de **Marca Gris**.
+1. Haga clic en cualquier base de datos inactiva en la lista **Bases de datos guardadas**.
+2. En la tarjeta **Estado**, haga clic en **Usar base de datos**.
 3. Confirme el cambio en el cuadro de diálogo.
 
 > [!WARNING]
@@ -65,7 +68,7 @@ Para crear una nueva base de datos:
 
 Para duplicar una base de datos existente:
 
-1. Seleccione la base de datos que desea copiar en la lista lateral.
+1. Seleccione la base de datos que desea copiar en la lista **Bases de datos guardadas**.
 2. Haga clic en el botón **Copiar** (<span class="material-icons" style="vertical-align: middle;">content_copy</span>) en la barra de herramientas.
 3. Introduzca un nombre único para la copia.
 4. Haga clic en **Aceptar**. Todos los pilotos, pistas, carreras, temporadas, recursos e historiales se clonarán en el nuevo archivo.
@@ -76,7 +79,7 @@ Para duplicar una base de datos existente:
 
 Para eliminar permanentemente una base de datos:
 
-1. Seleccione la base de datos que desea eliminar en la lista lateral.
+1. Seleccione la base de datos que desea eliminar en la lista **Bases de datos guardadas**.
 2. Haga clic en el botón **Eliminar** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">delete</span>) en la barra de herramientas.
 3. Confirme la eliminación en el diálogo modal.
 

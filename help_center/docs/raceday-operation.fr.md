@@ -38,7 +38,7 @@ Les directeurs de course peuvent ajuster manuellement le nombre de tours et les 
 
 ### Ouvrir le dialogue d'ajustement
 - **Clic sur une cellule** : Cliquez avec le bouton gauche sur n'importe quelle cellule ou carte de **Nombre de Tours** (`lapCount`, `physicalLapCount`) ou de **Temps Total** (`totalTime`, `overallTotalTime`) pour cette voie.
-- **Menu Directeur de Course** : Ouvrez le **Menu Directeur de Course** et sélectionnez **Ajuster les sections de tour/temps** pour modifier n'importe quel pilote sur une manche en cours, passée ou à venir par lot.
+- **Menu Contrôle de course** : Ouvrez le menu **Contrôle de course** et sélectionnez **Ajuster les sections de tour/temps** pour modifier n'importe quel pilote sur une manche en cours, passée ou à venir par lot.
 - **Écrans de Résultats** : Également accessible depuis les écrans **Résultats de Manche** et **Résultats de Course** pour modifier les manches enregistrées après course.
 
 ### Raccourcis rapides (Tours)

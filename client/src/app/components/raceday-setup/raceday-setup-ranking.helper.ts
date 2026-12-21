@@ -25,9 +25,14 @@ export function sortParticipantsByRating(
   ratings: Map<string, number>,
 ): Participant[] {
   return participants
-    .map((p, index) => ({ p, index, rating: ratings.get(participantRatingKey(p)) }))
+    .map((p, index) => ({
+      p,
+      index,
+      rating: ratings.get(participantRatingKey(p)),
+    }))
     .sort((a, b) => {
-      if (a.rating === undefined && b.rating === undefined) return a.index - b.index;
+      if (a.rating === undefined && b.rating === undefined)
+        return a.index - b.index;
       if (a.rating === undefined) return 1;
       if (b.rating === undefined) return -1;
       return b.rating - a.rating || a.index - b.index;

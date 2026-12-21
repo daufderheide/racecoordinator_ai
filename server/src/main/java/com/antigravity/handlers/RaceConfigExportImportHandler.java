@@ -159,38 +159,6 @@ public class RaceConfigExportImportHandler {
     }
   }
 
-  @JsonIgnoreProperties(ignoreUnknown = true)
-  public static class ConflictResponse {
-    @JsonProperty("conflict")
-    private boolean conflict;
-
-    @JsonProperty("existing_name")
-    private String existingName;
-
-    @JsonProperty("suggested_name")
-    private String suggestedName;
-
-    public ConflictResponse() {}
-
-    public ConflictResponse(boolean conflict, String existingName, String suggestedName) {
-      this.conflict = conflict;
-      this.existingName = existingName;
-      this.suggestedName = suggestedName;
-    }
-
-    public boolean isConflict() {
-      return conflict;
-    }
-
-    public String getExistingName() {
-      return existingName;
-    }
-
-    public String getSuggestedName() {
-      return suggestedName;
-    }
-  }
-
   public RaceConfigExportImportHandler(
       DatabaseContext databaseContext, SqliteRepository<Race> raceRepository, Javalin app) {
     this(
@@ -358,7 +326,6 @@ public class RaceConfigExportImportHandler {
 
       incomingRace = reconcileMediaAndExtras(incomingRace, rootNode, pkg, mediaFiles);
 
-      String resolution = getParam(ctx, "resolution");
       String customName = getParam(ctx, "custom_name");
 
       List<Race> existingRaces = raceRepository.findAll();
@@ -384,18 +351,8 @@ public class RaceConfigExportImportHandler {
         matchedExisting = sameId;
       }
 
-      if (matchedExisting != null
-          && !"OVERWRITE".equalsIgnoreCase(resolution)
-          && !"AUTO_RENAME".equalsIgnoreCase(resolution)
-          && (customName == null || customName.trim().isEmpty())) {
-        String suggested = DriverImporter.generateUniqueName(candName, existingNames);
-        ctx.status(409).json(new ConflictResponse(true, matchedExisting.getName(), suggested));
-        return;
-      }
-
       Race savedRace =
-          processSave(
-              incomingRace, incomingId, matchedExisting, resolution, customName, existingNames);
+          processSave(incomingRace, incomingId, matchedExisting, customName, existingNames);
       ctx.status(201).json(savedRace);
     } catch (IllegalArgumentException e) {
       ctx.status(400).result(e.getMessage());
@@ -577,24 +534,14 @@ public class RaceConfigExportImportHandler {
       Race incoming,
       String incomingGlobalId,
       Race existing,
-      String resolution,
       String customName,
       Set<String> existingNames) {
-    if (existing != null && "OVERWRITE".equalsIgnoreCase(resolution)) {
-      Race updated =
-          new Race.Builder()
-              .from(incoming)
-              .withEntityId(existing.getEntityId())
-              .withId(existing.getId())
-              .withName(existing.getName())
-              .build();
-      raceRepository.replace(existing.getEntityId(), updated);
-      return updated;
-    }
-
     String finalName = incoming.getName().trim();
     if (customName != null && !customName.trim().isEmpty()) {
       finalName = customName.trim();
+      if (DriverImporter.containsCaseInsensitive(existingNames, finalName)) {
+        finalName = DriverImporter.generateUniqueName(finalName, existingNames);
+      }
     } else if (existing != null
         || DriverImporter.containsCaseInsensitive(existingNames, finalName)) {
       finalName = DriverImporter.generateUniqueName(finalName, existingNames);

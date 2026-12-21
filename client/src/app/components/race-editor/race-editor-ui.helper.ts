@@ -1,5 +1,5 @@
 import { ActivatedRoute, Router } from "@angular/router";
-import { EditorTab } from "@app/components/shared/editor-tabs/editor-tabs.component";
+import { EditorTab } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { TranslationService } from "@app/services/translation.service";
 
 export interface RaceEditorSections {

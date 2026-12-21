@@ -17,6 +17,8 @@ export class SeasonSummaryComponent {
   emptyMessage = input<string>("SM_NO_RACES_RUN");
   compact = input<boolean>(false);
   showHeader = input<boolean>(true);
+  /** Off where the season is already named right above. */
+  showName = input<boolean>(true);
   showEdit = input<boolean>(false);
 
   edit = output<void>();

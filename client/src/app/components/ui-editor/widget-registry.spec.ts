@@ -14,6 +14,7 @@ describe("WIDGET_REGISTRY", () => {
     expect(keys).toContain("lane-column");
     expect(keys).toContain("drift-indicator");
     expect(keys).toContain("min-lap-time-indicator");
+    expect(keys).toContain("false-start-indicator");
     expect(keys).toContain("last-lap-time-indicator");
     expect(keys).toContain("overall-last-lap-time-indicator");
     expect(keys).toContain("step-up-status");
@@ -103,7 +104,7 @@ describe("WIDGET_REGISTRY", () => {
     const driftSettings = WIDGET_REGISTRY["drift-indicator"].defaultSettings!();
     expect(driftSettings["columnKey"]).toBe("driftIndicator");
     expect(driftSettings["displayMode"]).toBe("text");
-    expect(driftSettings["driftText"]).toBe("DRIFT");
+    expect(driftSettings["driftText"]).toBe("Drift");
     expect(driftSettings["backgroundColor"]).toBe("#ef4444");
     expect(driftSettings["textColor"]).toBe("#ffffff");
 
@@ -111,9 +112,17 @@ describe("WIDGET_REGISTRY", () => {
       WIDGET_REGISTRY["min-lap-time-indicator"].defaultSettings!();
     expect(minLapSettings["columnKey"]).toBe("minLapTimeIndicator");
     expect(minLapSettings["displayMode"]).toBe("text");
-    expect(minLapSettings["minLapTimeText"]).toBe("MIN LAP");
+    expect(minLapSettings["minLapTimeText"]).toBe("Min Lap");
     expect(minLapSettings["backgroundColor"]).toBe("#ef4444");
     expect(minLapSettings["textColor"]).toBe("#ffffff");
+
+    const falseStartSettings =
+      WIDGET_REGISTRY["false-start-indicator"].defaultSettings!();
+    expect(falseStartSettings["columnKey"]).toBe("falseStartIndicator");
+    expect(falseStartSettings["displayMode"]).toBe("text");
+    expect(falseStartSettings["falseStartText"]).toBe("False Start");
+    expect(falseStartSettings["backgroundColor"]).toBe("#ef4444");
+    expect(falseStartSettings["textColor"]).toBe("#ffffff");
 
     const lastLapIndSettings =
       WIDGET_REGISTRY["last-lap-time-indicator"].defaultSettings!();

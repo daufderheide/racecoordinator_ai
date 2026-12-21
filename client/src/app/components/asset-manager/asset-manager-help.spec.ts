@@ -51,11 +51,11 @@ describe("AssetManagerHelpHelper", () => {
     expect(steps[4].title).toBe("translated_AM_HELP_LIBRARY_TITLE");
     expect(steps[4].position).toBe("left");
 
-    // Step 5: Filter Tabs
+    // Step 5: Library list in the left column
     expect(steps[5].targetId).toBe("asset-filter-tabs");
     expect(steps[5].selector).toBe("#asset-filter-tabs");
     expect(steps[5].title).toBe("translated_AM_HELP_FILTER_TABS_TITLE");
-    expect(steps[5].position).toBe("bottom");
+    expect(steps[5].position).toBe("right");
 
     // Step 6: View Layout Options
     expect(steps[6].targetId).toBe("asset-layout-switcher");

@@ -254,11 +254,13 @@ test.describe("Raceday Setup Functional - en", () => {
     const harness = new DefaultRacedaySetupHarnessE2e(container);
 
     await harness.openFileMenu();
-    const loadItem = page.locator(".setup-menu-dropdown-item").first();
+    const loadItem = page.locator('[data-testid="menu-resume-saved-race"]');
     await loadItem.waitFor({ state: "visible" });
     await loadItem.click();
 
-    const modal = page.locator(".modal-overlay .modal-content");
+    const modal = page.locator(
+      ".rc-dialog-backdrop .rc-dialog.load-race-modal",
+    );
     await modal.waitFor({ state: "visible" });
 
     await expect(modal).toHaveScreenshot("load-saved-race-modal-en.png", {
@@ -273,11 +275,13 @@ test.describe("Raceday Setup Functional - en", () => {
     const harness = new DefaultRacedaySetupHarnessE2e(container);
 
     await harness.openFileMenu();
-    const loadItem = page.locator(".setup-menu-dropdown-item").first();
+    const loadItem = page.locator('[data-testid="menu-resume-saved-race"]');
     await loadItem.waitFor({ state: "visible" });
     await loadItem.click();
 
-    const modal = page.locator(".modal-overlay .modal-content");
+    const modal = page.locator(
+      ".rc-dialog-backdrop .rc-dialog.load-race-modal",
+    );
     await modal.waitFor({ state: "visible" });
 
     const renameBtn = modal.locator(".rename-saved-btn").first();

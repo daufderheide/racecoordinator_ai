@@ -4,7 +4,10 @@ import {
   getCustomUiDisplayNameKey,
   isCustomUiDefault,
 } from "@app/components/ui-editor/ui-editor-crud.helper";
-import { getDefaultLayoutResetData } from "@app/components/ui-editor/ui-editor-io.helper";
+import {
+  getDefaultLayoutResetData,
+  LayoutImportResult,
+} from "@app/components/ui-editor/ui-editor-io.helper";
 import { CustomUI } from "@app/models/custom-ui";
 import { Settings } from "@app/models/settings";
 import { NavigationService } from "@app/services/navigation.service";
@@ -443,6 +446,52 @@ export function buildDuplicateLayoutTemplate(
   cloned.name = newName;
   cloned.is_default = false;
   return cloned;
+}
+
+export function buildImportedLayoutTemplate(
+  rawJsonObj: any,
+  importedData: NonNullable<LayoutImportResult["data"]>,
+  fileName: string,
+  existingLayouts: CustomUI[],
+  fallbackName: string,
+): CustomUI {
+  const jsonName =
+    typeof rawJsonObj?.name === "string" && rawJsonObj.name.trim()
+      ? rawJsonObj.name.trim()
+      : typeof rawJsonObj?.layoutExport?.name === "string" &&
+          rawJsonObj.layoutExport.name.trim()
+        ? rawJsonObj.layoutExport.name.trim()
+        : "";
+  const fileBaseName = (fileName || "")
+    .replace(/([_-]?layout)?\.json$/i, "")
+    .replace(/[_-]+/g, " ")
+    .trim();
+  const baseName = jsonName || fileBaseName || fallbackName || "New UI Layout";
+  const newName = generateUniqueCustomUiName(baseName, existingLayouts || []);
+
+  const created: CustomUI = {
+    "@id": 1,
+    entity_id: "new",
+    name: newName,
+    is_default: false,
+    layoutJson: JSON.stringify(importedData.layout),
+    columnsJson: JSON.stringify(importedData.columns),
+    columnLayoutsJson: JSON.stringify(importedData.columnLayouts),
+    columnVisibilityJson: JSON.stringify(importedData.columnVisibility),
+    columnAnchorsJson: JSON.stringify(importedData.columnAnchors),
+    columnWidthsJson: JSON.stringify(importedData.columnWidths),
+  };
+
+  if (
+    rawJsonObj?.driver_audio_overrides &&
+    typeof rawJsonObj.driver_audio_overrides === "object"
+  ) {
+    created.driver_audio_overrides = deepCopy(
+      rawJsonObj.driver_audio_overrides,
+    );
+  }
+
+  return created;
 }
 
 export function getLayoutUnsavedReasons(

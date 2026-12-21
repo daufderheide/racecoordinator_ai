@@ -17,10 +17,18 @@ L'Éditeur de Circuits propose une interface unifiée pour sélectionner, affich
 - **Terminer l'Édition** : Cliquez sur l'icône **Terminer l'édition** (coche) pour valider vos modifications, garantir leur persistance sur le serveur et revenir au mode lecture seule.
 - **Abandonner les Modifications** : Si vous tentez de quitter l'éditeur avec des modifications non enregistrées ou invalides, une boîte de dialogue vous demande confirmation. L'abandon rétablit la dernière version enregistrée et restaure le mode lecture seule.
 
-L'espace de travail est divisé en deux panneaux synchronisés :
+### S'y retrouver {: #section-menu }
 
-- **Panneau de Gauche (Propriétés Générales & Voies)** : Configurez l'identification du circuit, le nombre de sections, l'échelle physique et les caractéristiques de chaque voie (dimensions, ordre et couleurs). Ajoutez de nouvelles interfaces matérielles au bas de ce panneau.
-- **Panneau de Droite (Interfaces Matérielles & Tests Interactifs)** : Configurez les contrôleurs connectés, associez les broches et canaux aux fonctions de la piste, paramétrez les bandeaux LED RGB adressables et testez capteurs et relais en temps réel.
+L'Éditeur de Circuits fonctionne comme l'[Éditeur de Course](race-editor.fr.md) : le nom du circuit, les circuits enregistrés et un menu des sections se trouvent dans la colonne de gauche, et les réglages sont des cartes à droite, en deux groupes :
+
+- **Circuit :** Général (sections et échelle) et Voies.
+- **Matériel :** Ajouter une interface, puis une carte pour chaque interface du circuit, par exemple **Arduino 1**. Vous y associez les broches et canaux aux fonctions de la piste, paramétrez les bandeaux LED RGB adressables et testez capteurs et relais en temps réel.
+
+Chaque carte affiche un résumé d'une ligne dans son en-tête ; cliquez sur l'en-tête pour déplier ou replier la carte. Cliquez sur une section du menu pour l'ouvrir et y aller ; chaque interface a sa propre entrée dans le menu.
+
+La liste **Circuits enregistrés** sous le nom du circuit affiche tous vos circuits. Cliquez sur un circuit pour l'ouvrir ; si vous avez des modifications non enregistrées, une confirmation vous est d'abord demandée. Au-delà de six circuits, une case de filtre apparaît, et la liste se replie sur une ligne comme le menu des sections.
+
+Le bouton **«** en haut de la colonne de gauche la replie en un rail étroit pour donner toute la largeur aux cartes ; **»** la fait réapparaître. Chaque éditeur doté d'un menu des sections retient ce choix.
 
 Toutes les modifications effectuées dans l'Éditeur de Circuits sont **automatiquement validées et enregistrées en direct**. Si une configuration invalide est détectée (par exemple un nom vide ou déjà utilisé, ou une broche requise non assignée), l'enregistrement est suspendu et des alertes visuelles mettent en évidence les champs à corriger.
 
@@ -28,7 +36,7 @@ Toutes les modifications effectuées dans l'Éditeur de Circuits sont **automati
 
 ## Configuration Générale du Circuit {: #track-settings }
 
-L'en-tête définit les propriétés fondamentales de votre circuit :
+Le nom du circuit en haut de la colonne de gauche et la carte **Général** définissent les propriétés fondamentales de votre circuit :
 
 ### Nom du Circuit (Track Name)
 L'identifiant unique de votre circuit dans la base de données de Race Coordinator AI. Chaque circuit doit posséder un nom distinct.
@@ -58,25 +66,14 @@ Sélectionnez l'échelle de votre circuit dans le menu déroulant :
 
 ## Configuration des Voies (Lane Configuration) {: #lane-configuration }
 
-La section **Éditeur de Voies (Lane Editor)** permet d'ajuster la géométrie, l'ordre sur la grille de départ et l'apparence visuelle de chaque voie.
-
-```
-+---------------+-------------------+--------------------+-------------------+
-|  Réordonner/X |  Voie # & Long.   |  Couleur de Fond   |  Couleur de Texte |
-+---------------+-------------------+--------------------+-------------------+
-|  [::]   [X]   |  #1  [ 48.50 ] ft |      [ Rouge ]     |     [ Blanc ]     |
-|  [::]   [X]   |  #2  [ 50.25 ] ft |     [ Blanc ]      |      [ Noir ]     |
-|  [::]   [X]   |  #3  [ 52.00 ] ft |      [ Bleu ]      |     [ Blanc ]     |
-|  [::]   [X]   |  #4  [ 53.75 ] ft |      [ Jaune ]     |      [ Noir ]     |
-+---------------+-------------------+--------------------+-------------------+
-```
+La carte **Voies** permet d'ajuster la géométrie, l'ordre sur la grille de départ et l'apparence visuelle de chaque voie. Les voies sont placées côte à côte ; chacune affiche son numéro et sa longueur dans ses propres couleurs, avec les deux sélecteurs de couleur en dessous.
 
 ### Ajouter et Supprimer des Voies
-- **Ajouter une Voie (`+`)** : Cliquez sur le bouton **`+`** dans l'en-tête pour ajouter une voie. Des couleurs de contraste adaptées sont assignées automatiquement.
-- **Supprimer une Voie (`X`)** : Cliquez sur la croix rouge **`X`** à côté de la voie à retirer. Les interfaces matérielles réajustent automatiquement leurs broches.
+- **Ajouter une Voie (`+`)** : Cliquez sur le bouton **`+`** dans l'en-tête de la carte **Voies** pour ajouter une voie. Des couleurs de contraste adaptées sont assignées automatiquement.
+- **Supprimer une Voie** : Cliquez sur le bouton rouge de suppression (<span class="material-icons">delete</span>) de la voie à retirer. Les interfaces matérielles réajustent automatiquement leurs broches.
 
 ### Réorganisation par Glisser-Déposer
-Saisissez la poignée de déplacement (**`::`**) pour glisser la voie vers le haut ou le bas. L'ordre des voies est répercuté immédiatement sur les grilles de rotation, les postes de pilotage et les tableaux d'affichage.
+En mode édition, saisissez la poignée (<span class="material-icons">drag_indicator</span>) d'une voie et faites-la glisser à sa nouvelle place. L'ordre des voies est répercuté immédiatement sur les grilles de rotation, les postes de pilotage et les tableaux d'affichage.
 
 ### Longueur de Voie (Pieds / Mètres)
 Indiquez la longueur physique au centre de chaque voie en **pieds (ft)**.
@@ -113,8 +110,8 @@ Vous pouvez combiner différents contrôleurs sur un même circuit :
 - Raccorder en même temps un **Arduino** avec le sketch Race Coordinator AI pour piloter une rampe de départ FastLED RGB, des barres de ravitaillement et les feux de drapeau jaune.
 - Connecter un boîtier **Phidget** pour les boutons d'interruption (chaos) ou les capteurs de secteurs.
 
-### Onglets d'Interface & Navigation Rapide
-Des onglets situés en haut du panneau droit permettent d'accéder d'un clic aux réglages de chaque contrôleur configuré.
+### Ajout d'Interfaces & Navigation Rapide
+En mode édition, la carte **Ajouter une interface** en haut du groupe **Matériel** propose un bouton par type d'interface : **+ Arduino**, **+ DS**, **+ Phidget** et **+ Trackmate**. Chaque interface ajoutée a sa propre carte en dessous, par exemple **Arduino 1**, avec un bouton de suppression dans son en-tête. Chaque interface a aussi sa propre entrée dans le menu des sections ; cliquez dessus pour aller directement à la carte de ce contrôleur.
 
 ### Indicateurs d'État de Connexion en Direct
 Chaque carte d'interface affiche son statut en temps réel :
@@ -254,7 +251,7 @@ La barre d'outils supérieure de l'Éditeur de Circuits propose les outils de ge
 - **Ajouter un Circuit (+)** : Crée un nouveau modèle de circuit et active le mode édition.
 - **Dupliquer le Circuit** : Crée une copie conforme sous un nouveau nom unique, idéal pour tester des variantes sans altérer le circuit principal.
 - **Modifier / Terminer l'Édition (`Cmd/Ctrl+E`)** : Bascule entre le mode lecture seule et le mode édition. En quittant le mode édition, les modifications sont validées et enregistrées.
-- **Tout développer / réduire** : Développe ou réduit toutes les sections de configuration et panneaux d'interfaces en une seule fois.
+- **Tout développer / réduire** : Déplie ou replie toutes les cartes, y compris celles des interfaces matérielles, en une seule fois.
 - **Supprimer le Circuit** : Supprime le circuit sélectionné après confirmation.
 - **Annuler (`Ctrl+Z`) / Rétablir (`Ctrl+Y`)** : Historique complet pour rétablir facilement tout changement.
 - **Aide (`?`)** : Lance une visite interactive guidée de chaque élément à l'écran.

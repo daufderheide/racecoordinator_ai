@@ -1059,7 +1059,21 @@ describe("RacedayLayoutUtils", () => {
         RacedayLayoutUtils.isMinLapTimeIndicatorProperty("lastLapTime"),
       ).toBeFalse();
       expect(
+        RacedayLayoutUtils.isFalseStartIndicatorProperty("falseStartIndicator"),
+      ).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isFalseStartIndicatorProperty(
+          "false-start-indicator",
+        ),
+      ).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isFalseStartIndicatorProperty("lastLapTime"),
+      ).toBeFalse();
+      expect(
         RacedayLayoutUtils.isBadgeIndicatorProperty("minLapTimeIndicator"),
+      ).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isBadgeIndicatorProperty("falseStartIndicator"),
       ).toBeTrue();
       expect(
         RacedayLayoutUtils.isBadgeIndicatorProperty("driftIndicator"),

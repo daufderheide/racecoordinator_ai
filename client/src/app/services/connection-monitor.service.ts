@@ -4,6 +4,8 @@ import { BehaviorSubject, interval, Observable, of, Subscription } from "rxjs";
 import { catchError, map, switchMap, timeout } from "rxjs/operators";
 import { ConverterCache } from "@app/converters/converter_cache";
 import { DataService } from "@app/data.service";
+import { CustomUiService } from "@app/services/custom-ui.service";
+import { TranslationService } from "@app/services/translation.service";
 import { CLIENT_VERSION_BUILD } from "@app/version";
 
 import { LoggerService } from "./logger.service";
@@ -72,6 +74,8 @@ export class ConnectionMonitorService implements OnDestroy {
             `Database changed in another tab (${event.data.databaseName}). Reloading...`,
           );
           ConverterCache.clearAll();
+          CustomUiService.clearSnapshot();
+          TranslationService.clearSnapshot();
           this.document.location?.reload();
         }
       };
@@ -164,6 +168,8 @@ export class ConnectionMonitorService implements OnDestroy {
           );
           this.initialDatabaseGeneration = status.databaseGeneration;
           ConverterCache.clearAll();
+          CustomUiService.clearSnapshot();
+          TranslationService.clearSnapshot();
           this.document.location?.reload();
         }
       });

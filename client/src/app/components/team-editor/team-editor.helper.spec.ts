@@ -1,3 +1,5 @@
+import { Driver } from "@app/models/driver";
+import { DriverLabel } from "@app/models/driver-label";
 import { Team } from "@app/models/team";
 import { TranslationService } from "@app/services/translation.service";
 import { GuideStepTestHelper } from "@app/testing/guide-step-test.helper";
@@ -6,7 +8,10 @@ import enJson from "../../../assets/i18n/en.json";
 import {
   areTeamsEqual,
   cloneTeam,
+  filterLabelsByIds,
   generateUniqueTeamName,
+  getAssignedTeamDrivers,
+  getAvailableTeamDrivers,
   getTeamEditorHelpSteps,
   getTeamUnsavedReasons,
   resolveTeamAvatarUrl,
@@ -177,9 +182,12 @@ describe("team-editor.helper", () => {
   });
 
   describe("getTeamEditorHelpSteps", () => {
-    it("should build all 6 guide steps with correct selectors and localized keys in expected order", () => {
-      const steps = getTeamEditorHelpSteps(mockTranslationService);
-      expect(steps.length).toBe(6);
+    it("should build all 8 guide steps with correct selectors and localized keys in expected order", () => {
+      const nav = {
+        highlightForHelp: jasmine.createSpy("highlightForHelp"),
+      } as any;
+      const steps = getTeamEditorHelpSteps(mockTranslationService, nav);
+      expect(steps.length).toBe(8);
 
       // 1) Overview
       expect(steps[0].position).toBe("center");
@@ -203,26 +211,48 @@ describe("team-editor.helper", () => {
       expect(steps[2].title).toBe("translated_TOOLBAR_HELP_TITLE");
       expect(steps[2].content).toBe("translated_TOOLBAR_HELP_CONTENT");
 
-      // 4) LHS (team profile)
-      expect(steps[3].targetId).toBe("team-profile-panel");
-      expect(steps[3].selector).toBe("#team-profile-panel");
+      // 4) LHS Name & Navigation
+      expect(steps[3].targetId).toBe("team-config-panel");
+      expect(steps[3].selector).toBe("#team-config-panel");
       expect(steps[3].position).toBe("right");
-      expect(steps[3].title).toBe("translated_TEM_HELP_PROFILE_TITLE");
-      expect(steps[3].content).toBe("translated_TEM_HELP_PROFILE_CONTENT");
+      expect(steps[3].title).toBe("translated_TEM_HELP_LHS_TITLE");
+      expect(steps[3].content).toBe("translated_TEM_HELP_LHS_CONTENT");
 
-      // 5) Team members section
-      expect(steps[4].targetId).toBe("assigned-drivers-section");
-      expect(steps[4].selector).toBe("#assigned-drivers-section");
+      // 5) Team profile card
+      expect(steps[4].targetId).toBe("team-profile-panel");
+      expect(steps[4].selector).toBe("#team-profile-panel");
       expect(steps[4].position).toBe("left");
-      expect(steps[4].title).toBe("translated_TEM_HELP_MEMBERS_TITLE");
-      expect(steps[4].content).toBe("translated_TEM_HELP_MEMBERS_CONTENT");
+      expect(steps[4].title).toBe("translated_TEM_HELP_PROFILE_TITLE");
+      expect(steps[4].content).toBe("translated_TEM_HELP_PROFILE_CONTENT");
+      steps[4].onEnter?.();
+      expect(nav.highlightForHelp).toHaveBeenCalledWith("team-profile-panel");
 
-      // 6) Available drivers section
-      expect(steps[5].targetId).toBe("available-drivers-section");
-      expect(steps[5].selector).toBe("#available-drivers-section");
+      // 6) Team labels card
+      expect(steps[5].targetId).toBe("team-labels-card");
+      expect(steps[5].selector).toBe("#team-labels-card");
       expect(steps[5].position).toBe("left");
-      expect(steps[5].title).toBe("translated_TEM_HELP_AVAILABLE_TITLE");
-      expect(steps[5].content).toBe("translated_TEM_HELP_AVAILABLE_CONTENT");
+      expect(steps[5].title).toBe("translated_TEM_HELP_LABELS_TITLE");
+      expect(steps[5].content).toBe("translated_TEM_HELP_LABELS_CONTENT");
+      steps[5].onEnter?.();
+      expect(nav.highlightForHelp).toHaveBeenCalledWith("team-labels-card");
+
+      // 7) Team members section
+      expect(steps[6].targetId).toBe("assigned-drivers-section");
+      expect(steps[6].selector).toBe("#assigned-drivers-section");
+      expect(steps[6].position).toBe("left");
+      expect(steps[6].title).toBe("translated_TEM_HELP_MEMBERS_TITLE");
+      expect(steps[6].content).toBe("translated_TEM_HELP_MEMBERS_CONTENT");
+      steps[6].onEnter?.();
+      expect(nav.highlightForHelp).toHaveBeenCalledWith("team-members-card");
+
+      // 8) Available drivers section
+      expect(steps[7].targetId).toBe("available-drivers-section");
+      expect(steps[7].selector).toBe("#available-drivers-section");
+      expect(steps[7].position).toBe("left");
+      expect(steps[7].title).toBe("translated_TEM_HELP_AVAILABLE_TITLE");
+      expect(steps[7].content).toBe("translated_TEM_HELP_AVAILABLE_CONTENT");
+      steps[7].onEnter?.();
+      expect(nav.highlightForHelp).toHaveBeenCalledWith("team-members-card");
     });
 
     it("should verify that all help links in en.json for team editor steps are well-formed", () => {
@@ -235,7 +265,7 @@ describe("team-editor.helper", () => {
       );
 
       const steps = getTeamEditorHelpSteps(realTranslationService);
-      expect(steps.length).toBe(6);
+      expect(steps.length).toBe(8);
 
       for (const step of steps) {
         expect(step.title).not.toBe("");
@@ -252,12 +282,30 @@ describe("team-editor.helper", () => {
       // Check specific article and section links
       expect(steps[0].content).toContain("help-article-team-editor");
       expect(steps[2].content).toContain("help-article-toolbar");
-      expect(steps[3].content).toContain("help-article-team-editor");
-      expect(steps[3].content).toContain("help-section-team-profile");
       expect(steps[4].content).toContain("help-article-team-editor");
-      expect(steps[4].content).toContain("help-section-team-members");
-      expect(steps[5].content).toContain("help-article-team-editor");
-      expect(steps[5].content).toContain("help-section-available-drivers");
+      expect(steps[4].content).toContain("help-section-team-profile");
+      expect(steps[6].content).toContain("help-article-team-editor");
+      expect(steps[6].content).toContain("help-section-team-members");
+      expect(steps[7].content).toContain("help-article-team-editor");
+      expect(steps[7].content).toContain("help-section-available-drivers");
+    });
+  });
+
+  describe("team driver and label helpers", () => {
+    it("resolves assigned and available drivers and filters labels", () => {
+      const d1 = new Driver("d1", "Zed", "");
+      const d2 = new Driver("d2", "Amy", "");
+      const d3 = new Driver("d3", "Bob", "");
+      const team = new Team("t1", "Team 1", undefined, ["d1"], ["l2"]);
+      const labels: DriverLabel[] = [
+        { entity_id: "l1", name: "Pro", color: "#111111" },
+        { entity_id: "l2", name: "Rookie", color: "#222222" },
+      ];
+
+      expect(getAssignedTeamDrivers(team, [d1, d2, d3])).toEqual([d1]);
+      expect(getAvailableTeamDrivers(team, [d1, d2, d3])).toEqual([d2, d3]);
+      expect(filterLabelsByIds(team.labelIds, labels)).toEqual([labels[1]]);
+      expect(filterLabelsByIds(undefined, labels)).toEqual([]);
     });
   });
 });

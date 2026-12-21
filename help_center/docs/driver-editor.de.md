@@ -12,6 +12,19 @@ Der Fahrer-Editor vereint die Fahrerauswahl und -bearbeitung in einer zentralen 
 - **Änderungen speichern**: Durch Klicken auf das Symbol **Bearbeitung beenden** (Häkchen) werden die Änderungen validiert, auf dem Server gespeichert und der Editor kehrt in den schreibgeschützten Modus zurück.
 - **Änderungen verwerfen**: Wenn Sie versuchen, den Editor mit ungespeicherten Änderungen zu verlassen, fordert Sie der Bestätigungsdialog auf, das Verwerfen zu bestätigen. Beim Verwerfen werden alle Änderungen auf die zuletzt gespeicherte Version zurückgesetzt.
 
+### Orientierung {: #section-menu }
+
+Der Fahrer-Editor funktioniert wie der [Rennen-Editor](race-editor.de.md): Der Name des Fahrers, die gespeicherten Fahrer und ein Bereichsmenü stehen in der linken Spalte, die Einstellungen sind Karten auf der rechten Seite, in zwei Gruppen:
+
+- **Fahrer:** Profil, Labels und Club-Sync.
+- **Sounds:** Persönliche Runden-Sounds, Rennrunden-Sounds, Gesamt-/Streckenrekord-Sounds und Ereignis-Sounds.
+
+Jede Karte zeigt in ihrer Kopfzeile eine einzeilige Zusammenfassung, etwa wie viele ihrer Sounds eingeschaltet sind („3 von 5 an“). Ein Klick auf die Kopfzeile klappt die Karte auf oder zu. Klicken Sie im Menü auf einen Bereich, um ihn zu öffnen und dorthin zu scrollen; das Feld **Bereich suchen** filtert das Menü.
+
+Die Liste **Gespeicherte Fahrer** unter dem Namen zeigt alle Ihre Fahrer. Klicken Sie auf einen Fahrer, um ihn zu öffnen; bei ungespeicherten Änderungen werden Sie vorher gefragt. Ab sieben Fahrern erscheint ein Filterfeld, und die Liste lässt sich wie das Bereichsmenü auf eine Zeile einklappen.
+
+Mit der Schaltfläche **«** oben in der linken Spalte klappen Sie diese zu einer schmalen Leiste ein, sodass die Karten die volle Breite bekommen; **»** holt sie zurück. Jeder Editor mit Bereichsmenü merkt sich diese Wahl.
+
 ## Symbolleisten-Aktionen
 
 Die obere Symbolleiste bietet folgende Aktionen:
@@ -22,13 +35,13 @@ Die obere Symbolleiste bietet folgende Aktionen:
 - **Bearbeiten / Fertig**: Schaltet zwischen schreibgeschütztem Modus und Bearbeitungsmodus um (Tastenkombination: Cmd/Ctrl+E).
 - **Fahrer importieren**: Öffnet das Dialogfeld zum Importieren von Fahrerprofilen, Avataren und Audioeinstellungen aus externen Dateien.
 - **Fahrer exportieren**: Öffnet das Dialogfeld zum Exportieren von Fahrern und ihren zugehörigen Audio- und Avatardateien in ein herunterladbares ZIP-Archiv im CSV-, Excel- oder JSON-Format.
-- **Alle erweitern / reduzieren**: Erweitert oder reduziert alle Akkordeon-Abschnitte auf einmal.
+- **Alle erweitern / reduzieren**: Klappt alle Karten auf einmal auf oder zu.
 - **Fahrer löschen**: Löscht das ausgewählte Fahrerprofil nach Bestätigung.
 - **Hilfe (?)**: Startet die interaktive Einführungstour für die Bereiche des Editors.
 
 ## Fahrerprofil {: #driver-profile }
 
-Konfigurieren Sie das Erscheinungsbild, die Namen und die Klassifizierungslabels des Fahrers:
+Der Name des Fahrers steht oben in der linken Spalte; die Karte **Profil** enthält Avatar und Spitzname, die Karte **Labels** die Fahrer-Labels:
 
 - **Avatar**: Wählen Sie ein Bild oder Symbol für den Fahrer aus. Klicken Sie im Bearbeitungsmodus auf den Avatar-Wähler, um eine neue Grafik hochzuladen oder ein vorhandenes Bild auszuwählen.
 - **Name**: Der vollständige Name des Fahrers, der auf Ranglisten und Berichten angezeigt wird.
@@ -38,7 +51,7 @@ Konfigurieren Sie das Erscheinungsbild, die Namen und die Klassifizierungslabels
 
 ## Club-Sync-ID {: #club-sync-id }
 
-Jeder gespeicherte Fahrer hat eine **Club-Sync-ID**: eine globale ID, die mit seinen Rennen mitreist, wenn dein Club seine ELO-Wertungen synchronisiert. Jeder PC gibt seinen Fahrern eine eigene ID. Dieselbe Person auf zwei PCs hat also zwei IDs, und Club Sync legt sie nie allein über den Namen zusammen.
+Die Karte **Club-Sync** zeigt die **Club-Sync-ID** des Fahrers. Jeder gespeicherte Fahrer hat eine: eine globale ID, die mit seinen Rennen mitreist, wenn dein Club seine ELO-Wertungen synchronisiert. Jeder PC gibt seinen Fahrern eine eigene ID. Dieselbe Person auf zwei PCs hat also zwei IDs, und Club Sync legt sie nie allein über den Namen zusammen.
 
 - **Kopieren**: kopiert die ID, um sie auf einem anderen PC deines Clubs einzufügen.
 - **Fahrer von einem anderen PC verknüpfen** (Directors, mit eingeschaltetem Club Sync): Füge die ID desselben Fahrers vom anderen PC ein und klicke **Prüfen**. RC AI zeigt, zu wem die ID gehört; klicke **Verknüpfen**, damit es ein Fahrer wird. Die Verknüpfung geht mit dem nächsten Sync oder der nächsten USB-Datei an alle PCs des Clubs.
@@ -48,18 +61,18 @@ Die ID ist kein Passwort: Sie steht auch in den synchronisierten Renndateien. Nu
 
 ## Audioansagen & Sounds {: #audio-callouts-sounds }
 
-Konfigurieren Sie individuelle Soundeffekte oder Text-to-Speech (TTS)-Ansagen für diesen Fahrer. Jeder Audio-Slot bietet die Auswahl zwischen **Voreingestellter Ton**, **Text-to-Speech (TTS)**, **Audioset** (für Kraftstoffstand) oder **Keine** (stumm).
+Konfigurieren Sie individuelle Soundeffekte oder Text-to-Speech (TTS)-Ansagen für diesen Fahrer. Die Gruppe **Sounds** hat vier Karten; jede Kopfzeile zählt, wie viele ihrer Sounds eingeschaltet sind. Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Fahrer-Audio-Slots auf einmal stummzuschalten, und nutzen Sie **Rückgängig**, um vorherige Einstellungen in einem Schritt wiederherzustellen:
 
 ### Was ist ein voreingestellter Ton (Preset Sound)? {: #preset-sound }
 
 **Voreingestellter Ton (Preset Sound)** spielt **jede beliebige einzelne Audiodatei aus dem Asset Manager** ab – sowohl die mitgelieferten Standard-Presets (z. B. `Beep`, `Driveby`, `Cheer`) **als auch** alle benutzerdefinierten `.wav`-, `.mp3`- oder `.ogg`-Sounddateien, die Sie im Asset Manager hochgeladen oder direkt auf den Audio-Wähler gezogen haben.
 
-### Persönliche Rundensounds {: #personal-lap-sounds }
+### Persönliche Runden-Sounds {: #personal-lap-sounds }
 
 - **Runden-Audio**: Wird beim Beenden einer normalen Runde abgespielt, wenn kein höher priorisierter Rekord vorliegt.
 - **Persönliche Bestzeit**: Wird abgespielt, wenn der Fahrer seine schnellste Runde der aktuellen Session fährt.
 
-### Renn- & Lauf-Rundensounds {: #race-lap-sounds }
+### Rennrunden-Sounds {: #race-lap-sounds }
 
 - **Rennen-Bestzeit**: Wird abgespielt, wenn der Fahrer die schnellste Runde des aktuellen Rennens fährt.
 - **Rennspur-Bestzeit**: Wird abgespielt, wenn der Fahrer die schnellste Runde des Rennens auf seiner Spur erzielt.
@@ -67,12 +80,12 @@ Konfigurieren Sie individuelle Soundeffekte oder Text-to-Speech (TTS)-Ansagen f�
 - **Neuer Rennführender**: Wird abgespielt, wenn dieser Fahrer die Führung im Gesamtrennen übernimmt.
 - **Neuer Laufführender**: Wird abgespielt, wenn dieser Fahrer die Führung im aktuellen Lauf übernimmt.
 
-### Gesamt-Bestzeitsounds {: #overall-best-lap-sounds }
+### Gesamt-/Streckenrekord-Sounds {: #overall-best-lap-sounds }
 
 - **Gesamt-Bestzeit**: Wird abgespielt, wenn der Fahrer den allzeitigen Bahnrekord aller bisherigen Rennen bricht.
 - **Gesamt-Spurbestzeit**: Wird abgespielt, wenn der Fahrer den allzeitigen Bahnrekord für eine bestimmte Spur bricht.
 
-### Event- & Strafensounds {: #event-sounds }
+### Ereignis-Sounds {: #event-sounds }
 
 - **Boxeneinfahrt**: Wird abgespielt, wenn der Fahrer in die Boxengasse einfährt und auftankt.
 - **Treibstoff-Warnungen**: Gesprochene Warnungen oder Sounds für Kraftstoffstände (z. B. Warnung, Niedrig, Leer, Voll).

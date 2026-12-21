@@ -229,6 +229,7 @@ export function resolveHeatCardHover(
     lastStartedIdx,
     heat,
     isHeatStarted,
+    event.clientY,
   );
   return {
     action,

@@ -1,4 +1,4 @@
-@import '../shared/shared-editor-layout.css';
+@import "../shared/shared-editor-layout.css";
 
 /* Interface Headings */
 .pins-config h4,
@@ -49,7 +49,9 @@
   max-height: 180px;
   object-fit: contain;
   filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
-  transition: transform 0.3s ease, filter 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    filter 0.3s ease;
   position: relative;
   z-index: 1;
 }
@@ -153,7 +155,7 @@
 }
 
 .control-group label.checkbox-label input[type="checkbox"]:checked::after {
-  content: '';
+  content: "";
   position: absolute;
   left: 6px;
   top: 2px;
@@ -767,7 +769,9 @@
   gap: 10px;
   user-select: none;
   border-radius: 8px;
-  transition: background-color 0.2s, border-radius 0.2s;
+  transition:
+    background-color 0.2s,
+    border-radius 0.2s;
 }
 
 .led-string-item.expanded .led-string-header {
@@ -836,6 +840,50 @@
 
 .led-string-row .control-group {
   flex: 1;
+}
+
+/* An LED string's settings: a compact grid of small fields instead of one full-width row each. */
+.led-string-details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px 15px 15px;
+}
+
+.ls-settings-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px 14px;
+  align-items: end;
+}
+
+.ls-settings-row .control-group {
+  gap: 4px;
+  min-width: 0;
+}
+
+.ls-settings-row .control-group input[type="number"] {
+  padding: 6px 8px;
+}
+
+.lane-colors-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lane-colors-editor > label {
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.lane-colors-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .lane-color-item {
@@ -911,7 +959,8 @@
 .cdk-drag-preview {
   box-sizing: border-box;
   border-radius: 8px;
-  box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2),
+  box-shadow:
+    0 5px 5px -3px rgba(0, 0, 0, 0.2),
     0 8px 10px 1px rgba(0, 0, 0, 0.14),
     0 3px 14px 2px rgba(0, 0, 0, 0.12);
   background: rgba(30, 41, 59, 0.9);
@@ -925,6 +974,229 @@
   transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
 }
 
-.led-strings-list.cdk-drop-list-dragging .led-string-item:not(.cdk-drag-placeholder) {
+.led-strings-list.cdk-drop-list-dragging
+  .led-string-item:not(.cdk-drag-placeholder) {
   transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+/* ---- UX rework: settings left, neon drawing right ---- */
+.config-top-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+  align-items: start;
+}
+
+.main-settings-group {
+  gap: 16px;
+}
+
+.board-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px 16px;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+}
+
+/* Options as switch rows */
+.right-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.right-controls .control-group label.checkbox-label {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  background: rgba(15, 23, 42, 0.6);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.right-controls .control-group label.checkbox-label input[type="checkbox"] {
+  width: 36px;
+  height: 20px;
+  border: none;
+  border-radius: 999px;
+  background: #334155;
+}
+
+.right-controls
+  .control-group
+  label.checkbox-label
+  input[type="checkbox"]::after,
+.right-controls
+  .control-group
+  label.checkbox-label
+  input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  background: #cbd5e1;
+  transform: none;
+  transition: left 0.15s;
+}
+
+.right-controls
+  .control-group
+  label.checkbox-label
+  input[type="checkbox"]:checked {
+  background: #0284c7;
+}
+
+.right-controls
+  .control-group
+  label.checkbox-label
+  input[type="checkbox"]:checked::after {
+  left: 19px;
+  background: #fff;
+}
+
+.board-preview {
+  width: 100%;
+}
+
+.hw-art-frame {
+  width: 100%;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  background:
+    radial-gradient(
+      120% 80% at 50% 0%,
+      rgba(56, 189, 248, 0.14),
+      transparent 60%
+    ),
+    #060b16;
+  box-sizing: border-box;
+}
+
+.hw-art-frame app-hw-art {
+  aspect-ratio: 340 / 200;
+}
+
+.hw-art-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 10px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.hw-art-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hw-art-legend i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+}
+
+/* Arduino & Phidget: wiring by job, the pin grid behind a Pin Layout expander */
+.wiring-section .section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.wiring-hint {
+  margin-left: auto;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.all-pins-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.all-pins-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  background: rgba(15, 23, 42, 0.8);
+  color: #cbd5e1;
+  font: 600 13px var(--app-font-family);
+  cursor: pointer;
+}
+
+.all-pins-btn:hover {
+  border-color: #38bdf8;
+  color: #fff;
+}
+
+.all-pins-btn .material-icons {
+  font-size: 18px;
+}
+
+.pin-layout-section .pin-layout-body {
+  padding-left: 18px;
+}
+
+@media (max-width: 1100px) {
+  .config-top-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The status dot sits next to its select (it used to hang outside it) */
+.board-controls .com-port-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.board-controls .com-port-row > app-custom-select,
+.board-controls .com-port-row > select {
+  flex: 1;
+  min-width: 0;
+}
+
+.board-controls .com-port-row .status-badge {
+  position: static;
+  flex: none;
+  transform: none;
+}
+
+/* Shown in the voltage and RGB LED sections until a pin is picked for them under Wiring. */
+.section-empty-hint {
+  margin: 0;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+/* Settings search: the setting found briefly lights up. */
+.option-search-highlight {
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 2px rgba(56, 189, 248, 0.85),
+    0 0 18px rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.1);
+  transition:
+    box-shadow 0.25s ease,
+    background 0.25s ease;
 }

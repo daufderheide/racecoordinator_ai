@@ -88,11 +88,24 @@ Angenommen, Ihr Asset definiert drei Rotationen: **4 Fahrer**, **6 Fahrer** und 
 So erstellen Sie ein neues Asset für ein benutzerdefiniertes Rotationsset:
 
 1. Öffnen Sie den **Asset Manager** über das Hauptmenü oder den Einrichtungsbildschirm.
-2. Klicken Sie im linken Bereich auf die Schaltfläche **Neues benutzerdefiniertes Rotationsset** (oder filtern Sie nach **Benutzerdefinierte Rotationssets** und klicken Sie auf eine vorhandene Karte).
+2. Klicken Sie in der linken Spalte auf die Schaltfläche **Neues benutzerdefiniertes Rotationsset** (oder wählen Sie in der Liste **Bibliothek** den Eintrag **Benutzerdefinierte Rotationssets** und klicken Sie auf eine vorhandene Karte).
 3. Der **Rotations-Editor** wird geöffnet:
-   - Beim Erstellen eines neuen Rotationsset-Assets zeigt der Editor zunächst einen Hinweisbereich im Leerzustand mit Erläuterungen und einem Link **Weitere Informationen zu benutzerdefinierten Rotationssets** zu dieser Dokumentation an.
-   - Geben Sie im Konfigurationsbereich einen eindeutigen **Asset-Namen** ein.
-   - Wählen Sie Ihre Ziel-**Strecke** aus. Die Streckenauswahl konfiguriert automatisch die Spuranzahl für alle Rotationen im Set.
+   - Ein neues Set ist zunächst leer und zeigt einen kurzen Hinweis mit dem Link **Weitere Informationen zu benutzerdefinierten Rotationssets** zu dieser Seite.
+   - Geben Sie oben in der linken Spalte einen eindeutigen **Name der Serie** ein.
+   - Wählen Sie direkt darunter Ihre **Strecke**. Sie legt die Spuranzahl für alle Rotationen im Set fest.
+4. Klicken Sie auf **+ Rotation**, um Ihre erste Rotation anzulegen (siehe [Rotationen zum Set hinzufügen](#adding-rotations)).
+
+### Orientierung {: #section-menu }
+
+Der Rotations-Editor hat drei Spalten:
+
+- **Links:** **Name der Serie**, **Strecke**, die Liste **Gespeicherte Rotationssets** und die Palette **Fahrer** der geöffneten Rotation.
+- **Mitte:** ein Reiter pro Rotation, die Leiste der geöffneten Rotation und ihr **Laufraster**.
+- **Rechts:** Live-Prüfungen der geöffneten Rotation: **Spurverteilung**, **Pause zwischen Läufen** und **Feldgrößen**.
+
+Die Liste **Gespeicherte Rotationssets** zeigt alle Ihre Rotationssets. Klicken Sie auf ein Set, um es zu öffnen; bei ungespeicherten Änderungen werden Sie vorher gefragt. Ab mehr als sechs Sets erscheint ein Filterfeld, und die Liste lässt sich auf eine Zeile einklappen.
+
+Mit der Schaltfläche **«** oben in der linken Spalte klappen Sie diese zu einer schmalen Leiste ein, damit das Raster mehr Platz hat; **»** holt sie zurück.
 
 ---
 
@@ -100,46 +113,67 @@ So erstellen Sie ein neues Asset für ein benutzerdefiniertes Rotationsset:
 
 ### Rotationen zum Set hinzufügen {: #adding-rotations }
 
-1. Klicken Sie in der oberen Symbolleiste auf die Schaltfläche **Rotation hinzufügen** (`+`), um Ihre erste Rotationskarte zu erstellen.
-2. Legen Sie im Kopfbereich der Karte das Feld **Anzahl der Fahrer** fest. Dies definiert die maximale Fahrerkapazität für diese spezifische Rotation.
-3. Geben Sie optional eine **Beschreibung** (Bezeichnung) in der Kopfzeile ein, um die Rotation zu kennzeichnen (z. B. `EURO D18 G3-666 X>1`, `Sprintformat` oder `Schaurennen`). Beim Erstellen einer neuen Rotation ist dieses Feld leer; beim Importieren einer Datei wird automatisch der Dateiname als Standard übernommen.
-4. Die Rotationskarte wird automatisch mit einem ersten Heat befüllt, der Spurplätze für Ihre Strecke enthält.
+Jede Rotation hat über dem Raster einen eigenen Reiter, benannt nach ihrer Fahreranzahl (zum Beispiel **6 Fahrer**). Klicken Sie auf einen Reiter, um diese Rotation zu öffnen.
+
+1. Klicken Sie auf **+ Rotation** hinter dem letzten Reiter (oder auf `+` in der Titelleiste). Die neue Rotation erhält die kleinste Fahreranzahl ab der Spuranzahl, die es im Set noch nicht gibt, und einen leeren Lauf.
+2. Stellen Sie **Fahrer** in der Leiste unter den Reitern ein. Das ist die maximale Fahrerkapazität der Rotation; die Palette **Fahrer** folgt diesem Wert.
+3. Geben Sie optional eine **Beschreibung** ein, um die Rotation zu erkennen (z. B. `EURO D18 G3-666 X>1`, `Sprintformat` oder `Showlauf`). Eine neue Rotation beginnt leer; eine importierte Rotation erhält den Dateinamen.
+4. Klicken Sie auf **Als Round Robin füllen**, um die Läufe durch ein Round Robin zu ersetzen: ein Lauf pro Fahrer, und jeder Fahrer rückt pro Lauf eine Spur weiter. Bei mindestens so vielen Fahrern wie Spuren fährt jeder Fahrer jede Spur einmal.
+
+Die Leiste zeigt außerdem die Anzahl der Läufe und enthält die Schaltflächen **+ Lauf**, **Exportieren**, **Spurgleichheit** und **Rotation löschen**.
 
 ### Heats hinzufügen und anordnen {: #adding-heats }
 
-- **Heat hinzufügen:** Klicken Sie im Rotationskopf auf das `+`-Symbol, um weitere Heats anzuhängen.
-- **Ursprüngliche Heat-Nummer:** Jede Heat-Kartenunterzeile zeigt ein **Ursprünglicher Heat**-Badge mit der anfänglichen Sequenznummer an (`Ursprünglicher Heat: 1`, `Ursprünglicher Heat: 2`). Werden Heats per Drag-and-Drop neu angeordnet oder verschoben, bleibt dieses Badge fixiert, um die ursprüngliche Position nachzuverfolgen. Neu hinzugefügte Heats zeigen `--`.
-- **Heats neu anordnen:** Ziehen Sie Heat-Karten per Drag-and-Drop im Raster an die gewünschte Position.
-- **Heat löschen:** Klicken Sie auf das Mülleimer-Symbol einer Heat-Karte, um sie zu entfernen.
+Das **Laufraster** hat eine Zeile pro Lauf, eine Spalte pro Spur in der Farbe der Spur und eine Spalte **Pausiert** mit den Fahrern, die diesen Lauf nicht fahren.
+
+- **Lauf hinzufügen:** Klicken Sie auf **+ Lauf** in der Rotationsleiste.
+- **Laufbezeichnung:** Jede Zeile zeigt **Lauf k**, die Gruppe (und die Stufe, wenn die Rotation Stufen nutzt) sowie `#n`, die ursprüngliche Laufnummer. Die `#n` bleibt beim Verschieben am Lauf; neue Läufe zeigen `#--`.
+- **Läufe neu anordnen:** Ziehen Sie eine Zeile am Griff (`drag_indicator`) rechts.
+- **Lauf löschen:** Klicken Sie auf den Papierkorb am Ende der Zeile.
 
 ### Fahrer Spuren zuweisen {: #assigning-drivers }
 
-- **Pool virtueller Fahrer:** Der linke Bereich bietet einen Pool virtueller Fahrer (`Fahrer 1`, `Fahrer 2` usw.). Sie können die Anzahl der Fahrer im Pool anpassen, um beliebig viele Startplätze bereitzustellen.
-- **Pool der Aufsteiger:** Direkt unter dem Pool der virtuellen Fahrer angeordnet; stellt dynamische Aufsteiger-Chips für Step Up Rennen bereit (siehe [Step Up Rennen & Aufstiegsstufen](#step-up-races) weiter unten).
-- **Fahrer-Hervorhebung:** Klicken Sie auf einen Fahrernamen im Fahrerpool, Aufsteigerpool oder auf einer Heat-Spur, um die visuelle Hervorhebung umzuschalten. Hervorgehobene Fahrer erhalten unverwechselbare Akzentfarben aus einer Palette, pulsierende Punkte und Farbpunkte (Pips) in den Kopfzeilen teilnehmender Heats. Nicht teilnehmende Heats und nicht hervorgehobene Fahrer werden abgedunkelt, um Pausenzeiten und Turnusabstände auf einen Blick zu prüfen. Mehrere Fahrer können gleichzeitig hervorgehoben werden; ein erneuter Klick oder das Leeren der Hervorhebungen setzt die Ansicht zurück.
-- **Drag-and-Drop:** Ziehen Sie Fahrerchips aus dem Pool direkt in die Spurplätze einer Heat-Karte.
-- **Spurtausch:** Ziehen Sie einen Fahrerchip von einer Spur auf eine andere, um deren Zuweisungen zu tauschen.
-- **Spur leeren:** Doppelklicken Sie auf einen zugewiesenen Fahrer in einer Heat-Spur, um diesen Platz sofort zu leeren. Alternativ können Sie einen Fahrer aus einer Spur herausziehen, um sie unbesetzt zu lassen.
+Die Palette **Fahrer** in der linken Spalte hat einen Chip für jeden Fahrer der geöffneten Rotation (1 bis N). Das kleine **×k** auf einem Chip ist die Anzahl der Läufe, die dieser Fahrer fährt. Unter den Chips steht die Zeile **Aufstieg** mit den Aufsteiger-Chips (siehe [Pool der Aufsteiger](#step-up-driver-pool)).
+
+- **Ziehen und Ablegen:** Ziehen Sie einen Chip auf eine Spur.
+- **Tastatur:** Klicken Sie auf eine Spur und tippen Sie 1–9, um diesen Fahrer einzusetzen, oder `s` und dann eine Nummer für einen Aufsteiger. Nach einer Nummer springt die Auswahl zur nächsten Spur. Entf oder Rücktaste leert die Spur, die Pfeiltasten bewegen die Auswahl und Esc hebt sie auf. Nummern über der Fahreranzahl der Rotation werden ignoriert.
+- **Tauschen:** Tippen oder ziehen Sie einen Fahrer ein, der schon in diesem Lauf fährt, tauschen die beiden die Spuren. Ziehen Sie einen Fahrer von einer Spur auf eine andere, um beide zu tauschen, auch zwischen Läufen.
+- **Spur leeren:** Doppelklicken Sie auf eine Spur, um sie zu leeren.
+- **Fahrer hervorheben:** Klicken Sie auf einen Chip (oder einen Fahrernamen in den Prüfungen rechts), um diesen Fahrer in allen Läufen hervorzuheben. Läufe ohne diesen Fahrer werden abgedunkelt, und Läufe mit einem hervorgehobenen Fahrer zeigen einen farbigen Punkt. Sie können mehrere Fahrer hervorheben, jeden in eigener Farbe; ein erneuter Klick hebt die Hervorhebung auf.
 
 ### Gruppenzuweisungen {: #group-assignments }
 
-Jede Heat-Karte enthält ein Eingabefeld für die **Gruppe**:
+Jede Laufzeile hat neben dem Ziehgriff ein Zahlenfeld für die **Gruppe**:
 
-- Weisen Sie Heats unterschiedlichen Gruppennummern zu (z. B. Gruppe 1, Gruppe 2), wenn Sie mehrstufige oder Gruppenrennen veranstalten.
+- Weisen Sie Läufe unterschiedlichen Gruppennummern zu (z. B. Gruppe 1, Gruppe 2), wenn Sie Gruppenrennen veranstalten.
 - Fahrer verschiedener Gruppen fahren unabhängig voneinander, und die Wertungen können in der Rennkonfiguration nach Gruppen getrennt werden.
+- Nutzt die Rotation Gruppen oder Stufen, erscheint über dem Raster eine Filterleiste, mit der Sie jeweils eine Gruppe oder Stufe anzeigen.
 
 ### Prüfung der Spurgleichheit {: #lane-equality-validation }
 
-Chancengleichheit ist beim Slotracing entscheidend. Race Coordinator AI prüft kontinuierlich die Spurverteilung jeder Rotation:
+Chancengleichheit ist beim Slotracing entscheidend. Race Coordinator AI prüft die Spurverteilung jeder Rotation laufend während der Bearbeitung:
 
-- **Häkchen-Badge (Grün):** Zeigt an, dass jeder Fahrer in der Rotation gleich oft auf jeder Spur antritt.
-- **Warn-Badge (Orange):** Zeigt an, dass die Spurzuweisungen ungleichmäßig sind (z. B. fährt Fahrer 1 zweimal auf Spur 1, aber nie auf Spur 4).
-- **Gleichheitsbericht:** Klicken Sie auf das Gleichheits-Badge, um den detaillierten **Spurgleichheitsbericht** zu öffnen. Er zeigt eine Matrix mit der genauen Anzahl der Starts jedes Fahrers auf jeder Spur.
+- **Reitersymbol:** Jeder Rotationsreiter zeigt ein grünes Häkchen, wenn jeder Fahrer jede Spur gleich oft fährt, sonst eine orange Warnung.
+- **Spurverteilung:** Das Feld oben rechts zeigt, wie oft jeder Fahrer jede Spur fährt. Grün ist ein gleicher Anteil, Orange zu wenig (oft 0), Rot zu viel (2 oder mehr). Über der Tabelle steht, ob jeder Fahrer jede Spur gleich oft fährt oder wie viele Fahrer nicht.
+- **Gleichheitsbericht:** Klicken Sie auf **Spurgleichheit** in der Rotationsleiste, um den **Bericht zur Spurgleichheit** zu öffnen. Er nennt Spur für Spur, welche Fahrer sie öfter oder seltener fahren als die anderen.
+
+### Pause zwischen Läufen {: #rest-between-heats }
+
+Das Feld **Pause zwischen Läufen** hat pro Fahrer einen Streifen mit einem Block pro Lauf; die gefüllten Blöcke sind die Läufe, die dieser Fahrer fährt. Die Lücken zeigen, wie lange ein Fahrer wartet, und beim Überfahren eines Streifens sehen Sie die längste Pause. So erkennen Sie schnell, wer direkt hintereinander fährt oder zu lange wartet.
+
+### Feldgrößen {: #field-sizes }
+
+Das Feld **Feldgrößen** zeigt für jede Fahreranzahl, welche Rotation des Sets ein Rennen verwenden würde:
+
+- **exakt:** Das Set hat eine Rotation für genau diese Fahreranzahl.
+- **k leer:** Die nächstgrößere Rotation wird verwendet, und ihre k überzähligen Fahrerplätze laufen als leere Spuren.
+- **k fahren nicht:** Es gibt nur kleinere Rotationen; die nächstkleinere wird verwendet, und k Fahrer fahren nicht.
+
+Das ist dieselbe Regel wie beim [Algorithmus zur Rotationsauswahl](#rotation-selection-algorithm). Zeilen, die die geöffnete Rotation verwenden, sind hervorgehoben.
 
 ### Rotationen sortieren & organisieren {: #sorting-rotations }
 
-- **Rotationen sortieren:** Klicken Sie in der Titelleiste auf die Schaltfläche **Rotationen sortieren** (`swap_vert`), um alle Rotationskarten automatisch aufsteigend nach ihrer maximalen Fahreranzahl zu sortieren.
-- **Alle erweitern / minimieren:** Beim Öffnen eines bestehenden benutzerdefinierten Rotationssets sind alle Rotationskarten zunächst eingeklappt, sodass Sie den Inhalt des Sets leicht überblicken können. Klicken Sie auf eine Rotationskopfzeile, um sie einzeln umzuschalten, oder klicken Sie in der Symbolleiste auf **Alle erweitern / minimieren** (`unfold_more` / `unfold_less`, Tastenkürzel `X`), um alle Rotationen gleichzeitig zu öffnen oder zu schließen.
+- **Rotationen sortieren:** Klicken Sie auf die Schaltfläche **Rotationen nach Fahreranzahl sortieren** (`swap_vert`) in der Titelleiste, um die Rotationsreiter aufsteigend nach Fahreranzahl zu ordnen (z. B. 4 Fahrer, dann 5, dann 6).
 
 ---
 
@@ -149,19 +183,19 @@ Race Coordinator AI unterstützt **Step Up Rennen** (auch bekannt als Stufenleit
 
 ### Pool der Aufsteiger {: #step-up-driver-pool }
 
-Die linke Seitenleiste enthält einen dedizierten Pool für **Aufsteiger**, der sich direkt unter der Liste der virtuellen Fahrer befindet:
+Die Palette **Fahrer** hat unter den Fahrer-Chips eine Zeile **Aufstieg**:
 
-- **Aufsteigeranzahl konfigurieren:** Geben Sie die gewünschte Anzahl an Aufsteigerplätzen im Eingabefeld **Anzahl der Fahrer** ein. Standardmäßig ist dieser Wert auf die Anzahl der Bahnspuren minus eins initialisiert ($\text{numLanes} - 1$), kann jedoch flexibel von 1 bis 99 eingestellt werden.
-- **Aufsteiger-Chips:** Virtuelle Aufsteiger werden durch ein Pfeil-nach-oben-Symbol (`arrow_upward`) und nummerierte Bezeichnungen gekennzeichnet (`Aufsteiger 1`, `Aufsteiger 2` usw.).
-- **Spuren zuweisen:** Ziehen Sie Aufsteiger-Chips per Drag-and-Drop in die Spurplätze von Heats ab Stufe 2. Während des Rennens werden diese Platzhalter automatisch mit den aufsteigenden Fahrern der vorherigen Stufe besetzt.
+- **Anzahl der Aufsteiger festlegen:** Das Zahlenfeld in der Zeile **Aufstieg** legt fest, wie viele Aufsteiger-Chips es gibt. Es beginnt bei der Spuranzahl minus eins ($\text{numLanes} - 1$) und lässt sich von 1 bis 99 einstellen.
+- **Aufsteiger-Chips:** Aufsteiger zeigen einen Pfeil nach oben (`arrow_upward`) und eine Nummer (`Aufsteiger 1`, `Aufsteiger 2` usw.).
+- **Spuren zuweisen:** Ziehen Sie einen Aufsteiger-Chip auf eine Spur in Stufe 2 oder höher, oder klicken Sie auf die Spur und tippen Sie `s` und dann die Nummer. Im Rennen werden diese Plätze mit den Fahrern besetzt, die aus der vorherigen Stufe aufsteigen.
 
 ### Aufstiegsgrenzen & Stufen {: #step-up-boundaries }
 
 Der Übergang zwischen den Stufen wird über **Aufstiegsgrenzen** gesteuert:
 
-- **Grenzen umschalten:** Jeder Heat-Kopf verfügt über eine Schaltfläche **Aufstiegsgrenze**. Klicken Sie darauf, um den Heat als entscheidenden Abschluss-Heat dieser Stufe festzulegen.
-- **Visuelle Kennzeichnung:** Grenz-Heats werden durch ein aktives Aufstiegsgrenzen-Badge und eine hervorgehobene Umrandung deutlich sichtbar markiert.
-- **Automatische Stufenberechnung:** Das Markieren eines Heats als Grenze schaltet alle nachfolgenden Heats dieser Gruppe automatisch auf die nächste Stufe weiter (z. B. wechseln Heats von Stufe 1 zu **Stufe 2**, dann **Stufe 3** usw.). Die aktuelle Stufe wird im Titel-Badge des Heats angezeigt (`- Stufe N`).
+- **Stufe beenden:** Fahren Sie mit der Maus zwischen zwei Läufe und klicken Sie auf **+ Stufe hier beenden**. Eine violette Zeile erscheint, etwa *„Stufe 1 endet hier · die Besten steigen in Stufe 2 auf“*. Der Lauf darüber ist der letzte Lauf dieser Stufe.
+- **Grenze entfernen:** Klicken Sie in der violetten Zeile auf **Entfernen**.
+- **Automatische Stufenberechnung:** Jeder Lauf nach einer Grenze in dieser Gruppe rückt in die nächste Stufe (Stufe 1, dann **Stufe 2**, **Stufe 3** usw.). Die Stufe steht in der Bezeichnung jedes Laufs (`Stufe N`), und mit der Filterleiste zeigen Sie jeweils eine Stufe an.
 - **Dynamischer Aufstieg am Renntag:** Sobald der festgelegte Grenz-Heat am Renntag beendet ist, berechnet die Renn-Engine den Zwischenstand dieser Stufe und befördert die Bestplatzierten unmittelbar auf die Startplätze `Aufsteiger 1`, `Aufsteiger 2` usw. der nächsten Stufe.
 
 ### Variable Aufsteiger pro Stufe {: #variable-step-ups }
@@ -189,7 +223,7 @@ Der Editor erzwingt wichtige Regeln zur Gewährleistung eines korrekten Rennabla
 Sie können Rotationen zwischen Systemen teilen oder archivieren:
 
 - **Gesamtes Asset exportieren:** Klicken Sie in der oberen Symbolleiste auf **Exportieren**, um das gesamte Asset als `.json`-Datei herunterzuladen.
-- **Einzelne Rotation exportieren:** Klicken Sie auf das Export-Symbol (`upload`) einer einzelnen Rotationskarte, um nur diese Fahreranzahl-Konfiguration zu exportieren.
+- **Einzelne Rotation exportieren:** Klicken Sie auf **Exportieren** in der Rotationsleiste, um nur die geöffnete Rotation zu exportieren.
 - **Rotationen importieren:** Klicken Sie auf **Importieren**, um `.json`-Rotationsdateien oder ältere Race Coordinator-Dateien (`.txt` im RC1-Format) in Ihr Asset zu laden. Die Beschreibung der Rotation übernimmt automatisch den importierten Dateinamen als Standard.
 
 ---

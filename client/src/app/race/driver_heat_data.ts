@@ -61,6 +61,7 @@ export class DriverHeatData {
   public falseStarts: number = 0;
   public isFinished: boolean = false;
   public isMinLapTime: boolean = false;
+  public isFalseStart: boolean = false;
   public trackCalls: number = 0;
   public points: number = 0;
   public initialFuelLevel: number = 0;
@@ -141,6 +142,7 @@ export class DriverHeatData {
     this.falseStarts = 0;
     this.isFinished = false;
     this.isMinLapTime = false;
+    this.isFalseStart = false;
     this.trackCalls = 0;
     this.points = 0;
     this.consistencyScore = null;
@@ -215,9 +217,10 @@ export class DriverHeatData {
       };
     }
 
-    // When a lap is handled, clear current segments and min lap time indicator for the next lap
+    // When a lap is handled, clear current segments, min lap time, and false start indicators for the next lap
     this._currentLapSegments = [];
     this.isMinLapTime = false;
+    this.isFalseStart = false;
 
     this._bestLapTime = bestLapTime;
     this._averageLapTime = averageLapTime;

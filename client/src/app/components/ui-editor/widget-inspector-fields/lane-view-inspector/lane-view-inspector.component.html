@@ -547,6 +547,7 @@
                       type="number"
                       min="0"
                       step="1"
+                      class="inspector-input"
                       autocomplete="off"
                       data-dashlane-ignore="true"
                       data-1p-ignore="true"
@@ -557,14 +558,7 @@
                       (ngModelChange)="
                         setColumnTimeSubsecondThreshold(col, $event)
                       "
-                      style="
-                        flex: 1;
-                        padding: 4px;
-                        background: var(--bg-level-3);
-                        border: 1px solid var(--border-color);
-                        color: var(--text-color);
-                        border-radius: 4px;
-                      "
+                      style="flex: 1; padding: 4px"
                     />
                     <span class="inspector-label" style="margin-bottom: 0"
                       >sec</span
@@ -641,10 +635,7 @@
       <div class="inspector-section-title" style="margin-bottom: 8px">
         {{ "UE_INSPECTOR_LANE_VIEW_AVAILABLE_COLUMNS" | translate }}
       </div>
-      <div
-        class="toolbox-subtitle"
-        style="font-size: 11px; color: #666; margin-bottom: 8px"
-      >
+      <div class="toolbox-subtitle" style="font-size: 11px; margin-bottom: 8px">
         {{ "UE_HINT_DRAG_COLUMNS_DOCK" | translate }}
       </div>
 
@@ -676,14 +667,8 @@
 
       @if (getColumnGroups().length === 0) {
         <div
-          class="toolbox-subtitle"
-          style="
-            font-size: 11px;
-            color: #888;
-            font-style: italic;
-            text-align: center;
-            padding: 12px 4px;
-          "
+          class="toolbox-empty-msg"
+          style="font-size: 11px; text-align: center; padding: 12px 4px"
         >
           {{ "UE_TOOLBOX_COLUMNS_NO_MATCHES" | translate }}
         </div>
@@ -744,12 +729,12 @@
                           >
                             <span
                               class="material-icons drag-indicator-icon"
-                              style="font-size: 16px; color: #999"
+                              style="font-size: 16px"
                               >drag_indicator</span
                             >
                             <span
                               class="material-icons toolbox-widget-icon"
-                              style="font-size: 16px; color: #666"
+                              style="font-size: 16px"
                               >view_column</span
                             >
                             <span
@@ -779,12 +764,12 @@
                   >
                     <span
                       class="material-icons drag-indicator-icon"
-                      style="font-size: 16px; color: #999"
+                      style="font-size: 16px"
                       >drag_indicator</span
                     >
                     <span
                       class="material-icons toolbox-widget-icon"
-                      style="font-size: 16px; color: #666"
+                      style="font-size: 16px"
                       >view_column</span
                     >
                     <span

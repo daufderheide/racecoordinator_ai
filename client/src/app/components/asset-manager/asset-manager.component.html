@@ -19,8 +19,86 @@
   </app-manager-header>
 
   <div class="content-area">
-    <!-- LEFT PANEL: STATS -->
-    <div class="sidebar-list stats-panel">
+    <!-- Left: the ways to add assets, the library's asset types and storage use -->
+    <div id="asset-side-panel" class="editor-panel asset-side-panel">
+      <!-- Add assets first: upload and the "New ... set" buttons -->
+      <div id="asset-creation-actions" class="asset-creation-actions">
+        <!-- Upload Zone -->
+        <input
+          type="file"
+          #fileInput
+          (change)="onUpload($event)"
+          style="display: none"
+          multiple
+        />
+        <div
+          id="asset-upload-zone"
+          class="upload-zone"
+          [class.disabled]="isUploading"
+          [class.drag-over]="isDragOver"
+          (click)="!isUploading && fileInput.click()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+        >
+          @if (!isUploading) {
+            <img
+              src="assets/images/am_icon_upload.png"
+              alt="Upload"
+              class="upload-bg-icon"
+            />
+            <div class="upload-content">
+              <div class="upload-btn">
+                {{ "AM_BTN_UPLOAD_NEW" | translate }}
+              </div>
+              <div class="upload-hint">{{ "AM_UPLOAD_HINT" | translate }}</div>
+            </div>
+          }
+          @if (isUploading) {
+            <div class="upload-content loading">
+              <!-- Simple spinner equivalent -->
+              <div class="spinner"></div>
+              <div class="upload-btn">{{ "AM_UPLOADING" | translate }}</div>
+            </div>
+          }
+        </div>
+
+        <div id="asset-new-set-zone" class="new-set-zone">
+          <button
+            id="btn-new-image-set"
+            class="btn-new-set btn-image-set"
+            (click)="openNewImageSetEditor()"
+            [disabled]="isUploading"
+          >
+            {{ "AM_BTN_NEW_IMAGE_SET" | translate }}
+          </button>
+          <button
+            id="btn-new-audio-set"
+            class="btn-new-set btn-audio-set"
+            (click)="openNewAudioSetEditor()"
+            [disabled]="isUploading"
+          >
+            {{ "AM_BTN_NEW_AUDIO_SET" | translate }}
+          </button>
+          <button
+            id="btn-new-custom-rotation"
+            class="btn-new-set btn-custom-rotation"
+            (click)="openNewCustomRotationEditor()"
+            [disabled]="isUploading"
+          >
+            {{ "AM_BTN_NEW_CUSTOM_ROTATION" | translate }}
+          </button>
+        </div>
+      </div>
+      <app-editor-saved-list
+        id="asset-filter-tabs"
+        titleKey="AM_LIBRARY_TITLE"
+        icon="photo_library"
+        [items]="libraryItems"
+        [selectedId]="libraryFilterId"
+        [(collapsed)]="libraryCollapsed"
+        (picked)="setFilterType($any($event))"
+      ></app-editor-saved-list>
       <div id="asset-stats-panel" class="stats-content">
         <!-- Database Icon -->
         <div class="db-icon-container">
@@ -161,82 +239,11 @@
           {{ "AM_ASSETS_TOTAL_COUNT" | translate: { count: assets.length } }}
         </div>
       </div>
-
-      <!-- Creation Actions (Upload + New Set Buttons) -->
-      <div id="asset-creation-actions" class="asset-creation-actions">
-        <!-- Upload Zone -->
-        <input
-          type="file"
-          #fileInput
-          (change)="onUpload($event)"
-          style="display: none"
-          multiple
-        />
-        <div
-          id="asset-upload-zone"
-          class="upload-zone"
-          [class.disabled]="isUploading"
-          [class.drag-over]="isDragOver"
-          (click)="!isUploading && fileInput.click()"
-          (dragover)="onDragOver($event)"
-          (dragleave)="onDragLeave($event)"
-          (drop)="onDrop($event)"
-        >
-          @if (!isUploading) {
-            <img
-              src="assets/images/am_icon_upload.png"
-              alt="Upload"
-              class="upload-bg-icon"
-            />
-            <div class="upload-content">
-              <div class="upload-btn">
-                {{ "AM_BTN_UPLOAD_NEW" | translate }}
-              </div>
-              <div class="upload-hint">{{ "AM_UPLOAD_HINT" | translate }}</div>
-            </div>
-          }
-          @if (isUploading) {
-            <div class="upload-content loading">
-              <!-- Simple spinner equivalent -->
-              <div class="spinner"></div>
-              <div class="upload-btn">{{ "AM_UPLOADING" | translate }}</div>
-            </div>
-          }
-        </div>
-
-        <div id="asset-new-set-zone" class="new-set-zone">
-          <button
-            id="btn-new-image-set"
-            class="btn-new-set btn-image-set"
-            (click)="openNewImageSetEditor()"
-            [disabled]="isUploading"
-          >
-            {{ "AM_BTN_NEW_IMAGE_SET" | translate }}
-          </button>
-          <button
-            id="btn-new-audio-set"
-            class="btn-new-set btn-audio-set"
-            (click)="openNewAudioSetEditor()"
-            [disabled]="isUploading"
-          >
-            {{ "AM_BTN_NEW_AUDIO_SET" | translate }}
-          </button>
-          <button
-            id="btn-new-custom-rotation"
-            class="btn-new-set btn-custom-rotation"
-            (click)="openNewCustomRotationEditor()"
-            [disabled]="isUploading"
-          >
-            {{ "AM_BTN_NEW_CUSTOM_ROTATION" | translate }}
-          </button>
-        </div>
-      </div>
     </div>
 
-    <!-- RIGHT PANEL: ASSET LIBRARY -->
+    <!-- Right: the assets of the chosen type -->
     <div class="rhs-wrapper">
       <div id="asset-library-panel" class="detail-panel library-panel">
-        <!-- Loading Overlay -->
         @if (isLoading) {
           <div class="loading-overlay">
             <div class="spinner large-spinner"></div>
@@ -244,66 +251,17 @@
           </div>
         }
 
-        <div class="panel-header library-header">
-          <!-- Filter Controls -->
-          <div class="library-controls">
-            <div id="asset-filter-tabs" class="filter-tabs">
-              <div
-                class="tab filter-all"
-                [class.active]="filterType === 'all'"
-                (click)="setFilterType('all')"
-              >
-                {{ "AM_FILTER_ALL" | translate }}
-              </div>
-              <div
-                class="tab filter-images"
-                [class.active]="filterType === 'image'"
-                (click)="setFilterType('image')"
-              >
-                {{ "AM_FILTER_IMAGES" | translate }}
-              </div>
-              <div
-                class="tab filter-image-sets"
-                [class.active]="filterType === 'image_set'"
-                (click)="setFilterType('image_set')"
-              >
-                {{ "AM_FILTER_IMAGE_SETS" | translate }}
-              </div>
-              <div
-                class="tab filter-sounds"
-                [class.active]="
-                  filterType === 'sound' || filterType === 'audio'
-                "
-                (click)="setFilterType('audio')"
-              >
-                {{ "AM_FILTER_SOUNDS" | translate }}
-              </div>
-              <div
-                class="tab filter-audio-sets"
-                [class.active]="filterType === 'audio_set'"
-                (click)="setFilterType('audio_set')"
-              >
-                {{ "AM_FILTER_AUDIO_SETS" | translate }}
-              </div>
-              <div
-                class="tab filter-custom-rotations"
-                [class.active]="filterType === 'custom_rotation'"
-                (click)="setFilterType('custom_rotation')"
-              >
-                {{ "AM_FILTER_CUSTOM_ROTATIONS" | translate }}
-              </div>
-            </div>
-            <app-asset-layout-switcher
-              id="asset-layout-switcher"
-              [layout]="layoutMode"
-              (layoutChange)="onLayoutModeChange($event)"
-              storageKey="am_layout_mode"
-            ></app-asset-layout-switcher>
-          </div>
+        <div class="group-band library-band" id="asset-library-band">
+          <h2>{{ filterLabel }}</h2>
+          <p>
+            {{
+              "AM_LIBRARY_COUNT" | translate: { count: filteredAssets.length }
+            }}
+          </p>
         </div>
 
-        <!-- Filter Bar (Below Header) -->
-        <div class="filter-bar-container">
+        <!-- Toolbar: filter by name and the layout switcher -->
+        <div class="library-toolbar">
           <input
             type="text"
             id="asset-filter-input"
@@ -322,6 +280,12 @@
             autocapitalize="off"
             name="filter-ignore-field"
           />
+          <app-asset-layout-switcher
+            id="asset-layout-switcher"
+            [layout]="layoutMode"
+            (layoutChange)="onLayoutModeChange($event)"
+            storageKey="am_layout_mode"
+          ></app-asset-layout-switcher>
         </div>
 
         <!-- Asset Grid -->
@@ -371,11 +335,35 @@
                   asset.type === "audio" ||
                   asset.type === "audio_set"
                 ) {
-                  <img
-                    src="assets/images/default_audio_icon.png"
-                    class="preview-icon"
-                    alt="sound"
-                  />
+                  <!-- A big play / stop button: hear the sound in one click -->
+                  <button
+                    type="button"
+                    class="sound-preview-btn"
+                    [class.playing]="currentlyPlayingAsset?.id === asset.id"
+                    [title]="
+                      (currentlyPlayingAsset?.id === asset.id
+                        ? 'AM_STOP_SOUND'
+                        : 'AM_PLAY_SOUND'
+                      ) | translate
+                    "
+                    (click)="
+                      $event.stopPropagation();
+                      currentlyPlayingAsset?.id === asset.id
+                        ? stopAsset()
+                        : playAsset(asset)
+                    "
+                  >
+                    <span class="material-icons" aria-hidden="true">{{
+                      currentlyPlayingAsset?.id === asset.id
+                        ? "stop"
+                        : "play_arrow"
+                    }}</span>
+                    @if (asset.type === "audio_set") {
+                      <span class="sound-set-badge">{{
+                        "AM_AUDIO_SET_BADGE" | translate
+                      }}</span>
+                    }
+                  </button>
                 }
                 @if (asset.type === "custom_rotation") {
                   <div class="rotation-preview">

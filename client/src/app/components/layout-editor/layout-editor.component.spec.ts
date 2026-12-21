@@ -62,6 +62,7 @@ class MockDefaultRacedayComponent {
   selectedAnchor = input<any>();
   isCountdownPreviewActive = input<boolean>(false);
   gridSession = input<any>();
+  editorCanvasHeight: number | null = null;
   widgetSelected = output<any>();
   anchorSelected = output<any>();
   layoutChanged = output<any>();
@@ -72,6 +73,7 @@ class MockDefaultRacedayComponent {
   selectionToggled = output<string>();
   boxSelected = output<any>();
   soleSelected = output<string>();
+  flowHeightChanged = output<void>();
   syncLayoutFromEditor(_layout: any): void {}
 }
 
@@ -1178,9 +1180,20 @@ describe("LayoutEditorComponent", () => {
       expect(component.editingLayout?.layoutJson).toContain("leaderboard");
     });
 
-    it("should export layout file", () => {
+    it("should export layout file in both view and edit modes", () => {
       spyOn(window.URL, "createObjectURL").and.returnValue("blob:mock");
       spyOn(window.URL, "revokeObjectURL");
+      component.isEditMode = false;
+      fixture.detectChanges();
+      const exportBtn = fixture.nativeElement.querySelector(
+        "#export-btn",
+      ) as HTMLButtonElement;
+      expect(exportBtn.disabled).toBeFalse();
+      component.exportLayout();
+
+      component.isEditMode = true;
+      fixture.detectChanges();
+      expect(exportBtn.disabled).toBeFalse();
       component.exportLayout();
       expect(mockLogger.error).not.toHaveBeenCalled();
     });
@@ -1682,10 +1695,16 @@ describe("LayoutEditorComponent", () => {
     });
 
     describe("onImportLayout", () => {
-      it("should successfully import a CustomUI format layout (e.g. four-rows-layout.json)", async () => {
-        component.isEditMode = true;
-        component.selectedWidgetId = "widget-timer";
-        spyOn(component, "syncRacedayPreview");
+      it("should create and select a new CustomUI layout in view mode without modifying existing layouts", async () => {
+        component.isEditMode = false;
+        fixture.detectChanges();
+        const importBtn = fixture.nativeElement.querySelector(
+          "#import-btn",
+        ) as HTMLButtonElement;
+        expect(importBtn.disabled).toBeFalse();
+
+        const initialCount = component.allLayouts.length;
+        const previousLayoutId = component.selectedLayoutId;
 
         const customUiLayout = JSON.stringify({
           name: "Modern RC AI — Four Rows",
@@ -1741,17 +1760,29 @@ describe("LayoutEditorComponent", () => {
 
         await component.onImportLayout(event);
 
-        expect(component.selectedWidgetId).toBeNull();
-        expect(component.syncRacedayPreview).toHaveBeenCalled();
+        expect(mockDataService.createCustomUI).toHaveBeenCalled();
+        const createdArg = mockDataService.createCustomUI.calls.mostRecent()
+          .args[0] as CustomUI;
+        expect(createdArg.name).toBe("Modern RC AI — Four Rows");
+        expect(createdArg.layoutJson).toContain("rcai-modern-four-rows-6");
+        expect(component.allLayouts.length).toBe(initialCount + 1);
+        expect(component.selectedLayoutId).not.toBe(previousLayoutId);
+        expect(component.isEditMode).toBeFalse();
         expect(component.editingLayout?.layoutJson).toContain(
           "rcai-modern-four-rows-6",
         );
         expect(input.value).toBe("");
       });
 
-      it("should not import when isEditMode is false", async () => {
-        component.isEditMode = false;
-        spyOn(component, "syncRacedayPreview");
+      it("should not import when isEditMode is true and should disable import button in toolbar", async () => {
+        component.isEditMode = true;
+        fixture.detectChanges();
+        const importBtn = fixture.nativeElement.querySelector(
+          "#import-btn",
+        ) as HTMLButtonElement;
+        expect(importBtn.disabled).toBeTrue();
+
+        mockDataService.createCustomUI.calls.reset();
 
         const file = new File(["{}"], "layout.json", {
           type: "application/json",
@@ -1764,11 +1795,11 @@ describe("LayoutEditorComponent", () => {
 
         await component.onImportLayout(event);
 
-        expect(component.syncRacedayPreview).not.toHaveBeenCalled();
+        expect(mockDataService.createCustomUI).not.toHaveBeenCalled();
       });
 
       it("should alert user with translated error when file contains invalid JSON", async () => {
-        component.isEditMode = true;
+        component.isEditMode = false;
         spyOn(window, "alert");
 
         const dummyFileReader = {
@@ -1807,7 +1838,7 @@ describe("LayoutEditorComponent", () => {
       });
 
       it("should show confirmation modal with translated error and reason when file has no layout configuration", async () => {
-        component.isEditMode = true;
+        component.isEditMode = false;
 
         const emptyJson = JSON.stringify({ hello: "world" });
         const dummyFileReader = {
@@ -1850,7 +1881,7 @@ describe("LayoutEditorComponent", () => {
       });
 
       it("should show confirmation modal with translated error when file read fails", async () => {
-        component.isEditMode = true;
+        component.isEditMode = false;
 
         const dummyFileReader = {
           error: new Error("File unreadable"),
@@ -1887,9 +1918,9 @@ describe("LayoutEditorComponent", () => {
         expect(component.showImportErrorModal).toBeFalse();
       });
 
-      it("should successfully import a layout wrapped in layoutExport property", async () => {
-        component.isEditMode = true;
-        spyOn(component, "syncRacedayPreview");
+      it("should successfully import a layout wrapped in layoutExport property as a new layout", async () => {
+        component.isEditMode = false;
+        const initialCount = component.allLayouts.length;
 
         const wrappedExport = JSON.stringify({
           layoutExport: {
@@ -1940,7 +1971,11 @@ describe("LayoutEditorComponent", () => {
         await component.onImportLayout(event);
 
         expect(component.showImportErrorModal).toBeFalse();
-        expect(component.syncRacedayPreview).toHaveBeenCalled();
+        expect(mockDataService.createCustomUI).toHaveBeenCalled();
+        const createdArg = mockDataService.createCustomUI.calls.mostRecent()
+          .args[0] as CustomUI;
+        expect(createdArg.name).toBe("Fixed Distance");
+        expect(component.allLayouts.length).toBe(initialCount + 1);
         expect(component.editingLayout?.layoutJson).toContain("w-menu");
         expect(input.value).toBe("");
       });
@@ -3159,6 +3194,146 @@ describe("LayoutEditorComponent", () => {
         component.onResetDriverAudioOverrides();
         expect(component.editingLayout!.driver_audio_overrides).toEqual({});
       });
+
+      it("should mute all driver audio overrides in one undoable edit via the modal button", () => {
+        component.editingLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {
+            lapAudio: { type: "preset", url: "custom_lap.wav", text: "" },
+          },
+        } as any;
+        component.originalLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {
+            lapAudio: { type: "preset", url: "custom_lap.wav", text: "" },
+          },
+        } as any;
+        component.undoManager.initialize(component.editingLayout!);
+        component.isEditMode = true;
+        component.showDriverAudioModal = true;
+        fixture.detectChanges();
+
+        const btn = fixture.nativeElement.querySelector(
+          "#driver-audio-set-all-none",
+        ) as HTMLButtonElement;
+        expect(btn).not.toBeNull();
+        expect(btn.disabled).toBeFalse();
+
+        const initialUndoCount = component.undoManager.undoStackCount;
+        btn.click();
+        fixture.detectChanges();
+
+        const overrides = component.editingLayout!.driver_audio_overrides!;
+        expect(Object.keys(overrides).length).toBe(13);
+        for (const [key, cfg] of Object.entries(overrides)) {
+          expect(cfg.type).withContext(key).toBe("none");
+        }
+        expect(overrides["lapAudio"].url).toBe("custom_lap.wav");
+        expect(component.undoManager.undoStackCount).toBe(initialUndoCount + 1);
+        expect(component.isDirtyState()).toBeTrue();
+        expect(btn.disabled).toBeTrue();
+
+        component.undoManager.undo();
+        fixture.detectChanges();
+        expect(component.editingLayout!.driver_audio_overrides).toEqual({
+          lapAudio: { type: "preset", url: "custom_lap.wav", text: "" },
+        });
+        expect(component.isDirtyState()).toBeFalse();
+        expect(btn.disabled).toBeFalse();
+
+        component.undoManager.redo();
+        fixture.detectChanges();
+        expect(
+          Object.values(component.editingLayout!.driver_audio_overrides!).every(
+            (c) => c.type === "none",
+          ),
+        ).toBeTrue();
+      });
+
+      it("should keep constant modal width and avoid squeezing or overlapping override headers", () => {
+        const translations: Record<string, string> = {
+          DAC_OVERRIDE_ENABLED: "Layout Override",
+          DE_LABEL_LAP_SOUND: "Lap Sound",
+          DE_LABEL_PERSONAL_BEST_LAP_SOUND: "Personal Best Lap Sound",
+          DE_LABEL_OVERALL_LANE_BEST_LAP_SOUND: "Overall Lane Best Lap Sound",
+          AS_OPTION_PRESET: "Preset Sound",
+          AS_OPTION_AUDIO_SET: "Audio Set",
+          AS_OPTION_TTS: "Text to Speech",
+          AS_OPTION_NONE: "None",
+        };
+        mockTranslationService.translate.and.callFake(
+          (key: string) => translations[key] || key,
+        );
+
+        component.editingLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {},
+        } as any;
+        component.originalLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {},
+        } as any;
+        component.undoManager.initialize(component.editingLayout!);
+        component.isEditMode = true;
+        component.showDriverAudioModal = true;
+        fixture.detectChanges();
+
+        const modal = fixture.nativeElement.querySelector(
+          "#driver-audio-overrides-modal",
+        ) as HTMLElement;
+        expect(modal).not.toBeNull();
+        expect(getComputedStyle(modal).width).toBeTruthy();
+
+        modal.style.width = "1320px";
+        const widthBeforeOverrides = modal.getBoundingClientRect().width;
+
+        const setAllBtn = fixture.nativeElement.querySelector(
+          "#driver-audio-set-all-none",
+        ) as HTMLButtonElement;
+        setAllBtn.click();
+        fixture.detectChanges();
+
+        const widthAfterOverrides = modal.getBoundingClientRect().width;
+        expect(widthAfterOverrides).toBe(widthBeforeOverrides);
+
+        const headers = Array.from(
+          modal.querySelectorAll("app-audio-selector .audio-header"),
+        ) as HTMLElement[];
+        expect(headers.length).toBe(13);
+
+        for (const header of headers) {
+          const labelWrapper = header.querySelector(
+            ".audio-label-wrapper",
+          ) as HTMLElement;
+          const toggleGroup = header.querySelector(
+            ".toggle-group",
+          ) as HTMLElement;
+          expect(labelWrapper).not.toBeNull();
+          expect(toggleGroup).not.toBeNull();
+
+          const labelRect = labelWrapper.getBoundingClientRect();
+          const toggleRect = toggleGroup.getBoundingClientRect();
+          const sameRow =
+            labelRect.right <= toggleRect.left + 1 &&
+            Math.abs(labelRect.top - toggleRect.top) < 20;
+          const wrappedCleanly = labelRect.bottom <= toggleRect.top + 1;
+
+          expect(sameRow || wrappedCleanly)
+            .withContext(labelWrapper.textContent || "")
+            .toBeTrue();
+          expect(toggleGroup.scrollWidth).toBeLessThanOrEqual(
+            toggleGroup.clientWidth + 1,
+          );
+        }
+      });
     });
 
     describe("controls bar single-line layout", () => {
@@ -3243,6 +3418,116 @@ describe("LayoutEditorComponent", () => {
           ).getBoundingClientRect().width,
         ).toBeGreaterThan(widgetCompactWidth);
       });
+    });
+
+    it("sizes scaler to full scrollable height and allows editing widgets below baseHeight without clamping", () => {
+      const scrollableLayout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        widgets: [
+          {
+            id: "w-top",
+            widgetType: "label",
+            x: 40,
+            y: 40,
+            width: 300,
+            height: 60,
+          },
+          {
+            id: "w-bottom",
+            widgetType: "elo-history-graph",
+            x: 40,
+            y: 1200,
+            width: 1840,
+            height: 480,
+          },
+        ],
+      };
+      component.editingLayout!.layoutJson = JSON.stringify(scrollableLayout);
+      component.syncRacedayPreview(scrollableLayout as any);
+      fixture.detectChanges();
+
+      // Effective height is 1200 + 480 + 40 = 1720 while baseHeight stays 1080
+      expect(component.getLayoutBaseHeight()).toBe(1080);
+      expect(component.getPreviewCanvasHeight()).toBe(1720);
+      expect(component.getLayoutEditableHeight()).toBe(2120);
+      expect(component.getPreviewContainerHeight()).toBeCloseTo(
+        1720 * component.getPreviewScaleNumber(),
+        1,
+      );
+
+      const scaler = fixture.nativeElement.querySelector(
+        ".raceday-preview-scaler",
+      ) as HTMLElement;
+      expect(scaler.style.height).toBe("1720px");
+
+      // Enter edit mode and verify widget below y=1080 can be moved, resized, and nudged without clamping to 1080
+      component.onToggleEditMode();
+      component.onWidgetSelected("w-bottom");
+      fixture.detectChanges();
+
+      component.onWidgetYChange(1300);
+      expect(component.currentSelectedWidget.y).toBe(1300);
+
+      component.onWidgetHeightChange(520);
+      expect(component.currentSelectedWidget.height).toBe(520);
+
+      component.nudgeSelectedWidget(0, 25);
+      expect(component.currentSelectedWidget.y).toBe(1325);
+    });
+
+    it("tracks runtime flow editorCanvasHeight in view mode and reverts to authored height in edit mode", () => {
+      const flowLayout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        widgets: [
+          {
+            id: "w-flow",
+            widgetType: "lap-history-list",
+            x: 40,
+            y: 40,
+            width: 800,
+            height: 180,
+            customSettings: { expandWithContent: true },
+          },
+          {
+            id: "w-below",
+            widgetType: "label",
+            x: 40,
+            y: 260,
+            width: 800,
+            height: 200,
+          },
+        ],
+      };
+      component.editingLayout!.layoutJson = JSON.stringify(flowLayout);
+      component.syncRacedayPreview(flowLayout as any);
+      fixture.detectChanges();
+
+      const racedayComp = component.racedayComp as any;
+      expect(racedayComp).toBeTruthy();
+
+      racedayComp.editorCanvasHeight = 1850;
+      racedayComp.flowHeightChanged.emit();
+      fixture.detectChanges();
+
+      expect(component.getLayoutBaseHeight()).toBe(1080);
+      expect(component.getPreviewCanvasHeight()).toBe(1850);
+      expect(component.getPreviewContainerHeight()).toBeCloseTo(
+        1850 * component.getPreviewScaleNumber(),
+        1,
+      );
+
+      component.onToggleEditMode();
+      racedayComp.editorCanvasHeight = 1080;
+      fixture.detectChanges();
+
+      expect(component.isEditMode).toBeTrue();
+      expect(component.getPreviewCanvasHeight()).toBe(1080);
     });
   });
 });

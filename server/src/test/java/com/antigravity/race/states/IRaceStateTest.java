@@ -519,6 +519,32 @@ public class IRaceStateTest {
   }
 
   @Test
+  public void testIsDriverFinished_InfiniteTimedAndZeroLapNotFinished() {
+    DriverHeatData dhd = createDriver("d1", "Driver 1", 100, 0);
+    when(race.getRaceTime()).thenReturn(0.0f);
+
+    for (AllowFinish allowFinish :
+        Arrays.asList(AllowFinish.None, AllowFinish.NoneAutoSegments, AllowFinish.Allow)) {
+      com.antigravity.models.Race infiniteTimedRace =
+          new com.antigravity.models.Race.Builder()
+              .withHeatScoring(new HeatScoring(FinishMethod.Timed, 0, null, null, allowFinish))
+              .build();
+      when(race.getRaceModel()).thenReturn(infiniteTimedRace);
+      assertFalse(
+          "Infinite timed race (finishValue=0) must not be finished at raceTime=0 for "
+              + allowFinish,
+          state.isDriverFinished(race, 0, dhd));
+    }
+
+    com.antigravity.models.Race zeroLapRace =
+        new com.antigravity.models.Race.Builder()
+            .withHeatScoring(new HeatScoring(FinishMethod.Lap, 0, null, null, AllowFinish.None))
+            .build();
+    when(race.getRaceModel()).thenReturn(zeroLapRace);
+    assertFalse(state.isDriverFinished(race, 0, dhd));
+  }
+
+  @Test
   public void testSyncDriverFlags_NullSafety() {
     state.syncDriverFlags(null);
 

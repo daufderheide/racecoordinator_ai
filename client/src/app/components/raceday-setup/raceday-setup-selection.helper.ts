@@ -10,6 +10,28 @@ import {
 } from "./raceday-setup-participant.helper";
 
 export class RacedaySetupSelectionHelper {
+  static filteredAvailable(host: any): Participant[] {
+    return filterParticipants(
+      host.unselectedParticipants,
+      host.selectedAvailableLabelIds,
+      host.availableLabelMatchMode,
+      host.availableSearchQuery,
+      host.allDrivers,
+      host.translationService,
+    );
+  }
+
+  static filteredRacing(host: any): Participant[] {
+    return filterParticipants(
+      host.selectedParticipants,
+      host.selectedRacingLabelIds,
+      host.racingLabelMatchMode,
+      host.racingSearchQuery,
+      host.allDrivers,
+      host.translationService,
+    );
+  }
+
   static handleEditKey(host: any, event: KeyboardEvent): boolean {
     const isCmdOrCtrl = event.metaKey || event.ctrlKey;
     if (

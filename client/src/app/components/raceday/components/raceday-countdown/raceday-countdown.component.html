@@ -39,6 +39,29 @@
           />
         }
       </div>
+      @if (redRevealAts.length) {
+        <!-- #1367: each red lamp lights at its exact countdown moment, even if
+             the page is busy then. Same layout as the lamps below, on top. -->
+        <div class="red-reveal-layer">
+          <div
+            class="lamps-container"
+            [class.vertical]="isVertical"
+            [class.has-glow]="glowEffect"
+            [ngStyle]="lampsContainerStyles"
+          >
+            @for (lamp of redLamps; track $index) {
+              <img
+                [src]="lamp.url"
+                class="start-lamp on"
+                [class.has-glow]="glowEffect"
+                [ngStyle]="getLampStyles(lamp)"
+                [appGoReveal]="redRevealAts[$index]"
+                alt=""
+              />
+            }
+          </div>
+        </div>
+      }
       @if (goRevealAt > 0) {
         <!-- #1367: green lamps shown at the exact "Go" moment, even if the
              page is busy then. Same layout as the lamps below, on top. -->

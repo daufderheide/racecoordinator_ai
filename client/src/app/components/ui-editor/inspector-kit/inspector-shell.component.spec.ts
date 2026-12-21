@@ -19,6 +19,8 @@ import {
     <app-inspector-shell
       [widget]="widget"
       [schema]="schema"
+      [customUi]="customUi"
+      [availableColumns]="availableColumns"
       displayName="Records"
       typeLabelKey="UE_WIDGET_TYPE_RECORDS"
       (widgetChange)="changes = changes + 1; changedWidget = $event"
@@ -64,6 +66,8 @@ class HostComponent {
     },
   };
   schema: any = WIDGET_SCHEMAS["records"];
+  customUi: any = null;
+  availableColumns: { key: string; label: string }[] = [];
   changes = 0;
   changedWidget: any = null;
   liveChanges = 0;
@@ -326,5 +330,167 @@ describe("InspectorShellComponent", () => {
     expect(host.widget.customSettings.customLabel).toBe("Stage");
     expect(host.changes).toBe(0);
     expect(host.blurred).toBe(1);
+  });
+
+  it("applies high-contrast theme tokens to Menu Bar WindowsMenuInspectorComponent in yellow and dark themes", () => {
+    host.schema = WIDGET_SCHEMAS["menu-bar"];
+    host.widget = {
+      id: "menu-1",
+      widgetType: "menu-bar",
+      x: 0,
+      y: 0,
+      width: 1920,
+      height: 54,
+      customSettings: {
+        showWindows: true,
+      },
+    };
+    fixture.detectChanges();
+
+    const subtitle = q(".windows-menu-subtitle")!;
+    const separatorLabel = q(".windows-menu-separator-label")!;
+    const labelInput = q(".windows-menu-label-input") as HTMLInputElement;
+    const actionBtn = q(".windows-menu-actions .ghost-icon-btn")!;
+    const dangerBtn = q(".windows-menu-header .ghost-danger-btn")!;
+
+    expect(subtitle).not.toBeNull();
+    expect(separatorLabel).not.toBeNull();
+    expect(labelInput).not.toBeNull();
+    expect(actionBtn).not.toBeNull();
+    expect(dangerBtn).not.toBeNull();
+
+    // Yellow theme: dark text/icons on yellow/light-input surfaces (never white on yellow)
+    expect(getComputedStyle(subtitle).color).toBe("rgb(74, 63, 0)");
+    expect(getComputedStyle(separatorLabel).color).toBe("rgb(74, 63, 0)");
+    expect(getComputedStyle(labelInput).color).toBe("rgb(0, 0, 0)");
+    expect(getComputedStyle(labelInput).backgroundColor).toBe(
+      "rgba(255, 255, 255, 0.92)",
+    );
+    expect(getComputedStyle(actionBtn).color).toBe("rgb(0, 0, 0)");
+    expect(getComputedStyle(dangerBtn).color).toBe("rgb(185, 28, 28)");
+
+    // Switch to dark theme
+    q("#kit-theme-toggle")!.click();
+    fixture.detectChanges();
+
+    expect(getComputedStyle(subtitle).color).toBe("rgb(124, 138, 160)");
+    expect(getComputedStyle(separatorLabel).color).toBe("rgb(124, 138, 160)");
+    expect(getComputedStyle(labelInput).color).toBe("rgb(248, 250, 252)");
+    expect(getComputedStyle(actionBtn).color).toBe("rgb(203, 213, 225)");
+    expect(getComputedStyle(dangerBtn).color).toBe("rgb(239, 68, 68)");
+  });
+
+  it("applies high-contrast theme tokens to ImageSelectorComponent empty drop hint in yellow and dark themes", () => {
+    host.schema = WIDGET_SCHEMAS["image"];
+    host.widget = {
+      id: "img-empty",
+      widgetType: "image",
+      x: 0,
+      y: 0,
+      width: 300,
+      height: 200,
+      customSettings: {
+        imageUrl: "",
+      },
+    };
+    fixture.detectChanges();
+
+    const dropHint = q("app-image-selector .drop-hint")!;
+    expect(dropHint).not.toBeNull();
+    expect(getComputedStyle(dropHint).color).toBe("rgb(74, 63, 0)");
+
+    q("#kit-theme-toggle")!.click();
+    fixture.detectChanges();
+
+    expect(getComputedStyle(dropHint).color).toBe("rgb(124, 138, 160)");
+  });
+
+  it("applies high-contrast theme tokens to LaneViewInspectorComponent in yellow and dark themes", () => {
+    host.customUi = {
+      columnsJson: JSON.stringify(["name", "lastLapTime"]),
+    };
+    host.availableColumns = [
+      { key: "name", label: "Name" },
+      { key: "lastLapTime", label: "Last Lap" },
+      { key: "bestLapTime", label: "Best Lap" },
+    ];
+    host.schema = WIDGET_SCHEMAS["lane-view"];
+    host.widget = {
+      id: "lv-1",
+      widgetType: "lane-view",
+      x: 0,
+      y: 0,
+      width: 600,
+      height: 300,
+      customSettings: {},
+    };
+    fixture.detectChanges();
+
+    q("#kit-folder-columns")!.click();
+    fixture.detectChanges();
+
+    const colLabel = q(".kit-lane-view-columns .col-label")!;
+    const deleteBtn = q(".kit-lane-view-columns .delete-btn")!;
+    const dragHandle = q(".kit-lane-view-columns .col-drag-handle")!;
+
+    expect(colLabel).not.toBeNull();
+    expect(getComputedStyle(colLabel).color).toBe("rgb(17, 17, 17)");
+    expect(getComputedStyle(dragHandle).color).toBe("rgb(74, 63, 0)");
+    expect(getComputedStyle(deleteBtn).color).toBe("rgb(185, 28, 28)");
+
+    dragHandle.style.transition = "none";
+    deleteBtn.style.transition = "none";
+    q("#kit-theme-toggle")!.click();
+    fixture.detectChanges();
+
+    expect(getComputedStyle(colLabel).color).toBe("rgb(148, 163, 184)");
+    expect(getComputedStyle(dragHandle).color).toBe("rgb(124, 138, 160)");
+    expect(getComputedStyle(deleteBtn).color).toBe("rgb(239, 68, 68)");
+  });
+
+  it("applies high-contrast theme tokens to LaneColumnInspectorComponent in yellow and dark themes", () => {
+    host.schema = WIDGET_SCHEMAS["lane-column"];
+    host.widget = {
+      id: "lc-1",
+      widgetType: "lane-column",
+      x: 0,
+      y: 0,
+      width: 240,
+      height: 160,
+      customSettings: {
+        columnKey: "lastLaps",
+        gridId: "grid-1",
+        lastLapsShowBorder: true,
+        lastLapsBorderColor: "",
+      },
+    };
+    fixture.detectChanges();
+
+    // Default tab on grid widget is 'widget'; switch to 'grid' and 'column' to verify banners/labels
+    const scopeTabs = fixture.nativeElement.querySelectorAll(
+      ".kit-lane-column .scope-tab",
+    ) as NodeListOf<HTMLButtonElement>;
+    expect(scopeTabs.length).toBeGreaterThanOrEqual(3);
+
+    // Check widget tab color-picker-placeholder (yellow theme: dark olive, not white)
+    const placeholder = q(".kit-lane-column .color-picker-placeholder")!;
+    expect(placeholder).not.toBeNull();
+    expect(getComputedStyle(placeholder).color).toBe("rgb(74, 63, 0)");
+
+    const geomTitle = q(".kit-lane-column .inspector-geometry-title")!;
+    expect(getComputedStyle(geomTitle).color).toBe("rgb(17, 17, 17)");
+
+    // Switch to dark theme and check grid tab banner, title, and checkbox labels
+    q("#kit-theme-toggle")!.click();
+    fixture.detectChanges();
+    scopeTabs[1].click();
+    fixture.detectChanges();
+
+    const gridBanner = q(".kit-lane-column .scope-hint-banner.grid-banner")!;
+    const gridTitle = q(".kit-lane-column .grid-card-title")!;
+    const checkLabel = q(".kit-lane-column .form-check-label")!;
+    expect(getComputedStyle(gridBanner).color).toBe("rgb(125, 211, 252)");
+    expect(getComputedStyle(gridTitle).color).toBe("rgb(241, 245, 249)");
+    expect(getComputedStyle(checkLabel).color).toBe("rgb(241, 245, 249)");
   });
 });

@@ -11,6 +11,7 @@ import { FormsModule } from "@angular/forms";
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { of, Subject, throwError } from "rxjs";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { DataService } from "@app/data.service";
 import { Season } from "@app/models/season";
 import { LocalDatePipe } from "@app/pipes/local-date.pipe";
@@ -48,6 +49,9 @@ import { SeasonEditorHarness } from "./testing/season-editor.harness";
   `,
 })
 class MockEditorTitleComponent {
+  showExpandCollapse = input(false);
+  allExpanded = input(false);
+  expandCollapse = output<void>();
   titleKey = input<string>("");
   itemName = input<string | undefined>(undefined);
   items = input<{ id: string; name: string }[]>([]);
@@ -69,6 +73,7 @@ class MockEditorTitleComponent {
   helpSteps = input<any[]>([]);
   helpTitle = input<string>("");
   helpRecordName = input<string | undefined>();
+  showItemNav = input<boolean>(true);
   help = output<void>();
   copy = output<void>();
   add = output<void>();
@@ -182,6 +187,7 @@ describe("SeasonEditorComponent", () => {
           imports: [
             MockEditorTitleComponent,
             MockConfirmationModalComponent,
+            EditorSectionComponent,
             TranslatePipe,
             LocalDatePipe,
             FormsModule,
@@ -196,10 +202,17 @@ describe("SeasonEditorComponent", () => {
     fixture = TestBed.createComponent(SeasonEditorComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    // Most tests work on a season that was just made with the + button.
+    component.startNewSeason();
+    (component as any).isPreservingEditModeOnNavigation = false;
+    fixture.detectChanges();
   });
 
   it("should create", () => {
     expect(component).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelector("app-entity-overview"),
+    ).toBeNull();
   });
 
   it("should configure editor title with SE_TITLE and update itemName reactively", () => {
@@ -1494,18 +1507,18 @@ describe("SeasonEditorComponent", () => {
     expect(cols[6].textContent.trim()).toBe("37.87");
   });
 
-  it("should render badges in .season-meta under the season title in the header", () => {
+  it("should render badges in .season-meta in the Standings card", () => {
     component.editingSeason = {
       name: "Summer Cup 2026",
       drops: 1,
       races: [{ race_id: "r1", is_demo: true } as any],
     };
+    component.isLoading = false;
+    component.nav.setOpen("season-standings-card", true);
     fixture.detectChanges();
 
-    const headerGroup = fixture.nativeElement.querySelector(
-      ".header-title-group",
-    );
-    const meta = headerGroup.querySelector(".season-meta");
+    const infoBar = fixture.nativeElement.querySelector("#season-info-bar");
+    const meta = infoBar.querySelector(".season-meta");
     const demoBadge = meta.querySelector(".demo-badge");
     const metaPill = meta.querySelector(".meta-pill");
 
@@ -1516,7 +1529,7 @@ describe("SeasonEditorComponent", () => {
   describe("Guided Help", () => {
     it("should return complete guided help steps in expected order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(7);
+      expect(steps.length).toBe(8);
 
       // Step 0: Welcome Step
       expect(steps[0].title).toBe("SE_HELP_WELCOME_TITLE");
@@ -1538,29 +1551,35 @@ describe("SeasonEditorComponent", () => {
       expect(steps[2].title).toBe("TOOLBAR_HELP_TITLE");
       expect(steps[2].position).toBe("bottom");
 
-      // Step 3: LHS Panel (Season Configuration)
+      // Step 3: LHS Panel (Season Name & Navigation)
       expect(steps[3].targetId).toBe("season-config-panel");
       expect(steps[3].selector).toBe("#season-config-panel");
       expect(steps[3].title).toBe("SE_HELP_LHS_TITLE");
       expect(steps[3].position).toBe("right");
 
-      // Step 4: RHS Top Bar (Season Info Bar)
-      expect(steps[4].targetId).toBe("season-info-bar");
-      expect(steps[4].selector).toBe("#season-info-bar");
-      expect(steps[4].title).toBe("SE_HELP_INFO_BAR_TITLE");
-      expect(steps[4].position).toBe("bottom");
+      // Step 4: RHS Season Settings Card
+      expect(steps[4].targetId).toBe("season-settings-card");
+      expect(steps[4].selector).toBe("#season-settings-card");
+      expect(steps[4].title).toBe("SE_HELP_SETTINGS_TITLE");
+      expect(steps[4].position).toBe("left");
 
-      // Step 5: Season Standings
-      expect(steps[5].targetId).toBe("season-editor-standings");
-      expect(steps[5].selector).toBe("#season-editor-standings");
-      expect(steps[5].title).toBe("SE_HELP_STANDINGS_TITLE");
-      expect(steps[5].position).toBe("left");
+      // Step 5: RHS Top Bar (Season Info Bar)
+      expect(steps[5].targetId).toBe("season-info-bar");
+      expect(steps[5].selector).toBe("#season-info-bar");
+      expect(steps[5].title).toBe("SE_HELP_INFO_BAR_TITLE");
+      expect(steps[5].position).toBe("bottom");
 
-      // Step 6: Race Breakdown
-      expect(steps[6].targetId).toBe("season-editor-breakdown");
-      expect(steps[6].selector).toBe("#season-editor-breakdown");
-      expect(steps[6].title).toBe("SE_HELP_BREAKDOWN_TITLE");
+      // Step 6: Season Standings
+      expect(steps[6].targetId).toBe("season-editor-standings");
+      expect(steps[6].selector).toBe("#season-editor-standings");
+      expect(steps[6].title).toBe("SE_HELP_STANDINGS_TITLE");
       expect(steps[6].position).toBe("left");
+
+      // Step 7: Race Breakdown
+      expect(steps[7].targetId).toBe("season-editor-breakdown");
+      expect(steps[7].selector).toBe("#season-editor-breakdown");
+      expect(steps[7].title).toBe("SE_HELP_BREAKDOWN_TITLE");
+      expect(steps[7].position).toBe("left");
     });
 
     it("should verify that all guide step DOM targets exist in the component DOM", () => {
@@ -1629,7 +1648,7 @@ describe("SeasonEditorComponent", () => {
       const addBtn = fixture.nativeElement.querySelector("#btn-add-race");
       expect(addBtn).toBeNull();
 
-      const removeBtn = fixture.nativeElement.querySelector(".btn-remove-race");
+      const removeBtn = fixture.nativeElement.querySelector(".card-remove-btn");
       expect(removeBtn).toBeNull();
     }));
 
@@ -1898,7 +1917,7 @@ describe("SeasonEditorComponent", () => {
       expect(dataService.deleteSeason).not.toHaveBeenCalled();
     });
 
-    it("should start new season if last remaining season is deleted", fakeAsync(() => {
+    it("should show the empty screen if last remaining season is deleted", fakeAsync(() => {
       const dataService = TestBed.inject(DataService);
       spyOn(dataService, "deleteSeason").and.returnValue(of({}));
       spyOn(component, "startNewSeason").and.callThrough();
@@ -1918,7 +1937,8 @@ describe("SeasonEditorComponent", () => {
       tick(200);
 
       expect(dataService.deleteSeason).toHaveBeenCalledWith("s1");
-      expect(component.startNewSeason).toHaveBeenCalled();
+      expect(component.startNewSeason).not.toHaveBeenCalled();
+      expect(component.isEmpty).toBeTrue();
     }));
 
     it("should disable undo/redo and keyboard shortcuts in read-only mode, and enable in edit mode", () => {

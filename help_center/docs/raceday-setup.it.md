@@ -6,9 +6,9 @@ La schermata **Configurazione Giorno di Gara** è il punto di partenza per ogni 
 
 La schermata è divisa in tre zone:
 
-- **Gruppo Piloti (Pannello Sinistro)**: Diviso tra **Piloti Disponibili** (elenco completo dal database pronto a correre) e **Piloti in Gara** (partecipanti attivi nel loro ordine di partenza).
-- **Configurazione e Controlli (Pannello Destro)**: Include due schede **Avvio Rapido**, selettori ricercabili per **Gara/Evento** e **Stagione**, riepiloghi in tempo reale di impostazioni, programma evento, classifica stagione o ELO, più i pulsanti di avvio (**Avvia Gara**, **Gara Demo**, **Duplica per avviare**, **Rientra / Termina**).
-- **Barra dei Menu e Barra Titolo**: Menu **File**, **Gestisci**, **Opzioni**, **Aiuto** e icone in alto per **Tour guidato**, **Assistente IA**, **Centro Assistenza** e **Segnala bug**.
+- **Gruppo Piloti (Pannello Sinistro)**: Diviso in **Piloti Disponibili** (i piloti pronti a gareggiare) e **Piloti in Gara** (i partecipanti attivi con il loro ordine di partenza).
+- **Configurazione e Controlli (Pannello Destro)**: Schede Avvio Rapido per gare recenti, selettori di gara e stagione, riepiloghi in tempo reale e pulsanti di avvio.
+- **Barra dei Menu Superiore**: Cinque menu (Home, Preparazione gara, Personalizzazione, Impostazioni e Aiuto) danno accesso rapido alle gare salvate, a tutti gli editor e alle impostazioni dell'applicazione.
 
 ## Piloti Disponibili {: #available-drivers }
 
@@ -33,13 +33,14 @@ La schermata è divisa in tre zone:
 
 ## Selezione Gara e Stagione {: #race-and-season-selection }
 
-- **Selettore Gara / Evento**: Menu ricercabile per gare singole o **Eventi** multi-gara. Digita subito per filtrare per nome, seleziona con **Su/Giù** + **Invio**, o chiudi con **Esc**.
-- **Programma Evento**: Selezionando un **Evento**, appaiono il conto alla rovescia **Auto-Advance** e la tabella tappe (**#**, **Nome Gara**, **Metodo**, **Valore**, **Max Piloti** / **Illimitato**), più un avviso se la lista iscritti supera il limite.
-- **Riepilogo Gara e Modifica**: Mostra **Classifica Manche**, **Classifica Generale**, **Metodo**, **Valore**, **Rotazione**, **Carburante**, **Vivavoce**, **Riscaldamento**, **Layout** e **Pista**. L'icona matita (`edit`) apre l'Editor Gare.
-- **Badge di Compatibilità e Duplica per Avviare**:
-    - I badge **Sola Lettura (`lock`)** o **Impostazioni Ignorate (`warning_amber`)** segnalano formati incompatibili con la pista o database attuale.
-    - Se una gara non è avviabile direttamente, il pulsante **Duplica per avviare (`content_copy`)** nell'intestazione e in basso crea una copia modificabile e compatibile.
-- **Stagione e Classifica ELO**: Seleziona una **Stagione** (con classifica e pulsante Modifica) oppure **Nessuna** per mostrare la [classifica ELO](elo-rankings.md) delle gare reali (`PROV` = provvisorio) e il pulsante bussola per **ELO Explorer**.
+Consente di scegliere il formato di gara da disputare:
+
+- **Selettore Gara**: Scegli gare singole o eventi a più gare. Clicca per aprire l'elenco e inizia subito a digitare per filtrare gare ed eventi per nome, usa i tasti freccia Su/Giù e Invio per selezionare, oppure premi Esc per chiudere. Ogni formato definisce rotazioni, punteggi e condizioni di arrivo.
+- **Selettore Stagione**: Collega la gara a un campionato per registrare i punteggi, oppure scegli **Nessuna** per una gara singola.
+- **Riepilogo Configurazione e Classifica**: Mostra dettagli di punteggio, carburante, modalità vivavoce, pista, tema o classifica del campionato.
+- **Classifica ELO**: senza stagione selezionata, la scheda mostra la [classifica ELO](elo-rankings.md) di tutte le gare reali: posizione, punteggio, gare e vittorie, con **PROV** accanto a un punteggio provvisorio. Le gare demo non contano mai. Il pulsante bussola apre ELO Explorer.
+- **Proiezioni**: nei layout Passaggi, Griglia e Schede, passa alla scheda **Proiezioni** per visualizzare in anteprima le previsioni pre-gara Monte Carlo (posizione prevista, probabilità di vittoria, probabilità di podio e giri o tempo attesi) per la gara e lo schieramento selezionati. Proprio come le classifiche ELO nella configurazione della giornata di gara, le proiezioni utilizzano solo lo storico delle gare reali ed escludono le gare demo.
+- **Modifica Gara Selezionata**: Clicca sull'icona della matita per modificare i parametri nell'Editor Gare.
 
 ## Gare ad Avvio Rapido {: #quick-start-races }
 
@@ -66,7 +67,10 @@ Sopra il selettore gare, due schede **Avvio Rapido** offrono l'accesso immediato
 
 ## Barra dei Menu {: #menu-bar }
 
-- **File**: **Carica Gara**, **Storico Gare**, **ELO Explorer**, **Esporta/Importa Impostazioni**, **Esci** (`Cmd+Q` / `Alt+F4`).
-- **Gestisci**: Gestori per **Piloti**, **Team**, **Slotcar** (Anteprima), **Gare**, **Eventi**, **Stagioni**, **Piste** (avvisa se una gara è in corso), **Layout**, **Risorse** e **Database**.
-- **Opzioni**: **UI Personalizzata**, **Server**, **Lingua** (`en`, `de`, `es`, `fr`, `it`, `nl`, `pt`), **Aggiornamenti / Canale**, **Configurazione Demo**.
-- **Aiuto**: **Livelli di Log** (**Client**: `DEBUG`/`INFO`/`WARN`/`ERROR`; **Server**: `TRACE`/`DEBUG`/`INFO`/`WARN`/`ERROR`), **Assistente IA**, **Centro Assistenza**, **Segnala bug**, **Informazioni**.
+La barra dei menu superiore raggruppa tutto in base a ciò che vuoi fare. La schermata di gara usa gli stessi nomi, quindi ciò che impari qui vale anche lì.
+
+- **Home**: Riprendi una gara salvata, apri la Cronologia gare o Esplora ELO, oppure esci dall'applicazione.
+- **Preparazione gara**: Tutto ciò che serve per una gara: Piloti, Squadre, Auto slot, Piste, Gara, Eventi e Stagioni, oltre a Configura gara demo.
+- **Personalizzazione**: L'aspetto di Race Coordinator: l'Editor dei layout, l'Editor dei temi, Personalizza UI e la libreria degli Asset.
+- **Impostazioni**: Lingua, Server, Database, aggiornamenti software, Esporta impostazioni e Importa impostazioni (un backup delle impostazioni in JSON) e i Livelli di log di client e server.
+- **Aiuto**: Apri il Centro assistenza o la finestra Informazioni.

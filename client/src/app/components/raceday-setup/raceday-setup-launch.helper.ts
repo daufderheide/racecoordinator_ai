@@ -4,6 +4,8 @@ import { Settings } from "@app/models/settings";
 import { TranslationService } from "@app/services/translation.service";
 
 import { RacedaySetupCarsHelper } from "./raceday-setup-cars.helper";
+import { RacedaySetupHeatsHelper } from "./raceday-setup-heats.helper";
+import { RacedaySetupPredictionHelper } from "./raceday-setup-prediction.helper";
 
 export interface ParsedInitializeRaceError {
   errorTitle: string;
@@ -12,237 +14,10 @@ export interface ParsedInitializeRaceError {
 }
 
 export class RacedaySetupLaunchHelper {
-  static toggleDropdown(host: any, event: Event): void {
-    event.stopPropagation();
-    if (host.isDropdownOpen) {
-      RacedaySetupLaunchHelper.closeDropdown(host);
-      host.cdr.detectChanges();
-      return;
-    }
-    RacedaySetupLaunchHelper.openDropdown(host);
-  }
-
-  static openDropdown(host: any, resetSearch: boolean = true): void {
-    host.closeFileDropdown();
-    host.closeConfigDropdown();
-    host.closeOptionsDropdown();
-    host.closeHelpDropdown();
-    if (resetSearch) {
-      host.raceSearchQuery = "";
-    }
-    host.isDropdownOpen = true;
-    RacedaySetupLaunchHelper.syncRaceDropdownActiveIndex(host);
-    host.cdr.detectChanges();
-    RacedaySetupLaunchHelper.focusRaceSearchInput(host);
-    RacedaySetupLaunchHelper.scrollActiveRaceOptionIntoView(host);
-  }
-
-  static closeDropdown(host: any, restoreTriggerFocus: boolean = false): void {
-    const wasOpen = host.isDropdownOpen;
-    host.isDropdownOpen = false;
-    host.isEventDropdownOpen = false;
-    host.raceSearchQuery = "";
-    host.raceDropdownActiveIndex = -1;
-    if (wasOpen && restoreTriggerFocus) {
-      host.cdr.detectChanges();
-      host.raceDropdownTrigger?.nativeElement?.focus?.();
-    }
-  }
-
-  static focusRaceSearchInput(host: any): void {
-    const input = host.raceSearchInput?.nativeElement as
-      | HTMLInputElement
-      | undefined;
-    if (!input) return;
-    input.focus?.();
-    const len = input.value?.length || 0;
-    if (typeof input.setSelectionRange === "function") {
-      input.setSelectionRange(len, len);
-    }
-  }
-
-  static syncRaceDropdownActiveIndex(host: any): void {
-    const races: Race[] = host.filteredRaces || [];
-    const events: EventModel[] = host.filteredEvents || [];
-    const total = races.length + events.length;
-    if (total === 0) {
-      host.raceDropdownActiveIndex = -1;
-      return;
-    }
-
-    if (host.raceSearchQuery?.trim()) {
-      host.raceDropdownActiveIndex = 0;
-      return;
-    }
-
-    if (host.selectedRace) {
-      const idx = races.findIndex(
-        (r) => r.entity_id === host.selectedRace.entity_id,
-      );
-      if (idx !== -1) {
-        host.raceDropdownActiveIndex = idx;
-        return;
-      }
-    }
-
-    if (host.selectedEvent) {
-      const idx = events.findIndex(
-        (e) => e.entity_id === host.selectedEvent.entity_id,
-      );
-      if (idx !== -1) {
-        host.raceDropdownActiveIndex = races.length + idx;
-        return;
-      }
-    }
-
-    host.raceDropdownActiveIndex = 0;
-  }
-
-  static moveRaceDropdownActiveIndex(host: any, delta: number): void {
-    const total =
-      (host.filteredRaces?.length || 0) + (host.filteredEvents?.length || 0);
-    if (total === 0) {
-      host.raceDropdownActiveIndex = -1;
-      return;
-    }
-    if (host.raceDropdownActiveIndex < 0) {
-      host.raceDropdownActiveIndex = delta > 0 ? 0 : total - 1;
-    } else {
-      host.raceDropdownActiveIndex = Math.min(
-        Math.max(host.raceDropdownActiveIndex + delta, 0),
-        total - 1,
-      );
-    }
-    host.cdr.detectChanges();
-    RacedaySetupLaunchHelper.scrollActiveRaceOptionIntoView(host);
-  }
-
-  static selectActiveRaceDropdownItem(
-    host: any,
-    restoreTriggerFocus: boolean = false,
-  ): void {
-    const races: Race[] = host.filteredRaces || [];
-    const events: EventModel[] = host.filteredEvents || [];
-    const total = races.length + events.length;
-    if (total === 0) return;
-
-    const idx =
-      host.raceDropdownActiveIndex >= 0 && host.raceDropdownActiveIndex < total
-        ? host.raceDropdownActiveIndex
-        : 0;
-    if (idx < races.length) {
-      host.selectRace(races[idx]);
-    } else {
-      host.selectEvent(events[idx - races.length]);
-    }
-    if (restoreTriggerFocus) {
-      host.raceDropdownTrigger?.nativeElement?.focus?.();
-    }
-  }
-
-  static onSearchChange(host: any): void {
-    if (host.raceSearchQuery || host.isDropdownOpen) {
-      host.isDropdownOpen = true;
-    }
-    RacedaySetupLaunchHelper.syncRaceDropdownActiveIndex(host);
-    host.cdr.detectChanges();
-    if (host.isDropdownOpen) {
-      RacedaySetupLaunchHelper.scrollActiveRaceOptionIntoView(host);
-    }
-  }
-
-  static clearRaceSearch(host: any, event: Event): void {
-    event.stopPropagation();
-    host.raceSearchQuery = "";
-    RacedaySetupLaunchHelper.syncRaceDropdownActiveIndex(host);
-    host.cdr.detectChanges();
-    RacedaySetupLaunchHelper.focusRaceSearchInput(host);
-    RacedaySetupLaunchHelper.scrollActiveRaceOptionIntoView(host);
-  }
-
-  static onRaceTriggerKeydown(host: any, event: KeyboardEvent): void {
-    if (host.isDropdownOpen) return;
-    if (
-      event.key === "Enter" ||
-      event.key === " " ||
-      event.key === "ArrowDown" ||
-      event.key === "ArrowUp"
-    ) {
-      event.preventDefault();
-      event.stopPropagation();
-      RacedaySetupLaunchHelper.openDropdown(host);
-      return;
-    }
-    if (
-      !event.ctrlKey &&
-      !event.metaKey &&
-      !event.altKey &&
-      event.key.length === 1
-    ) {
-      event.preventDefault();
-      event.stopPropagation();
-      host.raceSearchQuery = event.key;
-      RacedaySetupLaunchHelper.openDropdown(host, false);
-    }
-  }
-
-  static onRaceSearchKeydown(host: any, event: KeyboardEvent): void {
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      event.stopPropagation();
-      RacedaySetupLaunchHelper.moveRaceDropdownActiveIndex(host, 1);
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      event.stopPropagation();
-      RacedaySetupLaunchHelper.moveRaceDropdownActiveIndex(host, -1);
-    } else if (event.key === "Enter") {
-      if (event.isComposing) return;
-      event.preventDefault();
-      event.stopPropagation();
-      RacedaySetupLaunchHelper.selectActiveRaceDropdownItem(host, true);
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      RacedaySetupLaunchHelper.closeDropdown(host, true);
-      host.cdr.detectChanges();
-    } else if (event.key === "Tab") {
-      RacedaySetupLaunchHelper.closeDropdown(host, false);
-      host.cdr.detectChanges();
-    }
-  }
-
-  static scrollActiveRaceOptionIntoView(host: any): void {
-    setTimeout(() => {
-      if (!host.isDropdownOpen) return;
-      const menu = host.raceDropdownMenu?.nativeElement as
-        | HTMLElement
-        | undefined;
-      const activeEl = menu?.querySelector(
-        ".dropdown-item.active",
-      ) as HTMLElement | null;
-      activeEl?.scrollIntoView?.({ block: "nearest" });
-    }, 0);
-  }
-
-  static toggleEventDropdown(host: any, e: MouseEvent): void {
-    e.stopPropagation();
-    const newState = !host.isEventDropdownOpen;
-    if (newState) {
-      host.closeFileDropdown();
-      host.closeConfigDropdown();
-      host.closeOptionsDropdown();
-      host.closeHelpDropdown();
-      host.closeDropdown();
-    }
-    host.isEventDropdownOpen = newState;
-    host.cdr.detectChanges();
-  }
-
   static selectEvent(host: any, event: EventModel): void {
     host.selectedEvent = event;
     host.selectedRace = undefined;
     host.saveSettings();
-    host.closeDropdown();
     host.cdr.detectChanges();
   }
 
@@ -250,7 +25,6 @@ export class RacedaySetupLaunchHelper {
     host.selectedRace = race;
     host.selectedEvent = undefined;
     host.saveSettings();
-    host.closeDropdown();
     host.cdr.detectChanges();
   }
 
@@ -286,6 +60,9 @@ export class RacedaySetupLaunchHelper {
     if (updateRecent) {
       host.updateQuickStartRaces(settings.recentRaceIds);
     }
+
+    RacedaySetupPredictionHelper.onLineupOrRaceChanged(host);
+    RacedaySetupHeatsHelper.onLineupOrRaceChanged(host);
   }
 
   static parseInitializeRaceError(
@@ -649,20 +426,6 @@ export class RacedaySetupLaunchHelper {
     RacedaySetupLaunchHelper.raceAgain(host);
   }
 
-  static handleInitializeRaceError(host: any, response: any): void {
-    const err = RacedaySetupLaunchHelper.parseInitializeRaceError(
-      response,
-      host.selectedRace?.name || "",
-      host.selectedEvent?.name || "",
-      host.translationService,
-    );
-    host.errorTitle = err.errorTitle;
-    host.errorMessage = err.errorMessage;
-    host.errorMessageParams = err.errorMessageParams;
-    host.showErrorModal = true;
-    host.cdr.detectChanges();
-  }
-
   static duplicateSelectedRace(host: any): void {
     if (!host.selectedRace?.entity_id) return;
     host.dataService.copyRace(host.selectedRace.entity_id).subscribe({
@@ -683,5 +446,28 @@ export class RacedaySetupLaunchHelper {
         host.cdr.detectChanges();
       },
     });
+  }
+
+  static handleInitializeRaceError(host: any, response: any): void {
+    const err = RacedaySetupLaunchHelper.parseInitializeRaceError(
+      response,
+      host.selectedRace?.name || "",
+      host.selectedEvent?.name || "",
+      host.translationService,
+    );
+    host.errorTitle = err.errorTitle;
+    host.errorMessage = err.errorMessage;
+    host.errorMessageParams = err.errorMessageParams;
+    host.showErrorModal = true;
+    host.cdr.detectChanges();
+  }
+
+  static updateQuickStartRaces(host: any, recentRaceIds: string[] = []): void {
+    host.quickStartRaces = RacedaySetupLaunchHelper.computeQuickStartRaces(
+      recentRaceIds,
+      host.settingsService?.getSettings(),
+      host.races,
+      host.events,
+    ) as Race[];
   }
 }

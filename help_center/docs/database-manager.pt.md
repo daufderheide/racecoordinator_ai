@@ -6,22 +6,25 @@ O **Gerenciador de Bancos de Dados** permite organizar, fazer backup, restaurar 
 
 ## Visão Geral {: #overview }
 
-A tela do Gerenciador de Bancos de Dados está organizada em duas seções principais:
+A tela do Gerenciador de Bancos de Dados está organizada como os editores:
 
-1. **Lista de Bancos de Dados (Barra lateral esquerda)**: Exibe todos os arquivos de banco de dados disponíveis na sua pasta local do aplicativo. O banco ativo é destacado com o selo **ATIVO**. Ao selecionar qualquer banco da lista, seus detalhes e estatísticas são carregados no painel direito.
-2. **Painel de Detalhes (Lado direito)**: Exibe estatísticas abrangentes, métricas de armazenamento e o controle de ativação do banco atualmente selecionado.
+1. **Coluna da esquerda**: O nome do banco selecionado, a lista **Bancos de dados salvos** e um menu de secções. A lista mostra todos os arquivos de banco de dados disponíveis na sua pasta local do aplicativo, com o banco ativo assinalado como **Ativo**. Clique num banco para ver os seus detalhes à direita. Com mais de seis bancos aparece uma caixa de filtro, e a lista recolhe-se numa linha tal como o menu de secções.
+2. **Cartões (lado direito)**: O banco selecionado em cartões no grupo **Banco de dados**: **Estado** (se está em uso, e o controle para alternar), **Conteúdo** (contagens de pilotos, equipes e mais) e **Armazenamento** (registros de corridas, corridas salvas e tamanho do arquivo). Cada cartão mostra um resumo de uma linha no cabeçalho; clique no cabeçalho para o abrir ou fechar.
 3. **Barra de Ferramentas (Cabeçalho superior)**: Fornece ações para criar, importar, exportar, duplicar, redefinir ou excluir bancos de dados.
+
+Use o botão **«** no topo da coluna da esquerda para a recolher numa barra estreita; **»** volta a mostrá-la.
 
 ---
 
 ## Estatísticas do Banco de Dados {: #database-statistics }
 
-Quando um banco de dados é selecionado na lista, o painel **Resumo do Banco de Dados** exibe estatísticas em tempo real e o uso do disco:
+Quando um banco de dados é selecionado na lista, os cartões **Conteúdo** e **Armazenamento** exibem estatísticas em tempo real e o uso do disco:
 
 | Métrica | Descrição |
 | :--- | :--- |
 | **Pilotos** | Número total de perfis de pilotos configurados. |
 | **Equipes** | Número total de equipes de corrida. |
+| **Carros slot** | Número total de carros slot. |
 | **Pistas** | Número total de configurações de pistas e interfaces de hardware. |
 | **Corridas** | Número total de formatos de corridas e rotações de baterias. |
 | **Eventos** | Número total de eventos com múltiplas rodadas. |
@@ -35,15 +38,15 @@ Quando um banco de dados é selecionado na lista, o painel **Resumo do Banco de 
 
 ## Alternando entre Bancos de Dados {: #switching-databases }
 
-O Race Coordinator opera com apenas um banco de dados ativo por vez. O status do banco selecionado é exibido diretamente ao lado do seu nome no cabeçalho de detalhes:
+O Race Coordinator opera com apenas um banco de dados ativo por vez. O status do banco selecionado é exibido no cartão **Estado**:
 
-- <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Banco Ativo (Marca de seleção verde)**: Indica o banco de dados utilizado atualmente pelo sistema para cronometragem em tempo real, corridas e armazenamento.
-- <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Banco Inativo (Marca de seleção cinza)**: Indica um banco de dados alternativo que não está ativo no momento.
+- <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Ativo**: O banco de dados utilizado atualmente pelo sistema para cronometragem em tempo real, corridas e armazenamento.
+- <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Usar Banco de Dados**: Aparece para um banco de dados que não está ativo no momento.
 
 ### Como alternar
 
-1. Clique em qualquer banco inativo na lista lateral esquerda.
-2. No cabeçalho de detalhes, clique no botão da **Marca de Seleção Cinza**.
+1. Clique em qualquer banco inativo na lista **Bancos de dados salvos**.
+2. No cartão **Estado**, clique em **Usar Banco de Dados**.
 3. Confirme a alteração na caixa de diálogo.
 
 > [!WARNING]
@@ -65,7 +68,7 @@ Para criar um novo banco de dados:
 
 Para duplicar um banco existente:
 
-1. Selecione o banco de dados que deseja copiar na lista lateral.
+1. Selecione o banco de dados que deseja copiar na lista **Bancos de dados salvos**.
 2. Clique no botão **Copiar** (<span class="material-icons" style="vertical-align: middle;">content_copy</span>) na barra de ferramentas.
 3. Insira um nome exclusivo para a cópia.
 4. Clique em **OK**. Todos os pilotos, pistas, corridas, temporadas, recursos e histórico serão clonados no novo arquivo.
@@ -76,7 +79,7 @@ Para duplicar um banco existente:
 
 Para excluir permanentemente um banco de dados:
 
-1. Selecione o banco de dados que deseja remover na lista lateral.
+1. Selecione o banco de dados que deseja remover na lista **Bancos de dados salvos**.
 2. Clique no botão **Excluir** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">delete</span>) na barra de ferramentas.
 3. Confirme a exclusão na janela modal.
 

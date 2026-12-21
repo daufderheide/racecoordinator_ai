@@ -4,7 +4,7 @@ export abstract class SeasonEditorHarnessBase {
   static readonly selectors = {
     nameInput: "#season-name",
     dropsInput: "#season-drops",
-    addRaceBtn: ".btn-add-race",
+    addRaceBtn: "#btn-add-race",
     copyBtn: "app-editor-title button.copy-btn, app-editor-title .copy",
     undoBtn: "app-editor-title .undo",
     redoBtn: "app-editor-title .redo",

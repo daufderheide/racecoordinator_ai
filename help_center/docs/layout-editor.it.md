@@ -8,8 +8,8 @@ L'**Editor di Layout** offre un'interfaccia canvas dedicata a schermo intero per
 
 L'Editor di Layout è accessibile da diverse posizioni all'interno dell'applicazione:
 
-- **Barra dei menu Configurazione Giorno di Gara**: Selezionare **Gestisci > Layout** (`/layout-editor` o `/layout-manager`).
-- **Menu Gestisci Giorno di Gara**: Selezionare **Gestisci > Editor di Layout** (`/layout-editor`). La navigazione durante una gara attiva mantiene la connessione e lo stato della gara.
+- **Barra degli strumenti Configurazione Giorno di Gara**: Selezionare **Personalizzazione > Editor dei layout** (`/layout-editor` o `/layout-manager`).
+- **Menu Personalizzazione Giorno di Gara**: Selezionare **Personalizzazione > Editor dei layout** (`/layout-editor`). La navigazione durante una gara attiva mantiene la connessione e lo stato della gara.
 - **Editor UI**: Fare clic su **Apri Editor di Layout** dalla sezione Layout UI nell'Editor UI (`/ui-editor`).
 
 ### Ciclo di Vita Modalità Sola Lettura e Modifica
@@ -122,8 +122,8 @@ Race Coordinator AI include una collezione completa di widget integrati:
    - **Scopo**: Mostra metadati dinamici di gara (Nome Gara, Manche Attuale, Nome Pista, Evento e Stagione).
    - **Opzioni di Configurazione**: **Info Manche** e **Nome Gara** consentono di attivare/disattivare (**Mostra etichetta**) e personalizzare (**Testo dell'etichetta**) l'etichetta in **Contenuto**, oltre a carattere, dimensione, stile, allineamento e colori.
 9. **Widget Barra dei Menu**:
-   - **Scopo**: Barra dei menu superiore per la gestione dei file, i controlli del direttore di gara, gli editor, le opzioni, le finestre secondarie e l'aiuto.
-   - **Opzioni di Configurazione**: Mostra o nascondi **File**, **Direttore Gara**, **Gestisci**, **Opzioni** e **Finestre** sotto **Contenuto** (tutti attivi per impostazione predefinita; **Aiuto** è sempre visibile e non può essere rimosso), oltre a tipografia del testo del menu, colori, sfondo, bordo (incluso **Bagliore del bordo**) e opzioni di layout.
+   - **Scopo**: Barra dei menu superiore del giorno di gara: **Home** (ritorno alla preparazione, salvataggio, esportazione, cronologia), **Controllo gara** (comandi della manche, alimentazione pista, correzioni), **Visualizza** (finestre secondarie), **Personalizzazione** (editor), **Impostazioni** (lingua) e **Aiuto**. Un badge a destra mostra chi ha effettuato l'accesso (Spettatore, Direttore Gara o Admin); fai clic per accedere o uscire.
+   - **Opzioni di Configurazione**: Mostra o nascondi **Home**, **Controllo gara**, **Visualizza**, **Personalizzazione** e **Impostazioni** sotto **Contenuto** (tutti attivi per impostazione predefinita; **Aiuto** è sempre visibile e non può essere rimosso), oltre a tipografia del testo del menu, colori, sfondo, bordo (incluso **Bagliore del bordo**) e opzioni di layout.
 10. **Prossime Manche (Prossima Manche e On Deck)**:
     - **Scopo**: Informa i piloti sulla formazione della prossima manche e sulle rotazioni delle corsie.
     - **Opzioni di Configurazione**: **Prossima Manche** consente di attivare/disattivare (**Mostra titolo**) e personalizzare (**Testo del titolo**) l'intestazione in **Contenuto**, oltre a bagliore del titolo, ombreggiatura righe, contrasto righe alternate e tipografia. Sia **Prossima Manche** che **On Deck** supportano una **Spaziatura righe** configurabile in **Layout** (**Auto**, **Compatto** o **Personalizzato** con **Distanza righe** e **Spaziatura riga** in pixel).
@@ -136,15 +136,18 @@ Race Coordinator AI include una collezione completa di widget integrati:
 13. **Widget Indicatore Giro Minimo**:
     - **Scopo**: Mostra un indicatore quando un pilota attiva un evento di tempo minimo sul giro durante la manche, rimanendo visibile fino al completamento del giro valido successivo. Supporta widget autonomi, colonne di tabella e riquadri (insets).
     - **Opzioni di Configurazione**: Modalità di visualizzazione (**Testo statico** con testo personalizzabile, tipografia e colore del testo, o **Immagine risorsa** selezionata dalla libreria immagini), associazione corsia, colore di sfondo (con ereditarietà opzionale del colore corsia), bordi e posizionamento nei riquadri (insets).
-14. **Widget Orologio (Clock)**:
+14. **Widget Indicatore Falsa Partenza**:
+    - **Scopo**: Mostra un indicatore quando un pilota effettua una falsa partenza, rimanendo visibile fino al completamento del giro valido successivo o all'inizio di una nuova manche. Supporta widget autonomi, colonne di tabella e riquadri (insets).
+    - **Opzioni di Configurazione**: Modalità di visualizzazione (**Testo statico** con testo personalizzabile, tipografia e colore del testo, o **Immagine risorsa** selezionata dalla libreria immagini), associazione corsia, colore di sfondo (con ereditarietà opzionale del colore corsia), bordi e posizionamento nei riquadri (insets).
+15. **Widget Orologio (Clock)**:
     - **Scopo**: Mostra l'ora locale del PC (o qualsiasi fuso orario IANA) in modalità digitale, analogica o combinata.
     - **Opzioni di Configurazione**: Stile (**Digitale**, **Analogico** o **Entrambi** impilato, affiancato o nel quadrante), formato 12/24 ore o automatico, secondi, zero iniziale, AM/PM, separatore lampeggiante o personalizzato, cifre a larghezza fissa, bagliore digitale, data opzionale (sopra, sotto o in linea con formati predefiniti o modello personalizzato), etichetta fuso orario, stili di quadrante (*Classico*, *Moderno*, *Ferroviario svizzero*, *Cronografo motorsport*, *Retro vintage*), forma del quadrante, numeri, tacche, stili delle lancette, movimento a scatto o continuo, e tipografia e colori indipendenti per ogni elemento.
 
-15. **Grafici, Analisi e Widget Elementari di Finestra**:
+16. **Grafici, Analisi e Widget Elementari di Finestra**:
     - **Grafico a Linee (`race-line-graph`)**, **Grafico a Barre Giri (`lap-bar-chart`)**, **Storico ELO (`elo-history-graph`)**, **Record della Pista (`track-records`)**, **Dettagli Corsia Manche (`heat-expanders`)**, **Risultati Pilota (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Selettore Manche (`heat-selector`)**, **Barra Filtri ELO (`elo-filter-bar`)**, **Banner di Stato (`status-banner`)**, **Dettaglio Gare Stagione (`season-race-breakdown`)**, **Sfide ELO (`elo-matchups`)**, **Tabella ELO (`elo-table`)** e **Tabella Previsioni (`prediction-table`)** (inclusi i record globali e per corsia).
-    - Le griglie supportano **Nome Auto (`car.name`)**, **Origine Manche**, **Azione al Clic** (*Apri Risultati Pilota*) ed **Espandi con il contenuto (spingi pagina)** per griglie verticali e tabelle dei risultati (attivo sulle pagine Risultati, Stagione, Previsioni ed ELO per usare un'unica barra di scorrimento); la **Barra dei Menu** consente di personalizzare le voci del menu **Finestre**.
+    - Le griglie supportano **Nome Auto (`car.name`)**, **Origine Manche**, **Azione al Clic** (*Apri Risultati Pilota*) ed **Espandi con il contenuto (spingi pagina)** per griglie verticali e tabelle dei risultati (attivo sulle pagine Risultati, Stagione, Previsioni ed ELO per usare un'unica barra di scorrimento); la **Barra dei Menu** consente di modificare le **Voci menu Visualizza**.
 
-16. **Widget Indicatore Ultimo Giro (Dati Batteria & Generali)**:
+17. **Widget Indicatore Ultimo Giro (Dati Batteria & Generali)**:
     - **Scopo**: Mostra una freccia direzionale verde o rossa che confronta l'ultimo giro di un pilota con una metrica configurabile (media personale, mediana, giro precedente, miglior giro personale, riferimenti del leader di batteria o generale, record di corsia/pista o tempo obiettivo personalizzato). Disponibile sia in **Dati Batteria** (`lastLapTimeIndicator`) che in **Dati Generali Gara** (`overallLastLapTimeIndicator`), supporta schede autonome, colonne griglia, `lane-view` e slot inset.
     - **Opzioni di Configurazione**: **Metrica di confronto**, **Tempo obiettivo (s)** (per obiettivo personalizzato), **Direzione freccia** (**Verde Su / Rosso Giù** o **Verde Giù / Rosso Su**), associazione, allineamento e bordi.
 
@@ -175,4 +178,5 @@ Normalmente ogni pilota utilizza i suoni configurati nell'[Editor piloti](driver
 
 - **Ereditarietà predefinita**: Tutti gli slot non selezionati ereditano il profilo del singolo pilota.
 - **Sostituzione per slot**: In modalità modifica, abilita qualsiasi slot per scegliere un suono preimpostato, una risorsa audio, un messaggio vocale (TTS) o **Nessuno** (muto).
+- **Imposta tutto su Nessuno**: In modalità modifica, fai clic su **Imposta tutto su Nessuno** per sostituire e silenziare tutti gli slot audio del pilota per questo layout in un solo passaggio. Usa **Annulla** per ripristinare le sostituzioni precedenti.
 - **Ripristina tutto**: Ripristina tutti gli slot ai profili dei piloti.

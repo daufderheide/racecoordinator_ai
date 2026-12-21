@@ -6,9 +6,9 @@ L'écran de **Configuration du Jour de Course** est le centre de lancement de to
 
 L'écran est divisé en trois zones :
 
-- **Zone des Pilotes (Gauche)** : Répartie entre **Pilotes Disponibles** (toute la base prête à courir) et **Pilotes en Course** (les partants actifs dans leur ordre de départ).
-- **Configuration & Contrôles (Droite)** : Regroupe deux cartes **Démarrage Rapide**, les sélecteurs filtrables **Course/Événement** et **Saison**, les résumés en direct (réglages, programme d'événement, classement de saison ou ELO) et les boutons d'action (**Démarrer Course**, **Course Démo**, **Dupliquer pour lancer**, **Rejoindre / Terminer**).
-- **Barre de Menu & Barre Titre** : Menus **Fichier**, **Gérer**, **Options**, **Aide** et icônes supérieures pour la **Visite guidée**, l'**Assistant IA**, le **Centre d'aide** et **Signaler un bug**.
+- **Zone des Pilotes (Gauche)** : Répartie en **Pilotes Disponibles** (l'effectif prêt à courir) et **Pilotes en Course** (les participants sélectionnés et leur ordre de départ).
+- **Configuration & Contrôles (Droite)** : Cartes de démarrage rapide pour les courses récentes, sélecteurs de course et de saison, résumés de configuration et boutons de lancement.
+- **Barre de Menu Supérieure** : Cinq menus (Accueil, Préparation de course, Personnalisation, Paramètres et Aide) donnent un accès rapide aux courses enregistrées, à tous les éditeurs et aux paramètres de l'application.
 
 ## Pilotes Disponibles {: #available-drivers }
 
@@ -33,13 +33,14 @@ L'écran est divisé en trois zones :
 
 ## Sélection de Course et de Saison {: #race-and-season-selection }
 
-- **Sélecteur Course / Événement** : Menu filtrable regroupant courses simples et **Événements** multi-courses. Tapez directement pour filtrer, naviguez avec **Haut/Bas** + **Entrée**, ou **Échap** pour fermer.
-- **Programme d'Événement** : Avec un **Événement** choisi, le panneau affiche le délai **Auto-Advance** et le tableau des épreuves (**#**, **Course**, **Méthode**, **Valeur**, **Max pilotes** / **Illimité**), avec bannière d'avertissement si votre grille dépasse une limite.
-- **Résumé de Course & Modification** : Affiche **Classement manche**, **Classement général**, **Méthode**, **Valeur**, **Rotation**, **Carburant**, **Mains libres**, **Échauffement**, **Disposition** et **Piste**. Le crayon (`edit`) ouvre l'Éditeur de Course.
-- **Badges de Compatibilité & Dupliquer pour Lancer** :
-    - Les badges **Lecture seule (`lock`)** ou **Réglages ignorés (`warning_amber`)** signalent des incompatibilités avec la piste ou la base actuelle.
-    - Si une course ne peut pas être lancée telle quelle, **Dupliquer pour lancer (`content_copy`)** apparaît en haut de carte et en pied de page pour créer une copie exécutable.
-- **Saison & Classement ELO** : Liez une **Saison** (avec classement et bouton Modifier) ou laissez **Aucune** pour afficher le [classement ELO](elo-rankings.md) des courses réelles (`PROV` = provisoire) et accéder à **ELO Explorer**.
+Permet de choisir l'épreuve à disputer :
+
+- **Sélecteur de Course** : Choisissez parmi les courses simples ou événements multi-courses. Cliquez pour ouvrir la liste et tapez directement pour filtrer les courses et événements par nom, utilisez les flèches Haut/Bas et Entrée pour sélectionner, ou appuyez sur Échap pour fermer. Chaque format définit rotations, classement et fin d'épreuve.
+- **Sélecteur de Saison** : Associez la course à un championnat ou choisissez **Aucune** pour une course isolée.
+- **Résumé de Configuration & Classement** : Présente les détails (règles, carburant, mode mains libres, piste, thème) ou le classement du championnat.
+- **Classement ELO** : sans saison sélectionnée, la carte affiche le [classement ELO](elo-rankings.md) de toutes les vraies courses : position, score, courses et victoires, avec **PROV** à côté d'un score provisoire. Les courses de démo ne comptent jamais. Le bouton boussole ouvre ELO Explorer.
+- **Projections** : dans les dispositions Étapes, Grille et Cartes, passez à l'onglet **Projections** pour afficher un aperçu des prédictions Monte-Carlo d'avant-course (classement projeté, probabilité de victoire, probabilité de podium et tours ou temps attendus) pour la course et la grille sélectionnées. Comme le classement ELO sur la page de configuration, les projections utilisent uniquement l'historique des courses réelles et excluent les courses démo.
+- **Modifier la Course** : Cliquez sur l'icône de crayon pour ajuster les paramètres dans l'Éditeur de Course.
 
 ## Démarrage Rapide {: #quick-start-races }
 
@@ -66,7 +67,10 @@ Au-dessus du sélecteur, deux cartes **Démarrage Rapide** proposent un accès d
 
 ## Barre de Menu {: #menu-bar }
 
-- **Fichier** : **Charger une course**, **Historique des courses**, **ELO Explorer**, **Exporter/Importer les paramètres**, **Quitter** (`Cmd+Q` / `Alt+F4`).
-- **Gérer** : Gestionnaires **Pilotes**, **Équipes**, **Slotcars** (Aperçu), **Courses**, **Événements**, **Saisons**, **Pistes** (avertit si une course tourne), **Dispositions**, **Ressources**, **Bases de données**.
-- **Options** : **Interface personnalisée**, **Serveur**, **Langue** (`en`, `de`, `es`, `fr`, `it`, `nl`, `pt`), **Mises à jour / Canal**, **Configuration Démo**.
-- **Aide** : **Niveaux de journaux** (**Client** : `DEBUG`/`INFO`/`WARN`/`ERROR` ; **Serveur** : `TRACE`/`DEBUG`/`INFO`/`WARN`/`ERROR`), **Assistant IA**, **Centre d'aide**, **Signaler un bug**, **À propos**.
+La barre de menu supérieure regroupe tout selon ce que vous voulez faire. L'écran de course utilise les mêmes noms : ce que vous apprenez ici s'applique aussi là-bas.
+
+- **Accueil** : Reprendre une course enregistrée, ouvrir l'Historique des courses ou l'Explorateur ELO, ou quitter l'application.
+- **Préparation de course** : Tout ce qui compose une course : Pilotes, Équipes, Voitures slot, Pistes, Course, Événements et Saisons, ainsi que Configurer la course démo.
+- **Personnalisation** : L'apparence de Race Coordinator : l'Éditeur de mises en page, l'Éditeur de thèmes, Personnaliser l'UI et la bibliothèque d'Assets.
+- **Paramètres** : Langue, Serveur, Bases de données, mises à jour du logiciel, Exporter les paramètres et Importer les paramètres (une sauvegarde de vos paramètres au format JSON), et les Niveaux de log du client et du serveur.
+- **Aide** : Ouvrir le Centre d'aide ou la boîte de dialogue À propos.

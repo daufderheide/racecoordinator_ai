@@ -16,6 +16,18 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { firstValueFrom, forkJoin, Subscription } from "rxjs";
 import { AcknowledgementModalComponent } from "@app/components/shared/acknowledgement-modal/acknowledgement-modal.component";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import {
+  EditorSavedItem,
+  EditorSavedListComponent,
+} from "@app/components/shared/editor-saved-list/editor-saved-list.component";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import {
+  buildEditorNavOptions,
+  EditorOptionDef,
+} from "@app/components/shared/editor-section-nav/editor-nav-options";
+import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { ManagerHeaderComponent } from "@app/components/shared/manager-header/manager-header.component";
 import { ConverterCache } from "@app/converters/converter_cache";
 import { HeatConverter } from "@app/converters/heat.converter";
@@ -38,6 +50,82 @@ import { saveFileAs } from "@app/utils/file-download.utils";
 
 import { getDatabaseManagerHelpSteps } from "./database-manager-help";
 
+const DATABASE_OPTION_DEFS: EditorOptionDef[] = [
+  {
+    id: "database-active-status",
+    sectionId: "database-status-section",
+    labelKey: "DBM_CARD_STATUS",
+    hintKey: "DBM_CARD_STATUS",
+    keywordKeys: ["DBM_BTN_USE", "DBM_BADGE_ACTIVE"],
+  },
+  {
+    id: "db-stat-drivers",
+    sectionId: "database-contents-section",
+    labelKey: "DBM_STAT_DRIVERS",
+    hintKey: "DBM_CARD_CONTENTS",
+  },
+  {
+    id: "db-stat-teams",
+    sectionId: "database-contents-section",
+    labelKey: "DBM_STAT_TEAMS",
+    hintKey: "DBM_CARD_CONTENTS",
+  },
+  {
+    id: "db-stat-cars",
+    sectionId: "database-contents-section",
+    labelKey: "DBM_STAT_CARS",
+    hintKey: "DBM_CARD_CONTENTS",
+  },
+  {
+    id: "db-stat-tracks",
+    sectionId: "database-contents-section",
+    labelKey: "DBM_STAT_TRACKS",
+    hintKey: "DBM_CARD_CONTENTS",
+  },
+  {
+    id: "db-stat-races",
+    sectionId: "database-contents-section",
+    labelKey: "DBM_STAT_RACES",
+    hintKey: "DBM_CARD_CONTENTS",
+  },
+  {
+    id: "db-stat-events",
+    sectionId: "database-contents-section",
+    labelKey: "DBM_STAT_EVENTS",
+    hintKey: "DBM_CARD_CONTENTS",
+  },
+  {
+    id: "db-stat-seasons",
+    sectionId: "database-contents-section",
+    labelKey: "DBM_STAT_SEASONS",
+    hintKey: "DBM_CARD_CONTENTS",
+  },
+  {
+    id: "db-stat-assets",
+    sectionId: "database-contents-section",
+    labelKey: "DBM_STAT_ASSETS",
+    hintKey: "DBM_CARD_CONTENTS",
+  },
+  {
+    id: "db-stat-race-records",
+    sectionId: "database-storage-section",
+    labelKey: "DBM_STAT_RACE_RECORDS",
+    hintKey: "DBM_CARD_STORAGE",
+  },
+  {
+    id: "db-stat-saved-races",
+    sectionId: "database-storage-section",
+    labelKey: "DBM_STAT_SAVED_RACES",
+    hintKey: "DBM_CARD_STORAGE",
+  },
+  {
+    id: "db-stat-size",
+    sectionId: "database-storage-section",
+    labelKey: "DBM_STAT_SIZE",
+    hintKey: "DBM_CARD_STORAGE",
+  },
+];
+
 @Component({
   standalone: true,
   selector: "app-database-manager",
@@ -47,6 +135,10 @@ import { getDatabaseManagerHelpSteps } from "./database-manager-help";
     ConfirmationModalComponent,
     AcknowledgementModalComponent,
     ManagerHeaderComponent,
+    EditorPanelToggleComponent,
+    EditorSavedListComponent,
+    EditorSectionComponent,
+    EditorSectionNavComponent,
     FormsModule,
     DecimalPipe,
     TranslatePipe,
@@ -63,6 +155,87 @@ export class DatabaseManagerComponent implements OnInit, OnDestroy {
   private customUiService = inject(CustomUiService, { optional: true });
   private audioService = inject(AudioService, { optional: true });
   private navigationService = inject(NavigationService, { optional: true });
+  private translation = inject(TranslationService);
+
+  /** The left column folded into a rail. */
+  sidePanelCollapsed = false;
+  /** The Saved Databases list folded to its header bar. */
+  savedListCollapsed = false;
+  /** The section menu and which cards are open. */
+  readonly nav = new EditorCardNav({
+    groups: [
+      {
+        id: "database",
+        labelKey: "DBM_GROUP_DATABASE",
+        sections: [
+          { id: "database-status-section", titleKey: "DBM_CARD_STATUS" },
+          { id: "database-contents-section", titleKey: "DBM_CARD_CONTENTS" },
+          { id: "database-storage-section", titleKey: "DBM_CARD_STORAGE" },
+        ],
+      },
+    ],
+    container: ".database-sections-wrapper",
+    storageKey: "database_manager_cards",
+    translation: this.translation,
+    options: () =>
+      buildEditorNavOptions(DATABASE_OPTION_DEFS, this.translation),
+  });
+  private savedItemsCache?: {
+    dbs: any[];
+    current: string;
+    items: EditorSavedItem[];
+  };
+
+  /** Every database for the Saved Databases list; the one in use is tagged "Active". */
+  get savedItems(): EditorSavedItem[] {
+    const c = this.savedItemsCache;
+    if (c?.dbs !== this.databases || c.current !== this.currentDatabaseName) {
+      this.savedItemsCache = {
+        dbs: this.databases,
+        current: this.currentDatabaseName,
+        items: this.databases.map((d) => ({
+          id: d.name,
+          name: d.name,
+          tagKey:
+            d.name === this.currentDatabaseName
+              ? "DBM_BADGE_ACTIVE"
+              : undefined,
+        })),
+      };
+    }
+    return this.savedItemsCache!.items;
+  }
+
+  /** One line for the Status card: in use or not. */
+  get statusSummary(): string {
+    return this.translation.translate(
+      this.selectedDatabase?.name === this.currentDatabaseName
+        ? "DBM_SUMMARY_ACTIVE"
+        : "DBM_SUMMARY_NOT_ACTIVE",
+    );
+  }
+
+  /** One line for the Contents card: drivers, cars, tracks and race formats. */
+  get contentsSummary(): string {
+    const db = this.selectedDatabase ?? {};
+    return this.translation.translate("DBM_SUMMARY_CONTENTS", {
+      drivers: db.driverCount ?? 0,
+      cars: db.carCount ?? 0,
+      tracks: db.trackCount ?? 0,
+      races: db.raceCount ?? 0,
+    });
+  }
+
+  /** One line for the Storage card: size, race records and saved races. */
+  get storageSummary(): string {
+    const db = this.selectedDatabase ?? {};
+    const mb = (Number(db.sizeBytes) || 0) / 1024 / 1024;
+    return this.translation.translate("DBM_SUMMARY_STORAGE", {
+      size: mb >= 10 ? Math.round(mb) : Math.round(mb * 10) / 10,
+      records: db.raceRecordCount ?? 0,
+      saved: db.savedRaceCount ?? 0,
+    });
+  }
 
   backTargetUrl = computed(() => {
     const p = this.params();
@@ -224,6 +397,12 @@ export class DatabaseManagerComponent implements OnInit, OnDestroy {
 
   selectDatabase(db: any) {
     this.selectedDatabase = db;
+  }
+
+  /** A database picked in the Saved Databases list, by name. */
+  onPickDatabase(name: string) {
+    const db = this.databases.find((d) => d.name === name);
+    if (db) this.selectDatabase(db);
   }
 
   monitorConnection() {

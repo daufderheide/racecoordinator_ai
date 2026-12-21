@@ -235,7 +235,7 @@ Zodra Race Coordinator AI is geïnstalleerd en operationeel is op uw Arduino Uno
 Als uw Arduino Uno Q is verbonden met uw lokale netwerk en toegang heeft tot internet (via Wi-Fi of Ethernet), kunt u profiteren van automatische achtergrond-updates rechtstreeks vanuit de webinterface van Race Coordinator AI:
 
 1. **Automatische updates inschakelen in de webinterface**:
-   - Navigeer in Race Coordinator AI naar **Opties → Automatische updates** in Racedag-instellingen of via de bovenste menubalk.
+   - Navigeer in Race Coordinator AI naar **Instellingen → Automatische updates** op het scherm Racedag Instellen.
    - Kies uw gewenste releasekanaal:
      - **🟢 Officiële / Productiereleases**: Volledig gevalideerde, stabiele releases aanbevolen voor standaard raceactiviteiten en clubevenementen waarbij maximale operationele stabiliteit voorop staat.
      - **🟡 Bètareleases**: Functie-complete preview-releases die tijdens actieve ontwikkelingscycli worden gepubliceerd voor communitytests en verificatie op de racebaan. Aanbevolen om nieuwe functies te testen en feedback te geven vóór de officiële release.

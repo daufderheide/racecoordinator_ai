@@ -3,6 +3,7 @@ import { of, Subject, throwError } from "rxjs";
 import { DataService } from "@app/data.service";
 import { CustomUI } from "@app/models/custom-ui";
 import { LoggerService } from "@app/services/logger.service";
+import { CLIENT_VERSION_BUILD } from "@app/version";
 
 import { CustomUiService } from "./custom-ui.service";
 
@@ -27,6 +28,7 @@ describe("CustomUiService", () => {
   ];
 
   beforeEach(() => {
+    CustomUiService.clearSnapshot();
     const dataSpy = jasmine.createSpyObj("DataService", ["getCustomUIs"]);
     dataSpy.socketConnected$ = of(true);
     const lSpy = jasmine.createSpyObj("LoggerService", [
@@ -50,6 +52,10 @@ describe("CustomUiService", () => {
     loggerSpy = TestBed.inject(LoggerService) as jasmine.SpyObj<LoggerService>;
 
     dataServiceSpy.getCustomUIs.and.returnValue(of(mockCustomUIs));
+  });
+
+  afterEach(() => {
+    CustomUiService.clearSnapshot();
   });
 
   it("should be created", () => {
@@ -181,5 +187,177 @@ describe("CustomUiService", () => {
     expect(service.getCustomUIs()).toEqual(newerUIs);
     expect(service.getCustomUI("stale-ui")).toBeUndefined();
     expect(service.getCustomUI("newer-ui")?.name).toBe("Newer UI");
+  });
+
+  it("should deduplicate concurrent ensureInitialized calls and resolve immediately once initialized", async () => {
+    const socketSubject = new Subject<boolean>();
+    const response$ = new Subject<CustomUI[]>();
+    const customDataSpy = jasmine.createSpyObj("DataService", ["getCustomUIs"]);
+    customDataSpy.socketConnected$ = socketSubject.asObservable();
+    customDataSpy.getCustomUIs.and.returnValue(response$.asObservable());
+    const customLoggerSpy = jasmine.createSpyObj("LoggerService", [
+      "info",
+      "error",
+      "debug",
+      "log",
+    ]);
+
+    const svc = new CustomUiService(
+      customDataSpy as any,
+      customLoggerSpy as any,
+    );
+
+    const p1 = svc.ensureInitialized();
+    const p2 = svc.ensureInitialized();
+
+    expect(customDataSpy.getCustomUIs).toHaveBeenCalledTimes(1);
+
+    response$.next(mockCustomUIs);
+    response$.complete();
+    await Promise.all([p1, p2]);
+
+    expect(svc.isInitialized()).toBeTrue();
+    expect(svc.getCustomUIs().length).toBe(2);
+
+    await svc.ensureInitialized();
+    expect(customDataSpy.getCustomUIs).toHaveBeenCalledTimes(1);
+  });
+
+  it("should not cancel an in-flight ensureInitialized fetch when socketConnected$ emits true", async () => {
+    const socketSubject = new Subject<boolean>();
+    const response$ = new Subject<CustomUI[]>();
+    const customDataSpy = jasmine.createSpyObj("DataService", ["getCustomUIs"]);
+    customDataSpy.socketConnected$ = socketSubject.asObservable();
+    customDataSpy.getCustomUIs.and.returnValue(response$.asObservable());
+    const customLoggerSpy = jasmine.createSpyObj("LoggerService", [
+      "info",
+      "error",
+      "debug",
+      "log",
+    ]);
+
+    const svc = new CustomUiService(
+      customDataSpy as any,
+      customLoggerSpy as any,
+    );
+
+    const initPromise = svc.ensureInitialized();
+    expect(customDataSpy.getCustomUIs).toHaveBeenCalledTimes(1);
+
+    socketSubject.next(true);
+    expect(customDataSpy.getCustomUIs).toHaveBeenCalledTimes(1);
+
+    response$.next(mockCustomUIs);
+    response$.complete();
+    await initPromise;
+
+    expect(svc.isInitialized()).toBeTrue();
+    expect(svc.getCustomUIs().length).toBe(2);
+  });
+
+  it("should seed synchronously from window.opener snapshot when version matches and ignore version mismatch", () => {
+    const openerDescriptor = Object.getOwnPropertyDescriptor(window, "opener");
+    const openerDataSpy = jasmine.createSpyObj("DataService", ["getCustomUIs"]);
+    openerDataSpy.socketConnected$ = new Subject<boolean>().asObservable();
+    const openerLoggerSpy = jasmine.createSpyObj("LoggerService", [
+      "info",
+      "error",
+      "debug",
+      "log",
+    ]);
+
+    try {
+      Object.defineProperty(window, "opener", {
+        configurable: true,
+        value: {
+          __rcCustomUIs: {
+            version: CLIENT_VERSION_BUILD,
+            customUIs: mockCustomUIs,
+          },
+        },
+      });
+
+      const seededSvc = new CustomUiService(
+        openerDataSpy as any,
+        openerLoggerSpy as any,
+      );
+      expect(seededSvc.isInitialized()).toBeTrue();
+      expect(seededSvc.getCustomUI("custom-layout-1")?.name).toBe(
+        "My Custom Layout",
+      );
+
+      CustomUiService.clearSnapshot();
+      Object.defineProperty(window, "opener", {
+        configurable: true,
+        value: {
+          __rcCustomUIs: {
+            version: "stale-version",
+            customUIs: mockCustomUIs,
+          },
+        },
+      });
+
+      const unseededSvc = new CustomUiService(
+        openerDataSpy as any,
+        openerLoggerSpy as any,
+      );
+      expect(unseededSvc.isInitialized()).toBeFalse();
+      expect(unseededSvc.getCustomUIs()).toEqual([]);
+    } finally {
+      if (openerDescriptor) {
+        Object.defineProperty(window, "opener", openerDescriptor);
+      } else {
+        delete (window as any).opener;
+      }
+    }
+  });
+
+  it("should seed synchronously from sessionStorage snapshot on refresh and clear it on resetForDatabaseChange", async () => {
+    await service.initialize();
+    expect(window.sessionStorage.getItem("rc_custom_uis_snapshot")).toContain(
+      "custom-layout-1",
+    );
+
+    const refreshDataSpy = jasmine.createSpyObj("DataService", [
+      "getCustomUIs",
+    ]);
+    refreshDataSpy.socketConnected$ = new Subject<boolean>().asObservable();
+    const refreshLoggerSpy = jasmine.createSpyObj("LoggerService", [
+      "info",
+      "error",
+      "debug",
+      "log",
+    ]);
+
+    const refreshedSvc = new CustomUiService(
+      refreshDataSpy as any,
+      refreshLoggerSpy as any,
+    );
+    expect(refreshedSvc.isInitialized()).toBeTrue();
+    expect(refreshedSvc.getCustomUI("custom-layout-1")?.name).toBe(
+      "My Custom Layout",
+    );
+
+    refreshDataSpy.getCustomUIs.and.returnValue(of([]));
+    await refreshedSvc.resetForDatabaseChange();
+    expect(refreshedSvc.getCustomUIs()).toEqual([]);
+    expect(window.sessionStorage.getItem("rc_custom_uis_snapshot")).toBeNull();
+
+    const newDbUis: CustomUI[] = [
+      {
+        entity_id: "db2-ui",
+        name: "DB2 UI",
+        is_default: true,
+        layoutJson: "[]",
+      },
+    ];
+    refreshDataSpy.getCustomUIs.and.returnValue(of(newDbUis));
+    await refreshedSvc.resetForDatabaseChange();
+    expect(window.sessionStorage.getItem("rc_custom_uis_snapshot")).toContain(
+      "db2-ui",
+    );
+    expect(
+      window.sessionStorage.getItem("rc_custom_uis_snapshot"),
+    ).not.toContain("custom-layout-1");
   });
 });

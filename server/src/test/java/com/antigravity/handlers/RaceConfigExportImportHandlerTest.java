@@ -1,11 +1,13 @@
 package com.antigravity.handlers;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -156,7 +158,7 @@ public class RaceConfigExportImportHandlerTest {
   }
 
   @Test
-  public void testImportConfig_ConflictWithoutResolution_Returns409() throws Exception {
+  public void testImportConfig_DuplicateName_CreatesNewRaceWithUniqueName() throws Exception {
     Context ctx = mock(Context.class);
     Race existing =
         new Race.Builder()
@@ -173,16 +175,21 @@ public class RaceConfigExportImportHandlerTest {
             .build();
     String json = objectMapper.writeValueAsString(incoming);
     when(ctx.body()).thenReturn(json);
-    when(ctx.status(409)).thenReturn(ctx);
+    when(ctx.status(201)).thenReturn(ctx);
 
     handler.importConfig(ctx);
 
-    verify(ctx).status(409);
+    verify(ctx).status(201);
+    verify(mockRaceRepo, never()).replace(any(), any());
+    ArgumentCaptor<Race> captor = ArgumentCaptor.forClass(Race.class);
+    verify(mockRaceRepo).save(captor.capture());
+    assertEquals("GT3 Sprint (1)", captor.getValue().getName());
+    assertNotEquals("existing-1", captor.getValue().getEntityId());
   }
 
   @Test
-  public void testImportConfig_SameGlobalIdUnderAnotherName_Returns409() throws Exception {
-    // The file is a race setup this PC already has, renamed since (#1328).
+  public void testImportConfig_SameGlobalIdUnderAnotherName_CreatesNewRace() throws Exception {
+    // Importing an existing race always creates a new race with a fresh entity ID (#1328).
     String uid = "2ed6657d-e927-568b-95e1-2665a8aea6a2";
     Context ctx = mock(Context.class);
     Race existing =
@@ -200,15 +207,20 @@ public class RaceConfigExportImportHandlerTest {
             .withHeatRotationType(HeatRotationType.RoundRobin)
             .build();
     when(ctx.body()).thenReturn(objectMapper.writeValueAsString(incoming));
-    when(ctx.status(409)).thenReturn(ctx);
+    when(ctx.status(201)).thenReturn(ctx);
 
     handler.importConfig(ctx);
 
-    verify(ctx).status(409);
+    verify(ctx).status(201);
+    verify(mockRaceRepo, never()).replace(any(), any());
+    ArgumentCaptor<Race> captor = ArgumentCaptor.forClass(Race.class);
+    verify(mockRaceRepo).save(captor.capture());
+    assertEquals("GT3 Sprint", captor.getValue().getName());
+    assertNotEquals(uid, captor.getValue().getEntityId());
   }
 
   @Test
-  public void testImportConfig_ConflictWithOverwrite_ReplacesExisting() throws Exception {
+  public void testImportConfig_OverwriteResolution_StillCreatesNewRace() throws Exception {
     Context ctx = mock(Context.class);
     Race existing =
         new Race.Builder()
@@ -228,9 +240,11 @@ public class RaceConfigExportImportHandlerTest {
     handler.importConfig(ctx);
 
     verify(ctx).status(201);
+    verify(mockRaceRepo, never()).replace(any(), any());
     ArgumentCaptor<Race> captor = ArgumentCaptor.forClass(Race.class);
-    verify(mockRaceRepo).replace(eq("existing-1"), captor.capture());
-    assertEquals("existing-1", captor.getValue().getEntityId());
+    verify(mockRaceRepo).save(captor.capture());
+    assertNotEquals("existing-1", captor.getValue().getEntityId());
+    assertEquals("GT3 Sprint (1)", captor.getValue().getName());
     assertEquals(1.2, captor.getValue().getMinLapTime(), 0.001);
   }
 

@@ -22,6 +22,11 @@ import { DriverLabelManagerModalComponent } from "@app/components/shared/driver-
 import { DiffReviewController } from "@app/components/shared/editor-diff-review/diff-review.controller";
 import { EditorDiffBannerComponent } from "@app/components/shared/editor-diff-review/editor-diff-banner.component";
 import { EditorDiffFieldControlComponent } from "@app/components/shared/editor-diff-review/editor-diff-field-control.component";
+import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
@@ -48,21 +53,26 @@ import { TranslationService } from "@app/services/translation.service";
 import { getContrastColor } from "@app/utils/color.utils";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 import {
+  firstByName,
   getNextSelectionAfterDelete,
   isEntityNameUnique,
   mapToSelectItems,
+  showEmptyEditor,
 } from "@app/utils/editor-utils";
-import { naturalSortCompare } from "@app/utils/sorting.utils";
 
 import {
   areTeamsEqual,
   cloneTeam,
+  filterLabelsByIds,
   generateUniqueTeamName,
+  getAssignedTeamDrivers,
+  getAvailableTeamDrivers,
   getTeamEditorHelpSteps,
   getTeamUnsavedReasons,
   resolveTeamAvatarUrl,
 } from "./team-editor.helper";
 import { createTeamAssistantHelper } from "./team-editor-assistant.helper";
+import { TeamEditorCards } from "./team-editor-cards.helper";
 
 @Component({
   standalone: true,
@@ -70,8 +80,12 @@ import { createTeamAssistantHelper } from "./team-editor-assistant.helper";
   templateUrl: "./team-editor.component.html",
   styleUrls: ["./team-editor.component.css"],
   imports: [
+    EditorEmptyComponent,
     AutoSelectDefaultDirective,
     EditorTitleComponent,
+    EditorPanelToggleComponent,
+    EditorSectionComponent,
+    EditorSectionNavComponent,
     ImageSelectorComponent,
     FormsModule,
     CdkDropList,
@@ -161,6 +175,14 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   // Assets
   avatarAssets: any[] = [];
 
+  /** The left column folded into a rail. */
+  sidePanelCollapsed = false;
+  /** The section menu, which cards are open, and the cards' summaries. */
+  readonly cards: TeamEditorCards;
+  get nav(): EditorCardNav {
+    return this.cards.nav;
+  }
+
   // Connection Monitoring
   isConnectionLost = false;
   private connectionSubscription: Subscription | null = null;
@@ -180,6 +202,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     private logger: LoggerService,
     private navigationService: NavigationService,
   ) {
+    this.cards = new TeamEditorCards(this, this.translationService);
     this.undoManager = new UndoManager<Team>(
       {
         clonner: (t) => this.cloneTeam(t),
@@ -461,14 +484,14 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
           this.isEditMode = false;
           this.navigationService.setLastEditedId("team", foundLast.entity_id);
         } else if (this.allTeams.length > 0) {
-          this.selectTeam(this.allTeams[0]);
+          this.selectTeam(firstByName(this.allTeams)!);
           this.isEditMode = false;
           this.navigationService.setLastEditedId(
             "team",
-            this.allTeams[0].entity_id,
+            firstByName(this.allTeams)!.entity_id,
           );
         } else {
-          this.startNewTeam();
+          this.showEmpty();
         }
       }
     } else {
@@ -480,14 +503,14 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         this.selectTeam(found);
         this.isEditMode = false;
       } else if (this.allTeams.length > 0) {
-        this.selectTeam(this.allTeams[0]);
+        this.selectTeam(firstByName(this.allTeams)!);
         this.isEditMode = false;
         this.navigationService.setLastEditedId(
           "team",
-          this.allTeams[0].entity_id,
+          firstByName(this.allTeams)!.entity_id,
         );
       } else {
-        this.startNewTeam();
+        this.showEmpty();
       }
     }
 
@@ -571,6 +594,13 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
       this.startNewTeam();
     }
   }
+
+  get isEmpty(): boolean {
+    return !this.isLoading && !this.isSaving && this.allTeams.length === 0;
+  }
+
+  readonly showEmpty = () =>
+    showEmptyEditor(this, "selectedTeam", "selectedTeamId");
 
   startNewTeam() {
     this.isSaving = true;
@@ -669,7 +699,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
             replaceUrl: true,
           });
         } else {
-          this.startNewTeam();
+          this.showEmpty();
         }
         this.cdr.detectChanges();
       },
@@ -764,9 +794,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     }
   }
 
-  hasChanges(): boolean {
-    return this.isDirtyState();
-  }
+  hasChanges = (): boolean => this.isDirtyState();
 
   getUnsavedReasons(): string[] {
     return getTeamUnsavedReasons(
@@ -781,9 +809,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     return this.lifecycle.discardMessage;
   }
 
-  confirmDiscard(): Promise<boolean> {
-    return this.lifecycle.confirmDiscard();
-  }
+  confirmDiscard = (): Promise<boolean> => this.lifecycle.confirmDiscard();
 
   onConfirmDiscard() {
     this.lifecycle.onConfirmDiscard(() => {
@@ -791,7 +817,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         this.editingTeam = this.cloneTeam(this.originalTeam);
         this.undoManager.resetTracking(this.editingTeam);
       } else if (this.allTeams.length > 0) {
-        this.selectTeam(this.allTeams[0]);
+        this.selectTeam(firstByName(this.allTeams)!);
       }
       this.isEditMode = false;
     });
@@ -983,30 +1009,21 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   // Driver Membership Logic
   get assignedDrivers(): Driver[] {
-    if (!this.editingTeam) return [];
-    return this.editingTeam.driverIds
-      .map((id) => this.allDrivers.find((d) => d.entity_id === id))
-      .filter((d) => !!d) as Driver[];
+    return getAssignedTeamDrivers(this.editingTeam, this.allDrivers);
   }
 
   get availableDrivers(): Driver[] {
-    if (!this.allDrivers) return [];
-    return this.allDrivers
-      .filter((d) => !this.isDriverInTeam(d))
-      .sort((a, b) => naturalSortCompare(a.name, b.name));
+    return getAvailableTeamDrivers(this.editingTeam, this.allDrivers);
   }
 
   isDriverInTeam(driver: Driver): boolean {
-    if (!this.editingTeam) return false;
-    return this.editingTeam.driverIds.includes(driver.entity_id);
+    return !!this.editingTeam?.driverIds.includes(driver.entity_id);
   }
 
   addDriver(driver: Driver) {
-    if (!this.editingTeam) return;
-    if (!this.isDriverInTeam(driver)) {
-      this.editingTeam.driverIds.push(driver.entity_id);
-      this.captureState();
-    }
+    if (!this.editingTeam || this.isDriverInTeam(driver)) return;
+    this.editingTeam.driverIds.push(driver.entity_id);
+    this.captureState();
   }
 
   removeDriver(driver: Driver) {
@@ -1029,7 +1046,6 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   saveAsNew() {
     if (!this.editingTeam || this.isSaving) return;
-
     this.isSaving = true;
     this.editingTeam.name = this.generateUniqueName(
       this.editingTeam.name,
@@ -1043,31 +1059,26 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     this.updateTeam(true);
   }
 
-  generateUniqueName(baseName: string, forceSuffix: boolean = false): string {
-    return generateUniqueTeamName(baseName, this.allTeams, forceSuffix);
-  }
+  generateUniqueName = (b: string, force = false): string =>
+    generateUniqueTeamName(b, this.allTeams, force);
 
-  getAvatarUrl(url?: string): string {
-    return resolveTeamAvatarUrl(url, this.dataService);
-  }
+  getAvatarUrl = (u?: string): string =>
+    resolveTeamAvatarUrl(u, this.dataService);
 
-  openLabelManager() {
+  openLabelManager = (): void => {
     this.isLabelManagerOpen = true;
-  }
-
-  closeLabelManager() {
+  };
+  closeLabelManager = (): void => {
     this.isLabelManagerOpen = false;
-  }
-
-  onLabelsUpdated(labels: DriverLabel[]) {
+  };
+  onLabelsUpdated = (labels: DriverLabel[]): void => {
     this.allLabels = labels || [];
-  }
+  };
 
   onAssignedLabelsChange(assignedIds: string[]) {
-    if (this.editingTeam) {
-      this.editingTeam.labelIds = assignedIds;
-      this.captureState();
-    }
+    if (!this.editingTeam) return;
+    this.editingTeam.labelIds = assignedIds;
+    this.captureState();
   }
 
   unassignLabel(labelId: string) {
@@ -1078,27 +1089,16 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     this.captureState();
   }
 
-  getAssignedLabels(): DriverLabel[] {
-    if (!this.editingTeam || !this.editingTeam.labelIds) return [];
-    const ids = new Set(this.editingTeam.labelIds);
-    return this.allLabels.filter((l) => ids.has(l.entity_id));
-  }
+  getAssignedLabels = (): DriverLabel[] =>
+    filterLabelsByIds(this.editingTeam?.labelIds, this.allLabels);
 
-  getContrastColor(color: string | undefined): string {
-    return getContrastColor(color);
-  }
+  readonly getContrastColor = getContrastColor;
 
-  getDriverLabels(driver: Driver): DriverLabel[] {
-    if (!driver || !driver.labelIds) return [];
-    const ids = new Set(driver.labelIds);
-    return this.allLabels.filter((l) => ids.has(l.entity_id));
-  }
+  getDriverLabels = (driver: Driver): DriverLabel[] =>
+    filterLabelsByIds(driver?.labelIds, this.allLabels);
 
-  getHelpSteps(): GuideStep[] {
-    return getTeamEditorHelpSteps(this.translationService);
-  }
+  getHelpSteps = (): GuideStep[] =>
+    getTeamEditorHelpSteps(this.translationService, this.nav);
 
-  startHelp() {
-    this.helpService.startGuide(this.getHelpSteps());
-  }
+  startHelp = (): void => this.helpService.startGuide(this.getHelpSteps());
 }

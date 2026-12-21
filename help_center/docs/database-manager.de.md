@@ -6,22 +6,25 @@ Der **Datenbankmanager** ermöglicht das Organisieren, Sichern, Wiederherstellen
 
 ## Übersicht {: #overview }
 
-Der Datenbankmanager-Bildschirm ist in zwei Hauptbereiche unterteilt:
+Der Datenbankmanager-Bildschirm ist wie die Editoren aufgebaut:
 
-1. **Datenbankliste (Linke Seitenleiste)**: Zeigt alle verfügbaren Datenbankdateien an, die in Ihrem lokalen Anwendungsverzeichnis gespeichert sind. Die aktive Datenbank ist mit einem **AKTIV**-Kennzeichen versehen. Durch Auswählen einer Datenbank aus der Liste werden deren Details und Statistiken im rechten Bereich geladen.
-2. **Detailbereich (Rechte Seite)**: Zeigt umfassende Statistiken, Speichermetriken und die Aktivierungssteuerung für die aktuell ausgewählte Datenbank an.
+1. **Linke Spalte**: Der Name der ausgewählten Datenbank, die Liste **Gespeicherte Datenbanken** und ein Bereichsmenü. Die Liste zeigt alle Datenbankdateien in Ihrem lokalen Anwendungsverzeichnis; die aktive ist mit **Aktiv** gekennzeichnet. Klicken Sie auf eine Datenbank, um ihre Details rechts anzuzeigen. Ab sieben Datenbanken erscheint ein Filterfeld, und die Liste lässt sich wie das Bereichsmenü auf eine Zeile einklappen.
+2. **Karten (rechte Seite)**: Die ausgewählte Datenbank als Karten in der Gruppe **Datenbank**: **Status** (ob sie gerade verwendet wird, und die Umschaltung), **Inhalt** (Anzahl der Fahrer, Teams und mehr) und **Speicher** (Renndatensätze, gespeicherte Rennen und Dateigröße). Jede Karte zeigt in ihrer Kopfzeile eine einzeilige Zusammenfassung; ein Klick auf die Kopfzeile klappt sie auf oder zu.
 3. **Manager-Symbolleiste (Oberer Header)**: Bietet Aktionen zum Erstellen, Importieren, Exportieren, Duplizieren, Zurücksetzen oder Löschen von Datenbanken.
+
+Mit der Schaltfläche **«** oben in der linken Spalte klappen Sie diese zu einer schmalen Leiste ein; **»** holt sie zurück.
 
 ---
 
 ## Datenbankstatistiken {: #database-statistics }
 
-Wenn eine Datenbank aus der Liste ausgewählt wird, zeigt das Panel **Datenbankzusammenfassung** Echtzeitstatistiken und die Festplattenauslastung an:
+Wenn eine Datenbank aus der Liste ausgewählt wird, zeigen die Karten **Inhalt** und **Speicher** Echtzeitstatistiken und die Festplattenauslastung an:
 
 | Metrik | Beschreibung |
 | :--- | :--- |
 | **Fahrer** | Gesamtzahl der konfigurierten Fahrerprofile. |
 | **Teams** | Gesamtzahl der Rennteams. |
+| **Slotcars** | Gesamtzahl der Slotcars. |
 | **Strecken** | Gesamtzahl der Streckenkonfigurationen und Hardware-Setups. |
 | **Rennen** | Gesamtzahl der konfigurierten Rennformate und Durchgangsrotationen. |
 | **Veranstaltungen** | Gesamtzahl der mehrteiligen Veranstaltungen. |
@@ -35,15 +38,15 @@ Wenn eine Datenbank aus der Liste ausgewählt wird, zeigt das Panel **Datenbankz
 
 ## Datenbanken wechseln {: #switching-databases }
 
-Race Coordinator arbeitet jeweils mit einer aktiven Datenbank. Der Status der ausgewählten Datenbank wird direkt neben ihrem Namen im Header des Detailbereichs angezeigt:
+Race Coordinator arbeitet jeweils mit einer aktiven Datenbank. Der Status der ausgewählten Datenbank wird in der Karte **Status** angezeigt:
 
-- <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Aktive Datenbank (Grünes Häkchen)**: Kennzeichnet die Datenbank, die derzeit vom System für Zeitmessung, Rennbetrieb und Datenspeicherung verwendet wird.
-- <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Inaktive Datenbank (Graues Häkchen)**: Kennzeichnet eine alternative Datenbank, die derzeit nicht aktiv ist.
+- <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Aktiv**: Die Datenbank, die derzeit vom System für Zeitmessung, Rennbetrieb und Datenspeicherung verwendet wird.
+- <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Datenbank verwenden**: Erscheint bei einer Datenbank, die derzeit nicht aktiv ist.
 
 ### So wechseln Sie
 
-1. Klicken Sie in der linken Seitenleiste auf eine inaktive Datenbank.
-2. Klicken Sie im Detail-Header auf das **Graue Häkchen**.
+1. Klicken Sie in der Liste **Gespeicherte Datenbanken** auf eine inaktive Datenbank.
+2. Klicken Sie in der Karte **Status** auf **Datenbank verwenden**.
 3. Bestätigen Sie den Wechsel im Bestätigungsdialog.
 
 > [!WARNING]
@@ -65,7 +68,7 @@ So erstellen Sie eine neue Datenbank:
 
 So klonen Sie eine vorhandene Datenbank:
 
-1. Wählen Sie die zu kopierende Datenbank aus der Seitenleiste aus.
+1. Wählen Sie die zu kopierende Datenbank in der Liste **Gespeicherte Datenbanken** aus.
 2. Klicken Sie in der Symbolleiste auf die Schaltfläche **Kopieren** (<span class="material-icons" style="vertical-align: middle;">content_copy</span>).
 3. Geben Sie einen eindeutigen Namen für das Duplikat ein.
 4. Klicken Sie auf **OK**. Alle Fahrer, Strecken, Rennen, Meisterschaften, Assets und Verlaufsdatensätze werden in die neue Datenbankdatei kopiert.
@@ -76,7 +79,7 @@ So klonen Sie eine vorhandene Datenbank:
 
 So entfernen Sie eine Datenbank dauerhaft:
 
-1. Wählen Sie die zu löschende Datenbank aus der Seitenleiste aus.
+1. Wählen Sie die zu löschende Datenbank in der Liste **Gespeicherte Datenbanken** aus.
 2. Klicken Sie in der Symbolleiste auf die Schaltfläche **Löschen** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">delete</span>).
 3. Bestätigen Sie den Löschvorgang im modalen Dialog.
 

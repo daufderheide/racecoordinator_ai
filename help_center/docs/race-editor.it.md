@@ -47,6 +47,7 @@ Il menu nella colonna di sinistra, sotto il nome della gara, elenca le impostazi
 - Fai clic su una sezione per aprirla e andarci. La sezione che stai guardando è evidenziata, e la casella **Trova un'opzione** cerca tutte le opzioni di configurazione in ogni sezione per passare direttamente a qualsiasi impostazione corrispondente.
 - **Sì** o **No** accanto a Gruppi, Crash and Learn, alle sezioni del carburante e all'Ispezione tecnica indica se la funzione è attiva.
 - Il menu si chiude in un'unica barra **Sezioni** con la freccia a destra. La barra continua a indicare la sezione che stai guardando.
+- Il pulsante **«** in cima alla colonna di sinistra chiude l'intera colonna in una barra sottile, così le schede occupano tutta la larghezza; **»** la riapre. La scelta viene ricordata per ogni editor con un menu delle sezioni.
 
 ## Schede delle sezioni {: #section-cards }
 
@@ -411,7 +412,7 @@ La sezione **Gruppi** divide i piloti in gruppi di gara indipendenti (ad esempio
 
 ## Metodi di partenza {: #start-methods }
 
-Attiva **Bandiera gialla in movimento** per iniziare la fase di cautela con il pulsante principale, un pulsante di corsia, il widget Track Call o la barra spaziatrice. Il cronometro e il conteggio dei giri continuano. Usa il pulsante principale, il widget o la barra spaziatrice per tornare al verde. Usa **Pausa** nel menu della direzione di gara per interrompere l’alimentazione. La pista resta alimentata durante la cautela e i piloti rallentano da soli.
+Attiva **Bandiera gialla in movimento** per iniziare la fase di cautela con il pulsante principale, un pulsante di corsia, il widget Track Call o la barra spaziatrice. Il cronometro e il conteggio dei giri continuano. Usa il pulsante principale, il widget o la barra spaziatrice per tornare al verde. Usa **Pausa** nel menu Controllo gara per interrompere l’alimentazione. La pista resta alimentata durante la cautela e i piloti rallentano da soli.
 
 Alla fine della bandiera gialla, RC AI esegue prima un conto alla rovescia fino al verde. Il banner mostra i secondi rimanenti, le bandiere gialle restano e la manche continua. Imposta la durata in **Conto alla rovescia per il verde (s)**; con `0` si torna subito al verde. Una chiamata pista durante il conto alla rovescia mantiene la gialla.
 
@@ -568,4 +569,4 @@ La sezione **Immagini** configura tutte le grafiche della gara (bandiere, luci d
 
 ## Audio {: #media-audio }
 
-La sezione **Audio** configura gli effetti sonori di sistema, gli annunci vocali (TTS) e i set audio della gara. Le sostituzioni audio per singolo pilota specifiche per finestra si configurano nel layout tramite l'[Editor di layout](layout-editor.it.md#driver-audio).
+La sezione **Audio** configura gli effetti sonori di sistema, gli annunci vocali (TTS) e i set audio della gara. In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot audio della gara in una sola volta. Le sostituzioni audio per singolo pilota specifiche per finestra si configurano nel layout tramite l'[Editor di layout](layout-editor.it.md#driver-audio).

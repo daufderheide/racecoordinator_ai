@@ -1,6 +1,7 @@
 import { GuideStep } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 
+/** The tour of steps 1 and 2: who's available, and who's racing. */
 export function getDriverHelpSteps(
   translationService: TranslationService,
 ): GuideStep[] {
@@ -10,30 +11,35 @@ export function getDriverHelpSteps(
       content: translationService.translate("RDS_HELP_WELCOME_CONTENT"),
     },
     {
-      targetId: "available-drivers-section",
+      targetId: "rdl-driver-pool",
       title: translationService.translate("RDS_HELP_DRIVER_AVAILABLE_TITLE"),
-      content: translationService.translate(
-        "RDS_HELP_DRIVER_AVAILABLE_CONTENT",
-      ),
+      content: translationService.translate("RDS_HELP_STEPS_POOL_CONTENT"),
       position: "right",
     },
     {
-      targetId: "racing-drivers-section",
+      targetId: "rdl-racing-list",
       title: translationService.translate("RDS_HELP_DRIVER_RACING_TITLE"),
-      content: translationService.translate("RDS_HELP_DRIVER_RACING_CONTENT"),
+      content: translationService.translate("RDS_HELP_STEPS_RACING_CONTENT"),
       position: "right",
     },
   ];
 }
 
+/** The tour of step 3: the race, the season, Start / Demo, and the menu bar. */
 export function getRaceHelpSteps(
   translationService: TranslationService,
 ): GuideStep[] {
   return [
     {
-      targetId: "race-selection-section",
+      targetId: "rdl-race-box",
       title: translationService.translate("RDS_HELP_RACE_SEASON_TITLE"),
-      content: translationService.translate("RDS_HELP_RACE_SEASON_CONTENT"),
+      content: translationService.translate("RDS_HELP_STEPS_RACE_CONTENT"),
+      position: "left",
+    },
+    {
+      targetId: "rdl-season-box",
+      title: translationService.translate("RDS_HELP_STEPS_SEASON_TITLE"),
+      content: translationService.translate("RDS_HELP_STEPS_SEASON_CONTENT"),
       position: "left",
     },
     {

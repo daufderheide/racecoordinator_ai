@@ -15,9 +15,10 @@
     [disabledDelete]="isSaving || !editingLayout"
     [copyDisabledTooltipKey]="'LE_TOOLTIP_COPY_DISABLED'"
     [showImport]="true"
-    [disabledImport]="!isEditMode"
+    [disabledImport]="isEditMode || isSaving"
     [importTitleKey]="'UE_BTN_IMPORT_LAYOUT'"
     [showExport]="true"
+    [disabledExport]="!editingLayout || isSaving"
     [exportTitleKey]="'UE_BTN_EXPORT_LAYOUT'"
     [showReset]="true"
     [disabledReset]="!isEditMode"
@@ -392,7 +393,7 @@
             <div
               class="raceday-preview-scaler"
               [style.width.px]="getLayoutBaseWidth()"
-              [style.height.px]="getLayoutBaseHeight()"
+              [style.height.px]="getPreviewCanvasHeight()"
               [style.transform]="getPreviewScale()"
             >
               <app-default-raceday
@@ -418,6 +419,7 @@
                 (finishGrid)="finishGridSession()"
                 (deleteGrid)="onDeleteGrid($event)"
                 (gridBoundsChange)="onGridBoundsChange($event)"
+                (flowHeightChanged)="onFlowHeightChanged()"
               >
               </app-default-raceday>
             </div>
@@ -534,7 +536,7 @@
                       (keydown.enter)="$any($event.target).blur()"
                       min="0"
                       [max]="
-                        getLayoutBaseHeight() - currentSelectedWidget.height
+                        getLayoutEditableHeight() - currentSelectedWidget.height
                       "
                       autocomplete="off"
                     />
@@ -575,7 +577,7 @@
                       (change)="onWidgetHeightChange($event)"
                       (keydown.enter)="$any($event.target).blur()"
                       min="20"
-                      [max]="getLayoutBaseHeight()"
+                      [max]="getLayoutEditableHeight()"
                       autocomplete="off"
                     />
                   </div>
@@ -783,6 +785,7 @@
             [ttsContext]="previewTTSContext"
             (overrideChange)="onDriverAudioOverrideChange($event)"
             (resetAllOverrides)="onResetDriverAudioOverrides()"
+            (setAllOverridesToNone)="onSetAllDriverAudioOverridesToNone($event)"
           ></app-driver-audio-config>
         </div>
       </div>

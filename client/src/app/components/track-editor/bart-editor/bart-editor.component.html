@@ -4,32 +4,34 @@
     [id]="'bart-editor-' + interfaceIndex()"
   >
     <div class="config-section">
-      <div class="section-header" (click)="toggleSection('bart')">
-        <span class="expander-icon" [class.collapsed]="!sectionsExpanded.bart"
-          >▼</span
-        >
-        <h1>
-          {{ "BART_HEADER" | translate }}
-          <span class="interface-badge alpha-badge">ALPHA</span>
-        </h1>
-        <div class="spacer"></div>
-        <button
-          class="action-btn danger small"
-          [disabled]="!isEditMode()"
-          (click)="$event.stopPropagation(); onRemove()"
-          title="{{ 'BART_REMOVE_INTERFACE' | translate }}"
-        >
-          <span class="material-icons">delete</span>
-        </button>
-      </div>
+      @if (!embedded()) {
+        <div class="section-header" (click)="toggleSection('bart')">
+          <span class="expander-icon" [class.collapsed]="!sectionsExpanded.bart"
+            >▼</span
+          >
+          <h1>
+            {{ "BART_HEADER" | translate }}
+            <span class="interface-badge alpha-badge">ALPHA</span>
+          </h1>
+          <div class="spacer"></div>
+          <button
+            class="action-btn danger small"
+            [disabled]="!isEditMode()"
+            (click)="$event.stopPropagation(); onRemove()"
+            title="{{ 'BART_REMOVE_INTERFACE' | translate }}"
+          >
+            <span class="material-icons">delete</span>
+          </button>
+        </div>
+      }
 
-      @if (sectionsExpanded.bart) {
+      @if (embedded() || sectionsExpanded.bart) {
         <div class="section-content">
           <div class="sections-wrapper">
             <!-- Main Configuration Section -->
             <div
               class="config-section"
-              [id]="'bart-main-config-' + interfaceIndex()"
+              [id]="'bart-main-section-' + interfaceIndex()"
             >
               <div class="section-header" (click)="toggleSection('main')">
                 <span
@@ -127,11 +129,9 @@
                     </div>
 
                     <div class="board-preview">
-                      <img
-                        src="assets/images/policar.png"
-                        alt="Policar"
-                        class="board-image"
-                      />
+                      <div class="hw-art-frame">
+                        <app-hw-art kind="bart" size="card"></app-hw-art>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -141,7 +141,7 @@
             <!-- Read / Write Channel Sensor Configuration Section -->
             <div
               class="config-section"
-              [id]="'bart-rw-section-' + interfaceIndex()"
+              [id]="'bart-sensors-' + interfaceIndex()"
             >
               <div class="section-header" (click)="toggleSection('rw')">
                 <span

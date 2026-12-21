@@ -13,6 +13,7 @@
   ) {
     <div
       class="update-banner"
+      [class.beside-title]="!showSplash"
       [class.is-updating]="isUpdating"
       [class.is-error]="isUpdateErrorVisible"
     >
@@ -213,71 +214,118 @@
 
   <!-- Server Config Modal -->
   @if (showServerConfig) {
-    <div class="modal-backdrop"></div>
-  }
-  @if (showServerConfig) {
-    <div class="server-config-modal">
-      <h3>{{ "RDS_SERVER_CONFIG_TITLE" | translate }}</h3>
-      <div class="form-group">
-        <label>{{ "RDS_LABEL_IP" | translate }}</label>
-        <input
-          type="text"
-          [(ngModel)]="tempServerIp"
-          autocomplete="off"
-          data-dashlane-ignore="true"
-          data-1p-ignore="true"
-          data-lpignore="true"
-          data-bwignore="true"
-          data-form-type="other"
-        />
-      </div>
-      <div class="form-group">
-        <label>{{ "RDS_LABEL_PORT" | translate }}</label>
-        <input
-          type="number"
-          [(ngModel)]="tempServerPort"
-          autocomplete="off"
-          data-dashlane-ignore="true"
-          data-1p-ignore="true"
-          data-lpignore="true"
-          data-bwignore="true"
-          data-form-type="other"
-        />
-      </div>
-      <div class="form-group">
-        <label>{{ "RDS_LABEL_PASSWORD" | translate }}</label>
-        <div class="password-input-wrapper">
-          <input
-            [type]="showPassword ? 'text' : 'password'"
-            [(ngModel)]="directorPassword"
-            [disabled]="authService.currentRole === Role.DIRECTOR"
-            [title]="
-              authService.currentRole === Role.DIRECTOR
-                ? ('RDS_PASSWORD_DISABLED_ALREADY_AUTH' | translate)
-                : ''
-            "
-          />
-          @if (authService.currentRole === Role.ADMIN) {
-            <button
-              type="button"
-              class="toggle-password-btn"
-              (click)="showPassword = !showPassword"
-              [title]="showPassword ? 'Hide password' : 'Show password'"
-            >
-              <span class="material-icons">
-                {{ showPassword ? "visibility_off" : "visibility" }}
-              </span>
-            </button>
-          }
+    <div class="rc-dialog-backdrop rc-dialog-top modal-backdrop">
+      <div
+        class="rc-dialog server-config-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="server-config-title"
+      >
+        <div class="rc-dialog-header">
+          <span class="rc-dialog-icon" aria-hidden="true">
+            <span class="material-icons">dns</span>
+          </span>
+          <div class="rc-dialog-titles">
+            <h2 class="rc-dialog-title" id="server-config-title">
+              {{ "RDS_SERVER_CONFIG_TITLE" | translate }}
+            </h2>
+            <p class="rc-dialog-subtitle">
+              {{ "RDS_SERVER_CONFIG_SUBTITLE" | translate }}
+            </p>
+          </div>
+          <button
+            type="button"
+            class="rc-dialog-close"
+            [attr.aria-label]="'COMMON_CLOSE' | translate"
+            (click)="toggleServerConfig()"
+          >
+            <span class="material-icons">close</span>
+          </button>
         </div>
-      </div>
-      <div class="actions">
-        <button (click)="saveServerConfig()">
-          {{ "RDS_BTN_SAVE_RETRY" | translate }}
-        </button>
-        <button (click)="toggleServerConfig()">
-          {{ "RDS_BTN_CANCEL" | translate }}
-        </button>
+        <div class="rc-dialog-body">
+          <div class="rc-dialog-field form-group">
+            <label class="rc-dialog-label" for="server-config-ip">{{
+              "RDS_LABEL_IP" | translate
+            }}</label>
+            <input
+              id="server-config-ip"
+              class="rc-dialog-input"
+              type="text"
+              [(ngModel)]="tempServerIp"
+              autocomplete="off"
+              data-dashlane-ignore="true"
+              data-1p-ignore="true"
+              data-lpignore="true"
+              data-bwignore="true"
+              data-form-type="other"
+            />
+          </div>
+          <div class="rc-dialog-field form-group">
+            <label class="rc-dialog-label" for="server-config-port">{{
+              "RDS_LABEL_PORT" | translate
+            }}</label>
+            <input
+              id="server-config-port"
+              class="rc-dialog-input"
+              type="number"
+              [(ngModel)]="tempServerPort"
+              autocomplete="off"
+              data-dashlane-ignore="true"
+              data-1p-ignore="true"
+              data-lpignore="true"
+              data-bwignore="true"
+              data-form-type="other"
+            />
+          </div>
+          <div class="rc-dialog-field form-group">
+            <label class="rc-dialog-label" for="server-config-password">{{
+              "RDS_LABEL_PASSWORD" | translate
+            }}</label>
+            <div class="rc-dialog-input-wrap password-input-wrapper">
+              <input
+                id="server-config-password"
+                class="rc-dialog-input"
+                [type]="showPassword ? 'text' : 'password'"
+                [(ngModel)]="directorPassword"
+                [disabled]="authService.currentRole === Role.DIRECTOR"
+                [title]="
+                  authService.currentRole === Role.DIRECTOR
+                    ? ('RDS_PASSWORD_DISABLED_ALREADY_AUTH' | translate)
+                    : ''
+                "
+              />
+              @if (authService.currentRole === Role.ADMIN) {
+                <button
+                  type="button"
+                  class="rc-dialog-input-btn toggle-password-btn"
+                  (click)="showPassword = !showPassword"
+                  [title]="showPassword ? 'Hide password' : 'Show password'"
+                >
+                  <span class="material-icons">
+                    {{ showPassword ? "visibility_off" : "visibility" }}
+                  </span>
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+        <div class="rc-dialog-footer actions">
+          <div class="rc-dialog-spacer"></div>
+          <button
+            type="button"
+            class="rc-dialog-btn"
+            (click)="toggleServerConfig()"
+          >
+            {{ "RDS_BTN_CANCEL" | translate }}
+          </button>
+          <button
+            type="button"
+            class="rc-dialog-btn primary"
+            (click)="saveServerConfig()"
+          >
+            {{ "RDS_BTN_SAVE_RETRY" | translate }}
+          </button>
+        </div>
       </div>
     </div>
   }

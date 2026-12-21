@@ -151,7 +151,7 @@ export const routes: Routes = [
     canActivate: [AuthGuard],
     canDeactivate: [DirtyCheckGuard],
     runGuardsAndResolvers: "always",
-    title: "Slotcar Editor",
+    title: "Slot Car Editor",
     data: { animation: "CarEditorPage" },
   },
   {
@@ -345,6 +345,15 @@ export const routes: Routes = [
       ),
     title: racedayTitleResolver,
     data: { animation: "EloRankingsPage", windowRole: "elo-rankings" },
+  },
+  {
+    path: "race-history",
+    loadComponent: () =>
+      import("@app/components/race-history/race-history.component").then(
+        (m) => m.RaceHistoryComponent,
+      ),
+    title: "Race History",
+    data: { animation: "RaceHistoryPage" },
   },
   {
     path: "elo-explorer",

@@ -8,8 +8,8 @@ El **Editor de Diseños** proporciona una interfaz de lienzo dedicada a pantalla
 
 Se puede acceder al Editor de Diseños desde varias ubicaciones de la aplicación:
 
-- **Barra de menú de Configuración de Día de Carrera**: Seleccione **Administrar > Diseños** (`/layout-editor` o `/layout-manager`).
-- **Menú de administración de jornada**: Seleccione **Administrar > Editor de Diseños** (`/layout-editor`). Navegar durante una carrera activa preserva la conexión y el estado.
+- **Barra de herramientas de Configuración de Día de Carrera**: Seleccione **Personalización > Editor de diseños** (`/layout-editor` o `/layout-manager`).
+- **Menú Personalización de jornada**: Seleccione **Personalización > Editor de diseños** (`/layout-editor`). Navegar durante una carrera activa preserva la conexión y el estado.
 - **Editor de Interfaz**: Haga clic en **Abrir Editor de Diseños** desde la sección de Diseños de UI en el Editor de Interfaz (`/ui-editor`).
 
 ### Ciclo de Vida del Modo de Solo Lectura y Edición
@@ -20,7 +20,7 @@ Se puede acceder al Editor de Diseños desde varias ubicaciones de la aplicació
 - **Descartar Cambios**: Al salir o navegar hacia otra página con cambios no guardados, se muestra el modal estándar de confirmación de descarte, protegiendo contra la pérdida de datos.
 - **Deshacer / Rehacer**: Totalmente integrado con los controles estándar (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> y <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
-Todas las ventanas secundarias integradas (**Resultados de Manga**, **Resultados de Carrera**, **Resultados de Temporada**, **Resultados de Predicción**, **Clasificación ELO** y **Resultados del Piloto**) son diseños editables creados con widgets elementales (tablas, gráficos de líneas/barras, selector de manga, filtros ELO, banners de estado, etiquetas y botones de acción). Configure las entradas del menú Ventanas y sus diseños personalizados directamente en el widget **Barra de Menú**.
+Todas las ventanas secundarias integradas (**Resultados de Manga**, **Resultados de Carrera**, **Resultados de Temporada**, **Resultados de Predicción**, **Clasificación ELO** y **Resultados del Piloto**) son diseños editables creados con widgets elementales (tablas, gráficos de líneas/barras, selector de manga, filtros ELO, banners de estado, etiquetas y botones de acción). Configure las entradas del menú Ver y sus diseños personalizados directamente en el widget **Barra de Menú**.
 
 ---
 
@@ -118,8 +118,8 @@ Race Coordinator AI incluye una completa gama de widgets integrados:
    - **Propósito**: Muestra metadatos dinámicos de la carrera (Nombre de Carrera, Manga Actual, Nombre de Pista, Evento y Temporada).
    - **Opciones de Configuración**: **Info de Manga** y **Nombre de Carrera** permiten mostrar u ocultar (**Mostrar etiqueta**) y personalizar (**Texto de la etiqueta**) el prefijo en **Contenido**, además de fuente, tamaño, estilo, alineación y colores.
 9. **Widget de Barra de Menú**:
-   - **Propósito**: Barra de menú superior del día de carrera para gestión de archivos, controles del director de carrera, editores, opciones, ventanas secundarias y ayuda.
-   - **Opciones de Configuración**: Activar o desactivar la visibilidad de **Archivo**, **Director de Carrera**, **Administrar**, **Opciones** y **Ventanas** en **Contenido** (todas activadas por defecto; **Ayuda** siempre se muestra y no se puede eliminar), además de tipografía del texto del menú, colores, fondo, borde (incluido **Brillo del borde**) y opciones de diseño.
+   - **Propósito**: Barra de menú superior del día de carrera: **Inicio** (volver a la preparación, guardar, exportar, historial), **Control de carrera** (controles de manga, alimentación de pista, correcciones), **Ver** (ventanas secundarias), **Personalización** (editores), **Configuración** (idioma) y **Ayuda**. Una insignia a la derecha muestra quién ha iniciado sesión (Espectador, Director de Carrera o Admin); haga clic en ella para iniciar o cerrar sesión.
+   - **Opciones de Configuración**: Activar o desactivar la visibilidad de **Inicio**, **Control de carrera**, **Ver**, **Personalización** y **Configuración** en **Contenido** (todas activadas por defecto; **Ayuda** siempre se muestra y no se puede eliminar), además de tipografía del texto del menú, colores, fondo, borde (incluido **Brillo del borde**) y opciones de diseño.
 10. **Próximas Mangas (Siguiente Manga y En Espera)**:
     - **Propósito**: Informa a los pilotos sobre la alineación de la próxima manga y rotaciones de carriles.
     - **Opciones de Configuración**: **Siguiente Manga** permite mostrar u ocultar (**Mostrar título**) y personalizar (**Texto del título**) el encabezado en **Contenido**, además de brillo del título, sombreado de filas, contraste de filas alternas y tipografía. Tanto **Siguiente Manga** como **En Espera** admiten **Espaciado de filas** configurable en **Diseño** (**Auto**, **Compacto** o **Personalizado** con **Separación de filas** y **Relleno de fila** en píxeles).
@@ -132,15 +132,18 @@ Race Coordinator AI incluye una completa gama de widgets integrados:
 13. **Widget Indicador de Vuelta Mínima**:
     - **Propósito**: Muestra un indicador cuando un piloto activa un evento de tiempo mínimo de vuelta durante la manga, permaneciendo visible hasta que complete su siguiente vuelta válida. Compatible con widgets independientes, columnas de tabla y recuadros (insets).
     - **Opciones de Configuración**: Modo de visualización (**Texto estático** con texto personalizable, tipografía y color de texto, o **Imagen de recurso** seleccionada de su biblioteca de imágenes), asignación de carril, color de fondo (con herencia opcional del color del carril), bordes y ubicación en recuadros (insets).
-14. **Widget de Reloj (Clock)**:
+14. **Widget Indicador de Salida en Falso**:
+    - **Propósito**: Muestra un indicador cuando un piloto provoca una salida en falso, permaneciendo visible hasta que complete su siguiente vuelta válida o comience una nueva manga. Compatible con widgets independientes, columnas de tabla y recuadros (insets).
+    - **Opciones de Configuración**: Modo de visualización (**Texto estático** con texto personalizable, tipografía y color de texto, o **Imagen de recurso** seleccionada de su biblioteca de imágenes), asignación de carril, color de fondo (con herencia opcional del color del carril), bordes y ubicación en recuadros (insets).
+15. **Widget de Reloj (Clock)**:
     - **Propósito**: Muestra la hora local del PC (o cualquier zona horaria IANA) en modo digital, analógico o combinado.
     - **Opciones de Configuración**: Estilo (**Digital**, **Analógico** o **Ambos** apilado, lado a lado o dentro de la esfera), formato de 12/24 horas o automático, segundos, cero inicial, AM/PM, separador parpadeante o personalizado, dígitos de ancho fijo, brillo de dígitos, visualización opcional de fecha (arriba, abajo o en línea con formatos predefinidos o patrón personalizado), etiqueta de zona horaria, estilos de esfera analógica (*Clásico*, *Moderno*, *Ferroviario suizo*, *Cronógrafo de automovilismo*, *Retro vintage*), forma de esfera, números, marcas, estilos de manecillas, movimiento de salto o barrido continuo, y tipografía y colores independientes para cada parte.
 
-15. **Gráficos, Analítica y Widgets Elementales de Ventana**:
+16. **Gráficos, Analítica y Widgets Elementales de Ventana**:
     - **Gráfico de Líneas de Carrera (`race-line-graph`)**, **Gráfico de Barras por Vuelta (`lap-bar-chart`)**, **Historial ELO (`elo-history-graph`)**, **Récords de Pista (`track-records`)**, **Detalles de Carril (`heat-expanders`)**, **Resultados del Piloto (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Selector de Manga (`heat-selector`)**, **Filtros ELO (`elo-filter-bar`)**, **Banner de Estado (`status-banner`)**, **Desglose de Carreras (`season-race-breakdown`)**, **Enfrentamientos ELO (`elo-matchups`)**, **Tabla ELO (`elo-table`)** y **Tabla de Predicciones (`prediction-table`)** (incluyendo récords globales y por carril).
-    - Las cuadrículas admiten **Nombre del Coche (`car.name`)**, **Origen de Manga**, **Acción al Clicar Fila** (*Abrir Resultados del Piloto*) y **Expandir con el contenido (empujar página)** en cuadrículas verticales y tablas de resultados (activado en Resultados, Temporada, Predicciones y ELO para desplazar toda la página con una sola barra); la **Barra de Menú** permite configurar entradas personalizadas del menú **Ventanas**.
+    - Las cuadrículas admiten **Nombre del Coche (`car.name`)**, **Origen de Manga**, **Acción al Clicar Fila** (*Abrir Resultados del Piloto*) y **Expandir con el contenido (empujar página)** en cuadrículas verticales y tablas de resultados (activado en Resultados, Temporada, Predicciones y ELO para desplazar toda la página con una sola barra); la **Barra de Menú** permite configurar **Entradas del menú Ver** personalizadas.
 
-16. **Widget Indicador de Última Vuelta (Datos de Serie y Generales)**:
+17. **Widget Indicador de Última Vuelta (Datos de Serie y Generales)**:
     - **Propósito**: Muestra una flecha direccional verde o roja que compara el tiempo de la última vuelta de un piloto con una métrica de referencia configurable (promedio personal, mediana, vuelta anterior, mejor vuelta personal, tiempos del líder de serie o general, récords de carril/pista o un tiempo objetivo personalizado). Disponible en **Datos de Serie** (`lastLapTimeIndicator`) y **Datos Generales de Carrera** (`overallLastLapTimeIndicator`), compatible con tarjetas independientes, columnas de cuadrícula, `lane-view` y recuadros (insets).
     - **Opciones de Configuración**: **Métrica de Comparación**, **Tiempo Objetivo (s)** (para referencia personalizada), **Dirección de Flecha** (**Verde Arriba / Rojo Abajo** o **Verde Abajo / Rojo Arriba**), vinculación, alineación y bordes.
 
@@ -171,4 +174,5 @@ Por defecto, cada piloto usa los sonidos configurados en el [Editor de pilotos](
 
 - **Herencia por defecto**: Todas las ranuras están desmarcadas de inicio y heredan el perfil de cada piloto.
 - **Anulación por ranura**: En modo de edición, active cualquier ranura para asignar un sonido predefinido, recurso subido, texto a voz (TTS) o **Ninguno** (silenciar).
+- **Establecer todo en Ninguno**: En el modo de edición, haga clic en **Establecer todo en Ninguno** para anular y silenciar todas las ranuras de audio del piloto de este diseño en un solo paso. Use **Deshacer** para restaurar las anulaciones anteriores.
 - **Restablecer**: Use **Restablecer todo** para volver a heredar los perfiles de los pilotos.

@@ -38,7 +38,7 @@ Los directores de carrera pueden ajustar manualmente el recuento de vueltas y lo
 
 ### Cómo abrir el diálogo de ajuste
 - **Clic en celda**: Haga clic izquierdo en cualquier celda o tarjeta de **Vueltas** (`lapCount`, `physicalLapCount`) o **Tiempo Total** (`totalTime`, `overallTotalTime`) para ese carril.
-- **Menú del Director de Carrera**: Abra el **Menú del Director de Carrera** y seleccione **Ajustar secciones de vuelta/tiempo** para modificar cualquier piloto en cualquier manga actual, previa o no iniciada en lote.
+- **Menú Control de carrera**: Abra el menú **Control de carrera** y seleccione **Ajustar secciones de vuelta/tiempo** para modificar cualquier piloto en cualquier manga actual, previa o no iniciada en lote.
 - **Pantallas de Resultados**: También accesible desde las pantallas de **Resultados de Manga** y **Resultados de Carrera** para editar mangas ya disputadas.
 
 ### Atajos rápidos (Vueltas)
