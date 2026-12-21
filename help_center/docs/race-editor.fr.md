@@ -564,4 +564,14 @@ La section **Images** configure tous les visuels de la course (drapeaux, feux de
 
 ## Audio {: #media-audio }
 
-La section **Audio** configure les effets sonores système, annonces vocales (TTS) et ensembles audio de la course. En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les emplacements audio de la course en une seule fois. Les remplacements audio par pilote propres à une fenêtre se configurent dans sa disposition via l'[Éditeur de disposition](layout-editor.fr.md#driver-audio).
+La section **Audio** configure les effets sonores système, annonces vocales (TTS) et ensembles audio de la course. En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les emplacements audio de la course en une seule fois.
+
+---
+
+## Remplacements audio du pilote {: #media-driver-audio }
+
+La section **Remplacements audio du pilote** propose les mêmes options de remplacement audio par événement (tours, records, changements de leader, pénalités, carburant, dérive) que l'[Éditeur de disposition](layout-editor.fr.md#driver-audio), appliquées à cette course :
+
+- **Héritage par défaut** : Les emplacements vides héritent du profil configuré dans l'[Éditeur de pilotes](driver-editor.fr.md).
+- **Priorité (`Pilote < Course < Disposition`)** : Les remplacements de la course s'appliquent à la disposition ouverte et aux fenêtres secondaires, sauf si la disposition définit explicitement le même emplacement (elle est alors prioritaire par emplacement).
+- **Actions groupées** : En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les emplacements du pilote ou **Tout réinitialiser** pour revenir aux profils individuels.

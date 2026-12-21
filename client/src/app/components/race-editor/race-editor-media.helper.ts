@@ -1,3 +1,9 @@
+import {
+  normalizeDriverAudioOverrides,
+  resetTargetDriverAudioOverrides,
+  setAllTargetDriverAudioOverridesToNone,
+  updateTargetDriverAudioOverride,
+} from "@app/components/shared/driver-audio-config/driver-audio-overrides.helper";
 import { DataService } from "@app/data.service";
 import { AudioConfig } from "@app/models/driver";
 import {
@@ -382,23 +388,48 @@ export function handleSetAllAudioToNone(host: any): void {
   }
 }
 
-/** Copies the active race's image and audio slots to the media clipboard. */
+/** Applies or removes a race-level driver audio override and captures undo state. */
+export function handleRaceDriverAudioOverrideChange(
+  host: any,
+  event: { key: string; config: AudioConfig | null },
+): void {
+  updateTargetDriverAudioOverride(host, host.editingRace, event);
+}
+
+/** Clears all race-level driver audio overrides and captures undo state. */
+export function handleResetRaceDriverAudioOverrides(host: any): void {
+  resetTargetDriverAudioOverrides(host, host.editingRace);
+}
+
+/** Sets all race-level driver audio overrides to "none" and captures undo state. */
+export function handleSetAllRaceDriverAudioOverridesToNone(
+  host: any,
+  overrides: Record<string, AudioConfig>,
+): void {
+  setAllTargetDriverAudioOverridesToNone(host, host.editingRace, overrides);
+}
+
+/** Copies the active race's image, audio, and driver audio override slots to the media clipboard. */
 export function handleCopyRaceMedia(host: any): void {
   if (!host.editingRace) return;
   host.mediaClipboard.copy({
     slots: host.editingRace.slots,
     audio_slots: host.editingRace.audio_slots,
+    driver_audio_overrides: host.editingRace.driver_audio_overrides,
   });
   host.cdr.markForCheck();
 }
 
-/** Pastes copied image and audio slots from the media clipboard onto the active race. */
+/** Pastes copied image, audio, and driver audio override slots from the media clipboard onto the active race. */
 export function handlePasteRaceMedia(host: any): void {
   if (!host.isEditMode || !host.editingRace) return;
   const copied = host.mediaClipboard.getCopied();
   if (!copied) return;
   host.editingRace.slots = normalizeRaceSlots(copied.slots);
   host.editingRace.audio_slots = normalizeRaceAudioSlots(copied.audio_slots);
+  host.editingRace.driver_audio_overrides = normalizeDriverAudioOverrides(
+    copied.driver_audio_overrides,
+  );
   host.captureState();
   host.cdr.markForCheck();
 }

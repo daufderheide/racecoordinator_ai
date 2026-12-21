@@ -172,7 +172,7 @@ Cada layout armazena seu próprio fundo de forma independente. No **Modo de edi�
 
 Por padrão, cada piloto usa os sons configurados no [Editor de pilotos](driver-editor.pt.md). Cada layout possui o botão **Substituições de áudio do piloto** (<span class="material-icons">graphic_eq</span>) na barra de controles para substituir eventos de áudio quando esse layout está ativo (por exemplo, narração por voz na **Estação do Piloto**).
 
-- **Herança padrão**: Todos os espaços desmarcados herdam o perfil de cada piloto.
+- **Herança padrão**: Todos os espaços desmarcados herdam eventuais substituições definidas no [Editor de corridas](race-editor.pt.md#media-driver-audio) ou, caso contrário, o perfil de cada piloto. Quando definidas no layout, elas têm prioridade por espaço sobre as substituições da corrida.
 - **Substituição por espaço**: No modo de edição, ative qualquer espaço para escolher um som predefinido, arquivo de áudio, texto para fala (TTS) ou **Nenhum** (silenciar).
 - **Definir tudo como Nenhum**: No modo de edição, clique em **Definir tudo como Nenhum** para substituir e silenciar todos os slots de áudio do piloto para este layout em uma única etapa. Use **Desfazer** para restaurar as substituições anteriores.
 - **Redefinir tudo**: Limpe todas as substituições para voltar aos perfis dos pilotos.

@@ -1,3 +1,4 @@
+import { normalizeDriverAudioOverrides } from "@app/components/shared/driver-audio-config/driver-audio-overrides.helper";
 import { RaceConverter } from "@app/converters/race.converter";
 import { CustomUI } from "@app/models/custom-ui";
 import { FuelUsageType, OutOfFuelAction } from "@app/models/fuel_options";
@@ -273,6 +274,9 @@ export class RaceEditorNormalizationHelper {
       layout_id: race.layout_id || race.layoutId || "",
       slots: normalizeRaceSlots(race.slots),
       audio_slots: normalizeRaceAudioSlots(race.audio_slots || race.audioSlots),
+      driver_audio_overrides: normalizeDriverAudioOverrides(
+        race.driver_audio_overrides || race.driverAudioOverrides,
+      ),
       step_up: Number(race.step_up ?? race.stepUp ?? 0),
       ...this.normalizeRaceFlags(race),
       ...this.normalizeRacingYellow(race),
@@ -406,6 +410,7 @@ export class RaceEditorNormalizationHelper {
       layout_id: layoutId,
       slots: normalizeRaceSlots(),
       audio_slots: normalizeRaceAudioSlots(),
+      driver_audio_overrides: {},
       step_up: 0,
       driver_lane_selection: false,
       racing_yellow_enabled: false,
@@ -486,6 +491,9 @@ export class RaceEditorNormalizationHelper {
     payload.slots = normalizeRaceSlots(race.slots);
     payload.audio_slots = normalizeRaceAudioSlots(
       race.audio_slots || race.audioSlots,
+    );
+    payload.driver_audio_overrides = normalizeDriverAudioOverrides(
+      race.driver_audio_overrides || race.driverAudioOverrides,
     );
     if (payload.heat_scoring) {
       const allowFinish =

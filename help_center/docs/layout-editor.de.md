@@ -172,7 +172,7 @@ Jedes Layout verwaltet seinen eigenen Hintergrund unabhängig. Klicken Sie im **
 
 Im Standardbetrieb verwendet jeder Fahrer die im [Fahrer-Editor](driver-editor.de.md) konfigurierten Sounds. Jedes Layout bietet in der Steuerungsleiste die Schaltfläche **Fahrer-Audio-Überschreibungen** (<span class="material-icons">graphic_eq</span>), um fahrerspezifische Audioereignisse für dieses Layout gezielt zu überschreiben (z. B. Sprachansagen auf einem **Fahrerstand**-Layout, während der Hauptbildschirm Signaltöne abspielt).
 
-- **Standardmäßig Vererbung**: Standardmäßig erbt jeder Slot das individuelle Profil des jeweiligen Fahrers.
+- **Standardmäßig Vererbung**: Standardmäßig erbt jeder Slot etwaige Überschreibungen aus dem [Renn-Editor](race-editor.de.md#media-driver-audio) und andernfalls das individuelle Profil des jeweiligen Fahrers. Gesetzte Layout-Überschreibungen haben pro Slot Vorrang vor Renn-Überschreibungen.
 - **Slot-Überschreibung**: Aktivieren Sie im Bearbeitungsmodus beliebige Slots für Preset-Sounds, hochgeladene Audio-Assets, Sprachansagen (Text-to-Speech) oder **Keine** (Stumm).
 - **Alle auf „Keine“ setzen**: Klicken Sie im Bearbeitungsmodus auf **Alle auf „Keine“ setzen**, um alle Fahrer-Audio-Slots für dieses Layout in einem Schritt stummzuschalten. Mit **Rückgängig** stellen Sie die vorherigen Überschreibungen wieder her.
 - **Alle zurücksetzen**: Mit **Alle Überschreibungen zurücksetzen** erben wieder alle Slots die Fahrerprofile.

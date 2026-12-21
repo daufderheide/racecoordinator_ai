@@ -1488,6 +1488,44 @@ describe("playSound Utility", () => {
       // Original driver is not mutated
       expect(driver.lapAudio.url).toBe("beep.wav");
     });
+
+    it("should apply driver < race < layout override precedence per key", () => {
+      const driver = {
+        name: "Alice",
+        lapAudio: { type: "preset", url: "driver_beep.wav" },
+        bestLapAudio: { type: "preset", url: "driver_best.wav" },
+        penaltyAudio: { type: "preset", url: "driver_penalty.wav" },
+      };
+      const race = {
+        entity_id: "race-1",
+        name: "Grand Prix",
+        driver_audio_overrides: {
+          lapAudio: { type: "tts" as const, text: "Race lap {driver.name}" },
+          bestLapAudio: { type: "preset" as const, url: "race_best.wav" },
+        },
+      };
+      const layout = {
+        entity_id: "layout-1",
+        name: "Layout",
+        driver_audio_overrides: {
+          bestLapAudio: { type: "tts" as const, text: "Layout best!" },
+        },
+      };
+
+      const effective = getEffectiveDriver(driver, layout as any, race as any);
+      expect(effective.lapAudio).toEqual({
+        type: "tts",
+        text: "Race lap {driver.name}",
+      });
+      expect(effective.bestLapAudio).toEqual({
+        type: "tts",
+        text: "Layout best!",
+      });
+      expect(effective.penaltyAudio).toEqual({
+        type: "preset",
+        url: "driver_penalty.wav",
+      });
+    });
   });
 
   describe("getDefaultAudioName", () => {

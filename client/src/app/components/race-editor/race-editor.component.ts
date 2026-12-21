@@ -18,6 +18,7 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { DriverAudioOverridesComponent } from "@app/components/shared/driver-audio-config/driver-audio-overrides.component";
 import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
@@ -89,8 +90,11 @@ import {
   handleCopyRaceMedia,
   handlePasteRaceMedia,
   handleRaceAudioChanged,
+  handleRaceDriverAudioOverrideChange,
   handleRaceSlotChanged,
+  handleResetRaceDriverAudioOverrides,
   handleSetAllAudioToNone,
+  handleSetAllRaceDriverAudioOverridesToNone,
   RACE_AUDIO_SLOT_DEFS,
   RACE_FLAG_SLOT_DEFS,
   RACE_FUEL_GAUGE_SLOT_DEF,
@@ -136,6 +140,7 @@ import {
     ConfirmationModalComponent,
     CustomSelectComponent,
     CustomOptionComponent,
+    DriverAudioOverridesComponent,
   ],
 })
 export class RaceEditorComponent
@@ -660,6 +665,23 @@ export class RaceEditorComponent
 
   onSetAllAudioToNone(): void {
     handleSetAllAudioToNone(this);
+  }
+
+  onRaceDriverAudioOverrideChange(event: {
+    key: string;
+    config: AudioConfig | null;
+  }): void {
+    handleRaceDriverAudioOverrideChange(this, event);
+  }
+
+  onResetRaceDriverAudioOverrides(): void {
+    handleResetRaceDriverAudioOverrides(this);
+  }
+
+  onSetAllRaceDriverAudioOverridesToNone(
+    overrides: Record<string, AudioConfig>,
+  ): void {
+    handleSetAllRaceDriverAudioOverridesToNone(this, overrides);
   }
 
   get hasCopiedMedia(): boolean {

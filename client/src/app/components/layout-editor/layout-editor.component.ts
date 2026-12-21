@@ -27,7 +27,8 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
-import { DriverAudioConfigComponent } from "@app/components/shared/driver-audio-config/driver-audio-config.component";
+import { DriverAudioOverridesComponent } from "@app/components/shared/driver-audio-config/driver-audio-overrides.component";
+import { countDriverAudioOverrides } from "@app/components/shared/driver-audio-config/driver-audio-overrides.helper";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { ArrangeAction } from "@app/components/ui-editor/arrange.utils";
@@ -143,7 +144,7 @@ import { NewLayoutModalComponent } from "./new-layout-modal/new-layout-modal.com
     ConfirmationModalComponent,
     CustomSelectComponent,
     CustomOptionComponent,
-    DriverAudioConfigComponent,
+    DriverAudioOverridesComponent,
     WidgetInspectorFieldsComponent,
     InspectorShellComponent,
     InspectorMultiComponent,
@@ -1102,7 +1103,9 @@ export class LayoutEditorComponent
   }
 
   get driverAudioOverrideCount(): number {
-    return Object.keys(this.editingLayout?.driver_audio_overrides || {}).length;
+    return countDriverAudioOverrides(
+      this.editingLayout?.driver_audio_overrides,
+    );
   }
 
   get previewTTSContext() {

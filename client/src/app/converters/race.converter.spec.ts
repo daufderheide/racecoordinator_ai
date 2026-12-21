@@ -677,4 +677,27 @@ describe("RaceConverter", () => {
     } as IRaceModel);
     expect(enabledResult.auto_yellow_on_min_lap_time).toBeTrue();
   });
+
+  it("should map driver_audio_overrides from proto and default to empty object", () => {
+    const defaultResult = RaceConverter.fromProto({
+      model: { entityId: "r-dao-1" },
+      name: "Default",
+      track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+    } as IRaceModel);
+    expect(defaultResult.driver_audio_overrides).toEqual({});
+
+    const overriddenResult = RaceConverter.fromProto({
+      model: { entityId: "r-dao-2" },
+      name: "With Overrides",
+      track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+      driverAudioOverrides: {
+        lapAudio: { type: "tts", url: "", text: "{driver.name} lap" },
+        bestLapAudio: { type: "preset", url: "best.wav", text: "" },
+      },
+    } as IRaceModel);
+    expect(overriddenResult.driver_audio_overrides).toEqual({
+      lapAudio: { type: "tts", url: undefined, text: "{driver.name} lap" },
+      bestLapAudio: { type: "preset", url: "best.wav", text: undefined },
+    });
+  });
 });

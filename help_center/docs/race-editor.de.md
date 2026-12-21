@@ -556,4 +556,14 @@ Der Bereich **Bilder** konfiguriert alle rennspezifischen Grafiken (Flaggen, Sta
 
 ## Audio {: #media-audio }
 
-Der Bereich **Audio** konfiguriert systemweite Rennsoundeffekte, TTS-Ansagen und Audio-Sets (Start-Countdown, GO, Gelbphase, Restzeit, Halbzeit, Restrunden, Durchgangs-/Rennende, Mindestrundenzeit). Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Renn-Audio-Slots auf einmal stummzuschalten. Fahrerspezifische Überschreibungen pro Fenster werden im jeweiligen Layout im [Layout-Editor](layout-editor.de.md#driver-audio) konfiguriert.
+Der Bereich **Audio** konfiguriert systemweite Rennsoundeffekte, TTS-Ansagen und Audio-Sets (Start-Countdown, GO, Gelbphase, Restzeit, Halbzeit, Restrunden, Durchgangs-/Rennende, Mindestrundenzeit). Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Renn-Audio-Slots auf einmal stummzuschalten.
+
+---
+
+## Fahrer-Audio-Überschreibungen {: #media-driver-audio }
+
+Der Bereich **Fahrer-Audio-Überschreibungen** bietet dieselben fahrerspezifischen Audio-Überschreibungen (Runden, Rekorde, Führungswechsel, Strafen, Kraftstoff, Drift) wie im [Layout-Editor](layout-editor.de.md#driver-audio), bezogen auf dieses Rennen:
+
+- **Standardmäßig Vererbung**: Nicht gesetzte Slots erben das im [Fahrer-Editor](driver-editor.de.md) konfigurierte Profil des jeweiligen Fahrers.
+- **Vorrangregelung (`Fahrer < Rennen < Layout`)**: Renn-Überschreibungen gelten für das geöffnete Layout und Zusatzfenster, sofern das Layout für denselben Slot keine eigene Überschreibung festlegt (in diesem Fall hat das Layout pro Slot Vorrang).
+- **Sammelaktionen**: Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Fahrer-Audio-Slots für das Rennen stummzuschalten, oder **Alle Überschreibungen zurücksetzen**, um alle Überschreibungen zu entfernen.

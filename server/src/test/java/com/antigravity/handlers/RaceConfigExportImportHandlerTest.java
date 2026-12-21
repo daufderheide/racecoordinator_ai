@@ -358,6 +358,8 @@ public class RaceConfigExportImportHandlerTest {
     slots.put("flag.green", imgId);
     Map<String, AudioConfig> audioSlots = new HashMap<>();
     audioSlots.put("audio.start_lamp_go", new AudioConfig("preset", sndId, null));
+    Map<String, AudioConfig> driverOverrides = new HashMap<>();
+    driverOverrides.put("lap", new AudioConfig("preset", sndId, ""));
 
     Race sourceRace =
         new Race.Builder()
@@ -366,6 +368,7 @@ public class RaceConfigExportImportHandlerTest {
             .withLayoutId(customUi.getEntityId())
             .withSlots(slots)
             .withAudioSlots(audioSlots)
+            .withDriverAudioOverrides(driverOverrides)
             .build();
     raceRepo.save(sourceRace);
 
@@ -400,6 +403,10 @@ public class RaceConfigExportImportHandlerTest {
     assertEquals("Club Zip Race", imported.getName());
     assertNotNull(imported.getSlots().get("flag.green"));
     assertNotNull(imported.getAudioSlots().get("audio.start_lamp_go"));
+    assertNotNull(imported.getDriverAudioOverrides().get("lap"));
+    assertEquals(
+        imported.getAudioSlots().get("audio.start_lamp_go").getUrl(),
+        imported.getDriverAudioOverrides().get("lap").getUrl());
 
     // Imported layout was recreated and linked
     CustomUI recreatedUi = uiRepo.findByEntityId(imported.getLayoutId());

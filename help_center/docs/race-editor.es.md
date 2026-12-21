@@ -581,4 +581,14 @@ La sección **Imágenes** configura los gráficos de carrera (banderas, luces de
 
 ## Audio {: #media-audio }
 
-La sección **Audio** configura los sonidos de sistema, avisos por voz (TTS) y conjuntos de audio de la carrera. En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras de audio de la carrera a la vez. Para anular sonidos de piloto en una ventana específica (como Estación de Piloto), use **Anulaciones de audio del piloto** en el [Editor de diseños](layout-editor.es.md#driver-audio).
+La sección **Audio** configura los sonidos de sistema, avisos por voz (TTS) y conjuntos de audio de la carrera. En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras de audio de la carrera a la vez.
+
+---
+
+## Anulaciones de audio del piloto {: #media-driver-audio }
+
+La sección **Anulaciones de audio del piloto** ofrece las mismas anulaciones por evento del piloto (vueltas, récords, cambios de líder, penalizaciones, combustible, derrape) que el [Editor de diseños](layout-editor.es.md#driver-audio), aplicadas a esta carrera:
+
+- **Herencia por defecto**: Las ranuras vacías heredan el perfil configurado en el [Editor de pilotos](driver-editor.es.md).
+- **Prioridad (`Piloto < Carrera < Diseño`)**: Las anulaciones de carrera se aplican al diseño abierto y ventanas secundarias salvo que ese diseño configure explícitamente la misma ranura, en cuyo caso prevalece el diseño por ranura.
+- **Acciones masivas**: En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras del piloto o **Restablecer todo** para volver a los perfiles individuales.

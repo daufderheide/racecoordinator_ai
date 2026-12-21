@@ -649,4 +649,14 @@ The **Images** section configures all race-level visual assets used by Race Day 
 
 ## Audio {: #media-audio }
 
-The **Audio** section configures system-wide race sound effects, TTS callouts, and audio sets played during the race (start countdown, green lamp GO, yellow flag, auto-start/auto-advance, seconds left, halfway, laps left, heat/race over, and minimum lap time). Select **Set All to None** in Edit Mode to mute every race audio slot at once. Opened secondary windows inherit this race's audio automatically; to customize driver lap audio per window, configure **Driver Audio Overrides** inside the target layout in the [Layout Editor](layout-editor.md#driver-audio).
+The **Audio** section configures system-wide race sound effects, TTS callouts, and audio sets played during the race (start countdown, green lamp GO, yellow flag, auto-start/auto-advance, seconds left, halfway, laps left, heat/race over, and minimum lap time). Select **Set All to None** in Edit Mode to mute every race audio slot at once. Opened secondary windows inherit this race's audio automatically.
+
+---
+
+## Driver Audio Overrides {: #media-driver-audio }
+
+The **Driver Audio Overrides** section configures the same driver-specific sound overrides (laps, records, leader changes, penalties, fuel, drift) available in the [Layout Editor](layout-editor.md#driver-audio), scoped to this race:
+
+- **Default Inherit Behavior**: Unset slots inherit each driver's configured sound profile from the [Driver Editor](driver-editor.md).
+- **Precedence (`Driver < Race < Layout`)**: Race-level overrides apply to the opened layout and secondary windows unless that layout explicitly configures the same slot, in which case the layout override takes precedence per slot.
+- **Bulk Actions**: In Edit Mode, select **Set All to None** to override and mute all driver audio slots for the race, or **Reset Driver Overrides** to clear every override back to inheriting each driver's profile.

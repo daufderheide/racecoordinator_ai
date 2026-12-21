@@ -556,4 +556,14 @@ De sectie **Afbeeldingen** configureert alle visuele race-items (vlaggen, startl
 
 ## Audio {: #media-audio }
 
-De sectie **Audio** configureert systeembrede racegeluiden, TTS-meldingen en audiosets voor deze race. Kies in de bewerkingsmodus **Alles op Geen zetten** om alle race-audio-slots in één keer te dempen. Coureurspecifieke overschrijvingen per venster stelt u in binnen de betreffende lay-out in de [Layout-editor](layout-editor.nl.md#driver-audio).
+De sectie **Audio** configureert systeembrede racegeluiden, TTS-meldingen en audiosets voor deze race. Kies in de bewerkingsmodus **Alles op Geen zetten** om alle race-audio-slots in één keer te dempen.
+
+---
+
+## Coureuraudio-overschrijvingen {: #media-driver-audio }
+
+De sectie **Coureuraudio-overschrijvingen** biedt exact dezelfde coureurspecifieke geluidsoverschrijvingen (ronden, records, koploperwisselingen, straffen, brandstof, drift) als de [Layout-editor](layout-editor.nl.md#driver-audio), op raceniveau:
+
+- **Standaard overerven**: Lege slots erven automatisch het profiel uit de [Coureureditor](driver-editor.nl.md).
+- **Voorrangsregels (`Coureur < Race < Lay-out`)**: Race-overschrijvingen gelden voor de geopende lay-out en nevenvensters, tenzij die lay-out zelf een slot instelt; in dat geval heeft de lay-out per slot voorrang.
+- **Bulkacties**: Kies in de bewerkingsmodus **Alles op Geen zetten** om alle coureur-audio-slots voor de race te dempen, of **Alles resetten** om alle overschrijvingen te wissen.

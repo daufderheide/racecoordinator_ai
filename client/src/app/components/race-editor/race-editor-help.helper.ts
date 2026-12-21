@@ -92,6 +92,12 @@ const EXPANDER_HELP_DEFS: ExpanderHelpDef[] = [
     sectionKey: "media_audio",
   },
   {
+    targetId: "media-driver-audio-section",
+    titleKey: "RE_HELP_EXPANDER_DRIVER_AUDIO_OVERRIDES_TITLE",
+    contentKey: "RE_HELP_EXPANDER_DRIVER_AUDIO_OVERRIDES_CONTENT",
+    sectionKey: "media_driver_audio",
+  },
+  {
     targetId: "tech-flags-section",
     titleKey: "RE_HELP_EXPANDER_TECH_FLAGS_TITLE",
     contentKey: "RE_HELP_EXPANDER_TECH_FLAGS_CONTENT",

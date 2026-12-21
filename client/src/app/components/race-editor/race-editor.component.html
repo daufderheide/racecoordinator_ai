@@ -4350,6 +4350,31 @@
                 }
               </div>
             </app-editor-section>
+            <!-- Driver Audio Overrides -->
+            <app-editor-section
+              [locked]="!isEditMode"
+              sectionId="media-driver-audio-section"
+              variant="card"
+              icon="record_voice_over"
+              titleKey="RE_DRIVER_AUDIO_OVERRIDES_HEADER"
+              headingLevel="h1"
+              [(expanded)]="sectionsExpanded.media_driver_audio"
+              (toggle)="toggleSection('media_driver_audio', $event)"
+            >
+              <app-driver-audio-overrides
+                overrideDescriptionKey="RE_DRIVER_AUDIO_OVERRIDES_HINT"
+                idPrefix="race-driver-audio"
+                [readonly]="!isEditMode"
+                [overrides]="editingRace.driver_audio_overrides || {}"
+                [assets]="soundAssets"
+                [ttsContext]="previewTTSContext"
+                (overrideChange)="onRaceDriverAudioOverrideChange($event)"
+                (resetAllOverrides)="onResetRaceDriverAudioOverrides()"
+                (setAllOverridesToNone)="
+                  onSetAllRaceDriverAudioOverridesToNone($event)
+                "
+              ></app-driver-audio-overrides>
+            </app-editor-section>
             <div class="group-band" id="group-band-extras">
               <h2>{{ "RE_NAV_GROUP_EXTRAS" | translate }}</h2>
               <p>{{ "RE_NAV_GROUP_EXTRAS_BLURB" | translate }}</p>

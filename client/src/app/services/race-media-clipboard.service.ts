@@ -5,6 +5,7 @@ import { deepCopy } from "@app/utils/clone.utils";
 export interface CopiedRaceMedia {
   slots: Record<string, string>;
   audio_slots: Record<string, AudioConfig>;
+  driver_audio_overrides?: Record<string, AudioConfig>;
 }
 
 /**
@@ -26,6 +27,7 @@ export class RaceMediaClipboardService {
       | {
           slots?: Record<string, string>;
           audio_slots?: Record<string, AudioConfig>;
+          driver_audio_overrides?: Record<string, AudioConfig>;
         }
       | null
       | undefined,
@@ -34,6 +36,7 @@ export class RaceMediaClipboardService {
     this.copiedSignal.set({
       slots: deepCopy(race.slots || {}),
       audio_slots: deepCopy(race.audio_slots || {}),
+      driver_audio_overrides: deepCopy(race.driver_audio_overrides || {}),
     });
   }
 

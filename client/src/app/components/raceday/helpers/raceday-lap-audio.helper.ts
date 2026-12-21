@@ -227,8 +227,8 @@ export class RacedayLapAudioHelper {
     association: AudioAssociation,
   ): LapAudioCandidate | null {
     if (!driver) return null;
-    const activeLayout =
-      RacedayActiveLayoutHelper.resolveEffectiveCustomUi(host);
+    const activeOverrides =
+      RacedayActiveLayoutHelper.resolveDriverAudioOverrides(host);
     const specialAudio = resolveLapAudio(
       driver,
       lap.recordTier,
@@ -236,7 +236,7 @@ export class RacedayLapAudioHelper {
       lap.isNewRaceLeader,
       lap.isNewHeatLeader,
       lap.isDrift,
-      activeLayout,
+      activeOverrides,
     );
 
     if (specialAudio && isAudioConfigured(specialAudio.config)) {
@@ -310,9 +310,9 @@ export class RacedayLapAudioHelper {
     specialAudioConfig?: any,
   ): void {
     if (!driver) return;
-    const activeLayout =
-      RacedayActiveLayoutHelper.resolveEffectiveCustomUi(host);
-    const effectiveDriver = getEffectiveDriver(driver, activeLayout);
+    const activeOverrides =
+      RacedayActiveLayoutHelper.resolveDriverAudioOverrides(host);
+    const effectiveDriver = getEffectiveDriver(driver, activeOverrides);
 
     let fallbackAudio: any;
     if (
@@ -450,9 +450,9 @@ export class RacedayLapAudioHelper {
           d.driver?.entity_id === driver?.entity_id ||
           d.laneIndex === lap.lane,
       );
-    const activeLayout =
-      RacedayActiveLayoutHelper.resolveEffectiveCustomUi(host);
-    const effectiveDriver = getEffectiveDriver(driver, activeLayout);
+    const activeOverrides =
+      RacedayActiveLayoutHelper.resolveDriverAudioOverrides(host);
+    const effectiveDriver = getEffectiveDriver(driver, activeOverrides);
 
     const association: AudioAssociation = {
       widgetType: "lane-view",
@@ -484,7 +484,7 @@ export class RacedayLapAudioHelper {
         ttsContext,
         association,
         lap.isDrift,
-        activeLayout,
+        activeOverrides,
       );
     }
   }

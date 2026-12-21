@@ -597,6 +597,8 @@ final class GlobalIdMigrator {
       remapAssetMapValues(node.get("slots"), idMaps);
       remapAudioMapUrls(node.get("audio_slots"), idMaps);
       remapAudioMapUrls(node.get("audioSlots"), idMaps);
+      remapAudioMapUrls(node.get("driver_audio_overrides"), idMaps);
+      remapAudioMapUrls(node.get("driverAudioOverrides"), idMaps);
       remapTextField(ctx, "assets", node, "custom_rotation_asset_id", idMaps);
       remapTextField(ctx, "assets", node, "customRotationAssetId", idMaps);
     } else if ("themes".equals(table)) {

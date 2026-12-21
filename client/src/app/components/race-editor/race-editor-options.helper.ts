@@ -1,3 +1,4 @@
+import { DRIVER_AUDIO_GROUPS } from "@app/components/shared/driver-audio-config/driver-audio-config.constants";
 import {
   buildEditorNavOptions,
   EditorOptionDef,
@@ -898,6 +899,15 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
     labelKey: "UE_LABEL_RACE_OVER_AUDIO",
     hintKey: "RE_AUDIO_HEADER",
   },
+  // Media: Driver Audio Overrides
+  ...DRIVER_AUDIO_GROUPS.flatMap((group) =>
+    group.items.map((item) => ({
+      id: `race-driver-audio-${item.elementId}`,
+      sectionId: "media-driver-audio-section",
+      labelKey: item.labelKey,
+      hintKey: "RE_DRIVER_AUDIO_OVERRIDES_HEADER",
+    })),
+  ),
 ];
 
 /** Builds the localized catalog of Race Editor config options for search. */

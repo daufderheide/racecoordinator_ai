@@ -560,4 +560,14 @@ La sezione **Immagini** configura tutte le grafiche della gara (bandiere, luci d
 
 ## Audio {: #media-audio }
 
-La sezione **Audio** configura gli effetti sonori di sistema, gli annunci vocali (TTS) e i set audio della gara. In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot audio della gara in una sola volta. Le sostituzioni audio per singolo pilota specifiche per finestra si configurano nel layout tramite l'[Editor di layout](layout-editor.it.md#driver-audio).
+La sezione **Audio** configura gli effetti sonori di sistema, gli annunci vocali (TTS) e i set audio della gara. In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot audio della gara in una sola volta.
+
+---
+
+## Sostituzioni audio pilota {: #media-driver-audio }
+
+La sezione **Sostituzioni audio pilota** offre le stesse opzioni di sostituzione audio per singolo pilota (giri, record, cambi leader, penalità, carburante, derapata) presenti nell'[Editor di layout](layout-editor.it.md#driver-audio), applicate a questa gara:
+
+- **Ereditarietà predefinita**: Gli slot non impostati ereditano il profilo configurato nell'[Editor piloti](driver-editor.it.md).
+- **Precedenza (`Pilota < Gara < Layout`)**: Le sostituzioni di gara si applicano al layout aperto e alle finestre secondarie, a meno che il layout non imposti esplicitamente lo stesso slot (in tal caso il layout prevale per singolo slot).
+- **Azioni rapide**: In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot del pilota o **Ripristina tutto** per tornare ai profili individuali.

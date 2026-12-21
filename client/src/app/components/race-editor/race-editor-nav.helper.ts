@@ -47,7 +47,11 @@ export const RACE_NAV_GROUPS: {
   {
     id: "media",
     labelKey: "RE_NAV_GROUP_MEDIA",
-    items: ["media-images-section", "media-audio-section"],
+    items: [
+      "media-images-section",
+      "media-audio-section",
+      "media-driver-audio-section",
+    ],
   },
   {
     id: "extras",

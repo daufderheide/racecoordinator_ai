@@ -149,6 +149,16 @@ describe("DriverAudioConfigComponent", () => {
         By.css(".driver-audio-toolbar"),
       );
       expect(toolbar).not.toBeNull();
+      expect(component.overrideDescriptionKey()).toBe(
+        "DAC_OVERRIDE_DESCRIPTION",
+      );
+
+      fixture.componentRef.setInput("overrideDescriptionKey", "");
+      fixture.detectChanges();
+      const info = fixture.nativeElement.querySelector(
+        ".driver-audio-toolbar .info-text",
+      );
+      expect(info).toBeNull();
     });
 
     it("should correctly identify overridden items", () => {

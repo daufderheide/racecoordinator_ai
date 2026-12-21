@@ -17,6 +17,7 @@ export interface RaceEditorSections {
   tech_flags: boolean;
   media_images: boolean;
   media_audio: boolean;
+  media_driver_audio: boolean;
 }
 
 export class RaceEditorUiHelper {
@@ -94,6 +95,13 @@ export class RaceEditorUiHelper {
         id: "media-audio-section",
         label: translationService.translate("RE_AUDIO_HEADER"),
         active: sectionsExpanded ? !!sectionsExpanded.media_audio : false,
+      },
+      {
+        id: "media-driver-audio-section",
+        label: translationService.translate("RE_DRIVER_AUDIO_OVERRIDES_HEADER"),
+        active: sectionsExpanded
+          ? !!sectionsExpanded.media_driver_audio
+          : false,
       },
     ];
   }
@@ -235,6 +243,7 @@ export class RaceEditorUiHelper {
     "tech-flags-section": "tech_flags",
     "media-images-section": "media_images",
     "media-audio-section": "media_audio",
+    "media-driver-audio-section": "media_driver_audio",
   };
 
   /** The expanded-state key of a section, by its element id. */

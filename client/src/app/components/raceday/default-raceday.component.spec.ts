@@ -14995,6 +14995,74 @@ describe("DefaultRacedayComponent", () => {
       expect(playCalloutSpy).not.toHaveBeenCalled();
       expect(playSfxSpy).not.toHaveBeenCalled();
     });
+
+    it("should inherit race driver_audio_overrides and let layout overrides take precedence per key", () => {
+      const audioService = (component as any).audioService as AudioService;
+      const queueCalloutSpy = spyOn(
+        audioService,
+        "queueCallout",
+      ).and.callThrough();
+      const playCalloutSpy = spyOn(
+        audioService,
+        "playCallout",
+      ).and.callThrough();
+
+      const race = {
+        ...MOCK_RACES[0],
+        layout_id: "test_layout",
+        track: component["track"],
+        driver_audio_overrides: {
+          lapAudio: { type: "tts", url: "", text: "Race lap {driver.name}" },
+          bestLapAudio: { type: "tts", url: "", text: "Race best" },
+        },
+      } as any;
+      (component as any).race = race;
+      mockRaceService.getRace.and.returnValue(race);
+      mockCustomUiSvc.getCustomUI.and.returnValue({
+        entity_id: "test_layout",
+        name: "Test Layout",
+        driver_audio_overrides: {
+          bestLapAudio: { type: "tts", url: "", text: "Layout best" },
+        },
+      } as any);
+
+      const hd = component["heat"]!.heatDrivers[0];
+      hd.driver.lapAudio = { type: "preset", url: "driver_beep.wav" };
+      hd.driver.bestLapAudio = { type: "preset", url: "driver_best.wav" };
+
+      // Regular lap inherits race override since layout did not override lapAudio
+      lapsSubject.next({
+        objectId: hd.objectId,
+        lapNumber: 2,
+        lapTime: 5.0,
+        bestLapTime: 4.0,
+      });
+      expect(queueCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          type: "tts",
+          text: "Race lap {driver.name}",
+        }),
+        "low",
+        jasmine.any(Object),
+        undefined,
+        jasmine.objectContaining({ widgetType: "lane-view" }),
+      );
+
+      // Personal best lap uses layout override instead of race override
+      lapsSubject.next({
+        objectId: hd.objectId,
+        lapNumber: 3,
+        lapTime: 3.5,
+        bestLapTime: 3.5,
+      });
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ type: "tts", text: "Layout best" }),
+        "normal",
+        jasmine.any(Object),
+        undefined,
+        jasmine.objectContaining({ widgetType: "lane-view" }),
+      );
+    });
   });
 
   describe("Grid Session Blueprint Resizing", () => {

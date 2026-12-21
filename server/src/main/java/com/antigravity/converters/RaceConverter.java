@@ -38,18 +38,27 @@ public class RaceConverter {
         }
       }
     }
-    if (race.getAudioSlots() != null) {
-      for (Map.Entry<String, AudioConfig> entry : race.getAudioSlots().entrySet()) {
-        if (entry.getKey() != null && entry.getValue() != null) {
-          AudioConfig cfg = entry.getValue();
-          builder.putAudioSlots(
-              entry.getKey(),
-              com.antigravity.proto.AudioConfig.newBuilder() // fqn-collision
-                  .setType(cfg.getType() != null ? cfg.getType() : "none")
-                  .setUrl(cfg.getUrl() != null ? cfg.getUrl() : "")
-                  .setText(cfg.getText() != null ? cfg.getText() : "")
-                  .build());
-        }
+    populateAudioMap(race.getAudioSlots(), builder::putAudioSlots);
+    populateAudioMap(race.getDriverAudioOverrides(), builder::putDriverAudioOverrides);
+  }
+
+  private static void populateAudioMap(
+      Map<String, AudioConfig> source,
+      java.util.function.BiConsumer<String, com.antigravity.proto.AudioConfig>
+          sink) { // fqn-collision
+    if (source == null) {
+      return;
+    }
+    for (Map.Entry<String, AudioConfig> entry : source.entrySet()) {
+      if (entry.getKey() != null && entry.getValue() != null) {
+        AudioConfig cfg = entry.getValue();
+        sink.accept(
+            entry.getKey(),
+            com.antigravity.proto.AudioConfig.newBuilder() // fqn-collision
+                .setType(cfg.getType() != null ? cfg.getType() : "none")
+                .setUrl(cfg.getUrl() != null ? cfg.getUrl() : "")
+                .setText(cfg.getText() != null ? cfg.getText() : "")
+                .build());
       }
     }
   }

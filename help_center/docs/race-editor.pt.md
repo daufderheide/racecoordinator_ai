@@ -576,4 +576,14 @@ A seção **Imagens** configura todas as imagens da corrida (bandeiras, luzes de
 
 ## Áudio {: #media-audio }
 
-A seção **Áudio** configura os efeitos sonoros globais, avisos de voz (TTS) e conjuntos de áudio desta corrida. No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os slots de áudio da corrida de uma só vez. Substituições de áudio de piloto por janela são configuradas no respectivo layout no [Editor de layouts](layout-editor.pt.md#driver-audio).
+A seção **Áudio** configura os efeitos sonoros globais, avisos de voz (TTS) e conjuntos de áudio desta corrida. No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os slots de áudio da corrida de uma só vez.
+
+---
+
+## Substituições de áudio do piloto {: #media-driver-audio }
+
+A seção **Substituições de áudio do piloto** oferece as mesmas opções de substituição de áudio do piloto (voltas, recordes, trocas de liderança, penalidades, combustível, drift) disponíveis no [Editor de layouts](layout-editor.pt.md#driver-audio), definidas para esta corrida:
+
+- **Herança padrão**: Espaços vazios herdam o perfil configurado no [Editor de pilotos](driver-editor.pt.md).
+- **Precedência (`Piloto < Corrida < Layout`)**: As substituições da corrida se aplicam ao layout aberto e às janelas secundárias, a menos que o layout defina o mesmo espaço, caso em que a substituição do layout tem prioridade por espaço.
+- **Ações em massa**: No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os slots de áudio do piloto na corrida ou **Redefinir tudo** para restaurar a herança dos perfis individuais.
