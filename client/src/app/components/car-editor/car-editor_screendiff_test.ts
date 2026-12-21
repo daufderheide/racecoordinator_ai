@@ -208,7 +208,7 @@ test.describe("Slot Cars in the Manage menu", () => {
     await TestSetupHelper.waitForLocalization(page, "en", page.goto("/"));
     const container = page.locator(".setup-container");
     await container.waitFor({ state: "visible", timeout: 15000 });
-    await page.getByText("Alice").first().waitFor();
+    await page.getByText("The Rocket").first().waitFor();
     await TestSetupHelper.disableAnimations(page);
 
     await new DefaultRacedaySetupHarnessE2e(container).openConfigMenu();

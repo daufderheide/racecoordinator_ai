@@ -93,7 +93,7 @@ async function openImportDialog(page: Page, preview: object) {
     }),
   );
 
-  await page.locator(".setup-menu-item").first().click();
+  await page.locator('[data-testid="setup-menu-setup"]').click();
   await page.locator('[data-testid="menu-race-history"]').click();
   // Race History is a page now; its title bar's Import button feeds this
   // hidden file input.

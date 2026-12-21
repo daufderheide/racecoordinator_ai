@@ -128,6 +128,12 @@ test.describe("Phidget Editor Component Visuals", () => {
 
     await enterEditMode(page);
 
+    const pinLayoutHeader = editor.locator(".pin-layout-section-header");
+    await pinLayoutHeader.click();
+    await editor
+      .locator(".digital-in-section-header")
+      .waitFor({ state: "visible" });
+
     const harness = new PhidgetEditorHarnessE2e(editor);
     await harness.toggleSection("digitalIn");
     await editor

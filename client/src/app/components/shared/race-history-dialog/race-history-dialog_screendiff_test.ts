@@ -7,9 +7,9 @@ import { TestSetupHelper } from "@app/testing/test-setup_helper";
  * kept with the dialog's tests.
  */
 async function openRaceHistoryPage(page: Page, raceName = "Daytona") {
-  const fileMenu = page.locator(".setup-menu-item").first();
-  await expect(fileMenu).toBeVisible();
-  await fileMenu.click();
+  const setupMenu = page.locator('[data-testid="setup-menu-setup"]');
+  await expect(setupMenu).toBeVisible();
+  await setupMenu.click();
 
   const historyMenuItem = page.locator('[data-testid="menu-race-history"]');
   await expect(historyMenuItem).toBeVisible();

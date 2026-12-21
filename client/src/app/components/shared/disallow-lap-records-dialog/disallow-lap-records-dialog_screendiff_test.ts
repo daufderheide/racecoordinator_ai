@@ -2,9 +2,9 @@ import { expect, Page, test } from "@playwright/test";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 async function openDisallowDialog(page: Page) {
-  const homeMenu = page.locator(".setup-menu-item").filter({ hasText: "Home" });
-  await expect(homeMenu).toBeVisible();
-  await homeMenu.click();
+  const setupMenu = page.locator('[data-testid="setup-menu-setup"]');
+  await expect(setupMenu).toBeVisible();
+  await setupMenu.click();
 
   const historyMenuItem = page
     .locator(".setup-menu-dropdown-item")

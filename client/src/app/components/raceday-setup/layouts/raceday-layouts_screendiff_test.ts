@@ -16,7 +16,7 @@ async function openSteps(page: Page, viewport = { width: 1600, height: 900 }) {
   await page
     .locator("app-raceday-steps-layout")
     .waitFor({ state: "visible", timeout: 15000 });
-  await expect(page.getByText("Alice").first()).toBeVisible();
+  await expect(page.getByText("The Rocket").first()).toBeVisible();
   await page.mouse.move(0, 0);
   await TestSetupHelper.disableAnimations(page);
 }
