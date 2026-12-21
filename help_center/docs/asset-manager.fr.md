@@ -8,7 +8,7 @@ Les ressources sont des fichiers personnalisés utilisés pour enrichir l'expér
 
 - **Fichiers audio :** Annonces vocales personnalisées, bips de départ, signaux de fin de course et commentaires.
 - **Ensembles audio :** Collections regroupées de fichiers sonores ou de phrases de synthèse vocale (TTS) associées à des seuils précis (secondes restantes, tours restants ou niveau de carburant).
-- **Images :** Graphismes de véhicules, avatars de pilotes, drapeaux, logos de sponsors et arrière-plans.
+- **Images :** Graphismes de véhicules, avatars de pilotes, drapeaux, logos de sponsors et arrière-plans. RC AI contient des drapeaux qui flottent et trois jeux supplémentaires de feux de départ (**Neon**, **Panel**, **Dial**). Choisissez-les pour chaque course dans l'éditeur de course, dans la section des images.
 - **Ensembles d'images :** Séries d'images séquentielles (jauges de carburant ou feux de départ).
 - **Ensembles de rotations personnalisées :** Schémas de rotation de voies définis par l'utilisateur pour des formats de course spécifiques.
 

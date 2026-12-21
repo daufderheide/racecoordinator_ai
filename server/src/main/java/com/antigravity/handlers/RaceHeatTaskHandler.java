@@ -496,6 +496,7 @@ public class RaceHeatTaskHandler {
         .withCustomRotationSequence(customRotationSequence)
         .withCustomRotationAssetId(customRotationAssetId)
         .withHeatTimesThrough(heatTimesThrough)
+        .withPractice(Boolean.TRUE.equals(body.get("practice")))
         .withReverseHeats(reverseHeatsBool)
         .withGroupOptions(groupOptions)
         .withStepUp(stepUp)

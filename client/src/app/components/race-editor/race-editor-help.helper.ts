@@ -2,6 +2,7 @@ import { getEditorToolbarHelpStep } from "@app/components/shared/toolbar/toolbar
 import { GuideStep } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 
+import { PRACTICE_SECTION_ID } from "./race-editor-nav.helper";
 import { RaceEditorSections } from "./race-editor-ui.helper";
 
 interface ExpanderHelpDef {
@@ -18,6 +19,12 @@ const EXPANDER_HELP_DEFS: ExpanderHelpDef[] = [
     titleKey: "RE_HELP_EXPANDER_GENERAL_TITLE",
     contentKey: "RE_HELP_EXPANDER_GENERAL_CONTENT",
     sectionKey: "general",
+  },
+  {
+    targetId: "practice-format-section",
+    titleKey: "RE_PRACTICE_FORMAT_HEADER",
+    contentKey: "RE_HELP_EXPANDER_PRACTICE_FORMAT_CONTENT",
+    sectionKey: "practice_format",
   },
   {
     targetId: "heats-section",
@@ -110,6 +117,7 @@ export class RaceEditorHelpHelper {
     translationService: TranslationService,
     sectionsExpanded: any,
     onSectionExpanded?: () => void,
+    practice = false,
   ): GuideStep[] {
     const t = translationService;
     return [
@@ -138,7 +146,10 @@ export class RaceEditorHelpHelper {
         position: "right",
       },
       // 5) Point to each expander title and explain at a high level what each expander controls
-      ...EXPANDER_HELP_DEFS.map((def) => ({
+      ...EXPANDER_HELP_DEFS.filter(
+        // Only a practice has the Practice Format card (#471).
+        (def) => practice || def.targetId !== PRACTICE_SECTION_ID,
+      ).map((def) => ({
         targetId: def.targetId,
         selector: `#${def.targetId}`,
         title: t.translate(def.titleKey),

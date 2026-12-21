@@ -746,13 +746,18 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
 
   getStartRaceTooltip(): string {
     return getStartRaceTooltip(
-      this.selectedParticipants.length > 0,
+      this.selectedParticipants.length > 0 || this.canStartWithoutDrivers(),
       this.translationService,
     );
   }
 
   readonly getRaceCardBackgroundClass = (index: number): string =>
     getRaceCardBackgroundClass(index);
+
+  /** A practice can start without drivers: every lane gets a "Lane N" placeholder (#471). */
+  canStartWithoutDrivers(): boolean {
+    return !this.isEventMode && !!this.selectedRace?.practice;
+  }
 
   public updateUnselectedParticipants() {
     this.unselectedParticipants = computeUnselectedParticipants(
@@ -776,9 +781,13 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     RacedaySetupNavigationHelper.toggleClientLogDropdown(this, event);
   }
 
-  configureDemo() {
-    this.demoConfigService?.open();
-    this.closeConfigDropdown();
+  /** Demo Race: shows the demo settings first; Start Demo starts it. */
+  startDemo() {
+    if (!this.demoConfigService) {
+      this.startRace(true);
+      return;
+    }
+    this.demoConfigService.openForStart(() => this.startRace(true));
     this.cdr.detectChanges();
   }
 

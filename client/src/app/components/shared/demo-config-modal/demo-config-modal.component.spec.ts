@@ -172,4 +172,17 @@ describe("DemoConfigModalComponent", () => {
       maxPitEntryOffsetMs: 2000,
     });
   });
+
+  it("labels the confirm button Start Demo when opened from the Demo Race button", () => {
+    fixture.componentRef.setInput("visible", true);
+    fixture.detectChanges();
+    const confirm = () =>
+      fixture.nativeElement.querySelector(".modal-btn.confirm") as HTMLElement;
+    expect(confirm().textContent).toContain("GEN_OK");
+
+    fixture.componentRef.setInput("startMode", true);
+    fixture.detectChanges();
+    expect(confirm().textContent).toContain("RDS_DEMO_BTN_START");
+    expect(confirm().textContent).toContain("play_arrow");
+  });
 });

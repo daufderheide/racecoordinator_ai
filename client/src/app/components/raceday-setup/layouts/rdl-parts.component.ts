@@ -269,7 +269,7 @@ export class RdlRaceBoxComponent {
           id="demo-race-btn"
           [disabled]="!!blocker()"
           [title]="'RDS_TOOLTIP_DEMO_RACE' | translate"
-          (click)="host().startRace(true)"
+          (click)="host().startDemo()"
         >
           {{ "RDS_BTN_DEMO_RACE" | translate }}
         </button>

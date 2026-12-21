@@ -8,7 +8,7 @@ Assets zijn aanpasbare bestanden om de race-ervaring persoonlijk te maken:
 
 - **Geluidsbestanden:** Aangepaste audiomeldingen, startsignalen, finishhoorns en commentaren.
 - **Audiosets:** Gegroepeerde verzamelingen geluidsbestanden of tekst-naar-spraak (TTS)-meldingen gekoppeld aan specifieke drempelwaarden (seconden, resterende ronden of brandstofniveau).
-- **Afbeeldingen:** Auto-afbeeldingen, coureursavatars, aangepaste vlaggen, sponsorlogo's en achtergronden.
+- **Afbeeldingen:** Auto-afbeeldingen, coureursavatars, aangepaste vlaggen, sponsorlogo's en achtergronden. RC AI heeft wapperende vlaggen en drie extra sets startlichten (**Neon**, **Panel**, **Dial**). U kiest ze per race in de race-editor, bij de afbeeldingen.
 - **Afbeeldingenseries:** Reeksen opeenvolgende afbeeldingen voor animaties (zoals brandstofmeters of startlichten).
 - **Aangepaste rotatiesets:** Gebruikersgedefinieerde baanrotaties voor speciale raceformats.
 

@@ -8,7 +8,7 @@ Os recursos são ficheiros personalizáveis que tornam as corridas únicas:
 
 - **Ficheiros de som:** Avisos de áudio personalizados, sinais de partida, buzinas de meta e comentários.
 - **Conjuntos de áudio:** Coleções agrupadas de ficheiros sonoros ou frases de conversão de texto em voz (TTS) associadas a limites específicos (segundos restantes, voltas restantes ou nível de combustível).
-- **Imagens:** Gráficos de carros, avatares de pilotos, bandeiras personalizadas, logótipos e fundos.
+- **Imagens:** Gráficos de carros, avatares de pilotos, bandeiras personalizadas, logótipos e fundos. O RC AI inclui bandeiras a ondular e três conjuntos adicionais de luzes de partida (**Neon**, **Panel**, **Dial**). Escolha-os para cada corrida no editor de corridas, na secção de imagens.
 - **Conjuntos de imagens:** Sequências de imagens relacionadas (como medidores de combustível ou luzes de partida).
 - **Conjuntos de rotações personalizadas:** Esquemas de rotação de pistas definidos pelo utilizador para formatos especiais de corrida.
 

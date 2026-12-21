@@ -66,6 +66,9 @@ export class StepsLayoutComponent
   host = input.required<RacedayLayoutHost>();
   /** Drag drivers onto lanes, swap lanes, drag back to take out. */
   readonly drag = new RdlDrag(() => this.host());
+  /** A practice can start without drivers (#471). */
+  readonly canStartEmpty = () =>
+    !this.host().isEventMode && !!this.host().selectedRace?.practice;
   readonly avatarOf = avatarOf;
   readonly labelsOf = labelsOf;
   readonly getContrastColor = getContrastColor;

@@ -1612,6 +1612,10 @@ app-raceday-absolute-widget:has(.custom-select-container.open),
 }
 
 .rc-dialog-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 8px 16px;
   border: 1px solid rgba(148, 163, 184, 0.3);
   border-radius: 6px;
@@ -1620,6 +1624,12 @@ app-raceday-absolute-widget:has(.custom-select-container.open),
   font: 600 13px/1.2 var(--app-font-family);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+/* An icon in a dialog button sits on the text's line. */
+.rc-dialog-btn .material-icons {
+  font-size: 18px;
+  line-height: 1;
 }
 
 .rc-dialog-btn:hover:not(:disabled) {

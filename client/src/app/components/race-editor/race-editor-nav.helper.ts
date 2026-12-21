@@ -23,6 +23,7 @@ export const RACE_NAV_GROUPS: {
     labelKey: "RE_NAV_GROUP_RACE",
     items: [
       "general-section",
+      "practice-format-section",
       "heats-section",
       "group-section",
       "team-options-section",
@@ -60,6 +61,9 @@ export const RACE_NAV_GROUPS: {
   },
 ];
 
+/** Only there for a practice (#471). */
+export const PRACTICE_SECTION_ID = "practice-format-section";
+
 /** Where the settings scroll; the section in view is worked out against it. */
 const SECTIONS_CONTAINER = ".sections-wrapper";
 
@@ -73,6 +77,7 @@ export class RaceEditorNavHelper {
   /** The menu's groups, with the sections' own titles. */
   static getNavGroups(
     translationService: TranslationService,
+    practice = false,
   ): EditorNavGroup[] {
     const labels = new Map(
       RaceEditorUiHelper.getRaceTabs(translationService).map((t) => [
@@ -85,6 +90,7 @@ export class RaceEditorNavHelper {
       label: translationService.translate(g.labelKey),
       items: g.items
         .filter((id) => labels.has(id))
+        .filter((id) => practice || id !== PRACTICE_SECTION_ID)
         .map((id) => ({ id, label: labels.get(id)! })),
     })).filter((g) => g.items.length > 0);
   }
@@ -158,6 +164,7 @@ export interface RaceNavHost {
   sectionsExpanded: RaceEditorSections;
   translationService: TranslationService;
   cdr: ChangeDetectorRef;
+  editingRace?: any;
 }
 
 /** Owns the Race Editor's left-column nav state, option catalog cache, and scroll tracking. */
@@ -165,30 +172,42 @@ export class RaceEditorNavState {
   activeSectionId: string | null = "general-section";
   activeOptionId: string | null = null;
   navScrollUntil = 0;
-  private navGroups?: { lang: string; groups: EditorNavGroup[] };
-  private navOptions?: { lang: string; options: EditorNavOption[] };
+  private navGroups?: { key: string; groups: EditorNavGroup[] };
+  private navOptions?: { key: string; options: EditorNavOption[] };
 
   constructor(private readonly host: RaceNavHost) {}
 
+  private get practice(): boolean {
+    return !!this.host.editingRace?.practice;
+  }
+
+  /** The menu depends on the language, and a practice has a card of its own. */
+  private get cacheKey(): string {
+    return `${this.host.translationService.translate("RE_NAV_GROUP_RACE")}|${this.practice}`;
+  }
+
   get groups(): EditorNavGroup[] {
-    const lang = this.host.translationService.translate("RE_NAV_GROUP_RACE");
-    if (this.navGroups?.lang !== lang) {
+    const key = this.cacheKey;
+    if (this.navGroups?.key !== key) {
       this.navGroups = {
-        lang,
-        groups: RaceEditorNavHelper.getNavGroups(this.host.translationService),
+        key,
+        groups: RaceEditorNavHelper.getNavGroups(
+          this.host.translationService,
+          this.practice,
+        ),
       };
     }
     return this.navGroups.groups;
   }
 
   get options(): EditorNavOption[] {
-    const lang = this.host.translationService.translate("RE_NAV_GROUP_RACE");
-    if (this.navOptions?.lang !== lang) {
+    const key = this.cacheKey;
+    if (this.navOptions?.key !== key) {
       this.navOptions = {
-        lang,
+        key,
         options: RaceEditorOptionsHelper.getNavOptions(
           this.host.translationService,
-        ),
+        ).filter((o) => this.practice || o.sectionId !== PRACTICE_SECTION_ID),
       };
     }
     return this.navOptions.options;

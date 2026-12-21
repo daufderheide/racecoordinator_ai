@@ -50,6 +50,7 @@ import { SettingsService } from "./services/settings.service";
     <app-demo-config-modal
       [visible]="demoConfigService.isOpen()"
       [initialConfig]="demoConfigService.config()"
+      [startMode]="demoConfigService.startMode()"
       (confirm)="demoConfigService.save($event)"
       (cancel)="demoConfigService.close()"
     ></app-demo-config-modal>

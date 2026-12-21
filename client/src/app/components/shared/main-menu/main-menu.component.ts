@@ -19,7 +19,6 @@ import { UpdateSelectorComponent } from "@app/components/shared/update-selector/
 import { DataService } from "@app/data.service";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { BugReportService } from "@app/services/bug-report.service";
-import { DemoConfigService } from "@app/services/demo-config.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { KeyboardShortcutsService } from "@app/services/keyboard-shortcuts.service";
 import { LoggerService } from "@app/services/logger.service";
@@ -71,9 +70,6 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   private readonly logger = inject(LoggerService);
   private readonly helpLinkService = inject(HelpLinkService);
   private readonly bugReportService = inject(BugReportService, {
-    optional: true,
-  });
-  private readonly demoConfigService = inject(DemoConfigService, {
     optional: true,
   });
   private readonly router = inject(Router);
@@ -251,10 +247,6 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     }
     if (action === "keyboard-shortcuts") {
       this.shortcuts.open();
-      return;
-    }
-    if (action === "demo") {
-      this.demoConfigService?.open();
       return;
     }
     this.menu.run(action);
