@@ -183,7 +183,9 @@ export class DemoConfigModalComponent implements OnInit {
 
   resetToInitial() {
     const initial = this.initialConfig();
-    this.loadConfig(initial || this.dataService.getDefaultDemoConfig());
+    this.loadConfig(
+      initial || this.dataService?.getDefaultDemoConfig?.() || {},
+    );
   }
 
   loadConfig(config: IDemoConfig) {
@@ -204,7 +206,7 @@ export class DemoConfigModalComponent implements OnInit {
   }
 
   onReset() {
-    this.loadConfig(this.dataService.getDefaultDemoConfig());
+    this.loadConfig(this.dataService?.getDefaultDemoConfig?.() || {});
   }
 
   onCancel() {

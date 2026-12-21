@@ -3,6 +3,7 @@ import { NavigationEnd, Router } from "@angular/router";
 import { of, Subject } from "rxjs";
 import { DataService } from "@app/data.service";
 import { BugReportService } from "@app/services/bug-report.service";
+import { DemoConfigService } from "@app/services/demo-config.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { KeyboardShortcutsService } from "@app/services/keyboard-shortcuts.service";
 import { SettingsService } from "@app/services/settings.service";
@@ -25,6 +26,7 @@ describe("MainMenuComponent", () => {
   let menuService: jasmine.SpyObj<MainMenuService>;
   let helpLink: jasmine.SpyObj<HelpLinkService>;
   let bugReport: jasmine.SpyObj<BugReportService>;
+  let demoConfig: jasmine.SpyObj<DemoConfigService>;
   let shortcuts: jasmine.SpyObj<KeyboardShortcutsService>;
   let settings: any;
   let routerEvents: Subject<any>;
@@ -38,6 +40,7 @@ describe("MainMenuComponent", () => {
     menuService = jasmine.createSpyObj("MainMenuService", ["run"]);
     helpLink = jasmine.createSpyObj("HelpLinkService", ["openHelp"]);
     bugReport = jasmine.createSpyObj("BugReportService", ["open"]);
+    demoConfig = jasmine.createSpyObj("DemoConfigService", ["open"]);
     shortcuts = jasmine.createSpyObj("KeyboardShortcutsService", ["open"]);
     await TestBed.configureTestingModule({
       imports: [MainMenuComponent],
@@ -46,6 +49,7 @@ describe("MainMenuComponent", () => {
         { provide: MainMenuService, useValue: menuService },
         { provide: HelpLinkService, useValue: helpLink },
         { provide: BugReportService, useValue: bugReport },
+        { provide: DemoConfigService, useValue: demoConfig },
         { provide: KeyboardShortcutsService, useValue: shortcuts },
         { provide: Router, useValue: router },
         {
@@ -239,6 +243,15 @@ describe("MainMenuComponent", () => {
     (el().querySelector("#setup-menu-report-bug") as HTMLElement).click();
     expect(bugReport.open).toHaveBeenCalled();
     expect(menuService.run).not.toHaveBeenCalled();
+  });
+
+  it("opens Demo Race Setup in place without leaving the current page", () => {
+    open("setup");
+    (el().querySelector('[data-testid="menu-demo"]') as HTMLElement).click();
+    expect(demoConfig.open).toHaveBeenCalled();
+    expect(menuService.run).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(component.openMenu).toBeNull();
   });
 
   it("opens Customize UI from the settings menu", () => {

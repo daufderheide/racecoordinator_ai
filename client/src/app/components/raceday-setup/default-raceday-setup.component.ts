@@ -17,7 +17,6 @@ import { StepsLayoutComponent } from "@app/components/raceday-setup/layouts/step
 import { AcknowledgementModalComponent } from "@app/components/shared/acknowledgement-modal/acknowledgement-modal.component";
 import { CarPickDialogComponent } from "@app/components/shared/car-pick-dialog/car-pick-dialog.component";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
-import { DemoConfigModalComponent } from "@app/components/shared/demo-config-modal/demo-config-modal.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import {
   MainMenuAction,
@@ -38,6 +37,7 @@ import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { IDemoConfig } from "@app/proto/antigravity";
 import { BugReportService } from "@app/services/bug-report.service";
+import { DemoConfigService } from "@app/services/demo-config.service";
 import {
   EloRankingsService,
   LiveDriverRating,
@@ -140,7 +140,6 @@ import { RacedaySetupUiHelper } from "./raceday-setup-ui.helper";
     FormsModule,
     ConfirmationModalComponent,
     AcknowledgementModalComponent,
-    DemoConfigModalComponent,
     RacingRosterDialogComponent,
     TranslatePipe,
     EditorTitleComponent,
@@ -262,9 +261,25 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   errorTitle: string = "";
   errorMessage: string = "";
   errorMessageParams?: Record<string, string>;
-  showDemoConfigModal: boolean = false;
   showRacingRosterDialog: boolean = false;
-  demoConfig?: IDemoConfig;
+  private _demoConfig?: IDemoConfig;
+  readonly demoConfigService = inject(DemoConfigService, { optional: true });
+
+  get showDemoConfigModal(): boolean {
+    return this.demoConfigService?.isOpen() ?? false;
+  }
+  set showDemoConfigModal(value: boolean) {
+    if (value) this.demoConfigService?.open();
+    else this.demoConfigService?.close();
+  }
+
+  get demoConfig(): IDemoConfig | undefined {
+    return this.demoConfigService?.config() ?? this._demoConfig;
+  }
+  set demoConfig(value: IDemoConfig | undefined) {
+    this._demoConfig = value;
+    this.demoConfigService?.config.set(value);
+  }
 
   // Quit Fallback Modal
   showQuitBlockedModal: boolean = false;
@@ -762,20 +777,20 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   }
 
   configureDemo() {
-    this.showDemoConfigModal = true;
+    this.demoConfigService?.open();
     this.closeConfigDropdown();
     this.cdr.detectChanges();
   }
 
   onDemoConfigConfirm(config: IDemoConfig) {
-    this.demoConfig = config;
-    this.showDemoConfigModal = false;
+    this._demoConfig = config;
+    this.demoConfigService?.save(config);
     this.saveSettings();
     this.cdr.detectChanges();
   }
 
   onDemoConfigCancel() {
-    this.showDemoConfigModal = false;
+    this.demoConfigService?.close();
     this.cdr.detectChanges();
   }
 

@@ -46,6 +46,7 @@ describe("AppComponent", () => {
       "getServerLogLevel",
       "setServerLogLevel",
       "disconnectAllSockets",
+      "getDefaultDemoConfig",
     ]);
     mockDataService.disconnectAllSockets.and.stub();
     mockDataService.getServerVersion.and.returnValue(of("TEST-SERVER-VERSION"));
@@ -61,6 +62,7 @@ describe("AppComponent", () => {
     );
     mockDataService.getServerLogLevel.and.returnValue(of("INFO"));
     mockDataService.setServerLogLevel.and.returnValue(of({}));
+    mockDataService.getDefaultDemoConfig.and.returnValue({});
 
     mockAnalyticsService = jasmine.createSpyObj("AnalyticsService", [
       "trackEvent",
@@ -87,6 +89,7 @@ describe("AppComponent", () => {
 
     mockSettingsService = jasmine.createSpyObj("SettingsService", [
       "getSettings",
+      "saveSettings",
     ]);
     mockSettingsService.getSettings.and.returnValue({
       pageTransition: "slide",
@@ -316,6 +319,13 @@ describe("AppComponent", () => {
         "app-audio-unlock-prompt",
       );
       expect(promptElement).toBeTruthy();
+    });
+
+    it("should include app-demo-config-modal in the root template", () => {
+      const modalElement = fixture.nativeElement.querySelector(
+        "app-demo-config-modal",
+      );
+      expect(modalElement).toBeTruthy();
     });
   });
 

@@ -174,6 +174,7 @@ export class RacedaySetupNavigationHelper {
       host.isHelpDropdownOpen ||
       host.showErrorModal ||
       host.showDemoConfigModal ||
+      host.demoConfigService?.isOpen() ||
       host.showRacingRosterDialog ||
       host.showQuitBlockedModal ||
       host.showEndRacePrompt ||

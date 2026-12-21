@@ -20,6 +20,7 @@ import { AnalyticsService } from "./analytics.service";
 import { LockOverlayComponent } from "./components/lock-overlay/lock-overlay.component";
 import { AudioUnlockPromptComponent } from "./components/shared/audio-unlock-prompt/audio-unlock-prompt.component";
 import { BugReportModalComponent } from "./components/shared/bug-report-modal/bug-report-modal.component";
+import { DemoConfigModalComponent } from "./components/shared/demo-config-modal/demo-config-modal.component";
 import { HelpOverlayComponent } from "./components/shared/help-overlay/help-overlay.component";
 import { ReplayStatusComponent } from "./components/shared/replay-status/replay-status.component";
 import { ShortcutsSheetComponent } from "./components/shared/shortcuts-sheet/shortcuts-sheet.component";
@@ -27,6 +28,7 @@ import { DataService } from "./data.service";
 import { AuthService } from "./services/auth.service";
 import { ConnectionMonitorService } from "./services/connection-monitor.service";
 import { CustomUiService } from "./services/custom-ui.service";
+import { DemoConfigService } from "./services/demo-config.service";
 import { FileSystemService } from "./services/file-system.service";
 import { LoggerService } from "./services/logger.service";
 import { NavigationService } from "./services/navigation.service";
@@ -45,6 +47,12 @@ import { SettingsService } from "./services/settings.service";
     <app-audio-unlock-prompt></app-audio-unlock-prompt>
     <app-shortcuts-sheet></app-shortcuts-sheet>
     <app-bug-report-modal></app-bug-report-modal>
+    <app-demo-config-modal
+      [visible]="demoConfigService.isOpen()"
+      [initialConfig]="demoConfigService.config()"
+      (confirm)="demoConfigService.save($event)"
+      (cancel)="demoConfigService.close()"
+    ></app-demo-config-modal>
   `,
   animations: [slideInAnimation],
   styles: [
@@ -68,6 +76,7 @@ import { SettingsService } from "./services/settings.service";
     AudioUnlockPromptComponent,
     ShortcutsSheetComponent,
     BugReportModalComponent,
+    DemoConfigModalComponent,
   ],
 })
 export class AppComponent implements OnInit {
@@ -78,6 +87,7 @@ export class AppComponent implements OnInit {
     optional: true,
   });
   private customUiService = inject(CustomUiService, { optional: true });
+  protected demoConfigService = inject(DemoConfigService);
 
   constructor(
     private contexts: ChildrenOutletContexts,
