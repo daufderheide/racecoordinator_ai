@@ -43,6 +43,34 @@ public class AssetDefaultsInitializer {
     }
   }
 
+  /** The RC AI flag styles: file and id key, and the name shown in the asset list. */
+  private static final String[][] FLAG_STYLES = {
+    {"neon", "Neon"}, {"crossed", "Crossed"}, {"panel", "Panel"}
+  };
+
+  private static final String[][] FLAG_COLOURS = {
+    {"green", "Green"},
+    {"yellow", "Yellow"},
+    {"red", "Red"},
+    {"white", "White"},
+    {"checkered", "Checkered"},
+    {"black", "Black"},
+    {"green_yellow", "Yellow Green"}
+  };
+
+  /** The RC AI fuel gauges: each is an image set with one picture per 10%. */
+  private static final String[][] FUEL_GAUGE_STYLES = {
+    {"dial", "Dial"}, {"tank", "Tank"}, {"ring", "Ring"}
+  };
+
+  static String fuelStyleAssetId(String style, int pct) {
+    return "default_fuel_" + style + "_" + pct;
+  }
+
+  static String fuelStyleSetId(String style) {
+    return "default_fuel_gauge_" + style;
+  }
+
   private static final List<DefaultAsset> DEFAULT_IMAGE_ASSETS = new ArrayList<>();
 
   static {
@@ -123,6 +151,25 @@ public class AssetDefaultsInitializer {
         new DefaultAsset("default_start_red_dim", "start_red_dim.png", "Start Lamp Dim"));
     DEFAULT_IMAGE_ASSETS.add(
         new DefaultAsset("default_start_green", "start_green.png", "Start Lamp Green"));
+    for (String[] style : FLAG_STYLES) {
+      for (String[] colour : FLAG_COLOURS) {
+        String key = style[0] + "_" + colour[0];
+        DEFAULT_IMAGE_ASSETS.add(
+            new DefaultAsset(
+                "default_flag_" + key,
+                "flag_" + key + ".png",
+                colour[1] + " Flag (" + style[1] + ")"));
+      }
+    }
+    for (String[] style : FUEL_GAUGE_STYLES) {
+      for (int pct = 100; pct >= 0; pct -= 10) {
+        DEFAULT_IMAGE_ASSETS.add(
+            new DefaultAsset(
+                fuelStyleAssetId(style[0], pct),
+                "fuel_" + style[0] + "_" + pct + ".png",
+                "Fuel Gauge " + style[1] + " " + pct + "%"));
+      }
+    }
   }
 
   private static final List<FuelDefaultAsset> DEFAULT_FUEL_IMAGE_ASSETS = new ArrayList<>();
@@ -535,6 +582,7 @@ public class AssetDefaultsInitializer {
 
     backfillAudioSetDefaults(audioUrls);
     backfillFuelGaugeDefaults();
+    backfillFuelGaugeStyles();
     cleanupLegacyDuplicates();
   }
 
@@ -775,6 +823,38 @@ public class AssetDefaultsInitializer {
         logger.info("Backfilled default fuel gauge image set with ID default_fuel_gauge");
       } catch (Exception e) {
         logger.error("Failed to backfill default fuel gauge image set", e);
+      }
+    }
+  }
+
+  /** The RC AI fuel gauges (Dial, Tank, Ring) as image sets, made from their pictures. */
+  private void backfillFuelGaugeStyles() {
+    for (String[] style : FUEL_GAUGE_STYLES) {
+      String setId = fuelStyleSetId(style[0]);
+      if (assetService.getAssetById(setId) != null) {
+        continue;
+      }
+      List<SaveImageSetEntry> entries = new ArrayList<>();
+      for (int pct = 100; pct >= 0; pct -= 10) {
+        AssetMessage image = assetService.getAssetById(fuelStyleAssetId(style[0], pct));
+        if (image == null) {
+          continue;
+        }
+        entries.add(
+            SaveImageSetEntry.newBuilder()
+                .setUrl(image.getUrl())
+                .setName(image.getName())
+                .setPercentage(pct)
+                .build());
+      }
+      if (entries.isEmpty()) {
+        continue;
+      }
+      try {
+        assetService.saveImageSet(setId, "Fuel Gauge (" + style[1] + ")", entries);
+        logger.info("Backfilled fuel gauge image set {}", setId);
+      } catch (Exception e) {
+        logger.error("Failed to backfill fuel gauge image set {}", setId, e);
       }
     }
   }

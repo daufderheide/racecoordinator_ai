@@ -12,15 +12,32 @@ export class DemoConfigService {
 
   readonly isOpen = signal(false);
   readonly config = signal<IDemoConfig | undefined>(undefined);
+  /** True when the modal was opened by the Demo Race button: OK reads "Start Demo". */
+  readonly startMode = signal(false);
+  private onStart?: () => void;
 
   /** Opens the Demo Race Setup modal pre-populated with saved settings. */
   open(): void {
+    this.onStart = undefined;
+    this.startMode.set(false);
     this.config.set(this.settingsService.getSettings().demoConfig);
     this.isOpen.set(true);
   }
 
+  /**
+   * Opens the modal before a demo race: the settings show first, and
+   * `start` runs once they are saved. Cancel starts nothing.
+   */
+  openForStart(start: () => void): void {
+    this.open();
+    this.onStart = start;
+    this.startMode.set(true);
+  }
+
   /** Closes the modal without saving changes. */
   close(): void {
+    this.onStart = undefined;
+    this.startMode.set(false);
     this.isOpen.set(false);
   }
 
@@ -30,6 +47,8 @@ export class DemoConfigService {
     settings.demoConfig = config;
     this.settingsService.saveSettings(settings);
     this.config.set(config);
-    this.isOpen.set(false);
+    const start = this.onStart;
+    this.close();
+    start?.();
   }
 }

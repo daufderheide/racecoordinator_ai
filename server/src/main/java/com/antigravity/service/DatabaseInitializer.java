@@ -5,6 +5,7 @@ import com.antigravity.models.AnalogFuelOptions;
 import com.antigravity.models.AudioConfig;
 import com.antigravity.models.CustomUI;
 import com.antigravity.models.Driver;
+import com.antigravity.models.DriverStationTheme;
 import com.antigravity.models.FuelOptions;
 import com.antigravity.models.HeatRotationType;
 import com.antigravity.models.HeatScoring;
@@ -41,7 +42,7 @@ import org.slf4j.LoggerFactory;
 
 public class DatabaseInitializer {
   private static final Logger logger = LoggerFactory.getLogger(DatabaseInitializer.class);
-  public static final String CURRENT_BACKFILL_VERSION = "1.2.0";
+  public static final String CURRENT_BACKFILL_VERSION = "1.2.1";
 
   private AudioConfig lastMigratedDriftAudio;
 
@@ -721,12 +722,9 @@ public class DatabaseInitializer {
       updatedLayoutJson = CustomUI.ensureHeatGridExpandToLaneCount(updatedLayoutJson);
     }
     if (CustomUI.DRIVER_STATION_UI_ID.equals(entityId)) {
-      if (updatedLayoutJson.contains("\"useLaneColors\":false")) {
-        updatedLayoutJson =
-            updatedLayoutJson.replace("\"useLaneColors\":false", "\"useLaneColors\":true");
-      }
       updatedLayoutJson = CustomUI.ensureDriverStationLapHighlight(updatedLayoutJson);
       updatedLayoutJson = CustomUI.ensureDriverStationProgressGaugeDefaults(updatedLayoutJson);
+      updatedLayoutJson = DriverStationTheme.apply(updatedLayoutJson);
     }
     if (CustomUI.RACE_RESULTS_UI_ID.equals(entityId)) {
       updatedLayoutJson = CustomUI.ensureRaceResultsLayoutUpdated(updatedLayoutJson);

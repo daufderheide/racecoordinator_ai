@@ -108,12 +108,14 @@ public class CustomUITest {
     assertTrue(driverStationUi.getLayoutJson().contains("\"baseHeight\":1920"));
     assertTrue(driverStationUi.getLayoutJson().contains("\"aspectRatio\":\"9:16\""));
     assertTrue(driverStationUi.getLayoutJson().contains("\"scaleMode\":\"stretch\""));
-    assertTrue(driverStationUi.getLayoutJson().contains("\"useLaneColors\":true"));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"useLaneColors\":false"));
+    assertFalse(driverStationUi.getLayoutJson().contains("\"useLaneColors\":true"));
     assertTrue(driverStationUi.getLayoutJson().contains("\"highlightLapStyle\":\"full-glow\""));
     assertTrue(driverStationUi.getLayoutJson().contains("\"highlightRowOnLap\":true"));
-    assertTrue(driverStationUi.getLayoutJson().contains("\"borderColor\":\"#ffffff\""));
-    assertTrue(driverStationUi.getLayoutJson().contains("\"textColor\":\"#ffffff\""));
-    assertTrue(driverStationUi.getLayoutJson().contains("\"fillColor\":\"#d3d3d3\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"borderColor\":\"#24406e\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"headerTextColor\":\"#7dd3fc\""));
+    assertFalse(driverStationUi.getLayoutJson().contains("rgba(255,255,255,0.1)"));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"fillColor\":\"#38bdf8\""));
 
     assertTrue(defaultUi.getLayoutJson().contains("widget-countdown"));
     assertTrue(defaultUi.getLayoutJson().contains("\"glowEffect\":true"));

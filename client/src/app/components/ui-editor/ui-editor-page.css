@@ -1,0 +1,208 @@
+/* ==========================================================================
+   Customize UI: the settings page in the editors' look (group bands and cards).
+   ========================================================================== */
+@import "../shared/shared-editor-layout.css";
+@import "../shared/editor-card-layout.css";
+
+.ue-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ue-split {
+  flex: 1;
+  min-height: 0;
+}
+
+/* No name box on this page: the menu starts at the top. */
+#ue-menu-panel app-editor-section-nav {
+  margin-top: 30px;
+}
+
+.ue-sections {
+  padding-bottom: 48px;
+}
+
+.ue-group {
+  margin-bottom: 10px;
+}
+
+.ue-group app-editor-section {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.ue-text {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.ue-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+/* One field: a label, what is chosen, and its buttons. */
+.ue-sections .directory-selector,
+.ue-sections .transition-selector,
+.ue-sections .tts-preview-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+.ue-sections .directory-selector:last-child,
+.ue-sections .transition-selector:last-child,
+.ue-sections .tts-preview-container:last-child {
+  margin-bottom: 0;
+}
+
+.ue-sections .directory-selector + .directory-selector {
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ue-sections .directory-info {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  background: rgba(2, 6, 23, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 8px;
+}
+
+.ue-sections .directory-path {
+  font: 500 14px var(--app-font-family);
+  color: #e2e8f0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ue-sections .directory-path.placeholder {
+  color: #7c8aa0;
+  font-style: normal;
+}
+
+.ue-sections .directory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ue-sections .select-container {
+  max-width: 420px;
+}
+
+.ue-sections .slider-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 560px;
+}
+
+.ue-sections .slider-val-badge {
+  min-width: 44px;
+  padding: 2px 8px;
+  text-align: center;
+  font: 700 13px var(--app-font-family);
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 6px;
+}
+
+.ue-sections .audio-slider {
+  width: 100%;
+  max-width: 560px;
+  accent-color: #38bdf8;
+}
+
+.ue-sections .template-reupload-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #94a3b8;
+  background: rgba(56, 189, 248, 0.06);
+  border-radius: 8px;
+}
+
+.ue-sections .template-reupload-hint .info-icon {
+  font-size: 18px;
+  color: #38bdf8;
+}
+
+/* Buttons: the editors' outlined button; the main one filled; Reset in red. */
+.ue-sections .ue-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  font: 600 14px var(--app-font-family);
+  text-transform: none;
+  letter-spacing: 0;
+  color: #38bdf8;
+  background: transparent;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ue-sections .ue-btn:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: #38bdf8;
+}
+
+.ue-sections .ue-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ue-sections .ue-btn .material-icons {
+  font-size: 18px;
+}
+
+.ue-sections .ue-btn.primary {
+  color: #04121f;
+  background: linear-gradient(135deg, #38bdf8, #22d3ee);
+  border-color: transparent;
+}
+
+.ue-sections .ue-btn.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #7dd3fc, #67e8f9);
+}
+
+.ue-sections .ue-btn.reset {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+.ue-sections .ue-btn.reset:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: #f87171;
+}
+
+/* The card's own title already says "Page Transition". */
+.ue-sections #help-page-transition > label {
+  display: none;
+}
+
+.ue-sections .tts-preview-container {
+  align-items: flex-start;
+}

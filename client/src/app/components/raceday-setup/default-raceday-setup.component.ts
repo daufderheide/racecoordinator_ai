@@ -776,9 +776,13 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     RacedaySetupNavigationHelper.toggleClientLogDropdown(this, event);
   }
 
-  configureDemo() {
-    this.demoConfigService?.open();
-    this.closeConfigDropdown();
+  /** Demo Race: shows the demo settings first; Start Demo starts it. */
+  startDemo() {
+    if (!this.demoConfigService) {
+      this.startRace(true);
+      return;
+    }
+    this.demoConfigService.openForStart(() => this.startRace(true));
     this.cdr.detectChanges();
   }
 

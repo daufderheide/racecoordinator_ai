@@ -15,7 +15,6 @@ export type MainMenuAction =
   | "race-formats"
   | "events"
   | "seasons"
-  | "demo"
   | "layout-editor"
   | "customize-ui"
   | "assets"

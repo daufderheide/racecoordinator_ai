@@ -49,4 +49,33 @@ describe("DemoConfigService", () => {
     expect(settings.demoConfig).toEqual(updated);
     expect(settingsService.saveSettings).toHaveBeenCalledWith(settings as any);
   });
+
+  it("starts the demo only after Start Demo saves the settings", () => {
+    const start = jasmine.createSpy("start");
+    service.openForStart(start);
+    expect(service.isOpen()).toBeTrue();
+    expect(service.startMode()).toBeTrue();
+    expect(start).not.toHaveBeenCalled();
+
+    service.save({ minLapTimeMs: 3000 });
+    expect(settingsService.saveSettings).toHaveBeenCalled();
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(service.isOpen()).toBeFalse();
+    expect(service.startMode()).toBeFalse();
+  });
+
+  it("starts nothing when the settings are cancelled", () => {
+    const start = jasmine.createSpy("start");
+    service.openForStart(start);
+    service.close();
+    service.save({});
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it("opens in plain settings mode after a start was cancelled", () => {
+    service.openForStart(() => undefined);
+    service.close();
+    service.open();
+    expect(service.startMode()).toBeFalse();
+  });
 });

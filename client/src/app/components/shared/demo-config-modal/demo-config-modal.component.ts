@@ -90,7 +90,14 @@ interface DemoConfigField {
               class="rc-dialog-btn primary modal-btn confirm"
               (click)="onConfirm()"
             >
-              {{ "GEN_OK" | translate }}
+              @if (startMode()) {
+                <span class="material-icons" aria-hidden="true"
+                  >play_arrow</span
+                >
+                {{ "RDS_DEMO_BTN_START" | translate }}
+              } @else {
+                {{ "GEN_OK" | translate }}
+              }
             </button>
           </div>
         </div>
@@ -162,6 +169,8 @@ export class DemoConfigModalComponent implements OnInit {
 
   visible = input(false);
   initialConfig = input<IDemoConfig | undefined>();
+  /** Opened by the Demo Race button: the OK button starts the demo. */
+  startMode = input(false);
 
   cancel = output<void>();
   confirm = output<IDemoConfig>();
