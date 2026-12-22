@@ -177,6 +177,12 @@
   cursor: pointer;
 }
 
+/* "No limit", under the number of sessions it belongs to */
+.pf-switch-small {
+  grid-column: 2;
+  gap: 10px;
+}
+
 .pf-switch input {
   position: absolute;
   opacity: 0;

@@ -88,8 +88,10 @@ export interface RacedayLayoutHost {
   selectRace(race: Race): void;
   selectSeason(season?: Season): void;
   startRace(isDemo: boolean): void;
-  /** Shows the demo settings first; their Start Demo button starts it. */
+  /** Starts a demo race with the saved demo settings. */
   startDemo(): void;
+  /** Opens the demo settings (the gear next to Demo Race). */
+  openDemoSettings(): void;
   joinRace(): void;
   promptEndRace(): void;
   editSelectedRace(): void;

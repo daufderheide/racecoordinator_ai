@@ -104,24 +104,24 @@
               (ngModelChange)="setCount($event)"
             />
           </div>
+          <label class="pf-switch pf-switch-small" id="practice-keep-going">
+            <input
+              type="checkbox"
+              role="switch"
+              data-testid="practice-keep-going"
+              [checked]="keepsGoing"
+              [disabled]="locked()"
+              (change)="setKeepsGoing($any($event.target).checked)"
+            />
+            <span class="pf-track" aria-hidden="true"></span>
+            <span class="pf-text">
+              <span class="pf-title">{{ "RE_PF_NO_LIMIT" | translate }}</span>
+              <span class="pf-hint">{{
+                "RE_PF_NO_LIMIT_HINT" | translate
+              }}</span>
+            </span>
+          </label>
         </div>
-        <label class="pf-switch" id="practice-keep-going">
-          <input
-            type="checkbox"
-            role="switch"
-            data-testid="practice-keep-going"
-            [checked]="keepsGoing"
-            [disabled]="locked()"
-            (change)="setKeepsGoing($any($event.target).checked)"
-          />
-          <span class="pf-track" aria-hidden="true"></span>
-          <span class="pf-text">
-            <span class="pf-title">{{ "RE_PF_KEEP_GOING" | translate }}</span>
-            <span class="pf-hint">{{
-              "RE_PF_KEEP_GOING_HINT" | translate
-            }}</span>
-          </span>
-        </label>
         <label class="pf-switch" id="practice-change-lanes">
           <input
             type="checkbox"
@@ -165,7 +165,6 @@
     <div class="pf-order" data-testid="practice-order">
       <h2 class="pf-header">{{ "RE_PF_ORDER" | translate }}</h2>
       <ol>
-        <li>{{ "RE_PF_ORDER_START" | translate }}</li>
         <li>
           {{
             (changesLanes ? "RE_PF_ORDER_CHANGE" : "RE_PF_ORDER_STAY")

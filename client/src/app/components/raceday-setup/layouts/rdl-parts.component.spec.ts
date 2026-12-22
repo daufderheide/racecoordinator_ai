@@ -55,6 +55,7 @@ function makeHost(over: Record<string, unknown> = {}): any {
     selectSeason: jasmine.createSpy("selectSeason"),
     startRace: jasmine.createSpy("startRace"),
     startDemo: jasmine.createSpy("startDemo"),
+    openDemoSettings: jasmine.createSpy("openDemoSettings"),
     joinRace: jasmine.createSpy("joinRace"),
     promptEndRace: jasmine.createSpy("promptEndRace"),
     editSelectedRace: jasmine.createSpy("editSelectedRace"),
@@ -250,6 +251,10 @@ describe("Race Day layout parts", () => {
       ) as HTMLButtonElement;
       expect(start.disabled).toBeTrue();
       expect(demo.disabled).toBeTrue();
+      const gear = f.nativeElement.querySelector(
+        "#demo-settings-btn",
+      ) as HTMLButtonElement;
+      expect(gear.disabled).toBeFalse();
       expect(start.title).toBe("RDL_WHY_NO_DRIVERS");
       expect(f.nativeElement.querySelector(".rdl-why").textContent.trim()).toBe(
         "RDL_WHY_NO_DRIVERS",
@@ -275,6 +280,27 @@ describe("Race Day layout parts", () => {
       f.nativeElement.querySelector("#demo-race-btn").click();
       expect(host.startDemo).toHaveBeenCalled();
       expect(host.startRace).not.toHaveBeenCalledWith(true);
+      expect(host.openDemoSettings).not.toHaveBeenCalled();
+    });
+
+    it("opens the demo settings from the gear next to Demo Race", () => {
+      const host = makeHost({
+        selectedParticipants: [{ entity_id: "d1" }],
+        selectedRace: race("r1"),
+      });
+      const f = create(RdlStartComponent, host);
+      const gear = f.nativeElement.querySelector(
+        "#demo-settings-btn",
+      ) as HTMLButtonElement;
+      expect(gear.getAttribute("aria-label")).toBe("RDS_DEMO_CONFIG_TITLE");
+      gear.click();
+      expect(host.openDemoSettings).toHaveBeenCalled();
+      expect(host.startDemo).not.toHaveBeenCalled();
+    });
+
+    it("hides the demo gear while a race runs", () => {
+      const f = create(RdlStartComponent, makeHost({ isRaceRunning: true }));
+      expect(f.nativeElement.querySelector("#demo-settings-btn")).toBeNull();
     });
 
     it("offers Join and End while a race runs", () => {
@@ -292,7 +318,7 @@ describe("Race Day layout parts", () => {
   });
 
   describe("RdlStartComponent layout", () => {
-    it("puts a wide Start first and a smaller Demo beside it", () => {
+    it("puts a wide Start first, then Demo with its gear", () => {
       const f = create(
         RdlStartComponent,
         makeHost({
@@ -301,13 +327,18 @@ describe("Race Day layout parts", () => {
         }),
       );
       f.nativeElement.style.width = "480px";
-      const [start, demo] = all(f, ".rdl-start-row button");
+      const [start, demo, gear] = all(f, ".rdl-start-row button");
       expect(start.id).toBe("start-race-btn");
       expect(demo.id).toBe("demo-race-btn");
+      expect(gear.id).toBe("demo-settings-btn");
       const s = start.getBoundingClientRect();
       const d = demo.getBoundingClientRect();
+      const g = gear.getBoundingClientRect();
       expect(d.left).toBeGreaterThan(s.right);
-      expect(s.width).toBeGreaterThan(d.width * 1.5);
+      expect(s.width).toBeGreaterThan(d.width);
+      // One split button: the gear sits right against Demo, at the same height.
+      expect(Math.abs(g.left - d.right)).toBeLessThan(1);
+      expect(Math.abs(g.height - d.height)).toBeLessThan(1);
     });
 
     it("gives no reason while a race runs", () => {

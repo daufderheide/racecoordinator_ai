@@ -263,16 +263,28 @@ export class RdlRaceBoxComponent {
           <span class="material-icons" aria-hidden="true">flag</span>
           {{ "RDS_BTN_START_RACE" | translate }}
         </button>
-        <button
-          type="button"
-          class="rdl-demo"
-          id="demo-race-btn"
-          [disabled]="!!blocker()"
-          [title]="'RDS_TOOLTIP_DEMO_RACE' | translate"
-          (click)="host().startDemo()"
-        >
-          {{ "RDS_BTN_DEMO_RACE" | translate }}
-        </button>
+        <div class="rdl-demo-group">
+          <button
+            type="button"
+            class="rdl-demo"
+            id="demo-race-btn"
+            [disabled]="!!blocker()"
+            [title]="'RDS_TOOLTIP_DEMO_RACE' | translate"
+            (click)="host().startDemo()"
+          >
+            {{ "RDS_BTN_DEMO_RACE" | translate }}
+          </button>
+          <button
+            type="button"
+            class="rdl-demo rdl-demo-gear"
+            id="demo-settings-btn"
+            [title]="'RDS_DEMO_CONFIG_TITLE' | translate"
+            [attr.aria-label]="'RDS_DEMO_CONFIG_TITLE' | translate"
+            (click)="host().openDemoSettings()"
+          >
+            <span class="material-icons" aria-hidden="true">settings</span>
+          </button>
+        </div>
       }
     </div>
   `,

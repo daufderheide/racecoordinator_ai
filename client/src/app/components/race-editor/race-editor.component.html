@@ -428,15 +428,27 @@
                   <h2 class="config-header">
                     {{ "RE_GRP_ROTATION" | translate }}
                   </h2>
+                  @if (cards.practiceSets.heats) {
+                    <p
+                      class="practice-set-note"
+                      data-testid="heats-set-by-practice"
+                    >
+                      <span class="material-icons" aria-hidden="true"
+                        >info</span
+                      >
+                      {{ "RE_HEATS_SET_BY_PRACTICE" | translate }}
+                    </p>
+                  }
                   <div class="card-fields cols-2">
                     <div
+                      [class.practice-set]="cards.practiceSets.heats"
                       class="editor-section full"
                       [class.invalid]="isRotationInvalid"
                     >
                       <label>{{ "RM_LABEL_HEAT_ROTATION" | translate }}</label>
                       <app-custom-select
                         id="heat-rotation-select"
-                        [disabled]="!isEditMode"
+                        [disabled]="!isEditMode || cards.practiceSets.heats"
                         [(ngModel)]="editingRace.heat_rotation_type"
                         (ngModelChange)="onRotationTypeChange()"
                         [title]="'RE_TOOLTIP_ROTATION' | translate"
@@ -479,6 +491,7 @@
                     </div>
                     @if (editingRace.heat_rotation_type === "Custom") {
                       <div
+                        [class.practice-set]="cards.practiceSets.heats"
                         class="editor-section full"
                         [class.invalid]="isRotationInvalid"
                       >
@@ -487,7 +500,7 @@
                         }}</label>
                         <app-custom-select
                           id="custom-rotation-asset-select"
-                          [disabled]="!isEditMode"
+                          [disabled]="!isEditMode || cards.practiceSets.heats"
                           [(ngModel)]="selectedCustomRotationAssetId"
                           (ngModelChange)="onCustomRotationAssetChange()"
                         >
@@ -517,6 +530,7 @@
                       editingRace.heat_rotation_type === "CustomRoundRobin"
                     ) {
                       <div
+                        [class.practice-set]="cards.practiceSets.heats"
                         class="editor-section full"
                         [class.invalid]="isRotationInvalid"
                       >
@@ -526,7 +540,7 @@
                         <input
                           id="custom-sequence-input"
                           type="text"
-                          [disabled]="!isEditMode"
+                          [disabled]="!isEditMode || cards.practiceSets.heats"
                           [(ngModel)]="customSequenceText"
                           (ngModelChange)="onCustomSequenceChange()"
                           (focus)="onInputFocus()"
@@ -543,7 +557,10 @@
                         />
                       </div>
                     }
-                    <div class="config-section">
+                    <div
+                      [class.practice-set]="cards.practiceSets.heats"
+                      class="config-section"
+                    >
                       <label>
                         {{ "RE_HEAT_TIMES_THROUGH" | translate }}
                       </label>
@@ -552,13 +569,14 @@
                         class="heat-times-through-input"
                         data-testid="heat-times-through-input"
                         type="number"
+                        [disabled]="!isEditMode || cards.practiceSets.heats"
                         [(ngModel)]="editingRace.heat_times_through"
                         (ngModelChange)="captureState()"
                         [min]="editingRace.practice ? 0 : 1"
                         max="100"
                         step="1"
                       />
-                      @if (editingRace.practice) {
+                      @if (editingRace.practice && !cards.practiceSets.heats) {
                         <span
                           class="field-hint"
                           data-testid="heat-times-through-hint"
@@ -596,21 +614,39 @@
                 </div>
                 <div class="card-group">
                   <h2 class="config-header">{{ "RE_GRP_AUTO" | translate }}</h2>
+                  @if (cards.practiceSets.breaks) {
+                    <p
+                      class="practice-set-note"
+                      data-testid="auto-set-by-practice"
+                    >
+                      <span class="material-icons" aria-hidden="true"
+                        >info</span
+                      >
+                      {{ "RE_AUTO_SET_BY_PRACTICE" | translate }}
+                    </p>
+                  }
                   <div class="card-fields cols-2">
-                    <div class="config-section">
+                    <div
+                      [class.practice-set]="cards.practiceSets.breaks"
+                      class="config-section"
+                    >
                       <label>{{ "RE_AUTO_START_TIME" | translate }}</label>
                       <input
                         id="auto-start-time-input"
                         class="auto-start-time-input"
                         data-testid="auto-start-time-input"
                         type="number"
+                        [disabled]="!isEditMode || cards.practiceSets.breaks"
                         [(ngModel)]="editingRace.auto_start_time"
                         (ngModelChange)="captureState()"
                         min="0"
                         step="1"
                       />
                     </div>
-                    <div class="config-section">
+                    <div
+                      [class.practice-set]="cards.practiceSets.breaks"
+                      class="config-section"
+                    >
                       <label>
                         {{ "RE_AUTO_START_WARMUP_TIME" | translate }}
                       </label>
@@ -619,6 +655,7 @@
                         class="auto-start-warmup-time-input"
                         data-testid="auto-start-warmup-time-input"
                         type="number"
+                        [disabled]="!isEditMode || cards.practiceSets.breaks"
                         [(ngModel)]="editingRace.auto_start_warmup_time"
                         (ngModelChange)="captureState()"
                         min="0"
@@ -626,20 +663,27 @@
                         step="1"
                       />
                     </div>
-                    <div class="config-section">
+                    <div
+                      [class.practice-set]="cards.practiceSets.breaks"
+                      class="config-section"
+                    >
                       <label>{{ "RE_AUTO_ADVANCE_TIME" | translate }}</label>
                       <input
                         id="auto-advance-time-input"
                         class="auto-advance-time-input"
                         data-testid="auto-advance-time-input"
                         type="number"
+                        [disabled]="!isEditMode || cards.practiceSets.breaks"
                         [(ngModel)]="editingRace.auto_advance_time"
                         (ngModelChange)="captureState()"
                         min="0"
                         step="1"
                       />
                     </div>
-                    <div class="config-section">
+                    <div
+                      [class.practice-set]="cards.practiceSets.breaks"
+                      class="config-section"
+                    >
                       <label>
                         {{ "RE_AUTO_ADVANCE_COOLDOWN_TIME" | translate }}
                       </label>
@@ -648,6 +692,7 @@
                         class="auto-advance-warmup-time-input"
                         data-testid="auto-advance-warmup-time-input"
                         type="number"
+                        [disabled]="!isEditMode || cards.practiceSets.breaks"
                         [(ngModel)]="editingRace.auto_advance_warmup_time"
                         (ngModelChange)="captureState()"
                         min="0"
@@ -1871,17 +1916,28 @@
                       </div>
                     }
                     @if (editingRace.heat_scoring.finish_method === "Timed") {
-                      <div class="config-section">
+                      <div
+                        class="config-section"
+                        [class.practice-set]="cards.practiceSets.heats"
+                      >
                         <label>{{ "RE_TIME_SECONDS" | translate }}</label>
                         <input
                           id="finish-value-input"
                           class="finish-value-input"
                           data-testid="finish-value-input"
                           type="number"
+                          [disabled]="!isEditMode || cards.practiceSets.heats"
                           [(ngModel)]="editingRace.heat_scoring.finish_value"
                           (ngModelChange)="captureState()"
                           min="0"
                         />
+                        @if (cards.practiceSets.heats) {
+                          <span
+                            class="field-hint"
+                            data-testid="time-set-by-practice"
+                            >{{ "RE_TIME_SET_BY_PRACTICE" | translate }}</span
+                          >
+                        }
                       </div>
                     }
                   </div>

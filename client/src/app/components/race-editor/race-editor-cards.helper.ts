@@ -2,6 +2,10 @@ import { Track } from "@app/models/track";
 import { TranslationService } from "@app/services/translation.service";
 
 import {
+  PracticeSets,
+  RaceEditorPracticeHelper,
+} from "./race-editor-practice.helper";
+import {
   RaceEditorSummaries,
   RaceEditorSummaryHelper,
 } from "./race-editor-summary.helper";
@@ -129,6 +133,14 @@ export class RaceEditorCards {
 
   get summaries(): RaceEditorSummaries {
     return RaceEditorCardsHelper.summaries(this.host);
+  }
+
+  /** What Practice Format sets, so Heats and Scoring grey it out (#471). */
+  get practiceSets(): PracticeSets {
+    return RaceEditorPracticeHelper.sets(
+      this.host.editingRace,
+      this.host.customRotationAssets,
+    );
   }
 
   get featureEnabled(): Record<RaceFeature, boolean> {

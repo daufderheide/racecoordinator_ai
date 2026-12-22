@@ -9,6 +9,14 @@ import { TranslationService } from "@app/services/translation.service";
  */
 export type PracticeFormat = "free" | "sessions" | "laps";
 
+/** The settings the Practice Format card sets, which Heats and Scoring then show greyed out. */
+export interface PracticeSets {
+  /** Rotation, Heat Times Through and the time: a free practice or driver sessions. */
+  heats: boolean;
+  /** Auto-Start and Auto-Advance, the pause between driver sessions. */
+  breaks: boolean;
+}
+
 export const DEFAULT_SESSION_SECONDS = 600;
 export const DEFAULT_SESSION_COUNT = 12;
 /** One session on fixed lanes is free practice, so driver sessions start at two. */
@@ -26,6 +34,12 @@ export class RaceEditorPracticeHelper {
       !this.changesLanes(race, rotationAssets)
       ? "free"
       : "sessions";
+  }
+
+  /** What the card sets for this race; a practice that ends on laps leaves it all to Heats. */
+  static sets(race: any, rotationAssets: any[] = []): PracticeSets {
+    const format = race?.practice ? this.format(race, rotationAssets) : "laps";
+    return { heats: format !== "laps", breaks: format === "sessions" };
   }
 
   /** A session's length, or 0 when it has no end. */
