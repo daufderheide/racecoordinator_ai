@@ -808,4 +808,29 @@ public class TrackmateProtocolTest {
     assertNotNull(serialConnection.lastWrittenData);
     assertEquals((byte) 'E', serialConnection.lastWrittenData[0]);
   }
+
+  @Test
+  public void testSendTimeReset_DeactivatesActivePitSensorAndNotifiesPitManager() {
+    config.lapPinPitBehavior =
+        com.antigravity.protocols.arduino.ArduinoConfig.LapPinPitBehavior.PIT_IN_OUT;
+    protocol = new TestableTrackmateProtocol(config, 2, scheduler, serialConnection);
+    protocol.setListener(listener);
+    protocol.open();
+
+    // Activate Lane 0 sensor -> enters pits
+    protocol.currentTime = 1000;
+    serialConnection.injectData(new byte[] {0x41});
+    assertTrue("Car should enter pits on sensor trigger", listener.laneInPits[0]);
+
+    // Timer reset (e.g. Starting -> Racing) before the 500ms timeout must notify PitManager
+    protocol.currentTime = 1100;
+    protocol.startTimer();
+    assertFalse("Car should leave pits when timer resets active sensor", listener.laneInPits[0]);
+    assertEquals(1, listener.lastDigitalPinEvent.getState());
+
+    // Sensor can immediately re-enter pits afterwards
+    protocol.currentTime = 1400;
+    serialConnection.injectData(new byte[] {0x41});
+    assertTrue("Car should re-enter pits after timer reset", listener.laneInPits[0]);
+  }
 }

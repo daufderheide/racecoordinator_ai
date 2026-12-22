@@ -98,7 +98,7 @@ public class PowerManager {
             protocol.setLanePower(effectivePower, lane);
             state.firstLanePower[lane] = false;
             state.currentLanePower[lane] = effectivePower;
-            logger.info(
+            logger.debug(
                 "Lane Power set to {} for lane {} (protocol {})",
                 effectivePower ? "ON" : "OFF",
                 lane + 1,
@@ -180,7 +180,7 @@ public class PowerManager {
           protocol.setLanePower(effectivePower, lane);
           state.firstLanePower[lane] = false;
           state.currentLanePower[lane] = effectivePower;
-          logger.info(
+          logger.debug(
               "Lane Power set to {} for lane {} (protocol {})",
               effectivePower ? "ON" : "OFF",
               lane + 1,

@@ -139,15 +139,13 @@ public class HeatOver implements IRaceState {
   @Override
   public void restartHeat(Race race) {
     logger.info("HeatOver.restartHeat() called. Resetting current heat.");
+    stopTimer();
     if (race.getHeatManager() != null
         && race.getCurrentHeat() != null
         && race.getCurrentHeat().isStepUpBoundary()) {
       race.getHeatManager().revertStepUpAdvancement(race.getCurrentHeat());
     }
-    race.changeState(new NotStarted());
-    race.resetCurrentHeat();
-    race.setAutoStartFired(false);
-    race.setAutoAdvanceFired(false);
+    Common.resetAndEnterNotStarted(race);
   }
 
   @Override

@@ -100,11 +100,7 @@ export class RacedayRaceStatusHelper {
     }
     const s = host.raceState;
     return (
-      s === RaceState.STARTING ||
-      isRacingState(s) ||
-      s === RaceState.NOT_STARTED ||
-      s === RaceState.HEAT_OVER ||
-      s === RaceState.RACE_OVER
+      s === RaceState.STARTING || isRacingState(s) || s === RaceState.RACE_OVER
     );
   }
 
