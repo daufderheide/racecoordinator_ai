@@ -132,7 +132,7 @@ export class RaceConverter {
         p.custom_rotation_asset_id ||
         customRotationAssetName,
       p.customRotations || p.custom_rotations || [],
-      p.heatTimesThrough || p.heat_times_through || 1,
+      RaceConverter.parseHeatTimesThrough(p),
       p.reverseHeats || p.reverse_heats || false,
       p.hotStart || p.hot_start || false,
       p.restartOnFalseStart || p.restart_on_false_start || false,
@@ -160,6 +160,9 @@ export class RaceConverter {
       p.excludeFromRankings ?? p.exclude_from_rankings ?? false,
       this.parseSlots(p.slots),
       this.parseAudioSlots(p.audioSlots || p.audio_slots),
+      this.parseDriverAudioOverrides(
+        p.driverAudioOverrides || p.driver_audio_overrides,
+      ),
     );
     return Object.assign(race, {
       tech_flag_options: this.parseTechFlagOptions(
@@ -188,12 +191,28 @@ export class RaceConverter {
   private static parseAudioSlots(
     rawAudioSlots: any,
   ): Record<string, AudioConfig> {
-    const audioSlots = createDefaultRaceAudioSlots();
-    if (rawAudioSlots && typeof rawAudioSlots === "object") {
-      for (const [k, v] of Object.entries(rawAudioSlots)) {
+    return this.parseAudioConfigMap(
+      rawAudioSlots,
+      createDefaultRaceAudioSlots(),
+    );
+  }
+
+  private static parseDriverAudioOverrides(
+    rawOverrides: any,
+  ): Record<string, AudioConfig> {
+    return this.parseAudioConfigMap(rawOverrides, {});
+  }
+
+  private static parseAudioConfigMap(
+    rawMap: any,
+    initial: Record<string, AudioConfig>,
+  ): Record<string, AudioConfig> {
+    const result: Record<string, AudioConfig> = { ...initial };
+    if (rawMap && typeof rawMap === "object") {
+      for (const [k, v] of Object.entries(rawMap)) {
         if (v && typeof v === "object") {
           const cfg = v as any;
-          audioSlots[k] = {
+          result[k] = {
             type: cfg.type || "none",
             url: cfg.url || undefined,
             text: cfg.text || undefined,
@@ -201,7 +220,7 @@ export class RaceConverter {
         }
       }
     }
-    return audioSlots;
+    return result;
   }
 
   private static laneSelectionOf(p: any): boolean {
@@ -239,6 +258,16 @@ export class RaceConverter {
       );
     }
     return false;
+  }
+
+  /**
+   * Heat Times Through; a missing value means 1. A practice keeps 0, which
+   * means unlimited (https://github.com/daufderheide/racecoordinator_ai/issues/471).
+   */
+  private static parseHeatTimesThrough(p: any): number {
+    const value = p.heatTimesThrough ?? p.heat_times_through;
+    if (value === 0 && p.practice) return 0;
+    return value || 1;
   }
 
   private static parseHeatScoring(rawScoring: any): HeatScoring {

@@ -615,9 +615,9 @@ export class RacedaySubscriptionsHelper {
       driverData?.participant?.driver ||
       (driverData?.driver as any)?.driver ||
       driverData?.driver;
-    const activeLayout =
-      RacedayActiveLayoutHelper.resolveEffectiveCustomUi(host);
-    const driver = getEffectiveDriver(rawDriver, activeLayout);
+    const activeOverrides =
+      RacedayActiveLayoutHelper.resolveDriverAudioOverrides(host);
+    const driver = getEffectiveDriver(rawDriver, activeOverrides);
     const isBestLap = lap.lapTime === lap.bestLapTime;
     const ttsContext = createTTSContext(driver as any, driverData as any);
 

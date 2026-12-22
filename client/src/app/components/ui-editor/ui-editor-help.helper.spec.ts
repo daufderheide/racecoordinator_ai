@@ -51,6 +51,7 @@ describe("ui-editor-help.helper", () => {
     expect(steps[2].position).toBe("bottom");
     steps[2].onEnter?.();
     expect(sectionsExpanded["config"]).toBeTrue();
+    expect(sectionsExpanded["excel"]).toBeTrue();
     expect(onSectionExpandedSpy).toHaveBeenCalledTimes(1);
 
     expect(steps[3].targetId).toBe("audio-settings-section");
@@ -59,6 +60,7 @@ describe("ui-editor-help.helper", () => {
     expect(steps[3].position).toBe("bottom");
     steps[3].onEnter?.();
     expect(sectionsExpanded["audioSettings"]).toBeTrue();
+    expect(sectionsExpanded["voice"]).toBeTrue();
     expect(onSectionExpandedSpy).toHaveBeenCalledTimes(2);
   });
 

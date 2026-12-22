@@ -8,9 +8,19 @@ Assets zijn aanpasbare bestanden om de race-ervaring persoonlijk te maken:
 
 - **Geluidsbestanden:** Aangepaste audiomeldingen, startsignalen, finishhoorns en commentaren.
 - **Audiosets:** Gecombineerde audiobronnen waarvan de items (geluidsclips of TTS-meldingen) geparametriseerd zijn met triggervariabelen zoals resterende/verstreken seconden, ronden of brandstofpercentage (`%`).
-- **Afbeeldingen:** Auto-afbeeldingen, coureursavatars, aangepaste vlaggen, sponsorlogo's en achtergronden.
+- **Afbeeldingen:** Auto-afbeeldingen, coureursavatars, aangepaste vlaggen, sponsorlogo's en achtergronden. RC AI heeft wapperende vlaggen en drie extra sets startlichten (**Neon**, **Panel**, **Dial**). U kiest ze per race in de race-editor, bij de afbeeldingen.
 - **Afbeeldingensets:** Gecombineerde grafische bronnen uit meerdere frames (zoals brandstofmeters) die van `0%` tot `100%` zijn geparametriseerd.
 - **Aangepaste rotatiesets:** Gebruikersgedefinieerde rotatieschema's geparametriseerd per aantal coureurs en heat-reeksen.
+
+### De weg vinden {: #section-menu }
+
+De linkerkolom bevat, van boven naar beneden:
+
+- De lijst **Bibliotheek**: **Alle**, **Afbeeldingen**, **Beeldsets**, **Geluiden**, **Audiosets** en **Aangepaste rotatiesets**, elk met het aantal. Klik op een type om alleen dat type te tonen. Net als de opgeslagen lijsten in de editors klapt de lijst in tot één regel.
+- Het opslaggebruik van de actieve database, per assettype.
+- De uploadzone en de knoppen **Nieuwe afbeeldingenset**, **Nieuwe audioset** en **Nieuwe aangepaste rotatieset**.
+
+De assets van het gekozen type staan aan de rechterkant, onder een balk met de naam van het type en het aantal assets.
 
 ---
 
@@ -25,16 +35,6 @@ Een **assetset** bundelt gerelateerde items (audioclips, TTS-meldingen, beelden 
     *   **Meter (`Default Fuel Gauge`):** Parametriseert 11 beelden (`100%`–`0%`). Berekent `brandstof / capaciteit × 100` en toont `0%` of het dichtstbijzijnde frame.
     *   **Meldingen (`Default Fuel Level`):** Parametriseert cues op `100%` (Vol), `10%` (Laag) en `0%` (Leeg) vanuit één coureursveld.
 *   **Aangepaste rotaties:** Geparametriseerd op **aantal coureurs** om direct het juiste schema te laden.
-
-### De weg vinden {: #section-menu }
-
-De linkerkolom bevat, van boven naar beneden:
-
-- De lijst **Bibliotheek**: **Alle**, **Afbeeldingen**, **Beeldsets**, **Geluiden**, **Audiosets** en **Aangepaste rotatiesets**, elk met het aantal. Klik op een type om alleen dat type te tonen. Net als de opgeslagen lijsten in de editors klapt de lijst in tot één regel.
-- Het opslaggebruik van de actieve database, per assettype.
-- De uploadzone en de knoppen **Nieuwe afbeeldingenset**, **Nieuwe audioset** en **Nieuwe aangepaste rotatieset**.
-
-De assets van het gekozen type staan aan de rechterkant, onder een balk met de naam van het type en het aantal assets.
 
 ---
 

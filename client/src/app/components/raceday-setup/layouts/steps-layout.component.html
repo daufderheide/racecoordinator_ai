@@ -24,6 +24,7 @@
     <div
       id="rdl-driver-pool"
       class="rdl-pool rdl-scroll"
+      [class.empty]="available().length === 0"
       [class.rdl-list-drop]="drag.overPool"
       (dragover)="drag.overList($event)"
       (dragleave)="drag.leaveList()"
@@ -69,7 +70,9 @@
           >
         </button>
       } @empty {
-        <p class="rdl-empty-note">{{ "RDL_EVERYONE_RACING" | translate }}</p>
+        <p class="rdl-empty-note" id="rdl-everyone-racing">
+          {{ "RDL_EVERYONE_RACING" | translate }}
+        </p>
       }
     </div>
   </section>
@@ -198,7 +201,12 @@
           </div>
         } @empty {
           <p class="rdl-empty-note" id="rdl-no-drivers">
-            {{ "RDL_CHECK_NO_DRIVERS" | translate }}
+            {{
+              (canStartEmpty()
+                ? "RDL_PRACTICE_NO_DRIVERS"
+                : "RDL_CHECK_NO_DRIVERS"
+              ) | translate
+            }}
           </p>
         }
       </div>

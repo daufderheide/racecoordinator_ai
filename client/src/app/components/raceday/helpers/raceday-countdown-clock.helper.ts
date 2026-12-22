@@ -13,6 +13,9 @@ const REPLAN_MS = 15;
 const STARTED_MS = 30;
 /** Clock samples kept for the offset (about 6 s of 100 ms ticks). */
 const CLOCK_SAMPLES = 60;
+/** Clear old clock-offset samples after an idle gap (e.g. break or standby)
+ * so stale pre-break offsets cannot linger into the next countdown. */
+const CLOCK_SAMPLE_RESET_GAP_MS = 10_000;
 /** Lamps read the clock this much early, so a timer firing 1 ms early still
  * lands on the right second. */
 const LAMP_EDGE_S = 0.02;
@@ -35,10 +38,20 @@ export class RacedayCountdownClockHelper {
   static noteServerClock(host: any, raceTime: any): void {
     const serverNow = raceTime?.serverNowMs ?? 0;
     if (!(serverNow > 0)) return;
-    const samples: number[] = host.serverClockSamples ?? [];
-    // When the message arrived, not when a busy page got round to it (#1367).
     const receivedAt = raceTime?.receivedAtMs > 0 ? raceTime.receivedAtMs : 0;
-    samples.push((receivedAt || Date.now()) - serverNow);
+    // When the message arrived, not when a busy page got round to it (#1367).
+    const sampleAt = receivedAt || Date.now();
+    const lastSampleAt = host.lastServerClockSampleAt;
+    if (
+      typeof lastSampleAt === "number" &&
+      (sampleAt - lastSampleAt > CLOCK_SAMPLE_RESET_GAP_MS ||
+        sampleAt < lastSampleAt)
+    ) {
+      host.serverClockSamples = [];
+    }
+    host.lastServerClockSampleAt = sampleAt;
+    const samples: number[] = host.serverClockSamples ?? [];
+    samples.push(sampleAt - serverNow);
     if (samples.length > CLOCK_SAMPLES) samples.shift();
     host.serverClockSamples = samples;
     host.serverClockOffsetMs = Math.min(...samples);

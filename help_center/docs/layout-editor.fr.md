@@ -176,7 +176,7 @@ Chaque mise en page gère son propre arrière-plan. En **Mode édition**, clique
 
 Par défaut, chaque pilote utilise les sons définis dans l'[Éditeur de pilotes](driver-editor.fr.md). Chaque disposition dispose d'un bouton **Remplacements audio du pilote** (<span class="material-icons">graphic_eq</span>) permettant de remplacer certains sons lorsque cette disposition est affichée (par exemple sur un **Poste Pilote**).
 
-- **Héritage par défaut** : Tous les emplacements non cochés héritent automatiquement du profil de chaque pilote.
+- **Héritage par défaut** : Tous les emplacements non cochés héritent automatiquement des remplacements définis dans l'[Éditeur de course](race-editor.fr.md#media-driver-audio) ou, à défaut, du profil de chaque pilote. Lorsqu'un emplacement est défini sur une disposition, il est prioritaire sur celui de la course.
 - **Remplacement ciblé** : En mode édition, activez un emplacement pour choisir un son prédéfini, un fichier audio, une annonce vocale (TTS) ou **Aucun** (muet).
 - **Tout régler sur Aucun** : En mode édition, cliquez sur **Tout régler sur Aucun** pour remplacer et couper tous les emplacements audio du pilote de cette disposition en une seule étape. Utilisez **Annuler** pour rétablir les remplacements précédents.
 - **Tout réinitialiser** : Réinitialisez tous les emplacements pour revenir aux profils pilotes.

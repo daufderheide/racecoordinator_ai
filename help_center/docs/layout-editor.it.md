@@ -176,7 +176,7 @@ Ogni layout gestisce il proprio sfondo indipendentemente. In **Modalità modific
 
 Normalmente ogni pilota utilizza i suoni configurati nell'[Editor piloti](driver-editor.it.md). Ogni layout dispone del pulsante **Sostituzioni audio pilota** (<span class="material-icons">graphic_eq</span>) nella barra dei controlli per sovrascrivere selettivamente gli eventi audio quando quel layout è attivo (ad es. annunci vocali su una **Postazione Pilota**).
 
-- **Ereditarietà predefinita**: Tutti gli slot non selezionati ereditano il profilo del singolo pilota.
+- **Ereditarietà predefinita**: Tutti gli slot non selezionati ereditano eventuali sostituzioni configurate nell'[Editor di gara](race-editor.it.md#media-driver-audio) o, altrimenti, il profilo del singolo pilota. Quando impostate sul layout, queste prevalgono sulle sostituzioni della gara per singolo slot.
 - **Sostituzione per slot**: In modalità modifica, abilita qualsiasi slot per scegliere un suono preimpostato, una risorsa audio, un messaggio vocale (TTS) o **Nessuno** (muto).
 - **Imposta tutto su Nessuno**: In modalità modifica, fai clic su **Imposta tutto su Nessuno** per sostituire e silenziare tutti gli slot audio del pilota per questo layout in un solo passaggio. Usa **Annulla** per ripristinare le sostituzioni precedenti.
 - **Ripristina tutto**: Ripristina tutti gli slot ai profili dei piloti.

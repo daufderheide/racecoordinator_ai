@@ -264,6 +264,34 @@ describe("RacedayActiveLayoutHelper", () => {
     expect(explicitLayout?.widgets?.[0]?.id).toBe("explicit-w");
   });
 
+  it("merges race and layout driver audio overrides with layout winning per key", () => {
+    const host = createHost({
+      race: {
+        layout_id: "default_ui_layout_rc_ai",
+        driver_audio_overrides: {
+          lapAudio: { type: "tts", url: "", text: "Race lap" },
+          bestLapAudio: { type: "preset", url: "race_best.wav", text: "" },
+        },
+      },
+      customUiService: {
+        getCustomUI: () => ({
+          entity_id: "default_ui_layout_rc_ai",
+          name: "Default",
+          is_default: true,
+          driver_audio_overrides: {
+            bestLapAudio: { type: "tts", url: "", text: "Layout best" },
+          },
+        }),
+      },
+    });
+
+    const merged = RacedayActiveLayoutHelper.resolveDriverAudioOverrides(host);
+    expect(merged).toEqual({
+      lapAudio: { type: "tts", url: "", text: "Race lap" },
+      bestLapAudio: { type: "tts", url: "", text: "Layout best" },
+    });
+  });
+
   it("does not fall back to racedayLayout while CustomUiService is still initializing for a windowRole or layoutId", () => {
     let initialized = false;
     let eloUi: CustomUI | undefined = undefined;

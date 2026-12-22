@@ -249,6 +249,17 @@ export function getParticipantName(
   return participant.driver.name;
 }
 
+/** Full display nickname for a participant (falling back to name, or team/step-up label). */
+export function getParticipantNickname(
+  participant: RaceParticipant,
+  translationService?: TranslationService,
+): string {
+  if (isStepUpParticipant(participant) || participant.team) {
+    return getParticipantName(participant, translationService);
+  }
+  return participant.driver.nickname || participant.driver.name;
+}
+
 export function getParticipantMeta(
   p: RaceParticipant,
   translationService: TranslationService,
@@ -257,6 +268,17 @@ export function getParticipantMeta(
     return `${p.team.driverIds.length} ${translationService.translate("RDS_TEAM_DRIVERS")}`;
   }
   return p.driver.nickname || p.driver.name;
+}
+
+/** Secondary line for a participant in the Racing pool when nickname is prominent. */
+export function getParticipantPoolMeta(
+  p: RaceParticipant,
+  translationService: TranslationService,
+): string {
+  if (p.team) {
+    return getParticipantMeta(p, translationService);
+  }
+  return p.driver?.name || "";
 }
 
 export function getParticipantKey(
@@ -807,6 +829,15 @@ export function getOriginalHeatDisplay(
     }
   }
   return "--";
+}
+
+export function shouldShowOriginalHeatTag(
+  heat: Heat,
+  originalHeats: Heat[] = [],
+): boolean {
+  return (
+    getOriginalHeatDisplay(heat, originalHeats) !== String(heat.heatNumber)
+  );
 }
 
 export function isHeatStarted(

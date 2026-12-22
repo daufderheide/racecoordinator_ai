@@ -124,7 +124,7 @@ A barra mostra também o número de baterias e tem os botões **+ Bateria**, **E
 
 ### Adição e Reordenação de Baterias {: #adding-heats }
 
-A **grelha de baterias** tem uma linha por bateria, uma coluna por pista na cor da pista e uma coluna **Descansa** com os pilotos que não correm essa bateria.
+A **grelha de baterias** tem uma linha por bateria e uma coluna por pista na cor da pista. Quando algum piloto não corre uma bateria, é mostrado numa linha **Descansa** diretamente por baixo das pistas dessa bateria e pode ser clicado para destacar ou arrastado para qualquer pista.
 
 - **Adicionar bateria:** clique em **+ Bateria** na barra da rotação.
 - **Etiqueta da bateria:** cada linha mostra **Bateria k**, o seu grupo (e o seu degrau, se a rotação usar degraus) e `#n`, o número original da bateria. O `#n` acompanha a bateria quando a move; as baterias novas mostram `#--`.
@@ -185,7 +185,7 @@ O Race Coordinator AI suporta integralmente as **corridas Step Up** (também den
 
 A paleta **Pilotos** tem, por baixo das fichas dos pilotos, uma linha **Avanço**:
 
-- **Número de pilotos de avanço:** a caixa numérica da linha **Avanço** define quantas fichas de avanço existem. Começa no número de pistas menos um ($\text{numLanes} - 1$) e pode ir de 1 a 99.
+- **Número de pilotos de avanço:** a caixa numérica da linha **Avanço** define quantas fichas de avanço existem. Toma por predefinição o número de avanço mais alto presente no conjunto de rotações, ou `2` caso não exista nenhum, e pode ir de 1 a 99.
 - **Fichas de avanço:** os pilotos de avanço mostram uma seta para cima (`arrow_upward`) e um número (`Avanço 1`, `Avanço 2`, etc.).
 - **Atribuição às pistas:** arraste uma ficha de avanço para uma pista do Degrau 2 ou superior, ou clique na pista e escreva `s` e depois o número. Durante a corrida, estes lugares são ocupados pelos pilotos que avançam do degrau anterior.
 

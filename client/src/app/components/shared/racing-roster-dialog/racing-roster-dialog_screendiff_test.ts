@@ -103,7 +103,7 @@ test.describe("Racing Roster Dialog Visuals", () => {
     });
 
     await TestSetupHelper.disableAnimations(page);
-    await expect(page.getByText("Alice")).toBeVisible();
+    await expect(page.getByText("The Rocket").first()).toBeVisible();
   });
 
   async function openRosterDialog(
@@ -340,7 +340,7 @@ test.describe("Racing Roster Dialog Visuals", () => {
       timeout: 15000,
     });
     await TestSetupHelper.disableAnimations(page);
-    await expect(page.getByText("Alice")).toBeVisible();
+    await expect(page.getByText("The Rocket").first()).toBeVisible();
 
     await openRosterDialog(page);
 

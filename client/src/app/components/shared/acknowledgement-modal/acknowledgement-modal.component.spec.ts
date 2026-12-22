@@ -1,8 +1,22 @@
 import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
+import { Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
 import { AcknowledgementModalComponent } from "./acknowledgement-modal.component";
 import { AcknowledgementModalHarness } from "./testing/acknowledgement-modal.harness";
+
+@Component({
+  standalone: true,
+  imports: [AcknowledgementModalComponent],
+  template: `
+    <app-acknowledgement-modal
+      [visible]="true"
+      title="PHIDGET_MISSING_DRIVER"
+      message="PHIDGET_MISSING_DRIVER"
+    ></app-acknowledgement-modal>
+  `,
+})
+class TestHostComponent {}
 
 describe("AcknowledgementModalComponent", () => {
   let component: AcknowledgementModalComponent;
@@ -75,5 +89,29 @@ describe("AcknowledgementModalComponent", () => {
 
     expect(await harness.getTitle()).toBe("TEST_TITLE");
     expect(await harness.getMessage()).toBe("TEST_MESSAGE");
+  });
+
+  it("should strip the native title attribute when bound via static title attribute", async () => {
+    const hostFixture = TestBed.createComponent(TestHostComponent);
+    hostFixture.detectChanges();
+    await hostFixture.whenStable();
+
+    const modalEl: HTMLElement | null = hostFixture.nativeElement.querySelector(
+      "app-acknowledgement-modal",
+    );
+    expect(modalEl).toBeTruthy();
+    expect(modalEl?.getAttribute("title")).toBeNull();
+  });
+
+  it("should strip the native title attribute when bound via static title attribute", async () => {
+    const hostFixture = TestBed.createComponent(TestHostComponent);
+    hostFixture.detectChanges();
+    await hostFixture.whenStable();
+
+    const modalEl: HTMLElement | null = hostFixture.nativeElement.querySelector(
+      "app-acknowledgement-modal",
+    );
+    expect(modalEl).toBeTruthy();
+    expect(modalEl?.getAttribute("title")).toBeNull();
   });
 });

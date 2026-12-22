@@ -8,9 +8,19 @@ Le risorse sono elementi personalizzati utilizzati per rendere unica l'esperienz
 
 - **File audio:** Annunci vocali personalizzati, segnali acustici di partenza, trombe di traguardo e commenti.
 - **Set audio:** Risorse audio unificate le cui voci (clip o frasi TTS) sono parametrizzate tramite variabili di attivazione quali secondi rimanenti/trascorsi, giri o percentuale carburante (`%`).
-- **Immagini:** Grafiche delle auto, avatar dei piloti, bandiere personalizzate, loghi degli sponsor e sfondi.
+- **Immagini:** Grafiche delle auto, avatar dei piloti, bandiere personalizzate, loghi degli sponsor e sfondi. RC AI include bandiere che sventolano e tre set aggiuntivi di luci di partenza (**Neon**, **Panel**, **Dial**). Si scelgono per ogni gara nell'editor gara, nella sezione delle immagini.
 - **Set di immagini:** Risorse visive multi-fotogramma unificate (come gli indicatori di carburante) in cui ciascun fotogramma è parametrizzato da `0%` a `100%`.
 - **Set di rotazioni personalizzate:** Schemi di rotazione parametrizzati per numero di piloti e sequenze di manche/fasi.
+
+### Orientarsi {: #section-menu }
+
+La colonna di sinistra contiene, dall'alto verso il basso:
+
+- L'elenco **Libreria**: **Tutti**, **Immagini**, **Set di immagini**, **Suoni**, **Set audio** e **Set di rotazioni personalizzate**, ciascuno con il proprio conteggio. Fai clic su una voce per mostrare solo quel tipo. Come gli elenchi dei salvati negli editor, si chiude su una riga.
+- Lo spazio occupato nel database attivo, per tipo di risorsa.
+- L'area di caricamento e i pulsanti **Nuovo set di immagini**, **Nuovo set audio** e **Nuovo set di rotazioni personalizzate**.
+
+Le risorse del tipo scelto sono mostrate sulla destra, sotto una fascia con il nome del tipo e il numero di risorse che contiene.
 
 ---
 
@@ -25,16 +35,6 @@ Un **set di risorse (Asset Set)** riunisce elementi correlati (clip audio, avvis
     *   **Indicatore (`Default Fuel Gauge`):** Parametrizza 11 immagini (`100%`–`0%`). Calcola `carburante / capacità × 100` mostrando `0%` o il fotogramma più vicino.
     *   **Avvisi (`Default Fuel Level`):** Parametrizza suoni/TTS a `100%` (Pieno), `10%` (Basso) e `0%` (Vuoto) in un unico slot pilota.
 *   **Rotazioni personalizzate:** Parametrizzate per **numero di piloti** per caricare automaticamente la rotazione adatta.
-
-### Orientarsi {: #section-menu }
-
-La colonna di sinistra contiene, dall'alto verso il basso:
-
-- L'elenco **Libreria**: **Tutti**, **Immagini**, **Set di immagini**, **Suoni**, **Set audio** e **Set di rotazioni personalizzate**, ciascuno con il proprio conteggio. Fai clic su una voce per mostrare solo quel tipo. Come gli elenchi dei salvati negli editor, si chiude su una riga.
-- Lo spazio occupato nel database attivo, per tipo di risorsa.
-- L'area di caricamento e i pulsanti **Nuovo set di immagini**, **Nuovo set audio** e **Nuovo set di rotazioni personalizzate**.
-
-Le risorse del tipo scelto sono mostrate sulla destra, sotto una fascia con il nome del tipo e il numero di risorse che contiene.
 
 ---
 

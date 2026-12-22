@@ -3,8 +3,10 @@ export interface TTSDriverData {
   nickname: string;
 }
 
+import { mergeDriverAudioOverrides } from "@app/components/shared/driver-audio-config/driver-audio-overrides.helper";
 import { CustomUI } from "@app/models/custom-ui";
 import { AudioConfig } from "@app/models/driver";
+import type { Race } from "@app/models/race";
 import type {
   AudioAssociation,
   AudioPriority,
@@ -77,24 +79,42 @@ export function isAudioConfigured(
   return !!config.url && config.url.trim().length > 0;
 }
 
+function extractDriverAudioOverrides(
+  overrideSource?: CustomUI | Race | Record<string, AudioConfig> | null,
+): Record<string, AudioConfig> | undefined {
+  if (!overrideSource || typeof overrideSource !== "object") {
+    return undefined;
+  }
+  const direct =
+    (overrideSource as CustomUI | Race).driver_audio_overrides ??
+    (overrideSource as CustomUI | Race).driverAudioOverrides;
+  if (direct && typeof direct === "object") {
+    return direct;
+  }
+  if (
+    !("entity_id" in (overrideSource as any)) &&
+    !("name" in (overrideSource as any))
+  ) {
+    return overrideSource as Record<string, AudioConfig>;
+  }
+  return undefined;
+}
+
 /**
- * Returns an effective driver with theme-level driver audio overrides applied.
- * If no theme or no overrides are present, returns the driver object unchanged.
+ * Returns an effective driver with race and layout driver audio overrides applied.
+ * Precedence is driver defaults < race overrides < layout overrides per key.
  */
 export function getEffectiveDriver(
   driver: any,
   overrideSource?: CustomUI | Record<string, AudioConfig> | null,
+  raceOverrideSource?: Race | Record<string, AudioConfig> | null,
 ): any {
   if (!driver) return driver;
-  const overrides =
-    (overrideSource as CustomUI)?.driver_audio_overrides ??
-    (overrideSource as CustomUI)?.driverAudioOverrides ??
-    (overrideSource &&
-    !("entity_id" in (overrideSource as any)) &&
-    !("name" in (overrideSource as any))
-      ? (overrideSource as Record<string, AudioConfig>)
-      : undefined);
-  if (!overrides || Object.keys(overrides).length === 0) {
+  const overrides = mergeDriverAudioOverrides(
+    extractDriverAudioOverrides(raceOverrideSource),
+    extractDriverAudioOverrides(overrideSource),
+  );
+  if (Object.keys(overrides).length === 0) {
     return driver;
   }
   const effective: any = { ...driver };

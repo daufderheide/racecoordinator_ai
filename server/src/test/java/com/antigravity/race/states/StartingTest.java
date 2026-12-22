@@ -317,4 +317,45 @@ public class StartingTest {
     verify(race, org.mockito.Mockito.never()).broadcastTime();
     verify(race, org.mockito.Mockito.never()).changeState(any());
   }
+
+  @Test
+  public void testOnCarData_ForwardsPitDetectionAndBroadcasts() {
+    com.antigravity.race.HeatExecutionManager heatMgr =
+        mock(com.antigravity.race.HeatExecutionManager.class);
+    when(race.getHeatExecutionManager()).thenReturn(heatMgr);
+
+    com.antigravity.race.Heat heat = mock(com.antigravity.race.Heat.class);
+    com.antigravity.race.DriverHeatData dhd =
+        new com.antigravity.race.DriverHeatData(
+            new com.antigravity.race.RaceParticipant(
+                new com.antigravity.models.Driver("d1", "Driver 1", "id1", "1"), "id1"));
+    when(heat.getDrivers()).thenReturn(java.util.Collections.singletonList(dhd));
+    when(race.getCurrentHeat()).thenReturn(heat);
+
+    starting.enter(race);
+    try {
+      org.mockito.Mockito.clearInvocations(race);
+
+      com.antigravity.protocols.CarData outPits =
+          new com.antigravity.protocols.CarData(
+              0,
+              0.0,
+              0.0,
+              0.0,
+              false,
+              com.antigravity.protocols.CarLocation.Main,
+              com.antigravity.protocols.CarLocation.PitRow,
+              -1);
+      starting.onCarData(outPits);
+
+      verify(heatMgr).handlePitDetection(outPits);
+      org.mockito.ArgumentCaptor<com.antigravity.proto.RaceData> captor =
+          org.mockito.ArgumentCaptor.forClass(com.antigravity.proto.RaceData.class);
+      verify(race).broadcast(captor.capture());
+      org.junit.Assert.assertTrue(captor.getValue().hasCarData());
+      org.junit.Assert.assertFalse(captor.getValue().getCarData().getCanRefuel());
+    } finally {
+      starting.exit(race);
+    }
+  }
 }

@@ -220,4 +220,33 @@ describe("HeatsFilterBarComponent", () => {
       fixture.nativeElement.querySelector(".btn-toggle-step-dividers"),
     ).toBeTruthy();
   });
+
+  it("should render sit-outs toggle button in filter summary actions even without group or step filters and emit toggleSitOuts", () => {
+    fixture.componentRef.setInput("hasGroupFilter", false);
+    fixture.componentRef.setInput("hasStepFilter", false);
+    fixture.componentRef.setInput("hasSitOuts", true);
+    fixture.componentRef.setInput("sitOutsCollapsed", false);
+    fixture.detectChanges();
+
+    const toggleBtn = fixture.nativeElement.querySelector(
+      ".btn-toggle-sitouts",
+    ) as HTMLButtonElement;
+    expect(toggleBtn).toBeTruthy();
+    expect(toggleBtn.classList).toContain("active");
+    expect(toggleBtn.textContent).toContain("unfold_less");
+    expect(toggleBtn.textContent).toContain("RD_COLLAPSE_ALL_SIT_OUTS");
+
+    const toggleSpy = jasmine.createSpy("toggleSitOuts");
+    component.toggleSitOuts.subscribe(toggleSpy);
+
+    toggleBtn.click();
+    expect(toggleSpy).toHaveBeenCalledWith(true);
+
+    fixture.componentRef.setInput("sitOutsCollapsed", true);
+    fixture.detectChanges();
+
+    expect(toggleBtn.classList).not.toContain("active");
+    expect(toggleBtn.textContent).toContain("unfold_more");
+    expect(toggleBtn.textContent).toContain("RD_EXPAND_ALL_SIT_OUTS");
+  });
 });

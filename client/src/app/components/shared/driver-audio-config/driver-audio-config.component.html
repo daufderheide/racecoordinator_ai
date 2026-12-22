@@ -1,10 +1,12 @@
-@if (isOverrideMode()) {
+@if (isOverrideMode() && (overrideDescriptionKey() || !readonly())) {
   <div class="driver-audio-toolbar">
-    <div class="toolbar-info">
-      <span class="info-text">{{
-        "DAC_OVERRIDE_DESCRIPTION" | translate
-      }}</span>
-    </div>
+    @if (overrideDescriptionKey()) {
+      <div class="toolbar-info">
+        <span class="info-text">{{
+          overrideDescriptionKey() | translate
+        }}</span>
+      </div>
+    }
     @if (!readonly()) {
       <div class="toolbar-actions">
         <button

@@ -1,4 +1,9 @@
 import { firstValueFrom } from "rxjs";
+import {
+  resetTargetDriverAudioOverrides,
+  setAllTargetDriverAudioOverridesToNone,
+  updateTargetDriverAudioOverride,
+} from "@app/components/shared/driver-audio-config/driver-audio-overrides.helper";
 import { AudioConfig } from "@app/models/driver";
 
 import {
@@ -89,26 +94,12 @@ export function handleDriverAudioOverrideChange(
   comp: any,
   event: { key: string; config: AudioConfig | null },
 ): void {
-  if (!comp.isEditMode || !comp.editingLayout) return;
-  const nextOverrides: Record<string, AudioConfig> = {
-    ...(comp.editingLayout.driver_audio_overrides || {}),
-  };
-  if (event.config) {
-    nextOverrides[event.key] = event.config;
-  } else {
-    delete nextOverrides[event.key];
-  }
-  comp.editingLayout.driver_audio_overrides = nextOverrides;
-  comp.captureState();
-  comp.cdr.markForCheck();
+  updateTargetDriverAudioOverride(comp, comp.editingLayout, event);
 }
 
 /** Clears all layout-level driver audio overrides and captures undo state. */
 export function handleResetDriverAudioOverrides(comp: any): void {
-  if (!comp.isEditMode || !comp.editingLayout) return;
-  comp.editingLayout.driver_audio_overrides = {};
-  comp.captureState();
-  comp.cdr.markForCheck();
+  resetTargetDriverAudioOverrides(comp, comp.editingLayout);
 }
 
 /** Sets all layout-level driver audio overrides to "none" and captures undo state. */
@@ -116,8 +107,5 @@ export function handleSetAllDriverAudioOverridesToNone(
   comp: any,
   overrides: Record<string, AudioConfig>,
 ): void {
-  if (!comp.isEditMode || !comp.editingLayout) return;
-  comp.editingLayout.driver_audio_overrides = { ...overrides };
-  comp.captureState();
-  comp.cdr.markForCheck();
+  setAllTargetDriverAudioOverridesToNone(comp, comp.editingLayout, overrides);
 }

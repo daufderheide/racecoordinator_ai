@@ -112,9 +112,11 @@ export function createUiEditorAssistantHelper(host: any): {
       if (!host.sectionsExpanded || !items) return;
       if (items.some((i) => i.path === "pageTransition")) {
         host.sectionsExpanded["config"] = true;
+        host.sectionsExpanded["transition"] = true;
       }
       if (items.some((i) => i.path !== "pageTransition")) {
         host.sectionsExpanded["audioSettings"] = true;
+        host.sectionsExpanded["voice"] = true;
       }
     },
     onChangesApplied: () => {

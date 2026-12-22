@@ -322,6 +322,7 @@ export class RaceEditorHeatHelper {
         host.editingRace.reverse_heats,
         host.editingRace.group_options,
         host.editingRace.step_up || 0,
+        !!host.editingRace.practice,
       )
       .subscribe({
         next: (response) => {

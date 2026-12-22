@@ -10,6 +10,13 @@ export interface DriverStatsLabels {
 }
 
 export class TeammateUtils {
+  /** Entity id prefix of the server's "Lane N" practice placeholders (#471). */
+  public static readonly LANE_PLACEHOLDER_ID_PREFIX = "practice_lane_";
+
+  public static isLanePlaceholderId(id: string | undefined | null): boolean {
+    return !!id && id.startsWith(TeammateUtils.LANE_PLACEHOLDER_ID_PREFIX);
+  }
+
   /**
    * Determines if a heat driver represents a team entry or is in practice mode.
    */
@@ -24,6 +31,57 @@ export class TeammateUtils {
   }
 
   /**
+   * Driver options for a lane practice (#471): this lane's "Lane N"
+   * placeholder, an empty lane, the drivers present today, then everyone else.
+   * Returns null when the practice isn't a lane practice.
+   */
+  private static getLanePracticeOptions(
+    hd: DriverHeatData | any,
+    allDrivers: Driver[] | any[],
+    participants: RaceParticipant[] | any[],
+    emptyDriver: any,
+    openPractice: boolean,
+  ): any[] | null {
+    const lanePlaceholders = participants.filter((p: any) =>
+      TeammateUtils.isLanePlaceholderId(p?.driver?.entity_id),
+    );
+    if (lanePlaceholders.length === 0 && !openPractice) {
+      return null;
+    }
+    const laneIndex = hd?.laneIndex ?? hd?.lane ?? -1;
+    const own = lanePlaceholders.find(
+      (p: any) =>
+        p.driver.entity_id ===
+        TeammateUtils.LANE_PLACEHOLDER_ID_PREFIX + (laneIndex + 1),
+    );
+    const ownOption = own
+      ? [
+          {
+            name: own.driver.name,
+            nickname: "",
+            entity_id: own.driver.entity_id,
+            id: own.driver.entity_id,
+          },
+        ]
+      : [];
+    const idOf = (d: any) => d?.entity_id || d?.id;
+    const presentIds = participants
+      .map((p: any) => p?.driver?.entity_id)
+      .filter(
+        (id: any) =>
+          !!id && id !== "EMPTY_LANE" && !TeammateUtils.isLanePlaceholderId(id),
+      );
+    const everyone = (allDrivers || []).filter(
+      (d: any) => idOf(d) !== "EMPTY_LANE",
+    );
+    const present = presentIds
+      .map((id: string) => everyone.find((d: any) => idOf(d) === id))
+      .filter((d: any) => !!d);
+    const others = everyone.filter((d: any) => !presentIds.includes(idOf(d)));
+    return [...ownOption, emptyDriver, ...present, ...others];
+  }
+
+  /**
    * Retrieves all available teammates for a heat driver entry.
    * In practice mode, returns an empty lane entry followed by all participants' drivers.
    * In team mode, returns the drivers associated with the team.
@@ -35,6 +93,8 @@ export class TeammateUtils {
       isPractice?: boolean;
       participants?: RaceParticipant[] | any[];
       emptyLaneLabel?: string;
+      /** Offer every driver, not only the ones picked for the race (#471). */
+      openPractice?: boolean;
     },
   ): any[] {
     if (options?.isPractice) {
@@ -45,8 +105,21 @@ export class TeammateUtils {
         id: "EMPTY_LANE",
       };
 
-      const raceDrivers: any[] = [];
+      // Lane practice (#471): a practice started without drivers ("Lane N"
+      // placeholders) or an open one. Offer this lane's
+      // placeholder, an empty lane, the drivers present today and then everyone
+      // else, so anyone can be put on a lane.
       const participants = options.participants || [];
+      const lanePractice = TeammateUtils.getLanePracticeOptions(
+        hd,
+        allDrivers,
+        participants,
+        emptyDriver,
+        !!options.openPractice,
+      );
+      if (lanePractice) return lanePractice;
+
+      const raceDrivers: any[] = [];
       participants.forEach((p) => {
         if (p.driver && p.driver.entity_id !== "EMPTY_LANE") {
           const d = allDrivers.find(

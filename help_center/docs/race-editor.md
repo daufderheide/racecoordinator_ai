@@ -190,6 +190,26 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
+## Practice Format {: #practice-format }
+
+Shown when **Practice** is on in General. Choose how the practice runs:
+
+- **Free practice**: One session. No drivers needed: anyone can go on any lane.
+    - **Keep going until I stop it**: Turn it off to end the session after a set time.
+- **Driver sessions**: Several sessions with a break in between. The drivers you pick take turns.
+    - **Keep going until I stop it**: a new session starts after every break, until you end the race. Without it, you set the number of sessions.
+    - **Who drives when**: Drivers take the lanes in the order of Race Day Setup.
+    - **Drivers change lanes**: On: everyone drives every lane. Off: drivers stay on their lane, and waiting drivers take turns.
+    - **Break between sessions**: Auto-Advance Time (s), Auto-Start Time (s). Set one to 0 and it waits for your click.
+
+It uses the same settings as the Heats and Scoring cards, so a change in one shows in the other. In a practice, **Heat Times Through** 0 means unlimited.
+
+You can start a practice without drivers. Lanes without one are called Lane 1, Lane 2 and so on, and they count laps. Click a lane number on the race screen to put a driver on it; during a break the change is for the next session.
+
+Every lane beeps, also without a driver. Choose the sounds under Driver Audio Overrides.
+
+---
+
 ## Heat Options {: #heat-options }
 
 The Heat Options expander configures automated pacing, heat cycle counts, and rotation sequencing:
@@ -649,8 +669,8 @@ The Race Editor toolbar provides export and import capabilities for sharing and 
 
 The **Images** section configures all race-level visual assets used by Race Day screens and any child windows launched from Race Day (such as Driver Station, Driver View, Results windows, and custom layouts):
 
-- **Flag Images**: Green racing, yellow paused, racing yellow caution, heat/race checkered finishes, warmup, not started, starting, restarting, one lap to go, penalty, driver finished, and disqualified flags.
-- **Start Lamps**: Red dim (off), red illuminated (on), and green GO countdown sequence lights.
+- **Flag Images**: Green racing, yellow paused, racing yellow caution, heat/race checkered finishes, warmup, not started, starting, restarting, one lap to go, penalty, driver finished, and disqualified flags. Besides the standard flags you can pick flags that move: search the image list for **Waving** or **moving**. Choose one for each flag you want to change.
+- **Start Lamps**: Red dim (off), red illuminated (on), and green GO countdown sequence lights. Three extra sets are built in: **Neon**, **Panel** and **Dial**. Choose the red, dim and green lamp of the same set.
 - **Fuel Gauge Image**: Multi-frame fuel gauge image set for fuel races.
 - **Copy / Paste Images & Audio**: Use **Copy Images & Audio** and **Paste Images & Audio** in this section's header to copy flag images, start lamps, fuel gauge, and all audio settings between races without affecting your race layout selection or scoring rules.
 
@@ -658,4 +678,14 @@ The **Images** section configures all race-level visual assets used by Race Day 
 
 ## Audio {: #media-audio }
 
-The **Audio** section configures system-wide race sound effects, TTS callouts, and audio sets played during the race (start countdown, green lamp GO, yellow flag, auto-start/auto-advance, seconds left, halfway, laps left, heat/race over, and minimum lap time). Select **Set All to None** in Edit Mode to mute every race audio slot at once. Opened secondary windows inherit this race's audio automatically; to customize driver lap audio per window, configure **Driver Audio Overrides** inside the target layout in the [Layout Editor](layout-editor.md#driver-audio).
+The **Audio** section configures system-wide race sound effects, TTS callouts, and audio sets played during the race (start countdown, green lamp GO, yellow flag, auto-start/auto-advance, seconds left, halfway, laps left, heat/race over, and minimum lap time). Select **Set All to None** in Edit Mode to mute every race audio slot at once. Opened secondary windows inherit this race's audio automatically.
+
+---
+
+## Driver Audio Overrides {: #media-driver-audio }
+
+The **Driver Audio Overrides** section configures the same driver-specific sound overrides (laps, records, leader changes, penalties, fuel, drift) available in the [Layout Editor](layout-editor.md#driver-audio), scoped to this race:
+
+- **Default Inherit Behavior**: Unset slots inherit each driver's configured sound profile from the [Driver Editor](driver-editor.md).
+- **Precedence (`Driver < Race < Layout`)**: Race-level overrides apply to the opened layout and secondary windows unless that layout explicitly configures the same slot, in which case the layout override takes precedence per slot.
+- **Bulk Actions**: In Edit Mode, select **Set All to None** to override and mute all driver audio slots for the race, or **Reset Driver Overrides** to clear every override back to inheriting each driver's profile.

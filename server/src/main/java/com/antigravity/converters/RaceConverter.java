@@ -22,6 +22,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
 public class RaceConverter {
@@ -38,18 +39,26 @@ public class RaceConverter {
         }
       }
     }
-    if (race.getAudioSlots() != null) {
-      for (Map.Entry<String, AudioConfig> entry : race.getAudioSlots().entrySet()) {
-        if (entry.getKey() != null && entry.getValue() != null) {
-          AudioConfig cfg = entry.getValue();
-          builder.putAudioSlots(
-              entry.getKey(),
-              com.antigravity.proto.AudioConfig.newBuilder() // fqn-collision
-                  .setType(cfg.getType() != null ? cfg.getType() : "none")
-                  .setUrl(cfg.getUrl() != null ? cfg.getUrl() : "")
-                  .setText(cfg.getText() != null ? cfg.getText() : "")
-                  .build());
-        }
+    populateAudioMap(race.getAudioSlots(), builder::putAudioSlots);
+    populateAudioMap(race.getDriverAudioOverrides(), builder::putDriverAudioOverrides);
+  }
+
+  private static void populateAudioMap(
+      Map<String, AudioConfig> source,
+      BiConsumer<String, com.antigravity.proto.AudioConfig> sink) { // fqn-collision
+    if (source == null) {
+      return;
+    }
+    for (Map.Entry<String, AudioConfig> entry : source.entrySet()) {
+      if (entry.getKey() != null && entry.getValue() != null) {
+        AudioConfig cfg = entry.getValue();
+        sink.accept(
+            entry.getKey(),
+            com.antigravity.proto.AudioConfig.newBuilder() // fqn-collision
+                .setType(cfg.getType() != null ? cfg.getType() : "none")
+                .setUrl(cfg.getUrl() != null ? cfg.getUrl() : "")
+                .setText(cfg.getText() != null ? cfg.getText() : "")
+                .build());
       }
     }
   }
@@ -433,7 +442,8 @@ public class RaceConverter {
       builder.setStartTimeMillis(race.getStatistics().getStartMillis());
     }
 
-    // Cars stay in their lanes (#1210): the car on each lane, for race day's Slotcars dialog.
+    // Cars stay in their lanes (#1210): the car on each lane, for race day's
+    // Slotcars dialog.
     List<Car> laneCars = race.getLaneCars();
     for (int lane = 0; lane < laneCars.size(); lane++) {
       if (laneCars.get(lane) != null) {

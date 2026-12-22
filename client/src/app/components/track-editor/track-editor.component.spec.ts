@@ -811,6 +811,136 @@ describe("TrackEditorComponent", () => {
       expect(component.showDiscardConfirm).toBeFalse();
       expect(router.navigate).toHaveBeenCalledWith(["/raceday-setup"]);
     });
+
+    it("should debounce lane background color changes and auto-save the final color", fakeAsync(() => {
+      dataService.updateTrack.calls.reset();
+      dataService.updateTrack.and.callFake((id: string, payload: any) =>
+        of({ ...payload, entity_id: id }),
+      );
+
+      component.onInputFocus();
+      component.updateLaneBackgroundColor(0, "#00aa00");
+      expect(component.isDirtyState()).toBeTrue();
+      expect(dataService.updateTrack).not.toHaveBeenCalled();
+
+      tick(200);
+      component.updateLaneBackgroundColor(0, "#00ff00");
+      expect(dataService.updateTrack).not.toHaveBeenCalled();
+
+      tick(400);
+      flush();
+      fixture.detectChanges();
+
+      expect(dataService.updateTrack).toHaveBeenCalledTimes(1);
+      const savedPayload = dataService.updateTrack.calls.mostRecent().args[1];
+      expect(savedPayload.lanes[0].background_color).toBe("#00ff00");
+      expect(component.lanes[0].background_color).toBe("#00ff00");
+      expect(component.isDirtyState()).toBeFalse();
+    }));
+
+    it("should save both new lanes' background colors after copying a track and editing them sequentially", fakeAsync(() => {
+      dataService.createTrack.and.callFake((payload: any) =>
+        of({ ...payload, entity_id: "copied-track-id" }),
+      );
+      dataService.updateTrack.and.callFake((id: string, payload: any) =>
+        of({ ...payload, entity_id: id }),
+      );
+
+      component.saveAsNew();
+      tick();
+      dataService.updateTrack.calls.reset();
+
+      component.addLane();
+      component.addLane();
+      tick();
+      flush();
+      dataService.updateTrack.calls.reset();
+
+      const laneIdx1 = component.lanes.length - 2;
+      const laneIdx2 = component.lanes.length - 1;
+
+      // Change first new lane color, then immediately focus & change second new lane color within 400ms
+      component.onInputFocus();
+      component.updateLaneBackgroundColor(laneIdx1, "#112233");
+      tick(100);
+      component.onInputFocus();
+      component.updateLaneBackgroundColor(laneIdx2, "#445566");
+
+      tick(400);
+      flush();
+      fixture.detectChanges();
+
+      expect(dataService.updateTrack).toHaveBeenCalled();
+      const lastCall = dataService.updateTrack.calls.mostRecent();
+      expect(lastCall.args[0]).toBe("copied-track-id");
+      expect(lastCall.args[1].lanes[laneIdx1].background_color).toBe("#112233");
+      expect(lastCall.args[1].lanes[laneIdx2].background_color).toBe("#445566");
+      expect(component.lanes[laneIdx1].background_color).toBe("#112233");
+      expect(component.lanes[laneIdx2].background_color).toBe("#445566");
+      expect(component.isDirtyState()).toBeFalse();
+    }));
+
+    it("should flush pending lane color changes and auto-save on confirmDiscard when valid", fakeAsync(() => {
+      dataService.updateTrack.calls.reset();
+      dataService.updateTrack.and.callFake((id: string, payload: any) =>
+        of({ ...payload, entity_id: id }),
+      );
+
+      component.updateLaneBackgroundColor(0, "#abcdef");
+      expect(component.hasChanges()).toBeTrue();
+      expect(dataService.updateTrack).not.toHaveBeenCalled();
+
+      let canDeactivate: boolean | undefined;
+      component.confirmDiscard().then((res) => (canDeactivate = res));
+      tick();
+      flush();
+
+      expect(dataService.updateTrack).toHaveBeenCalledTimes(1);
+      expect(
+        dataService.updateTrack.calls.mostRecent().args[1].lanes[0]
+          .background_color,
+      ).toBe("#abcdef");
+      expect(component.hasChanges()).toBeFalse();
+      expect(component.showDiscardConfirm).toBeFalse();
+      expect(canDeactivate).toBeTrue();
+    }));
+
+    it("should prompt discard modal on confirmDiscard when track name is invalid", fakeAsync(() => {
+      component.isLoading = false;
+      component.trackName = "";
+      component.updateLaneBackgroundColor(0, "#abcdef");
+
+      let canDeactivate: boolean | undefined;
+      component.confirmDiscard().then((res) => (canDeactivate = res));
+      tick();
+
+      expect(component.showDiscardConfirm).toBeTrue();
+      component.onCancelDiscard();
+      tick();
+      expect(canDeactivate).toBeFalse();
+    }));
+
+    it("should debounce lane foreground color changes and auto-save on blur", fakeAsync(() => {
+      dataService.updateTrack.calls.reset();
+      dataService.updateTrack.and.callFake((id: string, payload: any) =>
+        of({ ...payload, entity_id: id }),
+      );
+
+      component.onInputFocus();
+      component.updateLaneForegroundColor(0, "#123456");
+      expect(dataService.updateTrack).not.toHaveBeenCalled();
+
+      component.onInputBlur();
+      tick();
+      flush();
+
+      expect(dataService.updateTrack).toHaveBeenCalledTimes(1);
+      expect(
+        dataService.updateTrack.calls.mostRecent().args[1].lanes[0]
+          .foreground_color,
+      ).toBe("#123456");
+      expect(component.isDirtyState()).toBeFalse();
+    }));
   });
 
   describe("Guided Help", () => {

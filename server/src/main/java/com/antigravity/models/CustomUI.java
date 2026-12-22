@@ -340,6 +340,7 @@ public class CustomUI extends Model {
             + "{\"id\":\"widget-ds-flag\",\"widgetType\":\"flag\",\"scaleMode\":\"auto\",\"x\":120,\"y\":1570,\"width\":840,\"height\":330,\"zIndex\":100,\"customSettings\":{\"displayMode\":\"color-bar\",\"highlightRowOnLap\":true,\"highlightLapStyle\":\"full-glow\"}},"
             + "{\"id\":\"widget-ds-fuel\",\"widgetType\":\"progress-gauge\",\"scaleMode\":\"auto\",\"x\":980,\"y\":20,\"width\":80,\"height\":1880,\"zIndex\":100,\"customSettings\":{\"gaugeType\":\"fuel\",\"gaugeStyle\":\"thermometer\",\"orientation\":\"vertical\",\"bindingMode\":\"hostLane\",\"borderColor\":\"#ffffff\",\"textColor\":\"#ffffff\",\"fillColor\":\"#d3d3d3\",\"highlightRowOnLap\":true,\"highlightLapStyle\":\"full-glow\"}}"
             + "],\"baseWidth\":1080,\"baseHeight\":1920,\"aspectRatio\":\"9:16\",\"scaleMode\":\"stretch\"}";
+    layoutJson = DriverStationTheme.apply(layoutJson);
     return new CustomUI(
         DRIVER_STATION_UI_NAME,
         true,

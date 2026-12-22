@@ -403,6 +403,7 @@ describe("RaceEditorComponent", () => {
       false,
       jasmine.any(Object),
       0,
+      false,
     );
     expect(component.generatedHeats.length).toBeGreaterThan(0);
   }));
@@ -427,6 +428,7 @@ describe("RaceEditorComponent", () => {
       false,
       jasmine.any(Object),
       0,
+      false,
     );
 
     component.driverCount = 12;
@@ -445,6 +447,7 @@ describe("RaceEditorComponent", () => {
       false,
       jasmine.any(Object),
       0,
+      false,
     );
   }));
 
@@ -2102,6 +2105,7 @@ describe("RaceEditorComponent", () => {
         false,
         jasmine.any(Object),
         0,
+        false,
       );
     }));
   });
@@ -2256,6 +2260,7 @@ describe("RaceEditorComponent", () => {
         jasmine.any(Boolean),
         jasmine.any(Object),
         jasmine.any(Number),
+        false,
       );
     }));
 
@@ -2283,6 +2288,7 @@ describe("RaceEditorComponent", () => {
         true, // reverseHeats
         jasmine.any(Object),
         jasmine.any(Number),
+        false,
       );
     }));
 
@@ -2730,7 +2736,7 @@ describe("RaceEditorComponent", () => {
   describe("Guided Help", () => {
     it("should return complete guided help steps in expected order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(18);
+      expect(steps.length).toBe(19);
       expect(steps[0].title).toBe("RE_HELP_WELCOME_TITLE");
       expect(steps[1].selector).toBe("#editor-object-nav");
       expect(steps[2].selector).toBe("#edit-track-btn");
@@ -2747,7 +2753,8 @@ describe("RaceEditorComponent", () => {
       expect(steps[8].selector).toBe("#crash-and-learn-section");
       expect(steps[15].selector).toBe("#media-images-section");
       expect(steps[16].selector).toBe("#media-audio-section");
-      expect(steps[17].selector).toBe("#tech-flags-section");
+      expect(steps[17].selector).toBe("#media-driver-audio-section");
+      expect(steps[18].selector).toBe("#tech-flags-section");
       expect(steps[13].selector).toBe("#analog-fuel-section");
       expect(steps[14].selector).toBe("#digital-fuel-outer-section");
       expect(steps[12].selector).toBe("#season-points-section");
@@ -2768,6 +2775,7 @@ describe("RaceEditorComponent", () => {
       component.sectionsExpanded.tech_flags = false;
       component.sectionsExpanded.media_images = false;
       component.sectionsExpanded.media_audio = false;
+      component.sectionsExpanded.media_driver_audio = false;
 
       const steps = component.getHelpSteps();
       steps[4].onEnter!();
@@ -2801,6 +2809,9 @@ describe("RaceEditorComponent", () => {
       expect(component.sectionsExpanded.media_audio).toBeTrue();
 
       steps[17].onEnter!();
+      expect(component.sectionsExpanded.media_driver_audio).toBeTrue();
+
+      steps[18].onEnter!();
       expect(component.sectionsExpanded.tech_flags).toBeTrue();
 
       steps[13].onEnter!();
@@ -2820,7 +2831,7 @@ describe("RaceEditorComponent", () => {
       const calledSteps = (
         helpService.startGuide as jasmine.Spy
       ).calls.mostRecent().args[0];
-      expect(calledSteps.length).toBe(18);
+      expect(calledSteps.length).toBe(19);
       expect(calledSteps[0].title).toBe("RE_HELP_WELCOME_TITLE");
       expect(calledSteps[1].selector).toBe("#editor-object-nav");
       expect(calledSteps[2].selector).toBe("#edit-track-btn");
@@ -2828,7 +2839,8 @@ describe("RaceEditorComponent", () => {
       expect(calledSteps[4].selector).toBe("#general-section");
       expect(calledSteps[11].selector).toBe("#points-scoring-section");
       expect(calledSteps[8].selector).toBe("#crash-and-learn-section");
-      expect(calledSteps[17].selector).toBe("#tech-flags-section");
+      expect(calledSteps[17].selector).toBe("#media-driver-audio-section");
+      expect(calledSteps[18].selector).toBe("#tech-flags-section");
       expect(calledSteps[12].selector).toBe("#season-points-section");
     });
 
@@ -3455,7 +3467,32 @@ describe("RaceEditorComponent", () => {
       component.generatedHeats = [{}, {}, {}];
       component.driverCount = 3;
       const summaries = cards().summaries;
-      expect(Object.keys(summaries).length).toBe(12);
+      expect(Object.keys(summaries).length).toBe(13);
+    });
+
+    it("has the Practice Format card only for a practice (#471)", () => {
+      component.isLoading = false;
+      const card = () =>
+        fixture.nativeElement.querySelector("#practice-format-section");
+      const inMenu = () =>
+        component.raceNavGroups.some((g) =>
+          g.items.some((i) => i.id === "practice-format-section"),
+        );
+      const inTour = () =>
+        component
+          .getHelpSteps()
+          .some((s) => s.targetId === "practice-format-section");
+      component.onPracticeChange(false);
+      fixture.detectChanges();
+      expect([!!card(), inMenu(), inTour()]).toEqual([false, false, false]);
+
+      component.onPracticeChange(true);
+      fixture.detectChanges();
+      expect([!!card(), inMenu(), inTour()]).toEqual([true, true, true]);
+
+      component.editingRace.heat_times_through = 0;
+      component.onPracticeChange(false);
+      expect(component.editingRace.heat_times_through).toBe(1);
     });
 
     it("remembers whether the menu is folded", () => {
@@ -3505,6 +3542,7 @@ describe("RaceEditorComponent", () => {
           "season-points-section",
           "media-images-section",
           "media-audio-section",
+          "media-driver-audio-section",
         ].sort(),
       );
       groups.forEach((g) => {
@@ -3826,12 +3864,16 @@ describe("RaceEditorComponent", () => {
       component.editingRace.audio_slots = {
         countdown_beep: { type: "preset", url: "beep.wav" },
       };
+      component.editingRace.driver_audio_overrides = {
+        lapAudio: { type: "tts", url: "", text: "{driver.name} lap" },
+      };
 
       component.copyMediaSettings();
       expect(component.hasCopiedMedia).toBeTrue();
 
       component.editingRace.slots = {};
       component.editingRace.audio_slots = {};
+      component.editingRace.driver_audio_overrides = {};
       component.isEditMode = true;
 
       component.pasteMediaSettings();
@@ -3840,7 +3882,80 @@ describe("RaceEditorComponent", () => {
         type: "preset",
         url: "beep.wav",
       });
+      expect(component.editingRace.driver_audio_overrides.lapAudio).toEqual({
+        type: "tts",
+        url: "",
+        text: "{driver.name} lap",
+      });
     });
+
+    it("should update, mute, and reset race driver audio overrides with dirty and undo tracking", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+
+      component.editingRace.driver_audio_overrides = {};
+      component.originalRace = JSON.parse(
+        JSON.stringify(component.editingRace),
+      );
+      component.undoManager.initialize(component.editingRace);
+      component.sectionsExpanded.media_driver_audio = true;
+      component.isEditMode = true;
+      fixture.detectChanges();
+
+      const separateHint = fixture.nativeElement.querySelector(
+        "#media-driver-audio-section .driver-audio-overrides-hint",
+      );
+      expect(separateHint).toBeNull();
+
+      const infoText = fixture.nativeElement.querySelector(
+        "#media-driver-audio-section .driver-audio-toolbar .info-text",
+      ) as HTMLElement;
+      expect(infoText?.textContent?.trim()).toBe(
+        "RE_DRIVER_AUDIO_OVERRIDES_HINT",
+      );
+
+      const autoSaveSpy = spyOn(component as any, "autoSaveRace");
+      const undoBefore = component.undoManager.undoStackCount;
+      component.onRaceDriverAudioOverrideChange({
+        key: "lapAudio",
+        config: { type: "tts", url: "", text: "Race lap" },
+      });
+      expect(component.editingRace.driver_audio_overrides["lapAudio"]).toEqual({
+        type: "tts",
+        url: "",
+        text: "Race lap",
+      });
+      expect(component.undoManager.undoStackCount).toBe(undoBefore + 1);
+      expect(autoSaveSpy).toHaveBeenCalledTimes(1);
+      expect(component.isDirtyState()).toBeTrue();
+
+      const setAllNoneBtn = fixture.nativeElement.querySelector(
+        "#race-driver-audio-set-all-audio-none",
+      ) as HTMLButtonElement;
+      expect(setAllNoneBtn).not.toBeNull();
+      setAllNoneBtn.click();
+      fixture.detectChanges();
+
+      expect(
+        Object.keys(component.editingRace.driver_audio_overrides).length,
+      ).toBe(13);
+      expect(
+        component.editingRace.driver_audio_overrides["lapAudio"].type,
+      ).toBe("none");
+
+      const resetBtn = fixture.nativeElement.querySelector(
+        "#race-driver-audio-reset-overrides",
+      ) as HTMLButtonElement;
+      expect(resetBtn).not.toBeNull();
+      resetBtn.click();
+      fixture.detectChanges();
+      expect(component.editingRace.driver_audio_overrides).toEqual({});
+
+      component.undoManager.undo();
+      expect(
+        component.editingRace.driver_audio_overrides["lapAudio"].type,
+      ).toBe("none");
+    }));
 
     it("should mute all race audio slots in one undoable edit via Set All to None", fakeAsync(() => {
       fixture.detectChanges();

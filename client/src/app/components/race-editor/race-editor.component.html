@@ -506,6 +506,28 @@
               </div>
             </app-editor-section>
 
+            <!-- Practice Format: only for a practice (#471) -->
+            @if (editingRace.practice) {
+              <app-editor-section
+                [locked]="!isEditMode"
+                sectionId="practice-format-section"
+                variant="card"
+                icon="timer"
+                [summary]="cards.summaries.practiceFormat"
+                titleKey="RE_PRACTICE_FORMAT_HEADER"
+                headingLevel="h1"
+                [(expanded)]="sectionsExpanded.practice_format"
+                (toggle)="toggleSection('practice_format', $event)"
+              >
+                <app-race-practice-format
+                  [race]="editingRace"
+                  [locked]="!isEditMode"
+                  [rotationAssets]="customRotationAssets"
+                  (changed)="onRotationTypeChange()"
+                ></app-race-practice-format>
+              </app-editor-section>
+            }
+
             <!-- Heats Section -->
             <app-editor-section
               [locked]="!isEditMode"
@@ -669,10 +691,19 @@
                         type="number"
                         [(ngModel)]="editingRace.heat_times_through"
                         (ngModelChange)="captureState()"
-                        min="1"
+                        [min]="editingRace.practice ? 0 : 1"
                         max="100"
                         step="1"
                       />
+                      @if (editingRace.practice) {
+                        <span
+                          class="field-hint"
+                          data-testid="heat-times-through-hint"
+                          >{{
+                            "RE_HEAT_TIMES_THROUGH_UNLIMITED_HINT" | translate
+                          }}</span
+                        >
+                      }
                       <app-editor-diff-control
                         [item]="diffReview.getItem('heat_times_through')"
                         (accept)="diffReview.accept($event)"
@@ -5145,6 +5176,36 @@
                   ></app-audio-selector>
                 }
               </div>
+            </app-editor-section>
+            <!-- Driver Audio Overrides -->
+            <app-editor-section
+              [locked]="!isEditMode"
+              sectionId="media-driver-audio-section"
+              [style.display]="
+                diffReview.hasSection('media-driver-audio-section')
+                  ? null
+                  : 'none'
+              "
+              variant="card"
+              icon="record_voice_over"
+              titleKey="RE_DRIVER_AUDIO_OVERRIDES_HEADER"
+              headingLevel="h1"
+              [(expanded)]="sectionsExpanded.media_driver_audio"
+              (toggle)="toggleSection('media_driver_audio', $event)"
+            >
+              <app-driver-audio-overrides
+                overrideDescriptionKey="RE_DRIVER_AUDIO_OVERRIDES_HINT"
+                idPrefix="race-driver-audio"
+                [readonly]="!isEditMode"
+                [overrides]="editingRace.driver_audio_overrides || {}"
+                [assets]="soundAssets"
+                [ttsContext]="previewTTSContext"
+                (overrideChange)="onRaceDriverAudioOverrideChange($event)"
+                (resetAllOverrides)="onResetRaceDriverAudioOverrides()"
+                (setAllOverridesToNone)="
+                  onSetAllRaceDriverAudioOverridesToNone($event)
+                "
+              ></app-driver-audio-overrides>
             </app-editor-section>
             <div
               class="group-band"

@@ -38,6 +38,7 @@ export class DriverAudioConfigComponent {
   assets = input<any[]>([]);
   ttsContext = input<any>(undefined);
   idPrefix = input<string>("");
+  overrideDescriptionKey = input<string>("DAC_OVERRIDE_DESCRIPTION");
   /** Only these groups (by groupId); all groups when not set. */
   groupIds = input<readonly string[] | null>(null);
   /** The group titles above each group; off when a card around it already names the group. */

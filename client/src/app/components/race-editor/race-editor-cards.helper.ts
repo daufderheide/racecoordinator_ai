@@ -21,6 +21,7 @@ export interface RaceCardsHost {
   tracks: Track[];
   layouts: any[];
   generatedHeats: any[];
+  customRotationAssets?: any[];
   hasDigitalFuel: boolean;
   translationService: TranslationService;
   getLayoutDisplayNameKey(layout: any): string;
@@ -45,6 +46,7 @@ export class RaceEditorCardsHelper {
           : undefined,
         heatCount: host.generatedHeats?.length ?? 0,
         hasDigitalFuel: host.hasDigitalFuel,
+        rotationAssets: host.customRotationAssets,
       },
       host.translationService,
     );

@@ -1,0 +1,18 @@
+@if (hintKey()) {
+  <p class="driver-audio-overrides-hint driver-audio-modal-hint">
+    {{ hintKey() | translate }}
+  </p>
+}
+<app-driver-audio-config
+  [isOverrideMode]="true"
+  [readonly]="readonly()"
+  [overrides]="overrides()"
+  [assets]="assets()"
+  [ttsContext]="ttsContext()"
+  [overrideDescriptionKey]="overrideDescriptionKey()"
+  [idPrefix]="idPrefix()"
+  (overrideChange)="overrideChange.emit($event)"
+  (resetAllOverrides)="resetAllOverrides.emit()"
+  (setAllOverridesToNone)="setAllOverridesToNone.emit($event)"
+  (assetSelected)="assetSelected.emit($event)"
+></app-driver-audio-config>

@@ -8,9 +8,19 @@ Assets sind anpassbare Ressourcen, mit denen das Rennerlebnis personalisiert wir
 
 - **Sounddateien:** Benutzerdefinierte Audioansagen, Startsignale, Zielhörner und Kommentarausschnitte.
 - **Audiosets:** Einheitliche Audio-Ressourcen, deren Einträge (Soundclips oder Text-to-Speech-Ansagen) durch Auslösevariablen wie verbleibende/verstrichene Sekunden, Runden oder den Kraftstoffprozentsatz (`%`) parametrisiert sind.
-- **Bilder:** Fahrzeuggrafiken, Fahrer-Avatare, Flaggen, Sponsorenlogos und Hintergrundbilder.
+- **Bilder:** Fahrzeuggrafiken, Fahrer-Avatare, Flaggen, Sponsorenlogos und Hintergrundbilder. RC AI enthält wehende Flaggen und drei zusätzliche Sätze Startlampen (**Neon**, **Panel**, **Dial**). Sie wählen sie pro Rennen im Renneditor im Bereich für Bilder.
 - **Bilderserien:** Einheitliche mehrstufige Grafikressourcen (z. B. Kraftstoffanzeigen), deren Einzelbilder von `0%` bis `100%` parametrisiert sind.
 - **Benutzerdefinierte Rotationssets:** Benutzerdefinierte Heat-Rotationssets, die nach Fahreranzahl sowie Heat-/Schrittfolgen parametrisiert sind.
+
+### Orientierung {: #section-menu }
+
+Die linke Spalte enthält von oben nach unten:
+
+- Die Liste **Bibliothek**: **Alle**, **Bilder**, **Bildersets**, **Töne**, **Audio-Sets** und **Benutzerdefinierte Rotationssets**, jeweils mit ihrer Anzahl. Klicken Sie auf einen Eintrag, um nur diesen Typ anzuzeigen. Wie die gespeicherten Listen in den Editoren lässt sie sich auf eine Zeile einklappen.
+- Den Speicherverbrauch der aktiven Datenbank, je Asset-Typ.
+- Die Upload-Zone und die Schaltflächen **Neue Bilderserie**, **Neues Audio-Set** und **Neues benutzerdefiniertes Rotationsset**.
+
+Die Assets des gewählten Typs erscheinen rechts, unter einem Band mit dem Namen des Typs und der Anzahl seiner Assets.
 
 ---
 
@@ -25,16 +35,6 @@ Ein **Asset-Set** bündelt zusammengehörige Elemente (Audioclips, TTS-Ansagen, 
     *   **Tankanzeige (`Default Fuel Gauge`):** Parametrisiert 11 Bilder (`100%`–`0%`). RC AI berechnet `Kraftstoff / Kapazität × 100` und zeigt `0%` oder das nächstliegende Bild.
     *   **Warnungen (`Default Fuel Level`):** Parametrisiert Ansagen bei `100%` (Voll), `10%` (Niedrig) und `0%` (Leer) über einen Fahrer-Slot.
 *   **Rotationssets:** Parametrisiert nach **Fahreranzahl**, sodass ein Set den passenden Plan wählt.
-
-### Orientierung {: #section-menu }
-
-Die linke Spalte enthält von oben nach unten:
-
-- Die Liste **Bibliothek**: **Alle**, **Bilder**, **Bildersets**, **Töne**, **Audio-Sets** und **Benutzerdefinierte Rotationssets**, jeweils mit ihrer Anzahl. Klicken Sie auf einen Eintrag, um nur diesen Typ anzuzeigen. Wie die gespeicherten Listen in den Editoren lässt sie sich auf eine Zeile einklappen.
-- Den Speicherverbrauch der aktiven Datenbank, je Asset-Typ.
-- Die Upload-Zone und die Schaltflächen **Neue Bilderserie**, **Neues Audio-Set** und **Neues benutzerdefiniertes Rotationsset**.
-
-Die Assets des gewählten Typs erscheinen rechts, unter einem Band mit dem Namen des Typs und der Anzahl seiner Assets.
 
 ---
 

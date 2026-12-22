@@ -124,7 +124,7 @@ De balk toont ook het aantal heats en heeft de knoppen **+ Heat**, **Exporteren*
 
 ### Heats Toevoegen en Herschikken {: #adding-heats }
 
-Het **heatraster** heeft één rij per heat, één kolom per baan in de kleur van die baan, en een kolom **Rust** met de rijders die die heat niet rijden.
+Het **heatraster** heeft één rij per heat en één kolom per baan in de kleur van die baan. Wanneer rijders een heat niet rijden, worden ze getoond in een rij **Rust** direct onder de banen van die heat en kunnen ze worden aangeklikt om te markeren of naar een willekeurige baan worden gesleept.
 
 - **Heat Toevoegen:** klik op **+ Heat** in de rotatiebalk.
 - **Heatlabel:** elke rij toont **Heat k**, de groep (en de trede, als de rotatie treden gebruikt) en `#n`, het oorspronkelijke heatnummer. De `#n` blijft bij de heat als u die verplaatst; nieuwe heats tonen `#--`.
@@ -185,7 +185,7 @@ Race Coordinator AI biedt volledige ondersteuning voor **Step Up races** (ook be
 
 Het palet **Coureurs** heeft onder de rijderfiches een rij **Promotie**:
 
-- **Aantal Promotieplaatsen Instellen:** het getalvakje op de rij **Promotie** bepaalt hoeveel promotiefiches er zijn. Het begint op het aantal banen min één ($\text{numLanes} - 1$) en kan van 1 tot 99 worden ingesteld.
+- **Aantal Promotieplaatsen Instellen:** het getalvakje op de rij **Promotie** bepaalt hoeveel promotiefiches er zijn. Het staat standaard op het hoogste promotienummer dat in de rotatieset voorkomt, of op `2` als er geen worden gebruikt, en kan van 1 tot 99 worden ingesteld.
 - **Promotiefiches:** promotiecoureurs tonen een pijl omhoog (`arrow_upward`) en een nummer (`Promotie 1`, `Promotie 2`, enz.).
 - **Toewijzen aan Banen:** sleep een promotiefiche naar een baan in Trede 2 of hoger, of klik op de baan en typ `s` en dan het nummer. Tijdens de race worden deze plaatsen gevuld door de rijders die uit de vorige trede doorstromen.
 

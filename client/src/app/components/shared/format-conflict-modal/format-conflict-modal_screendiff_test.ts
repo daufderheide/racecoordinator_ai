@@ -34,7 +34,9 @@ test.describe("Race Format Conflict Popup Visuals", () => {
     });
   });
 
-  test("should ask Use mine / Save as a copy / Replace mine", async ({
+  // app-format-conflict-modal is no longer mounted in RaceEditorComponent;
+  // config imports run in view mode using AUTO_RENAME.
+  test.skip("should ask Use mine / Save as a copy / Replace mine", async ({
     page,
   }) => {
     await page.locator("input#configFileInput").setInputFiles({

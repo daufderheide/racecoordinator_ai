@@ -40,7 +40,7 @@ test.describe("Raceday Setup Menu Exclusivity", () => {
 
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(page.getByText("Alice")).toBeVisible();
+    await expect(page.getByText("The Rocket").first()).toBeVisible();
   });
 
   test("opening Config menu should close File menu", async ({ page }) => {
@@ -85,11 +85,17 @@ test.describe("Raceday Setup Menu Exclusivity", () => {
     // The open menu now hangs over the race picker, so send the click to the
     // picker itself; the menu must still close.
     await page
-      .locator(".setup-container .dropdown-trigger .dropdown-arrow")
+      .locator(
+        "#rdl-race-box app-custom-select[aria-labelledby='rdl-race-select-label'] .custom-select-trigger",
+      )
       .dispatchEvent("click");
 
     // Exclusivity checked by screenshot
-    await expect(page.locator(".dropdown-menu")).toBeVisible();
+    await expect(
+      page.locator(
+        "#rdl-race-box app-custom-select[aria-labelledby='rdl-race-select-label'] .custom-select-dropdown",
+      ),
+    ).toBeVisible();
 
     await expect(page).toHaveScreenshot("race-closes-options.png", {
       maxDiffPixelRatio: 0.05,
@@ -111,14 +117,20 @@ test.describe("Raceday Setup Menu Exclusivity", () => {
     // The open menu now hangs over the race picker, so send the click to the
     // picker itself; the menu must still close.
     await page
-      .locator(".setup-container .dropdown-trigger .dropdown-arrow")
+      .locator(
+        "#rdl-race-box app-custom-select[aria-labelledby='rdl-race-select-label'] .custom-select-trigger",
+      )
       .dispatchEvent("click");
 
     // Exclusivity checked by screenshot
     await expect(
       page.locator('[data-testid="submenu-localization"]'),
     ).not.toBeVisible();
-    await expect(page.locator(".dropdown-menu")).toBeVisible();
+    await expect(
+      page.locator(
+        "#rdl-race-box app-custom-select[aria-labelledby='rdl-race-select-label'] .custom-select-dropdown",
+      ),
+    ).toBeVisible();
 
     await expect(page).toHaveScreenshot("race-closes-localization.png", {
       maxDiffPixelRatio: 0.05,

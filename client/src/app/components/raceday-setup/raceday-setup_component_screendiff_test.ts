@@ -41,11 +41,11 @@ for (const lang of allLanguages) {
 
       await TestSetupHelper.disableAnimations(page);
 
-      await expect(page.getByText("Alice")).toBeVisible();
+      await expect(page.getByText("The Rocket").first()).toBeVisible();
     });
 
     test("Initial state", async ({ page }) => {
-      await page.waitForSelector(".driver-panel");
+      await page.waitForSelector("#rdl-racing-list");
       await expect(page).toHaveScreenshot(`initial-state-${lang}.png`, {
         maxDiffPixelRatio: 0.05,
         animations: "disabled",
@@ -92,7 +92,7 @@ test.describe("Raceday Setup Functional - en", () => {
 
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(page.getByText("Alice")).toBeVisible();
+    await expect(page.getByText("The Rocket").first()).toBeVisible();
   });
 
   test("No drivers selected", async ({ page }) => {
@@ -101,7 +101,7 @@ test.describe("Raceday Setup Functional - en", () => {
 
     await harness.clickRemoveAll();
 
-    await expect(page.locator(".editor-panel")).toBeVisible();
+    await expect(page.locator("#rdl-step-race")).toBeVisible();
 
     await expect(page).toHaveScreenshot(`no-drivers-en.png`, {
       maxDiffPixelRatio: 0.05,
@@ -115,7 +115,9 @@ test.describe("Raceday Setup Functional - en", () => {
     const harness = new DefaultRacedaySetupHarnessE2e(container);
 
     await harness.clickRaceDropdown();
-    const dropdownMenu = page.locator(".dropdown-menu");
+    const dropdownMenu = page.locator(
+      "app-custom-select[aria-labelledby='rdl-race-select-label'] .custom-select-dropdown",
+    );
     await expect(dropdownMenu).toBeVisible();
 
     await expect(page).toHaveScreenshot(`race-selector-open-size-en.png`, {
@@ -131,20 +133,9 @@ test.describe("Raceday Setup Functional - en", () => {
 
     await harness.doubleClickUnselectedDriver(0);
 
-    await expect(page.locator(".editor-panel")).toBeVisible();
+    await expect(page.locator("#rdl-step-race")).toBeVisible();
 
     await expect(page).toHaveScreenshot(`driver-added-en.png`, {
-      maxDiffPixelRatio: 0.05,
-      animations: "disabled",
-      timeout: 10000,
-    });
-  });
-
-  test("Quick start cards", async ({ page }) => {
-    const container = page.locator(".setup-container");
-    const _harness = new DefaultRacedaySetupHarnessE2e(container);
-
-    await expect(page).toHaveScreenshot(`quick-start-cards-en.png`, {
       maxDiffPixelRatio: 0.05,
       animations: "disabled",
       timeout: 10000,
@@ -238,7 +229,11 @@ test.describe("Raceday Setup Functional - en", () => {
     const harness = new DefaultRacedaySetupHarnessE2e(container);
 
     await harness.clickRaceDropdown();
-    const eventItem = page.locator(".dropdown-item.event-item").first();
+    const eventItem = page
+      .locator(
+        "app-custom-select[aria-labelledby='rdl-race-select-label'] .custom-select-option[data-value^='event:']",
+      )
+      .first();
     await expect(eventItem).toBeVisible();
     await eventItem.click();
 
@@ -308,7 +303,7 @@ test.describe("Raceday Setup Functional - en", () => {
     await harness.clickAddAll();
     await harness.clickSortByRanking();
 
-    const eloCard = page.locator(".elo-summary-card");
+    const eloCard = page.locator("app-elo-summary");
     await eloCard.locator(".standings-wrapper").waitFor({ state: "visible" });
 
     await expect(page).toHaveScreenshot("sorted-by-ranking-elo-card-en.png", {
@@ -324,7 +319,7 @@ test.describe("Raceday Setup Functional - en", () => {
 
     await harness.selectSeason("2026 Pro GT Championship");
 
-    const seasonCard = page.locator(".season-summary-card");
+    const seasonCard = page.locator("app-season-summary");
     await seasonCard.waitFor({ state: "visible" });
     await seasonCard
       .locator(".standings-wrapper")
@@ -420,7 +415,7 @@ test.describe("Raceday Setup Downgraded Race Compatibility - en", () => {
     });
 
     await TestSetupHelper.disableAnimations(page);
-    await expect(page.getByText("Alice")).toBeVisible();
+    await expect(page.getByText("The Rocket").first()).toBeVisible();
   });
 
   test("Race selection dropdown showing unavailable races", async ({
@@ -430,7 +425,9 @@ test.describe("Raceday Setup Downgraded Race Compatibility - en", () => {
     const harness = new DefaultRacedaySetupHarnessE2e(container);
 
     await harness.clickRaceDropdown();
-    const dropdownMenu = page.locator(".dropdown-menu");
+    const dropdownMenu = page.locator(
+      "app-custom-select[aria-labelledby='rdl-race-select-label'] .custom-select-dropdown",
+    );
     await expect(dropdownMenu).toBeVisible();
 
     await expect(page).toHaveScreenshot(
@@ -446,8 +443,8 @@ test.describe("Raceday Setup Downgraded Race Compatibility - en", () => {
   test("Unavailable race selected showing duplicate button and disabled start", async ({
     page,
   }) => {
-    await expect(page.locator(".event-detail-header")).toBeVisible();
-    await expect(page.locator("#duplicate-to-run-btn")).toBeVisible();
+    await expect(page.locator("#start-race-btn")).toBeDisabled();
+    await expect(page.locator(".rdl-why")).toBeVisible();
 
     await expect(page).toHaveScreenshot("unavailable-race-selected-en.png", {
       maxDiffPixelRatio: 0.05,

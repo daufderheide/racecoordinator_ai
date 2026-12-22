@@ -192,6 +192,26 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
+## Formato de práctica {: #practice-format }
+
+Visible cuando **Practice** está activada en General. Elige cómo funciona:
+
+- **Práctica libre**: Una sesión. No hacen falta pilotos: cualquiera puede usar cualquier carril.
+    - **Seguir hasta que yo pare**: Desactívalo para que la sesión termine tras un tiempo fijo.
+- **Sesiones por pilotos**: Varias sesiones con un descanso entre ellas. Los pilotos elegidos se turnan.
+    - **Seguir hasta que yo pare**: tras cada descanso empieza una nueva sesión, hasta que termines la carrera. Si no, fijas el número de sesiones.
+    - **Quién corre y cuándo**: Los pilotos ocupan los carriles en el orden de la preparación del día de carrera.
+    - **Los pilotos cambian de carril**: Activado: todos corren en cada carril. Desactivado: los pilotos siguen en su carril y los que esperan se turnan.
+    - **Descanso entre sesiones**: Tiempo de auto-avance (s), Tiempo de auto-inicio (s). Con 0 espera a tu clic.
+
+Son los mismos ajustes que en Mangas y Puntuación: un cambio aquí se ve también allí. En una práctica, 0 repeticiones significa ilimitado.
+
+Una práctica puede empezar sin pilotos. Los carriles sin piloto se llaman Lane 1, Lane 2, etc. y cuentan vueltas. Haz clic en un número de carril en la pantalla de carrera para poner un piloto; en un descanso, el cambio vale para la siguiente sesión.
+
+Todos los carriles suenan, también sin piloto. Elige los sonidos en Anulaciones de audio del piloto.
+
+---
+
 ## Opciones de tanda {: #heat-options }
 
 El expansor de Opciones de tanda configura los tiempos automatizados, los ciclos de carrera y la secuencia de rotación:
@@ -590,4 +610,14 @@ La sección **Imágenes** configura los gráficos de carrera (banderas, luces de
 
 ## Audio {: #media-audio }
 
-La sección **Audio** configura los sonidos de sistema, avisos por voz (TTS) y conjuntos de audio de la carrera. En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras de audio de la carrera a la vez. Para anular sonidos de piloto en una ventana específica (como Estación de Piloto), use **Anulaciones de audio del piloto** en el [Editor de diseños](layout-editor.es.md#driver-audio).
+La sección **Audio** configura los sonidos de sistema, avisos por voz (TTS) y conjuntos de audio de la carrera. En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras de audio de la carrera a la vez.
+
+---
+
+## Anulaciones de audio del piloto {: #media-driver-audio }
+
+La sección **Anulaciones de audio del piloto** ofrece las mismas anulaciones por evento del piloto (vueltas, récords, cambios de líder, penalizaciones, combustible, derrape) que el [Editor de diseños](layout-editor.es.md#driver-audio), aplicadas a esta carrera:
+
+- **Herencia por defecto**: Las ranuras vacías heredan el perfil configurado en el [Editor de pilotos](driver-editor.es.md).
+- **Prioridad (`Piloto < Carrera < Diseño`)**: Las anulaciones de carrera se aplican al diseño abierto y ventanas secundarias salvo que ese diseño configure explícitamente la misma ranura, en cuyo caso prevalece el diseño por ranura.
+- **Acciones masivas**: En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras del piloto o **Restablecer todo** para volver a los perfiles individuales.

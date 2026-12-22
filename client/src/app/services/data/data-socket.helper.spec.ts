@@ -232,6 +232,27 @@ describe("DataSocketHelper", () => {
       expect(at).toBeLessThanOrEqual(Date.now() + 5);
     });
 
+    it("stamps receivedAtMs using Date.now() even when performance.now() is skewed behind Date.now()", () => {
+      const encoded = RaceData.encode(
+        RaceData.create({ raceTime: { time: 1 } }),
+      ).finish();
+      const fakeDateNow = 2_000_000_000_000;
+      spyOn(Date, "now").and.returnValue(fakeDateNow);
+      spyOn(performance, "now").and.returnValue(100);
+
+      helper.handleRaceDataMessage({
+        data: encoded.buffer.slice(
+          encoded.byteOffset,
+          encoded.byteOffset + encoded.byteLength,
+        ),
+        timeStamp: 100,
+      } as MessageEvent);
+
+      expect((helper.raceTimeSubject.value as any)?.receivedAtMs).toBe(
+        fakeDateNow,
+      );
+    });
+
     it("should process pure Segment messages outside ngZone", () => {
       const received: any[] = [];
       const sub = helper.getSegments().subscribe((s) => received.push(s));

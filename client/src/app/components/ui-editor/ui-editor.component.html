@@ -8,542 +8,595 @@
   </app-editor-title>
 
   @if (!isLoading) {
-    <div class="content-area sections-wrapper">
-      <app-editor-diff-banner
-        [controller]="diffReview"
-        (acceptAll)="diffReview.acceptAll()"
-        (rejectAll)="diffReview.rejectAll()"
-        (cancel)="assistantHelper.coordinator.cancelReview()"
-        (finish)="assistantHelper.coordinator.finishReview()"
-      ></app-editor-diff-banner>
-      <!-- UI Layouts Section -->
+    <div class="content-split ue-split">
+      <!-- Left: the section menu -->
       <div
-        class="config-section"
-        id="help-custom-uis"
+        id="ue-menu-panel"
+        class="editor-panel"
+        [class.panel-collapsed]="sidePanelCollapsed"
         [style.display]="!diffReview.isReviewing ? null : 'none'"
       >
-        <div class="section-header" (click)="toggleSection('customUIs')">
-          <span
-            class="expander-icon"
-            [class.collapsed]="!sectionsExpanded['customUIs']"
-            >▼</span
-          >
-          <h1>{{ "UE_HEADER_CUSTOM_UI_LAYOUTS" | translate }}</h1>
-        </div>
-        @if (sectionsExpanded["customUIs"]) {
-          <div class="section-content">
-            <div class="layout-editor-nav-card">
-              <div class="layout-editor-nav-info">
-                <span class="material-icons layout-nav-icon"
-                  >dashboard_customize</span
-                >
-                <p class="layout-nav-desc">
-                  {{ "UE_LAYOUTS_LINK_DESC" | translate }}
-                </p>
-              </div>
-              <button
-                type="button"
-                id="btn-open-layout-editor"
-                class="btn-open-layout-editor"
-                (click)="navigateToLayoutEditor()"
-              >
-                <span class="material-icons">open_in_new</span>
-                {{ "UE_BTN_OPEN_LAYOUT_EDITOR" | translate }}
-              </button>
-            </div>
-          </div>
-        }
+        <app-editor-panel-toggle
+          [(collapsed)]="sidePanelCollapsed"
+        ></app-editor-panel-toggle>
+        <app-editor-section-nav
+          id="ue-nav"
+          [groups]="nav.groups"
+          [activeId]="nav.activeSectionId"
+          [collapsible]="true"
+          [(collapsed)]="nav.navCollapsed"
+          (itemClicked)="openCard($event)"
+        ></app-editor-section-nav>
       </div>
 
-      <!-- Settings Grid Section -->
-      <div class="config-row single-column">
-        <!-- UI Editor Setting Section -->
-        <div
-          class="config-section"
-          id="ui-config-section"
-          data-section="config"
-          [style.display]="
-            diffReview.hasSection('ui-config-section') ? null : 'none'
-          "
-        >
+      <!-- Right: the cards -->
+      <div class="rhs-wrapper">
+        <div class="preview-panel ue-panel">
           <div
-            class="section-header"
-            id="help-custom-ui"
-            (click)="toggleSection('config')"
+            class="sections-wrapper content-area ue-sections"
+            (scroll)="nav.onScroll($event)"
           >
-            <span
-              class="expander-icon"
-              [class.collapsed]="!sectionsExpanded['config']"
-              >▼</span
+            <app-editor-diff-banner
+              [controller]="diffReview"
+              (acceptAll)="diffReview.acceptAll()"
+              (rejectAll)="diffReview.rejectAll()"
+              (cancel)="assistantHelper.coordinator.cancelReview()"
+              (finish)="assistantHelper.coordinator.finishReview()"
+            ></app-editor-diff-banner>
+            <!-- Race screens: layouts and how pages change -->
+            <div
+              class="ue-group"
+              id="help-custom-uis"
+              [style.display]="
+                !diffReview.isReviewing || diffReview.hasField('pageTransition')
+                  ? null
+                  : 'none'
+              "
             >
-            <h1>{{ "UE_HEADER_CUSTOM_UI" | translate }}</h1>
-          </div>
-          @if (sectionsExpanded["config"]) {
-            <div class="section-content">
-              <div class="panel config-panel">
-                <div class="panel-content">
-                  <div
-                    class="directory-selector"
-                    id="help-custom-ui-dir"
-                    [style.display]="!diffReview.isReviewing ? null : 'none'"
-                  >
-                    <label>{{ "UE_DIRECTORY_LABEL" | translate }}</label>
-                    <div class="directory-info">
-                      @if (customDirectoryName) {
-                        <span
-                          class="directory-path"
-                          [title]="customDirectoryPath || customDirectoryName"
-                          >{{ customDirectoryName }}</span
-                        >
-                      }
-                      @if (!customDirectoryName) {
-                        <span class="directory-path placeholder">{{
-                          "UE_LABEL_NO_DIRECTORY" | translate
-                        }}</span>
-                      }
-                    </div>
-                    <div class="directory-actions">
-                      <button
-                        class="btn btn-secondary"
-                        (click)="selectDirectory()"
-                      >
-                        {{ "UE_BTN_SELECT_DIRECTORY" | translate }}
-                      </button>
-
-                      <button
-                        class="btn btn-secondary"
-                        (click)="promptEnterPath('ui')"
-                      >
-                        {{ "UE_BTN_ENTER_PATH" | translate }}
-                      </button>
-
-                      <button
-                        class="btn btn-danger"
-                        (click)="resetDefault()"
-                        [disabled]="!customDirectoryName"
-                      >
-                        {{ "UE_BTN_RESET_DEFAULT" | translate }}
-                      </button>
-                    </div>
-                  </div>
-                  <div
-                    class="directory-selector"
-                    id="help-custom-widget-dir"
-                    [style.display]="!diffReview.isReviewing ? null : 'none'"
-                  >
-                    <label>{{ "UE_WIDGET_DIRECTORY_LABEL" | translate }}</label>
-                    <div class="directory-info">
-                      @if (customWidgetDirectoryName) {
-                        <span
-                          class="directory-path"
-                          [title]="
-                            customWidgetDirectoryPath ||
-                            customWidgetDirectoryName
-                          "
-                          >{{ customWidgetDirectoryName }}</span
-                        >
-                      }
-                      @if (!customWidgetDirectoryName) {
-                        <span class="directory-path placeholder">{{
-                          "UE_LABEL_NO_WIDGET_DIRECTORY" | translate
-                        }}</span>
-                      }
-                    </div>
-                    <div class="directory-actions">
-                      <button
-                        class="btn btn-secondary"
-                        (click)="selectWidgetDirectory()"
-                      >
-                        {{ "UE_BTN_SELECT_WIDGET_DIRECTORY" | translate }}
-                      </button>
-
-                      <button
-                        class="btn btn-secondary"
-                        (click)="promptEnterPath('widgets')"
-                      >
-                        {{ "UE_BTN_ENTER_PATH" | translate }}
-                      </button>
-
-                      <button
-                        class="btn btn-danger"
-                        (click)="resetWidgetDefault()"
-                        [disabled]="!customWidgetDirectoryName"
-                      >
-                        {{ "UE_BTN_RESET_DEFAULT" | translate }}
-                      </button>
-
-                      <button
-                        class="btn btn-secondary"
-                        (click)="updateSampleWidgets()"
-                        [disabled]="!customWidgetDirectoryName"
-                        [title]="'UE_BTN_EXPORT_STARTERS_TOOLTIP' | translate"
-                      >
-                        {{ "UE_BTN_EXPORT_STARTERS" | translate }}
-                      </button>
-                    </div>
-                  </div>
-                  <div
-                    class="directory-selector template-selector"
-                    id="help-export-template"
-                    [style.display]="!diffReview.isReviewing ? null : 'none'"
-                  >
-                    <label>{{ "UE_LABEL_EXPORT_TEMPLATE" | translate }}</label>
-                    <div
-                      class="directory-info"
-                      [title]="
-                        editingSettings.customExportTemplateBase64
-                          ? editingSettings.customExportTemplatePath ||
-                            editingSettings.customExportTemplateName ||
-                            'custom_export_template.xlsx'
-                          : ''
-                      "
-                    >
-                      @if (editingSettings.customExportTemplateBase64) {
-                        <span
-                          class="directory-path"
-                          [title]="
-                            editingSettings.customExportTemplatePath ||
-                            editingSettings.customExportTemplateName ||
-                            'custom_export_template.xlsx'
-                          "
-                          >{{
-                            editingSettings.customExportTemplateName ||
-                              "custom_export_template.xlsx"
-                          }}</span
-                        >
-                      }
-                      @if (!editingSettings.customExportTemplateBase64) {
-                        <span class="directory-path placeholder">{{
-                          "UE_TEMPLATE_DEFAULT" | translate
-                        }}</span>
-                      }
-                    </div>
-                    <div class="directory-actions">
-                      <input
-                        type="file"
-                        #templateFileInput
-                        accept=".xlsx"
-                        style="display: none"
-                        (change)="onTemplateFileSelected($event)"
-                      />
-                      <button
-                        class="btn btn-secondary"
-                        (click)="templateFileInput.click()"
-                      >
-                        {{ "UE_BTN_SELECT_TEMPLATE" | translate }}
-                      </button>
-                      <button
-                        class="btn btn-secondary"
-                        (click)="downloadTemplate()"
-                        [title]="'UE_BTN_DOWNLOAD_TEMPLATE_TOOLTIP' | translate"
-                      >
-                        {{ "UE_BTN_DOWNLOAD_TEMPLATE" | translate }}
-                      </button>
-                      <button
-                        class="btn btn-secondary"
-                        (click)="testExport()"
-                        [title]="'UE_BTN_TEST_EXPORT_TOOLTIP' | translate"
-                      >
-                        {{ "UE_BTN_TEST_EXPORT" | translate }}
-                      </button>
-                      <button
-                        class="btn btn-secondary"
-                        (click)="openTemplateVariablesModal()"
-                        [title]="
-                          'UE_BTN_TEMPLATE_VARIABLES_TOOLTIP' | translate
-                        "
-                      >
-                        {{ "UE_BTN_TEMPLATE_VARIABLES" | translate }}
-                      </button>
-                      <button
-                        class="btn btn-danger"
-                        (click)="clearCustomTemplate()"
-                        [disabled]="!editingSettings.customExportTemplateBase64"
-                      >
-                        {{ "UE_BTN_RESET_DEFAULT" | translate }}
-                      </button>
-                    </div>
-                    <div class="template-reupload-hint">
-                      <span class="material-icons info-icon">info</span>
-                      <span>{{ "UE_TEMPLATE_REUPLOAD_HINT" | translate }}</span>
-                    </div>
-                  </div>
-                  <div
-                    class="transition-selector"
-                    id="help-page-transition"
-                    [style.display]="
-                      diffReview.hasField('pageTransition') ? null : 'none'
-                    "
-                  >
-                    <label>{{ "UE_LABEL_PAGE_TRANSITION" | translate }}</label>
-                    <div class="select-container">
-                      <app-custom-select
-                        [ngModel]="editingSettings.pageTransition || 'slide'"
-                        (ngModelChange)="onPageTransitionChange($event)"
-                      >
-                        @for (trans of availableTransitions; track trans.key) {
-                          <app-custom-option [value]="trans.key">
-                            {{ trans.label | translate }}
-                          </app-custom-option>
-                        }
-                      </app-custom-select>
-                    </div>
-                    <app-editor-diff-control
-                      [item]="diffReview.getItem('pageTransition')"
-                      (accept)="diffReview.accept($event)"
-                      (reject)="diffReview.reject($event)"
-                    ></app-editor-diff-control>
-                  </div>
-                </div>
+              <div
+                class="group-band"
+                id="ue-band-screens"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
+              >
+                <h2>{{ "UE_GROUP_SCREENS" | translate }}</h2>
+                <p>{{ "UE_GROUP_SCREENS_BLURB" | translate }}</p>
               </div>
+              <app-editor-section
+                sectionId="ue-layouts-card"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
+                variant="card"
+                icon="dashboard_customize"
+                titleKey="UE_CARD_LAYOUTS"
+                [summary]="'UE_LAYOUTS_SUMMARY' | translate"
+                [expanded]="sectionsExpanded['customUIs']"
+                (toggle)="setSection('customUIs', $event)"
+              >
+                <div class="ue-link-row">
+                  <p class="ue-text">
+                    {{ "UE_LAYOUTS_LINK_DESC" | translate }}
+                  </p>
+                  <button
+                    type="button"
+                    id="btn-open-layout-editor"
+                    class="ue-btn primary"
+                    (click)="navigateToLayoutEditor()"
+                  >
+                    <span class="material-icons">dashboard_customize</span>
+                    {{ "UE_BTN_OPEN_LAYOUT_EDITOR" | translate }}
+                  </button>
+                </div>
+              </app-editor-section>
+              <app-editor-section
+                sectionId="ue-transition-card"
+                [style.display]="
+                  !diffReview.isReviewing ||
+                  diffReview.hasField('pageTransition')
+                    ? null
+                    : 'none'
+                "
+                variant="card"
+                icon="animation"
+                titleKey="UE_CARD_TRANSITION"
+                [summary]="transitionSummary | translate"
+                [expanded]="sectionsExpanded['transition']"
+                (toggle)="setSection('transition', $event)"
+              >
+                <div
+                  class="transition-selector"
+                  id="help-page-transition"
+                  [style.display]="
+                    diffReview.hasField('pageTransition') ? null : 'none'
+                  "
+                >
+                  <label>{{ "UE_LABEL_PAGE_TRANSITION" | translate }}</label>
+                  <div class="select-container">
+                    <app-custom-select
+                      [ngModel]="editingSettings.pageTransition || 'slide'"
+                      (ngModelChange)="onPageTransitionChange($event)"
+                    >
+                      @for (trans of availableTransitions; track trans.key) {
+                        <app-custom-option [value]="trans.key">
+                          {{ trans.label | translate }}
+                        </app-custom-option>
+                      }
+                    </app-custom-select>
+                  </div>
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('pageTransition')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
+                </div>
+              </app-editor-section>
             </div>
-          }
-        </div>
 
-        <!-- Audio Settings Section -->
-        <div
-          class="config-section"
-          id="audio-settings-section"
-          data-section="audioSettings"
-          [style.display]="
-            diffReview.hasSection('audio-settings-section') ? null : 'none'
-          "
-        >
-          <div
-            class="section-header"
-            id="help-audio-settings"
-            (click)="toggleSection('audioSettings')"
-          >
-            <span
-              class="expander-icon"
-              [class.collapsed]="!sectionsExpanded['audioSettings']"
-              >▼</span
+            <!-- Your own files: folders and the Excel template -->
+            <div
+              class="ue-group"
+              id="ui-config-section"
+              data-section="config"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
             >
-            <h1>{{ "UE_HEADER_AUDIO_SETTINGS" | translate }}</h1>
-          </div>
-          @if (sectionsExpanded["audioSettings"]) {
-            <div class="section-content">
-              <div class="panel config-panel">
-                <div class="panel-content">
-                  <div
-                    class="transition-selector"
-                    id="help-audio-master-volume"
-                    [style.display]="
-                      diffReview.hasField('masterVolume') ? null : 'none'
-                    "
-                  >
-                    <div class="slider-label-row">
-                      <label>{{ "UE_LABEL_MASTER_VOLUME" | translate }}</label>
-                      <span class="slider-val-badge"
-                        >{{ editingSettings.masterVolume }}%</span
+              <div class="group-band" id="help-custom-ui">
+                <h2>{{ "UE_GROUP_FILES" | translate }}</h2>
+                <p>{{ "UE_GROUP_FILES_BLURB" | translate }}</p>
+              </div>
+              <app-editor-section
+                sectionId="ue-folders-card"
+                variant="card"
+                icon="folder_open"
+                titleKey="UE_CARD_FOLDERS"
+                [summary]="foldersSummary"
+                [expanded]="sectionsExpanded['config']"
+                (toggle)="setSection('config', $event)"
+              >
+                <div class="directory-selector" id="help-custom-ui-dir">
+                  <label>{{ "UE_DIRECTORY_LABEL" | translate }}</label>
+                  <div class="directory-info">
+                    @if (customDirectoryName) {
+                      <span
+                        class="directory-path"
+                        [title]="customDirectoryPath || customDirectoryName"
+                        >{{ customDirectoryName }}</span
                       >
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      step="1"
-                      class="audio-slider"
-                      [ngModel]="editingSettings.masterVolume"
-                      (ngModelChange)="onMasterVolumeChange($event)"
-                    />
-                    <app-editor-diff-control
-                      [item]="diffReview.getItem('masterVolume')"
-                      (accept)="diffReview.accept($event)"
-                      (reject)="diffReview.reject($event)"
-                    ></app-editor-diff-control>
+                    }
+                    @if (!customDirectoryName) {
+                      <span class="directory-path placeholder">{{
+                        "UE_LABEL_NO_DIRECTORY" | translate
+                      }}</span>
+                    }
                   </div>
-                  <div
-                    class="transition-selector"
-                    id="help-audio-urgent-ttl"
-                    [style.display]="
-                      diffReview.hasField('urgentQueueTtl') ? null : 'none'
-                    "
-                  >
-                    <label>{{
-                      "UE_LABEL_URGENT_QUEUE_TIMEOUT" | translate
-                    }}</label>
-                    <div class="select-container">
-                      <app-custom-select
-                        [ngModel]="editingSettings.urgentQueueTtl"
-                        (ngModelChange)="onUrgentQueueTtlChange($event)"
-                      >
-                        <app-custom-option [value]="3000">
-                          {{ "UE_OPTION_3_SECONDS" | translate }}
-                        </app-custom-option>
-                        <app-custom-option [value]="5000">
-                          {{ "UE_OPTION_5_SECONDS_DEFAULT" | translate }}
-                        </app-custom-option>
-                        <app-custom-option [value]="10000">
-                          {{ "UE_OPTION_10_SECONDS" | translate }}
-                        </app-custom-option>
-                      </app-custom-select>
-                    </div>
-                    <app-editor-diff-control
-                      [item]="diffReview.getItem('urgentQueueTtl')"
-                      (accept)="diffReview.accept($event)"
-                      (reject)="diffReview.reject($event)"
-                    ></app-editor-diff-control>
-                  </div>
-                  <div
-                    class="transition-selector"
-                    id="help-audio-callout-spacing"
-                    [style.display]="
-                      diffReview.hasField('calloutSpacing') ? null : 'none'
-                    "
-                  >
-                    <label>{{ "UE_LABEL_CALLOUT_SPACING" | translate }}</label>
-                    <div class="select-container">
-                      <app-custom-select
-                        [ngModel]="editingSettings.calloutSpacing"
-                        (ngModelChange)="onCalloutSpacingChange($event)"
-                      >
-                        <app-custom-option [value]="0">
-                          {{ "UE_OPTION_SPACING_NONE" | translate }}
-                        </app-custom-option>
-                        <app-custom-option [value]="500">
-                          {{ "UE_OPTION_SPACING_SHORT_DEFAULT" | translate }}
-                        </app-custom-option>
-                        <app-custom-option [value]="1000">
-                          {{ "UE_OPTION_SPACING_NORMAL" | translate }}
-                        </app-custom-option>
-                        <app-custom-option [value]="1500">
-                          {{ "UE_OPTION_SPACING_RELAXED" | translate }}
-                        </app-custom-option>
-                      </app-custom-select>
-                    </div>
-                    <app-editor-diff-control
-                      [item]="diffReview.getItem('calloutSpacing')"
-                      (accept)="diffReview.accept($event)"
-                      (reject)="diffReview.reject($event)"
-                    ></app-editor-diff-control>
-                  </div>
-                  <div
-                    class="transition-selector"
-                    id="help-tts-voice"
-                    [style.display]="
-                      diffReview.hasField('ttsVoice') ? null : 'none'
-                    "
-                  >
-                    <label>{{ "UE_LABEL_TTS_VOICE" | translate }}</label>
-                    <div class="select-container">
-                      <app-custom-select
-                        [ngModel]="editingSettings.ttsVoice || ''"
-                        (ngModelChange)="onTtsVoiceChange($event)"
-                      >
-                        <app-custom-option [value]="''">
-                          {{ "UE_OPTION_TTS_VOICE_DEFAULT" | translate }}
-                        </app-custom-option>
-                        @for (voice of availableVoices; track $index) {
-                          <app-custom-option [value]="voice.name">
-                            {{ voice.name }} ({{ voice.lang }})
-                          </app-custom-option>
-                        }
-                      </app-custom-select>
-                    </div>
-                    <app-editor-diff-control
-                      [item]="diffReview.getItem('ttsVoice')"
-                      (accept)="diffReview.accept($event)"
-                      (reject)="diffReview.reject($event)"
-                    ></app-editor-diff-control>
-                  </div>
-                  <div
-                    class="transition-selector"
-                    id="help-tts-rate"
-                    [style.display]="
-                      diffReview.hasField('ttsRate') ? null : 'none'
-                    "
-                  >
-                    <div class="slider-label-row">
-                      <label>{{ "UE_LABEL_TTS_RATE" | translate }}</label>
-                      <span class="slider-val-badge"
-                        >{{ editingSettings.ttsRate }}x</span
-                      >
-                    </div>
-                    <input
-                      type="range"
-                      min="0.1"
-                      max="2.0"
-                      step="0.05"
-                      class="audio-slider"
-                      [ngModel]="editingSettings.ttsRate"
-                      (ngModelChange)="onTtsRateChange($event)"
-                    />
-                    <app-editor-diff-control
-                      [item]="diffReview.getItem('ttsRate')"
-                      (accept)="diffReview.accept($event)"
-                      (reject)="diffReview.reject($event)"
-                    ></app-editor-diff-control>
-                  </div>
-                  <div
-                    class="transition-selector"
-                    id="help-tts-pitch"
-                    [style.display]="
-                      diffReview.hasField('ttsPitch') ? null : 'none'
-                    "
-                  >
-                    <div class="slider-label-row">
-                      <label>{{ "UE_LABEL_TTS_PITCH" | translate }}</label>
-                      <span class="slider-val-badge"
-                        >{{ editingSettings.ttsPitch }}x</span
-                      >
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="2"
-                      step="0.05"
-                      class="audio-slider"
-                      [ngModel]="editingSettings.ttsPitch"
-                      (ngModelChange)="onTtsPitchChange($event)"
-                    />
-                    <app-editor-diff-control
-                      [item]="diffReview.getItem('ttsPitch')"
-                      (accept)="diffReview.accept($event)"
-                      (reject)="diffReview.reject($event)"
-                    ></app-editor-diff-control>
-                  </div>
-                  <div
-                    class="transition-selector"
-                    id="help-tts-volume"
-                    [style.display]="
-                      diffReview.hasField('ttsVolume') ? null : 'none'
-                    "
-                  >
-                    <div class="slider-label-row">
-                      <label>{{ "UE_LABEL_TTS_VOLUME" | translate }}</label>
-                      <span class="slider-val-badge"
-                        >{{ editingSettings.ttsVolume }}%</span
-                      >
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      step="1"
-                      class="audio-slider"
-                      [ngModel]="editingSettings.ttsVolume"
-                      (ngModelChange)="onTtsVolumeChange($event)"
-                    />
-                    <app-editor-diff-control
-                      [item]="diffReview.getItem('ttsVolume')"
-                      (accept)="diffReview.accept($event)"
-                      (reject)="diffReview.reject($event)"
-                    ></app-editor-diff-control>
-                  </div>
-                  <div
-                    class="tts-preview-container"
-                    id="help-tts-preview"
-                    [style.display]="!diffReview.isReviewing ? null : 'none'"
-                  >
-                    <button class="btn btn-secondary" (click)="testTtsVoice()">
-                      {{ "UE_BTN_TEST_TTS" | translate }}
+                  <div class="directory-actions">
+                    <button class="ue-btn" (click)="selectDirectory()">
+                      {{ "UE_BTN_SELECT_DIRECTORY" | translate }}
+                    </button>
+
+                    <button class="ue-btn" (click)="promptEnterPath('ui')">
+                      {{ "UE_BTN_ENTER_PATH" | translate }}
+                    </button>
+
+                    <button
+                      class="ue-btn reset"
+                      (click)="resetDefault()"
+                      [disabled]="!customDirectoryName"
+                    >
+                      {{ "UE_BTN_RESET_DEFAULT" | translate }}
                     </button>
                   </div>
                 </div>
-              </div>
+                <div class="directory-selector" id="help-custom-widget-dir">
+                  <label>{{ "UE_WIDGET_DIRECTORY_LABEL" | translate }}</label>
+                  <div class="directory-info">
+                    @if (customWidgetDirectoryName) {
+                      <span
+                        class="directory-path"
+                        [title]="
+                          customWidgetDirectoryPath || customWidgetDirectoryName
+                        "
+                        >{{ customWidgetDirectoryName }}</span
+                      >
+                    }
+                    @if (!customWidgetDirectoryName) {
+                      <span class="directory-path placeholder">{{
+                        "UE_LABEL_NO_WIDGET_DIRECTORY" | translate
+                      }}</span>
+                    }
+                  </div>
+                  <div class="directory-actions">
+                    <button class="ue-btn" (click)="selectWidgetDirectory()">
+                      {{ "UE_BTN_SELECT_WIDGET_DIRECTORY" | translate }}
+                    </button>
+
+                    <button class="ue-btn" (click)="promptEnterPath('widgets')">
+                      {{ "UE_BTN_ENTER_PATH" | translate }}
+                    </button>
+
+                    <button
+                      class="ue-btn reset"
+                      (click)="resetWidgetDefault()"
+                      [disabled]="!customWidgetDirectoryName"
+                    >
+                      {{ "UE_BTN_RESET_DEFAULT" | translate }}
+                    </button>
+
+                    <button
+                      class="ue-btn"
+                      (click)="updateSampleWidgets()"
+                      [disabled]="!customWidgetDirectoryName"
+                      [title]="'UE_BTN_EXPORT_STARTERS_TOOLTIP' | translate"
+                    >
+                      {{ "UE_BTN_EXPORT_STARTERS" | translate }}
+                    </button>
+                  </div>
+                </div>
+              </app-editor-section>
+              <app-editor-section
+                sectionId="ue-excel-card"
+                variant="card"
+                icon="table_view"
+                titleKey="UE_LABEL_EXPORT_TEMPLATE"
+                [summary]="excelSummary"
+                [expanded]="sectionsExpanded['excel']"
+                (toggle)="setSection('excel', $event)"
+              >
+                <div
+                  class="directory-selector template-selector"
+                  id="help-export-template"
+                >
+                  <label>{{ "UE_LABEL_EXPORT_TEMPLATE" | translate }}</label>
+                  <div
+                    class="directory-info"
+                    [title]="
+                      editingSettings.customExportTemplateBase64
+                        ? editingSettings.customExportTemplatePath ||
+                          editingSettings.customExportTemplateName ||
+                          'custom_export_template.xlsx'
+                        : ''
+                    "
+                  >
+                    @if (editingSettings.customExportTemplateBase64) {
+                      <span
+                        class="directory-path"
+                        [title]="
+                          editingSettings.customExportTemplatePath ||
+                          editingSettings.customExportTemplateName ||
+                          'custom_export_template.xlsx'
+                        "
+                        >{{
+                          editingSettings.customExportTemplateName ||
+                            "custom_export_template.xlsx"
+                        }}</span
+                      >
+                    }
+                    @if (!editingSettings.customExportTemplateBase64) {
+                      <span class="directory-path placeholder">{{
+                        "UE_TEMPLATE_DEFAULT" | translate
+                      }}</span>
+                    }
+                  </div>
+                  <div class="directory-actions">
+                    <input
+                      type="file"
+                      #templateFileInput
+                      accept=".xlsx"
+                      style="display: none"
+                      (change)="onTemplateFileSelected($event)"
+                    />
+                    <button class="ue-btn" (click)="templateFileInput.click()">
+                      {{ "UE_BTN_SELECT_TEMPLATE" | translate }}
+                    </button>
+                    <button
+                      class="ue-btn"
+                      (click)="downloadTemplate()"
+                      [title]="'UE_BTN_DOWNLOAD_TEMPLATE_TOOLTIP' | translate"
+                    >
+                      {{ "UE_BTN_DOWNLOAD_TEMPLATE" | translate }}
+                    </button>
+                    <button
+                      class="ue-btn"
+                      (click)="testExport()"
+                      [title]="'UE_BTN_TEST_EXPORT_TOOLTIP' | translate"
+                    >
+                      {{ "UE_BTN_TEST_EXPORT" | translate }}
+                    </button>
+                    <button
+                      class="ue-btn"
+                      (click)="openTemplateVariablesModal()"
+                      [title]="'UE_BTN_TEMPLATE_VARIABLES_TOOLTIP' | translate"
+                    >
+                      {{ "UE_BTN_TEMPLATE_VARIABLES" | translate }}
+                    </button>
+                    <button
+                      class="ue-btn reset"
+                      (click)="clearCustomTemplate()"
+                      [disabled]="!editingSettings.customExportTemplateBase64"
+                    >
+                      {{ "UE_BTN_RESET_DEFAULT" | translate }}
+                    </button>
+                  </div>
+                  <div class="template-reupload-hint">
+                    <span class="material-icons info-icon">info</span>
+                    <span>{{ "UE_TEMPLATE_REUPLOAD_HINT" | translate }}</span>
+                  </div>
+                </div>
+              </app-editor-section>
             </div>
-          }
+
+            <!-- Sound and voice -->
+            <div
+              class="ue-group"
+              id="audio-settings-section"
+              data-section="audioSettings"
+              [style.display]="
+                diffReview.hasSection('audio-settings-section') ? null : 'none'
+              "
+            >
+              <div
+                class="group-band"
+                id="help-audio-settings"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
+              >
+                <h2>{{ "UE_GROUP_SOUND" | translate }}</h2>
+                <p>{{ "UE_GROUP_SOUND_BLURB" | translate }}</p>
+              </div>
+              <app-editor-section
+                sectionId="ue-sound-card"
+                [style.display]="
+                  !diffReview.isReviewing ||
+                  diffReview.hasAnyField([
+                    'masterVolume',
+                    'urgentQueueTtl',
+                    'calloutSpacing',
+                  ])
+                    ? null
+                    : 'none'
+                "
+                variant="card"
+                icon="volume_up"
+                titleKey="UE_CARD_SOUND"
+                [summary]="soundSummary"
+                [expanded]="sectionsExpanded['audioSettings']"
+                (toggle)="setSection('audioSettings', $event)"
+              >
+                <div
+                  class="transition-selector"
+                  id="help-audio-master-volume"
+                  [style.display]="
+                    diffReview.hasField('masterVolume') ? null : 'none'
+                  "
+                >
+                  <div class="slider-label-row">
+                    <label>{{ "UE_LABEL_MASTER_VOLUME" | translate }}</label>
+                    <span class="slider-val-badge"
+                      >{{ editingSettings.masterVolume }}%</span
+                    >
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    class="audio-slider"
+                    [ngModel]="editingSettings.masterVolume"
+                    (ngModelChange)="onMasterVolumeChange($event)"
+                  />
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('masterVolume')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
+                </div>
+                <div
+                  class="transition-selector"
+                  id="help-audio-urgent-ttl"
+                  [style.display]="
+                    diffReview.hasField('urgentQueueTtl') ? null : 'none'
+                  "
+                >
+                  <label>{{
+                    "UE_LABEL_URGENT_QUEUE_TIMEOUT" | translate
+                  }}</label>
+                  <div class="select-container">
+                    <app-custom-select
+                      [ngModel]="editingSettings.urgentQueueTtl"
+                      (ngModelChange)="onUrgentQueueTtlChange($event)"
+                    >
+                      <app-custom-option [value]="3000">
+                        {{ "UE_OPTION_3_SECONDS" | translate }}
+                      </app-custom-option>
+                      <app-custom-option [value]="5000">
+                        {{ "UE_OPTION_5_SECONDS_DEFAULT" | translate }}
+                      </app-custom-option>
+                      <app-custom-option [value]="10000">
+                        {{ "UE_OPTION_10_SECONDS" | translate }}
+                      </app-custom-option>
+                    </app-custom-select>
+                  </div>
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('urgentQueueTtl')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
+                </div>
+                <div
+                  class="transition-selector"
+                  id="help-audio-callout-spacing"
+                  [style.display]="
+                    diffReview.hasField('calloutSpacing') ? null : 'none'
+                  "
+                >
+                  <label>{{ "UE_LABEL_CALLOUT_SPACING" | translate }}</label>
+                  <div class="select-container">
+                    <app-custom-select
+                      [ngModel]="editingSettings.calloutSpacing"
+                      (ngModelChange)="onCalloutSpacingChange($event)"
+                    >
+                      <app-custom-option [value]="0">
+                        {{ "UE_OPTION_SPACING_NONE" | translate }}
+                      </app-custom-option>
+                      <app-custom-option [value]="500">
+                        {{ "UE_OPTION_SPACING_SHORT_DEFAULT" | translate }}
+                      </app-custom-option>
+                      <app-custom-option [value]="1000">
+                        {{ "UE_OPTION_SPACING_NORMAL" | translate }}
+                      </app-custom-option>
+                      <app-custom-option [value]="1500">
+                        {{ "UE_OPTION_SPACING_RELAXED" | translate }}
+                      </app-custom-option>
+                    </app-custom-select>
+                  </div>
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('calloutSpacing')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
+                </div>
+              </app-editor-section>
+              <app-editor-section
+                sectionId="ue-voice-card"
+                [style.display]="
+                  !diffReview.isReviewing ||
+                  diffReview.hasAnyField([
+                    'ttsVoice',
+                    'ttsRate',
+                    'ttsPitch',
+                    'ttsVolume',
+                  ])
+                    ? null
+                    : 'none'
+                "
+                variant="card"
+                icon="record_voice_over"
+                titleKey="UE_CARD_VOICE"
+                [summary]="voiceSummary"
+                [expanded]="sectionsExpanded['voice']"
+                (toggle)="setSection('voice', $event)"
+              >
+                <div
+                  class="transition-selector"
+                  id="help-tts-voice"
+                  [style.display]="
+                    diffReview.hasField('ttsVoice') ? null : 'none'
+                  "
+                >
+                  <label>{{ "UE_LABEL_TTS_VOICE" | translate }}</label>
+                  <div class="select-container">
+                    <app-custom-select
+                      [ngModel]="editingSettings.ttsVoice || ''"
+                      (ngModelChange)="onTtsVoiceChange($event)"
+                    >
+                      <app-custom-option [value]="''">
+                        {{ "UE_OPTION_TTS_VOICE_DEFAULT" | translate }}
+                      </app-custom-option>
+                      @for (voice of availableVoices; track $index) {
+                        <app-custom-option [value]="voice.name">
+                          {{ voice.name }} ({{ voice.lang }})
+                        </app-custom-option>
+                      }
+                    </app-custom-select>
+                  </div>
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('ttsVoice')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
+                </div>
+                <div
+                  class="transition-selector"
+                  id="help-tts-rate"
+                  [style.display]="
+                    diffReview.hasField('ttsRate') ? null : 'none'
+                  "
+                >
+                  <div class="slider-label-row">
+                    <label>{{ "UE_LABEL_TTS_RATE" | translate }}</label>
+                    <span class="slider-val-badge"
+                      >{{ editingSettings.ttsRate }}x</span
+                    >
+                  </div>
+                  <input
+                    type="range"
+                    min="0.1"
+                    max="2.0"
+                    step="0.05"
+                    class="audio-slider"
+                    [ngModel]="editingSettings.ttsRate"
+                    (ngModelChange)="onTtsRateChange($event)"
+                  />
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('ttsRate')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
+                </div>
+                <div
+                  class="transition-selector"
+                  id="help-tts-pitch"
+                  [style.display]="
+                    diffReview.hasField('ttsPitch') ? null : 'none'
+                  "
+                >
+                  <div class="slider-label-row">
+                    <label>{{ "UE_LABEL_TTS_PITCH" | translate }}</label>
+                    <span class="slider-val-badge"
+                      >{{ editingSettings.ttsPitch }}x</span
+                    >
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="2"
+                    step="0.05"
+                    class="audio-slider"
+                    [ngModel]="editingSettings.ttsPitch"
+                    (ngModelChange)="onTtsPitchChange($event)"
+                  />
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('ttsPitch')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
+                </div>
+                <div
+                  class="transition-selector"
+                  id="help-tts-volume"
+                  [style.display]="
+                    diffReview.hasField('ttsVolume') ? null : 'none'
+                  "
+                >
+                  <div class="slider-label-row">
+                    <label>{{ "UE_LABEL_TTS_VOLUME" | translate }}</label>
+                    <span class="slider-val-badge"
+                      >{{ editingSettings.ttsVolume }}%</span
+                    >
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    class="audio-slider"
+                    [ngModel]="editingSettings.ttsVolume"
+                    (ngModelChange)="onTtsVolumeChange($event)"
+                  />
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('ttsVolume')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
+                </div>
+                <div
+                  class="tts-preview-container"
+                  id="help-tts-preview"
+                  [style.display]="!diffReview.isReviewing ? null : 'none'"
+                >
+                  <button class="ue-btn" (click)="testTtsVoice()">
+                    {{ "UE_BTN_TEST_TTS" | translate }}
+                  </button>
+                </div>
+              </app-editor-section>
+            </div>
+          </div>
         </div>
       </div>
     </div>

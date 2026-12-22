@@ -8,9 +8,19 @@ Assets are custom resources used across the application to personalize the race 
 
 - **Sound Files:** Custom audio callouts, start beeps, finish horns, and commentary clips.
 - **Audio Sets:** Single unified audio resources whose entries (sound clips or Text-to-Speech phrases) are parameterized by trigger variables such as seconds remaining/elapsed, remaining/elapsed laps, or fuel percentage (`%`).
-- **Images:** Car graphics, driver avatars, custom flags, sponsor logos, and background images.
+- **Images:** Car graphics, driver avatars, custom flags, sponsor logos, and background images. RC AI includes flags that wave and three extra sets of start lights (**Neon**, **Panel**, **Dial**). Choose them per race in the Race Editor under **Images**.
 - **Image Sets:** Single unified multi-frame visual resources (such as progressive fuel gauges) whose image frames are parameterized from `0%` to `100%`.
 - **Custom Rotation Sets:** User-defined heat rotation set assets parameterized by driver count and heat/step sequences for custom rotation schemes.
+
+### Finding your way {: #section-menu }
+
+The left column holds, from top to bottom:
+
+- The **Library** list: **All**, **Images**, **Image Sets**, **Sounds**, **Audio Sets** and **Custom Rotation Sets**, each with its count. Click one to show only that type. Like the saved lists in the editors, it folds away to one line.
+- The storage use of the active database, per asset type.
+- The upload area and the **New Image Set**, **New Audio Set** and **New Custom Rotation Set** buttons.
+
+The assets of the chosen type are shown on the right, under a band with the type's name and how many assets it holds.
 
 ---
 
@@ -25,16 +35,6 @@ An **Asset Set** bundles related items (audio clips, TTS callouts, images, or ro
     *   **Fuel Gauge (`Default Fuel Gauge`):** Parameterizes 11 images (`100%`–`0%`). Assigning this one set computes `fuel / capacity × 100` and displays `0%` or the closest frame while burning and refueling.
     *   **Fuel Alerts (`Default Fuel Level`):** Parameterizes cues at `100%` (Full), `10%` (Low), and `0%` (Empty) from one driver slot.
 *   **Custom Rotations:** Parameterized by **driver count** so one set selects the right schedule for the roster.
-
-### Finding your way {: #section-menu }
-
-The left column holds, from top to bottom:
-
-- The **Library** list: **All**, **Images**, **Image Sets**, **Sounds**, **Audio Sets** and **Custom Rotation Sets**, each with its count. Click one to show only that type. Like the saved lists in the editors, it folds away to one line.
-- The storage use of the active database, per asset type.
-- The upload area and the **New Image Set**, **New Audio Set** and **New Custom Rotation Set** buttons.
-
-The assets of the chosen type are shown on the right, under a band with the type's name and how many assets it holds.
 
 ---
 

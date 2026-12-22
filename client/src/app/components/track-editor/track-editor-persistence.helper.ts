@@ -18,6 +18,7 @@ import {
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
 import { TranslationService } from "@app/services/translation.service";
+import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 import {
   firstByName,
   getNextSelectionAfterDelete,
@@ -86,6 +87,7 @@ export class TrackEditorPersistenceHelper {
     isAutoSave: boolean,
   ): Promise<any> {
     const finalTrack = host.createSnapshot();
+    const sentState = host.cloneTrack(finalTrack);
     const wasNew = isSaveAsNew || finalTrack.entity_id === "new";
     const payload = TrackEditorCrudHelper.buildTrackSavePayload(finalTrack);
 
@@ -107,6 +109,7 @@ export class TrackEditorPersistenceHelper {
               merged,
               wasNew,
               isAutoSave,
+              sentState,
             );
             resolve(merged);
           },
@@ -119,26 +122,8 @@ export class TrackEditorPersistenceHelper {
     });
   }
 
-  static handleSaveSuccess(
-    host: TrackPersistenceHost,
-    result: any,
-    wasNew: boolean,
-    isAutoSave: boolean,
-  ): void {
-    host.isSaving = false;
-    host.isAutoSaving = false;
-    if (wasNew) {
-      host.isEditMode = true;
-      host.isPreservingEditModeOnNavigation = true;
-      host.defaultTrackName = result.name;
-      host.trackName = result.name;
-    } else if (!isAutoSave || host.transitionToReadOnlyOnSave) {
-      host.isEditMode = false;
-      host.transitionToReadOnlyOnSave = false;
-    }
-    host.navigationService.setLastEditedId("track", result.entity_id);
-
-    host.editingTrack = new Track({
+  static buildServerTrack(host: TrackPersistenceHost, result: any): Track {
+    return new Track({
       entity_id: result.entity_id,
       name: result.name,
       num_track_sections: result.num_track_sections ?? 100,
@@ -153,22 +138,103 @@ export class TrackEditorPersistenceHelper {
       bart_configs: result.bart_configs || host.bartConfigs,
       ds_configs: result.ds_configs || host.dsConfigs,
     });
+  }
 
-    host.selectedTrack = host.cloneTrack(host.editingTrack);
-    host.originalTrack = host.cloneTrack(host.editingTrack);
-    host.selectedTrackId = host.editingTrack.entity_id;
-    host.isDirty = false;
+  static handleChangedDuringSave(
+    host: TrackPersistenceHost,
+    serverTrack: Track,
+    currentSnapshot: Track,
+    wasNew: boolean,
+    isAutoSave: boolean,
+    leaveEditMode: boolean,
+  ): void {
+    host.editingTrack = new Track({
+      ...currentSnapshot,
+      entity_id: serverTrack.entity_id,
+    });
+    host.isDirty = true;
+    if (wasNew) {
+      host.undoManager.updateHistory((t) => {
+        (t as any).entity_id = serverTrack.entity_id;
+        (t as any).name = serverTrack.name;
+        return t;
+      });
+    }
+    host.undoManager.resetTracking(host.cloneTrack(serverTrack));
+    if (!host.isDestroyed) {
+      host.cdr.detectChanges();
+    }
+    if (wasNew && !host.navigateBackOnSave) {
+      TrackEditorPersistenceHelper.handleNewTrackNavigation(
+        host,
+        serverTrack.entity_id,
+        isAutoSave,
+      );
+    }
+    host.transitionToReadOnlyOnSave = !wasNew && leaveEditMode;
+    host.autoSaveTrack();
+  }
+
+  static handleSaveSuccess(
+    host: TrackPersistenceHost,
+    result: any,
+    wasNew: boolean,
+    isAutoSave: boolean,
+    sentState?: Track,
+  ): void {
+    const serverTrack = TrackEditorPersistenceHelper.buildServerTrack(
+      host,
+      result,
+    );
+    const currentSnapshot = host.createSnapshot();
+    const changedDuringSave =
+      sentState !== undefined &&
+      !TrackStateHelper.areTracksEqual(currentSnapshot, sentState);
+    const leaveEditMode = !isAutoSave || host.transitionToReadOnlyOnSave;
+
+    host.isSaving = false;
+    host.isAutoSaving = false;
+    if (wasNew) {
+      host.isEditMode = true;
+      host.isPreservingEditModeOnNavigation = true;
+      host.defaultTrackName = result.name;
+      if (!changedDuringSave) {
+        host.trackName = result.name;
+      }
+    } else if (leaveEditMode && !changedDuringSave) {
+      host.isEditMode = false;
+      host.transitionToReadOnlyOnSave = false;
+    }
+    host.navigationService.setLastEditedId("track", result.entity_id);
+
+    host.selectedTrack = host.cloneTrack(serverTrack);
+    host.originalTrack = host.cloneTrack(serverTrack);
+    host.selectedTrackId = serverTrack.entity_id;
 
     const idx = host.allTracks.findIndex(
       (t) => t.entity_id === result.entity_id,
     );
     if (idx >= 0) {
-      host.allTracks[idx] = host.cloneTrack(host.editingTrack);
+      host.allTracks[idx] = host.cloneTrack(serverTrack);
     } else {
-      host.allTracks.push(host.cloneTrack(host.editingTrack));
+      host.allTracks.push(host.cloneTrack(serverTrack));
     }
     host.updateTrackSelectItems();
 
+    if (changedDuringSave) {
+      TrackEditorPersistenceHelper.handleChangedDuringSave(
+        host,
+        serverTrack,
+        currentSnapshot,
+        wasNew,
+        isAutoSave,
+        leaveEditMode,
+      );
+      return;
+    }
+
+    host.editingTrack = serverTrack;
+    host.isDirty = false;
     if (!isAutoSave) {
       host.trackName = host.editingTrack.name;
     }
@@ -185,11 +251,9 @@ export class TrackEditorPersistenceHelper {
     if (host.editingTrack) {
       host.undoManager.resetTracking(host.createSnapshot());
     }
-
     if (!host.isDestroyed) {
       host.cdr.detectChanges();
     }
-
     if (wasNew) {
       host.focusNameInput();
     }
@@ -208,6 +272,76 @@ export class TrackEditorPersistenceHelper {
     if (host.isDirtyState()) {
       host.autoSaveTrack();
     }
+  }
+
+  static async confirmDiscardWithAutoSave(
+    host: TrackPersistenceHost,
+    lifecycle: EditorLifecycleHelper,
+    currentSavePromise: Promise<any> | null,
+    flushPendingColorChange: () => void,
+    isConfigValid: () => boolean,
+  ): Promise<boolean> {
+    const hadChanges = host.hasChanges();
+    flushPendingColorChange();
+    if (hadChanges && isConfigValid()) {
+      try {
+        if (lifecycle.activeSavePromise) {
+          await lifecycle.activeSavePromise;
+        } else if (currentSavePromise) {
+          await currentSavePromise;
+        }
+        if (host.hasChanges() && isConfigValid()) {
+          await host.autoSaveTrack();
+        }
+        if (!host.hasChanges()) {
+          return true;
+        }
+      } catch (err) {
+        host.logger.error("Failed to auto-save track before navigation", err);
+      }
+    }
+    return lifecycle.confirmDiscard();
+  }
+
+  static startNewTrack(
+    host: TrackPersistenceHost,
+    idGenerator: () => string,
+  ): void {
+    host.selectedTrack = undefined;
+    host.originalTrack = null;
+    host.selectedTrackId = undefined;
+    host.isEditMode = true;
+    host.isPreservingEditModeOnNavigation = true;
+    const defaultName =
+      host.translationService.translate("TM_DEFAULT_TRACK_NAME") || "New Track";
+    host.trackName = TrackEditorCrudHelper.generateUniqueTrackName(
+      defaultName,
+      host.allTracks,
+      false,
+    );
+    host.defaultTrackName = host.trackName;
+    host.isLoading = true;
+
+    host.subscriptions.push(
+      host.dataService.getTrackFactorySettings().subscribe({
+        next: (factoryTrack) => {
+          const trackToCreate = TrackEditorCrudHelper.createTrackFromFactory(
+            factoryTrack,
+            host.trackName,
+            idGenerator,
+          );
+          TrackEditorPersistenceHelper.persistNewTrack(host, trackToCreate);
+        },
+        error: (err) => {
+          host.logger.error("Failed to load factory settings", err);
+          const fallbackTrack = TrackEditorCrudHelper.createFallbackTrack(
+            host.trackName,
+            idGenerator,
+          );
+          TrackEditorPersistenceHelper.persistNewTrack(host, fallbackTrack);
+        },
+      }),
+    );
   }
 
   static syncSavedConfigsWithState(host: TrackPersistenceHost): void {
@@ -468,6 +602,9 @@ export class TrackEditorPersistenceHelper {
         host.navigationService.setLastEditedId("track", nextId);
       }
       const currentId = host.editingTrack?.entity_id;
+      if (currentId && nextId === currentId && host.hasChanges()) {
+        return;
+      }
       if (
         currentId &&
         nextId !== currentId &&

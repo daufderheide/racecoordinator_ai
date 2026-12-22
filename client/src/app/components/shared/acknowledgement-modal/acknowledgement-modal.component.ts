@@ -4,6 +4,9 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
 @Component({
   standalone: true,
   selector: "app-acknowledgement-modal",
+  host: {
+    "[attr.title]": "null",
+  },
   template: `
     @if (visible()) {
       <div class="modal-backdrop">

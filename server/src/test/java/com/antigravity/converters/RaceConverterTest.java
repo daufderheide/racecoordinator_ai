@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import com.antigravity.models.AnalogFuelOptions;
+import com.antigravity.models.AudioConfig;
 import com.antigravity.models.CustomHeat;
 import com.antigravity.models.CustomRotation;
 import com.antigravity.models.DigitalFuelOptions;
@@ -18,8 +19,10 @@ import com.antigravity.models.Track;
 import com.antigravity.proto.RaceModel;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.Test;
 
@@ -1090,6 +1093,35 @@ public class RaceConverterTest {
         RaceConverter.toProto(defaultRace, track, new HashSet<>()).getAutoYellowOnMinLapTime());
     assertTrue(
         RaceConverter.toProto(enabledRace, track, new HashSet<>()).getAutoYellowOnMinLapTime());
+  }
+
+  @Test
+  public void testToProto_DriverAudioOverrides() {
+    Track track =
+        new Track.Builder()
+            .name("Test Track")
+            .lanes(new ArrayList<>())
+            .arduinoConfigs(null)
+            .entityId("track-id")
+            .id(null)
+            .build();
+    Map<String, AudioConfig> overrides = new HashMap<>();
+    overrides.put("lap", new AudioConfig("preset", "asset-lap-1", ""));
+    overrides.put("bestLap", new AudioConfig("tts", "", "Fastest lap"));
+    Race race =
+        new Race.Builder()
+            .withName("Audio Override Race")
+            .withTrackEntityId("track-id")
+            .withDriverAudioOverrides(overrides)
+            .build();
+
+    RaceModel proto = RaceConverter.toProto(race, track, new HashSet<>());
+
+    assertEquals(2, proto.getDriverAudioOverridesCount());
+    assertEquals("preset", proto.getDriverAudioOverridesMap().get("lap").getType());
+    assertEquals("asset-lap-1", proto.getDriverAudioOverridesMap().get("lap").getUrl());
+    assertEquals("tts", proto.getDriverAudioOverridesMap().get("bestLap").getType());
+    assertEquals("Fastest lap", proto.getDriverAudioOverridesMap().get("bestLap").getText());
   }
 
   private void assertNotNull(Object obj) {

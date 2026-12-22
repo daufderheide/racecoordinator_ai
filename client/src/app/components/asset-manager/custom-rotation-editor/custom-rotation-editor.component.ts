@@ -21,6 +21,7 @@ import {
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { HeatsFilterBarComponent } from "@app/components/shared/heats-filter-bar/heats-filter-bar.component";
+import { SitOutCollapseController } from "@app/components/shared/heats-filter-bar/sit-out-collapse.helper";
 import { HeatsGridDividerComponent } from "@app/components/shared/heats-grid-divider/heats-grid-divider.component";
 import {
   UndoEventType,
@@ -205,7 +206,7 @@ export class CustomRotationEditorComponent
   virtualDrivers: VirtualDriver[] = [];
   numVirtualDrivers: number = 10;
   stepUpDrivers: StepUpDriver[] = [];
-  numStepUpDrivers: number = 3;
+  numStepUpDrivers: number = 2;
 
   zoomLevel = 100;
 
@@ -530,10 +531,7 @@ export class CustomRotationEditorComponent
     const limits = calculateMaxDriverAndStepUp(this.internalRotations);
     this.numVirtualDrivers = Math.max(10, limits.maxDriverId);
     this.updateVirtualDriversList();
-    this.numStepUpDrivers = Math.max(
-      Math.max(1, (this.internalNumLanes || 4) - 1),
-      limits.maxStepUpId,
-    );
+    this.numStepUpDrivers = limits.maxStepUpId > 0 ? limits.maxStepUpId : 2;
     this.updateStepUpDriversList();
 
     this.selectRotation(0);
@@ -695,6 +693,38 @@ export class CustomRotationEditorComponent
   });
   readonly groupColor = rotationGroupColor;
   readonly heatSitsOut = heatSitsOut;
+  readonly sitOutCollapse = new SitOutCollapseController();
+
+  private sitOutKeys(rotation: ICustomRotation, rotIdx: number): string[] {
+    const heats = this.filters.heats(rotation);
+    const allHeats = rotation.heats || [];
+    const nDrivers = rotation.numDrivers || 0;
+    return heats
+      .filter((h) => heatSitsOut(h, nDrivers).length > 0)
+      .map((h) => `${rotIdx}:${allHeats.indexOf(h)}`);
+  }
+
+  rotationHasSitOuts(rotation: ICustomRotation, rotIdx: number): boolean {
+    return this.sitOutKeys(rotation, rotIdx).length > 0;
+  }
+
+  isHeatSitOutCollapsed(rotIdx: number, hIdx: number): boolean {
+    return this.sitOutCollapse.isCollapsed(`${rotIdx}:${hIdx}`);
+  }
+
+  toggleHeatSitOut(rotIdx: number, hIdx: number): void {
+    this.sitOutCollapse.toggleHeat(`${rotIdx}:${hIdx}`);
+  }
+
+  areAllSitOutsCollapsed(rotation: ICustomRotation, rotIdx: number): boolean {
+    return this.sitOutCollapse.areAllCollapsed(
+      this.sitOutKeys(rotation, rotIdx),
+    );
+  }
+
+  toggleAllSitOuts(rotation: ICustomRotation, rotIdx: number): void {
+    this.sitOutCollapse.toggleAll(this.sitOutKeys(rotation, rotIdx));
+  }
 
   get activeRotation(): LocalRotation | undefined {
     return this.internalRotations[this.activeRotationIdx];
@@ -804,8 +834,6 @@ export class CustomRotationEditorComponent
   }
 
   onNumLanesChange() {
-    this.numStepUpDrivers = Math.max(1, (this.internalNumLanes || 4) - 1);
-    this.updateStepUpDriversList();
     adjustHeatLanes(this.internalRotations, this.internalNumLanes);
   }
 

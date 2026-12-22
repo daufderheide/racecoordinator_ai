@@ -173,6 +173,40 @@ describe("TrackEditorPersistenceHelper", () => {
       );
       expect(mockHost.onBack).toHaveBeenCalled();
     });
+
+    it("should preserve newer lane color edits made while save was in flight and trigger follow-up autoSave", () => {
+      const sentState = new Track({
+        entity_id: "t1",
+        name: "Circuit",
+        lanes: [new Lane("l1", "w", "#111111", 50)],
+      });
+      // User changed the lane color while the save was in flight
+      mockHost.lanes = [new Lane("l1", "w", "#222222", 50)];
+      mockHost.createSnapshot.and.callFake(
+        () =>
+          new Track({
+            entity_id: "t1",
+            name: "Circuit",
+            lanes: mockHost.lanes,
+          }),
+      );
+
+      TrackEditorPersistenceHelper.handleSaveSuccess(
+        mockHost,
+        {
+          entity_id: "t1",
+          name: "Circuit",
+          lanes: [new Lane("l1", "w", "#111111", 50)],
+        },
+        false,
+        true,
+        sentState,
+      );
+
+      expect(mockHost.lanes[0].background_color).toBe("#222222");
+      expect(mockHost.isDirty).toBeTrue();
+      expect(mockHost.autoSaveTrack).toHaveBeenCalled();
+    });
   });
 
   describe("deleteTrack", () => {
@@ -253,6 +287,25 @@ describe("TrackEditorPersistenceHelper", () => {
       TrackEditorPersistenceHelper.loadTracksData(mockHost);
       expect(mockHost.selectTrack).toHaveBeenCalledWith(track);
       expect(mockHost.isEditMode).toBeFalse();
+    });
+  });
+
+  describe("setupRouteSubscription", () => {
+    it("should not reload tracks when queryParam id matches current editingTrack and host has unsaved changes", () => {
+      mockHost.loadData = jasmine.createSpy("loadData");
+      mockHost.hasChanges = jasmine
+        .createSpy("hasChanges")
+        .and.returnValue(true);
+      mockHost.isNavigationApproved = false;
+      mockHost.isReverting = false;
+      mockHost.isSwitchingSelection = false;
+      mockHost.router.url = "/track-editor?id=t1";
+      mockHost.route.queryParamMap = of({
+        get: (key: string) => (key === "id" ? "t1" : null),
+      });
+
+      TrackEditorPersistenceHelper.setupRouteSubscription(mockHost);
+      expect(mockHost.loadData).not.toHaveBeenCalled();
     });
   });
 });

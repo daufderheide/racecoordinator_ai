@@ -67,6 +67,8 @@ export class Race implements Model {
   readonly layout_id?: string;
   readonly slots: Record<string, string>;
   readonly audio_slots: Record<string, AudioConfig>;
+  readonly driver_audio_overrides: Record<string, AudioConfig>;
+  readonly driverAudioOverrides?: Record<string, AudioConfig>;
   readonly start_time_millis?: number;
   total_track_calls?: number;
   readonly step_up: number;
@@ -131,6 +133,7 @@ export class Race implements Model {
     exclude_from_rankings: boolean = false,
     slots: Record<string, string> = createDefaultRaceSlots(),
     audio_slots: Record<string, AudioConfig> = createDefaultRaceAudioSlots(),
+    driver_audio_overrides: Record<string, AudioConfig> = {},
   ) {
     this.custom_rotation_sequence = custom_rotation_sequence;
     this.custom_rotation_asset_id =
@@ -154,6 +157,8 @@ export class Race implements Model {
     this.layout_id = layout_id || DEFAULT_CUSTOM_UI_ID;
     this.slots = slots || createDefaultRaceSlots();
     this.audio_slots = audio_slots || createDefaultRaceAudioSlots();
+    this.driver_audio_overrides = driver_audio_overrides || {};
+    this.driverAudioOverrides = this.driver_audio_overrides;
     this.season_scoring = season_scoring;
     this.start_time_millis = start_time_millis;
     this.step_up = step_up;

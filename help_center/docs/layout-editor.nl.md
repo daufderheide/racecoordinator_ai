@@ -172,7 +172,7 @@ Elke lay-out heeft een eigen achtergrondinstelling. Klik in de **Bewerkingsmodus
 
 Standaard gebruikt elke coureur de geluiden uit de [Coureureditor](driver-editor.nl.md). Elke lay-out heeft in de knoppenbalk een knop **Coureuraudio-overschrijvingen** (<span class="material-icons">graphic_eq</span>) om coureurgeluiden voor die specifieke lay-out te overschrijven (bijvoorbeeld gesproken rondetijden op een **Coureurstation**).
 
-- **Standaard overerven**: Alle niet-aangevinkte velden erven automatisch het profiel van elke coureur.
+- **Standaard overerven**: Alle niet-aangevinkte velden erven eventuele overschrijvingen uit de [Race-editor](race-editor.nl.md#media-driver-audio) en anders automatisch het profiel van elke coureur. Zodra een slot op een lay-out is ingesteld, heeft dat per slot voorrang boven de race.
 - **Per-slot overschrijven**: Schakel in de bewerkingsmodus een slot in voor een presetgeluid, geüpload bestand, tekst-naar-spraak (TTS) of **Geen** (dempen).
 - **Alles op Geen zetten**: Klik in de bewerkingsmodus op **Alles op Geen zetten** om alle audio-slots van de coureur voor deze lay-out in één keer te overschrijven en te dempen. Gebruik **Ongedaan maken** om eerdere overschrijvingen te herstellen.
 - **Alles resetten**: Reset alle overschrijvingen om terug te keren naar de coureurprofielen.

@@ -104,23 +104,48 @@ describe("modify-heats-grid-stats", () => {
   });
 
   describe("laneBalance", () => {
-    it("counts each racer's heats per lane", () => {
+    it("counts each racer's heats per lane and computes levels and uneven count", () => {
       const heats = [heat(1, [a, b]), heat(2, [b, a]), heat(3, [a, null])];
-      const { rows, even } = laneBalance(heats, [a, b], 2);
+      const { rows, even, uneven } = laneBalance(heats, [a, b], 2);
       expect(rows.map((r) => r.participant)).toEqual([a, b]);
       expect(rows[0].counts).toEqual([2, 1]);
+      expect(rows[0].levels).toEqual(["ok", "low"]);
+      expect(rows[0].even).toBeFalse();
       expect(rows[1].counts).toEqual([1, 1]);
+      expect(rows[1].levels).toEqual(["ok", "ok"]);
+      expect(rows[1].even).toBeTrue();
       expect(even).toBeFalse();
+      expect(uneven).toBe(1);
+    });
+
+    it("marks counts above expected as high and below expected as low", () => {
+      const heats = [
+        heat(1, [a, null]),
+        heat(2, [a, null]),
+        heat(3, [a, null]),
+        heat(4, [null, a]),
+      ];
+      const { rows, even, uneven } = laneBalance(heats, [a], 2);
+      expect(rows[0].counts).toEqual([3, 1]);
+      expect(rows[0].levels).toEqual(["high", "low"]);
+      expect(rows[0].even).toBeFalse();
+      expect(even).toBeFalse();
+      expect(uneven).toBe(1);
     });
 
     it("is even when every racer runs every lane equally", () => {
       const heats = [heat(1, [a, b]), heat(2, [b, a])];
-      const { rows, even } = laneBalance(heats, [a, b], 2);
+      const { rows, even, uneven } = laneBalance(heats, [a, b], 2);
       expect(rows.map((r) => r.counts)).toEqual([
         [1, 1],
         [1, 1],
       ]);
+      expect(rows.map((r) => r.levels)).toEqual([
+        ["ok", "ok"],
+        ["ok", "ok"],
+      ]);
       expect(even).toBeTrue();
+      expect(uneven).toBe(0);
     });
 
     it("ignores lanes outside the track", () => {
@@ -138,26 +163,35 @@ describe("modify-heats-grid-stats", () => {
     });
 
     it("is not even when there is nothing to count", () => {
-      expect(laneBalance([], [], 2)).toEqual({ rows: [], even: false });
+      expect(laneBalance([], [], 2)).toEqual({
+        rows: [],
+        even: false,
+        uneven: 0,
+      });
       expect(laneBalance([heat(1, [a])], [a], 0).even).toBeFalse();
     });
   });
 
   describe("restPattern", () => {
-    it("marks for each racer the heats they race", () => {
-      const heats = [heat(1, [a, b]), heat(2, [b, c]), heat(3, [c, a])];
+    it("marks for each racer the heats they race and computes longestWait", () => {
+      const heats = [
+        heat(1, [a, b]),
+        heat(2, [b, c]),
+        heat(3, [c, b]),
+        heat(4, [c, a]),
+      ];
       expect(restPattern(heats, [a, b, c])).toEqual([
-        { participant: a, races: [true, false, true] },
-        { participant: b, races: [true, true, false] },
-        { participant: c, races: [false, true, true] },
+        { participant: a, races: [true, false, false, true], longestWait: 2 },
+        { participant: b, races: [true, true, true, false], longestWait: 0 },
+        { participant: c, races: [false, true, true, true], longestWait: 0 },
       ]);
     });
 
     it("does not count a step-up placeholder as racing", () => {
       const s = stepUp("1");
       expect(restPattern([heat(1, [s, a])], [s, a])).toEqual([
-        { participant: s, races: [false] },
-        { participant: a, races: [true] },
+        { participant: s, races: [false], longestWait: 0 },
+        { participant: a, races: [true], longestWait: 0 },
       ]);
     });
   });

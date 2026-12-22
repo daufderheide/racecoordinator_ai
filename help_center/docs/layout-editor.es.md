@@ -172,7 +172,7 @@ Cada diseño guarda su propio fondo de forma independiente. En el **Modo de edic
 
 Por defecto, cada piloto usa los sonidos configurados en el [Editor de pilotos](driver-editor.es.md). Cada diseño incluye el botón **Anulaciones de audio del piloto** (<span class="material-icons">graphic_eq</span>) en su barra de controles para anular eventos de audio cuando se muestra ese diseño (por ejemplo, anunciar tiempos por voz en una ventana de **Estación de Piloto**).
 
-- **Herencia por defecto**: Todas las ranuras están desmarcadas de inicio y heredan el perfil de cada piloto.
+- **Herencia por defecto**: Todas las ranuras están desmarcadas de inicio y heredan cualquier anulación configurada en el [Editor de carreras](race-editor.es.md#media-driver-audio) o, en su defecto, el perfil de cada piloto. Cuando se configuran en un diseño, estas tienen prioridad sobre las de la carrera por ranura.
 - **Anulación por ranura**: En modo de edición, active cualquier ranura para asignar un sonido predefinido, recurso subido, texto a voz (TTS) o **Ninguno** (silenciar).
 - **Establecer todo en Ninguno**: En el modo de edición, haga clic en **Establecer todo en Ninguno** para anular y silenciar todas las ranuras de audio del piloto de este diseño en un solo paso. Use **Deshacer** para restaurar las anulaciones anteriores.
 - **Restablecer**: Use **Restablecer todo** para volver a heredar los perfiles de los pilotos.

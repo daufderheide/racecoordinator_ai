@@ -8,9 +8,19 @@ Los recursos son elementos personalizables que enriquecen la experiencia de carr
 
 - **Archivos de sonido:** Avisos de audio, pitidos de salida, bocinas de meta y comentarios.
 - **Conjuntos de audio:** Recursos de audio unificados cuyas entradas (clips o frases TTS) se parametrizan mediante variables de activación como segundos restantes/transcurridos, vueltas o porcentaje de combustible (`%`).
-- **Imágenes:** Gráficos de coches, avatares de pilotos, banderas personalizadas, logotipos y fondos.
+- **Imágenes:** Gráficos de coches, avatares de pilotos, banderas personalizadas, logotipos y fondos. RC AI incluye banderas que ondean y tres juegos adicionales de luces de salida (**Neon**, **Panel**, **Dial**). Se eligen por carrera en el editor de carreras, en la sección de imágenes.
 - **Conjuntos de imágenes:** Recursos visuales multifotograma unificados (como indicadores progresivos de combustible) parametrizados de `0%` a `100%`.
 - **Conjuntos de rotaciones personalizadas:** Esquemas de rotación parametrizados por número de pilotos y secuencias de mangas/fases.
+
+### Cómo orientarse {: #section-menu }
+
+La columna izquierda contiene, de arriba abajo:
+
+- La lista **Biblioteca**: **Todos**, **Imágenes**, **Conjuntos de imágenes**, **Sonidos**, **Conjuntos de audio** y **Conjuntos de rotaciones personalizadas**, cada uno con su número de recursos. Haga clic en uno para mostrar solo ese tipo. Como las listas de elementos guardados de los editores, se pliega en una línea.
+- El espacio que ocupa cada tipo de recurso en la base de datos activa.
+- La zona de carga y los botones **Nuevo conjunto de imágenes**, **Nuevo set de audio** y **Nuevo conjunto de rotaciones personalizadas**.
+
+Los recursos del tipo elegido se muestran a la derecha, bajo una banda con el nombre del tipo y cuántos recursos contiene.
 
 ---
 
@@ -25,16 +35,6 @@ Un **conjunto de recursos (Asset Set)** agrupa elementos relacionados (clips de 
     *   **Medidor (`Default Fuel Gauge`):** Parametriza 11 imágenes (`100%`–`0%`). Calcula `combustible / capacidad × 100` y muestra `0%` o el fotograma más cercano al consumir o repostar.
     *   **Alertas (`Default Fuel Level`):** Parametriza avisos a `100%` (Lleno), `10%` (Bajo) y `0%` (Vacío) desde un solo campo del piloto.
 *   **Rotaciones personalizadas:** Parametrizadas por **número de pilotos** para elegir automáticamente la tabla adecuada.
-
-### Cómo orientarse {: #section-menu }
-
-La columna izquierda contiene, de arriba abajo:
-
-- La lista **Biblioteca**: **Todos**, **Imágenes**, **Conjuntos de imágenes**, **Sonidos**, **Conjuntos de audio** y **Conjuntos de rotaciones personalizadas**, cada uno con su número de recursos. Haga clic en uno para mostrar solo ese tipo. Como las listas de elementos guardados de los editores, se pliega en una línea.
-- El espacio que ocupa cada tipo de recurso en la base de datos activa.
-- La zona de carga y los botones **Nuevo conjunto de imágenes**, **Nuevo set de audio** y **Nuevo conjunto de rotaciones personalizadas**.
-
-Los recursos del tipo elegido se muestran a la derecha, bajo una banda con el nombre del tipo y cuántos recursos contiene.
 
 ---
 

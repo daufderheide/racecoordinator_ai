@@ -192,6 +192,26 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
+## Formato delle prove {: #practice-format }
+
+Visibile quando **Practice** è attivo in Generale. Scegli come si svolgono:
+
+- **Prove libere**: Una sessione. Non servono piloti: chiunque può usare qualsiasi corsia.
+    - **Continua finché non la fermo**: Spegnilo per terminare la sessione dopo un tempo fisso.
+- **Sessioni per piloti**: Più sessioni con una pausa in mezzo. I piloti scelti fanno a turno.
+    - **Continua finché non la fermo**: dopo ogni pausa inizia una nuova sessione, finché non termini la gara. Altrimenti imposti il numero di sessioni.
+    - **Chi corre e quando**: I piloti prendono le corsie nell'ordine della preparazione del giorno di gara.
+    - **I piloti cambiano corsia**: Attivo: tutti corrono su ogni corsia. Spento: i piloti restano sulla loro corsia e chi aspetta fa a turno.
+    - **Pausa tra le sessioni**: Tempo auto-avanzamento (s), Tempo auto-avvio (s). Con 0 aspetta il tuo clic.
+
+Sono le stesse impostazioni di Manche e Punteggio: una modifica qui si vede anche lì. Nelle prove, 0 ripetizioni significa illimitato.
+
+Le prove possono iniziare senza piloti. Le corsie senza pilota si chiamano Lane 1, Lane 2 e così via e contano i giri. Fai clic sul numero di una corsia nella schermata di gara per metterci un pilota; durante una pausa vale per la sessione successiva.
+
+Ogni corsia emette suoni, anche senza pilota. Scegli i suoni in Sostituzioni audio pilota.
+
+---
+
 ## Opzioni manche {: #heat-options }
 
 La sezione Opzioni manche definisce la gestione automatica dei tempi, i cicli e la sequenza delle manche:
@@ -569,4 +589,14 @@ La sezione **Immagini** configura tutte le grafiche della gara (bandiere, luci d
 
 ## Audio {: #media-audio }
 
-La sezione **Audio** configura gli effetti sonori di sistema, gli annunci vocali (TTS) e i set audio della gara. In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot audio della gara in una sola volta. Le sostituzioni audio per singolo pilota specifiche per finestra si configurano nel layout tramite l'[Editor di layout](layout-editor.it.md#driver-audio).
+La sezione **Audio** configura gli effetti sonori di sistema, gli annunci vocali (TTS) e i set audio della gara. In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot audio della gara in una sola volta.
+
+---
+
+## Sostituzioni audio pilota {: #media-driver-audio }
+
+La sezione **Sostituzioni audio pilota** offre le stesse opzioni di sostituzione audio per singolo pilota (giri, record, cambi leader, penalità, carburante, derapata) presenti nell'[Editor di layout](layout-editor.it.md#driver-audio), applicate a questa gara:
+
+- **Ereditarietà predefinita**: Gli slot non impostati ereditano il profilo configurato nell'[Editor piloti](driver-editor.it.md).
+- **Precedenza (`Pilota < Gara < Layout`)**: Le sostituzioni di gara si applicano al layout aperto e alle finestre secondarie, a meno che il layout non imposti esplicitamente lo stesso slot (in tal caso il layout prevale per singolo slot).
+- **Azioni rapide**: In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot del pilota o **Ripristina tutto** per tornare ai profili individuali.

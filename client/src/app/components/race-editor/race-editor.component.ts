@@ -19,6 +19,7 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { DriverAudioOverridesComponent } from "@app/components/shared/driver-audio-config/driver-audio-overrides.component";
 import { DiffReviewController } from "@app/components/shared/editor-diff-review/diff-review.controller";
 import { EditorDiffBannerComponent } from "@app/components/shared/editor-diff-review/editor-diff-banner.component";
 import { EditorDiffFieldControlComponent } from "@app/components/shared/editor-diff-review/editor-diff-field-control.component";
@@ -40,14 +41,11 @@ import { AutoSelectDefaultDirective } from "@app/directives/auto-select-default.
 import { DirtyComponent } from "@app/interfaces/dirty-component";
 import { CustomUI } from "@app/models/custom-ui";
 import { AudioConfig } from "@app/models/driver";
-import { FuelUsageType, OutOfFuelAction } from "@app/models/fuel_options";
+import { FuelUsageType } from "@app/models/fuel_options";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AssistantService } from "@app/services/assistant.service";
-import {
-  ConnectionMonitorService,
-  ConnectionState,
-} from "@app/services/connection-monitor.service";
+import { ConnectionMonitorService } from "@app/services/connection-monitor.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
@@ -89,6 +87,10 @@ import {
   createRaceUndoManager,
   destroyRaceEditorHost,
   initRaceEditorHost,
+  RACE_DIGITAL_OUT_OF_FUEL_ACTIONS,
+  RACE_HEAT_ROTATION_TYPES,
+  RACE_OUT_OF_FUEL_ACTIONS,
+  RACE_SCORING_TYPES,
 } from "./race-editor-lifecycle.helper";
 import {
   canSetAllRaceAudioToNone,
@@ -98,12 +100,16 @@ import {
   handleCopyRaceMedia,
   handlePasteRaceMedia,
   handleRaceAudioChanged,
+  handleRaceDriverAudioOverrideChange,
   handleRaceSlotChanged,
+  handleResetRaceDriverAudioOverrides,
   handleSetAllAudioToNone,
+  handleSetAllRaceDriverAudioOverridesToNone,
   RACE_AUDIO_SLOT_DEFS,
   RACE_FLAG_SLOT_DEFS,
   RACE_FUEL_GAUGE_SLOT_DEF,
   RACE_LAMP_SLOT_DEFS,
+  RACE_PREVIEW_TTS_CONTEXT,
   resolveRaceAudioUrl,
   resolveRaceSlotUrl,
 } from "./race-editor-media.helper";
@@ -113,6 +119,7 @@ import {
   RaceEditorPersistenceHelper,
   RacePersistenceHost,
 } from "./race-editor-persistence.helper";
+import { RaceEditorPracticeHelper } from "./race-editor-practice.helper";
 import { RaceEditorScoringHelper } from "./race-editor-scoring.helper";
 import {
   RaceEditorSections,
@@ -123,6 +130,7 @@ import {
   RaceEditorValidationHelper,
   RaceValidationHost,
 } from "./race-editor-validation.helper";
+import { RacePracticeFormatComponent } from "./race-practice-format/race-practice-format.component";
 
 @Component({
   standalone: true,
@@ -143,10 +151,12 @@ import {
     FormsModule,
     HeatListComponent,
     ImageSelectorComponent,
+    RacePracticeFormatComponent,
     TranslatePipe,
     ConfirmationModalComponent,
     CustomSelectComponent,
     CustomOptionComponent,
+    DriverAudioOverridesComponent,
   ],
 })
 export class RaceEditorComponent
@@ -235,25 +245,12 @@ export class RaceEditorComponent
   @ViewChild("seasonPositionPointsList")
   seasonPositionPointsList?: ElementRef<HTMLDivElement>;
 
-  heatRotationTypes = [
-    "RoundRobin",
-    "Bracket",
-    "Swiss",
-    "CustomRoundRobin",
-    "Custom",
-  ];
-  raceScoringTypes = ["Points", "Time"];
-  outOfFuelActions = [
-    OutOfFuelAction.DO_NOT_COUNT_LAPS,
-    OutOfFuelAction.END_HEAT,
-    OutOfFuelAction.POWER_STUTTER,
-  ];
-  digitalOutOfFuelActions = [
-    OutOfFuelAction.DO_NOT_COUNT_LAPS,
-    OutOfFuelAction.END_HEAT,
-  ];
+  readonly heatRotationTypes = RACE_HEAT_ROTATION_TYPES;
+  readonly raceScoringTypes = RACE_SCORING_TYPES;
+  readonly outOfFuelActions = RACE_OUT_OF_FUEL_ACTIONS;
+  readonly digitalOutOfFuelActions = RACE_DIGITAL_OUT_OF_FUEL_ACTIONS;
+  readonly previewTTSContext = RACE_PREVIEW_TTS_CONTEXT;
 
-  private static readonly EMPTY_LABELS: string[] = [];
   subscriptions: Subscription[] = [];
 
   // Connection Monitoring
@@ -486,18 +483,6 @@ export class RaceEditorComponent
     initRaceEditorHost(this);
   }
 
-  private initDriverCount() {
-    RaceEditorCatalogHelper.initDriverCount(this);
-  }
-
-  private initRouteHandling() {
-    RaceEditorCatalogHelper.initRouteHandling(this);
-  }
-
-  private loadDefaultRace() {
-    RaceEditorCatalogHelper.loadDefaultRace(this);
-  }
-
   ngOnDestroy() {
     destroyRaceEditorHost(this);
   }
@@ -530,17 +515,6 @@ export class RaceEditorComponent
       window.innerWidth,
       window.innerHeight,
     );
-  }
-
-  monitorConnection() {
-    this.connectionSubscription =
-      this.connectionMonitor.connectionState$.subscribe((state) => {
-        this.isConnectionLost = state === ConnectionState.DISCONNECTED;
-
-        if (this.isConnectionLost) {
-          this.handleConnectionLoss();
-        }
-      });
   }
 
   handleConnectionLoss() {
@@ -604,15 +578,6 @@ export class RaceEditorComponent
 
   get editingSettings() {
     return this.settingsService.getSettings();
-  }
-
-  get previewTTSContext() {
-    return {
-      driver: { name: "Driver", nickname: "Driver" },
-      lane: 1,
-      lap: 1,
-      lapTime: 3.45,
-    };
   }
 
   getAssetForSlot(slot: string): any | undefined {
@@ -683,6 +648,23 @@ export class RaceEditorComponent
     handleSetAllAudioToNone(this);
   }
 
+  onRaceDriverAudioOverrideChange(event: {
+    key: string;
+    config: AudioConfig | null;
+  }): void {
+    handleRaceDriverAudioOverrideChange(this, event);
+  }
+
+  onResetRaceDriverAudioOverrides(): void {
+    handleResetRaceDriverAudioOverrides(this);
+  }
+
+  onSetAllRaceDriverAudioOverridesToNone(
+    overrides: Record<string, AudioConfig>,
+  ): void {
+    handleSetAllRaceDriverAudioOverridesToNone(this, overrides);
+  }
+
   get hasCopiedMedia(): boolean {
     return this.mediaClipboard.hasCopied();
   }
@@ -743,6 +725,7 @@ export class RaceEditorComponent
   onPracticeChange(practice: boolean): void {
     this.editingRace.practice = practice;
     this.editingRace.exclude_from_rankings = practice;
+    if (!practice) RaceEditorPracticeHelper.onPracticeOff(this.editingRace);
     this.captureState();
   }
 
@@ -807,9 +790,7 @@ export class RaceEditorComponent
     RaceEditorHeatHelper.loadHeats(this);
   }
 
-  private autoSaveRace(): Promise<any> {
-    return RaceEditorPersistenceHelper.autoSaveRace(this);
-  }
+  private autoSaveRace = () => RaceEditorPersistenceHelper.autoSaveRace(this);
 
   updateRace(isAutoSave: boolean = false): Promise<any> {
     return RaceEditorPersistenceHelper.updateRace(this, isAutoSave);
@@ -1126,6 +1107,7 @@ export class RaceEditorComponent
       this.translationService,
       this.sectionsExpanded,
       () => this.cdr.detectChanges(),
+      !!this.editingRace?.practice,
     );
   }
 

@@ -246,7 +246,11 @@ public class RaceConfigExportImportHandler {
       ExportMediaCollector media = new ExportMediaCollector(databaseContext, assetService);
       List<BundledAssetEntry> bundledAssets =
           BundledMediaHelper.collectRaceMedia(
-              race.getSlots(), race.getAudioSlots(), media, assetService);
+              race.getSlots(),
+              race.getAudioSlots(),
+              race.getDriverAudioOverrides(),
+              media,
+              assetService);
 
       RaceConfigPackage pkg =
           new RaceConfigPackage(
@@ -381,11 +385,15 @@ public class RaceConfigExportImportHandler {
             BundledMediaHelper.rewriteSlots(incomingRace.getSlots(), assetIdMap);
         Map<String, AudioConfig> rewrittenAudio =
             BundledMediaHelper.rewriteAudioConfigs(incomingRace.getAudioSlots(), assetIdMap);
+        Map<String, AudioConfig> rewrittenDriverOverrides =
+            BundledMediaHelper.rewriteAudioConfigs(
+                incomingRace.getDriverAudioOverrides(), assetIdMap);
         incomingRace =
             new Race.Builder()
                 .from(incomingRace)
                 .withSlots(rewrittenSlots)
                 .withAudioSlots(rewrittenAudio)
+                .withDriverAudioOverrides(rewrittenDriverOverrides)
                 .build();
       }
     }

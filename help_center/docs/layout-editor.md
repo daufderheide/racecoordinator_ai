@@ -178,7 +178,7 @@ Each layout manages its own background independently. In **Edit Mode**, click em
 
 In standard racing, each driver has personalized lap sounds and voice callouts configured in the [Driver Editor](driver-editor.md). Each layout also has a **Driver Audio Overrides** button (<span class="material-icons">graphic_eq</span>) in its controls bar to selectively override any of the driver audio events when that layout is displayed (for example, overriding lap sounds on a **Driver Station** window to speak `<Driver name> <Lap Time>` while the main Race Day window plays simple beeps).
 
-- **Default Inherit Behavior**: By default, every override slot is unchecked (unset), so it inherits each driver's configured sound profile.
+- **Default Inherit Behavior**: By default, every override slot is unchecked (unset), so it inherits any override configured in the [Race Editor](race-editor.md#media-driver-audio) and otherwise falls back to each driver's configured sound profile. When set on a layout, layout overrides take precedence over race overrides per slot.
 - **Per-Slot Override**: Enable any slot in Edit Mode to select a preset sound, uploaded audio asset, Text-to-Speech phrase (with `{driver}`, `{time}`, `{lane}`, `{lap}`, `{gap}` variables), or **None** (mute) for that layout.
 - **Set All to None**: In Edit Mode, click **Set All to None** to override and mute every driver audio slot for this layout in one step. Use **Undo** to restore previous overrides.
 - **Reset All Overrides**: Click **Reset Driver Overrides** in the toolbar to clear all overrides and revert every slot back to inheriting each driver's profile.

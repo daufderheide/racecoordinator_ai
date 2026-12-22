@@ -38,6 +38,7 @@ export class UiEditorHelpHelper {
         onEnter: () => {
           if (ctx.sectionsExpanded) {
             ctx.sectionsExpanded["config"] = true;
+            ctx.sectionsExpanded["excel"] = true;
           }
           ctx.onSectionExpanded?.();
         },
@@ -51,6 +52,7 @@ export class UiEditorHelpHelper {
         onEnter: () => {
           if (ctx.sectionsExpanded) {
             ctx.sectionsExpanded["audioSettings"] = true;
+            ctx.sectionsExpanded["voice"] = true;
           }
           ctx.onSectionExpanded?.();
         },

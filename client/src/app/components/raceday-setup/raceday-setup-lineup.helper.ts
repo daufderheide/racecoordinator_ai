@@ -43,7 +43,6 @@ const MENU_METHODS: Partial<Record<MainMenuAction, string>> = {
   "race-formats": "openRaceManager",
   events: "openEventManager",
   seasons: "openSeasonManager",
-  demo: "configureDemo",
   "layout-editor": "openLayoutEditor",
   "customize-ui": "configureCustomUI",
   assets: "openAssetManager",

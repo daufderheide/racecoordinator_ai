@@ -163,10 +163,24 @@ public class BundledMediaHelperTest {
     audioSlots.put("audio.tts", new AudioConfig("tts", "", "Speak"));
     audioSlots.put("audio.none", new AudioConfig("none", "", ""));
 
+    Map<String, AudioConfig> driverOverrides = new HashMap<>();
+    driverOverrides.put("lap", new AudioConfig("preset", savedSnd.getModel().getEntityId(), ""));
+
     ExportMediaCollector collector = new ExportMediaCollector(databaseContext, assetService);
     List<BundledAssetEntry> entries =
-        BundledMediaHelper.collectRaceMedia(slots, audioSlots, collector, assetService);
+        BundledMediaHelper.collectRaceMedia(
+            slots, audioSlots, driverOverrides, collector, assetService);
     assertEquals(4, entries.size());
+
+    // Override-only assets are also collected even when audioSlots is empty
+    List<BundledAssetEntry> overrideOnlyEntries =
+        BundledMediaHelper.collectRaceMedia(
+            Collections.emptyMap(),
+            Collections.emptyMap(),
+            driverOverrides,
+            new ExportMediaCollector(databaseContext, assetService),
+            assetService);
+    assertEquals(1, overrideOnlyEntries.size());
 
     // Build media map from collector
     Map<String, byte[]> mediaFiles = new HashMap<>();

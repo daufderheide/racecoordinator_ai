@@ -192,6 +192,26 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
+## Trainingsvorm {: #practice-format }
+
+Zichtbaar als **Practice** aan staat bij Algemeen. Kies hoe de training loopt:
+
+- **Vrije training**: Eén sessie. Geen coureurs nodig: iedereen kan op elke baan.
+    - **Doorgaan tot ik stop**: Zet dit uit om de sessie na een vaste tijd te laten eindigen.
+- **Sessies met coureurs**: Meerdere sessies met een pauze ertussen. De gekozen coureurs rijden om de beurt.
+    - **Doorgaan tot ik stop**: na elke pauze begint een nieuwe sessie, tot je de race beëindigt. Zonder deze keuze stel je het aantal sessies in.
+    - **Wie rijdt wanneer**: Coureurs krijgen de banen in de volgorde van Racedag Instellen.
+    - **Coureurs wisselen van baan**: Aan: iedereen rijdt op elke baan. Uit: coureurs blijven op hun baan en wie wacht, rijdt om de beurt.
+    - **Pauze tussen sessies**: Auto-doorstroom tijd (s), Auto-start tijd (s). Zet er een op 0 en hij wacht op jouw klik.
+
+Dit zijn dezelfde instellingen als bij Heats en Scoren: een wijziging bij de een zie je ook bij de ander. In een training betekent 0 keer doorlopen onbeperkt.
+
+Je kunt een training zonder coureurs starten. Banen zonder coureur heten Lane 1, Lane 2 enzovoort en tellen ronden. Klik op het racescherm op een baannummer om er een coureur op te zetten; tijdens een pauze geldt dat voor de volgende sessie.
+
+Elke baan geeft geluid, ook zonder coureur. Kies de geluiden bij Coureuraudio-overschrijvingen.
+
+---
+
 ## Heat-opties {: #heat-options }
 
 Het uitklapgedeelte Heat-opties regelt geautomatiseerde timing, herhalingscycli en de heat-volgorde:
@@ -565,4 +585,14 @@ De sectie **Afbeeldingen** configureert alle visuele race-items (vlaggen, startl
 
 ## Audio {: #media-audio }
 
-De sectie **Audio** configureert systeembrede racegeluiden, TTS-meldingen en audiosets voor deze race. Kies in de bewerkingsmodus **Alles op Geen zetten** om alle race-audio-slots in één keer te dempen. Coureurspecifieke overschrijvingen per venster stelt u in binnen de betreffende lay-out in de [Layout-editor](layout-editor.nl.md#driver-audio).
+De sectie **Audio** configureert systeembrede racegeluiden, TTS-meldingen en audiosets voor deze race. Kies in de bewerkingsmodus **Alles op Geen zetten** om alle race-audio-slots in één keer te dempen.
+
+---
+
+## Coureuraudio-overschrijvingen {: #media-driver-audio }
+
+De sectie **Coureuraudio-overschrijvingen** biedt exact dezelfde coureurspecifieke geluidsoverschrijvingen (ronden, records, koploperwisselingen, straffen, brandstof, drift) als de [Layout-editor](layout-editor.nl.md#driver-audio), op raceniveau:
+
+- **Standaard overerven**: Lege slots erven automatisch het profiel uit de [Coureureditor](driver-editor.nl.md).
+- **Voorrangsregels (`Coureur < Race < Lay-out`)**: Race-overschrijvingen gelden voor de geopende lay-out en nevenvensters, tenzij die lay-out zelf een slot instelt; in dat geval heeft de lay-out per slot voorrang.
+- **Bulkacties**: Kies in de bewerkingsmodus **Alles op Geen zetten** om alle coureur-audio-slots voor de race te dempen, of **Alles resetten** om alle overschrijvingen te wissen.

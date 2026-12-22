@@ -14,7 +14,10 @@ import { Track } from "@app/models/track";
 import { RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
+import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
+import { RaceService } from "@app/services/race.service";
+import { RaceConnectionService } from "@app/services/race-connection.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import { ModifyHeatsService } from "./modify-heats.service";
@@ -35,13 +38,17 @@ import {
 import {
   applyTeammateChange,
   calculateStepUpPool,
+  cloneInitialHeats,
   HeatDragDropController,
   loadAndRegisterDrivers,
   loadAndRegisterTeams,
   removeDriverFromHeatState,
   removeHeatFromState,
 } from "./modify-heats-ui.helper";
-import { executeModifyHeatsSave } from "./modify-heats-validation.helper";
+import {
+  executeModifyHeatsSave,
+  executeRegenerateHeats,
+} from "./modify-heats-validation.helper";
 
 export function createModifyHeatsUndoManager(
   getState: () => ModifyHeatsState,
@@ -552,4 +559,115 @@ export function executeApplyLaneChoice(cfg: ApplyLaneChoiceConfig): void {
   } else {
     cfg.laneChoice.setViewMode("grid");
   }
+}
+
+export interface InitModifyHeatsConfig {
+  dataService: DataService;
+  modifyHeatsService: ModifyHeatsService;
+  raceConnectionService: RaceConnectionService;
+  raceService: RaceService;
+  undoManager: UndoManager<ModifyHeatsState>;
+  laneChoiceUndoManager: UndoManager<any>;
+  logger: LoggerService;
+  initialHeats: Heat[];
+  initialParticipants: RaceParticipant[];
+  isStepUpEnabled: () => boolean;
+  stepUp?: number;
+  setHeatsAndParticipants: (
+    heats: Heat[],
+    participants: RaceParticipant[],
+  ) => void;
+  markDirtyFromSavedState: () => void;
+  loadCars: () => void;
+  setAllDrivers: (drivers: Driver[]) => void;
+  setAllTeams: (teams: Team[]) => void;
+  refreshAllPools: (updateDb: boolean) => void;
+  onLaneCheck: () => void;
+  initializeState: () => void;
+  finishDataLoad: () => void;
+  isRecovering: () => boolean;
+  hasUnsavedOrLocalHeats: () => boolean;
+  onRaceState: (state: RaceState) => void;
+  onCurrentHeat: (heat: any) => void;
+  onUndoRedo: (type: UndoEventType) => void;
+  onDetectChanges: () => void;
+}
+
+export function initModifyHeatsLifecycle(
+  cfg: InitModifyHeatsConfig,
+): Subscription[] {
+  cfg.dataService.openModifyHeats().subscribe({
+    error: (err) =>
+      cfg.logger.error("Failed to notify server of open modify heats", err),
+  });
+
+  const savedState = cfg.modifyHeatsService.restoreState();
+  const heats = savedState
+    ? savedState.heats
+    : cloneInitialHeats(cfg.initialHeats);
+  const participants = savedState
+    ? savedState.participants
+    : [...cfg.initialParticipants];
+
+  syncStepUpBoundaries(heats, cfg.isStepUpEnabled(), cfg.stepUp);
+  cfg.setHeatsAndParticipants(heats, participants);
+
+  if (savedState) {
+    cfg.undoManager.clearRedo();
+    cfg.undoManager.captureState();
+    cfg.markDirtyFromSavedState();
+  }
+
+  cfg.loadCars();
+  loadModifyHeatsData(cfg.dataService, !!savedState, {
+    setAllDrivers: cfg.setAllDrivers,
+    setAllTeams: cfg.setAllTeams,
+    onLoaded: (saved) => {
+      if (!saved) {
+        cfg.initializeState();
+      } else {
+        cfg.refreshAllPools(true);
+        cfg.onLaneCheck();
+      }
+      cfg.finishDataLoad();
+    },
+    onError: (err, saved) => {
+      cfg.logger.error("Failed to load database items", err);
+      if (!saved) cfg.initializeState();
+      cfg.finishDataLoad();
+    },
+  });
+
+  return subscribeToModifyHeatsStreams({
+    raceConnectionService: cfg.raceConnectionService,
+    undoManager: cfg.undoManager,
+    laneChoiceUndoManager: cfg.laneChoiceUndoManager,
+    raceService: cfg.raceService,
+    hasSavedState: !!savedState,
+    isRecovering: cfg.isRecovering,
+    hasUnsavedOrLocalHeats: cfg.hasUnsavedOrLocalHeats,
+    onRaceState: cfg.onRaceState,
+    onCurrentHeat: cfg.onCurrentHeat,
+    onUndoRedo: cfg.onUndoRedo,
+    onHeatsInit: cfg.initializeState,
+    onDetectChanges: cfg.onDetectChanges,
+  });
+}
+
+export function runRegenerateWorkflow(cfg: {
+  localParticipants: RaceParticipant[];
+  dataService: DataService;
+  onStartSaving: () => void;
+  onSuccess: (heats: Heat[]) => void;
+  onError: (msg: string) => void;
+  onComplete: () => void;
+}): void {
+  cfg.onStartSaving();
+  executeRegenerateHeats(
+    cfg.localParticipants,
+    cfg.dataService,
+    cfg.onSuccess,
+    cfg.onError,
+    cfg.onComplete,
+  );
 }

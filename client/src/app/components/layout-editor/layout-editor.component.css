@@ -724,10 +724,3 @@ app-review-stacked-columns-modal {
   flex-direction: column;
   gap: 14px;
 }
-
-.driver-audio-modal-hint {
-  margin: 0;
-  font-size: 0.9rem;
-  color: #94a3b8;
-  line-height: 1.4;
-}

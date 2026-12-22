@@ -192,6 +192,26 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
+## Format d'entraînement {: #practice-format }
+
+Visible quand **Practice** est activé dans Général. Choisissez le déroulement :
+
+- **Essais libres**: Une séance. Aucun pilote requis : chacun peut rouler sur n'importe quelle piste.
+    - **Continuer jusqu'à ce que j'arrête**: Désactivez pour terminer la séance après une durée fixe.
+- **Séances par pilotes**: Plusieurs séances avec une pause entre deux. Les pilotes choisis roulent à tour de rôle.
+    - **Continuer jusqu'à ce que j'arrête**: une nouvelle séance commence après chaque pause, jusqu'à ce que vous terminiez la course. Sinon, vous fixez le nombre de séances.
+    - **Qui roule quand**: Les pilotes prennent les pistes dans l'ordre de la préparation du jour de course.
+    - **Les pilotes changent de piste**: Activé : chacun roule sur chaque piste. Désactivé : les pilotes gardent leur piste et ceux qui attendent roulent à tour de rôle.
+    - **Pause entre les séances**: Temps d'auto-avance (s), Temps d'auto-démarrage (s). Avec 0, on attend votre clic.
+
+Ce sont les mêmes réglages que dans Manches et Score : un changement ici apparaît aussi là-bas. En entraînement, 0 passage signifie illimité.
+
+Un entraînement peut démarrer sans pilote. Les pistes sans pilote s'appellent Lane 1, Lane 2, etc. et comptent les tours. Cliquez sur un numéro de piste à l'écran de course pour y mettre un pilote ; pendant une pause, cela vaut pour la séance suivante.
+
+Chaque piste émet des sons, même sans pilote. Choisissez les sons dans Remplacements audio du pilote.
+
+---
+
 ## Options de manche {: #heat-options }
 
 L'accordéon Options de manche configure le rythme automatisé, les cycles et la séquence des manches :
@@ -573,4 +593,14 @@ La section **Images** configure tous les visuels de la course (drapeaux, feux de
 
 ## Audio {: #media-audio }
 
-La section **Audio** configure les effets sonores système, annonces vocales (TTS) et ensembles audio de la course. En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les emplacements audio de la course en une seule fois. Les remplacements audio par pilote propres à une fenêtre se configurent dans sa disposition via l'[Éditeur de disposition](layout-editor.fr.md#driver-audio).
+La section **Audio** configure les effets sonores système, annonces vocales (TTS) et ensembles audio de la course. En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les emplacements audio de la course en une seule fois.
+
+---
+
+## Remplacements audio du pilote {: #media-driver-audio }
+
+La section **Remplacements audio du pilote** propose les mêmes options de remplacement audio par événement (tours, records, changements de leader, pénalités, carburant, dérive) que l'[Éditeur de disposition](layout-editor.fr.md#driver-audio), appliquées à cette course :
+
+- **Héritage par défaut** : Les emplacements vides héritent du profil configuré dans l'[Éditeur de pilotes](driver-editor.fr.md).
+- **Priorité (`Pilote < Course < Disposition`)** : Les remplacements de la course s'appliquent à la disposition ouverte et aux fenêtres secondaires, sauf si la disposition définit explicitement le même emplacement (elle est alors prioritaire par emplacement).
+- **Actions groupées** : En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les emplacements du pilote ou **Tout réinitialiser** pour revenir aux profils individuels.

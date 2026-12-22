@@ -8,9 +8,19 @@ Les ressources sont des fichiers personnalisés utilisés pour enrichir l'expér
 
 - **Fichiers audio :** Annonces vocales personnalisées, bips de départ, signaux de fin de course et commentaires.
 - **Ensembles audio :** Ressources audio unifiées dont les entrées (sons ou phrases TTS) sont paramétrées par des variables de déclenchement (secondes restantes/écoulées, tours ou pourcentage de carburant `%`).
-- **Images :** Graphismes de véhicules, avatars de pilotes, drapeaux, logos de sponsors et arrière-plans.
+- **Images :** Graphismes de véhicules, avatars de pilotes, drapeaux, logos de sponsors et arrière-plans. RC AI contient des drapeaux qui flottent et trois jeux supplémentaires de feux de départ (**Neon**, **Panel**, **Dial**). Choisissez-les pour chaque course dans l'éditeur de course, dans la section des images.
 - **Ensembles d'images :** Ressources visuelles multi-images unifiées (telles que les jauges de carburant) dont chaque image est paramétrée de `0%` à `100%`.
 - **Ensembles de rotations personnalisées :** Schémas de rotation paramétrés par nombre de pilotes et séquences de manches.
+
+### S'y retrouver {: #section-menu }
+
+La colonne de gauche contient, de haut en bas :
+
+- La liste **Bibliothèque** : **Tous**, **Images**, **Ensembles d'images**, **Sons**, **Ensembles audio** et **Ensembles de rotations personnalisées**, chacun avec son nombre. Cliquez sur l'un d'eux pour n'afficher que ce type. Comme les listes d'éléments enregistrés des éditeurs, elle se replie sur une ligne.
+- L'espace utilisé par la base de données active, par type de ressource.
+- La zone de téléversement et les boutons **Nouvel ensemble d'images**, **Nouvel ensemble audio** et **Nouvel ensemble de rotations personnalisées**.
+
+Les ressources du type choisi s'affichent à droite, sous un bandeau indiquant le nom du type et le nombre de ressources qu'il contient.
 
 ---
 
@@ -25,16 +35,6 @@ Un **ensemble de ressources (Asset Set)** regroupe des éléments liés (clips a
     *   **Jauge (`Default Fuel Gauge`) :** Paramètre 11 images (`100%`–`0%`). RC AI calcule `carburant / capacité × 100` et affiche `0%` ou l'image la plus proche.
     *   **Alertes (`Default Fuel Level`) :** Paramètre des annonces à `100%` (Plein), `10%` (Bas) et `0%` (Vide) depuis un seul champ pilote.
 *   **Rotations personnalisées :** Paramétrées par **nombre de pilotes** pour charger automatiquement la bonne grille.
-
-### S'y retrouver {: #section-menu }
-
-La colonne de gauche contient, de haut en bas :
-
-- La liste **Bibliothèque** : **Tous**, **Images**, **Ensembles d'images**, **Sons**, **Ensembles audio** et **Ensembles de rotations personnalisées**, chacun avec son nombre. Cliquez sur l'un d'eux pour n'afficher que ce type. Comme les listes d'éléments enregistrés des éditeurs, elle se replie sur une ligne.
-- L'espace utilisé par la base de données active, par type de ressource.
-- La zone de téléversement et les boutons **Nouvel ensemble d'images**, **Nouvel ensemble audio** et **Nouvel ensemble de rotations personnalisées**.
-
-Les ressources du type choisi s'affichent à droite, sous un bandeau indiquant le nom du type et le nombre de ressources qu'il contient.
 
 ---
 

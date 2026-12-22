@@ -4,6 +4,7 @@ import { TranslationService } from "@app/services/translation.service";
 
 export interface RaceEditorSections {
   general: boolean;
+  practice_format: boolean;
   start_method: boolean;
   scoring: boolean;
   points_scoring: boolean;
@@ -17,6 +18,7 @@ export interface RaceEditorSections {
   tech_flags: boolean;
   media_images: boolean;
   media_audio: boolean;
+  media_driver_audio: boolean;
 }
 
 export class RaceEditorUiHelper {
@@ -29,6 +31,11 @@ export class RaceEditorUiHelper {
         id: "general-section",
         label: translationService.translate("RE_GENERAL_HEADER"),
         active: sectionsExpanded ? !!sectionsExpanded.general : false,
+      },
+      {
+        id: "practice-format-section",
+        label: translationService.translate("RE_PRACTICE_FORMAT_HEADER"),
+        active: sectionsExpanded ? !!sectionsExpanded.practice_format : false,
       },
       {
         id: "heats-section",
@@ -94,6 +101,13 @@ export class RaceEditorUiHelper {
         id: "media-audio-section",
         label: translationService.translate("RE_AUDIO_HEADER"),
         active: sectionsExpanded ? !!sectionsExpanded.media_audio : false,
+      },
+      {
+        id: "media-driver-audio-section",
+        label: translationService.translate("RE_DRIVER_AUDIO_OVERRIDES_HEADER"),
+        active: sectionsExpanded
+          ? !!sectionsExpanded.media_driver_audio
+          : false,
       },
     ];
   }
@@ -222,6 +236,7 @@ export class RaceEditorUiHelper {
     keyof RaceEditorSections
   > = {
     "general-section": "general",
+    "practice-format-section": "practice_format",
     "start-method-section": "start_method",
     "scoring-section": "scoring",
     "points-scoring-section": "points_scoring",
@@ -235,6 +250,7 @@ export class RaceEditorUiHelper {
     "tech-flags-section": "tech_flags",
     "media-images-section": "media_images",
     "media-audio-section": "media_audio",
+    "media-driver-audio-section": "media_driver_audio",
   };
 
   /** The expanded-state key of a section, by its element id. */

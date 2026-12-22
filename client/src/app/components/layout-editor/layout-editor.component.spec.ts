@@ -3290,6 +3290,13 @@ describe("LayoutEditorComponent", () => {
           "#driver-audio-overrides-modal",
         ) as HTMLElement;
         expect(modal).not.toBeNull();
+        expect(modal.querySelector(".driver-audio-overrides-hint")).toBeNull();
+        const infoText = modal.querySelector(
+          ".driver-audio-toolbar .info-text",
+        ) as HTMLElement;
+        expect(infoText?.textContent?.trim()).toBe(
+          "LE_DRIVER_AUDIO_OVERRIDES_HINT",
+        );
         expect(getComputedStyle(modal).width).toBeTruthy();
 
         modal.style.width = "1320px";

@@ -192,6 +192,26 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
+## Formato do treino {: #practice-format }
+
+Visível quando **Practice** está ligado em Geral. Escolha como o treino funciona:
+
+- **Treino livre**: Uma sessão. Não precisa de pilotos: qualquer um pode usar qualquer pista.
+    - **Continuar até eu parar**: Desligue para encerrar a sessão após um tempo fixo.
+- **Sessões por pilotos**: Várias sessões com uma pausa entre elas. Os pilotos escolhidos se revezam.
+    - **Continuar até eu parar**: após cada pausa começa uma nova sessão, até você encerrar a corrida. Caso contrário, você define o número de sessões.
+    - **Quem corre e quando**: Os pilotos ocupam as pistas na ordem da preparação do dia de corrida.
+    - **Os pilotos mudam de pista**: Ligado: todos correm em cada pista. Desligado: os pilotos ficam na sua pista e quem espera reveza.
+    - **Pausa entre sessões**: Tempo auto-avanço (s), Tempo auto-início (s). Com 0, espera pelo seu clique.
+
+São as mesmas configurações de Baterias e Pontuação: uma mudança aqui aparece lá também. Num treino, 0 repetições significa ilimitado.
+
+Um treino pode começar sem pilotos. Pistas sem piloto se chamam Lane 1, Lane 2 etc. e contam voltas. Clique no número de uma pista na tela de corrida para pôr um piloto; durante uma pausa, vale para a próxima sessão.
+
+Todas as pistas emitem sons, mesmo sem piloto. Escolha os sons em Substituições de áudio do piloto.
+
+---
+
 ## Opções de bateria {: #heat-options }
 
 O acordeão de Opções de bateria configura os tempos automatizados, ciclos de corrida e sequência de rotação:
@@ -585,4 +605,14 @@ A seção **Imagens** configura todas as imagens da corrida (bandeiras, luzes de
 
 ## Áudio {: #media-audio }
 
-A seção **Áudio** configura os efeitos sonoros globais, avisos de voz (TTS) e conjuntos de áudio desta corrida. No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os slots de áudio da corrida de uma só vez. Substituições de áudio de piloto por janela são configuradas no respectivo layout no [Editor de layouts](layout-editor.pt.md#driver-audio).
+A seção **Áudio** configura os efeitos sonoros globais, avisos de voz (TTS) e conjuntos de áudio desta corrida. No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os slots de áudio da corrida de uma só vez.
+
+---
+
+## Substituições de áudio do piloto {: #media-driver-audio }
+
+A seção **Substituições de áudio do piloto** oferece as mesmas opções de substituição de áudio do piloto (voltas, recordes, trocas de liderança, penalidades, combustível, drift) disponíveis no [Editor de layouts](layout-editor.pt.md#driver-audio), definidas para esta corrida:
+
+- **Herança padrão**: Espaços vazios herdam o perfil configurado no [Editor de pilotos](driver-editor.pt.md).
+- **Precedência (`Piloto < Corrida < Layout`)**: As substituições da corrida se aplicam ao layout aberto e às janelas secundárias, a menos que o layout defina o mesmo espaço, caso em que a substituição do layout tem prioridade por espaço.
+- **Ações em massa**: No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os slots de áudio do piloto na corrida ou **Redefinir tudo** para restaurar a herança dos perfis individuais.

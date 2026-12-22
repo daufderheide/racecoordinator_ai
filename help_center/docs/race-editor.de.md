@@ -192,6 +192,26 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
+## Trainingsformat {: #practice-format }
+
+Sichtbar, wenn unter Allgemein **Practice** eingeschaltet ist. Wählen Sie, wie das Training läuft:
+
+- **Freies Training**: Eine Sitzung. Keine Fahrer nötig: Jeder kann auf jede Spur.
+    - **Weiter, bis ich stoppe**: Ausschalten, damit die Sitzung nach einer festen Zeit endet.
+- **Fahrersitzungen**: Mehrere Sitzungen mit Pause dazwischen. Die gewählten Fahrer wechseln sich ab.
+    - **Weiter, bis ich stoppe**: nach jeder Pause beginnt eine neue Sitzung, bis Sie das Rennen beenden. Sonst legen Sie die Anzahl der Sitzungen fest.
+    - **Wer fährt wann**: Die Fahrer bekommen die Spuren in der Reihenfolge der Renntag-Einrichtung.
+    - **Fahrer wechseln die Spur**: An: Jeder fährt auf jeder Spur. Aus: Fahrer bleiben auf ihrer Spur, wartende Fahrer wechseln sich ab.
+    - **Pause zwischen Sitzungen**: Auto-Weiterzeit (s), Auto-Startzeit (s). Bei 0 wird auf Ihren Klick gewartet.
+
+Es sind dieselben Einstellungen wie bei Heats und Wertung: Eine Änderung hier sehen Sie auch dort. In einem Training bedeuten 0 Durchgänge unbegrenzt.
+
+Ein Training kann ohne Fahrer starten. Spuren ohne Fahrer heißen Lane 1, Lane 2 usw. und zählen Runden. Klicken Sie im Rennbildschirm auf eine Spurnummer, um einen Fahrer darauf zu setzen; in der Pause gilt das für die nächste Sitzung.
+
+Jede Spur gibt Töne, auch ohne Fahrer. Die Töne wählen Sie unter Fahrer-Audio-Überschreibungen.
+
+---
+
 ## Lauf-Optionen {: #heat-options }
 
 Der Bereich Lauf-Optionen konfiguriert automatisierte Zeitsteuerungen, Durchläufe und die Reihenfolge:
@@ -565,4 +585,14 @@ Der Bereich **Bilder** konfiguriert alle rennspezifischen Grafiken (Flaggen, Sta
 
 ## Audio {: #media-audio }
 
-Der Bereich **Audio** konfiguriert systemweite Rennsoundeffekte, TTS-Ansagen und Audio-Sets (Start-Countdown, GO, Gelbphase, Restzeit, Halbzeit, Restrunden, Durchgangs-/Rennende, Mindestrundenzeit). Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Renn-Audio-Slots auf einmal stummzuschalten. Fahrerspezifische Überschreibungen pro Fenster werden im jeweiligen Layout im [Layout-Editor](layout-editor.de.md#driver-audio) konfiguriert.
+Der Bereich **Audio** konfiguriert systemweite Rennsoundeffekte, TTS-Ansagen und Audio-Sets (Start-Countdown, GO, Gelbphase, Restzeit, Halbzeit, Restrunden, Durchgangs-/Rennende, Mindestrundenzeit). Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Renn-Audio-Slots auf einmal stummzuschalten.
+
+---
+
+## Fahrer-Audio-Überschreibungen {: #media-driver-audio }
+
+Der Bereich **Fahrer-Audio-Überschreibungen** bietet dieselben fahrerspezifischen Audio-Überschreibungen (Runden, Rekorde, Führungswechsel, Strafen, Kraftstoff, Drift) wie im [Layout-Editor](layout-editor.de.md#driver-audio), bezogen auf dieses Rennen:
+
+- **Standardmäßig Vererbung**: Nicht gesetzte Slots erben das im [Fahrer-Editor](driver-editor.de.md) konfigurierte Profil des jeweiligen Fahrers.
+- **Vorrangregelung (`Fahrer < Rennen < Layout`)**: Renn-Überschreibungen gelten für das geöffnete Layout und Zusatzfenster, sofern das Layout für denselben Slot keine eigene Überschreibung festlegt (in diesem Fall hat das Layout pro Slot Vorrang).
+- **Sammelaktionen**: Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Fahrer-Audio-Slots für das Rennen stummzuschalten, oder **Alle Überschreibungen zurücksetzen**, um alle Überschreibungen zu entfernen.

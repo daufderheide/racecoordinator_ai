@@ -44,17 +44,10 @@ test.describe("Connection Loss Visuals", () => {
     await expect(page.locator(".setup-container")).toBeVisible({
       timeout: 15000,
     });
-    await expect(page.getByText("Alice")).toBeVisible({ timeout: 10000 });
-    await expect(
-      page
-        .locator(".quick-start-grid .card-title")
-        .filter({ hasText: "Grand Prix" }),
-    ).toBeVisible({ timeout: 10000 });
-    await expect(
-      page
-        .locator(".quick-start-grid .card-title")
-        .filter({ hasText: "Endurance Challenge" }),
-    ).toBeVisible({
+    await expect(page.getByText("The Rocket").first()).toBeVisible({
+      timeout: 10000,
+    });
+    await expect(page.locator("#rdl-race-box")).toContainText("Grand Prix", {
       timeout: 10000,
     });
 

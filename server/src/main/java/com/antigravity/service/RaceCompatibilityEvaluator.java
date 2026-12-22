@@ -143,6 +143,8 @@ public class RaceCompatibilityEvaluator {
                   "slots",
                   "audio_slots",
                   "audioSlots",
+                  "driver_audio_overrides",
+                  "driverAudioOverrides",
                   "step_up",
                   "stepUp",
                   "entity_id",

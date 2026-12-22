@@ -59,13 +59,13 @@ test.describe("Raceday Setup Driver Labels Visuals", () => {
     });
 
     await TestSetupHelper.disableAnimations(page);
-    await expect(page.getByText("Alice")).toBeVisible();
+    await expect(page.getByText("The Rocket").first()).toBeVisible();
   });
 
   test("should display driver cards with labels and label filter dropdown", async ({
     page,
   }) => {
-    await page.waitForSelector(".driver-panel");
+    await page.waitForSelector("#rdl-step-drivers");
     await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
     await page.mouse.move(0, 0);
     await TestSetupHelper.disableAnimations(page);
@@ -78,19 +78,15 @@ test.describe("Raceday Setup Driver Labels Visuals", () => {
   });
 
   test("should filter available drivers by label", async ({ page }) => {
-    await page.waitForSelector(".driver-panel");
+    await page.waitForSelector("#rdl-step-drivers");
 
-    await page
-      .locator("#available-label-filter .custom-select-trigger")
-      .click();
+    await page.locator("#rdl-label-filter .custom-select-trigger").click();
     await page
       .locator(
-        "#available-label-filter .custom-select-option[data-value='lbl-rookie']",
+        "#rdl-label-filter .custom-select-option[data-value='lbl-rookie']",
       )
       .click();
-    await page
-      .locator("#available-label-filter .custom-select-trigger")
-      .click();
+    await page.locator("#rdl-label-filter .custom-select-trigger").click();
 
     await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
     await page.mouse.move(0, 0);
@@ -103,8 +99,9 @@ test.describe("Raceday Setup Driver Labels Visuals", () => {
     });
   });
 
-  test("should filter racing drivers by label", async ({ page }) => {
-    await page.waitForSelector(".driver-panel");
+  // Racing driver list filter (#racing-label-filter) is not rendered in steps-layout.
+  test.skip("should filter racing drivers by label", async ({ page }) => {
+    await page.waitForSelector("#rdl-step-drivers");
 
     await page.locator("#racing-label-filter .custom-select-trigger").click();
     await page
@@ -131,11 +128,9 @@ test.describe("Raceday Setup Driver Labels Visuals", () => {
   test("should display open multi-select label dropdown with checkboxes", async ({
     page,
   }) => {
-    await page.waitForSelector(".driver-panel");
+    await page.waitForSelector("#rdl-step-drivers");
 
-    await page
-      .locator("#available-label-filter .custom-select-trigger")
-      .click();
+    await page.locator("#rdl-label-filter .custom-select-trigger").click();
 
     await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
     await page.mouse.move(0, 0);
@@ -162,7 +157,7 @@ test.describe("Raceday Setup Driver Labels Visuals", () => {
     });
 
     await TestSetupHelper.waitForLocalization(page, "en", page.goto("/"));
-    await page.waitForSelector(".driver-panel");
+    await page.waitForSelector("#rdl-step-drivers");
     await expect(page.getByText("Team Alpha")).toBeVisible();
     await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
     await page.mouse.move(0, 0);
@@ -245,8 +240,8 @@ test.describe("Raceday Setup Driver Labels Visuals", () => {
     });
 
     await TestSetupHelper.waitForLocalization(page, "en", page.goto("/"));
-    await page.waitForSelector(".driver-panel");
-    await expect(page.getByText("Alice")).toBeVisible();
+    await page.waitForSelector("#rdl-step-drivers");
+    await expect(page.getByText("The Rocket").first()).toBeVisible();
     await expect(page.getByText("Dave")).toBeVisible();
 
     await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
@@ -326,9 +321,9 @@ test.describe("Raceday Setup Driver Labels Visuals", () => {
     });
 
     await TestSetupHelper.waitForLocalization(page, "en", page.goto("/"));
-    await page.waitForSelector(".driver-panel");
-    await expect(page.locator("#racing-item-0")).toBeVisible();
-    await expect(page.locator("#avail-item-0")).toBeVisible();
+    await page.waitForSelector("#rdl-step-drivers");
+    await expect(page.locator("[data-rdl-lane='0']")).toBeVisible();
+    await expect(page.locator("[data-rdl-pool-index='0']")).toBeVisible();
 
     await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
     await page.mouse.move(0, 0);
@@ -417,8 +412,8 @@ test.describe("Raceday Setup Driver Labels Visuals", () => {
     });
 
     await TestSetupHelper.waitForLocalization(page, "en", page.goto("/"));
-    await page.waitForSelector(".driver-panel");
-    await expect(page.locator("#racing-item-0")).toBeVisible();
+    await page.waitForSelector("#rdl-step-drivers");
+    await expect(page.locator("[data-rdl-lane='0']")).toBeVisible();
 
     await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
     await page.mouse.move(0, 0);

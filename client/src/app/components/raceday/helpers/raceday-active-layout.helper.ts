@@ -2,8 +2,10 @@ import { AnchorPoint } from "@app/components/raceday/column_definition";
 import { RacedayRuntimeFlowHelper } from "@app/components/raceday/helpers/raceday-runtime-flow.helper";
 import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
 import { LaneViewMigrationHelper } from "@app/components/raceday/utils/lane-view-migration.helper";
+import { mergeDriverAudioOverrides } from "@app/components/shared/driver-audio-config/driver-audio-overrides.helper";
 import { isLegacyDriverStationUiName } from "@app/components/ui-editor/ui-editor-crud.helper";
 import { CustomUI } from "@app/models/custom-ui";
+import { AudioConfig } from "@app/models/driver";
 import {
   DEFAULT_CUSTOM_UI_ID,
   DRIVER_STATION_CUSTOM_UI_ID,
@@ -26,6 +28,19 @@ export class RacedayActiveLayoutHelper {
       isDriverStation,
       windowRole,
       explicitLayoutId,
+    );
+  }
+
+  /**
+   * Resolves effective driver audio overrides with precedence:
+   * driver defaults < race overrides < layout overrides.
+   */
+  static resolveDriverAudioOverrides(host: any): Record<string, AudioConfig> {
+    const race = host.race || host.raceService?.getRace?.();
+    const layout = RacedayActiveLayoutHelper.resolveEffectiveCustomUi(host);
+    return mergeDriverAudioOverrides(
+      race?.driver_audio_overrides ?? race?.driverAudioOverrides,
+      layout?.driver_audio_overrides ?? layout?.driverAudioOverrides,
     );
   }
 

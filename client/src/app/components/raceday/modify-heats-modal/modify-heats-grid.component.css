@@ -1,81 +1,178 @@
 /* ===================== Heat grid (rows = heats, columns = lanes) =====================
  * Same parts and logic as before; only the layout changes, in the Rotation
  * Editor's style. Helpers on the right: lane balance and rest between heats. */
+.preview-panel:has(.heat-grid-layout) {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.preview-panel:has(.heat-grid-layout) app-heats-filter-bar {
+  flex-shrink: 0;
+}
+
 .heat-grid-layout {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 236px;
+  grid-template-columns: minmax(0, 1fr) 260px;
   gap: 14px;
-  align-items: start;
-  --mh-head: 132px;
-  --mh-out: 66px;
+  align-items: stretch;
+  overflow: hidden;
+  --mh-head: 112px;
+  --mh-acts: 72px;
 }
 
 .heats-grid.heat-rows {
   display: flex;
   flex-direction: column;
   flex-wrap: nowrap;
-  gap: 6px;
-  padding: 6px 4px 12px;
+  gap: 0;
+  padding: 0 0 8px;
   min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.78);
+}
+
+.heats-grid.heat-rows:has(.header-group-container) {
+  --mh-acts: 146px;
+}
+
+.heats-grid.heat-rows::-webkit-scrollbar,
+.heat-grid-aside::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.heats-grid.heat-rows::-webkit-scrollbar-track,
+.heat-grid-aside::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+  border-radius: 4px;
+}
+
+.heats-grid.heat-rows::-webkit-scrollbar-thumb,
+.heat-grid-aside::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.5);
+  border-radius: 4px;
+}
+
+.heats-grid.heat-rows::-webkit-scrollbar-thumb:hover,
+.heat-grid-aside::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.8);
 }
 
 .heat-grid-head {
   display: grid;
-  grid-template-columns: var(--mh-head) minmax(0, 1fr) var(--mh-out);
-  gap: 8px;
+  grid-template-columns: var(--mh-head) minmax(0, 1fr) var(--mh-acts);
+  column-gap: 8px;
   align-items: center;
-  padding: 0 9px 4px;
+  padding: 8px 10px;
+  min-width: calc(var(--mh-head) + var(--mh-lanes) * 92px + (var(--mh-lanes) - 1) * 6px + var(--mh-acts) + 36px);
+  box-sizing: border-box;
   position: sticky;
   top: 0;
   z-index: 20;
-  background: linear-gradient(180deg, #0b1220 70%, transparent);
+  background: #111a33;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
 }
 
-.hgh-heat,
-.hgh-out {
-  font: 700 11px var(--app-font-family);
-  letter-spacing: 0.06em;
+.hgh-heat {
+  font: 600 12px var(--app-font-family);
+  letter-spacing: 0.6px;
   text-transform: uppercase;
   color: #94a3b8;
 }
 
 .hgh-lanes {
   display: grid;
-  grid-template-columns: repeat(var(--mh-lanes), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--mh-lanes), minmax(92px, 1fr));
   gap: 6px;
 }
 
 .hgh-lane {
-  height: 26px;
+  padding: 4px 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 7px;
+  border-radius: 4px;
   background: var(--lc);
-  font: 800 12px var(--app-font-family);
-  letter-spacing: 0.08em;
+  font: 700 12px var(--app-font-family);
+  letter-spacing: 0.6px;
   text-transform: uppercase;
-  box-shadow: 0 0 10px -2px var(--lc);
   white-space: nowrap;
   overflow: hidden;
 }
 
 .heats-grid.heat-rows .heat-card {
   width: auto;
-  display: grid;
-  grid-template-columns: var(--mh-head) minmax(0, 1fr) var(--mh-out);
-  gap: 8px;
-  align-items: center;
-  padding: 6px 8px;
-  border-radius: 10px;
+  margin: 0;
+  padding: 0;
+  min-width: calc(var(--mh-head) + var(--mh-lanes) * 92px + (var(--mh-lanes) - 1) * 6px + var(--mh-acts) + 36px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  border-radius: 0;
   overflow: visible;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  box-shadow: none;
+}
+
+.heats-grid.heat-rows .heat-card:hover {
+  border-color: rgba(148, 163, 184, 0.08);
+  box-shadow: none;
+}
+
+.heats-grid.heat-rows .heat-card:hover > .heat-row,
+.heats-grid.heat-rows .heat-card:hover > .heat-sits-out {
+  background: rgba(56, 189, 248, 0.04);
+}
+
+.heats-grid.heat-rows .heat-card.heat-has-highlight {
+  border-color: rgba(148, 163, 184, 0.08);
+  box-shadow: none;
+}
+
+.heats-grid.heat-rows .heat-card.heat-dimmed {
+  opacity: 1;
+  filter: none;
+}
+
+.heats-grid.heat-rows .heat-card.heat-dimmed > .heat-row,
+.heats-grid.heat-rows .heat-card.heat-dimmed > .heat-sits-out {
+  opacity: 0.45;
 }
 
 .heats-grid.heat-rows .heat-card.started {
-  border-color: rgba(148, 163, 184, 0.3);
-  background: rgba(15, 23, 42, 0.6);
-  opacity: 0.7;
+  border-color: rgba(148, 163, 184, 0.08);
+  background: transparent;
+  opacity: 1;
+}
+
+.heats-grid.heat-rows .heat-card.started > .heat-row,
+.heats-grid.heat-rows .heat-card.started > .heat-sits-out {
+  opacity: 0.6;
+}
+
+.heats-grid.heat-rows .heat-card.is-step-boundary {
+  border-color: rgba(148, 163, 184, 0.08);
+  box-shadow: none;
+}
+
+.heats-grid.heat-rows .heat-row {
+  display: grid;
+  grid-template-columns: var(--mh-head) minmax(0, 1fr) var(--mh-acts);
+  column-gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+}
+
+.heats-grid.heat-rows app-heats-grid-divider {
+  margin: 0;
+  padding: 0 10px;
 }
 
 .heats-grid.heat-rows .locked-overlay {
@@ -84,103 +181,223 @@
 
 .heat-rows .heat-head-cell {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
-  border-left: 3px solid rgba(56, 189, 248, 0.45);
-  padding-left: 6px;
+  border-left: none;
+  padding-left: 0;
 }
 
-.heat-rows .heat-card.started .heat-head-cell {
-  border-left-color: #475569;
+.heat-rows .grp-bar {
+  flex-shrink: 0;
+  width: 8px;
+  height: 30px;
+  border-radius: 3px;
 }
 
-.heat-rows .heat-header {
-  padding: 0;
-  background: none;
-  border: 0;
-  min-height: 0;
-  gap: 4px;
+.heat-rows .heat-name-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.heat-rows .heat-header h4,
 .heat-rows .heat-title-text {
-  font-size: 0.9rem;
+  font-size: 14px;
+  font-weight: 700;
+  color: #f1f5f9;
   white-space: nowrap;
 }
 
-.heat-rows .heat-subheader {
-  padding: 0;
-  background: none;
-  border: 0;
-  font-size: 0.72rem;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.heat-rows .header-group-container {
-  max-width: 100%;
-}
-
-.heats-grid.heat-rows .heat-lanes {
-  display: grid;
-  grid-template-columns: repeat(var(--mh-lanes), minmax(0, 1fr));
-  gap: 6px;
-  padding: 0;
-}
-
-.heats-grid.heat-rows .lane-row {
-  min-width: 0;
-}
-
-.heats-grid.heat-rows .lane-cell {
-  min-height: 44px;
-  min-width: 0;
-}
-
-.heats-grid.heat-rows .driver-item {
-  min-height: 44px;
-  margin: 0;
-  padding: 4px 8px;
-  gap: 6px;
-  border-radius: 9px;
-}
-
-.heats-grid.heat-rows .driver-item.populated {
-  background: rgba(15, 23, 42, 0.85);
-  color: #e2e8f0;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  border-bottom: 2px solid var(--lc);
-  box-shadow: 0 6px 14px -10px var(--lc);
-}
-
-.heats-grid.heat-rows .driver-item .driver-avatar {
-  width: 28px;
-  height: 28px;
-  flex: none;
-}
-
-.heats-grid.heat-rows .driver-item .driver-name,
-.heats-grid.heat-rows .driver-item .driver-meta {
+.heat-rows .heat-meta {
+  font-size: 11px;
+  color: #94a3b8;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.heat-rows .original-heat-tag {
+  color: #64748b;
+}
+
+.heat-rows .original-heat-tag.is-new {
+  color: #38bdf8;
+}
+
+.heat-rows .heat-acts {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: #64748b;
+}
+
+.heat-rows .heat-acts .drag-handle-icon {
+  cursor: grab;
+  font-size: 20px;
+}
+
+.heat-rows .heat-acts .drag-handle-icon:hover {
+  color: #38bdf8;
+}
+
+.heat-rows .heat-acts .header-group-container {
+  max-width: 96px;
+  min-width: 0;
+}
+
+.heat-rows .heat-acts .btn-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #64748b;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.heat-rows .heat-acts .btn-remove .material-icons {
+  font-size: 20px;
+}
+
+.heat-rows .heat-acts .btn-remove:hover {
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.15);
+}
+
+.heat-rows .heat-acts .lock-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  padding: 2px;
+}
+
+.heat-rows .heat-acts .lock-icon .material-icons {
+  font-size: 18px;
+}
+
+.heats-grid.heat-rows .heat-lanes {
+  display: grid;
+  grid-template-columns: repeat(var(--mh-lanes), minmax(92px, 1fr));
+  gap: 6px;
+  padding: 0;
+}
+
+.heats-grid.heat-rows .lane-row {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  gap: 0;
+}
+
+.heats-grid.heat-rows .lane-cell {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 40px;
+  min-width: 0;
+}
+
+.heats-grid.heat-rows .driver-item {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 8px;
+  gap: 6px;
+  border-radius: 7px;
+  justify-content: center;
+  box-shadow: none;
+}
+
+.heats-grid.heat-rows .driver-item.populated {
+  background: rgba(15, 23, 42, 0.6);
+  color: #f1f5f9;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: none;
+}
+
+.heats-grid.heat-rows .driver-item.populated:hover {
+  transform: none;
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(15, 23, 42, 0.75);
+}
+
+.heats-grid.heat-rows .driver-item.populated.su {
+  background: rgba(168, 85, 247, 0.16);
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+.heats-grid.heat-rows .driver-item.populated.is-team {
+  height: auto;
+  padding: 4px 8px;
+}
+
+.heats-grid.heat-rows .driver-item.populated.driver-highlighted {
+  border-color: rgba(148, 163, 184, 0.18);
+  box-shadow:
+    0 0 0 2px var(--driver-highlight-color, #00e5ff),
+    0 0 12px var(--driver-highlight-color, rgba(0, 229, 255, 0.5));
+}
+
+.heats-grid.heat-rows .lane-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+
+.heats-grid.heat-rows .cell-arrow.material-icons {
+  font-size: 15px;
+}
+
 .heats-grid.heat-rows .driver-item .driver-name {
-  font-size: 0.85rem;
-  color: #fff;
+  min-width: 0;
+  flex: 0 1 auto;
+  font-size: 14px;
+  font-weight: 700;
+  color: #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.heats-grid.heat-rows .driver-item .driver-name-text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.heats-grid.heat-rows .driver-item.is-team .driver-details {
+  align-items: center;
+  min-width: 0;
 }
 
 .heats-grid.heat-rows .driver-item .driver-meta {
   font-size: 0.7rem;
   color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .heats-grid.heat-rows .driver-item.empty {
-  min-height: 44px;
-  font-size: 0.75rem;
-  opacity: 0.75;
+  height: 40px;
+  min-height: 40px;
+  border: 1px dashed rgba(148, 163, 184, 0.18);
+  background: rgba(15, 23, 42, 0.6);
+  color: #475569;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 1;
 }
 
 /* Insert markers run across the row (above or below) */
@@ -222,37 +439,182 @@
 /* Who sits out this heat */
 .heat-sits-out {
   display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  align-content: center;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0 10px 7px 26px;
 }
 
-.heat-sits-out img {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  object-fit: contain;
-  background: #0f172a;
-  opacity: 0.8;
+/* Between heats: hover shows "+ end step here"; a boundary is a purple line. */
+.heat-rows .step-gap {
+  position: relative;
+  height: 0;
+}
+
+.heat-rows .step-gap .boundary-badge {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  z-index: 2;
+  transform: translateX(-50%);
+  opacity: 0;
+  padding: 1px 10px;
+  border-radius: 10px;
+  border: 1px dashed #a855f7;
+  background: #1a1033;
+  color: #d8b4fe;
+  font: 600 11px/1.5 var(--app-font-family);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.heat-rows .heat-card:hover .step-gap .boundary-badge,
+.heat-rows .step-gap .boundary-badge:focus-visible {
+  opacity: 1;
+}
+
+.heat-rows .step-cutline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.25), transparent);
+  border-top: 2px solid #a855f7;
+  color: #d8b4fe;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.heat-rows .step-cutline .material-icons {
+  font-size: 18px;
+}
+
+.heat-rows .cutline-remove {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: transparent;
+  border: none;
+  color: #d8b4fe;
+  font: inherit;
   cursor: pointer;
 }
 
-.heat-sits-out img.highlighted {
-  opacity: 1;
+.heat-rows .cutline-remove .material-icons {
+  font-size: 14px;
+}
+
+.heat-rows .cutline-remove:hover {
+  color: #fff;
+}
+
+.heat-sits-out-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px 2px 2px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.heat-sits-out-toggle:hover {
+  background: rgba(56, 189, 248, 0.12);
+  color: #e2e8f0;
+}
+
+.heat-sits-out-toggle .sitout-chevron {
+  font-size: 16px;
+}
+
+.heat-sits-out-label {
+  font: 700 11px var(--app-font-family);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: inherit;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.heat-sits-out-list {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.heat-sits-out-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.75);
+  color: #e2e8f0;
+  font: 500 12px/1.2 var(--app-font-family);
+  cursor: grab;
+  user-select: none;
+  transition: border-color 0.15s, box-shadow 0.15s, color 0.15s;
+}
+
+.heat-sits-out-chip.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.heat-sits-out-chip:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #fff;
+}
+
+.heat-sits-out-chip img {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #0f172a;
+  flex-shrink: 0;
+}
+
+.heat-sits-out-name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.heat-sits-out-chip.highlighted {
+  border-color: var(--driver-highlight-color, #f59e0b);
+  color: #fff;
   box-shadow:
-    0 0 0 2px #f59e0b,
-    0 0 8px #f59e0b;
+    0 0 0 1px var(--driver-highlight-color, #f59e0b),
+    0 0 8px var(--driver-highlight-color, #f59e0b);
 }
 
 /* Helper panels */
 .heat-grid-aside {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
-  position: sticky;
-  top: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .mh-panel {
+  min-width: 0;
+  box-sizing: border-box;
+  flex-shrink: 0;
   background: rgba(30, 41, 59, 0.55);
   border: 1px solid rgba(56, 189, 248, 0.18);
   border-radius: 12px;
@@ -281,10 +643,14 @@
   gap: 6px;
   margin-bottom: 8px;
   font-size: 12.5px;
-  color: #4ade80;
+  color: #cbd5e1;
 }
 
-.mh-balance-state.uneven {
+.mh-balance-state .ok {
+  color: #22c55e;
+}
+
+.mh-balance-state .warn {
   color: #f59e0b;
 }
 
@@ -294,7 +660,7 @@
 
 .mh-balance {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(var(--mh-lanes), 24px);
+  grid-template-columns: minmax(68px, 1fr) repeat(var(--mh-lanes), minmax(0, 1fr));
   gap: 3px;
   align-items: center;
   font-size: 12px;
@@ -317,15 +683,27 @@
   justify-content: center;
   font-weight: 700;
   background: rgba(34, 197, 94, 0.18);
-  color: #4ade80;
+  color: #86efac;
 }
 
-.mh-count.zero {
-  background: rgba(148, 163, 184, 0.1);
-  color: #64748b;
+.mh-count.mx-low {
+  background: rgba(245, 158, 11, 0.25);
+  color: #fcd34d;
+}
+
+.mh-count.mx-ok {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+
+.mh-count.mx-high {
+  background: rgba(239, 68, 68, 0.25);
+  color: #fca5a5;
 }
 
 .mh-name {
+  min-width: 0;
+  max-width: 100%;
   padding: 0;
   border: 0;
   background: none;
@@ -349,7 +727,7 @@
 
 .mh-rest {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 76px minmax(0, 1fr);
   gap: 4px 8px;
   align-items: center;
 }
@@ -357,15 +735,17 @@
 .mh-rest-bar {
   display: flex;
   gap: 2px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .mh-rest-bar i {
-  width: 12px;
+  flex: 1 1 0;
+  min-width: 1px;
   height: 10px;
   border-radius: 2px;
-  background: #1e293b;
+  background: rgba(148, 163, 184, 0.15);
 }
 
 .mh-rest-bar i.on {
@@ -382,13 +762,31 @@
   color: #94a3b8;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1400px) {
   .heat-grid-layout {
+    grid-template-columns: minmax(0, 1fr) 240px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .preview-panel:has(.heat-grid-layout) {
+    overflow-y: auto;
+  }
+
+  .heat-grid-layout {
+    flex: none;
+    overflow: visible;
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .heats-grid.heat-rows {
+    overflow: visible;
+  }
+
   .heat-grid-aside {
-    position: static;
+    overflow: visible;
+    padding-right: 0;
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -397,8 +795,62 @@
  * the boxes (teams keep their driver pick), and the glow alone marks a
  * followed driver. */
 .content-split:has(.heat-grid-layout) > .editor-panel {
-  width: 250px;
-  min-width: 250px;
+  width: 268px;
+  min-width: 268px;
+}
+
+.content-split:has(.heat-grid-layout) .editor-panel .driver-pool-section {
+  padding: 10px;
+}
+
+.content-split:has(.heat-grid-layout) .editor-panel .section-header {
+  gap: 4px;
+}
+
+.content-split:has(.heat-grid-layout) .editor-panel .header-title-container {
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.content-split:has(.heat-grid-layout) .editor-panel .expander-icon {
+  width: 11px;
+  font-size: 0.75rem;
+}
+
+.content-split:has(.heat-grid-layout) .editor-panel .section-header h3 {
+  font-size: 0.85rem;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.content-split:has(.heat-grid-layout) .editor-panel .section-header .header-actions {
+  margin-right: 0;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.content-split:has(.heat-grid-layout) .editor-panel .section-header .available-pill {
+  padding: 2px 3px;
+  gap: 3px;
+}
+
+.content-split:has(.heat-grid-layout) .editor-panel .section-header .available-pill .graphic-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.content-split:has(.heat-grid-layout) .editor-panel .section-header .available-pill .team-icon {
+  width: 20px;
+  height: 15px;
+}
+
+.content-split:has(.heat-grid-layout) .editor-panel .section-header .available-pill .count-badge {
+  padding: 1px 5px;
+  font-size: 0.7rem;
+  min-width: 10px;
 }
 
 .heats-grid.heat-rows .driver-item .driver-meta:not(.teammate-display-name) {
@@ -408,12 +860,6 @@
 .heats-grid.heat-rows .driver-highlight-chip,
 .heats-grid.heat-rows .driver-highlight-badge {
   display: none;
-}
-
-.heat-grid-layout {
-  grid-template-columns: minmax(0, 1fr) 212px;
-  --mh-head: 112px;
-  --mh-out: 52px;
 }
 
 .heats-grid.heat-rows .driver-item .driver-avatar {
@@ -427,8 +873,4 @@
 
 .content-split:has(.heat-grid-layout) .editor-panel .driver-highlight-chip {
   display: none;
-}
-
-.heat-grid-layout {
-  --mh-head: 122px;
 }
