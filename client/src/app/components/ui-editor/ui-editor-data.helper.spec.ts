@@ -94,7 +94,7 @@ describe("ui-editor-data.helper", () => {
     );
   });
 
-  it("should migrate driver station custom UI useLaneColors:false to true in ensureDefaultCustomUis and normalizeLoadedCustomUis", () => {
+  it("keeps lane colours off on the built-in driver station in ensureDefaultCustomUis and normalizeLoadedCustomUis", () => {
     const uis: CustomUI[] = [
       {
         entity_id: "driver_station_ui_layout_rc_ai",
@@ -113,8 +113,8 @@ describe("ui-editor-data.helper", () => {
     ];
 
     normalizeLoadedCustomUis(uis);
-    expect(uis[0].layoutJson).toContain('"useLaneColors":true');
-    expect(uis[0].layoutJson).not.toContain('"useLaneColors":false');
+    expect(uis[0].layoutJson).toContain('"useLaneColors":false');
+    expect(uis[0].layoutJson).not.toContain('"useLaneColors":true');
 
     uis[0].layoutJson = JSON.stringify({
       widgets: [
@@ -130,8 +130,8 @@ describe("ui-editor-data.helper", () => {
     const dsUi = uis.find(
       (u) => u.entity_id === "driver_station_ui_layout_rc_ai",
     );
-    expect(dsUi?.layoutJson).toContain('"useLaneColors":true');
-    expect(dsUi?.layoutJson).not.toContain('"useLaneColors":false');
+    expect(dsUi?.layoutJson).toContain('"useLaneColors":false');
+    expect(dsUi?.layoutJson).not.toContain('"useLaneColors":true');
   });
 
   it("should migrate legacy fuel custom UI with entity_id '2'", () => {
