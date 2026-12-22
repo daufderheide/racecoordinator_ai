@@ -3874,6 +3874,38 @@ describe("RaceEditorComponent", () => {
       expect(component["activeSectionId"]).toBe("season-points-section");
     });
 
+    it("highlights a section in the LHS outline when clicking its expander or an inner element", () => {
+      fixture.detectChanges();
+      const heatsHeader = fixture.nativeElement.querySelector(
+        "#heats-section-header",
+      ) as HTMLElement;
+      expect(heatsHeader).toBeTruthy();
+
+      heatsHeader.click();
+      fixture.detectChanges();
+      expect(component["activeSectionId"]).toBe("heats-section");
+      const activeNavBtn = fixture.nativeElement.querySelector(
+        '#race-editor-nav button[data-section="heats-section"]',
+      ) as HTMLElement;
+      expect(activeNavBtn.classList).toContain("active");
+
+      const pointsSwitch = fixture.nativeElement.querySelector(
+        "#points-scoring-section .expander-toggle",
+      ) as HTMLElement | null;
+      const pointsEl =
+        pointsSwitch ??
+        (fixture.nativeElement.querySelector(
+          "#points-scoring-section",
+        ) as HTMLElement);
+      pointsEl.click();
+      fixture.detectChanges();
+      expect(component["activeSectionId"]).toBe("points-scoring-section");
+      const pointsNavBtn = fixture.nativeElement.querySelector(
+        '#race-editor-nav button[data-section="points-scoring-section"]',
+      ) as HTMLElement;
+      expect(pointsNavBtn.classList).toContain("active");
+    });
+
     it("should expand section and scroll container on scrollToAndExpandSection", fakeAsync(() => {
       spyOn(localStorage, "setItem");
       component.sectionsExpanded.general = false;

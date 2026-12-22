@@ -91,6 +91,7 @@
         <div
           class="sections-wrapper race-history-sections-wrapper"
           (scroll)="nav.onScroll($event)"
+          [appEditorSectionClick]="nav"
         >
           @if (isLoading) {
             <div class="race-history-state">

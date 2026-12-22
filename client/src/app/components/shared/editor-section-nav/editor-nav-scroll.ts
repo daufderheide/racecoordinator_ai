@@ -13,12 +13,83 @@ const HIGHLIGHT_MS = 1800;
 
 const highlightTimers = new WeakMap<Element, ReturnType<typeof setTimeout>>();
 
+export interface SectionSelection {
+  sectionId: string;
+  childId: string | null;
+}
+
+export interface NavSectionNode {
+  id: string;
+  children?: readonly NavSectionNode[];
+}
+
 export class EditorNavScroll {
   /**
    * How long a menu click's smooth scroll may take. Until then the clicked section stays
    * highlighted: near the end of the page the scroll stops with a later section lowest in view.
    */
   static readonly SCROLL_SETTLE_MS = 1200;
+
+  /**
+   * Brief grace window after clicking inside a section so collapsing an expander near the
+   * bottom of the page doesn't let the browser's scroll-clamp jump the highlight elsewhere.
+   */
+  static readonly CLICK_SETTLE_MS = 150;
+
+  /**
+   * Builds a lookup from every section and nested child element id to its top-level section id
+   * and optional child id.
+   */
+  static buildSectionLookup(
+    groups: readonly {
+      sections?: readonly NavSectionNode[];
+      items?: readonly NavSectionNode[];
+    }[],
+  ): Map<string, SectionSelection> {
+    const map = new Map<string, SectionSelection>();
+    const addChildren = (
+      sectionId: string,
+      nodes: readonly NavSectionNode[] | undefined,
+    ) => {
+      if (!nodes) return;
+      for (const node of nodes) {
+        map.set(node.id, { sectionId, childId: node.id });
+        addChildren(sectionId, node.children);
+      }
+    };
+    for (const group of groups) {
+      const top = group.sections ?? group.items ?? [];
+      for (const section of top) {
+        map.set(section.id, { sectionId: section.id, childId: null });
+        addChildren(section.id, section.children);
+      }
+    }
+    return map;
+  }
+
+  /**
+   * Walks up from the clicked target (stopping at `boundary`) to find the deepest matching
+   * section or child section in `lookup`.
+   */
+  static sectionForTarget(
+    target: EventTarget | null,
+    lookup: ReadonlyMap<string, SectionSelection>,
+    boundary?: Element | null,
+  ): SectionSelection | null {
+    if (!target || lookup.size === 0) return null;
+    let el: Element | null =
+      target instanceof Element
+        ? target
+        : ((target as Node | null)?.parentElement ?? null);
+    while (el && el !== boundary) {
+      if (el.id) {
+        const hit = lookup.get(el.id);
+        if (hit) return hit;
+      }
+      el = el.parentElement;
+    }
+    return null;
+  }
 
   /** The section the settings are scrolled to: the last one whose top has reached the top. */
   static sectionInView(
@@ -139,5 +210,50 @@ export class EditorNavScroll {
       }
     }
     return best;
+  }
+
+  /**
+   * Scrolls the nearest scrollable ancestor of `item` only when `item` sits outside its
+   * visible bounds, keeping an already-visible item still.
+   */
+  static scrollItemIntoView(item: HTMLElement | null, padding = 8): void {
+    if (!item) return;
+    let parent = item.parentElement;
+    while (parent) {
+      const style = getComputedStyle(parent);
+      const scrollable =
+        (style.overflowY === "auto" || style.overflowY === "scroll") &&
+        parent.scrollHeight > parent.clientHeight;
+      if (scrollable) {
+        const itemRect = item.getBoundingClientRect();
+        const parentRect = parent.getBoundingClientRect();
+        if (itemRect.height === 0 || parentRect.height === 0) return;
+        if (
+          itemRect.top >= parentRect.top &&
+          itemRect.bottom <= parentRect.bottom
+        ) {
+          return;
+        }
+        const top =
+          itemRect.top < parentRect.top
+            ? Math.max(
+                0,
+                parent.scrollTop - (parentRect.top - itemRect.top) - padding,
+              )
+            : Math.max(
+                0,
+                parent.scrollTop +
+                  (itemRect.bottom - parentRect.bottom) +
+                  padding,
+              );
+        if (typeof parent.scrollTo === "function") {
+          parent.scrollTo({ top, behavior: "smooth" });
+        } else {
+          parent.scrollTop = top;
+        }
+        return;
+      }
+      parent = parent.parentElement;
+    }
   }
 }

@@ -126,6 +126,7 @@
           <div
             class="sections-wrapper car-sections-wrapper"
             (scroll)="nav.onScroll($event)"
+            [appEditorSectionClick]="nav"
           >
             <div class="group-band" id="car-group-band">
               <h2>{{ "CE_GROUP_CAR" | translate }}</h2>

@@ -403,4 +403,96 @@ describe("EditorCardNav parts under a card", () => {
     expect(nav.sectionIds()).toEqual(["card", "plain"]);
     localStorage.removeItem("editor_card_nav_spec_parts");
   });
+
+  it("highlights the clicked card or nested child and guards immediate clamp scrolls", () => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date(2026, 0, 1));
+    const inViewSpy = spyOn(EditorNavScroll, "sectionInView");
+    const wrapper = document.createElement("div");
+    const card = document.createElement("div");
+    card.id = "card";
+    const partA = document.createElement("div");
+    partA.id = "part-a";
+    const subA1 = document.createElement("div");
+    subA1.id = "sub-a1";
+    const btn = document.createElement("button");
+    subA1.appendChild(btn);
+    partA.appendChild(subA1);
+    card.appendChild(partA);
+    const plain = document.createElement("div");
+    plain.id = "plain";
+    wrapper.append(card, plain);
+    document.body.appendChild(wrapper);
+
+    try {
+      const nav = new EditorCardNav({
+        groups: [
+          {
+            id: "g",
+            labelKey: "G",
+            sections: [
+              {
+                id: "card",
+                titleKey: "CARD",
+                children: [
+                  {
+                    id: "part-a",
+                    titleKey: "PART_A",
+                    children: [{ id: "sub-a1", titleKey: "SUB_A1" }],
+                  },
+                ],
+              },
+              { id: "plain", titleKey: "PLAIN" },
+            ],
+          },
+        ],
+        container: ".x",
+        storageKey: "editor_card_nav_spec_click",
+        translation: {
+          translate: (k: string) => k,
+        } as unknown as TranslationService,
+      });
+
+      expect(
+        nav.onContentClick({
+          target: btn,
+          currentTarget: wrapper,
+        } as unknown as Event),
+      ).toBeTrue();
+      expect(nav.activeSectionId).toBe("card");
+      expect(nav.activeOptionId).toBe("sub-a1");
+
+      // Immediate layout-clamp scroll does not override the clicked section.
+      inViewSpy.and.returnValue("plain");
+      nav.onScroll({ target: wrapper } as unknown as Event);
+      expect(nav.activeSectionId).toBe("card");
+
+      // Once settle window passes, scrolling updates normally.
+      jasmine.clock().tick(EditorNavScroll.CLICK_SETTLE_MS + 1);
+      nav.onScroll({ target: wrapper } as unknown as Event);
+      expect(nav.activeSectionId).toBe("plain");
+
+      // Clicking card itself clears activeOptionId.
+      expect(
+        nav.onContentClick({
+          target: card,
+          currentTarget: wrapper,
+        } as unknown as Event),
+      ).toBeTrue();
+      expect(nav.activeSectionId).toBe("card");
+      expect(nav.activeOptionId).toBeNull();
+
+      // Clicking outside known sections does nothing.
+      expect(
+        nav.onContentClick({
+          target: wrapper,
+          currentTarget: wrapper,
+        } as unknown as Event),
+      ).toBeFalse();
+    } finally {
+      jasmine.clock().uninstall();
+      wrapper.remove();
+      localStorage.removeItem("editor_card_nav_spec_click");
+    }
+  });
 });

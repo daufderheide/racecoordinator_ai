@@ -100,6 +100,7 @@
           <div
             class="sections-wrapper team-sections-wrapper"
             (scroll)="nav.onScroll($event)"
+            [appEditorSectionClick]="nav"
           >
             <div class="group-band" id="team-group-band">
               <h2>{{ "TEM_GROUP_TEAM" | translate }}</h2>

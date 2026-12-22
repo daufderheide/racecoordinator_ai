@@ -19,6 +19,7 @@ import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import { EditorSectionClickDirective } from "@app/components/shared/editor-section-nav/editor-section-click.directive";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
@@ -111,6 +112,7 @@ export { DriverAudioSlot } from "./driver-editor.helper";
     EditorPanelToggleComponent,
     EditorSectionComponent,
     EditorSectionNavComponent,
+    EditorSectionClickDirective,
     ImageSelectorComponent,
     FormsModule,
     DriverAudioConfigComponent,

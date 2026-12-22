@@ -176,7 +176,11 @@
       <!-- Config Panel (Right) -->
       <div class="rhs-wrapper">
         <div class="preview-panel" [class.read-only]="!isEditMode">
-          <div class="sections-wrapper" (scroll)="onSectionsScroll($event)">
+          <div
+            class="sections-wrapper"
+            (scroll)="onSectionsScroll($event)"
+            [appEditorSectionClick]="nav"
+          >
             <div class="group-band" id="group-band-race">
               <h2>{{ "RE_NAV_GROUP_RACE" | translate }}</h2>
               <p>{{ "RE_NAV_GROUP_RACE_BLURB" | translate }}</p>

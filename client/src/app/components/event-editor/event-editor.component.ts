@@ -27,6 +27,7 @@ import {
   buildEditorNavOptions,
   EditorOptionDef,
 } from "@app/components/shared/editor-section-nav/editor-nav-options";
+import { EditorSectionClickDirective } from "@app/components/shared/editor-section-nav/editor-section-click.directive";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
@@ -90,6 +91,7 @@ const EVENT_OPTION_DEFS: EditorOptionDef[] = [
     EditorPanelToggleComponent,
     EditorSectionComponent,
     EditorSectionNavComponent,
+    EditorSectionClickDirective,
     TranslatePipe,
     FormsModule,
     DragDropModule,

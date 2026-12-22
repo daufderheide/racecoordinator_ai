@@ -1,5 +1,8 @@
 import { ChangeDetectorRef } from "@angular/core";
-import { EditorNavScroll } from "@app/components/shared/editor-section-nav/editor-nav-scroll";
+import {
+  EditorNavScroll,
+  SectionSelection,
+} from "@app/components/shared/editor-section-nav/editor-nav-scroll";
 import {
   EditorNavGroup,
   EditorNavOption,
@@ -174,6 +177,10 @@ export class RaceEditorNavState {
   navScrollUntil = 0;
   private navGroups?: { key: string; groups: EditorNavGroup[] };
   private navOptions?: { key: string; options: EditorNavOption[] };
+  private sectionLookupCache?: {
+    key: string;
+    lookup: Map<string, SectionSelection>;
+  };
 
   constructor(private readonly host: RaceNavHost) {}
 
@@ -233,5 +240,39 @@ export class RaceEditorNavState {
     if (Date.now() < this.navScrollUntil) return;
     const id = RaceEditorNavHelper.sectionInView(event.target as Element);
     if (id && id !== this.activeSectionId) this.activeSectionId = id;
+  }
+
+  /**
+   * Highlights the section containing the clicked element.
+   * Returns true when the active highlight changed.
+   */
+  onContentClick(event: Event): boolean {
+    const boundary =
+      event.currentTarget instanceof Element ? event.currentTarget : null;
+    const hit = EditorNavScroll.sectionForTarget(
+      event.target,
+      this.sectionLookup(),
+      boundary,
+    );
+    if (!hit) return false;
+    const changed =
+      hit.sectionId !== this.activeSectionId ||
+      hit.childId !== this.activeOptionId;
+    this.activeSectionId = hit.sectionId;
+    this.activeOptionId = hit.childId;
+    this.navScrollUntil = Date.now() + EditorNavScroll.CLICK_SETTLE_MS;
+    if (changed) this.host.cdr.markForCheck();
+    return changed;
+  }
+
+  private sectionLookup(): Map<string, SectionSelection> {
+    const key = this.cacheKey;
+    if (this.sectionLookupCache?.key !== key) {
+      this.sectionLookupCache = {
+        key,
+        lookup: EditorNavScroll.buildSectionLookup(this.groups),
+      };
+    }
+    return this.sectionLookupCache.lookup;
   }
 }

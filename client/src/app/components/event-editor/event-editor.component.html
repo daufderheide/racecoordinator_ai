@@ -105,6 +105,7 @@
           <div
             class="sections-wrapper event-sections-wrapper"
             (scroll)="nav.onScroll($event)"
+            [appEditorSectionClick]="nav"
           >
             <div class="group-band" id="event-group-band">
               <h2>{{ "EE_GROUP_EVENT" | translate }}</h2>

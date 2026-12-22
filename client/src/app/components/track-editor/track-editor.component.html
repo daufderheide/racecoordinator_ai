@@ -93,6 +93,7 @@
           <div
             class="sections-wrapper track-sections-wrapper"
             (scroll)="nav.onScroll($event)"
+            [appEditorSectionClick]="nav"
           >
             <div class="group-band" id="track-group-band">
               <h2>{{ "TE_GROUP_TRACK" | translate }}</h2>

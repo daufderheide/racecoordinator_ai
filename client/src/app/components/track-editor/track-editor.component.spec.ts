@@ -1182,6 +1182,38 @@ describe("TrackEditorComponent", () => {
       component.nav.onScroll({ target: wrapper } as unknown as Event);
       expect(component.nav.activeSectionId).toBe("interface-arduino-0");
     });
+
+    it("highlights the interface card and nested child section when clicking inside an interface expander", () => {
+      fixture.detectChanges();
+      const wiringSection = fixture.nativeElement.querySelector(
+        "#arduino-wiring-section-0",
+      ) as HTMLElement;
+      expect(wiringSection).toBeTruthy();
+
+      wiringSection.click();
+      fixture.detectChanges();
+      expect(component.nav.activeSectionId).toBe("interface-arduino-0");
+      expect(component.nav.activeOptionId).toBe("arduino-wiring-section-0");
+
+      const parentBtn = fixture.nativeElement.querySelector(
+        '#track-editor-nav button[data-section="interface-arduino-0"]:not(.section-nav-child)',
+      ) as HTMLElement;
+      const childBtn = fixture.nativeElement.querySelector(
+        '#track-editor-nav button[data-child="arduino-wiring-section-0"]',
+      ) as HTMLElement;
+      expect(parentBtn.classList).toContain("active");
+      expect(childBtn.classList).toContain("active");
+
+      const cardHeader = fixture.nativeElement.querySelector(
+        "#interface-arduino-0-header",
+      ) as HTMLElement;
+      cardHeader.click();
+      fixture.detectChanges();
+      expect(component.nav.activeSectionId).toBe("interface-arduino-0");
+      expect(component.nav.activeOptionId).toBeNull();
+      expect(parentBtn.classList).toContain("active");
+      expect(childBtn.classList).not.toContain("active");
+    });
   });
 
   describe("Interface List Ordering & Badges", () => {

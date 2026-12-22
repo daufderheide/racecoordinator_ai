@@ -22,6 +22,7 @@ import { DriverAudioOverridesComponent } from "@app/components/shared/driver-aud
 import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorSectionClickDirective } from "@app/components/shared/editor-section-nav/editor-section-click.directive";
 import {
   EditorNavGroup,
   EditorNavOption,
@@ -134,6 +135,7 @@ import { RacePracticeFormatComponent } from "./race-practice-format/race-practic
     EditorPanelToggleComponent,
     EditorSectionComponent,
     EditorSectionNavComponent,
+    EditorSectionClickDirective,
     EditorTitleComponent,
     FormsModule,
     HeatListComponent,

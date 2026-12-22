@@ -1,3 +1,5 @@
+import { Driver } from "@app/models/driver";
+import { DriverLabel } from "@app/models/driver-label";
 import { Team } from "@app/models/team";
 import { TranslationService } from "@app/services/translation.service";
 import { GuideStepTestHelper } from "@app/testing/guide-step-test.helper";
@@ -6,9 +8,14 @@ import enJson from "../../../assets/i18n/en.json";
 import {
   areTeamsEqual,
   cloneTeam,
+  filterAssignedDrivers,
+  filterAvailableDrivers,
+  filterLabelsByIds,
   generateUniqueTeamName,
   getTeamEditorHelpSteps,
   getTeamUnsavedReasons,
+  mapRawTeams,
+  resolveInitialTeam,
   resolveTeamAvatarUrl,
 } from "./team-editor.helper";
 
@@ -283,6 +290,84 @@ describe("team-editor.helper", () => {
       expect(steps[6].content).toContain("help-section-team-members");
       expect(steps[7].content).toContain("help-article-team-editor");
       expect(steps[7].content).toContain("help-section-available-drivers");
+    });
+  });
+
+  describe("mapRawTeams", () => {
+    it("should map raw team objects supporting snake_case and camelCase ids", () => {
+      const mapped = mapRawTeams([
+        {
+          entity_id: "t1",
+          name: "Alpha",
+          avatarUrl: "/a.png",
+          driverIds: ["d1"],
+          labelIds: ["l1"],
+        },
+        { entityId: "t2", name: "Beta" },
+      ]);
+      expect(mapped.length).toBe(2);
+      expect(mapped[0].entity_id).toBe("t1");
+      expect(mapped[0].driverIds).toEqual(["d1"]);
+      expect(mapped[0].labelIds).toEqual(["l1"]);
+      expect(mapped[1].entity_id).toBe("t2");
+      expect(mapped[1].avatarUrl).toBeUndefined();
+      expect(mapped[1].driverIds).toEqual([]);
+    });
+  });
+
+  describe("resolveInitialTeam", () => {
+    const tA = new Team("t1", "Alpha");
+    const tB = new Team("t2", "Beta");
+    const teams = [tB, tA];
+
+    it("should select matching idParam team and store last edited", () => {
+      expect(resolveInitialTeam(teams, "t2", null, null)).toEqual({
+        team: tB,
+        saveLastEditedId: "t2",
+      });
+    });
+
+    it("should fall back to last edited or first alphabetical team when idParam is missing", () => {
+      expect(resolveInitialTeam(teams, "missing", "t1", null)).toEqual({
+        team: tA,
+        saveLastEditedId: "t1",
+      });
+      expect(resolveInitialTeam(teams, "missing", null, null)).toEqual({
+        team: tA,
+        saveLastEditedId: "t1",
+      });
+      expect(resolveInitialTeam([], "missing", null, null)).toEqual({});
+    });
+
+    it("should select current last edited or first alphabetical team without idParam", () => {
+      expect(resolveInitialTeam(teams, null, null, "t2")).toEqual({ team: tB });
+      expect(resolveInitialTeam(teams, null, null, null)).toEqual({
+        team: tA,
+        saveLastEditedId: "t1",
+      });
+      expect(resolveInitialTeam([], null, null, null)).toEqual({});
+    });
+  });
+
+  describe("driver and label filtering helpers", () => {
+    const d1 = { entity_id: "d1", name: "Zed" } as Driver;
+    const d2 = { entity_id: "d2", name: "Amy" } as Driver;
+    const d3 = { entity_id: "d3", name: "Bob" } as Driver;
+    const team = new Team("t1", "Alpha", undefined, ["d1"], ["l2"]);
+    const labels = [
+      { entity_id: "l1", name: "Pro" } as DriverLabel,
+      { entity_id: "l2", name: "Rookie" } as DriverLabel,
+    ];
+
+    it("should return assigned drivers in team order and sorted available drivers", () => {
+      expect(filterAssignedDrivers(team, [d1, d2, d3])).toEqual([d1]);
+      expect(filterAssignedDrivers(undefined, [d1])).toEqual([]);
+      expect(filterAvailableDrivers(team, [d1, d2, d3])).toEqual([d2, d3]);
+    });
+
+    it("should filter labels by id list", () => {
+      expect(filterLabelsByIds(team.labelIds, labels)).toEqual([labels[1]]);
+      expect(filterLabelsByIds(undefined, labels)).toEqual([]);
     });
   });
 });
