@@ -63,7 +63,6 @@ import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { UpdateChannel } from "@app/services/update.service";
 import { calculateSeasonStandings } from "@app/utils/season.utils";
-import { naturalSortCompare } from "@app/utils/sorting.utils";
 
 import { RacedaySetupCarPick } from "./raceday-setup-car-pick";
 import { RacedaySetupCarsHelper } from "./raceday-setup-cars.helper";
@@ -118,6 +117,7 @@ import {
   getTeam,
   isDriver,
   isTeam,
+  naturalSortParticipants,
   Participant,
   participantHasLabel,
 } from "./raceday-setup-participant.helper";
@@ -768,7 +768,7 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   }
 
   private naturalSortParticipants(a: Participant, b: Participant): number {
-    return naturalSortCompare(a.name || "", b.name || "");
+    return naturalSortParticipants(a, b);
   }
 
   // --- Options Menu Logic ---

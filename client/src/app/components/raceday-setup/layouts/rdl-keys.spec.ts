@@ -189,6 +189,58 @@ describe("RdlKeys", () => {
       }
     });
 
+    it("navigates column-major pools horizontally and vertically", () => {
+      const panel = document.createElement("div");
+      panel.className = "rdl-panel";
+      const input = document.createElement("input");
+      panel.appendChild(input);
+      // Column 1: a (0), b (1), c (2)
+      // Column 2: d (3), e (4), f (5)
+      const rects = [
+        { left: 0, top: 0, width: 200, height: 52 },
+        { left: 0, top: 60, width: 200, height: 52 },
+        { left: 0, top: 120, width: 200, height: 52 },
+        { left: 210, top: 0, width: 200, height: 52 },
+        { left: 210, top: 60, width: 200, height: 52 },
+        { left: 210, top: 120, width: 200, height: 52 },
+      ];
+      rects.forEach((r, i) => {
+        const btn = document.createElement("button");
+        btn.setAttribute("data-rdl-pool-index", String(i));
+        spyOn(btn, "getBoundingClientRect").and.returnValue({
+          ...r,
+          right: r.left + r.width,
+          bottom: r.top + r.height,
+          x: r.left,
+          y: r.top,
+          toJSON: () => ({}),
+        } as DOMRect);
+        panel.appendChild(btn);
+      });
+      document.body.appendChild(panel);
+
+      try {
+        const { keys } = setup(["a", "b", "c", "d", "e", "f"]);
+        const inputKey = (k: string) => {
+          const e = key(k);
+          Object.defineProperty(e, "target", { value: input });
+          return e;
+        };
+
+        // Start at 0 (a): Right -> 3 (d), Down -> 4 (e), Left -> 1 (b), Up -> 0 (a)
+        keys.onSearchKey(inputKey("ArrowRight"));
+        expect(keys.isActive(3)).toBeTrue();
+        keys.onSearchKey(inputKey("ArrowDown"));
+        expect(keys.isActive(4)).toBeTrue();
+        keys.onSearchKey(inputKey("ArrowLeft"));
+        expect(keys.isActive(1)).toBeTrue();
+        keys.onSearchKey(inputKey("ArrowUp"));
+        expect(keys.isActive(0)).toBeTrue();
+      } finally {
+        panel.remove();
+      }
+    });
+
     it("lets Left/Right edit text in the middle of a query until pool navigation starts", () => {
       const { keys } = setup(["a", "b", "c"]);
       const input = document.createElement("input");

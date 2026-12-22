@@ -83,10 +83,15 @@ export class StepsLayoutComponent
     viewChild<ElementRef<HTMLElement>>("racingList");
   /** The window the racing list scrolls in. */
   private readonly racingBox = viewChild<ElementRef<HTMLElement>>("racingBox");
+  /** The available drivers grid container. */
+  private readonly driverPool =
+    viewChild<ElementRef<HTMLElement>>("driverPool");
   /** Whether everyone racing fits in one column without scrolling. */
   private readonly oneColumnFits = signal(true);
   /** Whether the racing list is wide enough for 2 columns without clipping any driver name. */
   private readonly twoColumnsFit = signal(true);
+  /** Number of equal columns that fit across the available drivers pool. */
+  private readonly poolColumnCount = signal(1);
   private resizeObserver?: ResizeObserver;
   private lastLayoutKey = "";
   private failedListWidth = 0;
@@ -114,6 +119,8 @@ export class StepsLayoutComponent
       this.resizeObserver.observe(el);
       const box = this.racingBox()?.nativeElement;
       if (box) this.resizeObserver.observe(box);
+      const pool = this.driverPool()?.nativeElement;
+      if (pool) this.resizeObserver.observe(pool);
     }
     this.scheduleFitCheck();
   }
@@ -151,8 +158,29 @@ export class StepsLayoutComponent
     return `repeat(${Math.max(1, Math.ceil(n / this.columns()))}, auto)`;
   }
 
+  /** Number of columns currently displayed in the available drivers pool. */
+  poolColumns(): number {
+    return this.poolColumnCount();
+  }
+
+  /** Explicit column tracks for the available pool when populated. */
+  poolGridColumns(): string | null {
+    return this.available().length > 0
+      ? `repeat(${this.poolColumns()}, minmax(0, 1fr))`
+      : null;
+  }
+
+  /** Row tracks sized so the first column gets the first half of available drivers. */
+  poolGridRows(): string | null {
+    const n = this.available().length;
+    if (n === 0) return null;
+    const rows = Math.max(1, Math.ceil(n / this.poolColumns()));
+    return `repeat(${rows}, max-content)`;
+  }
+
   /** Drops to 1 column if any driver name clips in 2-column layout; restores 2 when room returns. */
   fitColumns(): void {
+    this.measurePoolColumns();
     this.measureOneColumn();
     if (this.oneColumnFits()) {
       this.failedListWidth = 0;
@@ -201,6 +229,21 @@ export class StepsLayoutComponent
       this.twoColumnsFit.set(true);
       this.cdr.markForCheck();
     }
+  }
+
+  /** Computes how many 190px-min columns fit across the available drivers pool. */
+  private measurePoolColumns(): void {
+    const pool = this.driverPool()?.nativeElement;
+    if (!pool || pool.clientWidth <= 0) return;
+    const colGap = parseFloat(getComputedStyle(pool).columnGap) || 8;
+    const minTileWidth = 190;
+    const cols = Math.max(
+      1,
+      Math.floor((pool.clientWidth + colGap) / (minTileWidth + colGap)),
+    );
+    if (cols === this.poolColumnCount()) return;
+    this.poolColumnCount.set(cols);
+    this.cdr.markForCheck();
   }
 
   /** Would all rows below each other fit the list's window? */

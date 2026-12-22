@@ -22,10 +22,13 @@
     </div>
     <div class="rdl-label">{{ "RDL_TAP_TO_ADD" | translate }}</div>
     <div
+      #driverPool
       id="rdl-driver-pool"
       class="rdl-pool rdl-scroll"
       [class.empty]="available().length === 0"
       [class.rdl-list-drop]="drag.overPool"
+      [style.grid-template-columns]="poolGridColumns()"
+      [style.grid-template-rows]="poolGridRows()"
       (dragover)="drag.overList($event)"
       (dragleave)="drag.leaveList()"
       (drop)="drag.dropOnList($event)"

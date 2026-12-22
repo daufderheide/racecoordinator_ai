@@ -148,10 +148,39 @@ export class RdlKeys {
   private moveHorizontal(delta: -1 | 1, input?: HTMLInputElement): void {
     const list = this.pool();
     if (list.length === 0) return;
-    this.active = Math.min(
-      Math.max(this.clampedActive() + delta, 0),
-      list.length - 1,
+    const cur = this.clampedActive();
+    const cards = this.poolElements(input);
+    const curEl = cards.get(cur);
+    const curRect = curEl?.getBoundingClientRect();
+    if (!curRect || curRect.height === 0 || cards.size < 2) {
+      this.active = Math.min(Math.max(cur + delta, 0), list.length - 1);
+      this.scrollActive(input);
+      return;
+    }
+
+    const rowTolerance = 4;
+    const candidates: { index: number; rect: DOMRect }[] = [];
+    for (const [idx, el] of cards.entries()) {
+      const rect = el.getBoundingClientRect();
+      if (rect.height === 0) continue;
+      if (Math.abs(rect.top - curRect.top) > rowTolerance) continue;
+      if (
+        delta > 0
+          ? rect.left > curRect.left + rowTolerance
+          : rect.left < curRect.left - rowTolerance
+      ) {
+        candidates.push({ index: idx, rect });
+      }
+    }
+    if (candidates.length === 0) {
+      this.scrollActive(input);
+      return;
+    }
+
+    candidates.sort((a, b) =>
+      delta > 0 ? a.rect.left - b.rect.left : b.rect.left - a.rect.left,
     );
+    this.active = candidates[0].index;
     this.scrollActive(input);
   }
 

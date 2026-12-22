@@ -598,6 +598,8 @@ describe("StepsLayoutComponent", () => {
         "#rdl-step-available",
       ) as HTMLElement;
       panel.style.width = "470px";
+      component.fitColumns();
+      fixture.detectChanges();
       const box = all(fixture, ".rdl-drv").map((c) =>
         c.getBoundingClientRect(),
       );
@@ -611,6 +613,46 @@ describe("StepsLayoutComponent", () => {
         all(fixture, ".rdl-drv .rdl-name")[0].offsetHeight,
       );
       expect(name.scrollHeight).toBeLessThanOrEqual(name.clientHeight + 1);
+    });
+
+    it("fills the first half down column 1 and the second half down column 2", () => {
+      render({
+        unselectedParticipants: [
+          driver("d1", "Driver A", "A"),
+          driver("d2", "Driver B", "B"),
+          driver("d3", "Driver C", "C"),
+          driver("d4", "Driver D", "D"),
+          driver("d5", "Driver E", "E"),
+          driver("d6", "Driver F", "F"),
+        ],
+      });
+      const panel = fixture.nativeElement.querySelector(
+        "#rdl-step-available",
+      ) as HTMLElement;
+      panel.style.width = "470px";
+      component.fitColumns();
+      fixture.detectChanges();
+
+      const rects = all(fixture, ".rdl-drv").map((el) =>
+        el.getBoundingClientRect(),
+      );
+      // Column 1: A (0), B (1), C (2) top-to-bottom on the left
+      expect(Math.round(rects[0].left)).toBe(Math.round(rects[1].left));
+      expect(Math.round(rects[1].left)).toBe(Math.round(rects[2].left));
+      expect(rects[0].top).toBeLessThan(rects[1].top);
+      expect(rects[1].top).toBeLessThan(rects[2].top);
+
+      // Column 2: D (3), E (4), F (5) top-to-bottom on the right
+      expect(Math.round(rects[3].left)).toBe(Math.round(rects[4].left));
+      expect(Math.round(rects[4].left)).toBe(Math.round(rects[5].left));
+      expect(rects[3].left).toBeGreaterThan(rects[0].right);
+      expect(rects[3].top).toBeLessThan(rects[4].top);
+      expect(rects[4].top).toBeLessThan(rects[5].top);
+
+      // Rows align horizontally: A/D, B/E, C/F
+      expect(Math.round(rects[0].top)).toBe(Math.round(rects[3].top));
+      expect(Math.round(rects[1].top)).toBe(Math.round(rects[4].top));
+      expect(Math.round(rects[2].top)).toBe(Math.round(rects[5].top));
     });
   });
 
