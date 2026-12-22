@@ -191,6 +191,7 @@ export class TrackEditorComponent
   isDirty: boolean = false;
   isAutoSaving: boolean = false;
   public navigateBackOnSave = false;
+  private currentSavePromise: Promise<any> | null = null;
 
   undoManager!: UndoManager<Track>;
   allTracks: Track[] = [];
@@ -448,37 +449,7 @@ export class TrackEditorComponent
     showEmptyEditor(this, "selectedTrack", "selectedTrackId");
 
   startNewTrack() {
-    this.selectedTrack = undefined;
-    this.originalTrack = null;
-    this.selectedTrackId = undefined;
-    this.isEditMode = true;
-    this.isPreservingEditModeOnNavigation = true;
-    const defaultName =
-      this.translationService.translate("TM_DEFAULT_TRACK_NAME") || "New Track";
-    this.trackName = this.generateUniqueName(defaultName, false);
-    this.defaultTrackName = this.trackName;
-    this.isLoading = true;
-
-    this.subscriptions.push(
-      this.dataService.getTrackFactorySettings().subscribe({
-        next: (factoryTrack) => {
-          const trackToCreate = TrackEditorCrudHelper.createTrackFromFactory(
-            factoryTrack,
-            this.trackName,
-            () => this.generateId(),
-          );
-          TrackEditorPersistenceHelper.persistNewTrack(this, trackToCreate);
-        },
-        error: (err) => {
-          this.logger.error("Failed to load factory settings", err);
-          const fallbackTrack = TrackEditorCrudHelper.createFallbackTrack(
-            this.trackName,
-            () => this.generateId(),
-          );
-          TrackEditorPersistenceHelper.persistNewTrack(this, fallbackTrack);
-        },
-      }),
-    );
+    TrackEditorPersistenceHelper.startNewTrack(this, () => this.generateId());
   }
 
   applyTrackToState(track: Track) {
@@ -540,6 +511,8 @@ export class TrackEditorComponent
       return;
     }
 
+    this.flushPendingColorChange();
+
     if (this.isSaving) {
       this.transitionToReadOnlyOnSave = true;
       return;
@@ -557,6 +530,7 @@ export class TrackEditorComponent
   }
 
   onAddNewTrack() {
+    this.flushPendingColorChange();
     if (this.isEditMode && this.isDirtyState()) {
       this.confirmDiscard().then((confirmed) => {
         if (confirmed) {
@@ -655,15 +629,13 @@ export class TrackEditorComponent
 
   undo() {
     if (!this.isEditMode) return;
-    clearTimeout(this.colorDebounceTimer);
-    this.colorDebounceTimer = null;
+    this.flushPendingColorChange();
     this.undoManager.undo();
   }
 
   redo() {
     if (!this.isEditMode) return;
-    clearTimeout(this.colorDebounceTimer);
-    this.colorDebounceTimer = null;
+    this.flushPendingColorChange();
     this.undoManager.redo();
   }
 
@@ -677,7 +649,13 @@ export class TrackEditorComponent
     return this.lifecycle.discardMessage;
   }
   confirmDiscard(): Promise<boolean> {
-    return this.lifecycle.confirmDiscard();
+    return TrackEditorPersistenceHelper.confirmDiscardWithAutoSave(
+      this,
+      this.lifecycle,
+      this.currentSavePromise,
+      () => this.flushPendingColorChange(),
+      () => this.isConfigValid(),
+    );
   }
   onCancelDiscard() {
     this.lifecycle.onCancelDiscard();
@@ -716,6 +694,7 @@ export class TrackEditorComponent
   }
 
   onBackClicked() {
+    this.flushPendingColorChange();
     if (this.isConfigValid() && this.isDirtyState()) {
       this.navigateBackOnSave = true;
       this.updateTrack();
@@ -763,6 +742,7 @@ export class TrackEditorComponent
   }
 
   onInputFocus() {
+    this.flushPendingColorChange();
     this.undoManager.onInputFocus();
   }
   onInputChange() {
@@ -771,6 +751,7 @@ export class TrackEditorComponent
     this.cdr.detectChanges();
   }
   onInputBlur() {
+    this.flushPendingColorChange();
     this.undoManager.onInputBlur();
     this.cdr.detectChanges();
   }
@@ -839,6 +820,30 @@ export class TrackEditorComponent
 
   private colorDebounceTimer: any = null;
 
+  private scheduleColorStateCapture(): void {
+    this.isDirty = true;
+    if (this.colorDebounceTimer) {
+      clearTimeout(this.colorDebounceTimer);
+    }
+    this.colorDebounceTimer = setTimeout(() => {
+      this.colorDebounceTimer = null;
+      this.lanes = [...this.lanes];
+      this.captureState();
+    }, 400);
+    if (!this.isDestroyed) {
+      this.cdr.detectChanges();
+    }
+  }
+
+  private flushPendingColorChange(): void {
+    if (this.colorDebounceTimer) {
+      clearTimeout(this.colorDebounceTimer);
+      this.colorDebounceTimer = null;
+      this.lanes = [...this.lanes];
+      this.captureState();
+    }
+  }
+
   updateLaneBackgroundColor(index: number, color: string) {
     this.lanes = TrackLaneHelper.updateLaneBackgroundColor(
       this.lanes,
@@ -847,16 +852,7 @@ export class TrackEditorComponent
       this.arduinoConfigs,
     );
     this.arduinoConfigs = [...(this.arduinoConfigs || [])];
-
-    if (!this.colorDebounceTimer) {
-      this.captureState();
-    }
-    clearTimeout(this.colorDebounceTimer);
-
-    this.colorDebounceTimer = setTimeout(() => {
-      this.colorDebounceTimer = null;
-      this.lanes = [...this.lanes];
-    }, 400);
+    this.scheduleColorStateCapture();
   }
 
   updateLaneForegroundColor(index: number, color: string) {
@@ -865,15 +861,7 @@ export class TrackEditorComponent
       index,
       color,
     );
-
-    if (!this.colorDebounceTimer) {
-      this.captureState();
-    }
-    clearTimeout(this.colorDebounceTimer);
-
-    this.colorDebounceTimer = setTimeout(() => {
-      this.colorDebounceTimer = null;
-    }, 400);
+    this.scheduleColorStateCapture();
   }
 
   onTrackScaleChange(val: any) {
@@ -1030,6 +1018,7 @@ export class TrackEditorComponent
   }
 
   saveAsNew() {
+    this.flushPendingColorChange();
     this.isEditMode = true;
     this.isPreservingEditModeOnNavigation = true;
     this.trackName = this.generateUniqueName(this.trackName, true);
@@ -1067,6 +1056,7 @@ export class TrackEditorComponent
     isSaveAsNew: boolean = false,
     isAutoSave: boolean = false,
   ): Promise<any> {
+    this.flushPendingColorChange();
     if (!this.editingTrack || this.isSaving) return Promise.resolve();
     const wasNew = isSaveAsNew || this.editingTrack.entity_id === "new";
     if (!wasNew && !this.isDirtyState()) return Promise.resolve();
@@ -1080,11 +1070,17 @@ export class TrackEditorComponent
 
     this.isSaving = true;
     this.isAutoSaving = isAutoSave;
-    return TrackEditorPersistenceHelper.saveTrackData(
+    const savePromise = TrackEditorPersistenceHelper.saveTrackData(
       this,
       isSaveAsNew,
       isAutoSave,
-    );
+    ).finally(() => {
+      if (this.currentSavePromise === savePromise) {
+        this.currentSavePromise = null;
+      }
+    });
+    this.currentSavePromise = savePromise;
+    return savePromise;
   }
 
   get isNameInvalid(): boolean {
