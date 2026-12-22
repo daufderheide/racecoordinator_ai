@@ -273,10 +273,10 @@ function finishText(
   return host.formatEnumDisplay(method);
 }
 
-/** The number of heats, or ∞ for a practice that goes on until it is stopped (#471). */
+/** The number of heats, ∞ for open practice, or "—" before drivers are picked (#471). */
 function heatsText(host: RacedayLayoutHost, race: any): string {
   if (race.practice && RaceEditorPracticeHelper.keepsGoing(race)) return "∞";
-  return host.heatCount ? String(host.heatCount) : "";
+  return host.heatCount ? String(host.heatCount) : "—";
 }
 
 /** "Sessions of 10:00 until you stop": how a practice runs, unless it ends on laps (#471). */

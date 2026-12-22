@@ -308,9 +308,9 @@ describe("raceday-layout helpers", () => {
       expect(d["RM_LABEL_WARMUP_TIME"]).toBe("GEN_YES");
     });
 
-    it("leaves out what is not known", () => {
+    it("leaves out what is not known and keeps heats aligned with a placeholder", () => {
       const d = detailsOf({ selectedRace: race() });
-      expect(d["RDL_LABEL_HEATS"]).toBeUndefined();
+      expect(d["RDL_LABEL_HEATS"]).toBe("—");
       expect(d["RM_LABEL_TRACK"]).toBeUndefined();
     });
   });
