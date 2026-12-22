@@ -3494,6 +3494,62 @@ describe("RaceEditorComponent", () => {
       expect(component.editingRace.heat_times_through).toBe(1);
     });
 
+    it("greys out what Practice Format sets, with a note why (#471)", async () => {
+      fixture.detectChanges();
+      // [disabled] on an ngModel input lands a tick later.
+      const settle = async () => {
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+      };
+      component.isLoading = false;
+      component.isEditMode = true;
+      component.onPracticeChange(true);
+      const race = () => component.editingRace;
+      const q = (sel: string) => fixture.nativeElement.querySelector(sel);
+      const input = (id: string) => q(id) as HTMLInputElement;
+
+      // Driver sessions: rotation, heats, time and the pause all come from the card.
+      race().heat_scoring.finish_method = "Timed";
+      race().heat_scoring.finish_value = 600;
+      race().heat_rotation_type = "SingleHeat";
+      race().heat_times_through = 0;
+      await settle();
+      expect(cards().practiceSets).toEqual({ heats: true, breaks: true });
+      expect(q('[data-testid="heats-set-by-practice"]')).toBeTruthy();
+      expect(q('[data-testid="auto-set-by-practice"]')).toBeTruthy();
+      expect(q('[data-testid="time-set-by-practice"]')).toBeTruthy();
+      expect(input("#heat-times-through-input").disabled).toBeTrue();
+      expect(input("#auto-start-time-input").disabled).toBeTrue();
+      expect(input("#auto-advance-time-input").disabled).toBeTrue();
+      expect(input("#finish-value-input").disabled).toBeTrue();
+      expect(q("#auto-start-time-input").closest(".practice-set")).toBeTruthy();
+
+      // Free practice: one session, so Auto-Start and Auto-Advance stay here.
+      race().heat_times_through = 1;
+      race().heat_scoring.finish_value = 0;
+      await settle();
+      expect(cards().practiceSets).toEqual({ heats: true, breaks: false });
+      expect(q('[data-testid="auto-set-by-practice"]')).toBeNull();
+      expect(input("#auto-start-time-input").disabled).toBeFalse();
+      expect(input("#heat-times-through-input").disabled).toBeTrue();
+
+      // A practice that ends on laps uses Heats and Scoring as usual.
+      race().heat_scoring.finish_method = "Lap";
+      race().heat_scoring.finish_value = 10;
+      await settle();
+      expect(cards().practiceSets.heats).toBeFalse();
+      expect(q('[data-testid="heats-set-by-practice"]')).toBeNull();
+      expect(input("#heat-times-through-input").disabled).toBeFalse();
+      expect(q('[data-testid="heat-times-through-hint"]')).toBeTruthy();
+
+      // Not a practice: nothing is greyed out.
+      component.onPracticeChange(false);
+      await settle();
+      expect(cards().practiceSets.heats).toBeFalse();
+      expect(q(".practice-set")).toBeNull();
+    });
+
     it("remembers whether the menu is folded", () => {
       spyOn(RaceEditorUiHelper, "saveFolded");
       cards().onNavCollapsedChange(true);
