@@ -214,10 +214,9 @@ public class Starting implements IRaceState {
   @Override
   public void restartHeat(Race race) {
     logger.info("Starting.restartHeat() called. Resetting current heat.");
-    race.changeState(new NotStarted());
-    race.resetCurrentHeat();
-    race.setAutoStartFired(false);
-    race.setAutoAdvanceFired(false);
+    this.active = false;
+    stopTimer();
+    Common.resetAndEnterNotStarted(race);
   }
 
   @Override

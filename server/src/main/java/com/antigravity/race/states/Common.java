@@ -54,6 +54,15 @@ public class Common {
     return false;
   }
 
+  public static void resetAndEnterNotStarted(Race race) {
+    // Reset heat data and auto-timer flags before re-entering NotStarted so
+    // NotStarted.enter() initializes hardware and arms auto-start from clean state.
+    race.resetCurrentHeat();
+    race.setAutoStartFired(false);
+    race.setAutoAdvanceFired(false);
+    race.changeState(new NotStarted());
+  }
+
   public static void advanceToNextHeat(Race race) {
     List<Heat> heats = race.getHeats();
     Heat currentHeat = race.getCurrentHeat();

@@ -447,10 +447,12 @@ public class Racing implements IRaceState {
   @Override
   public void restartHeat(Race race) {
     logger.info("Racing.restartHeat() called. Resetting current heat.");
-    race.changeState(new NotStarted());
-    race.resetCurrentHeat();
+    // Exit Racing first so Racing.exit() partial lap side effects are cleared by
+    // resetCurrentHeat().
     race.setAutoStartFired(false);
     race.setAutoAdvanceFired(false);
+    race.changeState(new NotStarted());
+    race.resetCurrentHeat();
   }
 
   @Override
