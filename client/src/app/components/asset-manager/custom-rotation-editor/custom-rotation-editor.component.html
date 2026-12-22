@@ -365,8 +365,11 @@
               [showGroupDividers]="filters.showGroupDividers()"
               [showStepDividers]="filters.showStepDividers()"
               [showStepDividerToggle]="false"
+              [hasSitOuts]="rotationHasSitOuts(rotation, rotIdx)"
+              [sitOutsCollapsed]="areAllSitOutsCollapsed(rotation, rotIdx)"
               (toggleGroupDividers)="filters.toggleGroupDividers($event)"
               (toggleStepDividers)="filters.toggleStepDividers($event)"
+              (toggleSitOuts)="toggleAllSitOuts(rotation, rotIdx)"
               (groupChange)="filters.setGroup(rotation, $event); grid.clear()"
               (stepChange)="filters.setStep(rotation, $event); grid.clear()"
               (clearFilters)="filters.clear(rotation)"
@@ -585,41 +588,66 @@
                     </div>
                     @let sitOutDrivers = heatSitsOut(heat, rotation.numDrivers);
                     @if (sitOutDrivers.length > 0) {
+                      @let sitOutCollapsed =
+                        isHeatSitOutCollapsed(rotIdx, hIdx);
                       <div
                         class="sits-out-row"
+                        [class.is-collapsed]="sitOutCollapsed"
                         [attr.data-testid]="'sits-out-' + hIdx"
                       >
-                        <span class="sits-out-label"
-                          >{{ "RE_ROT_SITS_OUT" | translate }}:</span
+                        <button
+                          type="button"
+                          class="sits-out-toggle"
+                          [attr.aria-expanded]="!sitOutCollapsed"
+                          [title]="
+                            (sitOutCollapsed
+                              ? 'RD_EXPAND_SIT_OUTS'
+                              : 'RD_COLLAPSE_SIT_OUTS'
+                            ) | translate
+                          "
+                          (click)="toggleHeatSitOut(rotIdx, hIdx)"
                         >
-                        <div class="sits-out">
-                          @for (d of sitOutDrivers; track d) {
-                            <div
-                              class="sits-out-chip"
-                              draggable="true"
-                              role="button"
-                              tabindex="0"
-                              [attr.data-testid]="'sits-out-driver-' + d"
-                              [class.hl]="isDriverHighlighted(d)"
-                              [style.--hl]="getDriverHighlightColor(d)"
-                              [title]="
-                                isDriverHighlighted(d)
-                                  ? ('RDS_REMOVE_HIGHLIGHT' | translate)
-                                  : ('RDS_HIGHLIGHT_DRIVER' | translate)
-                              "
-                              (click)="toggleDriverHighlight(d, $event)"
-                              (keydown.enter)="toggleDriverHighlight(d)"
-                              (keydown.space)="
-                                $event.preventDefault();
-                                toggleDriverHighlight(d)
-                              "
-                              (dragstart)="grid.startDrag($event, { value: d })"
-                              (dragend)="grid.endDrag()"
-                            >
-                              {{ "RE_ROT_DRIVER_N" | translate: { n: d } }}
-                            </div>
-                          }
-                        </div>
+                          <span class="material-icons sitout-chevron">{{
+                            sitOutCollapsed ? "chevron_right" : "expand_more"
+                          }}</span>
+                          <span class="sits-out-label"
+                            >{{ "RE_ROT_SITS_OUT" | translate }} ({{
+                              sitOutDrivers.length
+                            }}){{ sitOutCollapsed ? "" : ":" }}</span
+                          >
+                        </button>
+                        @if (!sitOutCollapsed) {
+                          <div class="sits-out">
+                            @for (d of sitOutDrivers; track d) {
+                              <div
+                                class="sits-out-chip"
+                                draggable="true"
+                                role="button"
+                                tabindex="0"
+                                [attr.data-testid]="'sits-out-driver-' + d"
+                                [class.hl]="isDriverHighlighted(d)"
+                                [style.--hl]="getDriverHighlightColor(d)"
+                                [title]="
+                                  isDriverHighlighted(d)
+                                    ? ('RDS_REMOVE_HIGHLIGHT' | translate)
+                                    : ('RDS_HIGHLIGHT_DRIVER' | translate)
+                                "
+                                (click)="toggleDriverHighlight(d, $event)"
+                                (keydown.enter)="toggleDriverHighlight(d)"
+                                (keydown.space)="
+                                  $event.preventDefault();
+                                  toggleDriverHighlight(d)
+                                "
+                                (dragstart)="
+                                  grid.startDrag($event, { value: d })
+                                "
+                                (dragend)="grid.endDrag()"
+                              >
+                                {{ "RE_ROT_DRIVER_N" | translate: { n: d } }}
+                              </div>
+                            }
+                          </div>
+                        }
                       </div>
                     }
                     @if (heat.isStepUpBoundary) {

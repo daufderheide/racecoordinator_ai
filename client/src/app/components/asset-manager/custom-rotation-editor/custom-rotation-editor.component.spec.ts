@@ -3155,6 +3155,67 @@ describe("CustomRotationEditorComponent", () => {
       expect(firstChip.classList.contains("hl")).toBeTrue();
     });
 
+    it("should collapse and expand all sit-out sections via the global toggle and per-heat toggle", () => {
+      component.selectRotation(1);
+      component.addHeat(component.internalRotations[1]);
+      fixture.detectChanges();
+
+      const toggleAllBtn = fixture.nativeElement.querySelector(
+        "app-heats-filter-bar #toggle-all-sitouts-btn",
+      ) as HTMLButtonElement;
+      expect(toggleAllBtn).toBeTruthy();
+      expect(toggleAllBtn.getAttribute("aria-label")).toBe(
+        "RD_COLLAPSE_ALL_SIT_OUTS",
+      );
+      expect(toggleAllBtn.getAttribute("aria-expanded")).toBe("true");
+      expect(toggleAllBtn.textContent).toContain("unfold_less");
+      expect(toggleAllBtn.textContent).toContain("RD_COLLAPSE_ALL_SIT_OUTS");
+      expect(fixture.nativeElement.querySelectorAll(".sits-out").length).toBe(
+        2,
+      );
+
+      toggleAllBtn.click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll(".sits-out").length).toBe(
+        0,
+      );
+      expect(
+        fixture.nativeElement.querySelectorAll(".sits-out-row.is-collapsed")
+          .length,
+      ).toBe(2);
+      expect(toggleAllBtn.getAttribute("aria-label")).toBe(
+        "RD_EXPAND_ALL_SIT_OUTS",
+      );
+      expect(toggleAllBtn.getAttribute("aria-expanded")).toBe("false");
+      expect(toggleAllBtn.textContent).toContain("unfold_more");
+
+      // Expand one heat individually
+      const firstToggle = fixture.nativeElement.querySelector(
+        ".sits-out-toggle",
+      ) as HTMLButtonElement;
+      firstToggle.click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll(".sits-out").length).toBe(
+        1,
+      );
+      expect(toggleAllBtn.getAttribute("aria-label")).toBe(
+        "RD_COLLAPSE_ALL_SIT_OUTS",
+      );
+      expect(toggleAllBtn.getAttribute("aria-expanded")).toBe("true");
+
+      // Collapse all again, then expand all
+      toggleAllBtn.click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll(".sits-out").length).toBe(
+        0,
+      );
+      toggleAllBtn.click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll(".sits-out").length).toBe(
+        2,
+      );
+    });
+
     it("should place a sit-out driver dragged into the heat grid as if from the drivers list", () => {
       const rot = component.internalRotations[1];
       component.selectRotation(1);

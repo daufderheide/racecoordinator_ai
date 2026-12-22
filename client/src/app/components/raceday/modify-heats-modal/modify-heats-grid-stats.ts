@@ -36,9 +36,14 @@ export function sitsOut(
   return participants.filter((p) => !inHeat.has(participantKey(p)));
 }
 
+/** How a participant's count in one lane compares with what an even spread needs. */
+export type LaneBalanceLevel = "low" | "ok" | "high";
+
 export interface LaneBalanceRow {
   participant: RaceParticipant;
   counts: number[];
+  levels: LaneBalanceLevel[];
+  even: boolean;
 }
 
 /** How many heats each participant runs in each lane. */
@@ -46,7 +51,7 @@ export function laneBalance(
   heats: Heat[],
   participants: RaceParticipant[],
   laneCount: number,
-): { rows: LaneBalanceRow[]; even: boolean } {
+): { rows: LaneBalanceRow[]; even: boolean; uneven: number } {
   const rows = participants.map((participant) => {
     const key = participantKey(participant);
     const counts = Array.from({ length: laneCount }, () => 0);
@@ -62,24 +67,42 @@ export function laneBalance(
         }
       }
     }
-    return { participant, counts };
+    const total = counts.reduce((a, b) => a + b, 0);
+    const expected = Math.max(1, Math.round(total / Math.max(1, laneCount)));
+    const even =
+      counts.length > 0 &&
+      counts[0] > 0 &&
+      counts.every((c) => c === counts[0]);
+    const levels = counts.map(
+      (c): LaneBalanceLevel =>
+        c < expected ? "low" : c > expected ? "high" : "ok",
+    );
+    return { participant, counts, levels, even };
   });
-  const values = rows.flatMap((r) => r.counts);
-  const even = values.length > 0 && values.every((v) => v === values[0]);
-  return { rows, even };
+  const uneven = rows.filter((r) => !r.even).length;
+  const even = rows.length > 0 && laneCount > 0 && uneven === 0;
+  return { rows, even, uneven };
 }
 
-/** Per participant: for every heat whether they race it. */
+/** Per participant: for every heat whether they race it and longest wait between races. */
 export function restPattern(
   heats: Heat[],
   participants: RaceParticipant[],
-): { participant: RaceParticipant; races: boolean[] }[] {
+): { participant: RaceParticipant; races: boolean[]; longestWait: number }[] {
   const perHeat = heats.map(
     (h) => new Set(heatParticipants(h).map(participantKey)),
   );
   return participants.map((participant) => {
     const key = participantKey(participant);
-    return { participant, races: perHeat.map((set) => set.has(key)) };
+    const races = perHeat.map((set) => set.has(key));
+    let longestWait = 0;
+    let last = -1;
+    races.forEach((raced, i) => {
+      if (!raced) return;
+      if (last >= 0) longestWait = Math.max(longestWait, i - last - 1);
+      last = i;
+    });
+    return { participant, races, longestWait };
   });
 }
 

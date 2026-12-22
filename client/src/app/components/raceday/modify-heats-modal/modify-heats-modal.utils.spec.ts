@@ -24,6 +24,7 @@ import {
   getParticipantKey,
   getParticipantName,
   getParticipantNickname,
+  getParticipantPoolMeta,
   HeatCardBounds,
   inferBoundariesFromDrivers,
   isHardValidationError,
@@ -1191,6 +1192,37 @@ describe("modify-heats-modal.utils", () => {
 
       expect(getParticipantNickname(teamParticipant)).toBe("Team Alpha");
       expect(getParticipantNickname(stepUp)).toBe("Step-Up 2");
+    });
+  });
+
+  describe("getParticipantPoolMeta", () => {
+    it("should return driver name for drivers and team driver count for teams", () => {
+      const mockTs = { translate: (k: string) => k } as any;
+      const driverParticipant = createParticipantFromDriver(
+        new Driver("d1", "Charlie", "Speedy"),
+      );
+      const team = new Team("t1", "Team Alpha", "av.png", ["d1", "d2"]);
+      const teamParticipant = new RaceParticipant(
+        "rp_t1",
+        new Driver("d1", "Charlie", "Speedy"),
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        100,
+        0,
+        0,
+        team,
+      );
+
+      expect(getParticipantPoolMeta(driverParticipant, mockTs)).toBe("Charlie");
+      expect(getParticipantPoolMeta(teamParticipant, mockTs)).toBe(
+        "2 RDS_TEAM_DRIVERS",
+      );
     });
   });
 });

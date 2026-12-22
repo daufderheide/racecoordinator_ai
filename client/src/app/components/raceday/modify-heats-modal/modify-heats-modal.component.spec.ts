@@ -27,6 +27,11 @@ import { RaceConnectionService } from "@app/services/race-connection.service";
 import { TranslationService } from "@app/services/translation.service";
 import { provideMockAuthService } from "@app/testing/mock-auth.service";
 
+import {
+  MODIFY_HEATS_AVAILABLE_COLLAPSED_KEY,
+  MODIFY_HEATS_RACING_COLLAPSED_KEY,
+  MODIFY_HEATS_SIT_OUTS_STATE_KEY,
+} from "./modify-heats-expanders.helper";
 import { ModifyHeatsModalComponent } from "./modify-heats-modal.component";
 import {
   createParticipantFromDriver,
@@ -41,7 +46,14 @@ describe("ModifyHeatsModalComponent", () => {
   let mockValidationService: any;
   let mockRaceConnectionService: any;
 
+  const clearStoredExpanderState = () => {
+    localStorage.removeItem(MODIFY_HEATS_RACING_COLLAPSED_KEY);
+    localStorage.removeItem(MODIFY_HEATS_AVAILABLE_COLLAPSED_KEY);
+    localStorage.removeItem(MODIFY_HEATS_SIT_OUTS_STATE_KEY);
+  };
+
   beforeEach(async () => {
+    clearStoredExpanderState();
     mockDataService = jasmine.createSpyObj("DataService", [
       "getDrivers",
       "getTeams",
@@ -122,6 +134,10 @@ describe("ModifyHeatsModalComponent", () => {
     const track = createMockTrack();
     fixture.componentRef.setInput("trackInput", track);
     fixture.componentRef.setInput("raceInput", createMockRace(track, true));
+  });
+
+  afterEach(() => {
+    clearStoredExpanderState();
   });
 
   const createMockRace = (track: Track, groupEnabled: boolean = false) => {
@@ -866,7 +882,7 @@ describe("ModifyHeatsModalComponent", () => {
       expect(component["getCustomGroupName"](2)).toBe("");
     });
 
-    it("should render group badge with title attribute in driver meta when participant is in a group", () => {
+    it("should render group badge stacked above the car selector without truncating", () => {
       if (component.race()) {
         (component.race() as any).group_options = {
           enabled: true,
@@ -874,17 +890,78 @@ describe("ModifyHeatsModalComponent", () => {
         };
       }
       component["driverPool"] = [p1];
+      component["cars"].allCars = [{ entity_id: "c1", name: "Car 1" } as any];
       fixture.detectChanges();
-      const metaEl = fixture.nativeElement.querySelector(
-        ".driver-pool .driver-meta",
-      );
-      expect(metaEl).toBeTruthy();
-      const metaText = metaEl.querySelector(".driver-meta-text");
+      const itemEl = fixture.nativeElement.querySelector(
+        ".driver-pool .driver-item",
+      ) as HTMLElement;
+      expect(itemEl).toBeTruthy();
+      const metaText = itemEl.querySelector(".driver-meta .driver-meta-text");
       expect(metaText).toBeTruthy();
-      const groupBadge = metaEl.querySelector(".driver-group-badge");
+      expect(
+        itemEl.querySelector(".driver-meta .driver-group-badge"),
+      ).toBeNull();
+
+      const asideEl = itemEl.querySelector(".driver-item-aside") as HTMLElement;
+      expect(asideEl).toBeTruthy();
+      const groupBadge = asideEl.querySelector(
+        ".driver-group-badge",
+      ) as HTMLElement;
+      const carBtn = asideEl.querySelector(".car-pick-btn") as HTMLElement;
       expect(groupBadge).toBeTruthy();
+      expect(carBtn).toBeTruthy();
       expect(groupBadge.getAttribute("title")).toBe("Novice Group");
-      expect(groupBadge.textContent.trim()).toBe("Novice Group");
+      expect(groupBadge.textContent?.trim()).toBe("Novice Group");
+      expect(getComputedStyle(asideEl).flexDirection).toBe("column");
+      expect(getComputedStyle(groupBadge).textOverflow).not.toBe("ellipsis");
+      expect(groupBadge.getBoundingClientRect().top).toBeLessThan(
+        carBtn.getBoundingClientRect().top,
+      );
+    });
+
+    it("should keep Available header label untruncated and action icons within the section container frame", () => {
+      mockTranslationService.translate.and.callFake((key: string) =>
+        key === "RDS_SECTION_AVAILABLE" ? "Available" : key,
+      );
+      const track = createMockTrack();
+      const p1 = createParticipantFromDriver(
+        new Driver("d1", "Charlie", "Speedy"),
+      );
+      const h1 = new Heat(
+        "h1",
+        1,
+        [new DriverHeatData("dhd1", p1, 0)],
+        [],
+        false,
+      );
+      fixture.componentRef.setInput("trackInput", track);
+      fixture.componentRef.setInput("heatsInput", [h1]);
+      fixture.componentRef.setInput("participantsInput", [p1]);
+      component.ngOnInit();
+      component["databaseDrivers"] = Array.from(
+        { length: 20 },
+        (_, i) => new Driver(`dd${i}`, `Driver ${i}`, `Nick ${i}`),
+      );
+      component["databaseTeams"] = Array.from(
+        { length: 10 },
+        (_, i) => new Team(`dt${i}`, `Team ${i}`, undefined, []),
+      );
+      fixture.detectChanges();
+
+      const driversBtn = fixture.nativeElement.querySelector(
+        ".editor-panel .drivers-pill",
+      ) as HTMLElement;
+      const availableSection = driversBtn?.closest(
+        ".driver-pool-section",
+      ) as HTMLElement;
+      const heading = availableSection?.querySelector("h3") as HTMLElement;
+      expect(availableSection).toBeTruthy();
+      expect(driversBtn).toBeTruthy();
+      expect(heading).toBeTruthy();
+      expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth + 1);
+      expect(driversBtn.getBoundingClientRect().right).toBeLessThanOrEqual(
+        availableSection.getBoundingClientRect().right,
+      );
     });
 
     it("should allow valid sequential group change", () => {
@@ -1370,6 +1447,90 @@ describe("ModifyHeatsModalComponent", () => {
 
       // Verification: the racing pool height must be significantly larger when available drivers is collapsed
       expect(heightCollapsed).toBeGreaterThan(heightExpanded);
+    });
+
+    it("should collapse and expand the racing drivers list when its header is clicked", () => {
+      component["isRacingDriversCollapsed"] = false;
+      component["isAvailableDriversCollapsed"] = false;
+      fixture.detectChanges();
+
+      const poolSections = fixture.nativeElement.querySelectorAll(
+        ".driver-pool-section",
+      );
+      const racingSection = poolSections[0] as HTMLElement;
+      const availableSection = poolSections[1] as HTMLElement;
+      const racingHeader = racingSection.querySelector(
+        ".section-header.clickable",
+      ) as HTMLElement;
+      expect(racingHeader).toBeTruthy();
+
+      const availableHeightExpanded = availableSection.offsetHeight;
+
+      racingHeader.click();
+      fixture.detectChanges();
+
+      expect(component["isRacingDriversCollapsed"]).toBeTrue();
+      expect(racingSection.classList.contains("collapsed")).toBeTrue();
+      expect(availableSection.offsetHeight).toBeGreaterThan(
+        availableHeightExpanded,
+      );
+
+      racingHeader.click();
+      fixture.detectChanges();
+      expect(component["isRacingDriversCollapsed"]).toBeFalse();
+      expect(racingSection.classList.contains("collapsed")).toBeFalse();
+    });
+
+    it("should display nickname prominently followed by driver name in racing and available lists", () => {
+      fixture.detectChanges();
+      const d1 = new Driver("d1", "Charlie", "Speedy");
+      const d2 = new Driver("d2", "Alice", "");
+      const d3 = new Driver("d3", "Bob", "Drift King");
+      const team = new Team("t1", "Team Alpha", undefined, ["d1", "d2"]);
+
+      component["driverPool"] = [createParticipantFromDriver(d1)];
+      component["databaseParticipants"] = [d2, d3, team];
+      fixture.detectChanges();
+
+      const racingName = fixture.nativeElement.querySelector(
+        "#driver-pool .driver-item .driver-name-text",
+      ) as HTMLElement;
+      const racingMeta = fixture.nativeElement.querySelector(
+        "#driver-pool .driver-item .driver-meta-text",
+      ) as HTMLElement;
+      expect(racingName.textContent?.trim()).toBe("Speedy");
+      expect(racingMeta.textContent?.trim()).toBe("Charlie");
+
+      const availItems = Array.from(
+        fixture.nativeElement.querySelectorAll(
+          "#database-drivers .driver-item",
+        ),
+      ) as HTMLElement[];
+      expect(availItems.length).toBe(3);
+
+      // Driver without nickname falls back to name
+      expect(
+        availItems[0].querySelector(".driver-name")?.textContent?.trim(),
+      ).toBe("Alice");
+      expect(
+        availItems[0].querySelector(".driver-meta")?.textContent?.trim(),
+      ).toBe("Alice");
+
+      // Driver with nickname shows nickname prominently, then name
+      expect(
+        availItems[1].querySelector(".driver-name")?.textContent?.trim(),
+      ).toBe("Drift King");
+      expect(
+        availItems[1].querySelector(".driver-meta")?.textContent?.trim(),
+      ).toBe("Bob");
+
+      // Team keeps team name + driver count
+      expect(
+        availItems[2].querySelector(".driver-name")?.textContent?.trim(),
+      ).toBe("Team Alpha");
+      expect(
+        availItems[2].querySelector(".driver-meta")?.textContent?.trim(),
+      ).toContain("RDS_TEAM_DRIVERS");
     });
   });
 
@@ -2354,16 +2515,15 @@ describe("ModifyHeatsModalComponent", () => {
       expect(component.getOriginalHeatDisplay(unknownHeat)).toBe("--");
     });
 
-    it("should render original heat tag under the title bar in the DOM", () => {
+    it("should hide redundant original heat tag when heat matches its original number", () => {
+      expect(
+        component.shouldShowOriginalHeatTag(component["localHeats"][0]),
+      ).toBeFalse();
+      expect(
+        component.shouldShowOriginalHeatTag(component["localHeats"][1]),
+      ).toBeFalse();
       const tags = fixture.debugElement.queryAll(By.css(".original-heat-tag"));
-      expect(tags.length).toBe(2);
-
-      const label = tags[0].query(By.css(".original-heat-label"));
-      const val = tags[0].query(By.css(".original-heat-value"));
-
-      expect(label.nativeElement.textContent).toContain("RD_ORIGINAL_HEAT:");
-      expect(val.nativeElement.textContent.trim()).toBe("1");
-      expect(val.nativeElement.classList.contains("is-new")).toBeFalse();
+      expect(tags.length).toBe(0);
     });
 
     it("should render '--' with is-new class for newly added heat in the DOM", () => {
@@ -2371,11 +2531,12 @@ describe("ModifyHeatsModalComponent", () => {
       fixture.detectChanges();
 
       const tags = fixture.debugElement.queryAll(By.css(".original-heat-tag"));
-      expect(tags.length).toBe(3);
+      expect(tags.length).toBe(1);
 
-      const newHeatVal = tags[2].query(By.css(".original-heat-value"));
-      expect(newHeatVal.nativeElement.textContent.trim()).toBe("--");
-      expect(newHeatVal.nativeElement.classList.contains("is-new")).toBeTrue();
+      const newTagEl = tags[0].nativeElement as HTMLElement;
+      expect(newTagEl.getAttribute("data-original-heat")).toBe("--");
+      expect(newTagEl.textContent?.trim()).toBe("· #--");
+      expect(newTagEl.classList.contains("is-new")).toBeTrue();
     });
 
     it("should preserve original heat numbers after swapping heats", () => {
@@ -2402,16 +2563,12 @@ describe("ModifyHeatsModalComponent", () => {
       );
 
       const tags = fixture.debugElement.queryAll(By.css(".original-heat-tag"));
-      expect(
-        tags[0]
-          .query(By.css(".original-heat-value"))
-          .nativeElement.textContent.trim(),
-      ).toBe("2");
-      expect(
-        tags[1]
-          .query(By.css(".original-heat-value"))
-          .nativeElement.textContent.trim(),
-      ).toBe("1");
+      expect(tags[0].nativeElement.getAttribute("data-original-heat")).toBe(
+        "2",
+      );
+      expect(tags[1].nativeElement.getAttribute("data-original-heat")).toBe(
+        "1",
+      );
     });
 
     it("should reset originalHeatNumber on regenerate heats", () => {
@@ -3029,10 +3186,10 @@ describe("ModifyHeatsModalComponent", () => {
         expect(component["hasUnsavedChanges"]).toBeTrue();
       });
 
-      it("should render group select in heat header when groups enabled", () => {
+      it("should render group select in heat actions when groups enabled", () => {
         fixture.detectChanges();
         const headerGroupContainer = fixture.nativeElement.querySelector(
-          ".heat-header .header-group-container",
+          ".heat-acts .header-group-container",
         );
         expect(headerGroupContainer).toBeTruthy();
         const select = headerGroupContainer.querySelector("app-custom-select");
@@ -3689,6 +3846,23 @@ describe("ModifyHeatsModalComponent", () => {
         const cards = fixture.nativeElement.querySelectorAll(".heat-card");
         expect(cards.length).toBe(2);
 
+        // Sit-out sections default to closed
+        expect(
+          fixture.nativeElement.querySelectorAll(".heat-sits-out.is-collapsed")
+            .length,
+        ).toBe(2);
+        expect(
+          fixture.nativeElement.querySelectorAll(".heat-sits-out-list").length,
+        ).toBe(0);
+
+        // Expand all sit-out sections via the filter bar toggle
+        const toggleAllBtn = fixture.nativeElement.querySelector(
+          "app-heats-filter-bar #toggle-all-sitouts-btn",
+        ) as HTMLButtonElement;
+        expect(toggleAllBtn).toBeTruthy();
+        toggleAllBtn.click();
+        fixture.detectChanges();
+
         const h1SitOuts = cards[0].querySelector(".heat-sits-out");
         expect(h1SitOuts).toBeTruthy();
         expect(
@@ -3753,6 +3927,379 @@ describe("ModifyHeatsModalComponent", () => {
         expect(
           fixture.nativeElement.querySelector(".heat-card .heat-sits-out"),
         ).toBeNull();
+        expect(
+          fixture.nativeElement.querySelector("#toggle-all-sitouts-btn"),
+        ).toBeNull();
+      });
+
+      it("should collapse and expand all sit-out sections via the global toggle and individual heat toggles", () => {
+        const track = createMockTrack();
+        const p1 = createParticipantFromDriver(
+          new Driver("d1", "Charlie", "Speedy"),
+        );
+        const p2 = createParticipantFromDriver(
+          new Driver("d2", "Dave", "Noob"),
+        );
+        const p3 = createParticipantFromDriver(
+          new Driver("d3", "Alice", "Ace"),
+        );
+        const h1 = new Heat(
+          "h1",
+          1,
+          [
+            new DriverHeatData("dhd1", p1, 0),
+            new DriverHeatData("dhd2", p2, 1),
+          ],
+          [],
+          false,
+        );
+        const h2 = new Heat(
+          "h2",
+          2,
+          [
+            new DriverHeatData("dhd3", p1, 0),
+            new DriverHeatData("dhd4", p3, 1),
+          ],
+          [],
+          false,
+        );
+
+        fixture.componentRef.setInput("trackInput", track);
+        fixture.componentRef.setInput("heatsInput", [h1, h2]);
+        fixture.componentRef.setInput("participantsInput", [p1, p2, p3]);
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        const toggleAllBtn = fixture.nativeElement.querySelector(
+          "app-heats-filter-bar #toggle-all-sitouts-btn",
+        ) as HTMLButtonElement;
+        expect(toggleAllBtn).toBeTruthy();
+        // Starts collapsed by default
+        expect(toggleAllBtn.getAttribute("aria-label")).toBe(
+          "RD_EXPAND_ALL_SIT_OUTS",
+        );
+        expect(toggleAllBtn.getAttribute("aria-expanded")).toBe("false");
+        expect(toggleAllBtn.textContent).toContain("unfold_more");
+        expect(toggleAllBtn.textContent).toContain("RD_EXPAND_ALL_SIT_OUTS");
+        expect(
+          fixture.nativeElement.querySelectorAll(".heat-sits-out-list").length,
+        ).toBe(0);
+        expect(
+          fixture.nativeElement.querySelectorAll(".heat-sits-out.is-collapsed")
+            .length,
+        ).toBe(2);
+
+        // Expand all sit-out sections
+        toggleAllBtn.click();
+        fixture.detectChanges();
+        expect(
+          fixture.nativeElement.querySelectorAll(".heat-sits-out-list").length,
+        ).toBe(2);
+        expect(
+          fixture.nativeElement.querySelectorAll(".heat-sits-out.is-collapsed")
+            .length,
+        ).toBe(0);
+        expect(toggleAllBtn.getAttribute("aria-label")).toBe(
+          "RD_COLLAPSE_ALL_SIT_OUTS",
+        );
+        expect(toggleAllBtn.getAttribute("aria-expanded")).toBe("true");
+        expect(toggleAllBtn.textContent).toContain("unfold_less");
+
+        // Collapse a single heat sit-out section individually
+        const firstHeatToggle = fixture.nativeElement.querySelector(
+          ".heat-sits-out-toggle",
+        ) as HTMLButtonElement;
+        firstHeatToggle.click();
+        fixture.detectChanges();
+        expect(
+          fixture.nativeElement.querySelectorAll(".heat-sits-out-list").length,
+        ).toBe(1);
+        expect(toggleAllBtn.getAttribute("aria-label")).toBe(
+          "RD_COLLAPSE_ALL_SIT_OUTS",
+        );
+        expect(toggleAllBtn.getAttribute("aria-expanded")).toBe("true");
+
+        // Collapse the remaining heat individually -> all are collapsed
+        const secondHeatToggle = fixture.nativeElement.querySelectorAll(
+          ".heat-sits-out-toggle",
+        )[1] as HTMLButtonElement;
+        secondHeatToggle.click();
+        fixture.detectChanges();
+        expect(
+          fixture.nativeElement.querySelectorAll(".heat-sits-out-list").length,
+        ).toBe(0);
+        expect(toggleAllBtn.getAttribute("aria-expanded")).toBe("false");
+      });
+
+      it("should persist Racing, Available, and sit-out expander states across re-opens", () => {
+        const track = createMockTrack();
+        const p1 = createParticipantFromDriver(
+          new Driver("d1", "Charlie", "Speedy"),
+        );
+        const p2 = createParticipantFromDriver(
+          new Driver("d2", "Dave", "Noob"),
+        );
+        const p3 = createParticipantFromDriver(
+          new Driver("d3", "Alice", "Ace"),
+        );
+        const h1 = new Heat(
+          "h1",
+          1,
+          [
+            new DriverHeatData("dhd1", p1, 0),
+            new DriverHeatData("dhd2", p2, 1),
+          ],
+          [],
+          false,
+        );
+        const h2 = new Heat(
+          "h2",
+          2,
+          [
+            new DriverHeatData("dhd3", p1, 0),
+            new DriverHeatData("dhd4", p3, 1),
+          ],
+          [],
+          false,
+        );
+
+        fixture.componentRef.setInput("trackInput", track);
+        fixture.componentRef.setInput("heatsInput", [h1, h2]);
+        fixture.componentRef.setInput("participantsInput", [p1, p2, p3]);
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        component["toggleRacingDrivers"]();
+        component["toggleAvailableDrivers"]();
+        // Expand only Heat 1's sit-out section while leaving Heat 2 closed
+        (
+          fixture.nativeElement.querySelector(
+            ".heat-sits-out-toggle",
+          ) as HTMLButtonElement
+        ).click();
+        fixture.detectChanges();
+
+        // Simulate closing and re-opening Modify Heats
+        const reopenedFixture = TestBed.createComponent(
+          ModifyHeatsModalComponent,
+        );
+        const reopenedComponent = reopenedFixture.componentInstance;
+        reopenedFixture.componentRef.setInput("trackInput", track);
+        reopenedFixture.componentRef.setInput(
+          "raceInput",
+          createMockRace(track, true),
+        );
+        reopenedFixture.componentRef.setInput("heatsInput", [h1, h2]);
+        reopenedFixture.componentRef.setInput("participantsInput", [
+          p1,
+          p2,
+          p3,
+        ]);
+        reopenedComponent.ngOnInit();
+        reopenedFixture.detectChanges();
+
+        expect(reopenedComponent["isRacingDriversCollapsed"]).toBeTrue();
+        expect(reopenedComponent["isAvailableDriversCollapsed"]).toBeTrue();
+        const sitOutRows =
+          reopenedFixture.nativeElement.querySelectorAll(".heat-sits-out");
+        expect(sitOutRows.length).toBe(2);
+        expect(sitOutRows[0].classList.contains("is-collapsed")).toBeFalse();
+        expect(sitOutRows[1].classList.contains("is-collapsed")).toBeTrue();
+      });
+    });
+
+    describe("Rotation-editor grid parity (nicknames, lane balance levels, rest strips)", () => {
+      it("should display driver nicknames in heat lane cells, lane balance, and rest panels with 3-level balance status", () => {
+        const track = createMockTrack();
+        const p1 = createParticipantFromDriver(
+          new Driver("d1", "Charlie", "Speedy"),
+        );
+        const p2 = createParticipantFromDriver(
+          new Driver("d2", "Dave", "Noob"),
+        );
+        const h1 = new Heat(
+          "h1",
+          1,
+          [
+            new DriverHeatData("dhd1", p1, 0),
+            new DriverHeatData("dhd2", p2, 1),
+          ],
+          [],
+          false,
+        );
+        const h2 = new Heat(
+          "h2",
+          2,
+          [
+            new DriverHeatData("dhd3", p2, 0),
+            new DriverHeatData("dhd4", p1, 1),
+          ],
+          [],
+          false,
+        );
+
+        fixture.componentRef.setInput("trackInput", track);
+        fixture.componentRef.setInput("heatsInput", [h1, h2]);
+        fixture.componentRef.setInput("participantsInput", [p1, p2]);
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        // Heat grid lane cells show driver nickname with colored lane dots instead of avatars
+        const laneItems = Array.from(
+          fixture.nativeElement.querySelectorAll(
+            ".heats-grid .heat-card .driver-item.populated",
+          ),
+        ) as HTMLElement[];
+        expect(
+          laneItems.every((item) => item.querySelector(".lane-dot") !== null),
+        ).toBeTrue();
+        expect(
+          laneItems.every(
+            (item) => item.querySelector(".driver-avatar") === null,
+          ),
+        ).toBeTrue();
+        const laneNames = laneItems.map((el) =>
+          el.querySelector(".driver-name-text")?.textContent?.trim(),
+        );
+        expect(laneNames).toEqual(["Speedy", "Noob", "Noob", "Speedy"]);
+
+        // Group bar and right-hand heat actions are rendered per heat row
+        expect(
+          fixture.nativeElement.querySelectorAll(".heat-card .grp-bar").length,
+        ).toBe(2);
+        expect(
+          fixture.nativeElement.querySelectorAll(".heat-card .heat-acts")
+            .length,
+        ).toBe(2);
+
+        // Each driver cell fills the full lane column and centers its name
+        const firstRow = fixture.nativeElement.querySelector(
+          ".heats-grid .heat-card .heat-row",
+        ) as HTMLElement;
+        const headerLanes = Array.from(
+          fixture.nativeElement.querySelectorAll(".heat-grid-head .hgh-lane"),
+        ) as HTMLElement[];
+        const rowLaneContainers = Array.from(
+          firstRow.querySelectorAll(".lane-row"),
+        ) as HTMLElement[];
+        expect(rowLaneContainers.length).toBe(headerLanes.length);
+        rowLaneContainers.forEach((laneRowEl, idx) => {
+          const cellEl = laneRowEl.querySelector(".lane-cell") as HTMLElement;
+          const driverItemEl = laneRowEl.querySelector(
+            ".driver-item",
+          ) as HTMLElement;
+          const rowRect = laneRowEl.getBoundingClientRect();
+          const cellRect = cellEl.getBoundingClientRect();
+          const itemRect = driverItemEl.getBoundingClientRect();
+          const headRect = headerLanes[idx].getBoundingClientRect();
+          expect(Math.abs(cellRect.width - rowRect.width)).toBeLessThanOrEqual(
+            1,
+          );
+          expect(Math.abs(itemRect.width - rowRect.width)).toBeLessThanOrEqual(
+            1,
+          );
+          expect(Math.abs(itemRect.width - headRect.width)).toBeLessThanOrEqual(
+            1,
+          );
+          expect(getComputedStyle(driverItemEl).justifyContent).toBe("center");
+        });
+
+        // Lane balance shows driver nicknames, 3-level ok cells, and RE_ROT_BALANCE_OK
+        const balanceEl = fixture.nativeElement.querySelector(
+          "#mh-lane-balance",
+        ) as HTMLElement;
+        expect(
+          balanceEl.querySelector(".mh-balance-state")?.textContent,
+        ).toContain("RE_ROT_BALANCE_OK");
+        const balanceNames = Array.from(
+          balanceEl.querySelectorAll(".mh-name"),
+        ).map((el) => (el as HTMLElement).textContent?.trim());
+        expect(balanceNames).toEqual(["Speedy", "Noob"]);
+        expect(balanceEl.querySelectorAll(".mh-count.mx-ok").length).toBe(4);
+
+        // Rest panel shows driver nicknames and RE_ROT_LONGEST_WAIT title
+        const restEl = fixture.nativeElement.querySelector(
+          "#mh-rest",
+        ) as HTMLElement;
+        const restNames = Array.from(restEl.querySelectorAll(".mh-name")).map(
+          (el) => (el as HTMLElement).textContent?.trim(),
+        );
+        expect(restNames).toEqual(["Speedy", "Noob"]);
+        expect(
+          restEl.querySelector(".mh-rest-bar")?.getAttribute("title"),
+        ).toBe("RE_ROT_LONGEST_WAIT");
+      });
+
+      it("should show RE_ROT_BALANCE_BAD, low/high balance cells, and preserve started heat lock", () => {
+        const track = createMockTrack();
+        const p1 = createParticipantFromDriver(
+          new Driver("d1", "Charlie", "Speedy"),
+        );
+        const p2 = createParticipantFromDriver(
+          new Driver("d2", "Dave", "Noob"),
+        );
+        const h1 = new Heat(
+          "h1",
+          1,
+          [
+            new DriverHeatData("dhd1", p1, 0),
+            new DriverHeatData("dhd2", p2, 1),
+          ],
+          [],
+          false,
+        );
+        const h2 = new Heat(
+          "h2",
+          2,
+          [new DriverHeatData("dhd3", p1, 0)],
+          [],
+          false,
+        );
+        const h3 = new Heat(
+          "h3",
+          3,
+          [new DriverHeatData("dhd4", p1, 0)],
+          [],
+          false,
+        );
+
+        fixture.componentRef.setInput("trackInput", track);
+        fixture.componentRef.setInput("heatsInput", [h1, h2, h3]);
+        fixture.componentRef.setInput("participantsInput", [p1, p2]);
+        fixture.componentRef.setInput("currentHeatNumberInput", 2);
+        fixture.componentRef.setInput("raceStateInput", RaceState.RACING);
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        const balanceEl = fixture.nativeElement.querySelector(
+          "#mh-lane-balance",
+        ) as HTMLElement;
+        expect(
+          balanceEl.querySelector(".mh-balance-state")?.textContent,
+        ).toContain("RE_ROT_BALANCE_BAD");
+        expect(mockTranslationService.translate).toHaveBeenCalledWith(
+          "RE_ROT_BALANCE_BAD",
+          { count: 2 },
+        );
+        expect(balanceEl.querySelector(".mh-count.mx-high")).toBeTruthy();
+        expect(balanceEl.querySelector(".mh-count.mx-low")).toBeTruthy();
+
+        // Started heats remain locked
+        const cards = fixture.nativeElement.querySelectorAll(".heat-card");
+        expect(cards[0].classList.contains("started")).toBeTrue();
+        expect(cards[1].classList.contains("started")).toBeTrue();
+        expect(cards[2].classList.contains("started")).toBeFalse();
+        expect(cards[0].querySelector(".lock-icon")).toBeTruthy();
+        expect(cards[2].querySelector(".btn-remove")).toBeTruthy();
+
+        // Rest panel marks blocks in started heats as done
+        const firstRestBar = fixture.nativeElement.querySelector(
+          "#mh-rest .mh-rest-bar",
+        ) as HTMLElement;
+        const blocks = firstRestBar.querySelectorAll("i");
+        expect(blocks[0].classList.contains("done")).toBeTrue();
+        expect(blocks[1].classList.contains("done")).toBeTrue();
+        expect(blocks[2].classList.contains("done")).toBeFalse();
       });
     });
   });

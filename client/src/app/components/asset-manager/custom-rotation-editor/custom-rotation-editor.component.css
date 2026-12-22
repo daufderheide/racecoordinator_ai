@@ -884,6 +884,12 @@
   background: rgba(56, 189, 248, 0.18);
 }
 
+.rot-btn.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
 .rot-btn .material-icons {
   font-size: 18px;
 }
@@ -1096,10 +1102,32 @@
 
 .sits-out-row {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
+  align-items: flex-start;
+  gap: 8px;
   padding: 0 10px 7px 26px;
+}
+
+.sits-out-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px 2px 2px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.sits-out-toggle:hover {
+  background: rgba(56, 189, 248, 0.12);
+  color: #e2e8f0;
+}
+
+.sits-out-toggle .sitout-chevron {
+  font-size: 16px;
 }
 
 .sits-out-label {
@@ -1107,11 +1135,14 @@
   font-weight: 600;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-  color: #94a3b8;
+  color: inherit;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .sits-out {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 4px;

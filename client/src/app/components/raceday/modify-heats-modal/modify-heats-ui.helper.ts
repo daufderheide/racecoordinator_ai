@@ -1,6 +1,10 @@
 import { CdkDrag, CdkDragDrop, CdkDropList } from "@angular/cdk/drag-drop";
 import { ChangeDetectorRef } from "@angular/core";
 import { DomSanitizer, SafeStyle } from "@angular/platform-browser";
+import {
+  getHeatDividerInfo,
+  HeatDividerInfo,
+} from "@app/components/shared/heats-filter-bar/heats-filter.utils";
 import { DriverConverter } from "@app/converters/driver.converter";
 import { HeatConverter } from "@app/converters/heat.converter";
 import { TeamConverter } from "@app/converters/team.converter";
@@ -13,6 +17,7 @@ import { IHeat, IRaceParticipant } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
 import { TranslationService } from "@app/services/translation.service";
+import { TeammateUtils } from "@app/utils/teammate.utils";
 
 import {
   allocateHighlightColor,
@@ -903,3 +908,39 @@ export function buildSavePayload(
 }
 
 export { convertParticipantsToProto } from "./modify-heats-modal.utils";
+
+export function getModifyHeatsDivider(
+  filteredHeats: Heat[],
+  index: number,
+  isStepUpEnabled: boolean,
+  hasGroupFilter: boolean,
+  translationService: TranslationService,
+  race: Race | undefined,
+  showStepDividers: boolean,
+  showGroupDividers: boolean,
+): HeatDividerInfo | null {
+  if (!showGroupDividers && !showStepDividers) return null;
+  return getHeatDividerInfo(
+    filteredHeats,
+    index,
+    isStepUpEnabled,
+    hasGroupFilter,
+    translationService,
+    (grpIdx) => getCustomGroupName(race, grpIdx),
+    showStepDividers,
+    showGroupDividers,
+  );
+}
+
+export function getParticipantDriverStats(
+  hd: DriverHeatData,
+  driverId: string,
+  heats: Heat[],
+  translationService: TranslationService,
+): string {
+  return TeammateUtils.getDriverStats(hd, driverId, heats, {
+    heatAbbr: translationService.translate("RD_STATS_HEAT_ABBR"),
+    lapAbbr: translationService.translate("RD_STATS_LAP_ABBR"),
+    totalAbbr: translationService.translate("RD_STATS_TOTAL_ABBR"),
+  });
+}

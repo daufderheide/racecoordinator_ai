@@ -1015,6 +1015,22 @@
   font-size: 16px;
 }
 
+.driver-item-aside {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+}
+
+.driver-item-badges {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
 .driver-group-badge {
   font-size: 0.65rem;
   font-weight: 600;
@@ -1024,11 +1040,7 @@
   color: #38bdf8;
   border: 1px solid rgba(56, 189, 248, 0.35);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-  flex: 0 1 auto;
-  max-width: 100%;
+  flex-shrink: 0;
 }
 
 .driver-step-badge {
@@ -1365,9 +1377,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  margin-left: 2px;
+  width: 24px;
+  height: 22px;
   padding: 0;
   color: #64748b;
   background: transparent;

@@ -270,6 +270,17 @@ export function getParticipantMeta(
   return p.driver.nickname || p.driver.name;
 }
 
+/** Secondary line for a participant in the Racing pool when nickname is prominent. */
+export function getParticipantPoolMeta(
+  p: RaceParticipant,
+  translationService: TranslationService,
+): string {
+  if (p.team) {
+    return getParticipantMeta(p, translationService);
+  }
+  return p.driver?.name || "";
+}
+
 export function getParticipantKey(
   participant: RaceParticipant | null | undefined,
 ): string {
@@ -818,6 +829,15 @@ export function getOriginalHeatDisplay(
     }
   }
   return "--";
+}
+
+export function shouldShowOriginalHeatTag(
+  heat: Heat,
+  originalHeats: Heat[] = [],
+): boolean {
+  return (
+    getOriginalHeatDisplay(heat, originalHeats) !== String(heat.heatNumber)
+  );
 }
 
 export function isHeatStarted(
