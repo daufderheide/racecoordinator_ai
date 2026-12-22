@@ -256,4 +256,37 @@ describe("RacedayCountdownClockHelper (#1367)", () => {
       5,
     );
   });
+
+  it("resets stale clock samples after a long idle gap", () => {
+    // Old sample from before a standby/clock shift (-1500 ms offset).
+    RacedayCountdownClockHelper.noteServerClock(host, {
+      serverNowMs: 1_001_500,
+      receivedAtMs: 1_000_000,
+    });
+    expect(host.serverClockOffsetMs).toBe(-1500);
+
+    // After >10s idle gap, new sample reflects aligned clocks (~5 ms offset).
+    RacedayCountdownClockHelper.noteServerClock(host, {
+      serverNowMs: 1_020_000,
+      receivedAtMs: 1_020_005,
+    });
+    expect(host.serverClockOffsetMs).toBe(5);
+    expect(host.serverClockSamples).toEqual([5]);
+  });
+
+  it("resets stale clock samples if wall clock moves backwards", () => {
+    RacedayCountdownClockHelper.noteServerClock(host, {
+      serverNowMs: 1_001_500,
+      receivedAtMs: 1_000_500,
+    });
+    expect(host.serverClockOffsetMs).toBe(-1000);
+
+    // Wall clock steps backwards below last sample timestamp.
+    RacedayCountdownClockHelper.noteServerClock(host, {
+      serverNowMs: 999_990,
+      receivedAtMs: 1_000_000,
+    });
+    expect(host.serverClockOffsetMs).toBe(10);
+    expect(host.serverClockSamples).toEqual([10]);
+  });
 });

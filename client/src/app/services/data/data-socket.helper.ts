@@ -188,12 +188,11 @@ export class DataSocketHelper {
         Reader.create(new Uint8Array(arrayBuffer)),
       );
       if (raceData.raceTime) {
-        // #1367: when the message arrived (wall clock), for the countdown's
-        // server-clock offset; handling may come later on a busy page.
-        (raceData.raceTime as any).receivedAtMs =
-          typeof performance !== "undefined" && performance.timeOrigin
-            ? performance.timeOrigin + now
-            : Date.now();
+        // #1367: capture wall-clock arrival (Date.now()) so it matches the
+        // Date.now() baseline used by RacedayCountdownClockHelper; relying on
+        // performance.timeOrigin + performance.now() can drift behind Date.now()
+        // across standby or system time updates and trigger early green lamps.
+        (raceData.raceTime as any).receivedAtMs = Date.now();
       }
 
       // Process high-frequency 10Hz pure RaceTime ticks outside Angular NgZone so they
