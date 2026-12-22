@@ -319,11 +319,39 @@ describe("StepsLayoutComponent", () => {
       expect(host.toggleParticipantSelection).not.toHaveBeenCalled();
     });
 
-    it("says everyone is racing when the list is empty", () => {
+    it("centers a larger prompt in the available list when everyone is racing", () => {
       render({ selectedParticipants: [ann] });
-      expect(
-        fixture.nativeElement.querySelector(".rdl-empty-note").textContent,
-      ).toContain("RDL_EVERYONE_RACING");
+      const hostEl = fixture.nativeElement as HTMLElement;
+      hostEl.style.width = "1360px";
+      hostEl.style.height = "680px";
+      fixture.detectChanges();
+
+      expect(all(fixture, ".rdl-pool .rdl-drv").length).toBe(0);
+      const pool = fixture.nativeElement.querySelector(
+        "#rdl-driver-pool",
+      ) as HTMLElement;
+      const msg = fixture.nativeElement.querySelector(
+        "#rdl-everyone-racing",
+      ) as HTMLElement;
+
+      expect(pool.classList).toContain("empty");
+      expect(msg.textContent).toContain("RDL_EVERYONE_RACING");
+      expect(parseFloat(getComputedStyle(msg).fontSize)).toBeGreaterThanOrEqual(
+        18,
+      );
+      expect(getComputedStyle(msg).fontWeight).toBe("500");
+      expect(getComputedStyle(msg).textAlign).toBe("center");
+
+      const poolBox = pool.getBoundingClientRect();
+      const msgBox = msg.getBoundingClientRect();
+      expect((msgBox.left + msgBox.right) / 2).toBeCloseTo(
+        (poolBox.left + poolBox.right) / 2,
+        0,
+      );
+      expect((msgBox.top + msgBox.bottom) / 2).toBeCloseTo(
+        (poolBox.top + poolBox.bottom) / 2,
+        0,
+      );
     });
 
     it("filters the list by the search", () => {

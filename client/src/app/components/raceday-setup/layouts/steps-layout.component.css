@@ -68,6 +68,11 @@
   align-content: start;
 }
 
+.rdl-steps .rdl-pool.empty {
+  align-content: center;
+  justify-items: center;
+}
+
 /* Step 3 in two rows: the race, then the season, which takes what is left. */
 .rdl-box {
   border: 1px solid rgba(129, 140, 248, 0.22);
@@ -167,6 +172,7 @@
   justify-items: center;
 }
 
+#rdl-everyone-racing,
 #rdl-no-drivers {
   margin: 0;
   padding: 16px;
