@@ -65,7 +65,10 @@ export class StepsLayoutComponent
 {
   host = input.required<RacedayLayoutHost>();
   /** Drag drivers onto lanes, swap lanes, drag back to take out. */
-  readonly drag = new RdlDrag(() => this.host());
+  readonly drag = new RdlDrag(
+    () => this.host(),
+    () => this.racingBox()?.nativeElement ?? null,
+  );
   /** A practice can start without drivers (#471). */
   readonly canStartEmpty = () =>
     !this.host().isEventMode && !!this.host().selectedRace?.practice;
@@ -128,6 +131,7 @@ export class StepsLayoutComponent
   }
 
   ngOnDestroy(): void {
+    this.drag.end();
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
   }

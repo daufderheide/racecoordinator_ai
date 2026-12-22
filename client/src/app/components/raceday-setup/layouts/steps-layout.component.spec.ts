@@ -396,18 +396,44 @@ describe("StepsLayoutComponent", () => {
     });
 
     it("wires lane drag and drop to the page", () => {
-      render({ selectedParticipants: [ann, bob] });
+      const cam = driver("d3", "Cam");
+      render({ selectedParticipants: [ann, bob, cam] });
       const lanes = all(fixture, ".rdl-lane");
+      const rect = lanes[2].getBoundingClientRect();
       const start = new DragEvent("dragstart", {
         dataTransfer: new DataTransfer(),
       });
       lanes[0].dispatchEvent(start);
-      const over = new DragEvent("dragover", { cancelable: true });
-      lanes[1].dispatchEvent(over);
+      const over = new DragEvent("dragover", {
+        clientX: rect.left + 5,
+        clientY: rect.top + 2,
+        cancelable: true,
+      });
+      lanes[2].dispatchEvent(over);
       fixture.detectChanges();
-      expect(lanes[1].classList).toContain("rdl-drop-over");
-      lanes[1].dispatchEvent(new DragEvent("drop", { cancelable: true }));
-      expect(host.swapParticipants).toHaveBeenCalledWith(0, 1);
+      expect(lanes[2].classList).toContain("rdl-drop-before");
+      lanes[2].dispatchEvent(
+        new DragEvent("drop", {
+          clientX: rect.left + 5,
+          clientY: rect.top + 2,
+          cancelable: true,
+        }),
+      );
+      expect(host.moveParticipant).toHaveBeenCalledWith(0, 1);
+
+      // Alt-drop swaps two lanes
+      lanes[0].dispatchEvent(
+        new DragEvent("dragstart", { dataTransfer: new DataTransfer() }),
+      );
+      lanes[2].dispatchEvent(
+        new DragEvent("dragover", { altKey: true, cancelable: true }),
+      );
+      fixture.detectChanges();
+      expect(lanes[2].classList).toContain("rdl-drop-over");
+      lanes[2].dispatchEvent(
+        new DragEvent("drop", { altKey: true, cancelable: true }),
+      );
+      expect(host.swapParticipants).toHaveBeenCalledWith(0, 2);
     });
 
     it("adds a driver dragged from the list onto a lane", () => {

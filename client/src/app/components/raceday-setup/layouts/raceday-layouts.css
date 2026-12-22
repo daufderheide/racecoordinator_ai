@@ -558,6 +558,33 @@
   background-color: rgba(56, 189, 248, 0.12) !important;
 }
 
+.rdl-drop-before,
+.rdl-drop-after {
+  position: relative;
+}
+
+.rdl-drop-before::before,
+.rdl-drop-after::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 3px;
+  border-radius: 2px;
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.rdl-drop-before::before {
+  top: -3px;
+}
+
+.rdl-drop-after::after {
+  bottom: -3px;
+}
+
 .rdl-list-drop {
   border-radius: 10px;
   box-shadow: inset 0 0 0 2px rgba(248, 113, 113, 0.6);

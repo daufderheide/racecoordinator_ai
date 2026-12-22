@@ -92,7 +92,12 @@
       <app-rdl-lineup-tools [host]="host()"></app-rdl-lineup-tools>
     </h2>
     <!-- In seed order: down the first column, then the second -->
-    <div class="rdl-lanes-fit" #racingBox>
+    <div
+      class="rdl-lanes-fit"
+      #racingBox
+      (dragover)="drag.autoScroll($event)"
+      (dragleave)="drag.leaveScroll($event)"
+    >
       <div
         #racingList
         class="rdl-lanes"
@@ -100,18 +105,32 @@
         [class.empty]="host().selectedParticipants.length === 0"
         [class.two]="columns() === 2"
         [class.rdl-drop-over]="
-          drag.overSlot === host().selectedParticipants.length
+          host().selectedParticipants.length === 0 && drag.overSlot === 0
         "
         [style.grid-template-rows]="gridRows()"
         (dragover)="drag.over($event, host().selectedParticipants.length)"
-        (dragleave)="drag.leave(host().selectedParticipants.length)"
+        (dragleave)="
+          drag.leave(
+            host().selectedParticipants.length > 0
+              ? host().selectedParticipants.length - 1
+              : 0
+          )
+        "
         (drop)="drag.drop($event, host().selectedParticipants.length)"
       >
         @for (p of host().selectedParticipants; track idOf(p); let i = $index) {
           <div
             class="rdl-lane rdl-draggable"
             [class.has-labels]="labelsOf(host(), p).length > 0"
-            [class.rdl-drop-over]="drag.overSlot === i"
+            [class.rdl-drop-over]="
+              drag.overSlot === i && drag.dropEdge === 'swap'
+            "
+            [class.rdl-drop-before]="
+              drag.overSlot === i && drag.dropEdge === 'before'
+            "
+            [class.rdl-drop-after]="
+              drag.overSlot === i && drag.dropEdge === 'after'
+            "
             tabindex="0"
             [attr.data-rdl-lane]="i"
             [attr.aria-label]="racingLabel(p)"
