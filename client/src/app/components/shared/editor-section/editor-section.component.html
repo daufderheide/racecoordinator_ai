@@ -117,6 +117,7 @@
         <fieldset class="card-lock" [disabled]="locked()">
           <ng-container [ngTemplateOutlet]="bodySlot"></ng-container>
         </fieldset>
+        <ng-content select="[card-unlocked]"></ng-content>
       </div>
     }
   </div>

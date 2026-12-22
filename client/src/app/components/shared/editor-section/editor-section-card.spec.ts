@@ -23,6 +23,7 @@ import { EditorSectionComponent } from "./editor-section.component";
       (enabledToggled)="toggled = $event"
     >
       <div class="card-content">Body <input id="field" /></div>
+      <div card-unlocked><input id="unlocked-field" /></div>
     </app-editor-section>
   `,
 })
@@ -120,6 +121,7 @@ describe("EditorSectionComponent (card)", () => {
     fixture.detectChanges();
     const field = el("#field") as HTMLInputElement;
     expect(field.matches(":disabled")).toBeTrue();
+    expect(el("#unlocked-field")!.matches(":disabled")).toBeFalse();
     field.focus();
     expect(document.activeElement).not.toBe(field);
 

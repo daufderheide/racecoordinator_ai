@@ -3512,6 +3512,190 @@ describe("RaceEditorComponent", () => {
       expect(rhs).toBeTruthy();
       expect(rhs.querySelector("app-heat-list")).toBeTruthy();
     });
+
+    it("passes driverCount, group options, and stepUp to the heat preview with lane balance, rest, sit-outs, and group filters", () => {
+      fixture.detectChanges();
+      component.isLoading = false;
+      component.sectionsExpanded.heats = true;
+      component.driverCount = 6;
+      component.editingRace.group_options = {
+        enabled: true,
+        max_groups: 2,
+        names: ["Pro", "Am"],
+      };
+      component.editingRace.step_up = 1;
+      component.generatedHeats = [
+        {
+          heatNumber: 1,
+          group: 0,
+          step: 1,
+          lanes: [
+            {
+              laneNumber: 1,
+              driverNumber: 1,
+              backgroundColor: "#f00",
+              foregroundColor: "#fff",
+            },
+            {
+              laneNumber: 2,
+              driverNumber: 2,
+              backgroundColor: "#0f0",
+              foregroundColor: "#000",
+            },
+          ],
+        },
+        {
+          heatNumber: 2,
+          group: 1,
+          step: 1,
+          lanes: [
+            {
+              laneNumber: 1,
+              driverNumber: 3,
+              backgroundColor: "#f00",
+              foregroundColor: "#fff",
+            },
+            {
+              laneNumber: 2,
+              driverNumber: 4,
+              backgroundColor: "#0f0",
+              foregroundColor: "#000",
+            },
+          ],
+        },
+      ];
+      fixture.detectChanges();
+
+      const previewEl =
+        fixture.nativeElement.querySelector("#heat-preview-wide");
+      expect(
+        previewEl.querySelector("#heat-preview-lane-balance"),
+      ).toBeTruthy();
+      expect(previewEl.querySelector("#heat-preview-rest")).toBeTruthy();
+      expect(previewEl.querySelector("app-heats-filter-bar")).toBeTruthy();
+      expect(previewEl.querySelectorAll(".sits-out-row").length).toBe(2);
+      expect(previewEl.querySelectorAll("app-heats-grid-divider").length).toBe(
+        1,
+      );
+    });
+
+    it("keeps the heat preview driver count controls, group filters, group dividers, and sit-out expanders enabled and interactive in view mode", () => {
+      fixture.detectChanges();
+      component.isLoading = false;
+      component.isEditMode = false;
+      component.sectionsExpanded.heats = true;
+      component.driverCount = 4;
+      component.editingRace.group_options = {
+        enabled: true,
+        max_groups: 2,
+        names: ["Pro", "Am"],
+      };
+      component.generatedHeats = [
+        {
+          heatNumber: 1,
+          group: 0,
+          step: 1,
+          lanes: [
+            {
+              laneNumber: 1,
+              driverNumber: 1,
+              backgroundColor: "#f00",
+              foregroundColor: "#fff",
+            },
+            {
+              laneNumber: 2,
+              driverNumber: 2,
+              backgroundColor: "#0f0",
+              foregroundColor: "#000",
+            },
+          ],
+        },
+        {
+          heatNumber: 2,
+          group: 1,
+          step: 1,
+          lanes: [
+            {
+              laneNumber: 1,
+              driverNumber: 3,
+              backgroundColor: "#f00",
+              foregroundColor: "#fff",
+            },
+            {
+              laneNumber: 2,
+              driverNumber: 4,
+              backgroundColor: "#0f0",
+              foregroundColor: "#000",
+            },
+          ],
+        },
+      ];
+      fixture.detectChanges();
+
+      const timesThroughInput = fixture.nativeElement.querySelector(
+        "#heat-times-through-input",
+      ) as HTMLInputElement;
+      expect(timesThroughInput.matches(":disabled")).toBeTrue();
+
+      const countInput = fixture.nativeElement.querySelector(
+        "#driver-count-section input.driver-count-input",
+      ) as HTMLInputElement;
+      const moreBtn = fixture.nativeElement.querySelectorAll(
+        "#driver-count-section .stepper-btn",
+      )[1] as HTMLButtonElement;
+      expect(countInput.matches(":disabled")).toBeFalse();
+      expect(moreBtn.matches(":disabled")).toBeFalse();
+
+      spyOn(component, "onDriverCountChange");
+      moreBtn.click();
+      expect(component.driverCount).toBe(5);
+      expect(component.onDriverCountChange).toHaveBeenCalled();
+
+      const previewEl =
+        fixture.nativeElement.querySelector("#heat-preview-wide");
+      const groupTab = previewEl.querySelectorAll(
+        "app-heats-filter-bar .group-filter-section .filter-tab",
+      )[1] as HTMLButtonElement;
+      const groupDividersBtn = previewEl.querySelector(
+        ".btn-toggle-group-dividers",
+      ) as HTMLButtonElement;
+      const globalSitOutBtn = previewEl.querySelector(
+        "#toggle-all-sitouts-btn",
+      ) as HTMLButtonElement;
+      const heatSitOutBtn = previewEl.querySelector(
+        ".sits-out-toggle",
+      ) as HTMLButtonElement;
+
+      expect(groupTab.matches(":disabled")).toBeFalse();
+      expect(groupDividersBtn.matches(":disabled")).toBeFalse();
+      expect(globalSitOutBtn.matches(":disabled")).toBeFalse();
+      expect(heatSitOutBtn.matches(":disabled")).toBeFalse();
+
+      // Toggle group dividers in view mode
+      const initialDividers = previewEl.querySelectorAll(
+        "app-heats-grid-divider",
+      ).length;
+      groupDividersBtn.click();
+      fixture.detectChanges();
+      expect(previewEl.querySelectorAll("app-heats-grid-divider").length).toBe(
+        initialDividers === 1 ? 0 : 1,
+      );
+      groupDividersBtn.click();
+      fixture.detectChanges();
+
+      // Toggle sit-out expander in view mode
+      const initialSitOutsOpen = previewEl.querySelectorAll(".sits-out").length;
+      heatSitOutBtn.click();
+      fixture.detectChanges();
+      expect(previewEl.querySelectorAll(".sits-out").length).toBe(
+        initialSitOutsOpen === 0 ? 1 : 0,
+      );
+
+      // Filter by group in view mode
+      groupTab.click();
+      fixture.detectChanges();
+      expect(previewEl.querySelectorAll(".heat-card").length).toBe(1);
+    });
   });
 
   describe("Editor Tabs and Section Navigation", () => {

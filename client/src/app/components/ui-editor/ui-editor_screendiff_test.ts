@@ -111,9 +111,7 @@ test.describe("UI Editor Visuals", () => {
     );
     await page.locator(".ue-container").waitFor({ state: "visible" });
 
-    const configSection = page.locator(
-      '.config-section[data-section="config"]',
-    );
+    const configSection = page.locator('.ue-group[data-section="config"]');
     await configSection.waitFor({ state: "visible" });
     await page.locator("#help-custom-ui-dir").waitFor({ state: "visible" });
     await configSection.scrollIntoViewIfNeeded();
@@ -140,7 +138,7 @@ test.describe("UI Editor Visuals", () => {
     await page.locator(".ue-container").waitFor({ state: "visible" });
 
     const audioSettingsSection = page.locator(
-      '.config-section[data-section="audioSettings"]',
+      '.ue-group[data-section="audioSettings"]',
     );
     await audioSettingsSection.waitFor({ state: "visible" });
     await page

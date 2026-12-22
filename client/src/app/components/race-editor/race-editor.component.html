@@ -959,74 +959,76 @@
                     </div>
                   </div>
                 </div>
+              </div>
+              <div
+                class="card-group wide"
+                id="heat-preview-wide"
+                card-unlocked
+                [style.display]="diffReview.isReviewing ? 'none' : null"
+              >
+                <h2 class="config-header">
+                  {{ "RE_HEAT_PREVIEW" | translate }}
+                </h2>
                 <div
-                  class="card-group wide"
-                  id="heat-preview-wide"
-                  [style.display]="diffReview.isReviewing ? 'none' : null"
+                  class="heat-preview-drivers wide"
+                  id="driver-count-section"
                 >
-                  <h2 class="config-header">
-                    {{ "RE_HEAT_PREVIEW" | translate }}
-                  </h2>
-                  <div
-                    class="heat-preview-drivers wide"
-                    id="driver-count-section"
-                  >
-                    <label>{{ "RE_LABEL_DRIVER_COUNT" | translate }}</label>
-                    <div class="driver-stepper">
-                      <button
-                        type="button"
-                        class="stepper-btn expander-toggle"
-                        [attr.aria-label]="'RE_DRIVER_COUNT_LESS' | translate"
-                        [disabled]="driverCount <= 1"
-                        (click)="cards.stepDriverCount(-1)"
+                  <label>{{ "RE_LABEL_DRIVER_COUNT" | translate }}</label>
+                  <div class="driver-stepper">
+                    <button
+                      type="button"
+                      class="stepper-btn expander-toggle"
+                      [attr.aria-label]="'RE_DRIVER_COUNT_LESS' | translate"
+                      [disabled]="driverCount <= 1"
+                      (click)="cards.stepDriverCount(-1)"
+                    >
+                      <span class="material-icons" aria-hidden="true"
+                        >remove</span
                       >
-                        <span class="material-icons" aria-hidden="true"
-                          >remove</span
-                        >
-                      </button>
-                      <input
-                        type="number"
-                        class="driver-count-input"
-                        [(ngModel)]="driverCount"
-                        (ngModelChange)="onDriverCountChange()"
-                        min="1"
-                        max="100"
-                        [title]="'RE_TOOLTIP_DRIVER_COUNT' | translate"
-                        autocomplete="off"
-                        data-lpignore="true"
-                        data-form-type="other"
-                      />
-                      <button
-                        type="button"
-                        class="stepper-btn expander-toggle"
-                        [attr.aria-label]="'RE_DRIVER_COUNT_MORE' | translate"
-                        [disabled]="driverCount >= 100"
-                        (click)="cards.stepDriverCount(1)"
-                      >
-                        <span class="material-icons" aria-hidden="true"
-                          >add</span
-                        >
-                      </button>
-                    </div>
-                    <span class="switch-hint">{{
-                      "RE_HEAT_PREVIEW_HINT" | translate
-                    }}</span>
+                    </button>
+                    <input
+                      type="number"
+                      class="driver-count-input"
+                      [(ngModel)]="driverCount"
+                      (ngModelChange)="onDriverCountChange()"
+                      min="1"
+                      max="100"
+                      [title]="'RE_TOOLTIP_DRIVER_COUNT' | translate"
+                      autocomplete="off"
+                      data-lpignore="true"
+                      data-form-type="other"
+                    />
+                    <button
+                      type="button"
+                      class="stepper-btn expander-toggle"
+                      [attr.aria-label]="'RE_DRIVER_COUNT_MORE' | translate"
+                      [disabled]="driverCount >= 100"
+                      (click)="cards.stepDriverCount(1)"
+                    >
+                      <span class="material-icons" aria-hidden="true">add</span>
+                    </button>
                   </div>
-                  <app-heat-list
-                    layout="table"
-                    class="wide"
-                    [heats]="generatedHeats"
-                    [showHeader]="false"
-                    [showGroups]="editingRace.group_options.enabled"
-                    [groupNames]="editingRace.group_options.names || []"
-                    [canDragLanes]="
-                      isEditMode &&
-                      (editingRace?.heat_rotation_type === 'SingleHeatSolo' ||
-                        editingRace?.heat_rotation_type === 'SingleHeat')
-                    "
-                    (laneSelected)="onLaneSelected($event)"
-                  ></app-heat-list>
+                  <span class="switch-hint">{{
+                    "RE_HEAT_PREVIEW_HINT" | translate
+                  }}</span>
                 </div>
+                <app-heat-list
+                  layout="table"
+                  class="wide"
+                  [heats]="generatedHeats"
+                  [driverCount]="driverCount"
+                  [showHeader]="false"
+                  [showGroups]="!!editingRace?.group_options?.enabled"
+                  [maxGroups]="editingRace?.group_options?.max_groups || 1"
+                  [groupNames]="editingRace?.group_options?.names || []"
+                  [stepUp]="editingRace?.step_up || 0"
+                  [canDragLanes]="
+                    isEditMode &&
+                    (editingRace?.heat_rotation_type === 'SingleHeatSolo' ||
+                      editingRace?.heat_rotation_type === 'SingleHeat')
+                  "
+                  (laneSelected)="onLaneSelected($event)"
+                ></app-heat-list>
               </div>
             </app-editor-section>
 

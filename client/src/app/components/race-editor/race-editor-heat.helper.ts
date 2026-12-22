@@ -127,7 +127,9 @@ export class RaceEditorHeatHelper {
     if (!editingRace.group_options.names) {
       editingRace.group_options.names = [];
     }
-    editingRace.group_options.names[index] = value;
+    const nextNames = [...editingRace.group_options.names];
+    nextNames[index] = value;
+    editingRace.group_options.names = nextNames;
     captureState();
   }
 
