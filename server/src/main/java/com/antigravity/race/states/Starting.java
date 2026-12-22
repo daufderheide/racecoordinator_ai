@@ -330,7 +330,9 @@ public class Starting implements IRaceState {
   public void onSegment(int lane, double segmentTime, int interfaceId) {}
 
   @Override
-  public void onCarData(CarData carData) {}
+  public void onCarData(CarData carData) {
+    Common.handleStoppedStateCarData(this.race, this, carData);
+  }
 
   @Override
   public void onCallbutton(Race race, int lane) {

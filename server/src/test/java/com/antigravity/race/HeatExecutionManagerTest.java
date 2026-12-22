@@ -1434,6 +1434,83 @@ public class HeatExecutionManagerTest {
   }
 
   @Test
+  public void testClearRefuelingState_ClearsActiveAndPendingRefuelingWithoutResettingLapTimers() {
+    AnalogFuelOptions fuelOptions =
+        new AnalogFuelOptions(
+            true,
+            false,
+            null,
+            com.antigravity.models.FuelOptions.OutOfFuelAction.POWER_STUTTER,
+            100.0,
+            AnalogFuelOptions.FuelUsageType.LINEAR,
+            4.0,
+            100.0,
+            10.0,
+            2.0,
+            5.0);
+
+    Race raceModel =
+        new Race.Builder()
+            .withName("Test Race")
+            .withTrackEntityId("track1")
+            .withFuelOptions(fuelOptions)
+            .withEntityId("race1")
+            .build();
+
+    race =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(participants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    executionManager = race.getHeatExecutionManager();
+    executionManager.initialize(track.getLanes().size());
+
+    DriverHeatData driver0 = race.getCurrentHeat().getDrivers().get(0);
+    DriverHeatData driver1 = race.getCurrentHeat().getDrivers().get(1);
+    driver0.getDriver().setFuelLevel(50.0);
+    driver1.getDriver().setFuelLevel(60.0);
+
+    // Lane 0 finishes delay and starts refueling; lane 1 is still waiting on pitStopDelay.
+    executionManager.handlePitDetection(
+        new CarData(0, 0, 0, 0, true, CarLocation.PitRow, CarLocation.Main, -1));
+    executionManager.processTicker(2.0f);
+    assertTrue(executionManager.getIsRefueling()[0]);
+
+    executionManager.handlePitDetection(
+        new CarData(1, 0, 0, 0, true, CarLocation.PitRow, CarLocation.Main, -1));
+    executionManager.processTicker(1.0f);
+    assertFalse(executionManager.getIsRefueling()[1]);
+    assertEquals(1.0, executionManager.getRefuelDelayRemaining()[1], 0.001);
+
+    double fuel0AfterPit = driver0.getDriver().getFuelLevel();
+    assertTrue(executionManager.getAccumulatedRefuelTime()[0] > 0);
+    assertTrue(executionManager.getTimeSinceLastLap()[0] > 0);
+
+    executionManager.clearRefuelingState();
+
+    assertFalse(executionManager.getIsRefueling()[0]);
+    assertFalse(executionManager.getIsRefueling()[1]);
+    assertEquals(-1.0, executionManager.getRefuelDelayRemaining()[0], 0.001);
+    assertEquals(-1.0, executionManager.getRefuelDelayRemaining()[1], 0.001);
+    assertFalse(driver0.isRefueling());
+    assertFalse(driver0.isCanRefuel());
+    assertFalse(driver1.isRefueling());
+    assertFalse(driver1.isCanRefuel());
+
+    // Lap timer & accumulated refuel time remain intact, and ticking no longer ghost-refuels.
+    assertTrue(executionManager.getTimeSinceLastLap()[0] > 0);
+    assertTrue(executionManager.getAccumulatedRefuelTime()[0] > 0);
+
+    executionManager.processTicker(2.0f);
+    assertFalse(executionManager.getIsRefueling()[0]);
+    assertFalse(executionManager.getIsRefueling()[1]);
+    assertEquals(fuel0AfterPit, driver0.getDriver().getFuelLevel(), 0.001);
+    assertEquals(60.0, driver1.getDriver().getFuelLevel(), 0.001);
+  }
+
+  @Test
   public void testOnLapAndOnSegmentRejectedOnEmptyLane() {
     // Re-create the race with one real driver and one EMPTY_DRIVER explicitly
     List<RaceParticipant> mixedParticipants = new ArrayList<>();

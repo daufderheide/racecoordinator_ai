@@ -405,6 +405,11 @@ public class Racing implements IRaceState {
       }
     }
 
+    HeatExecutionManager emBeforeExit = race.getHeatExecutionManager();
+    if (emBeforeExit != null) {
+      emBeforeExit.clearRefuelingState();
+    }
+
     List<PartialTime> partialTimes = race.stopProtocols();
     if (partialTimes != null && race.getCurrentHeat() != null) {
       List<DriverHeatData> drivers = race.getCurrentHeat().getDrivers();

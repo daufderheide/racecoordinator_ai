@@ -453,6 +453,7 @@ public class RacingTest {
 
   @Test
   public void testExit_CapturesPartialLapTimesForUnfinishedDrivers() {
+    racing.exit(race);
     List<PartialTime> partials =
         Arrays.asList(new PartialTime(0, 4.5, 0.0), new PartialTime(1, 3.2, 0.0));
     when(race.stopProtocols()).thenReturn(partials);
@@ -461,6 +462,7 @@ public class RacingTest {
     Set<Integer> finishedLanes = new HashSet<>(Collections.singletonList(1));
     when(executionManager.getFinishedLanes()).thenReturn(finishedLanes);
 
+    racing.enter(race);
     racing.exit(race);
 
     assertEquals(4.5, drivers.get(0).getPendingLapTime(), 0.001);
@@ -469,15 +471,24 @@ public class RacingTest {
 
   @Test
   public void testExit_IgnoresZeroOrNegativePartialTimes() {
+    racing.exit(race);
     List<PartialTime> partials =
         Arrays.asList(new PartialTime(0, 0.0, 0.0), new PartialTime(1, -1.0, 0.0));
     when(race.stopProtocols()).thenReturn(partials);
     when(executionManager.getFinishedLanes()).thenReturn(Collections.emptySet());
 
+    racing.enter(race);
     racing.exit(race);
 
     assertEquals(0.0, drivers.get(0).getPendingLapTime(), 0.001);
     assertEquals(0.0, drivers.get(1).getPendingLapTime(), 0.001);
+  }
+
+  @Test
+  public void testExit_ClearsRefuelingState() {
+    racing.exit(race);
+
+    verify(executionManager).clearRefuelingState();
   }
 
   @Test

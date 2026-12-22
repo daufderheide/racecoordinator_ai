@@ -152,25 +152,7 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
         long currentTime = now();
         for (int i = 0; i < 8; i++) {
           if (isSensorActive[i] && (currentTime - lastHitTimeMs[i] > 500)) {
-            isSensorActive[i] = false;
-            int inactiveState = isNormallyClosedLaneSensors() ? 0 : 1;
-            if (listener != null) {
-              listener.onInterfaceEvent(
-                  InterfaceEvent.newBuilder()
-                      .setDigitalPin(
-                          InterfaceDigitalPinEvent.newBuilder()
-                              .setInterfaceIndex(getInterfaceIndex())
-                              .setPin(i)
-                              .setIsDigital(true)
-                              .setState(inactiveState))
-                      .build());
-            }
-            if (config.lapPinBehaviors != null && i < config.lapPinBehaviors.size()) {
-              Integer behavior = config.lapPinBehaviors.get(i);
-              if (behavior != null) {
-                triggerPinBehavior(behavior, inactiveState, i);
-              }
-            }
+            deactivateSensorPin(i);
           }
         }
       } else if (data >= 0x41 && data <= 0x48) { // 'A' through 'H'
@@ -274,6 +256,28 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
     timeInvalid = false;
   }
 
+  private void deactivateSensorPin(int pinIndex) {
+    isSensorActive[pinIndex] = false;
+    int inactiveState = isNormallyClosedLaneSensors() ? 0 : 1;
+    if (listener != null) {
+      listener.onInterfaceEvent(
+          InterfaceEvent.newBuilder()
+              .setDigitalPin(
+                  InterfaceDigitalPinEvent.newBuilder()
+                      .setInterfaceIndex(getInterfaceIndex())
+                      .setPin(pinIndex)
+                      .setIsDigital(true)
+                      .setState(inactiveState))
+              .build());
+    }
+    if (config.lapPinBehaviors != null && pinIndex < config.lapPinBehaviors.size()) {
+      Integer behavior = config.lapPinBehaviors.get(pinIndex);
+      if (behavior != null) {
+        triggerPinBehavior(behavior, inactiveState, pinIndex);
+      }
+    }
+  }
+
   @Override
   protected void sendTimeReset() {
     // For Trackmate, we reset local timer variables when starting
@@ -281,10 +285,12 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
       hwLapTime[i].reset();
       hwSegmentTime[i].reset();
     }
-    // Reset sensor states so that we can detect hits that occur immediately upon
-    // resume
+    // Reset sensor states and notify PitManager/listeners if any sensor was still active
+    // so pit state does not remain orphaned in IN_PITS across timer resets.
     for (int i = 0; i < 8; i++) {
-      isSensorActive[i] = false;
+      if (isSensorActive[i]) {
+        deactivateSensorPin(i);
+      }
       lastHitTimeMs[i] = 0;
     }
   }

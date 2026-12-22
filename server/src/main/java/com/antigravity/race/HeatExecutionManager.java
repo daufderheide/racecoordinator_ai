@@ -725,6 +725,31 @@ public class HeatExecutionManager {
     }
   }
 
+  /**
+   * Clears active and pending pit-refueling state across all lanes without resetting lap/partial
+   * timing accumulators. Used when leaving active racing or warmup states so stale pit state cannot
+   * survive state transitions such as track calls.
+   */
+  public void clearRefuelingState() {
+    List<DriverHeatData> drivers =
+        (race != null && race.getCurrentHeat() != null) ? race.getCurrentHeat().getDrivers() : null;
+    int laneCount = isRefueling != null ? isRefueling.length : 0;
+    for (int i = 0; i < laneCount; i++) {
+      boolean wasRefueling = isRefueling[i];
+      if (refuelDelayRemaining != null && i < refuelDelayRemaining.length) {
+        refuelDelayRemaining[i] = -1.0;
+      }
+      isRefueling[i] = false;
+      if (drivers != null && i < drivers.size() && drivers.get(i) != null) {
+        drivers.get(i).setRefueling(false);
+        drivers.get(i).setCanRefuel(false);
+      }
+      if (wasRefueling && race != null) {
+        race.setRefueling(i, false);
+      }
+    }
+  }
+
   public void resetAllLanes() {
     if (timeSinceLastLap != null) {
       for (int i = 0; i < timeSinceLastLap.length; i++) {
@@ -1028,7 +1053,7 @@ public class HeatExecutionManager {
     }
 
     if (!laneIndices.isEmpty()) {
-      logger.info(
+      logger.debug(
           "Updated heat standings for protocols - Leader Lane: {}, Standings: {}",
           laneIndices.get(0),
           laneIndices);

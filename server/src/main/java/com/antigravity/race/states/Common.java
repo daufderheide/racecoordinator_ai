@@ -2,8 +2,12 @@ package com.antigravity.race.states;
 
 import com.antigravity.converters.HeatConverter;
 import com.antigravity.proto.RaceData;
+import com.antigravity.proto.RaceFlag;
+import com.antigravity.protocols.CarData;
 import com.antigravity.race.ClientSubscriptionManager;
+import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.Heat;
+import com.antigravity.race.HeatExecutionManager;
 import com.antigravity.race.Race;
 import com.antigravity.race.RaceParticipant;
 import java.util.HashSet;
@@ -15,6 +19,59 @@ import org.slf4j.LoggerFactory;
 
 public class Common {
   private static final Logger logger = LoggerFactory.getLogger(Common.class);
+
+  /**
+   * Synchronizes pit detection and broadcasts telemetry while the race is in a non-racing state
+   * (such as Paused or Starting) so pit exits or entries occurring during a track call or restart
+   * countdown are never dropped.
+   */
+  public static void handleStoppedStateCarData(Race race, IRaceState state, CarData carData) {
+    if (race == null || carData == null) {
+      return;
+    }
+
+    HeatExecutionManager executionManager = race.getHeatExecutionManager();
+    if (executionManager != null) {
+      executionManager.handlePitDetection(carData);
+    }
+
+    int lane = carData.getLane();
+    com.antigravity.proto.CarData.Builder dataBuilder = // fqn-collision
+        com.antigravity.proto.CarData.newBuilder() // fqn-collision
+            .setLane(lane)
+            .setControllerThrottlePct(carData.getControllerThrottlePCT())
+            .setCarThrottlePct(carData.getCarThrottlePCT())
+            .setLocation(carData.getLocation().getValue())
+            .setLocationId(carData.getLocationId())
+            .setCanRefuel(carData.getCanRefuel());
+
+    boolean[] refueling = executionManager != null ? executionManager.getIsRefueling() : null;
+    if (refueling != null && lane >= 0 && lane < refueling.length) {
+      dataBuilder.setIsRefueling(refueling[lane]);
+    }
+
+    if (race.getCurrentHeat() != null && race.getCurrentHeat().getDrivers() != null) {
+      if (lane >= 0 && lane < race.getCurrentHeat().getDrivers().size()) {
+        DriverHeatData driverData = race.getCurrentHeat().getDrivers().get(lane);
+        if (driverData != null) {
+          driverData.setCurrentLocation(carData.getLocation());
+          driverData.setCanRefuel(carData.getCanRefuel());
+          if (driverData.getDriver() != null) {
+            dataBuilder.setFuelLevel(driverData.getDriver().getFuelLevel());
+          }
+          if (state != null) {
+            RaceFlag laneFlag = state.getLaneFlagType(race, lane);
+            driverData.setFlag(laneFlag);
+            dataBuilder.setFlag(laneFlag);
+          }
+        }
+      }
+    }
+
+    com.antigravity.proto.CarData protoCarData = dataBuilder.build(); // fqn-collision
+    RaceData raceDataMsg = RaceData.newBuilder().setCarData(protoCarData).build();
+    race.broadcast(raceDataMsg);
+  }
 
   public static boolean handleDriftLap(
       Race race,
