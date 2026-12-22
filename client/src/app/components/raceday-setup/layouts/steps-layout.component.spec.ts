@@ -254,6 +254,88 @@ describe("StepsLayoutComponent", () => {
       expect(rows[2].querySelector(".rdl-first")).not.toBeNull();
     });
 
+    it("aligns car icons and lane badges across rows in 1-column and 2-column layouts", async () => {
+      const origTranslate = translations.translate;
+      translations.translate = (
+        key: string,
+        params?: Record<string, unknown>,
+      ) => {
+        if (key === "RDL_FIRST_HEAT_SHORT") return `H${params?.["heat"]}`;
+        if (key === "RDL_FIRST_HEAT") return `Heat ${params?.["heat"]}`;
+        return origTranslate(key, params);
+      };
+      const style = document.createElement("style");
+      style.textContent =
+        ".material-icons { width: 17px !important; max-width: 17px !important; overflow: hidden !important; display: inline-block !important; }";
+      document.head.appendChild(style);
+      try {
+        render({
+          selectedRace: { entity_id: "r", name: "R", track_entity_id: "t" },
+          tracks: [
+            {
+              entity_id: "t",
+              name: "Oval",
+              lanes: Array(12).fill({ background_color: "#2563eb" }),
+            },
+          ],
+          showCarPick: () => true,
+          selectedParticipants: many(6),
+          firstHeats: {
+            1: { heat: 1, lane: 1 },
+            2: { heat: 10, lane: 1 },
+            3: { heat: 2, lane: 12 },
+            // Seed 4 intentionally has no firstHeat entry to verify spacer alignment
+            5: { heat: 3, lane: 4 },
+            6: { heat: 12, lane: 10 },
+          },
+        });
+
+        // 1-column layout
+        await sizeRacing(600, 480);
+        expect(component.columns()).toBe(1);
+        const carsOneCol = all(fixture, ".rdl-car").map((c) =>
+          c.getBoundingClientRect(),
+        );
+        const baseLeft = Math.round(carsOneCol[0].left);
+        for (const rect of carsOneCol) {
+          expect(Math.round(rect.left)).toBe(baseLeft);
+        }
+        const badgesOneCol = all(fixture, ".rdl-first-lane").map((b) =>
+          b.getBoundingClientRect(),
+        );
+        for (const rect of badgesOneCol) {
+          expect(Math.round(rect.left)).toBe(Math.round(badgesOneCol[0].left));
+          expect(Math.round(rect.width)).toBe(
+            Math.round(badgesOneCol[0].width),
+          );
+        }
+
+        // 2-column layout (height small enough that 6 rows need 2 columns of 3)
+        await sizeRacing(640, 210);
+        expect(component.columns()).toBe(2);
+        const carsTwoCol = all(fixture, ".rdl-car").map((c) =>
+          c.getBoundingClientRect(),
+        );
+        // Column 1: rows 0, 1, 2
+        expect(Math.round(carsTwoCol[1].left)).toBe(
+          Math.round(carsTwoCol[0].left),
+        );
+        expect(Math.round(carsTwoCol[2].left)).toBe(
+          Math.round(carsTwoCol[0].left),
+        );
+        // Column 2: rows 3, 4, 5 (including row 3 with no firstHeat badge)
+        expect(Math.round(carsTwoCol[4].left)).toBe(
+          Math.round(carsTwoCol[3].left),
+        );
+        expect(Math.round(carsTwoCol[5].left)).toBe(
+          Math.round(carsTwoCol[3].left),
+        );
+      } finally {
+        translations.translate = origTranslate;
+        style.remove();
+      }
+    });
+
     it("adds a tapped driver from the list", () => {
       render({ unselectedParticipants: [ann, bob] });
       const pool = all(fixture, ".rdl-pool .rdl-drv");

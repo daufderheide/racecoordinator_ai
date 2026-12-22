@@ -110,6 +110,8 @@
         [class.rdl-drop-over]="
           host().selectedParticipants.length === 0 && drag.overSlot === 0
         "
+        [style.--rdl-first-width.px]="firstHeatWidth() || null"
+        [style.--rdl-first-lane-width.px]="firstLaneWidth() || null"
         [style.grid-template-rows]="gridRows()"
         (dragover)="drag.over($event, host().selectedParticipants.length)"
         (dragleave)="
@@ -209,6 +211,8 @@
                   >{{ first.lane }}</span
                 >
               </span>
+            } @else if (firstHeatWidth() > 0) {
+              <span class="rdl-first-spacer" aria-hidden="true"></span>
             }
             <button
               type="button"

@@ -92,6 +92,10 @@ export class StepsLayoutComponent
   private readonly twoColumnsFit = signal(true);
   /** Number of equal columns that fit across the available drivers pool. */
   private readonly poolColumnCount = signal(1);
+  /** Max rendered width across `.rdl-first` badges so car icons align across rows. */
+  readonly firstHeatWidth = signal(0);
+  /** Max rendered width across `.rdl-first-lane` squares (e.g. 1- vs 2-digit lanes). */
+  readonly firstLaneWidth = signal(0);
   private resizeObserver?: ResizeObserver;
   private lastLayoutKey = "";
   private failedListWidth = 0;
@@ -181,6 +185,7 @@ export class StepsLayoutComponent
   /** Drops to 1 column if any driver name clips in 2-column layout; restores 2 when room returns. */
   fitColumns(): void {
     this.measurePoolColumns();
+    this.measureFirstHeatWidth();
     this.measureOneColumn();
     if (this.oneColumnFits()) {
       this.failedListWidth = 0;
@@ -228,6 +233,59 @@ export class StepsLayoutComponent
     ) {
       this.twoColumnsFit.set(true);
       this.cdr.markForCheck();
+    }
+  }
+
+  /** Aligns `.rdl-car` icons across rows by sizing all `.rdl-first` badges to the widest one. */
+  private measureFirstHeatWidth(): void {
+    const listEl = this.racingList()?.nativeElement;
+    if (!listEl) return;
+    const badges = Array.from(
+      listEl.querySelectorAll<HTMLElement>(".rdl-first"),
+    );
+    if (badges.length === 0) {
+      if (this.firstHeatWidth() !== 0 || this.firstLaneWidth() !== 0) {
+        this.firstHeatWidth.set(0);
+        this.firstLaneWidth.set(0);
+        listEl.style.removeProperty("--rdl-first-width");
+        listEl.style.removeProperty("--rdl-first-lane-width");
+        this.cdr.markForCheck();
+      }
+      return;
+    }
+
+    listEl.style.setProperty("--rdl-first-width", "auto");
+    listEl.style.setProperty("--rdl-first-lane-width", "18px");
+
+    let maxLane = 18;
+    for (const badge of badges) {
+      const laneEl = badge.querySelector<HTMLElement>(".rdl-first-lane");
+      if (laneEl) {
+        const lw = Math.ceil(laneEl.getBoundingClientRect().width);
+        if (lw > maxLane) maxLane = lw;
+      }
+    }
+
+    listEl.style.setProperty("--rdl-first-lane-width", `${maxLane}px`);
+    let maxFirst = 0;
+    for (const badge of badges) {
+      const w = Math.ceil(badge.getBoundingClientRect().width);
+      if (w > maxFirst) maxFirst = w;
+    }
+
+    if (maxFirst > 0) {
+      listEl.style.setProperty("--rdl-first-width", `${maxFirst}px`);
+      if (
+        maxFirst !== this.firstHeatWidth() ||
+        maxLane !== this.firstLaneWidth()
+      ) {
+        this.firstHeatWidth.set(maxFirst);
+        this.firstLaneWidth.set(maxLane);
+        this.cdr.markForCheck();
+      }
+    } else {
+      listEl.style.removeProperty("--rdl-first-width");
+      listEl.style.removeProperty("--rdl-first-lane-width");
     }
   }
 
