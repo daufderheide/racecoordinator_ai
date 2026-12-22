@@ -135,7 +135,14 @@ describe("StepsLayoutComponent", () => {
       expect(
         fixture.nativeElement.querySelector("#rdl-step-drivers .rdl-sub")
           .textContent,
-      ).toContain("RDL_LANES_FILLED count=4 lanes=4");
+      ).toContain("RDL_DRIVER_COUNT count=4");
+
+      host.selectedParticipants = [ann];
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector("#rdl-step-drivers .rdl-sub")
+          .textContent,
+      ).toContain("RDL_DRIVER_COUNT_ONE count=1");
     });
 
     it("centers a larger prompt in the racing list when nobody is racing yet", () => {

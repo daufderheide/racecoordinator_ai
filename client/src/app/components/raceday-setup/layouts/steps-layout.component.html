@@ -85,11 +85,13 @@
     <h2 class="rdl-h">
       <span class="rdl-step">2</span>{{ "RDL_STEP_DRIVERS" | translate }}
       <span class="rdl-sub">{{
-        "RDL_LANES_FILLED"
+        (host().selectedParticipants.length === 1
+          ? "RDL_DRIVER_COUNT_ONE"
+          : "RDL_DRIVER_COUNT"
+        )
           | translate
             : {
                 count: host().selectedParticipants.length,
-                lanes: lanes(),
               }
       }}</span>
       <app-rdl-lineup-tools [host]="host()"></app-rdl-lineup-tools>

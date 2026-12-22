@@ -24,7 +24,6 @@ import {
   idOf,
   labelsOf,
   laneColor,
-  laneCount,
   onAvatarError,
   poolOf,
   RacedayLayoutHost,
@@ -145,10 +144,6 @@ export class StepsLayoutComponent
     this.drag.end();
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
-  }
-
-  lanes(): number {
-    return laneCount(this.host());
   }
 
   /** One column while it fits; two (if all names fit) rather than scrolling. */
