@@ -1041,7 +1041,6 @@
   "RDS_CREDITS_SPEED": "Velocità: {{speed}}x",
   "RDS_CREDITS_SUBTITLE": "Crediti e Squadra",
   "RDS_DEMO_BTN_RESET_DEFAULTS": "Ripristina predefiniti",
-  "RDS_DEMO_BTN_START": "Avvia demo",
   "RDS_DEMO_CONFIG_TITLE": "Configurazione Modalità Demo",
   "RDS_DEMO_MAX_LAPS_BETWEEN_PITS": "Giri max tra i pit stop",
   "RDS_DEMO_MAX_LAP_TIME": "Tempo sul giro max (s)",

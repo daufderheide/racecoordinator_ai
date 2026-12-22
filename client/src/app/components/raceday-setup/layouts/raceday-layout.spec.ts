@@ -55,6 +55,7 @@ function makeHost(over: Partial<RacedayLayoutHost> = {}): RacedayLayoutHost {
     selectSeason: jasmine.createSpy("selectSeason"),
     startRace: jasmine.createSpy("startRace"),
     startDemo: jasmine.createSpy("startDemo"),
+    openDemoSettings: jasmine.createSpy("openDemoSettings"),
     joinRace: jasmine.createSpy("joinRace"),
     promptEndRace: jasmine.createSpy("promptEndRace"),
     editSelectedRace: jasmine.createSpy("editSelectedRace"),

@@ -55,7 +55,7 @@ Above the race selector, two large **Quick Start** cards display your two most r
 When your driver roster and race format are ready, use the action buttons at the bottom right:
 
 - **Start Race**: Begins the official race session. Requires your track hardware interface (e.g., Arduino, Phidget, Trakmate) to be configured and active.
-- **Demo Race**: Starts a simulated demo race that mimics race events without requiring physical track sensors. Perfect for testing race setups, video layouts, and audio announcements.
+- **Demo Race**: Starts a simulated demo race that mimics race events without requiring physical track sensors. Perfect for testing race setups, video layouts, and audio announcements. The gear button next to it opens the Demo Mode Configuration: lap times, pit stops and the other settings the demo uses. They are saved, so you only set them once.
 - **Join Race / End Race**: When a race is currently in progress, these buttons allow you to rejoin the live session or safely end the running race.
 
 ## Menu Bar {: #menu-bar }
@@ -63,7 +63,7 @@ When your driver roster and race format are ready, use the action buttons at the
 The top menu bar groups everything by what you want to do. The race screen uses the same names, so what you learn here works there too.
 
 - **Home**: Back to Race Day, resume a saved race, open Race History or the ELO Explorer, or quit the application.
-- **Race Setup**: Tracks, Race, Events and Seasons, plus the Demo Race Setup.
+- **Race Setup**: Tracks, Race, Events and Seasons. The demo settings are under the gear next to **Demo Race**.
 - **Drivers & Cars**: Drivers, Teams and Slot Cars. Each opens on an overview of everyone; click a card to edit it.
 - **Customization**: The Layout Editor and the Assets library.
 - **Settings**: Language, Server, Databases, software updates, Export Settings and Import Settings (a backup of your settings as JSON), and client and server Log Levels.

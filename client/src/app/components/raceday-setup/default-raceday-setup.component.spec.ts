@@ -1496,16 +1496,23 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(component.demoConfig).toEqual(customConfig);
   });
 
-  it("shows the demo settings before a demo race and starts it on Start Demo", () => {
+  it("starts a demo race at once, without showing the demo settings", () => {
     const demo = TestBed.inject(DemoConfigService);
     const start = spyOn(component, "startRace");
     component.startDemo();
-    expect(demo.isOpen()).toBeTrue();
-    expect(demo.startMode()).toBeTrue();
-    expect(start).not.toHaveBeenCalled();
-
-    demo.save({ minLapTimeMs: 3000 });
     expect(start).toHaveBeenCalledOnceWith(true);
+    expect(demo.isOpen()).toBeFalse();
+  });
+
+  it("opens the demo settings from the gear without starting a race", () => {
+    const demo = TestBed.inject(DemoConfigService);
+    const start = spyOn(component, "startRace");
+    component.openDemoSettings();
+    expect(demo.isOpen()).toBeTrue();
+    expect(start).not.toHaveBeenCalled();
+    demo.save({ minLapTimeMs: 3000 });
+    expect(demo.isOpen()).toBeFalse();
+    expect(start).not.toHaveBeenCalled();
   });
 
   it("should save demo configuration to settings when confirmed", () => {

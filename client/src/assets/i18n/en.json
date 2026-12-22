@@ -782,7 +782,6 @@
   "RDS_CREDITS_SPEED": "Speed: {{speed}}x",
   "RDS_CREDITS_SUBTITLE": "Cast & Crew Credits",
   "RDS_DEMO_BTN_RESET_DEFAULTS": "Reset Defaults",
-  "RDS_DEMO_BTN_START": "Start Demo",
   "RDS_DEMO_CONFIG_TITLE": "Demo Mode Configuration",
   "RDS_DEMO_MAX_LAPS_BETWEEN_PITS": "Max Laps Between Pits",
   "RDS_DEMO_MAX_LAP_TIME": "Max Lap Time (s)",

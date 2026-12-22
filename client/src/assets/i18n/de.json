@@ -782,7 +782,6 @@
   "RDS_CREDITS_SPEED": "Geschwindigkeit: {{speed}}x",
   "RDS_CREDITS_SUBTITLE": "Mitwirkende & Abspann",
   "RDS_DEMO_BTN_RESET_DEFAULTS": "Standardwerte zurücksetzen",
-  "RDS_DEMO_BTN_START": "Demo starten",
   "RDS_DEMO_CONFIG_TITLE": "Demo-Modus-Konfiguration",
   "RDS_DEMO_MAX_LAPS_BETWEEN_PITS": "Max. Runden zwischen Boxenstopps",
   "RDS_DEMO_MAX_LAP_TIME": "Max. Rundenzeit (s)",

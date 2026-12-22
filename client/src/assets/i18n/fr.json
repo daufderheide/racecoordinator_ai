@@ -1041,7 +1041,6 @@
   "RDS_CREDITS_SPEED": "Vitesse : {{speed}}x",
   "RDS_CREDITS_SUBTITLE": "Générique & Équipe",
   "RDS_DEMO_BTN_RESET_DEFAULTS": "Réinitialiser les valeurs par défaut",
-  "RDS_DEMO_BTN_START": "Lancer la démo",
   "RDS_DEMO_CONFIG_TITLE": "Configuration du Mode Démo",
   "RDS_DEMO_MAX_LAPS_BETWEEN_PITS": "Tours max entre les arrêts",
   "RDS_DEMO_MAX_LAP_TIME": "Temps de tour max (s)",

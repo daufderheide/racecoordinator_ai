@@ -1041,7 +1041,6 @@
   "RDS_CREDITS_SPEED": "Velocidade: {{speed}}x",
   "RDS_CREDITS_SUBTITLE": "Créditos da Equipe",
   "RDS_DEMO_BTN_RESET_DEFAULTS": "Restaurar padrões",
-  "RDS_DEMO_BTN_START": "Iniciar demo",
   "RDS_DEMO_CONFIG_TITLE": "Configuração do Modo Demo",
   "RDS_DEMO_MAX_LAPS_BETWEEN_PITS": "Voltas máx. entre paradas",
   "RDS_DEMO_MAX_LAP_TIME": "Tempo de volta máx. (s)",

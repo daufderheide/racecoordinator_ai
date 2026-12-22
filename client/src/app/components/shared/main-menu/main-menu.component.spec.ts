@@ -241,7 +241,7 @@ describe("MainMenuComponent", () => {
     expect(menuService.run).not.toHaveBeenCalled();
   });
 
-  it("has no Demo Race Setup item: the Demo Race button shows those settings", () => {
+  it("has no Demo Race Setup item: the gear next to Demo Race opens those settings", () => {
     open("setup");
     expect(el().querySelector('[data-testid="menu-demo"]')).toBeNull();
   });
