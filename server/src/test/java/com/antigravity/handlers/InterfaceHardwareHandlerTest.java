@@ -221,6 +221,20 @@ public class InterfaceHardwareHandlerTest {
   }
 
   @Test
+  public void testGetPhidgetDevices_WhenLinkageErrorOccurs_ReturnsMissingDriverError() {
+    io.javalin.http.Context mockCtx = org.mockito.Mockito.mock(io.javalin.http.Context.class);
+    when(mockCtx.contentType(org.mockito.ArgumentMatchers.anyString())).thenReturn(mockCtx);
+    when(mockCtx.status(org.mockito.ArgumentMatchers.anyInt())).thenReturn(mockCtx);
+    org.mockito.Mockito.doThrow(new UnsatisfiedLinkError("no phidget22java in java.library.path"))
+        .when(mockCtx)
+        .result(org.mockito.ArgumentMatchers.any(byte[].class));
+
+    handler.getPhidgetDevices(mockCtx);
+    org.mockito.Mockito.verify(mockCtx).status(500);
+    org.mockito.Mockito.verify(mockCtx).result("MISSING_PHIDGET_DRIVER");
+  }
+
+  @Test
   public void testUpdateInterfaceConfig_WithPhidgetProtocol() {
     com.antigravity.protocols.phidget.PhidgetConfig config =
         new com.antigravity.protocols.phidget.PhidgetConfig();
