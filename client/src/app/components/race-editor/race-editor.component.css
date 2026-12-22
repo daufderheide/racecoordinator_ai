@@ -1703,6 +1703,12 @@
   cursor: text !important;
 }
 
+.preview-panel.read-only #heat-preview-wide app-heat-list ::ng-deep button {
+  pointer-events: auto !important;
+  opacity: 1;
+  cursor: pointer !important;
+}
+
 /* Points per position: a numbered box per place, several per row. */
 .sections-wrapper .season-points-list,
 .sections-wrapper .season-points-list.two-columns {
