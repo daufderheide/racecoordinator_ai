@@ -966,12 +966,16 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     return this.editingTeam.driverIds.includes(driver.entity_id);
   }
 
-  addDriver(driver: Driver) {
-    if (!this.editingTeam) return;
-    if (!this.isDriverInTeam(driver)) {
-      this.editingTeam.driverIds.push(driver.entity_id);
-      this.captureState();
-    }
+  readonly rejectAvailableDrop = (): boolean => false;
+
+  addDriver(driver: Driver, index?: number) {
+    if (!this.editingTeam || this.isDriverInTeam(driver)) return;
+    const targetIndex =
+      index === undefined
+        ? this.editingTeam.driverIds.length
+        : Math.max(0, Math.min(index, this.editingTeam.driverIds.length));
+    this.editingTeam.driverIds.splice(targetIndex, 0, driver.entity_id);
+    this.captureState();
   }
 
   removeDriver(driver: Driver) {
@@ -984,12 +988,21 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   onDriverDrop(event: CdkDragDrop<Driver[]>) {
     if (!this.editingTeam) return;
-    moveItemInArray(
-      this.editingTeam.driverIds,
-      event.previousIndex,
-      event.currentIndex,
-    );
-    this.captureState();
+    if (event.previousContainer === event.container) {
+      moveItemInArray(
+        this.editingTeam.driverIds,
+        event.previousIndex,
+        event.currentIndex,
+      );
+      this.captureState();
+      return;
+    }
+    const driver =
+      (event.item?.data as Driver | undefined) ??
+      event.previousContainer?.data?.[event.previousIndex];
+    if (driver) {
+      this.addDriver(driver, event.currentIndex);
+    }
   }
 
   saveAsNew() {

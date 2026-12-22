@@ -347,6 +347,69 @@ describe("TeamEditorComponent", () => {
     expect(component.isDriverInTeam(driver3)).toBeFalse();
   }));
 
+  it("should insert a dragged available driver at the dropped position and support reordering", fakeAsync(() => {
+    mockActivatedRoute.snapshot.queryParamMap.get.and.returnValue("t1");
+    component.loadData();
+    component.isEditMode = true;
+    component.isDirty = false;
+    component.undoManager.initialize(component.editingTeam!);
+
+    const driver3 = MOCK_DRIVER_INSTANCES[2]; // Charlie (not in Team Alpha)
+    const assignedContainer = { data: component.assignedDrivers } as any;
+    const availableContainer = { data: component.availableDrivers } as any;
+
+    // Drop Charlie at index 0 (before Alice and Bob)
+    component.onDriverDrop({
+      previousContainer: availableContainer,
+      container: assignedContainer,
+      previousIndex: 0,
+      currentIndex: 0,
+      item: { data: driver3 },
+    } as any);
+    flush();
+    expect(component.editingTeam!.driverIds).toEqual(["d3", "d1", "d2"]);
+
+    // Drop Charlie again (duplicate) should be ignored
+    component.onDriverDrop({
+      previousContainer: availableContainer,
+      container: assignedContainer,
+      previousIndex: 0,
+      currentIndex: 1,
+      item: { data: driver3 },
+    } as any);
+    expect(component.editingTeam!.driverIds).toEqual(["d3", "d1", "d2"]);
+
+    // Reorder within assigned list (move index 0 to index 2)
+    component.onDriverDrop({
+      previousContainer: assignedContainer,
+      container: assignedContainer,
+      previousIndex: 0,
+      currentIndex: 2,
+    } as any);
+    flush();
+    expect(component.editingTeam!.driverIds).toEqual(["d1", "d2", "d3"]);
+  }));
+
+  it("should wire available drivers drop list to assigned drivers list and reject drops onto available list", () => {
+    mockActivatedRoute.snapshot.queryParamMap.get.and.returnValue("t1");
+    component.loadData();
+    component.isEditMode = true;
+    fixture.detectChanges();
+
+    const availList = fixture.nativeElement.querySelector(
+      "#available-drivers-list",
+    );
+    const assignedList = fixture.nativeElement.querySelector(
+      "#assigned-drivers-list",
+    );
+    expect(availList).toBeTruthy();
+    expect(assignedList).toBeTruthy();
+    expect(component.rejectAvailableDrop()).toBeFalse();
+    expect(availList.querySelectorAll(".driver-item.cdk-drag").length).toBe(
+      component.availableDrivers.length,
+    );
+  });
+
   it("should save existing team", () => {
     mockActivatedRoute.snapshot.queryParamMap.get.and.returnValue("t1");
     component.loadData();
