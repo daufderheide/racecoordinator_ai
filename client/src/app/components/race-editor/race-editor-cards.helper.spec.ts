@@ -21,24 +21,22 @@ describe("RaceEditorCardsHelper", () => {
     );
   });
 
-  it("switches a feature, unless the race has no options for it", () => {
+  it("switches a feature or practice, unless the race has no options for it", () => {
     const race: any = {
       practice: false,
       exclude_from_rankings: false,
-      heat_times_through: 0,
+      heat_times_through: 2,
+      infinite_times_through: false,
       group_options: { enabled: false },
     };
-    expect(
-      RaceEditorCardsHelper.setFeatureEnabled(race, "practice", true),
-    ).toBeTrue();
+    expect(RaceEditorCardsHelper.setPracticeEnabled(race, true)).toBeTrue();
     expect(race.practice).toBeTrue();
     expect(race.exclude_from_rankings).toBeTrue();
-    expect(
-      RaceEditorCardsHelper.setFeatureEnabled(race, "practice", false),
-    ).toBeTrue();
+    expect(race.heat_times_through).toBe(2);
+    expect(race.infinite_times_through).toBeFalse();
+    expect(RaceEditorCardsHelper.setPracticeEnabled(race, false)).toBeTrue();
     expect(race.practice).toBeFalse();
     expect(race.exclude_from_rankings).toBeFalse();
-    expect(race.heat_times_through).toBe(1);
     expect(
       RaceEditorCardsHelper.setFeatureEnabled(race, "groups", true),
     ).toBeTrue();
@@ -64,17 +62,15 @@ describe("RaceEditorCardsHelper", () => {
 
   it("maps the features to the menu's sections", () => {
     const states = RaceEditorCardsHelper.navItemStates({
-      practice: false,
       groups: true,
       cnl: false,
       analogFuel: true,
       digitalFuel: false,
       techFlags: false,
     });
-    expect(states["practice-format-section"]).toBeFalse();
     expect(states["group-section"]).toBeTrue();
     expect(states["crash-and-learn-section"]).toBeFalse();
-    expect(Object.keys(states).length).toBe(6);
+    expect(Object.keys(states).length).toBe(5);
   });
 });
 

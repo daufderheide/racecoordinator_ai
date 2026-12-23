@@ -41,11 +41,10 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
   },
   {
     id: "practice-input",
-    sectionId: "practice-format-section",
+    sectionId: "general-section",
     labelKey: "RE_PRACTICE",
-    hintKey: "RE_PRACTICE_FORMAT_HEADER",
-    extraKeywords:
-      "unlimited practice, endless practice, never-ending, open practice, practice sessions, until I stop it",
+    hintKey: "RE_GRP_OPTIONS",
+    keywordKeys: ["RE_HINT_PRACTICE"],
   },
   {
     id: "use-for-rankings-input",
@@ -60,54 +59,6 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
     labelKey: "RE_ADJUST_DRIFT_LAPS",
     hintKey: "RE_GRP_OPTIONS",
     keywordKeys: ["RE_HINT_DRIFT_LAPS"],
-  },
-
-  // Practice Format (only for a practice)
-  {
-    id: "practice-format-open",
-    sectionId: "practice-format-section",
-    labelKey: "RE_PF_OPEN",
-    hintKey: "RE_PRACTICE_FORMAT_HEADER",
-    extraKeywords:
-      "free practice, unlimited practice, endless practice, never-ending, until I stop it",
-  },
-  {
-    id: "practice-format-turns",
-    sectionId: "practice-format-section",
-    labelKey: "RE_PF_TURNS",
-    hintKey: "RE_PRACTICE_FORMAT_HEADER",
-    extraKeywords:
-      "driver sessions, practice sessions, timed practice, everyone drives",
-  },
-  {
-    id: "practice-heat-time",
-    sectionId: "practice-format-section",
-    labelKey: "RE_PF_HEAT_TIME",
-    hintKey: "RE_PRACTICE_FORMAT_HEADER",
-    extraKeywords: "practice time, session time, session length",
-  },
-  {
-    id: "practice-lanes",
-    sectionId: "practice-format-section",
-    labelKey: "RE_PF_LANES",
-    hintKey: "RE_PRACTICE_FORMAT_HEADER",
-    extraKeywords:
-      "rotating practice, rotate lanes, change lanes, stay on lane",
-  },
-  {
-    id: "practice-times",
-    sectionId: "practice-format-section",
-    labelKey: "RE_PF_TIMES",
-    hintKey: "RE_PRACTICE_FORMAT_HEADER",
-    extraKeywords:
-      "repeat, rounds, number of sessions, unlimited, 0 times through",
-  },
-  {
-    id: "practice-pause",
-    sectionId: "practice-format-section",
-    labelKey: "RE_PF_PAUSE",
-    hintKey: "RE_PRACTICE_FORMAT_HEADER",
-    extraKeywords: "break between sessions, auto start, auto advance",
   },
 
   // Heats
@@ -143,6 +94,14 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
     sectionId: "heats-section",
     labelKey: "RE_HEAT_TIMES_THROUGH",
     hintKey: "RE_GRP_ROTATION",
+  },
+  {
+    id: "infinite-times-through-input",
+    sectionId: "heats-section",
+    labelKey: "RE_INFINITE_TIMES_THROUGH",
+    hintKey: "RE_GRP_ROTATION",
+    keywordKeys: ["RE_HINT_INFINITE_TIMES_THROUGH"],
+    extraKeywords: "unlimited heats, endless, repeat until stopped",
   },
   {
     id: "reverse-heats-input",

@@ -7,10 +7,6 @@ import {
 } from "@app/utils/tech-flags.utils";
 
 import {
-  PracticeSets,
-  RaceEditorPracticeHelper,
-} from "./race-editor-practice.helper";
-import {
   RaceEditorSummaries,
   RaceEditorSummaryHelper,
 } from "./race-editor-summary.helper";
@@ -18,7 +14,6 @@ import { RaceEditorUiHelper } from "./race-editor-ui.helper";
 
 /** An optional feature with a switch in its section card. */
 export type RaceFeature =
-  | "practice"
   | "groups"
   | "cnl"
   | "analogFuel"
@@ -65,7 +60,6 @@ export class RaceEditorCardsHelper {
     hasDigitalFuel: boolean,
   ): Record<RaceFeature, boolean> {
     return {
-      practice: !!race?.practice,
       groups: !!race?.group_options?.enabled,
       cnl: !!race?.crash_and_learn_options?.enabled,
       analogFuel: !!race?.fuel_options?.enabled && !hasDigitalFuel,
@@ -80,15 +74,6 @@ export class RaceEditorCardsHelper {
     feature: RaceFeature,
     enabled: boolean,
   ): boolean {
-    if (feature === "practice") {
-      if (!race) return false;
-      // Practice races start excluded from driver rankings; user can re-enable rankings (#1252).
-      race.practice = enabled;
-      race.exclude_from_rankings = enabled;
-      if (enabled) RaceEditorPracticeHelper.onPracticeOn(race);
-      else RaceEditorPracticeHelper.onPracticeOff(race);
-      return true;
-    }
     const options = {
       groups: race?.group_options,
       cnl: race?.crash_and_learn_options,
@@ -101,12 +86,19 @@ export class RaceEditorCardsHelper {
     return true;
   }
 
+  /** Sets the Practice flag and defaults driver ranking exclusion accordingly (#1252). */
+  static setPracticeEnabled(race: any, enabled: boolean): boolean {
+    if (!race) return false;
+    race.practice = enabled;
+    race.exclude_from_rankings = enabled;
+    return true;
+  }
+
   /** On or off for the menu, by section id. */
   static navItemStates(
     f: Record<RaceFeature, boolean>,
   ): Record<string, boolean> {
     return {
-      "practice-format-section": f.practice,
       "group-section": f.groups,
       "crash-and-learn-section": f.cnl,
       "analog-fuel-section": f.analogFuel,
@@ -150,11 +142,6 @@ export class RaceEditorCards {
 
   get summaries(): RaceEditorSummaries {
     return RaceEditorCardsHelper.summaries(this.host);
-  }
-
-  /** What Practice Format sets, so Heats and Scoring grey it out (#471). */
-  get practiceSets(): PracticeSets {
-    return RaceEditorPracticeHelper.sets(this.host.editingRace);
   }
 
   get featureEnabled(): Record<RaceFeature, boolean> {

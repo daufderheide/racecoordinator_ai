@@ -39,6 +39,7 @@ export class Race implements Model {
   readonly season_scoring?: SeasonScoring;
   readonly points_scoring?: PointsScoring;
   readonly heat_times_through: number;
+  readonly infinite_times_through: boolean = false;
   readonly reverse_heats: boolean;
   readonly hot_start: boolean;
   readonly restart_on_false_start: boolean;
@@ -134,6 +135,7 @@ export class Race implements Model {
     slots: Record<string, string> = createDefaultRaceSlots(),
     audio_slots: Record<string, AudioConfig> = createDefaultRaceAudioSlots(),
     driver_audio_overrides: Record<string, AudioConfig> = {},
+    infinite_times_through: boolean = false,
   ) {
     this.custom_rotation_sequence = custom_rotation_sequence;
     this.custom_rotation_asset_id =
@@ -143,6 +145,7 @@ export class Race implements Model {
     this.customRotationAssetName = custom_rotation_asset_name;
     this.custom_rotations = custom_rotations;
     this.heat_times_through = heat_times_through;
+    this.infinite_times_through = infinite_times_through;
     this.reverse_heats = reverse_heats;
     this.hot_start = hot_start;
     this.restart_on_false_start = restart_on_false_start;

@@ -69,7 +69,8 @@ The General Settings expander controls presentation, timing filters, and race ma
 - **Auto Yellow on Min Lap Time**: Off by default. When enabled, a crossing that triggers the minimum lap time filter acts as a track call on that lane—entering Racing Yellow (if enabled) or pausing the heat.
 - **Drift Time (s)**: Sensor trigger window to handle car drift or sliding over the finish line.
 - **Exclude Laps With Drift from Records**: When enabled, laps completed with drifting are excluded from race, heat, and driver records.
-- **Use for Driver Rankings**: On by default. Switch it off for races that shouldn't change the driver rankings, such as qualifying or fun races. Switching **Practice** on in the Practice Format card switches this off, so practice races don't count unless you switch it back on. Switching it later also changes the races already run with this race. See [Driver ELO Rankings](elo-rankings.md) for how ratings and head-to-head matchups work.
+- **Practice**: Off by default. Enables practice behavior: allows launching without pre-selected drivers (using `"Lane N"` placeholders), swapping drivers and resetting individual lanes on Raceday, unranked heat/overall standings, and setting **Timed** finish to `0` seconds for an open-ended heat. Turning **Practice** on also defaults **Use for Driver Rankings** to off.
+- **Use for Driver Rankings**: On by default. Switch it off for races that shouldn't change the driver rankings, such as qualifying or fun races. Turning **Practice** on switches this off by default, so practice races don't count unless you switch it back on. Switching it later also changes the races already run with this race. See [Driver ELO Rankings](elo-rankings.md) for how ratings and head-to-head matchups work.
 - **Yellow Flag Rules**: Automatic or manual yellow flag pauses and track power cutoff.
 - **Custom UI Options**: Select specialized leaderboards and custom telemetry widgets.
 
@@ -190,28 +191,6 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
-## Practice Format {: #practice-format }
-
-Turn on **Practice** with the switch in the section header, then pick one of the two:
-
-- **Open practice**: Anyone can drive. It runs until you stop it.
-- **Take turns**: Every driver you pick gets a turn.
-    - **Time per heat**
-    - **Each driver drives**
-        - **One lane**: One turn is one heat. 20 drivers on 4 lanes = 5 heats.
-        - **Every lane**: One turn is every lane once. 20 drivers on 4 lanes = 20 heats.
-    - **How many times**: 1 = everyone gets one turn. 2 = everyone gets two turns.
-    - **Repeat until I stop it**: The turns start again each time.
-    - **Pause between heats**: The next heat starts by itself after this many seconds, and so does the first one. 0 = you start each heat yourself.
-
-Every lane counts laps. On the race screen, click the name above a lane to choose its driver. Open practice does not use the drivers you picked on Race Day Setup. Lanes without a driver are called Lane 1, Lane 2 and so on.
-
-Every lane beeps, also without a driver. Choose the sounds under Driver Audio Overrides.
-
-Practice Format fills in settings of the Heats and Scoring cards. Those are greyed out there. A practice that ends after a number of laps uses the Heats and Scoring cards as usual. There, **Heat Times Through** 0 repeats the heats until you stop.
-
----
-
 ## Heat Options {: #heat-options }
 
 The Heat Options expander configures automated pacing, heat cycle counts, and rotation sequencing:
@@ -221,7 +200,8 @@ The Heat Options expander configures automated pacing, heat cycle counts, and ro
 - **Auto Start Time (s)**: Automated countdown delay before initiating the next heat once drivers are staged.
 - **Auto Start Warmup Time (s)**: Staging warmup duration before the auto start countdown begins.
 - **Count Warmup/Cooldown Laps** (`allow_warmup_lap_counting`): Controls whether laps register during warmup/cooldown (defaults to enabled). When enabled, laps update the heat data display only and do not change the overall standings or race records. When disabled, laps do not register during this period.
-- **Heat Times Through**: Specifies how many times each driver cycles through the entire heat rotation schedule.
+- **Heat Times Through**: Specifies how many times each driver cycles through the entire heat rotation schedule (`1` or more).
+- **Infinite Times Through**: Off by default for regular races and on for the factory Practice race. When enabled, heats repeat pass after pass for any race configuration until you end the race.
 - **Reverse Heats**: Inverts the scheduled heat sequence so drivers run heats in reverse order.
 - **Cars Stay in Their Lanes (IROC)**: Off by default. Each car stays in its lane for the whole race while the drivers rotate through the lanes. You pick the car for each lane in Race Day Setup, and the results show which driver raced which car. Only useful when the [Slot Car database](car-editor.md) has cars. See [Cars Stay in Their Lanes](car-editor.md#cars-in-lanes).
 - **Driver Lane Selection**: Controls whether the Modify Heats screen automatically opens in Lane Choice mode for drivers to select their lane assignments:
@@ -235,7 +215,7 @@ The Heat Options expander configures automated pacing, heat cycle counts, and ro
 The Scoring Rules expander defines how drivers are ranked in heats and across the entire race:
 
 - **Heat Ranking Method**: Rank drivers in each heat by **Most Laps**, **Fastest Lap**, or **Fastest Total Time**, with configurable tiebreakers.
-- **Finish Method**: Set how the end of a heat is determined (by target **Lap Count** or elapsed **Time** in seconds).
+- **Finish Method**: Set how the end of a heat is determined (by target **Lap Count** or elapsed **Time** in seconds). When **Practice** is enabled, **Time** can be set to `0` for an open-ended session that runs until stopped.
 - **Allow Finish**: Choose how cars complete their laps when the leader finishes or time expires (e.g., immediate end, allow all to finish, single lap finish, or automatic segment credit). See [Allow Finish Modes & Automatic Segment Calculations](#allow-finish-options) below for exhaustive details.
 - **Overall Ranking Method**: Rank overall race standings across all completed heats by **Lap Count**, **Fastest Lap**, **Total Time**, **Average Lap**, or **Points**, with customizable tiebreakers (including **Lap Count**) and dropped heats.
 - **Step-Up**: Configures progressive ladder step-up racing. Defaults to `0` (disabled). When set to a positive integer $S > 0$, heats are organized into progressive ladder steps where drivers in higher steps await advancing qualifiers from lower steps.

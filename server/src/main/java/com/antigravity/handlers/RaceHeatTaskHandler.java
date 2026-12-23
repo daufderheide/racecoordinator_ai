@@ -452,6 +452,13 @@ public class RaceHeatTaskHandler {
     }
     int heatTimesThrough = heatTimesThroughNum != null ? heatTimesThroughNum.intValue() : 1;
 
+    Object infiniteObj = body.get("infiniteTimesThrough");
+    if (infiniteObj == null) {
+      infiniteObj = body.get("infinite_times_through");
+    }
+    boolean infiniteTimesThrough =
+        infiniteObj instanceof Boolean ? (Boolean) infiniteObj : heatTimesThrough <= 0;
+
     Boolean reverseHeats = (Boolean) body.get("reverseHeats");
     if (reverseHeats == null) {
       reverseHeats = (Boolean) body.get("reverse_heats");
@@ -499,6 +506,7 @@ public class RaceHeatTaskHandler {
         .withCustomRotationSequence(customRotationSequence)
         .withCustomRotationAssetId(customRotationAssetId)
         .withHeatTimesThrough(heatTimesThrough)
+        .withInfiniteTimesThrough(infiniteTimesThrough)
         .withPractice(Boolean.TRUE.equals(body.get("practice")))
         .withReverseHeats(reverseHeatsBool)
         .withGroupOptions(groupOptions)

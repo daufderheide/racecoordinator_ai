@@ -1899,27 +1899,3 @@
     grid-template-columns: 1fr;
   }
 }
-
-/* Practice Format sets these fields for a practice (#471): say so above them. */
-.practice-set-note {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  font: 400 13px/1.45 var(--app-font-family);
-  color: #a8b6cc;
-  background: rgba(56, 189, 248, 0.06);
-  border-radius: 8px;
-}
-
-.practice-set-note .material-icons {
-  flex: none;
-  font-size: 19px;
-  color: #38bdf8;
-}
-
-/* A field Practice Format sets: dimmed, so it reads as not to be changed here */
-.practice-set {
-  opacity: 0.45;
-}

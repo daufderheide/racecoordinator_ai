@@ -71,7 +71,8 @@ El expansor de Ajustes generales controla la presentación, los filtros de tiemp
 - **Bandera amarilla automática en vuelta mínima**: Desactivado por defecto. Cuando está activado, un paso por debajo del tiempo mínimo de vuelta actúa como una llamada de pista en ese carril, activando Racing Yellow (si está habilitado) o pausando la manga.
 - **Tiempo de deslizamiento (s)**: Ventana de detección para gestionar coches derrapando sobre la línea de meta.
 - **Excluir vueltas con derrape de los récords**: Cuando está activado, las vueltas completadas con derrape se excluyen de los récords de carrera, manga y piloto.
-- **Usar para el ranking de pilotos**: Activado por defecto. Desactívelo para carreras que no deban cambiar el ranking de pilotos, como clasificaciones o carreras de diversión. Al marcar **Practice** se desactiva, así que las carreras de práctica solo cuentan si lo vuelve a activar. Cambiarlo después también cambia las carreras ya corridas con esta carrera. Consulte [Clasificación ELO de Pilotos](elo-rankings.es.md) para ver cómo se calculan las puntuaciones.
+- **Practice**: Desactivado por defecto. Habilita el modo de práctica: permite iniciar sin pilotos seleccionados (usando marcadores `Lane N`), cambiar pilotos y reiniciar carriles individuales en carrera, clasificaciones sin orden competitivo y configurar el límite de **Tiempo** en `0` segundos para una manga abierta. Al activar **Practice**, se desactiva **Usar para el ranking de pilotos** por defecto.
+- **Usar para el ranking de pilotos**: Activado por defecto. Desactívelo para carreras que no deban cambiar el ranking de pilotos, como clasificaciones o carreras de diversión. Al activar **Practice** se desactiva por defecto, así que las carreras de práctica solo cuentan si lo vuelve a activar. Cambiarlo después también cambia las carreras ya corridas con esta carrera. Consulte [Clasificación ELO de Pilotos](elo-rankings.es.md) para ver cómo se calculan las puntuaciones.
 - **Reglas de bandera amarilla**: Pausas automáticas o manuales de bandera amarilla con corte de energía en pista.
 - **Opciones de interfaz personalizada**: Tablas de clasificación y widgets de telemetría especializados.
 
@@ -192,28 +193,6 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
-## Formato de práctica {: #practice-format }
-
-Activa **Practice** con el interruptor en el encabezado de la sección y elige una de las dos opciones:
-
-- **Práctica abierta**: Cualquiera puede conducir. Sigue hasta que la detengas.
-- **Por turnos**: Cada piloto elegido tiene su turno.
-    - **Tiempo por manga**
-    - **Cada piloto conduce en**
-        - **Un carril**: Un turno es una manga. 20 pilotos en 4 carriles = 5 mangas.
-        - **Todos los carriles**: Un turno es cada carril una vez. 20 pilotos en 4 carriles = 20 mangas.
-    - **Cuántas veces**: 1 = todos tienen un turno. 2 = todos tienen dos turnos.
-    - **Repetir hasta que yo la detenga**: Los turnos vuelven a empezar cada vez.
-    - **Pausa entre mangas**: La siguiente manga empieza sola tras estos segundos, y la primera también. 0 = tú inicias cada manga.
-
-Cada carril cuenta vueltas. En la pantalla de carrera, haz clic en el nombre encima de un carril para elegir su piloto. La práctica abierta no usa los pilotos elegidos al preparar el día de carrera. Los carriles sin piloto se llaman Lane 1, Lane 2, etc.
-
-Todos los carriles suenan, también sin piloto. Elige los sonidos en Anulaciones de audio del piloto.
-
-El formato de práctica rellena ajustes de las tarjetas Mangas y Puntuación. Allí aparecen en gris. Una práctica que termina tras un número de vueltas usa las tarjetas Mangas y Puntuación como siempre. Allí, **Veces que pasan las mangas** 0 repite las mangas hasta que la detengas.
-
----
-
 ## Opciones de tanda {: #heat-options }
 
 El expansor de Opciones de tanda configura los tiempos automatizados, los ciclos de carrera y la secuencia de rotación:
@@ -223,7 +202,8 @@ El expansor de Opciones de tanda configura los tiempos automatizados, los ciclos
 - **Tiempo de inicio automático (s)**: Retardo de cuenta atrás antes de iniciar automáticamente la siguiente tanda.
 - **Tiempo de calentamiento para inicio (s)**: Duración del calentamiento previo al inicio automático.
 - **Contar vueltas en calentamiento/enfriamiento** (`allow_warmup_lap_counting`): Controla si se registran vueltas durante el calentamiento/enfriamiento (activado por defecto). Cuando está activado, las vueltas solo actualizan la pantalla de la manga y no modifican la clasificación general ni los récords de la carrera. Cuando está desactivado, no se registran vueltas durante este período.
-- **Pasadas por tanda**: Especifica cuántas veces cada piloto completa la rotación total de tandas.
+- **Pasadas por tanda**: Especifica cuántas veces cada piloto completa la rotación total de tandas (`1` o más).
+- **Veces infinitas**: Desactivado por defecto en carreras normales y activado en la carrera Practice de fábrica. Cuando está activado, las tandas se repiten ciclo tras ciclo en cualquier configuración hasta finalizar la carrera.
 - **Tandas invertidas**: Invierte el orden programado de las tandas para correr en sentido inverso.
 - **Los coches se quedan en su carril (IROC)**: Desactivado por defecto. Cada coche se queda en su carril toda la carrera y los pilotos rotan por los carriles. Eliges el coche de cada carril en la configuración del día de carrera, y los resultados muestran qué piloto corrió con qué coche. Solo es útil cuando la [base de datos de slotcars](car-editor.md) tiene coches. Consulta [Los coches se quedan en su carril](car-editor.md#cars-in-lanes).
 - **Selección de carril del piloto**: Controla si la pantalla de Modificar Mangas (Modify Heats) se abre automáticamente en modo Elección de Carril para que los pilotos elijan sus carriles:

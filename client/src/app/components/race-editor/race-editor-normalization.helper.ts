@@ -253,6 +253,11 @@ export class RaceEditorNormalizationHelper {
         race.start_at_current ?? race.startAtCurrent ?? false,
       ),
       reverse_heats: Boolean(race.reverse_heats ?? race.reverseHeats ?? false),
+      infinite_times_through: Boolean(
+        race.infinite_times_through ??
+        race.infiniteTimesThrough ??
+        Number(race.heat_times_through ?? race.heatTimesThrough) === 0,
+      ),
       allow_warmup_lap_counting: Boolean(
         race.allow_warmup_lap_counting ?? race.allowWarmupLapCounting ?? true,
       ),
@@ -278,6 +283,10 @@ export class RaceEditorNormalizationHelper {
         race.driver_audio_overrides || race.driverAudioOverrides,
       ),
       step_up: Number(race.step_up ?? race.stepUp ?? 0),
+      heat_times_through: Math.max(
+        1,
+        Number(race.heat_times_through ?? race.heatTimesThrough) || 1,
+      ),
       ...this.normalizeRaceFlags(race),
       ...this.normalizeRacingYellow(race),
       group_options: race.group_options || {
@@ -448,6 +457,7 @@ export class RaceEditorNormalizationHelper {
         require_pit_stop_change_driver: false,
       },
       heat_times_through: 1,
+      infinite_times_through: false,
       reverse_heats: false,
       hot_start: false,
       restart_on_false_start: false,

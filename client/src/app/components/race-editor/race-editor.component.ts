@@ -117,7 +117,6 @@ import {
   RaceEditorValidationHelper,
   RaceValidationHost,
 } from "./race-editor-validation.helper";
-import { RacePracticeFormatComponent } from "./race-practice-format/race-practice-format.component";
 
 @Component({
   standalone: true,
@@ -137,7 +136,6 @@ import { RacePracticeFormatComponent } from "./race-practice-format/race-practic
     FormsModule,
     HeatListComponent,
     ImageSelectorComponent,
-    RacePracticeFormatComponent,
     TranslatePipe,
     ConfirmationModalComponent,
     CustomSelectComponent,
@@ -744,15 +742,15 @@ export class RaceEditorComponent
 
   /** Practice races start out of the driver rankings; the user can switch them back on (#1252). */
   onPracticeChange(practice: boolean): void {
-    if (
-      RaceEditorCardsHelper.setFeatureEnabled(
-        this.editingRace,
-        "practice",
-        practice,
-      )
-    ) {
+    if (RaceEditorCardsHelper.setPracticeEnabled(this.editingRace, practice)) {
       this.captureState();
+      this.loadHeats();
     }
+  }
+
+  onInfiniteTimesThroughChange(): void {
+    this.captureState();
+    this.loadHeats();
   }
 
   captureState() {

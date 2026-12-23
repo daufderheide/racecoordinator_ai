@@ -163,6 +163,7 @@ export class RaceConverter {
       this.parseDriverAudioOverrides(
         p.driverAudioOverrides || p.driver_audio_overrides,
       ),
+      RaceConverter.parseInfiniteTimesThrough(p),
     );
     return Object.assign(race, {
       tech_flag_options: this.parseTechFlagOptions(
@@ -260,14 +261,18 @@ export class RaceConverter {
     return false;
   }
 
-  /**
-   * Heat Times Through; a missing value means 1. A practice keeps 0, which
-   * means unlimited (https://github.com/daufderheide/racecoordinator_ai/issues/471).
-   */
   private static parseHeatTimesThrough(p: any): number {
     const value = p.heatTimesThrough ?? p.heat_times_through;
-    if (value === 0 && p.practice) return 0;
-    return value || 1;
+    return value && value >= 1 ? value : 1;
+  }
+
+  private static parseInfiniteTimesThrough(p: any): boolean {
+    const explicit = p.infiniteTimesThrough ?? p.infinite_times_through;
+    if (explicit !== undefined && explicit !== null) {
+      return Boolean(explicit);
+    }
+    const times = p.heatTimesThrough ?? p.heat_times_through;
+    return times === 0;
   }
 
   private static parseHeatScoring(rawScoring: any): HeatScoring {

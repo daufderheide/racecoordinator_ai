@@ -313,12 +313,49 @@ public class PracticeSessionsTest {
   }
 
   @Test
-  public void testZeroTimesThroughOnARaceStillEndsAfterOnePass() {
-    Race race = buildRace(false, 0);
+  public void testInfiniteTimesThroughOnARegularRaceRepeatsPasses() {
+    com.antigravity.models.Track track =
+        new com.antigravity.models.Track.Builder()
+            .name("Practice Track")
+            .lanes(
+                java.util.Arrays.asList(new Lane("c1", "white", 100), new Lane("c2", "white", 100)))
+            .entityId("track1")
+            .build();
+    com.antigravity.models.Race model = // fqn-collision
+        new com.antigravity.models.Race.Builder() // fqn-collision
+            .withName("Endurance")
+            .withTrackEntityId("track1")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withPractice(false)
+            .withHeatTimesThrough(3)
+            .withInfiniteTimesThrough(true)
+            .withEntityId("endurance1")
+            .build();
+    Race race =
+        new Race.Builder().model(model).drivers(drivers(2)).track(track).isDemoMode(true).build();
     int heatsPerPass = race.getHeats().size();
 
-    assertFalse(race.isUnlimitedPractice());
-    assertEquals(0, race.appendUnlimitedPracticePass());
+    // Even with heatTimesThrough = 3 saved, infinite generates one pass upfront and appends on
+    // advance
+    assertEquals(2, heatsPerPass);
+    assertTrue(race.isUnlimitedHeats());
+    goToLastHeat(race);
+    assertFalse(race.isLastHeat());
+
+    Common.advanceToNextHeat(race);
+
+    assertFalse(race.getState() instanceof RaceOver);
+    assertEquals(heatsPerPass * 2, race.getHeats().size());
+    assertEquals(3, race.getCurrentHeat().getHeatNumber());
+  }
+
+  @Test
+  public void testRegularRaceWithoutInfiniteEndsAfterPass() {
+    Race race = buildRace(false, 1);
+    int heatsPerPass = race.getHeats().size();
+
+    assertFalse(race.isUnlimitedHeats());
+    assertEquals(0, race.appendUnlimitedPass());
     goToLastHeat(race);
     assertTrue(race.isLastHeat());
 

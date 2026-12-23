@@ -48,13 +48,12 @@ export class RacedayHeatInfoComponent implements AfterViewInit, OnDestroy {
   });
 
   /**
-   * An unlimited practice (Heat Times Through 0) keeps adding heats, so show
+   * An unlimited race (infinite times through) keeps adding heats, so show
    * "Heat 5 of ∞" instead of a total that keeps growing.
-   * https://github.com/daufderheide/racecoordinator_ai/issues/471
    */
   totalLabel = computed(() => {
     const r = this.race();
-    if (r?.practice && r.heat_times_through === 0) return "∞";
+    if (r?.infinite_times_through || r?.heat_times_through === 0) return "∞";
     return this.totalHeats();
   });
 

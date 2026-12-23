@@ -1202,6 +1202,22 @@ public class RaceHeatTaskHandlerTest {
       assertTrue(
           "previewHeats/generateHeats must not broadcast on test thread: " + broadcastsOnTestThread,
           broadcastsOnTestThread.isEmpty());
+
+      // Verify infiniteTimesThrough persists through create, update, and Builder.from
+      Race infiniteRace =
+          new Race.Builder()
+              .withName("Infinite Enduro")
+              .withTrackEntityId("t_prev")
+              .withHeatRotationType(HeatRotationType.RoundRobin)
+              .withHeatTimesThrough(3)
+              .withInfiniteTimesThrough(true)
+              .build();
+      Race createdInfinite = realHandler.createRace(infiniteRace);
+      assertTrue(createdInfinite.isInfiniteTimesThrough());
+      assertEquals(3, createdInfinite.getHeatTimesThrough());
+      Race copied = new Race.Builder().from(createdInfinite).build();
+      assertTrue(copied.isInfiniteTimesThrough());
+      assertEquals(3, copied.getHeatTimesThrough());
     } finally {
       com.antigravity.race.ClientSubscriptionManager.setInstance(originalMgr);
       sleepService.releaseSleepLock();

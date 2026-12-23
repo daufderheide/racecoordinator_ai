@@ -494,9 +494,14 @@ public class Race implements ProtocolListener {
     return model != null && model.isPractice();
   }
 
-  /** Unlimited practice (Heat Times Through 0), see {@link PracticeSessions}. #471 */
-  public boolean isUnlimitedPractice() {
+  /** Unlimited heats (infinite times through), see {@link PracticeSessions}. */
+  public boolean isUnlimitedHeats() {
     return PracticeSessions.isUnlimited(model);
+  }
+
+  /** Unlimited practice (deprecated alias for {@link #isUnlimitedHeats()}). #471 */
+  public boolean isUnlimitedPractice() {
+    return isUnlimitedHeats();
   }
 
   /** Practice whose lanes can be handed out on the fly, see {@link PracticeSessions}. */
@@ -520,12 +525,12 @@ public class Race implements ProtocolListener {
   }
 
   /**
-   * Adds one more pass to an unlimited practice.
+   * Adds one more pass to an unlimited race or practice.
    *
    * @return the number of heats added
    */
-  public synchronized int appendUnlimitedPracticePass() {
-    if (!isUnlimitedPractice()) {
+  public synchronized int appendUnlimitedPass() {
+    if (!isUnlimitedHeats()) {
       return 0;
     }
     List<Heat> pass = PracticeSessions.nextPass(this);
@@ -533,6 +538,11 @@ public class Race implements ProtocolListener {
     grown.addAll(pass);
     setHeats(grown);
     return pass.size();
+  }
+
+  /** Alias for {@link #appendUnlimitedPass()}. */
+  public synchronized int appendUnlimitedPracticePass() {
+    return appendUnlimitedPass();
   }
 
   /**
@@ -1888,7 +1898,7 @@ public class Race implements ProtocolListener {
   }
 
   public boolean isLastHeat() {
-    if (isUnlimitedPractice()) {
+    if (isUnlimitedHeats()) {
       return false;
     }
     return heats.indexOf(currentHeat) == heats.size() - 1;

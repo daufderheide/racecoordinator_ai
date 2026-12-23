@@ -1,4 +1,3 @@
-import { RaceEditorPracticeHelper } from "@app/components/race-editor/race-editor-practice.helper";
 import {
   getItemRaceId,
   hasWarmup,
@@ -273,21 +272,10 @@ function finishText(
   return host.formatEnumDisplay(method);
 }
 
-/** The number of heats, ∞ for a practice that repeats, or "—" before drivers are picked (#471). */
+/** The number of heats, ∞ for a race with infinite times through, or "—" before drivers are picked. */
 function heatsText(host: RacedayLayoutHost, race: any): string {
-  if (race.practice && RaceEditorPracticeHelper.repeats(race)) return "∞";
+  if (race.infinite_times_through || race.heat_times_through === 0) return "∞";
   return host.heatCount ? String(host.heatCount) : "—";
-}
-
-/** "Take turns, 5:00 per heat": how a practice runs, unless it ends on laps (#471). */
-function practiceDetail(race: any, t: TranslationService): RaceDetail | null {
-  if (!race.practice || RaceEditorPracticeHelper.format(race) === "laps") {
-    return null;
-  }
-  return {
-    labelKey: "RE_PRACTICE_FORMAT_HEADER",
-    value: RaceEditorPracticeHelper.summary(race, t),
-  };
 }
 
 /** The selected race's settings, as label and value in 2-column grid order. */
@@ -326,7 +314,7 @@ export function raceDetails(
       labelKey: "RDL_LABEL_HEATS",
       value: heatsText(host, race),
     },
-    practiceDetail(race, t) ?? {
+    {
       labelKey: "RM_LABEL_FINISH_METHOD",
       value: finishText(host, race, t),
     },

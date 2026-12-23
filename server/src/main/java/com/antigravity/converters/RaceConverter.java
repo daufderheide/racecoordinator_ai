@@ -161,6 +161,7 @@ public class RaceConverter {
             CustomRotationExportImportHelper.toProtoRotations(effectiveCustomRotations));
       }
       builder.setHeatTimesThrough(race.getHeatTimesThrough());
+      builder.setInfiniteTimesThrough(race.isInfiniteTimesThrough());
       builder.setReverseHeats(race.isReverseHeats());
       builder.setStepUp(race.getStepUp());
       builder.setDriverLaneSelection(race.isDriverLaneSelection());

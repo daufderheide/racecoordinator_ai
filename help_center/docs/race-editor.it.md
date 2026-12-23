@@ -32,7 +32,8 @@ Il pannello sinistro configura il formato base e la pista associata per la tua g
 - **Pista**: La pista fisica associata a questa gara. Determina la disponibilità della simulazione di carburante analogico o digitale.
 - **Layout**: Il layout dell'interfaccia visualizzato durante questa gara.
 - **Formato rotazione manche**: Scegli tra rotazioni standard (**Round Robin**, **Scala**, **Torneo**) o sequenze personalizzate.
-- **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche.
+- **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche (`1` o più).
+- **Passaggi infiniti**: Disattivato per impostazione predefinita nelle gare normali e attivato nella gara Practice predefinita. Quando abilitato, le manche si ripetono ciclo dopo ciclo per qualsiasi configurazione finché non termini la gara.
 - **Manche invertite**: Inverte l'ordine delle manche per far gareggiare i piloti in sequenza inversa.
 - **Anteprima numero piloti**: Mostra in tempo reale l'elenco delle manche generate in base al numero di piloti.
 
@@ -71,7 +72,8 @@ La sezione Impostazioni generali gestisce presentazione, filtri di cronometraggi
 - **Gialla automatica su giro minimo**: Disattivata per impostazione predefinita. Quando abilitata, un passaggio sotto il tempo minimo sul giro agisce come un pulsante di chiamata su quella corsia, entrando in Racing Yellow (se abilitato) o mettendo in pausa la manche.
 - **Tempo di scivolamento (s)**: Finestra di rilevamento per gestire le auto in derapata sul traguardo.
 - **Escludi giri con derapata dai record**: Quando abilitato, i giri completati con derapata sono esclusi dai record di gara, manche e pilota.
-- **Usa per la classifica piloti**: attivo per impostazione predefinita. Disattivalo per le gare che non devono cambiare la classifica piloti, come qualifiche o gare per divertimento. Selezionando **Practice** si disattiva, quindi le gare di prova contano solo se lo riattivi. Cambiarlo in seguito cambia anche le gare già corse con questa gara. Vedi [Classifica ELO Piloti](elo-rankings.it.md) per i dettagli sul calcolo.
+- **Practice**: Disattivato per impostazione predefinita. Abilita la modalità prove: consente di avviare senza piloti preselezionati (con segnaposto `Lane N`), cambiare pilota e azzerare singole corsie in gara, mantenere classifiche di manche/generali non valide e impostare il **Tempo** a `0` secondi per una sessione aperta. Attivando **Practice**, **Usa per la classifica piloti** viene disattivato per impostazione predefinita.
+- **Usa per la classifica piloti**: attivo per impostazione predefinita. Disattivalo per le gare che non devono cambiare la classifica piloti, come qualifiche o gare per divertimento. Attivando **Practice** si disattiva per impostazione predefinita, quindi le gare di prova contano solo se lo riattivi. Cambiarlo in seguito cambia anche le gare già corse con questa gara. Vedi [Classifica ELO Piloti](elo-rankings.it.md) per i dettagli sul calcolo.
 - **Regole bandiera gialla**: Sospensioni automatiche o manuali con interruzione della corrente in pista.
 - **Opzioni interfaccia personalizzata**: Classifiche e widget di telemetria dedicati.
 
@@ -192,28 +194,6 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
-## Formato delle prove {: #practice-format }
-
-Attiva **Practice** con l'interruttore nell'intestazione della sezione, poi scegli una delle due opzioni:
-
-- **Guida libera**: Chiunque può guidare. Continua finché non la fermi.
-- **A turno**: Ogni pilota scelto ha il suo turno.
-    - **Tempo per manche**
-    - **Ogni pilota guida su**
-        - **Una corsia**: Un turno è una manche. 20 piloti su 4 corsie = 5 manche.
-        - **Tutte le corsie**: Un turno è ogni corsia una volta. 20 piloti su 4 corsie = 20 manche.
-    - **Quante volte**: 1 = tutti hanno un turno. 2 = tutti hanno due turni.
-    - **Ripeti finché non fermo io**: I turni ricominciano ogni volta.
-    - **Pausa tra le manche**: La manche successiva parte da sola dopo questi secondi, e anche la prima. 0 = avvii tu ogni manche.
-
-Ogni corsia conta i giri. Nella schermata di gara, fai clic sul nome sopra una corsia per scegliere il pilota. La guida libera non usa i piloti scelti nel preparare il giorno di gara. Le corsie senza pilota si chiamano Lane 1, Lane 2 e così via.
-
-Ogni corsia emette suoni, anche senza pilota. Scegli i suoni in Sostituzioni audio pilota.
-
-Il formato delle prove compila impostazioni delle schede Manche e Punteggio. Lì sono in grigio. Le prove che finiscono dopo un numero di giri usano le schede Manche e Punteggio come al solito. Lì, **Numero di passaggi delle manche** 0 ripete le manche finché non fermi.
-
----
-
 ## Opzioni manche {: #heat-options }
 
 La sezione Opzioni manche definisce la gestione automatica dei tempi, i cicli e la sequenza delle manche:
@@ -223,7 +203,8 @@ La sezione Opzioni manche definisce la gestione automatica dei tempi, i cicli e 
 - **Tempo di avvio automatico (s)**: Ritardo del conto alla rovescia prima di avviare automaticamente la manche successiva.
 - **Tempo di riscaldamento per avvio (s)**: Durata del riscaldamento prima dell'avvio automatico.
 - **Conta giri in riscaldamento/raffreddamento** (`allow_warmup_lap_counting`): Controlla se i giri vengono registrati durante il riscaldamento/raffreddamento (attivo per impostazione predefinita). Quando attivo, i giri aggiornano solo la schermata della manche e non modificano la classifica generale né i record di gara. Quando disattivato, nessun giro viene registrato durante questo periodo.
-- **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche.
+- **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche (`1` o più).
+- **Passaggi infiniti**: Disattivato per impostazione predefinita nelle gare normali e attivato nella gara Practice predefinita. Quando abilitato, le manche si ripetono ciclo dopo ciclo per qualsiasi configurazione finché non termini la gara.
 - **Manche invertite**: Inverte la sequenza delle manche per gareggiare in ordine inverso.
 - **Le auto restano nella loro corsia (IROC)**: disattivato per impostazione predefinita. Ogni auto resta nella sua corsia per tutta la gara e i piloti ruotano tra le corsie. Scegli l'auto di ogni corsia nella preparazione della giornata di gara, e i risultati mostrano quale pilota ha corso con quale auto. Utile solo quando il [database delle slotcar](car-editor.md) contiene auto. Vedi [Le auto restano nella loro corsia](car-editor.md#cars-in-lanes).
 - **Selezione corsia pilota**: Controlla se aprire automaticamente la schermata Modifica Manche (Modify Heats) in modalità Scelta Corsia affinché i piloti possano scegliere le loro corsie:

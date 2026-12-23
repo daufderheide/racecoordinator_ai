@@ -32,7 +32,8 @@ Le panneau gauche configure le format de base et la piste associée pour votre c
 - **Piste** : La piste physique associée à cette course. Détermine si la simulation analogique ou numérique est disponible.
 - **Disposition** : La disposition d'interface affichée pendant cette course.
 - **Format de rotation des manches** : Choisissez entre rotations standard (**Round Robin**, **Échelle**, **Tournoi**) ou séquences personnalisées.
-- **Passages de manche** : Nombre de fois où chaque pilote effectue la rotation complète des manches.
+- **Passages de manche** : Nombre de fois où chaque pilote effectue la rotation complète des manches (`1` ou plus).
+- **Passages infinis** : Désactivé par défaut pour les courses normales et activé pour la course Practice d'usine. Lorsqu'il est activé, les manches se répètent cycle après cycle pour toute configuration de course jusqu'à ce que vous arrêtiez la course.
 - **Manches inversées** : Inverse l'ordre des manches pour que les pilotes concourent dans l'ordre inverse.
 - **Aperçu du nombre de pilotes** : Prévisualise dynamiquement la liste des manches selon le nombre de pilotes configuré.
 
@@ -71,7 +72,8 @@ L'accordéon Paramètres généraux contrôle la présentation, les filtres de t
 - **Drapeau jaune auto sur tour minimum** : Désactivé par défaut. Lorsqu'activé, un passage déclenchant le filtre de temps au tour minimum agit comme un appel de piste sur cette voie : il passe en Racing Yellow (si activé) ou met la manche en pause.
 - **Temps de glisse (s)** : Fenêtre de détection pour gérer les voitures en dérapage sur la ligne d'arrivée.
 - **Exclure les tours avec dérive des records** : Lorsqu'activé, les tours effectués avec dérive sont exclus des records de course, de manche et de pilote.
-- **Utiliser pour le classement des pilotes** : activé par défaut. Désactivez-le pour les courses qui ne doivent pas changer le classement des pilotes, comme les qualifications ou les courses pour le plaisir. Cocher **Practice** le désactive : les courses d'entraînement ne comptent donc que si vous le réactivez. Le changer plus tard change aussi les courses déjà disputées avec cette course. Consultez [Classement ELO des Pilotes](elo-rankings.fr.md) pour les détails du calcul.
+- **Practice** : Désactivé par défaut. Active le mode entraînement : permet de démarrer sans pilotes présélectionnés (avec des emplacements `Lane N`), de changer de pilote et de réinitialiser une voie individuellement en course, de ne pas classer les manches/le général et de régler le **Temps** sur `0` seconde pour une manche libre. L'activation de **Practice** désactive par défaut **Utiliser pour le classement des pilotes**.
+- **Utiliser pour le classement des pilotes** : activé par défaut. Désactivez-le pour les courses qui ne doivent pas changer le classement des pilotes, comme les qualifications ou les courses pour le plaisir. Activer **Practice** le désactive par défaut : les courses d'entraînement ne comptent donc que si vous le réactivez. Le changer plus tard change aussi les courses déjà disputées avec cette course. Consultez [Classement ELO des Pilotes](elo-rankings.fr.md) pour les détails du calcul.
 - **Règles de drapeau jaune** : Pauses automatiques ou manuelles sous drapeau jaune avec coupure d'alimentation.
 - **Options d'interface personnalisée** : Classements spécialisés et widgets de télémétrie.
 
@@ -192,28 +194,6 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
-## Format d'entraînement {: #practice-format }
-
-Activez **Practice** avec l'interrupteur dans l'en-tête de la section, puis choisissez l'une des deux options :
-
-- **Conduite libre** : Tout le monde peut rouler. Cela dure jusqu'à ce que vous l'arrêtiez.
-- **Chacun son tour** : Chaque pilote choisi a son tour.
-    - **Durée par manche**
-    - **Chaque pilote roule sur**
-        - **Une voie** : Un tour de rôle, c'est une manche. 20 pilotes sur 4 voies = 5 manches.
-        - **Toutes les voies** : Un tour de rôle, c'est chaque voie une fois. 20 pilotes sur 4 voies = 20 manches.
-    - **Combien de fois** : 1 = chacun passe une fois. 2 = chacun passe deux fois.
-    - **Répéter jusqu'à ce que j'arrête** : Tout recommence à chaque fois.
-    - **Pause entre les manches** : La manche suivante démarre toute seule après ce nombre de secondes, la première aussi. 0 = vous lancez chaque manche vous-même.
-
-Chaque voie compte les tours. Sur l'écran de course, cliquez sur le nom au-dessus d'une voie pour choisir son pilote. La conduite libre n'utilise pas les pilotes choisis en préparant le jour de course. Les voies sans pilote s'appellent Lane 1, Lane 2, etc.
-
-Chaque voie émet des sons, même sans pilote. Choisissez les sons dans Remplacements audio du pilote.
-
-Le format d'entraînement remplit des réglages des cartes Manches et Score. Ils y sont grisés. Un entraînement qui se termine après un nombre de tours utilise les cartes Manches et Score comme d'habitude. Là, **Nombre de passages des manches** 0 répète les manches jusqu'à ce que vous arrêtiez.
-
----
-
 ## Options de manche {: #heat-options }
 
 L'accordéon Options de manche configure le rythme automatisé, les cycles et la séquence des manches :
@@ -223,7 +203,8 @@ L'accordéon Options de manche configure le rythme automatisé, les cycles et la
 - **Délai de départ automatique (s)** : Compte à rebours avant de démarrer automatiquement la manche suivante.
 - **Délai d'échauffement avant départ (s)** : Durée d'échauffement avant le début du compte à rebours automatique.
 - **Compter les tours pendant l'échauffement/refroidissement** (`allow_warmup_lap_counting`) : Contrôle si les tours sont enregistrés pendant l'échauffement/refroidissement (activé par défaut). Lorsqu'il est activé, les tours mettent uniquement à jour l'affichage de la manche et ne modifient pas le classement général ni les records de la course. Lorsqu'il est désactivé, aucun tour n'est enregistré pendant cette période.
-- **Passages de manche** : Nombre de fois où chaque pilote effectue la rotation complète des manches.
+- **Passages de manche** : Nombre de fois où chaque pilote effectue la rotation complète des manches (`1` ou plus).
+- **Passages infinis** : Désactivé par défaut pour les courses normales et activé pour la course Practice d'usine. Lorsqu'il est activé, les manches se répètent cycle après cycle pour toute configuration de course jusqu'à ce que vous arrêtiez la course.
 - **Manches inversées** : Inverse l'ordre prévu des manches pour concourir dans l'ordre inverse.
 - **Les voitures restent dans leur voie (IROC)** : désactivé par défaut. Chaque voiture reste dans sa voie toute la course et les pilotes tournent sur les voies. Vous choisissez la voiture de chaque voie dans la préparation du jour de course, et les résultats montrent quel pilote a couru avec quelle voiture. Utile uniquement quand la [base de données des slotcars](car-editor.md) contient des voitures. Voir [Les voitures restent dans leur voie](car-editor.md#cars-in-lanes).
 - **Sélection de voie du pilote** : Contrôle si l'écran Modifier les séries (Modify Heats) s'ouvre automatiquement en mode Choix de voie pour permettre aux pilotes de choisir leurs voies :

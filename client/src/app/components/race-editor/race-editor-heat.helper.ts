@@ -4,8 +4,6 @@ import { DataService } from "@app/data.service";
 import { Track } from "@app/models/track";
 import { LoggerService } from "@app/services/logger.service";
 
-import { RaceEditorPracticeHelper } from "./race-editor-practice.helper";
-
 export interface RaceHeatHost {
   editingRace: any;
   tracks: Track[];
@@ -313,6 +311,10 @@ export class RaceEditorHeatHelper {
       groupOptions: host.editingRace.group_options,
     });
 
+    const isOpenPractice =
+      !!host.editingRace.practice &&
+      host.editingRace.heat_scoring?.finish_method === "Timed" &&
+      Number(host.editingRace.heat_scoring?.finish_value) <= 0;
     state.subscription = host.dataService
       .previewHeats(
         host.editingRace.track_entity_id,
@@ -327,8 +329,8 @@ export class RaceEditorHeatHelper {
         host.editingRace.group_options,
         host.editingRace.step_up || 0,
         !!host.editingRace.practice,
-        !!host.editingRace.practice &&
-          RaceEditorPracticeHelper.format(host.editingRace) === "open",
+        isOpenPractice,
+        !!host.editingRace.infinite_times_through,
       )
       .subscribe({
         next: (response) => {

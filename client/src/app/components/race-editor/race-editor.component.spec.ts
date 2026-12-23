@@ -368,6 +368,7 @@ describe("RaceEditorComponent", () => {
     expect(finishInput.getAttribute("min")).toBe("1");
     expect(finishInput.getAttribute("max")).toBeNull();
 
+    component.editingRace.practice = false;
     component.editingRace.heat_scoring.finish_method = "Timed";
     component.editingRace.heat_scoring.finish_value = 7200;
     fixture.detectChanges();
@@ -375,8 +376,13 @@ describe("RaceEditorComponent", () => {
 
     finishInput = fixture.nativeElement.querySelector("#finish-value-input");
     expect(finishInput).toBeTruthy();
-    expect(finishInput.getAttribute("min")).toBe("0");
+    expect(finishInput.getAttribute("min")).toBe("1");
     expect(finishInput.getAttribute("max")).toBeNull();
+
+    component.editingRace.practice = true;
+    fixture.detectChanges();
+    tick();
+    expect(finishInput.getAttribute("min")).toBe("0");
   }));
 
   it("should load heats when race is loaded", fakeAsync(() => {
@@ -402,6 +408,7 @@ describe("RaceEditorComponent", () => {
       false,
       jasmine.any(Object),
       0,
+      false,
       false,
       false,
     );
@@ -430,6 +437,7 @@ describe("RaceEditorComponent", () => {
       0,
       false,
       false,
+      false,
     );
 
     component.driverCount = 12;
@@ -448,6 +456,7 @@ describe("RaceEditorComponent", () => {
       false,
       jasmine.any(Object),
       0,
+      false,
       false,
       false,
     );
@@ -2109,6 +2118,7 @@ describe("RaceEditorComponent", () => {
         0,
         false,
         false,
+        false,
       );
     }));
   });
@@ -2265,6 +2275,7 @@ describe("RaceEditorComponent", () => {
         jasmine.any(Number),
         false,
         false,
+        false,
       );
     }));
 
@@ -2292,6 +2303,7 @@ describe("RaceEditorComponent", () => {
         true, // reverseHeats
         jasmine.any(Object),
         jasmine.any(Number),
+        false,
         false,
         false,
       );
@@ -2741,7 +2753,7 @@ describe("RaceEditorComponent", () => {
   describe("Guided Help", () => {
     it("should return complete guided help steps in expected order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(20);
+      expect(steps.length).toBe(19);
       expect(steps[0].title).toBe("RE_HELP_WELCOME_TITLE");
       expect(steps[1].selector).toBe("#editor-object-nav");
       expect(steps[2].selector).toBe("#edit-track-btn");
@@ -2749,26 +2761,24 @@ describe("RaceEditorComponent", () => {
       expect(steps[2].highlightSelector).toBe(".toolbar-container");
       expect(steps[3].selector).toBe("#race-config-panel");
       expect(steps[4].selector).toBe("#general-section");
-      expect(steps[5].selector).toBe("#practice-format-section");
-      expect(steps[6].selector).toBe("#heats-section");
-      expect(steps[11].selector).toBe("#scoring-section");
-      expect(steps[12].selector).toBe("#points-scoring-section");
-      expect(steps[7].selector).toBe("#group-section");
-      expect(steps[10].selector).toBe("#start-method-section");
-      expect(steps[8].selector).toBe("#team-options-section");
-      expect(steps[9].selector).toBe("#crash-and-learn-section");
-      expect(steps[16].selector).toBe("#media-images-section");
-      expect(steps[17].selector).toBe("#media-audio-section");
-      expect(steps[18].selector).toBe("#media-driver-audio-section");
-      expect(steps[19].selector).toBe("#tech-flags-section");
-      expect(steps[14].selector).toBe("#analog-fuel-section");
-      expect(steps[15].selector).toBe("#digital-fuel-outer-section");
-      expect(steps[13].selector).toBe("#season-points-section");
+      expect(steps[5].selector).toBe("#heats-section");
+      expect(steps[10].selector).toBe("#scoring-section");
+      expect(steps[11].selector).toBe("#points-scoring-section");
+      expect(steps[6].selector).toBe("#group-section");
+      expect(steps[9].selector).toBe("#start-method-section");
+      expect(steps[7].selector).toBe("#team-options-section");
+      expect(steps[8].selector).toBe("#crash-and-learn-section");
+      expect(steps[15].selector).toBe("#media-images-section");
+      expect(steps[16].selector).toBe("#media-audio-section");
+      expect(steps[17].selector).toBe("#media-driver-audio-section");
+      expect(steps[18].selector).toBe("#tech-flags-section");
+      expect(steps[13].selector).toBe("#analog-fuel-section");
+      expect(steps[14].selector).toBe("#digital-fuel-outer-section");
+      expect(steps[12].selector).toBe("#season-points-section");
     });
 
     it("should expand corresponding sections when executing onEnter hooks", () => {
       component.sectionsExpanded.general = false;
-      component.sectionsExpanded.practice_format = false;
       component.sectionsExpanded.start_method = false;
       component.sectionsExpanded.scoring = false;
       component.sectionsExpanded.points_scoring = false;
@@ -2789,48 +2799,45 @@ describe("RaceEditorComponent", () => {
       expect(component.sectionsExpanded.general).toBeTrue();
 
       steps[5].onEnter!();
-      expect(component.sectionsExpanded.practice_format).toBeTrue();
-
-      steps[6].onEnter!();
       expect(component.sectionsExpanded.heats).toBeTrue();
 
-      steps[11].onEnter!();
+      steps[10].onEnter!();
       expect(component.sectionsExpanded.scoring).toBeTrue();
 
-      steps[12].onEnter!();
+      steps[11].onEnter!();
       expect(component.sectionsExpanded.points_scoring).toBeTrue();
 
-      steps[7].onEnter!();
+      steps[6].onEnter!();
       expect(component.sectionsExpanded.groups).toBeTrue();
 
-      steps[10].onEnter!();
+      steps[9].onEnter!();
       expect(component.sectionsExpanded.start_method).toBeTrue();
 
-      steps[8].onEnter!();
+      steps[7].onEnter!();
       expect(component.sectionsExpanded.team).toBeTrue();
 
-      steps[9].onEnter!();
+      steps[8].onEnter!();
       expect(component.sectionsExpanded.crash_and_learn).toBeTrue();
 
-      steps[16].onEnter!();
+      steps[15].onEnter!();
       expect(component.sectionsExpanded.media_images).toBeTrue();
 
-      steps[17].onEnter!();
+      steps[16].onEnter!();
       expect(component.sectionsExpanded.media_audio).toBeTrue();
 
-      steps[18].onEnter!();
+      steps[17].onEnter!();
       expect(component.sectionsExpanded.media_driver_audio).toBeTrue();
 
-      steps[19].onEnter!();
+      steps[18].onEnter!();
       expect(component.sectionsExpanded.tech_flags).toBeTrue();
 
-      steps[14].onEnter!();
+      steps[13].onEnter!();
       expect(component.sectionsExpanded.fuel_analog).toBeTrue();
 
-      steps[15].onEnter!();
+      steps[14].onEnter!();
       expect(component.sectionsExpanded.fuel_digital).toBeTrue();
 
-      steps[13].onEnter!();
+      steps[12].onEnter!();
       expect(component.sectionsExpanded.season_points).toBeTrue();
     });
 
@@ -2841,18 +2848,18 @@ describe("RaceEditorComponent", () => {
       const calledSteps = (
         helpService.startGuide as jasmine.Spy
       ).calls.mostRecent().args[0];
-      expect(calledSteps.length).toBe(20);
+      expect(calledSteps.length).toBe(19);
       expect(calledSteps[0].title).toBe("RE_HELP_WELCOME_TITLE");
       expect(calledSteps[1].selector).toBe("#editor-object-nav");
       expect(calledSteps[2].selector).toBe("#edit-track-btn");
       expect(calledSteps[3].selector).toBe("#race-config-panel");
       expect(calledSteps[4].selector).toBe("#general-section");
-      expect(calledSteps[5].selector).toBe("#practice-format-section");
-      expect(calledSteps[12].selector).toBe("#points-scoring-section");
-      expect(calledSteps[9].selector).toBe("#crash-and-learn-section");
-      expect(calledSteps[18].selector).toBe("#media-driver-audio-section");
-      expect(calledSteps[19].selector).toBe("#tech-flags-section");
-      expect(calledSteps[13].selector).toBe("#season-points-section");
+      expect(calledSteps[5].selector).toBe("#heats-section");
+      expect(calledSteps[11].selector).toBe("#points-scoring-section");
+      expect(calledSteps[8].selector).toBe("#crash-and-learn-section");
+      expect(calledSteps[17].selector).toBe("#media-driver-audio-section");
+      expect(calledSteps[18].selector).toBe("#tech-flags-section");
+      expect(calledSteps[12].selector).toBe("#season-points-section");
     });
 
     it("should verify that all guide step DOM targets exist in the component DOM", () => {
@@ -3478,55 +3485,11 @@ describe("RaceEditorComponent", () => {
       component.generatedHeats = [{}, {}, {}];
       component.driverCount = 3;
       const summaries = cards().summaries;
-      expect(Object.keys(summaries).length).toBe(13);
+      expect(Object.keys(summaries).length).toBe(12);
     });
 
-    it("keeps the Practice Format card switchable on its expander like Groups and Fuel (#471)", () => {
+    it("toggles Practice in General Options without overwriting heats or scoring settings", async () => {
       fixture.detectChanges();
-      component.isLoading = false;
-      component.isEditMode = true;
-      const card = () =>
-        fixture.nativeElement.querySelector("#practice-format-section");
-      const sw = () =>
-        fixture.nativeElement.querySelector(
-          "#practice-input",
-        ) as HTMLButtonElement | null;
-      const body = () => card()?.querySelector("app-race-practice-format");
-      const inMenu = () =>
-        component.raceNavGroups.some((g) =>
-          g.items.some((i) => i.id === "practice-format-section"),
-        );
-      const inTour = () =>
-        component
-          .getHelpSteps()
-          .some((s) => s.targetId === "practice-format-section");
-      component.onPracticeChange(false);
-      fixture.detectChanges();
-      expect([!!card(), inMenu(), inTour()]).toEqual([true, true, true]);
-      expect(sw()?.getAttribute("aria-checked")).toBe("false");
-      expect(body()).toBeFalsy();
-      expect(cards().navItemStates["practice-format-section"]).toBeFalse();
-
-      sw()!.click();
-      fixture.detectChanges();
-      expect(component.editingRace.practice).toBeTrue();
-      expect(component.editingRace.exclude_from_rankings).toBeTrue();
-      expect(sw()?.getAttribute("aria-checked")).toBe("true");
-      expect(body()).toBeTruthy();
-      expect(cards().navItemStates["practice-format-section"]).toBeTrue();
-
-      component.editingRace.heat_times_through = 0;
-      sw()!.click();
-      fixture.detectChanges();
-      expect(component.editingRace.practice).toBeFalse();
-      expect(component.editingRace.exclude_from_rankings).toBeFalse();
-      expect(component.editingRace.heat_times_through).toBe(1);
-      expect(body()).toBeFalsy();
-    });
-
-    it("greys out what Practice Format sets, with a note why (#471)", async () => {
-      fixture.detectChanges();
-      // [disabled] on an ngModel input lands a tick later.
       const settle = async () => {
         fixture.detectChanges();
         await fixture.whenStable();
@@ -3534,53 +3497,64 @@ describe("RaceEditorComponent", () => {
       };
       component.isLoading = false;
       component.isEditMode = true;
-      component.onPracticeChange(true);
-      const race = () => component.editingRace;
-      const q = (sel: string) => fixture.nativeElement.querySelector(sel);
-      const input = (id: string) => q(id) as HTMLInputElement;
-
-      // Take turns: rotation, heats, time and the pause all come from the card.
-      race().heat_scoring.finish_method = "Timed";
-      race().heat_scoring.finish_value = 600;
-      race().heat_rotation_type = "SingleHeat";
-      race().heat_times_through = 0;
+      component.editingRace.heat_rotation_type = "RoundRobin";
+      component.editingRace.heat_times_through = 2;
+      component.editingRace.heat_scoring.finish_method = "Lap";
+      component.editingRace.heat_scoring.finish_value = 15;
       await settle();
-      expect(cards().practiceSets).toEqual({ heats: true, pause: true });
-      expect(q('[data-testid="heats-set-by-practice"]')).toBeTruthy();
-      expect(q('[data-testid="auto-set-by-practice"]')).toBeTruthy();
-      expect(q('[data-testid="time-set-by-practice"]')).toBeTruthy();
-      expect(input("#heat-times-through-input").disabled).toBeTrue();
-      expect(input("#auto-start-time-input").disabled).toBeTrue();
-      expect(input("#auto-advance-time-input").disabled).toBeTrue();
-      expect(input("#finish-value-input").disabled).toBeTrue();
-      // The card has no warmup, so that stays here.
-      expect(input("#auto-start-warmup-time-input").disabled).toBeFalse();
-      expect(input("#auto-advance-warmup-time-input").disabled).toBeFalse();
-      expect(q("#auto-start-time-input").closest(".practice-set")).toBeTruthy();
 
-      // Open practice: one heat, so Auto-Start and Auto-Advance stay here.
-      race().heat_times_through = 1;
-      race().heat_scoring.finish_value = 0;
-      await settle();
-      expect(cards().practiceSets).toEqual({ heats: true, pause: false });
-      expect(q('[data-testid="auto-set-by-practice"]')).toBeNull();
-      expect(input("#auto-start-time-input").disabled).toBeFalse();
-      expect(input("#heat-times-through-input").disabled).toBeTrue();
+      expect(
+        fixture.nativeElement.querySelector("#practice-format-section"),
+      ).toBeNull();
+      const cb = fixture.nativeElement.querySelector(
+        "#practice-checkbox",
+      ) as HTMLInputElement;
+      expect(cb).toBeTruthy();
+      expect(cb.checked).toBeFalse();
 
-      // A practice that ends on laps uses Heats and Scoring as usual.
-      race().heat_scoring.finish_method = "Lap";
-      race().heat_scoring.finish_value = 10;
+      cb.click();
       await settle();
-      expect(cards().practiceSets.heats).toBeFalse();
-      expect(q('[data-testid="heats-set-by-practice"]')).toBeNull();
-      expect(input("#heat-times-through-input").disabled).toBeFalse();
-      expect(q('[data-testid="heat-times-through-hint"]')).toBeTruthy();
+      expect(component.editingRace.practice).toBeTrue();
+      expect(component.editingRace.exclude_from_rankings).toBeTrue();
+      expect(component.editingRace.heat_rotation_type).toBe("RoundRobin");
+      expect(component.editingRace.heat_times_through).toBe(2);
+      expect(component.editingRace.heat_scoring.finish_method).toBe("Lap");
+      expect(component.editingRace.heat_scoring.finish_value).toBe(15);
 
-      // Not a practice: nothing is greyed out.
-      component.onPracticeChange(false);
+      cb.click();
       await settle();
-      expect(cards().practiceSets.heats).toBeFalse();
-      expect(q(".practice-set")).toBeNull();
+      expect(component.editingRace.practice).toBeFalse();
+      expect(component.editingRace.exclude_from_rankings).toBeFalse();
+    });
+
+    it("toggles Infinite Times Through for any race and disables Heat Times Through while preserving its value", async () => {
+      fixture.detectChanges();
+      const settle = async () => {
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+      };
+      component.isLoading = false;
+      component.isEditMode = true;
+      component.editingRace.practice = false;
+      component.editingRace.heat_times_through = 3;
+      component.editingRace.infinite_times_through = false;
+      await settle();
+
+      const timesInput = fixture.nativeElement.querySelector(
+        "#heat-times-through-input",
+      ) as HTMLInputElement;
+      const infCheckbox = fixture.nativeElement.querySelector(
+        "#infinite-times-through-checkbox",
+      ) as HTMLInputElement;
+      expect(timesInput.disabled).toBeFalse();
+      expect(infCheckbox.checked).toBeFalse();
+
+      infCheckbox.click();
+      await settle();
+      expect(component.editingRace.infinite_times_through).toBeTrue();
+      expect(component.editingRace.heat_times_through).toBe(3);
+      expect(timesInput.disabled).toBeTrue();
     });
 
     it("remembers whether the menu is folded", () => {
@@ -3801,7 +3775,6 @@ describe("RaceEditorComponent", () => {
       expect([...ids].sort()).toEqual(
         [
           "general-section",
-          "practice-format-section",
           "heats-section",
           "scoring-section",
           "points-scoring-section",
@@ -4608,17 +4581,17 @@ describe("RaceEditorComponent", () => {
         fixture.detectChanges();
 
         expect(component.isEditMode).toBeTrue();
-        const practiceSwitch = fixture.nativeElement.querySelector(
-          "button#practice-input[role='switch']",
-        ) as HTMLButtonElement;
+        const practiceCb = fixture.nativeElement.querySelector(
+          "input#practice-checkbox",
+        ) as HTMLInputElement;
         const driftCb = fixture.nativeElement.querySelector(
           "input.adjust-drift-laps-input",
         ) as HTMLInputElement;
         const reverseCb = fixture.nativeElement.querySelector(
           "input.reverse-heats-input",
         ) as HTMLInputElement;
-        expect(practiceSwitch).toBeTruthy();
-        expect(practiceSwitch.disabled).toBeFalse();
+        expect(practiceCb).toBeTruthy();
+        expect(practiceCb.disabled).toBeFalse();
         expect(driftCb).toBeTruthy();
         expect(driftCb.disabled).toBeFalse();
         const driftLabel = fixture.nativeElement.querySelector(

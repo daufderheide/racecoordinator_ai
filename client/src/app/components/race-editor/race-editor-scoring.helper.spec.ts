@@ -53,35 +53,20 @@ describe("RaceEditorScoringHelper", () => {
       expect(mockEditingRace.heat_scoring.heatRanking).toBe("LAP_COUNT");
     });
 
-    it("should clamp heat times through to at least 1", () => {
+    it("should migrate legacy 0 heat times through to infinite_times_through", () => {
+      mockEditingRace.heat_times_through = 0;
+      mockEditingRace.infinite_times_through = false;
       RaceEditorScoringHelper.validateHeatConfigurations(mockEditingRace);
+      expect(mockEditingRace.infinite_times_through).toBeTrue();
       expect(mockEditingRace.heat_times_through).toBe(1);
     });
 
-    // https://github.com/daufderheide/racecoordinator_ai/issues/471
-    it("should allow 0 (unlimited) heat times through for a practice", () => {
-      mockEditingRace.practice = true;
-      mockEditingRace.heat_times_through = 0;
-      RaceEditorScoringHelper.validateHeatConfigurations(mockEditingRace);
-      expect(mockEditingRace.heat_times_through).toBe(0);
-    });
-
-    it("should still clamp negative or empty heat times through for a practice", () => {
-      mockEditingRace.practice = true;
+    it("should clamp negative or empty heat times through to 1", () => {
       mockEditingRace.heat_times_through = -1;
       RaceEditorScoringHelper.validateHeatConfigurations(mockEditingRace);
       expect(mockEditingRace.heat_times_through).toBe(1);
 
       mockEditingRace.heat_times_through = null;
-      RaceEditorScoringHelper.validateHeatConfigurations(mockEditingRace);
-      expect(mockEditingRace.heat_times_through).toBe(1);
-    });
-
-    it("should reset 0 to 1 when the race is no longer a practice", () => {
-      mockEditingRace.practice = true;
-      mockEditingRace.heat_times_through = 0;
-      RaceEditorScoringHelper.validateHeatConfigurations(mockEditingRace);
-      mockEditingRace.practice = false;
       RaceEditorScoringHelper.validateHeatConfigurations(mockEditingRace);
       expect(mockEditingRace.heat_times_through).toBe(1);
     });

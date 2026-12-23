@@ -116,39 +116,43 @@ describe("RaceConverter", () => {
     expect(result.drift_time).toBe(1.5);
   });
 
-  // https://github.com/daufderheide/racecoordinator_ai/issues/471
-  it("should keep heat times through 0 (unlimited) for a practice", () => {
-    const result = RaceConverter.fromProto({
+  it("should normalize legacy 0 heat times through to infinite_times_through for any race", () => {
+    const practiceZero = RaceConverter.fromProto({
       model: { entityId: "r471a" },
       name: "Practice",
       track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
       practice: true,
       heatTimesThrough: 0,
     } as IRaceModel);
-    expect(result.heat_times_through).toBe(0);
-  });
+    expect(practiceZero.heat_times_through).toBe(1);
+    expect(practiceZero.infinite_times_through).toBeTrue();
 
-  it("should treat a missing or 0 heat times through as 1 for a race", () => {
     const missing = RaceConverter.fromProto({
       model: { entityId: "r471b" },
       name: "Race",
       track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
     } as IRaceModel);
-    const zero = RaceConverter.fromProto({
+    const raceZero = RaceConverter.fromProto({
       model: { entityId: "r471c" },
       name: "Race",
       track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
       heatTimesThrough: 0,
     } as IRaceModel);
+    expect(missing.heat_times_through).toBe(1);
+    expect(missing.infinite_times_through).toBeFalse();
+    expect(raceZero.heat_times_through).toBe(1);
+    expect(raceZero.infinite_times_through).toBeTrue();
+  });
+
+  it("should keep explicit heat times through when positive", () => {
     const three = RaceConverter.fromProto({
       model: { entityId: "r471d" },
       name: "Race",
       track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
       heatTimesThrough: 3,
     } as IRaceModel);
-    expect(missing.heat_times_through).toBe(1);
-    expect(zero.heat_times_through).toBe(1);
     expect(three.heat_times_through).toBe(3);
+    expect(three.infinite_times_through).toBeFalse();
   });
 
   it("should fallback to 0.5 drift time if missing in proto", () => {
@@ -296,6 +300,28 @@ describe("RaceConverter", () => {
 
     const result = RaceConverter.fromProto(mockProto);
     expect(result.practice).toBeFalse();
+    expect(result.infinite_times_through).toBeFalse();
+  });
+
+  it("should map infiniteTimesThrough and normalize legacy 0 heatTimesThrough", () => {
+    const explicit = RaceConverter.fromProto({
+      model: { entityId: "r11" },
+      name: "Infinite",
+      track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+      heatTimesThrough: 3,
+      infiniteTimesThrough: true,
+    });
+    expect(explicit.infinite_times_through).toBeTrue();
+    expect(explicit.heat_times_through).toBe(3);
+
+    const legacy = RaceConverter.fromProto({
+      model: { entityId: "r12" },
+      name: "Legacy Infinite",
+      track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+      heatTimesThrough: 0,
+    });
+    expect(legacy.infinite_times_through).toBeTrue();
+    expect(legacy.heat_times_through).toBe(1);
   });
 
   it("should parse finishValue in heatScoring", () => {

@@ -71,7 +71,8 @@ Der Bereich Allgemeine Einstellungen steuert Präsentation, Zeitfilter und das R
 - **Auto-Gelb bei Mindestrundenzeit**: Standardmäßig deaktiviert. Wenn aktiviert, wirkt eine Durchfahrt unter der Mindestrundenzeit wie ein Callbutton auf dieser Spur – der Lauf wechselt in Racing Yellow (falls aktiviert) oder wird pausiert.
 - **Driftzeit (s)**: Sensor-Erfassungsfenster zur Bewältigung von schleudernden Fahrzeugen auf der Ziellinie.
 - **Runden mit Drift von Rekorden ausschließen**: Wenn aktiviert, werden Runden mit Drift nicht für Renn-, Lauf- oder Fahrerrekorde gewertet.
-- **Für die Fahrerrangliste verwenden**: Standardmäßig an. Schalten Sie es für Rennen aus, die die Fahrerrangliste nicht ändern sollen, etwa Qualifying- oder Spaßrennen. Mit **Practice** wird es ausgeschaltet; Trainingsrennen zählen also nur, wenn Sie es wieder einschalten. Eine spätere Änderung gilt auch für die bereits gefahrenen Rennen mit diesem Rennen. Siehe [Fahrer-ELO-Rangliste](elo-rankings.de.md) für Details zur Berechnung.
+- **Practice**: Standardmäßig aus. Aktiviert das Trainingsverhalten: Start ohne vorab gewählte Fahrer (mit `Lane N`-Platzhaltern), Fahrerwechsel und Zurücksetzen einzelner Spuren am Renntag, ungewertete Lauf-/Gesamtranglisten sowie `0` Sekunden bei **Zeitrennen** für unbegrenztes freies Fahren. Beim Einschalten wird **Für die Fahrerrangliste verwenden** standardmäßig deaktiviert.
+- **Für die Fahrerrangliste verwenden**: Standardmäßig an. Schalten Sie es für Rennen aus, die die Fahrerrangliste nicht ändern sollen, etwa Qualifying- oder Spaßrennen. Beim Einschalten von **Practice** wird es standardmäßig ausgeschaltet; Trainingsrennen zählen also nur, wenn Sie es wieder einschalten. Eine spätere Änderung gilt auch für die bereits gefahrenen Rennen mit diesem Rennen. Siehe [Fahrer-ELO-Rangliste](elo-rankings.de.md) für Details zur Berechnung.
 - **Gelbe-Flagge-Regeln**: Automatische oder manuelle Rennpausen bei Gelbphase mit Bahnstromabschaltung.
 - **Benutzerdefinierte UI-Optionen**: Auswahl spezialisierter Bestenlisten und Telemetrie-Widgets.
 
@@ -192,28 +193,6 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
-## Trainingsformat {: #practice-format }
-
-Schalten Sie **Practice** mit dem Schalter im Abschnittskopf ein und wählen Sie eine der beiden Optionen:
-
-- **Freies Fahren**: Jeder kann fahren. Es läuft, bis Sie es stoppen.
-- **Abwechselnd**: Jeder ausgewählte Fahrer kommt an die Reihe.
-    - **Zeit pro Lauf**
-    - **Jeder Fahrer fährt auf**
-        - **Einer Spur**: Einmal ist ein Lauf. 20 Fahrer auf 4 Spuren = 5 Läufe.
-        - **Jeder Spur**: Einmal ist jede Spur einmal. 20 Fahrer auf 4 Spuren = 20 Läufe.
-    - **Wie oft**: 1 = jeder kommt einmal an die Reihe. 2 = jeder kommt zweimal an die Reihe.
-    - **Wiederholen, bis ich stoppe**: Danach beginnt es immer wieder von vorn.
-    - **Pause zwischen den Läufen**: Der nächste Lauf startet nach so vielen Sekunden von selbst, der erste auch. 0 = Sie starten jeden Lauf selbst.
-
-Jede Spur zählt Runden. Klicken Sie im Rennbildschirm auf den Namen über einer Spur, um den Fahrer zu wählen. Freies Fahren verwendet die beim Einrichten des Renntags gewählten Fahrer nicht. Spuren ohne Fahrer heißen Lane 1, Lane 2 usw.
-
-Jede Spur gibt Töne, auch ohne Fahrer. Die Töne wählen Sie unter Fahrer-Audio-Überschreibungen.
-
-Das Trainingsformat füllt Einstellungen der Karten Heats und Wertung aus. Dort sind sie ausgegraut. Ein Training, das nach einer Anzahl Runden endet, verwendet die Karten Heats und Wertung wie gewohnt. Dort wiederholt **Anzahl der Durchgänge** 0 die Läufe, bis Sie stoppen.
-
----
-
 ## Lauf-Optionen {: #heat-options }
 
 Der Bereich Lauf-Optionen konfiguriert automatisierte Zeitsteuerungen, Durchläufe und die Reihenfolge:
@@ -223,7 +202,8 @@ Der Bereich Lauf-Optionen konfiguriert automatisierte Zeitsteuerungen, Durchläu
 - **Automatische Startzeit (s)**: Automatischer Verzögerungscountdown vor dem Start des nächsten Laufs.
 - **Aufwärmzeit für Start (s)**: Vorlaufzeit vor Beginn des automatischen Start-Countdowns.
 - **Runden beim Aufwärmen/Abkühlen zählen** (`allow_warmup_lap_counting`): Steuert, ob Runden während des Aufwärmens/Abkühlens gezählt werden (standardmäßig aktiviert). Wenn aktiviert, wird nur die Laufanzeige aktualisiert; Gesamtwertung und Rennrekorde bleiben unverändert. Wenn deaktiviert, werden in diesem Zeitraum keine Runden erfasst.
-- **Laufdurchläufe**: Bestimmt, wie oft jeder Fahrer die gesamte Laufrotation durchläuft.
+- **Laufdurchläufe**: Bestimmt, wie oft jeder Fahrer die gesamte Laufrotation durchläuft (`1` oder mehr).
+- **Unendliche Durchgänge**: Standardmäßig aus für normale Rennen und an für das werkseitige Practice-Rennen. Wenn aktiviert, wiederholen sich die Läufe bei jeder Rennkonfiguration Durchgang für Durchgang, bis Sie das Rennen beenden.
 - **Umgekehrte Läufe**: Dreht die geplante Laufreihenfolge um, sodass Läufe rückwärts ausgetragen werden.
 - **Autos bleiben auf ihrer Spur (IROC)**: Standardmäßig aus. Jedes Auto bleibt das ganze Rennen auf seiner Spur, die Fahrer wechseln durch die Spuren. Das Auto je Spur wählen Sie in der Renntag-Einrichtung, und die Ergebnisse zeigen, welcher Fahrer welches Auto gefahren ist. Nur sinnvoll, wenn die [Slotcar-Datenbank](car-editor.md) Autos enthält. Siehe [Autos bleiben auf ihrer Spur](car-editor.md#cars-in-lanes).
 - **Fahrer-Spurauswahl**: Steuert, ob sich das Fenster zum Bearbeiten der Läufe (Modify Heats) automatisch im Spurauswahl-Modus öffnet, damit Fahrer ihre Spuren wählen können:

@@ -457,6 +457,7 @@ public class RaceConverterTest {
             .withName("Practice Race")
             .withTrackEntityId("t1")
             .withLayoutId("practice_ui_layout_rc_ai")
+            .withInfiniteTimesThrough(true)
             .withSlots(slots)
             .withAudioSlots(audioSlots)
             .build();
@@ -464,6 +465,7 @@ public class RaceConverterTest {
 
     RaceModel proto = RaceConverter.toProto(race, track, new HashSet<>());
     assertNotNull(proto);
+    assertTrue(proto.getInfiniteTimesThrough());
     assertEquals("practice_ui_layout_rc_ai", proto.getLayoutId());
     assertEquals("custom_green", proto.getSlotsMap().get("flag.racing"));
     assertEquals("tts", proto.getAudioSlotsMap().get("audio.heat_over").getType());

@@ -11,7 +11,6 @@ import { RaceEditorSections } from "./race-editor-ui.helper";
 export function createDefaultRaceEditorSections(): RaceEditorSections {
   return {
     general: true,
-    practice_format: true,
     start_method: true,
     scoring: true,
     points_scoring: true,

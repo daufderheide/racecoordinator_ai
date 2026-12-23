@@ -475,6 +475,7 @@ public class DatabaseInitializer {
         .withAutoStartWarmupTime(0.0)
         .withStartBehindSensor(true)
         .withPractice(true)
+        .withInfiniteTimesThrough(true)
         .withLayoutId(CustomUI.PRACTICE_UI_ID)
         .withEntityId(raceEntityId)
         .build();

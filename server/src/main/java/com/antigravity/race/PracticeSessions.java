@@ -31,7 +31,7 @@ public final class PracticeSessions {
   private PracticeSessions() {}
 
   public static boolean isUnlimited(com.antigravity.models.Race model) { // fqn-collision
-    return model != null && model.isPractice() && model.getHeatTimesThrough() <= 0;
+    return model != null && (model.isInfiniteTimesThrough() || model.getHeatTimesThrough() <= 0);
   }
 
   /** Every driver drives one lane, instead of changing lanes from heat to heat. */
@@ -103,7 +103,7 @@ public final class PracticeSessions {
     }
     return hasFixedLanes(model, participants)
         || (isOneLane(model)
-            && (model.getHeatTimesThrough() != 1 || isTimed(model))
+            && (isUnlimited(model) || model.getHeatTimesThrough() != 1 || isTimed(model))
             && !hasTeam(participants));
   }
 
@@ -189,8 +189,10 @@ public final class PracticeSessions {
     }
     List<Heat> result = new ArrayList<>();
     result.add(laneHeat(model, 1, lanes));
-    while (result.size() < model.getHeatTimesThrough()) {
-      result.add(copyLaneHeat(model, result.get(0), result.size() + 1));
+    if (!isUnlimited(model)) {
+      while (result.size() < model.getHeatTimesThrough()) {
+        result.add(copyLaneHeat(model, result.get(0), result.size() + 1));
+      }
     }
     return result;
   }
