@@ -194,21 +194,23 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ## Format d'entraînement {: #practice-format }
 
-Activez **Practice** à l'aide de l'interrupteur dans l'en-tête de la section et choisissez le déroulement :
+Activez **Practice** avec l'interrupteur dans l'en-tête de la section, puis choisissez l'une des deux options :
 
-- **Essais libres**: Une séance. Aucun pilote requis : chacun peut rouler sur n'importe quelle piste.
-    - **Continuer jusqu'à ce que j'arrête**: Désactivez pour terminer la séance après une durée fixe.
-- **Séances par pilotes**: Plusieurs séances avec une pause entre deux. Les pilotes choisis roulent à tour de rôle.
-    - **Continuer jusqu'à ce que j'arrête**: une nouvelle séance commence après chaque pause, jusqu'à ce que vous terminiez la course. Sinon, vous fixez le nombre de séances.
-    - **Qui roule quand**: Les pilotes prennent les pistes dans l'ordre de la préparation du jour de course.
-    - **Les pilotes changent de piste**: Activé : chacun roule sur chaque piste. Désactivé : les pilotes gardent leur piste et ceux qui attendent roulent à tour de rôle.
-    - **Pause entre les séances**: Temps d'auto-avance (s), Temps d'auto-démarrage (s). Avec 0, on attend votre clic.
+- **Conduite libre** : Tout le monde peut rouler. Cela dure jusqu'à ce que vous l'arrêtiez.
+- **Chacun son tour** : Chaque pilote choisi a son tour.
+    - **Durée par manche**
+    - **Chaque pilote roule sur**
+        - **Une voie** : Un tour de rôle, c'est une manche. 20 pilotes sur 4 voies = 5 manches.
+        - **Toutes les voies** : Un tour de rôle, c'est chaque voie une fois. 20 pilotes sur 4 voies = 20 manches.
+    - **Combien de fois** : 1 = chacun passe une fois. 2 = chacun passe deux fois.
+    - **Répéter jusqu'à ce que j'arrête** : Tout recommence à chaque fois.
+    - **Pause entre les manches** : La manche suivante démarre toute seule après ce nombre de secondes, la première aussi. 0 = vous lancez chaque manche vous-même.
 
-Ce sont les mêmes réglages que dans Manches et Score : un changement ici apparaît aussi là-bas. En entraînement, 0 passage signifie illimité.
+Chaque voie compte les tours. Sur l'écran de course, cliquez sur le nom au-dessus d'une voie pour choisir son pilote. La conduite libre n'utilise pas les pilotes choisis en préparant le jour de course. Les voies sans pilote s'appellent Lane 1, Lane 2, etc.
 
-Un entraînement peut démarrer sans pilote. Les pistes sans pilote s'appellent Lane 1, Lane 2, etc. et comptent les tours. Cliquez sur un numéro de piste à l'écran de course pour y mettre un pilote ; pendant une pause, cela vaut pour la séance suivante.
+Chaque voie émet des sons, même sans pilote. Choisissez les sons dans Remplacements audio du pilote.
 
-Chaque piste émet des sons, même sans pilote. Choisissez les sons dans Remplacements audio du pilote.
+Le format d'entraînement remplit des réglages des cartes Manches et Score. Ils y sont grisés. Un entraînement qui se termine après un nombre de tours utilise les cartes Manches et Score comme d'habitude. Là, **Nombre de passages des manches** 0 répète les manches jusqu'à ce que vous arrêtiez.
 
 ---
 

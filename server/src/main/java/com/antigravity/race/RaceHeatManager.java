@@ -474,7 +474,7 @@ public class RaceHeatManager {
     }
 
     List<com.antigravity.race.Heat> regeneratedHeats = // fqn-collision
-        HeatBuilder.buildHeats(this.race, driversToUse, this.race.getCustomRotations());
+        PracticeSessions.buildHeats(this.race, driversToUse);
 
     List<com.antigravity.race.Heat> preservedHeats = new ArrayList<>(); // fqn-collision
     int lastStartedIdx = -1;

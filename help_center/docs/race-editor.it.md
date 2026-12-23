@@ -194,21 +194,23 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ## Formato delle prove {: #practice-format }
 
-Attiva **Practice** tramite l'interruttore nell'intestazione della sezione e scegli come si svolgono:
+Attiva **Practice** con l'interruttore nell'intestazione della sezione, poi scegli una delle due opzioni:
 
-- **Prove libere**: Una sessione. Non servono piloti: chiunque può usare qualsiasi corsia.
-    - **Continua finché non la fermo**: Spegnilo per terminare la sessione dopo un tempo fisso.
-- **Sessioni per piloti**: Più sessioni con una pausa in mezzo. I piloti scelti fanno a turno.
-    - **Continua finché non la fermo**: dopo ogni pausa inizia una nuova sessione, finché non termini la gara. Altrimenti imposti il numero di sessioni.
-    - **Chi corre e quando**: I piloti prendono le corsie nell'ordine della preparazione del giorno di gara.
-    - **I piloti cambiano corsia**: Attivo: tutti corrono su ogni corsia. Spento: i piloti restano sulla loro corsia e chi aspetta fa a turno.
-    - **Pausa tra le sessioni**: Tempo auto-avanzamento (s), Tempo auto-avvio (s). Con 0 aspetta il tuo clic.
+- **Guida libera**: Chiunque può guidare. Continua finché non la fermi.
+- **A turno**: Ogni pilota scelto ha il suo turno.
+    - **Tempo per manche**
+    - **Ogni pilota guida su**
+        - **Una corsia**: Un turno è una manche. 20 piloti su 4 corsie = 5 manche.
+        - **Tutte le corsie**: Un turno è ogni corsia una volta. 20 piloti su 4 corsie = 20 manche.
+    - **Quante volte**: 1 = tutti hanno un turno. 2 = tutti hanno due turni.
+    - **Ripeti finché non fermo io**: I turni ricominciano ogni volta.
+    - **Pausa tra le manche**: La manche successiva parte da sola dopo questi secondi, e anche la prima. 0 = avvii tu ogni manche.
 
-Sono le stesse impostazioni di Manche e Punteggio: una modifica qui si vede anche lì. Nelle prove, 0 ripetizioni significa illimitato.
-
-Le prove possono iniziare senza piloti. Le corsie senza pilota si chiamano Lane 1, Lane 2 e così via e contano i giri. Fai clic sul numero di una corsia nella schermata di gara per metterci un pilota; durante una pausa vale per la sessione successiva.
+Ogni corsia conta i giri. Nella schermata di gara, fai clic sul nome sopra una corsia per scegliere il pilota. La guida libera non usa i piloti scelti nel preparare il giorno di gara. Le corsie senza pilota si chiamano Lane 1, Lane 2 e così via.
 
 Ogni corsia emette suoni, anche senza pilota. Scegli i suoni in Sostituzioni audio pilota.
+
+Il formato delle prove compila impostazioni delle schede Manche e Punteggio. Lì sono in grigio. Le prove che finiscono dopo un numero di giri usano le schede Manche e Punteggio come al solito. Lì, **Numero di passaggi delle manche** 0 ripete le manche finché non fermi.
 
 ---
 

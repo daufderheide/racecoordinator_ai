@@ -194,21 +194,23 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ## Formato do treino {: #practice-format }
 
-Ligue **Practice** no seletor do cabeçalho da seção e escolha como o treino funciona:
+Ative **Practice** com o botão no cabeçalho da seção e escolha uma das duas opções:
 
-- **Treino livre**: Uma sessão. Não precisa de pilotos: qualquer um pode usar qualquer pista.
-    - **Continuar até eu parar**: Desligue para encerrar a sessão após um tempo fixo.
-- **Sessões por pilotos**: Várias sessões com uma pausa entre elas. Os pilotos escolhidos se revezam.
-    - **Continuar até eu parar**: após cada pausa começa uma nova sessão, até você encerrar a corrida. Caso contrário, você define o número de sessões.
-    - **Quem corre e quando**: Os pilotos ocupam as pistas na ordem da preparação do dia de corrida.
-    - **Os pilotos mudam de pista**: Ligado: todos correm em cada pista. Desligado: os pilotos ficam na sua pista e quem espera reveza.
-    - **Pausa entre sessões**: Tempo auto-avanço (s), Tempo auto-início (s). Com 0, espera pelo seu clique.
+- **Treino aberto**: Qualquer um pode pilotar. Continua até você parar.
+- **Por turnos**: Cada piloto escolhido tem a sua vez.
+    - **Tempo por bateria**
+    - **Cada piloto pilota em**
+        - **Uma pista**: Uma vez é uma bateria. 20 pilotos em 4 pistas = 5 baterias.
+        - **Todas as pistas**: Uma vez é cada pista uma vez. 20 pilotos em 4 pistas = 20 baterias.
+    - **Quantas vezes**: 1 = todos têm a sua vez uma vez. 2 = duas vezes.
+    - **Repetir até eu parar**: As vezes recomeçam sempre.
+    - **Pausa entre baterias**: A próxima bateria começa sozinha após esses segundos, e a primeira também. 0 = você inicia cada bateria.
 
-São as mesmas configurações de Baterias e Pontuação: uma mudança aqui aparece lá também. Num treino, 0 repetições significa ilimitado.
-
-Um treino pode começar sem pilotos. Pistas sem piloto se chamam Lane 1, Lane 2 etc. e contam voltas. Clique no número de uma pista na tela de corrida para pôr um piloto; durante uma pausa, vale para a próxima sessão.
+Cada pista conta voltas. Na tela da corrida, clique no nome acima de uma pista para escolher o piloto. O treino aberto não usa os pilotos escolhidos ao preparar o dia de corrida. Pistas sem piloto aparecem como Lane 1, Lane 2 etc.
 
 Todas as pistas emitem sons, mesmo sem piloto. Escolha os sons em Substituições de áudio do piloto.
+
+O formato do treino preenche configurações dos cartões Baterias e Pontuação. Lá elas ficam em cinza. Um treino que termina após um número de voltas usa os cartões Baterias e Pontuação como sempre. Lá, **Vezes que as baterias passam** 0 repete as baterias até você parar.
 
 ---
 

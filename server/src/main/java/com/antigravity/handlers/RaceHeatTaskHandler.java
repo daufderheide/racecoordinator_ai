@@ -17,6 +17,7 @@ import com.antigravity.proto.AssetMessage;
 import com.antigravity.race.ClientSubscriptionManager;
 import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.Heat;
+import com.antigravity.race.PracticeSessions;
 import com.antigravity.race.RaceParticipant;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.AssetService;
@@ -477,14 +478,16 @@ public class RaceHeatTaskHandler {
       dls = !s.isEmpty() && !"NONE".equals(s) && !"FALSE".equals(s) && !"0".equals(s);
     }
 
+    // A practice without an end is one heat, however many drivers there are (#471).
+    boolean openPractice = Boolean.TRUE.equals(body.get("openPractice"));
     return new Race.Builder()
         .withName("Preview")
         .withTrackEntityId(trackId)
         .withHeatRotationType(rotationTypeEnum)
         .withHeatScoring(
             new HeatScoring(
-                HeatScoring.FinishMethod.Lap,
-                10,
+                openPractice ? HeatScoring.FinishMethod.Timed : HeatScoring.FinishMethod.Lap,
+                openPractice ? 0 : 10,
                 HeatScoring.HeatRanking.LAP_COUNT,
                 HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME))
         .withOverallScoring(new OverallScoring())
@@ -507,7 +510,9 @@ public class RaceHeatTaskHandler {
   private List<RaceParticipant> buildMockDrivers(int driverCount) {
     List<RaceParticipant> mockDrivers = new ArrayList<>();
     for (int i = 0; i < driverCount; i++) {
-      Driver mockDriver = new Driver("Driver " + (i + 1), "Driver " + (i + 1));
+      // With an id, or a practice takes them for no drivers at all.
+      String name = "Driver " + (i + 1);
+      Driver mockDriver = new Driver(name, name, "preview_" + (i + 1), null);
       mockDrivers.add(new RaceParticipant(mockDriver));
     }
     return mockDrivers;
@@ -536,9 +541,10 @@ public class RaceHeatTaskHandler {
           laneMap.put("stepUpIndex", driverData.getStepUpLaneIndex());
           laneMap.put("driverNumber", -1);
         } else {
-          laneMap.put(
-              "driverNumber",
-              driverData.getDriver() != null ? driverData.getDriver().getSeed() : 0);
+          boolean nobody =
+              driverData.getDriver() == null
+                  || PracticeSessions.isLanePlaceholder(driverData.getActualDriver());
+          laneMap.put("driverNumber", nobody ? 0 : driverData.getDriver().getSeed());
         }
 
         if (laneIdx < track.getLanes().size()) {

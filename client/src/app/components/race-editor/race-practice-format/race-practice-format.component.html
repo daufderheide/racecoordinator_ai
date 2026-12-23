@@ -6,40 +6,40 @@
   >
     <label
       class="pf-choice"
-      id="practice-format-free"
-      [class.selected]="format === 'free'"
+      id="practice-format-open"
+      [class.selected]="format === 'open'"
     >
       <input
         type="radio"
         name="practice-format"
-        data-testid="practice-format-free"
-        [checked]="format === 'free'"
+        data-testid="practice-format-open"
+        [checked]="format === 'open'"
         [disabled]="locked()"
-        (change)="pick('free')"
+        (change)="pick('open')"
       />
       <span class="material-icons" aria-hidden="true">directions_car</span>
       <span class="pf-text">
-        <span class="pf-title">{{ "RE_PF_FREE" | translate }}</span>
-        <span class="pf-hint">{{ "RE_PF_FREE_HINT" | translate }}</span>
+        <span class="pf-title">{{ "RE_PF_OPEN" | translate }}</span>
+        <span class="pf-hint">{{ "RE_PF_OPEN_HINT" | translate }}</span>
       </span>
     </label>
     <label
       class="pf-choice"
-      id="practice-format-sessions"
-      [class.selected]="format === 'sessions'"
+      id="practice-format-turns"
+      [class.selected]="format === 'turns'"
     >
       <input
         type="radio"
         name="practice-format"
-        data-testid="practice-format-sessions"
-        [checked]="format === 'sessions'"
+        data-testid="practice-format-turns"
+        [checked]="format === 'turns'"
         [disabled]="locked()"
-        (change)="pick('sessions')"
+        (change)="pick('turns')"
       />
       <span class="material-icons" aria-hidden="true">groups</span>
       <span class="pf-text">
-        <span class="pf-title">{{ "RE_PF_SESSIONS" | translate }}</span>
-        <span class="pf-hint">{{ "RE_PF_SESSIONS_HINT" | translate }}</span>
+        <span class="pf-title">{{ "RE_PF_TURNS" | translate }}</span>
+        <span class="pf-hint">{{ "RE_PF_TURNS_HINT" | translate }}</span>
       </span>
     </label>
   </div>
@@ -51,168 +51,135 @@
     </p>
   }
 
-  @if (format === "free") {
-    <div class="pf-group">
-      <label class="pf-switch" id="practice-free-keep-going">
-        <input
-          type="checkbox"
-          role="switch"
-          data-testid="practice-free-keep-going"
-          [checked]="!freeEnds"
-          [disabled]="locked()"
-          (change)="setFreeEnds(!$any($event.target).checked)"
-        />
-        <span class="pf-track" aria-hidden="true"></span>
-        <span class="pf-text">
-          <span class="pf-title">{{ "RE_PF_KEEP_GOING" | translate }}</span>
-          <span class="pf-hint">{{
-            "RE_PF_FREE_KEEP_GOING_HINT" | translate
-          }}</span>
-        </span>
-      </label>
-      @if (freeEnds) {
-        <div class="pf-field" id="practice-free-time">
-          <span class="pf-label">{{ "RE_PF_FREE_TIME" | translate }}</span>
-          <ng-container [ngTemplateOutlet]="time"></ng-container>
-        </div>
-      }
-    </div>
+  @if (format === "open") {
+    <p class="pf-note" data-testid="practice-open-note">
+      <span class="material-icons" aria-hidden="true">touch_app</span>
+      {{ "RE_PF_OPEN_NOTE" | translate }}
+    </p>
   }
 
-  @if (format === "sessions") {
-    <div class="pf-grid">
-      <div class="pf-group">
-        <h2 class="pf-header">{{ "RE_PF_SESSIONS" | translate }}</h2>
-        <div class="pf-fields">
-          <div class="pf-field" id="practice-session-time">
-            <span class="pf-label">{{ "RE_PF_SESSION_TIME" | translate }}</span>
-            <ng-container [ngTemplateOutlet]="time"></ng-container>
-          </div>
-          <div class="pf-field" id="practice-session-count">
-            <label class="pf-label" for="practice-session-count-input">{{
-              (changesLanes ? "RE_PF_ROUNDS" : "RE_PF_COUNT") | translate
-            }}</label>
+  @if (format === "turns") {
+    <div class="pf-rows">
+      <div class="pf-row" id="practice-heat-time">
+        <span class="pf-label">{{ "RE_PF_HEAT_TIME" | translate }}</span>
+        <div class="pf-value">
+          <input
+            type="number"
+            min="0"
+            data-testid="practice-minutes"
+            [attr.aria-label]="'RE_PF_MINUTES' | translate"
+            [disabled]="locked()"
+            [ngModel]="minutes"
+            (ngModelChange)="setTime($event, seconds)"
+          />
+          <span>{{ "RE_PF_MINUTES" | translate }}</span>
+          <input
+            type="number"
+            min="0"
+            max="59"
+            data-testid="practice-seconds"
+            [attr.aria-label]="'RE_PF_SECONDS' | translate"
+            [disabled]="locked()"
+            [ngModel]="seconds"
+            (ngModelChange)="setTime(minutes, $event)"
+          />
+          <span>{{ "RE_PF_SECONDS" | translate }}</span>
+        </div>
+      </div>
+      <div class="pf-row" id="practice-lanes">
+        <span class="pf-label">{{ "RE_PF_LANES" | translate }}</span>
+        <div
+          class="pf-value"
+          role="radiogroup"
+          [attr.aria-label]="'RE_PF_LANES' | translate"
+        >
+          <label class="pf-radio">
             <input
-              id="practice-session-count-input"
-              type="number"
-              [min]="minCount"
-              max="100"
-              data-testid="practice-session-count"
-              [disabled]="locked() || keepsGoing"
-              [ngModel]="keepsGoing ? null : race().heat_times_through"
-              [placeholder]="keepsGoing ? '∞' : ''"
-              (ngModelChange)="setCount($event)"
+              type="radio"
+              name="practice-lanes"
+              data-testid="practice-lanes-one"
+              [checked]="driverLanes === 'one'"
+              [disabled]="locked()"
+              (change)="setLanes('one')"
             />
-          </div>
-          <label class="pf-switch pf-switch-small" id="practice-keep-going">
+            {{ "RE_PF_ONE_LANE" | translate }}
+          </label>
+          <label class="pf-radio">
+            <input
+              type="radio"
+              name="practice-lanes"
+              data-testid="practice-lanes-every"
+              [checked]="driverLanes === 'every'"
+              [disabled]="locked()"
+              (change)="setLanes('every')"
+            />
+            {{ "RE_PF_EVERY_LANE" | translate }}
+          </label>
+          @if (driverLanes === "own") {
+            <span class="pf-hint" data-testid="practice-lanes-own">{{
+              "RE_PF_OWN_ROTATION" | translate
+            }}</span>
+          }
+        </div>
+      </div>
+      <div class="pf-row" id="practice-times">
+        <span class="pf-label" id="practice-times-label">{{
+          "RE_PF_TIMES" | translate
+        }}</span>
+        <div class="pf-value">
+          <input
+            id="practice-times-input"
+            aria-labelledby="practice-times-label"
+            type="number"
+            min="1"
+            max="100"
+            data-testid="practice-times"
+            [disabled]="locked() || repeats"
+            [ngModel]="repeats ? null : race().heat_times_through"
+            (ngModelChange)="setTimes($event)"
+          />
+          <label class="pf-switch">
             <input
               type="checkbox"
               role="switch"
-              data-testid="practice-keep-going"
-              [checked]="keepsGoing"
+              data-testid="practice-repeat"
+              [checked]="repeats"
               [disabled]="locked()"
-              (change)="setKeepsGoing($any($event.target).checked)"
+              (change)="setRepeats($any($event.target).checked)"
             />
             <span class="pf-track" aria-hidden="true"></span>
-            <span class="pf-text">
-              <span class="pf-title">{{ "RE_PF_NO_LIMIT" | translate }}</span>
-              <span class="pf-hint">{{
-                "RE_PF_NO_LIMIT_HINT" | translate
-              }}</span>
-            </span>
+            {{ "RE_PF_REPEAT" | translate }}
           </label>
         </div>
-        <label class="pf-switch" id="practice-change-lanes">
+      </div>
+      <div class="pf-row" id="practice-pause">
+        <span class="pf-label" id="practice-pause-label">{{
+          "RE_PF_PAUSE" | translate
+        }}</span>
+        <div class="pf-value">
           <input
-            type="checkbox"
-            role="switch"
-            data-testid="practice-change-lanes"
-            [checked]="changesLanes"
+            id="practice-pause-input"
+            aria-labelledby="practice-pause-label"
+            type="number"
+            min="0"
+            data-testid="practice-pause"
             [disabled]="locked()"
-            (change)="setChangesLanes($any($event.target).checked)"
+            [ngModel]="pause"
+            (ngModelChange)="setPause($event)"
           />
-          <span class="pf-track" aria-hidden="true"></span>
-          <span class="pf-text">
-            <span class="pf-title">{{ "RE_PF_LANES" | translate }}</span>
-            <span class="pf-hint">{{ "RE_PF_LANES_HINT" | translate }}</span>
-          </span>
-        </label>
-      </div>
-      <div class="pf-group">
-        <h2 class="pf-header">{{ "RE_PF_BREAK" | translate }}</h2>
-        <div class="pf-fields">
-          @for (f of breakFields; track f.key) {
-            <div class="pf-field" [id]="f.id">
-              <label class="pf-label" [for]="f.id + '-input'">{{
-                f.labelKey | translate
-              }}</label>
-              <input
-                type="number"
-                min="0"
-                [id]="f.id + '-input'"
-                [attr.data-testid]="f.id"
-                [max]="f.maxKey ? race()[f.maxKey] || 0 : null"
-                [disabled]="locked()"
-                [ngModel]="race()[f.key]"
-                (ngModelChange)="setBreak(f.key, $event)"
-              />
-            </div>
-          }
+          <span>{{ "RE_PF_SECONDS" | translate }}</span>
+          <span class="pf-hint">{{ "RE_PF_PAUSE_HINT" | translate }}</span>
         </div>
-        <p class="pf-hint">{{ "RE_PF_BREAK_HINT" | translate }}</p>
       </div>
     </div>
-    <div class="pf-order" data-testid="practice-order">
-      <h2 class="pf-header">{{ "RE_PF_ORDER" | translate }}</h2>
-      <ol>
-        <li>
-          {{
-            (changesLanes ? "RE_PF_ORDER_CHANGE" : "RE_PF_ORDER_STAY")
-              | translate
-          }}
-        </li>
-        <li>
-          {{
-            (keepsGoing ? "RE_PF_ORDER_END_OPEN" : "RE_PF_ORDER_END")
-              | translate
-          }}
-        </li>
-      </ol>
-    </div>
+    @if (example) {
+      <p class="pf-note" data-testid="practice-example" aria-live="polite">
+        <span class="material-icons" aria-hidden="true">lightbulb</span>
+        {{ example }}
+      </p>
+    }
+    <p class="pf-hint" data-testid="practice-no-drivers">
+      {{ "RE_PF_NO_DRIVERS" | translate }}
+    </p>
   }
-
-  <p class="pf-note" data-testid="practice-format-drivers">
-    <span class="material-icons" aria-hidden="true">touch_app</span>
-    {{ "RE_PF_NO_DRIVERS" | translate }}
-  </p>
-  <p class="pf-note" data-testid="practice-format-sounds">
-    <span class="material-icons" aria-hidden="true">volume_up</span>
-    {{ "RE_PF_SOUNDS" | translate }}
-  </p>
 </div>
-
-<ng-template #time>
-  <div class="pf-time">
-    <input
-      type="number"
-      min="0"
-      data-testid="practice-session-minutes"
-      [attr.aria-label]="'RE_PF_MINUTES' | translate"
-      [disabled]="locked()"
-      [ngModel]="minutes"
-      (ngModelChange)="setTime($event, seconds)"
-    />
-    <span>{{ "RE_PF_MINUTES" | translate }}</span>
-    <input
-      type="number"
-      min="0"
-      max="59"
-      data-testid="practice-session-seconds"
-      [attr.aria-label]="'RE_PF_SECONDS' | translate"
-      [disabled]="locked()"
-      [ngModel]="seconds"
-      (ngModelChange)="setTime(minutes, $event)"
-    />
-    <span>{{ "RE_PF_SECONDS" | translate }}</span>
-  </div>
-</ng-template>

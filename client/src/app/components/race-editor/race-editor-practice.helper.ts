@@ -3,46 +3,51 @@ import { TranslationService } from "@app/services/translation.service";
 /**
  * How a practice runs, read from settings every race already has
  * (https://github.com/daufderheide/racecoordinator_ai/issues/471):
- * - free: one session, without an end (0 seconds) or with a length. No drivers needed.
- * - sessions: timed heats, one after the other, in which the picked drivers take turns
+ * - open: one heat without an end (0 seconds). Anyone can drive.
+ * - turns: timed heats, in which every picked driver gets a turn
  * - laps: the heats end on laps, so it is neither of the two
  */
-export type PracticeFormat = "free" | "sessions" | "laps";
+export type PracticeFormat = "open" | "turns" | "laps";
+
+/** Each driver drives one lane, every lane, or what the race's own rotation says. */
+export type PracticeLanes = "one" | "every" | "own";
 
 /** The settings the Practice Format card sets, which Heats and Scoring then show greyed out. */
 export interface PracticeSets {
-  /** Rotation, Heat Times Through and the time: a free practice or driver sessions. */
+  /** Rotation, Heat Times Through and the time. */
   heats: boolean;
-  /** Auto-Start and Auto-Advance, the pause between driver sessions. */
-  breaks: boolean;
+  /** Auto-Start and Auto-Advance: the pause between heats. */
+  pause: boolean;
 }
 
-export const DEFAULT_SESSION_SECONDS = 600;
-export const DEFAULT_SESSION_COUNT = 12;
-/** One session on fixed lanes is free practice, so driver sessions start at two. */
-export const MIN_STAY_SESSIONS = 2;
-const DEFAULT_AUTO_ADVANCE_SECONDS = 20;
-const DEFAULT_AUTO_START_SECONDS = 10;
+export const DEFAULT_HEAT_SECONDS = 300;
+export const DEFAULT_PAUSE_SECONDS = 30;
+/** Of the pause, how long the results of the last heat stay up before the next line-up shows. */
+const RESULTS_SECONDS = 5;
+
+const EVERY_LANE = ["RoundRobin", "FriendlyRoundRobin", "EuropeanRoundRobin"];
 
 export class RaceEditorPracticeHelper {
-  static format(race: any, rotationAssets: any[] = []): PracticeFormat {
+  /** What onPracticeOn replaced, for when Practice is switched off again. */
+  private static readonly beforePractice = new WeakMap<
+    object,
+    { race: object; scoring: object }
+  >();
+
+  static format(race: any): PracticeFormat {
     const scoring = race?.heat_scoring;
     const method = scoring?.finish_method ?? scoring?.finishMethod;
     if (method !== "Timed") return "laps";
-    if (this.seconds(race) === 0) return "free";
-    return race.heat_times_through === 1 &&
-      !this.changesLanes(race, rotationAssets)
-      ? "free"
-      : "sessions";
+    return this.seconds(race) === 0 ? "open" : "turns";
   }
 
   /** What the card sets for this race; a practice that ends on laps leaves it all to Heats. */
-  static sets(race: any, rotationAssets: any[] = []): PracticeSets {
-    const format = race?.practice ? this.format(race, rotationAssets) : "laps";
-    return { heats: format !== "laps", breaks: format === "sessions" };
+  static sets(race: any): PracticeSets {
+    const format = race?.practice ? this.format(race) : "laps";
+    return { heats: format !== "laps", pause: format === "turns" };
   }
 
-  /** A session's length, or 0 when it has no end. */
+  /** A heat's length, or 0 when it has no end. */
   static seconds(race: any): number {
     const scoring = race?.heat_scoring;
     return Math.max(
@@ -51,98 +56,147 @@ export class RaceEditorPracticeHelper {
     );
   }
 
-  /** The sessions go on until the director ends the practice. */
-  static keepsGoing(race: any): boolean {
+  /** The turns start again until the director stops the practice. */
+  static repeats(race: any): boolean {
     return race?.heat_times_through === 0;
   }
 
-  /**
-   * Drivers change lanes from session to session, instead of staying on theirs. A custom rotation
-   * set, like the one of the built-in Practice race, does so when it has more than one heat.
-   */
-  static changesLanes(race: any, rotationAssets: any[] = []): boolean {
+  static lanes(race: any): PracticeLanes {
     const type = race?.heat_rotation_type;
-    if (type !== "Custom") return type !== "SingleHeat";
-    const ref = race.custom_rotation_asset_id;
-    const asset = rotationAssets.find(
-      (a) => ref && (a.model?.entityId === ref || a.name === ref),
-    );
-    return (asset?.customRotations ?? []).some(
-      (r: any) => (r.heats?.length ?? 0) > 1,
-    );
+    if (type === "SingleHeat") return "one";
+    return EVERY_LANE.includes(type) ? "every" : "own";
   }
 
-  /** One session: 0 seconds keeps it going until it is stopped. */
-  static setFree(race: any, rotationAssets: any[] = [], seconds = 0): void {
+  static setLanes(race: any, lanes: "one" | "every"): void {
+    if (lanes === this.lanes(race)) return;
+    race.heat_rotation_type =
+      lanes === "every" ? "FriendlyRoundRobin" : "SingleHeat";
+  }
+
+  /** One heat that runs until it is stopped. */
+  static setOpen(race: any): void {
     race.heat_scoring.finish_method = "Timed";
-    race.heat_scoring.finish_value = Math.max(0, seconds);
-    this.setChangesLanes(race, false, rotationAssets);
+    race.heat_scoring.finish_value = 0;
     race.heat_times_through = 1;
+    this.setLanes(race, "one");
+    this.setPause(race, 0);
   }
 
-  /** Timed sessions; breaks that would need a click get a sensible length. */
-  static setSessions(race: any, seconds = DEFAULT_SESSION_SECONDS): void {
+  /** Timed heats: everyone gets one turn. */
+  static setTurns(
+    race: any,
+    seconds = DEFAULT_HEAT_SECONDS,
+    pause = DEFAULT_PAUSE_SECONDS,
+  ): void {
     race.heat_scoring.finish_method = "Timed";
     race.heat_scoring.finish_value =
-      seconds > 0 ? seconds : DEFAULT_SESSION_SECONDS;
-    race.heat_times_through = 0;
-    if (!race.auto_advance_time && !race.auto_start_time) {
-      race.auto_advance_time = DEFAULT_AUTO_ADVANCE_SECONDS;
-      race.auto_start_time = DEFAULT_AUTO_START_SECONDS;
-    }
+      seconds > 0 ? seconds : DEFAULT_HEAT_SECONDS;
+    race.heat_times_through = 1;
+    this.setPause(race, pause);
   }
 
-  static setChangesLanes(
+  /** Seconds until the next heat starts by itself; 0 when it waits for a click. */
+  static pause(race: any): number {
+    const advance = Number(race?.auto_advance_time) || 0;
+    const start = Number(race?.auto_start_time) || 0;
+    return advance > 0 && start > 0 ? advance + start : 0;
+  }
+
+  /** Splits the pause: a short look at the results, then the line-up of the next heat. */
+  static setPause(race: any, seconds: number): void {
+    const total = Math.max(0, Math.round(Number(seconds) || 0));
+    // Both parts need at least a second, or the next heat waits for a click.
+    const pause = total === 1 ? 2 : total;
+    const advance = Math.min(RESULTS_SECONDS, Math.floor(pause / 2));
+    race.auto_advance_time = advance;
+    race.auto_start_time = pause - advance;
+    race.auto_advance_warmup_time = Math.min(
+      Number(race.auto_advance_warmup_time) || 0,
+      race.auto_advance_time,
+    );
+    race.auto_start_warmup_time = Math.min(
+      Number(race.auto_start_warmup_time) || 0,
+      race.auto_start_time,
+    );
+  }
+
+  /** How many heats one time through takes, like the server builds them. */
+  static heatsPerTime(race: any, drivers: number, lanes: number): number {
+    return this.lanes(race) === "every"
+      ? Math.max(drivers, lanes)
+      : Math.ceil(drivers / lanes);
+  }
+
+  /** What the settings come down to, for a number of drivers and lanes. */
+  static example(
     race: any,
-    on: boolean,
-    rotationAssets: any[] = [],
-  ): void {
-    if (on === this.changesLanes(race, rotationAssets)) return;
-    race.heat_rotation_type = on ? "FriendlyRoundRobin" : "SingleHeat";
-    // Once through while staying on a lane is a single session: that is free practice.
-    if (!on && race.heat_times_through === 1 && this.seconds(race) > 0) {
-      race.heat_times_through = MIN_STAY_SESSIONS;
-    }
+    drivers: number,
+    lanes: number,
+    t: TranslationService,
+  ): string {
+    if (this.lanes(race) === "own" || !(drivers > 1) || !(lanes > 1)) return "";
+    const repeats = this.repeats(race);
+    const heats =
+      this.heatsPerTime(race, drivers, lanes) *
+      (repeats ? 1 : race.heat_times_through);
+    const seconds = this.seconds(race);
+    const first = t.translate(
+      heats === 1 ? "RE_PF_EXAMPLE_ONE" : "RE_PF_EXAMPLE",
+      { drivers, lanes, heats, time: this.clock(seconds) },
+    );
+    if (repeats) return `${first} ${t.translate("RE_PF_EXAMPLE_REPEAT")}`;
+    const total = heats * seconds + (heats - 1) * this.pause(race);
+    return `${first} ${t.translate("RE_PF_EXAMPLE_TOTAL", {
+      minutes: Math.max(1, Math.round(total / 60)),
+    })}`;
   }
 
-  /**
-   * Practice was switched off: "until I stop it" only exists for a practice, so a race goes back
-   * to once through.
-   */
+  /** A race that ends on laps starts as open practice; a timed one takes turns. */
+  static onPracticeOn(race: any): void {
+    if (!race.heat_scoring || this.format(race) !== "laps") return;
+    const { finish_method, finish_value } = race.heat_scoring;
+    this.beforePractice.set(race, {
+      scoring: { finish_method, finish_value },
+      race: {
+        heat_rotation_type: race.heat_rotation_type,
+        heat_times_through: race.heat_times_through,
+        auto_advance_time: race.auto_advance_time,
+        auto_start_time: race.auto_start_time,
+        auto_advance_warmup_time: race.auto_advance_warmup_time,
+        auto_start_warmup_time: race.auto_start_warmup_time,
+      },
+    });
+    this.setOpen(race);
+  }
+
+  /** Back to the race it was, or at least to one that ends. */
   static onPracticeOff(race: any): void {
-    if (this.keepsGoing(race)) race.heat_times_through = 1;
+    const before = this.beforePractice.get(race);
+    if (before) {
+      Object.assign(race, before.race);
+      Object.assign(race.heat_scoring, before.scoring);
+      this.beforePractice.delete(race);
+    }
+    if (this.repeats(race)) race.heat_times_through = 1;
   }
 
-  /** "10:00": a session's length. */
+  /** "10:00": a heat's length. */
   static clock(seconds: number): string {
     const s = Math.max(0, Math.round(Number(seconds) || 0));
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   }
 
   /** One line for the card: what the practice will do. */
-  static summary(
-    race: any,
-    t: TranslationService,
-    rotationAssets: any[] = [],
-  ): string {
+  static summary(race: any, t: TranslationService): string {
     if (!race) return "";
     if (!race.practice) {
       return `${t.translate("RE_SUM_OFF")} · ${t.translate("RE_PF_SUM_OFF")}`;
     }
-    const format = this.format(race, rotationAssets);
+    const format = this.format(race);
     if (format === "laps") return t.translate("RE_PF_SUM_LAPS");
-    const time = this.clock(this.seconds(race));
-    if (format === "free") {
-      return this.seconds(race) > 0
-        ? t.translate("RE_PF_SUM_FREE_TIME", { time })
-        : t.translate("RE_PF_SUM_FREE");
-    }
-    const count = race.heat_times_through;
-    const key = this.keepsGoing(race)
-      ? "RE_PF_SUM_KEEP_GOING"
-      : this.changesLanes(race, rotationAssets)
-        ? "RE_PF_SUM_ROUNDS"
-        : "RE_PF_SUM_COUNT";
-    return t.translate(key, { count, time });
+    if (format === "open") return t.translate("RE_PF_SUM_OPEN");
+    return t.translate("RE_PF_SUM_TURNS", {
+      time: this.clock(this.seconds(race)),
+    });
   }
 }

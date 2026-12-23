@@ -194,21 +194,23 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ## Trainingsvorm {: #practice-format }
 
-Schakel **Practice** in met de schakelaar in de kop van de sectie en kies hoe de training loopt:
+Zet **Practice** aan met de schakelaar in de kop van de sectie en kies een van de twee:
 
-- **Vrije training**: Eén sessie. Geen coureurs nodig: iedereen kan op elke baan.
-    - **Doorgaan tot ik stop**: Zet dit uit om de sessie na een vaste tijd te laten eindigen.
-- **Sessies met coureurs**: Meerdere sessies met een pauze ertussen. De gekozen coureurs rijden om de beurt.
-    - **Doorgaan tot ik stop**: na elke pauze begint een nieuwe sessie, tot je de race beëindigt. Zonder deze keuze stel je het aantal sessies in.
-    - **Wie rijdt wanneer**: Coureurs krijgen de banen in de volgorde van Racedag Instellen.
-    - **Coureurs wisselen van baan**: Aan: iedereen rijdt op elke baan. Uit: coureurs blijven op hun baan en wie wacht, rijdt om de beurt.
-    - **Pauze tussen sessies**: Auto-doorstroom tijd (s), Auto-start tijd (s). Zet er een op 0 en hij wacht op jouw klik.
+- **Vrij rijden**: Iedereen kan rijden. Het loopt tot je stopt.
+- **Om de beurt**: Elke gekozen coureur komt aan de beurt.
+    - **Tijd per heat**
+    - **Elke coureur rijdt op**
+        - **Eén baan**: Eén beurt is één heat. 20 coureurs op 4 banen = 5 heats.
+        - **Elke baan**: Eén beurt is elke baan één keer. 20 coureurs op 4 banen = 20 heats.
+    - **Hoe vaak**: 1 = iedereen krijgt één beurt. 2 = iedereen krijgt twee beurten.
+    - **Herhalen tot ik stop**: De beurten beginnen telkens opnieuw.
+    - **Pauze tussen heats**: De volgende heat start vanzelf na dit aantal seconden, en de eerste ook. 0 = je start elke heat zelf.
 
-Dit zijn dezelfde instellingen als bij Heats en Scoren: een wijziging bij de een zie je ook bij de ander. In een training betekent 0 keer doorlopen onbeperkt.
-
-Je kunt een training zonder coureurs starten. Banen zonder coureur heten Lane 1, Lane 2 enzovoort en tellen ronden. Klik op het racescherm op een baannummer om er een coureur op te zetten; tijdens een pauze geldt dat voor de volgende sessie.
+Elke baan telt ronden. Klik op het racescherm op de naam boven een baan om de coureur te kiezen. Vrij rijden gebruikt de coureurs niet die je bij Racedag Instellen hebt gekozen. Banen zonder coureur heten Lane 1, Lane 2, enzovoort.
 
 Elke baan geeft geluid, ook zonder coureur. Kies de geluiden bij Coureuraudio-overschrijvingen.
+
+Trainingsvorm vult instellingen van de kaarten Heats en Scoren in. Die zijn daar grijs. Een training die eindigt na een aantal ronden gebruikt de kaarten Heats en Scoren zoals altijd. Daar herhaalt **Aantal keren door de heats** 0 de heats tot je stopt.
 
 ---
 

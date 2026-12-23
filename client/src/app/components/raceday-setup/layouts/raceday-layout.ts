@@ -273,13 +273,13 @@ function finishText(
   return host.formatEnumDisplay(method);
 }
 
-/** The number of heats, ∞ for open practice, or "—" before drivers are picked (#471). */
+/** The number of heats, ∞ for a practice that repeats, or "—" before drivers are picked (#471). */
 function heatsText(host: RacedayLayoutHost, race: any): string {
-  if (race.practice && RaceEditorPracticeHelper.keepsGoing(race)) return "∞";
+  if (race.practice && RaceEditorPracticeHelper.repeats(race)) return "∞";
   return host.heatCount ? String(host.heatCount) : "—";
 }
 
-/** "Sessions of 10:00 until you stop": how a practice runs, unless it ends on laps (#471). */
+/** "Take turns, 5:00 per heat": how a practice runs, unless it ends on laps (#471). */
 function practiceDetail(race: any, t: TranslationService): RaceDetail | null {
   if (!race.practice || RaceEditorPracticeHelper.format(race) === "laps") {
     return null;

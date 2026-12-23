@@ -31,7 +31,6 @@ export interface RaceCardsHost {
   tracks: Track[];
   layouts: any[];
   generatedHeats: any[];
-  customRotationAssets?: any[];
   hasDigitalFuel: boolean;
   translationService: TranslationService;
   getLayoutDisplayNameKey(layout: any): string;
@@ -56,7 +55,6 @@ export class RaceEditorCardsHelper {
           : undefined,
         heatCount: host.generatedHeats?.length ?? 0,
         hasDigitalFuel: host.hasDigitalFuel,
-        rotationAssets: host.customRotationAssets,
       },
       host.translationService,
     );
@@ -87,7 +85,8 @@ export class RaceEditorCardsHelper {
       // Practice races start excluded from driver rankings; user can re-enable rankings (#1252).
       race.practice = enabled;
       race.exclude_from_rankings = enabled;
-      if (!enabled) RaceEditorPracticeHelper.onPracticeOff(race);
+      if (enabled) RaceEditorPracticeHelper.onPracticeOn(race);
+      else RaceEditorPracticeHelper.onPracticeOff(race);
       return true;
     }
     const options = {
@@ -155,10 +154,7 @@ export class RaceEditorCards {
 
   /** What Practice Format sets, so Heats and Scoring grey it out (#471). */
   get practiceSets(): PracticeSets {
-    return RaceEditorPracticeHelper.sets(
-      this.host.editingRace,
-      this.host.customRotationAssets,
-    );
+    return RaceEditorPracticeHelper.sets(this.host.editingRace);
   }
 
   get featureEnabled(): Record<RaceFeature, boolean> {
