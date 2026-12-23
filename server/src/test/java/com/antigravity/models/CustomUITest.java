@@ -534,6 +534,22 @@ public class CustomUITest {
             + "]}";
     assertEquals(
         alreadyUpdatedLayout, CustomUI.ensureRaceResultsLayoutUpdated(alreadyUpdatedLayout));
+
+    String legacyPrototypeLayout =
+        "{\"baseWidth\":1920,\"baseHeight\":1080,\"widgets\":["
+            + "{\"id\":\"widget-close\",\"widgetType\":\"action-close\",\"x\":20,\"y\":16},"
+            + "{\"id\":\"widget-records\",\"widgetType\":\"records\",\"x\":20,\"y\":60},"
+            + "{\"id\":\"widget-xls\",\"widgetType\":\"action-export-xls\",\"x\":1720,\"y\":16},"
+            + "{\"id\":\"widget-graph-laps\",\"widgetType\":\"race-line-graph\",\"x\":20,\"y\":400,\"width\":920,\"height\":420},"
+            + "{\"id\":\"widget-graph-rank\",\"widgetType\":\"race-line-graph\",\"x\":980,\"y\":400,\"width\":920,\"height\":420},"
+            + "{\"id\":\"widget-graph-bar\",\"widgetType\":\"lap-bar-chart\",\"x\":20,\"y\":840,\"width\":1880,\"height\":300}"
+            + "]}";
+    String upgradedPrototype = CustomUI.ensureRaceResultsLayoutUpdated(legacyPrototypeLayout);
+    assertFalse(upgradedPrototype.contains("action-close"));
+    assertFalse(upgradedPrototype.contains("action-export-xls"));
+    assertFalse(upgradedPrototype.contains("lap-bar-chart"));
+    assertTrue(upgradedPrototype.contains("w-rr-track-records"));
+    assertTrue(upgradedPrototype.contains("race_results_bg.png"));
   }
 
   @Test

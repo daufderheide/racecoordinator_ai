@@ -122,7 +122,7 @@ public class CustomUITaskHandler {
   }
 
   private String upgradeDefaultResultsLayout(String entityId, CustomUI ui, String layoutJson) {
-    if (!ui.isDefault() || layoutJson == null) {
+    if ((!ui.isDefault() && !CustomUI.isDefaultResultsUiId(entityId)) || layoutJson == null) {
       return layoutJson;
     }
     String result = layoutJson;

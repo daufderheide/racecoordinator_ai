@@ -281,44 +281,34 @@ describe("layout-editor.helper", () => {
       expect(options[10].name).toBe("Empty Layout");
     });
 
-    it("clones window factory layouts from allLayouts when present", () => {
-      const heatFactory: CustomUI = {
-        entity_id: "heat_results_ui_layout_rc_ai",
-        name: "RC AI (Heat Results)",
+    it("resolves all built-in results layouts from factory defaults even when stale in allLayouts", () => {
+      const staleRaceResults: CustomUI = {
+        entity_id: "race_results_ui_layout_rc_ai",
+        name: "RC AI (Race Results)",
         is_default: true,
         layoutJson: JSON.stringify({
           baseWidth: 1920,
-          baseHeight: 1620,
-          scaleMode: "fit-width",
-          widgets: [
-            {
-              id: "w-hr-selector",
-              widgetType: "heat-selector",
-              x: 0,
-              y: 0,
-              width: 300,
-              height: 44,
-              zIndex: 100,
-            },
-          ],
+          baseHeight: 1080,
+          scaleMode: "stretch",
+          widgets: [{ id: "stale_legacy_widget", widgetType: "action-close" }],
         }),
       };
-      const source = resolveTemplateSource("heat_results_ui_layout_rc_ai", [
-        heatFactory,
+      const source = resolveTemplateSource("race_results_ui_layout_rc_ai", [
+        staleRaceResults,
       ]);
-      const saved = buildNewLayoutTemplate("Club Heat Results", [], source);
+      const saved = buildNewLayoutTemplate("Club Race Results", [], source);
       const layout = JSON.parse(saved.layoutJson!);
-      expect(saved.name).toBe("Club Heat Results");
+      const widgetIds = layout.widgets.map((w: { id: string }) => w.id);
+      expect(saved.name).toBe("Club Race Results");
       expect(saved.is_default).toBeFalse();
       expect(layout.scaleMode).toBe("fit-width");
-      expect(
-        layout.widgets.map(
-          (widget: { widgetType: string }) => widget.widgetType,
-        ),
-      ).toEqual(["heat-selector"]);
+      expect(widgetIds).not.toContain("stale_legacy_widget");
+      expect(widgetIds).toContain("w-rr-track-records");
+      expect(widgetIds).toContain("w-rr-graph");
+      expect(widgetIds).toContain("w-rr-graph-laps");
     });
 
-    it("should resolve template source for empty and specific IDs using factory defaults", () => {
+    it("should resolve template source for empty and all 10 factory IDs using factory defaults", () => {
       const allLayouts: CustomUI[] = [
         {
           entity_id: "default_ui_layout_rc_ai",
@@ -376,6 +366,26 @@ describe("layout-editor.helper", () => {
       expect(fuelTemplate.entity_id).toBe("default_fuel_ui_layout_rc_ai");
       expect(fuelTemplate.layoutJson).toContain("imageset_fuel-gauge-builtin");
 
+      for (const resultsId of [
+        "heat_results_ui_layout_rc_ai",
+        "race_results_ui_layout_rc_ai",
+        "season_results_ui_layout_rc_ai",
+        "prediction_results_ui_layout_rc_ai",
+        "elo_rankings_ui_layout_rc_ai",
+        "driver_results_ui_layout_rc_ai",
+      ]) {
+        const resultsTemplate = resolveTemplateSource(
+          resultsId,
+          [],
+        ) as CustomUI;
+        expect(resultsTemplate).not.toBeNull();
+        expect(resultsTemplate.entity_id).toBe(resultsId);
+        expect(resultsTemplate.is_default).toBeTrue();
+        expect(
+          JSON.parse(resultsTemplate.layoutJson!).widgets.length,
+        ).toBeGreaterThan(0);
+      }
+
       // Custom non-factory templates fall back to allLayouts
       const customTemplate = resolveTemplateSource(
         "custom_ui_123",
@@ -387,21 +397,23 @@ describe("layout-editor.helper", () => {
       expect(resolveTemplateSource("unknown_id", allLayouts)).toBeNull();
     });
 
-    it("should include 4 default layouts in createFallbackDefaultLayouts", () => {
+    it("should include all 10 default layouts in createFallbackDefaultLayouts", () => {
       const fallbacks = createFallbackDefaultLayouts();
-      expect(fallbacks.length).toBe(4);
-      expect(
-        fallbacks.some((u) => u.entity_id === "default_ui_layout_rc_ai"),
-      ).toBeTrue();
-      expect(
-        fallbacks.some((u) => u.entity_id === "practice_ui_layout_rc_ai"),
-      ).toBeTrue();
-      expect(
-        fallbacks.some((u) => u.entity_id === "default_fuel_ui_layout_rc_ai"),
-      ).toBeTrue();
-      expect(
-        fallbacks.some((u) => u.entity_id === "driver_station_ui_layout_rc_ai"),
-      ).toBeTrue();
+      expect(fallbacks.length).toBe(10);
+      for (const id of [
+        "default_ui_layout_rc_ai",
+        "practice_ui_layout_rc_ai",
+        "default_fuel_ui_layout_rc_ai",
+        "driver_station_ui_layout_rc_ai",
+        "heat_results_ui_layout_rc_ai",
+        "race_results_ui_layout_rc_ai",
+        "season_results_ui_layout_rc_ai",
+        "prediction_results_ui_layout_rc_ai",
+        "elo_rankings_ui_layout_rc_ai",
+        "driver_results_ui_layout_rc_ai",
+      ]) {
+        expect(fallbacks.some((u) => u.entity_id === id)).toBeTrue();
+      }
     });
   });
 

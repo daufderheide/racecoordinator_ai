@@ -42,7 +42,7 @@ import org.slf4j.LoggerFactory;
 
 public class DatabaseInitializer {
   private static final Logger logger = LoggerFactory.getLogger(DatabaseInitializer.class);
-  public static final String CURRENT_BACKFILL_VERSION = "1.2.1";
+  public static final String CURRENT_BACKFILL_VERSION = "1.2.2";
 
   private AudioConfig lastMigratedDriftAudio;
 

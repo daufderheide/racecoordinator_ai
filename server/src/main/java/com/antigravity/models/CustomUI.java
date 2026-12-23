@@ -888,6 +888,8 @@ public class CustomUI extends Model {
       }
       boolean hasClose = false;
       boolean hasSideBySideGraph = false;
+      int narrowLineGraphs = 0;
+      boolean hasLegacyRaceResultsWidget = false;
       boolean hasTrackRecords = false;
       boolean hasCompactStackedGraphs = false;
       boolean hasCompactTrackRecords = false;
@@ -897,9 +899,21 @@ public class CustomUI extends Model {
         }
         String id = w.has("id") ? w.get("id").asText("") : "";
         String type = w.has("widgetType") ? w.get("widgetType").asText("") : "";
-        if ("w-rr-close".equals(id) && "action-close".equals(type)) {
+        if ("action-close".equals(type) || "w-rr-close".equals(id)) {
           hasClose = true;
-        } else if ("w-rr-graph".equals(id) && w.has("width") && w.get("width").asInt() == 908) {
+        }
+        if ("race-line-graph".equals(type)) {
+          int width = w.path("width").asInt(0);
+          if (width > 0 && width <= 1000) {
+            narrowLineGraphs++;
+          }
+        }
+        if ("records".equals(type)
+            || "action-export-xls".equals(type)
+            || "lap-bar-chart".equals(type)) {
+          hasLegacyRaceResultsWidget = true;
+        }
+        if ("w-rr-graph".equals(id) && w.has("width") && w.get("width").asInt() == 908) {
           hasSideBySideGraph = true;
         } else if ("w-rr-graph".equals(id)
             && w.path("width").asInt() == 1840
@@ -912,7 +926,13 @@ public class CustomUI extends Model {
           }
         }
       }
-      boolean isLegacySideBySide = hasClose && hasSideBySideGraph && !hasTrackRecords;
+      boolean isLegacySideBySide =
+          !hasTrackRecords
+              && ((hasClose
+                      && (hasSideBySideGraph
+                          || narrowLineGraphs >= 2
+                          || hasLegacyRaceResultsWidget))
+                  || (narrowLineGraphs >= 2 && hasLegacyRaceResultsWidget));
       boolean isCompactStackedDefault =
           !hasClose
               && root.path("baseHeight").asInt() == 1880
@@ -950,7 +970,7 @@ public class CustomUI extends Model {
         }
         String id = w.path("id").asText("");
         String type = w.path("widgetType").asText("");
-        if ("w-hr-close".equals(id) && "action-close".equals(type)) {
+        if ("action-close".equals(type)) {
           hasClose = true;
         } else if ("w-hr-graph-rank".equals(id) && w.path("width").asInt() == 908) {
           hasSideBySideGraph = true;
@@ -996,7 +1016,7 @@ public class CustomUI extends Model {
         }
         String id = w.path("id").asText("");
         String type = w.path("widgetType").asText("");
-        if ("w-dr-close".equals(id) && "action-close".equals(type)) {
+        if ("action-close".equals(type)) {
           hasClose = true;
         } else if ("grid-driver-overall-c0".equals(id)
             || "grid-driver-heat-c0".equals(id)

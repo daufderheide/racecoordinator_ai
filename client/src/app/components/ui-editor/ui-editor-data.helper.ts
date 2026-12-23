@@ -3,6 +3,7 @@ import { catchError } from "rxjs/operators";
 import { LaneViewMigrationHelper } from "@app/components/raceday/utils/lane-view-migration.helper";
 import { AssetType, normalizeAssetType } from "@app/models/asset";
 import { CustomUI } from "@app/models/custom-ui";
+import { getAllResultsFactoryCustomUis } from "@app/models/default-layouts";
 import { Settings } from "@app/models/settings";
 import { deepCopy } from "@app/utils/clone.utils";
 
@@ -353,6 +354,23 @@ export function ensureDefaultCustomUis(
   ensurePracticeCustomUi(customUIs, s);
   ensureFuelCustomUi(customUIs, s);
   ensureDriverStationCustomUi(customUIs);
+  ensureResultsCustomUis(customUIs);
+}
+
+function ensureResultsCustomUis(customUIs: CustomUI[]): void {
+  for (const factoryUi of getAllResultsFactoryCustomUis()) {
+    const existing = customUIs.find(
+      (u: any) => u.entity_id === factoryUi.entity_id,
+    );
+    if (!existing) {
+      customUIs.push({
+        ...factoryUi,
+        _id: factoryUi.entity_id,
+      });
+    } else if (!existing.name || !existing.name.trim()) {
+      existing.name = factoryUi.name;
+    }
+  }
 }
 
 function ensureRacedayCustomUi(customUIs: CustomUI[], s: Settings): void {

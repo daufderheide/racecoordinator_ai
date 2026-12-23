@@ -614,6 +614,44 @@ public class CustomUITaskHandlerTest {
   }
 
   @Test
+  public void testEnsureDefaultCustomUIs_UpgradesLegacyPrototypeRaceResultsEvenIfNotDefaultFlag() {
+    SqliteRepository<CustomUI> repo =
+        new SqliteRepository<>(databaseContext, "custom_uis", CustomUI.class);
+    repo.drop();
+
+    String legacyPrototypeLayout =
+        "{\"baseWidth\":1920,\"baseHeight\":1080,\"widgets\":["
+            + "{\"id\":\"widget-close\",\"widgetType\":\"action-close\"},"
+            + "{\"id\":\"widget-records\",\"widgetType\":\"records\"},"
+            + "{\"id\":\"widget-xls\",\"widgetType\":\"action-export-xls\"},"
+            + "{\"id\":\"widget-graph-1\",\"widgetType\":\"race-line-graph\",\"width\":920},"
+            + "{\"id\":\"widget-graph-2\",\"widgetType\":\"race-line-graph\",\"width\":920},"
+            + "{\"id\":\"widget-bar\",\"widgetType\":\"lap-bar-chart\",\"width\":1880}"
+            + "]}";
+    repo.save(
+        new CustomUI(
+            CustomUI.RACE_RESULTS_UI_NAME,
+            false,
+            legacyPrototypeLayout,
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            CustomUI.RACE_RESULTS_UI_ID,
+            null));
+
+    handler.ensureDefaultCustomUIs();
+
+    CustomUI raceResults = repo.findByEntityId(CustomUI.RACE_RESULTS_UI_ID);
+    assertNotNull(raceResults);
+    org.junit.Assert.assertFalse(raceResults.getLayoutJson().contains("action-close"));
+    org.junit.Assert.assertFalse(raceResults.getLayoutJson().contains("action-export-xls"));
+    org.junit.Assert.assertTrue(raceResults.getLayoutJson().contains("w-rr-track-records"));
+    org.junit.Assert.assertTrue(raceResults.getLayoutJson().contains("race_results_bg.png"));
+  }
+
+  @Test
   public void testEnsureDefaultCustomUIs_UpgradesLegacyHeatResultsLayout() {
     SqliteRepository<CustomUI> repo =
         new SqliteRepository<>(databaseContext, "custom_uis", CustomUI.class);

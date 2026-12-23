@@ -1,12 +1,12 @@
 import { Page } from "@playwright/test";
+import driverResultsLayoutJson from "@app/models/defaults/driver_results_ui_layout.json";
+import eloRankingsLayoutJson from "@app/models/defaults/elo_rankings_ui_layout.json";
+import heatResultsLayoutJson from "@app/models/defaults/heat_results_ui_layout.json";
+import predictionResultsLayoutJson from "@app/models/defaults/prediction_results_ui_layout.json";
+import raceResultsLayoutJson from "@app/models/defaults/race_results_ui_layout.json";
+import seasonResultsLayoutJson from "@app/models/defaults/season_results_ui_layout.json";
 import { Settings } from "@app/models/settings";
 import { RaceFlag, RaceState } from "@app/proto/antigravity";
-import driverResultsLayoutJson from "@app/testing/data/defaults/driver_results_ui_layout.json";
-import eloRankingsLayoutJson from "@app/testing/data/defaults/elo_rankings_ui_layout.json";
-import heatResultsLayoutJson from "@app/testing/data/defaults/heat_results_ui_layout.json";
-import predictionResultsLayoutJson from "@app/testing/data/defaults/prediction_results_ui_layout.json";
-import raceResultsLayoutJson from "@app/testing/data/defaults/race_results_ui_layout.json";
-import seasonResultsLayoutJson from "@app/testing/data/defaults/season_results_ui_layout.json";
 
 const MOCK_TIMESTAMP = 1700003600000;
 
