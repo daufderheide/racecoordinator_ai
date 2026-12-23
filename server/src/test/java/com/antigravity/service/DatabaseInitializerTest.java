@@ -816,8 +816,15 @@ public class DatabaseInitializerTest {
     Race factoryPractice =
         factoryRaces.stream().filter(r -> "Practice".equals(r.getName())).findFirst().orElse(null);
     assertNotNull(factoryPractice);
+    assertTrue(factoryPractice.isPractice());
+    assertTrue(factoryPractice.isInfiniteTimesThrough());
     assertEquals(HeatRotationType.SingleHeat, factoryPractice.getHeatRotationType());
     assertNull(factoryPractice.getCustomRotationAssetId());
+    for (Race other : factoryRaces) {
+      if (!"Practice".equals(other.getName())) {
+        assertFalse(other.isInfiniteTimesThrough());
+      }
+    }
 
     AssetService assetService =
         new AssetService(context, Paths.get(context.getDataRoot(), "test_db", "assets").toString());

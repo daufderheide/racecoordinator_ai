@@ -311,6 +311,10 @@ export class RaceEditorHeatHelper {
       groupOptions: host.editingRace.group_options,
     });
 
+    const isOpenPractice =
+      !!host.editingRace.practice &&
+      host.editingRace.heat_scoring?.finish_method === "Timed" &&
+      Number(host.editingRace.heat_scoring?.finish_value) <= 0;
     state.subscription = host.dataService
       .previewHeats(
         host.editingRace.track_entity_id,
@@ -325,6 +329,8 @@ export class RaceEditorHeatHelper {
         host.editingRace.group_options,
         host.editingRace.step_up || 0,
         !!host.editingRace.practice,
+        isOpenPractice,
+        !!host.editingRace.infinite_times_through,
       )
       .subscribe({
         next: (response) => {

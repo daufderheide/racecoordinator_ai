@@ -36,7 +36,6 @@ export const RACE_DIGITAL_OUT_OF_FUEL_ACTIONS = [
 export function createDefaultRaceEditorSections(): RaceEditorSections {
   return {
     general: true,
-    practice_format: true,
     start_method: true,
     scoring: true,
     points_scoring: true,

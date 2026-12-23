@@ -26,7 +26,6 @@ export const RACE_NAV_GROUPS: {
     labelKey: "RE_NAV_GROUP_RACE",
     items: [
       "general-section",
-      "practice-format-section",
       "heats-section",
       "group-section",
       "team-options-section",
@@ -63,9 +62,6 @@ export const RACE_NAV_GROUPS: {
     items: ["tech-flags-section"],
   },
 ];
-
-/** Only there for a practice (#471). */
-export const PRACTICE_SECTION_ID = "practice-format-section";
 
 /** Where the settings scroll; the section in view is worked out against it. */
 const SECTIONS_CONTAINER = ".sections-wrapper";

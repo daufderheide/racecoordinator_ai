@@ -475,35 +475,43 @@
                         (reject)="diffReview.reject($event)"
                       ></app-editor-diff-control>
                     </div>
+                    <div
+                      class="config-section checkbox-section full"
+                      [style.display]="
+                        diffReview.hasField('practice') ? null : 'none'
+                      "
+                    >
+                      <label
+                        id="practice-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                      >
+                        <input
+                          id="practice-checkbox"
+                          type="checkbox"
+                          [ngModel]="editingRace.practice"
+                          (ngModelChange)="onPracticeChange($event)"
+                          class="practice-input"
+                          data-testid="practice-input"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_PRACTICE" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_PRACTICE" | translate
+                        }}</span>
+                      </label>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('practice')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
+                    </div>
                   </div>
                 </div>
               </div>
-            </app-editor-section>
-
-            <!-- Practice Format (#471) -->
-            <app-editor-section
-              [locked]="!isEditMode"
-              sectionId="practice-format-section"
-              variant="card"
-              icon="timer"
-              [summary]="cards.summaries.practiceFormat"
-              [switchable]="true"
-              [enabled]="cards.featureEnabled.practice"
-              (enabledToggled)="cards.setFeatureEnabled('practice', $event)"
-              switchId="practice-input"
-              [switchLabel]="'RE_PRACTICE' | translate"
-              [switchLocked]="!isEditMode"
-              titleKey="RE_PRACTICE_FORMAT_HEADER"
-              headingLevel="h1"
-              [(expanded)]="sectionsExpanded.practice_format"
-              (toggle)="toggleSection('practice_format', $event)"
-            >
-              <app-race-practice-format
-                [race]="editingRace"
-                [locked]="!isEditMode"
-                [rotationAssets]="customRotationAssets"
-                (changed)="onRotationTypeChange()"
-              ></app-race-practice-format>
             </app-editor-section>
 
             <!-- Heats Section -->
@@ -526,20 +534,8 @@
                   <h2 class="config-header">
                     {{ "RE_GRP_ROTATION" | translate }}
                   </h2>
-                  @if (cards.practiceSets.heats) {
-                    <p
-                      class="practice-set-note"
-                      data-testid="heats-set-by-practice"
-                    >
-                      <span class="material-icons" aria-hidden="true"
-                        >info</span
-                      >
-                      {{ "RE_HEATS_SET_BY_PRACTICE" | translate }}
-                    </p>
-                  }
                   <div class="card-fields cols-2">
                     <div
-                      [class.practice-set]="cards.practiceSets.heats"
                       class="editor-section full"
                       [class.invalid]="isRotationInvalid"
                       [style.display]="
@@ -551,7 +547,7 @@
                       <label>{{ "RM_LABEL_HEAT_ROTATION" | translate }}</label>
                       <app-custom-select
                         id="heat-rotation-select"
-                        [disabled]="!isEditMode || cards.practiceSets.heats"
+                        [disabled]="!isEditMode"
                         [(ngModel)]="editingRace.heat_rotation_type"
                         (ngModelChange)="onRotationTypeChange()"
                         [title]="'RE_TOOLTIP_ROTATION' | translate"
@@ -599,7 +595,6 @@
                     </div>
                     @if (editingRace.heat_rotation_type === "Custom") {
                       <div
-                        [class.practice-set]="cards.practiceSets.heats"
                         class="editor-section full"
                         [class.invalid]="isRotationInvalid"
                       >
@@ -608,7 +603,7 @@
                         }}</label>
                         <app-custom-select
                           id="custom-rotation-asset-select"
-                          [disabled]="!isEditMode || cards.practiceSets.heats"
+                          [disabled]="!isEditMode"
                           [(ngModel)]="selectedCustomRotationAssetId"
                           (ngModelChange)="onCustomRotationAssetChange()"
                         >
@@ -638,7 +633,6 @@
                       editingRace.heat_rotation_type === "CustomRoundRobin"
                     ) {
                       <div
-                        [class.practice-set]="cards.practiceSets.heats"
                         class="editor-section full"
                         [class.invalid]="isRotationInvalid"
                       >
@@ -648,7 +642,7 @@
                         <input
                           id="custom-sequence-input"
                           type="text"
-                          [disabled]="!isEditMode || cards.practiceSets.heats"
+                          [disabled]="!isEditMode"
                           [(ngModel)]="customSequenceText"
                           (ngModelChange)="onCustomSequenceChange()"
                           (focus)="onInputFocus()"
@@ -666,7 +660,6 @@
                       </div>
                     }
                     <div
-                      [class.practice-set]="cards.practiceSets.heats"
                       class="config-section"
                       [style.display]="
                         diffReview.hasField('heat_times_through')
@@ -682,27 +675,47 @@
                         class="heat-times-through-input"
                         data-testid="heat-times-through-input"
                         type="number"
-                        [disabled]="!isEditMode || cards.practiceSets.heats"
+                        [disabled]="
+                          !isEditMode || editingRace.infinite_times_through
+                        "
                         [(ngModel)]="editingRace.heat_times_through"
                         (ngModelChange)="captureState()"
-                        [min]="editingRace.practice ? 0 : 1"
+                        min="1"
                         max="100"
                         step="1"
                       />
-                      @if (editingRace.practice && !cards.practiceSets.heats) {
-                        <span
-                          class="field-hint"
-                          data-testid="heat-times-through-hint"
-                          >{{
-                            "RE_HEAT_TIMES_THROUGH_UNLIMITED_HINT" | translate
-                          }}</span
-                        >
-                      }
                       <app-editor-diff-control
                         [item]="diffReview.getItem('heat_times_through')"
                         (accept)="diffReview.accept($event)"
                         (reject)="diffReview.reject($event)"
                       ></app-editor-diff-control>
+                    </div>
+                    <div
+                      class="config-section checkbox-section"
+                      [style.display]="diffReview.isReviewing ? 'none' : null"
+                    >
+                      <label
+                        id="infinite-times-through-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                      >
+                        <input
+                          id="infinite-times-through-checkbox"
+                          type="checkbox"
+                          [(ngModel)]="editingRace.infinite_times_through"
+                          (ngModelChange)="onInfiniteTimesThroughChange()"
+                          class="infinite-times-through-input"
+                          data-testid="infinite-times-through-input"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_INFINITE_TIMES_THROUGH" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_INFINITE_TIMES_THROUGH" | translate
+                        }}</span>
+                      </label>
                     </div>
                     <div
                       class="config-section checkbox-section"
@@ -752,20 +765,8 @@
                   "
                 >
                   <h2 class="config-header">{{ "RE_GRP_AUTO" | translate }}</h2>
-                  @if (cards.practiceSets.breaks) {
-                    <p
-                      class="practice-set-note"
-                      data-testid="auto-set-by-practice"
-                    >
-                      <span class="material-icons" aria-hidden="true"
-                        >info</span
-                      >
-                      {{ "RE_AUTO_SET_BY_PRACTICE" | translate }}
-                    </p>
-                  }
                   <div class="card-fields cols-2">
                     <div
-                      [class.practice-set]="cards.practiceSets.breaks"
                       class="config-section"
                       [style.display]="
                         diffReview.hasField('auto_start_time') ? null : 'none'
@@ -777,7 +778,7 @@
                         class="auto-start-time-input"
                         data-testid="auto-start-time-input"
                         type="number"
-                        [disabled]="!isEditMode || cards.practiceSets.breaks"
+                        [disabled]="!isEditMode"
                         [(ngModel)]="editingRace.auto_start_time"
                         (ngModelChange)="captureState()"
                         min="0"
@@ -790,7 +791,6 @@
                       ></app-editor-diff-control>
                     </div>
                     <div
-                      [class.practice-set]="cards.practiceSets.breaks"
                       class="config-section"
                       [style.display]="diffReview.isReviewing ? 'none' : null"
                     >
@@ -802,7 +802,7 @@
                         class="auto-start-warmup-time-input"
                         data-testid="auto-start-warmup-time-input"
                         type="number"
-                        [disabled]="!isEditMode || cards.practiceSets.breaks"
+                        [disabled]="!isEditMode"
                         [(ngModel)]="editingRace.auto_start_warmup_time"
                         (ngModelChange)="captureState()"
                         min="0"
@@ -811,7 +811,6 @@
                       />
                     </div>
                     <div
-                      [class.practice-set]="cards.practiceSets.breaks"
                       class="config-section"
                       [style.display]="
                         diffReview.hasField('auto_advance_time') ? null : 'none'
@@ -823,7 +822,7 @@
                         class="auto-advance-time-input"
                         data-testid="auto-advance-time-input"
                         type="number"
-                        [disabled]="!isEditMode || cards.practiceSets.breaks"
+                        [disabled]="!isEditMode"
                         [(ngModel)]="editingRace.auto_advance_time"
                         (ngModelChange)="captureState()"
                         min="0"
@@ -836,7 +835,6 @@
                       ></app-editor-diff-control>
                     </div>
                     <div
-                      [class.practice-set]="cards.practiceSets.breaks"
                       class="config-section"
                       [style.display]="diffReview.isReviewing ? 'none' : null"
                     >
@@ -848,7 +846,7 @@
                         class="auto-advance-warmup-time-input"
                         data-testid="auto-advance-warmup-time-input"
                         type="number"
-                        [disabled]="!isEditMode || cards.practiceSets.breaks"
+                        [disabled]="!isEditMode"
                         [(ngModel)]="editingRace.auto_advance_warmup_time"
                         (ngModelChange)="captureState()"
                         min="0"
@@ -2390,7 +2388,9 @@
                         data-testid="finish-method-select"
                         [disabled]="!isEditMode"
                         [(ngModel)]="editingRace.heat_scoring.finish_method"
-                        (ngModelChange)="captureState()"
+                        (ngModelChange)="
+                          captureState(); editingRace.practice && loadHeats()
+                        "
                       >
                         <app-custom-option value="Lap">
                           {{ "RE_FINISH_METHOD_LAP" | translate }}
@@ -2448,7 +2448,6 @@
                     ) {
                       <div
                         class="config-section"
-                        [class.practice-set]="cards.practiceSets.heats"
                         [style.display]="
                           diffReview.hasField('heat_scoring.finish_value')
                             ? null
@@ -2461,16 +2460,20 @@
                           class="finish-value-input"
                           data-testid="finish-value-input"
                           type="number"
-                          [disabled]="!isEditMode || cards.practiceSets.heats"
+                          [disabled]="!isEditMode"
                           [(ngModel)]="editingRace.heat_scoring.finish_value"
-                          (ngModelChange)="captureState()"
-                          min="0"
+                          (ngModelChange)="
+                            captureState(); editingRace.practice && loadHeats()
+                          "
+                          [min]="editingRace.practice ? 0 : 1"
                         />
-                        @if (cards.practiceSets.heats) {
+                        @if (editingRace.practice) {
                           <span
                             class="field-hint"
-                            data-testid="time-set-by-practice"
-                            >{{ "RE_TIME_SET_BY_PRACTICE" | translate }}</span
+                            data-testid="timed-open-practice-hint"
+                            >{{
+                              "RE_HINT_TIMED_OPEN_PRACTICE" | translate
+                            }}</span
                           >
                         }
                         <app-editor-diff-control

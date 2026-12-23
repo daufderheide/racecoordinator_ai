@@ -1,40 +1,24 @@
 package com.antigravity.race;
 
-import com.antigravity.models.CustomRotation;
 import com.antigravity.models.Driver;
 import com.antigravity.models.HeatRotationType;
 import com.antigravity.models.HeatScoring.FinishMethod;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Practice in sessions (https://github.com/daufderheide/racecoordinator_ai/issues/471).
+ * How a practice runs (https://github.com/daufderheide/racecoordinator_ai/issues/471).
  *
  * <ul>
- *   <li><b>Unlimited practice:</b> a practice with Heat Times Through 0 never has a last heat.
- *       Another session is added whenever the heat list runs out.
- *   <li><b>Free practice:</b> one timed session on fixed lanes, with or without an end. It is a
- *       lane practice of one heat, also with more drivers than lanes; anyone can be put on a lane.
- *   <li><b>Lane practice:</b> a practice in which the drivers stay on their lane (a single-heat
- *       rotation), or one started without drivers. Each session is one heat:
- *       <ul>
- *         <li>The drivers picked in setup take the lanes in their order there. Lanes left over get
- *             a "Lane N" placeholder, so the track is live and laps count.
- *         <li>With more drivers than lanes, each new session gives the lanes to the drivers with
- *             the fewest sessions so far (ties: whoever waited longest). Drivers who stay keep
- *             their lane; only the freed lanes change hands.
- *         <li>A driver change during the break goes to the next session, and those after it.
- *       </ul>
- *   <li>A practice with a real lane rotation keeps that rotation, pass after pass.
+ *   <li><b>Open practice:</b> one heat without an end. Anyone can drive: every lane starts as a
+ *       "Lane N" placeholder, and a driver can be put on it at any time.
+ *   <li><b>Take turns:</b> timed heats in which every picked driver gets a turn. The heats are
+ *       built like those of any other race: SingleHeat gives everyone one lane, a round robin every
+ *       lane. Heat Times Through is how many times that happens; 0 repeats it until it is stopped.
+ *   <li><b>Started without drivers:</b> every lane gets a "Lane N" placeholder and keeps it.
  * </ul>
  */
 public final class PracticeSessions {
@@ -47,37 +31,12 @@ public final class PracticeSessions {
   private PracticeSessions() {}
 
   public static boolean isUnlimited(com.antigravity.models.Race model) { // fqn-collision
-    return model != null && model.isPractice() && model.getHeatTimesThrough() <= 0;
+    return model != null && (model.isInfiniteTimesThrough() || model.getHeatTimesThrough() <= 0);
   }
 
-  /**
-   * The drivers keep their lane: the rotation is a single heat. A custom rotation set, like the one
-   * of the built-in Practice race, counts when it has one heat for every number of drivers.
-   */
-  static boolean staysOnLane(
-      com.antigravity.models.Race model, List<CustomRotation> rotations) { // fqn-collision
-    HeatRotationType type = model.getHeatRotationType();
-    if (type != HeatRotationType.Custom) {
-      return type == HeatRotationType.SingleHeat;
-    }
-    if (rotations == null || rotations.isEmpty()) {
-      return false;
-    }
-    for (CustomRotation r : rotations) {
-      if (r.getHeats().size() > 1) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  /**
-   * Sessions in which drivers stay on their lane: unlimited, more than one, or the single timed
-   * session of a free practice. Once through on laps works like any other race.
-   */
-  private static boolean isStaySessions(
-      com.antigravity.models.Race model, List<CustomRotation> rotations) { // fqn-collision
-    return staysOnLane(model, rotations) && (model.getHeatTimesThrough() != 1 || isTimed(model));
+  /** Every driver drives one lane, instead of changing lanes from heat to heat. */
+  private static boolean isOneLane(com.antigravity.models.Race model) { // fqn-collision
+    return model.getHeatRotationType() == HeatRotationType.SingleHeat;
   }
 
   private static boolean isTimed(com.antigravity.models.Race model) { // fqn-collision
@@ -85,18 +44,12 @@ public final class PracticeSessions {
         && model.getHeatScoring().getFinishMethod() == FinishMethod.Timed;
   }
 
-  /**
-   * Free practice: one timed session without an end ({@code finishValue <= 0}) or on fixed lanes
-   * ({@code heatTimesThrough == 1 && staysOnLane}). Lanes start as "Lane N" placeholders even if
-   * drivers or teams are picked in setup.
-   */
-  static boolean isFreePractice(
-      com.antigravity.models.Race model, List<CustomRotation> rotations) { // fqn-collision
-    if (model == null || !model.isPractice() || !isTimed(model)) {
-      return false;
-    }
-    return model.getHeatScoring().getFinishValue() <= 0
-        || (model.getHeatTimesThrough() == 1 && staysOnLane(model, rotations));
+  /** Open practice: a timed heat without an end. It ignores the drivers picked in setup. */
+  static boolean isOpenPractice(com.antigravity.models.Race model) { // fqn-collision
+    return model != null
+        && model.isPractice()
+        && isTimed(model)
+        && model.getHeatScoring().getFinishValue() <= 0;
   }
 
   /** True for a "Lane N" placeholder driver. */
@@ -127,78 +80,62 @@ public final class PracticeSessions {
     return false;
   }
 
-  private static boolean allPlaceholders(List<RaceParticipant> participants) {
-    if (participants.isEmpty()) {
-      return false;
-    }
-    for (RaceParticipant p : participants) {
-      if (p == null || !isLanePlaceholder(p.getDriver())) {
-        return false;
-      }
-    }
-    return true;
+  /**
+   * Open practice, or one started without drivers: nobody takes turns, each lane keeps whoever is
+   * on it. Only then does lane 1 have a placeholder, which stays in the list when a driver takes
+   * over.
+   */
+  static boolean hasFixedLanes(
+      com.antigravity.models.Race model, List<RaceParticipant> participants) { // fqn-collision
+    return model != null
+        && model.isPractice()
+        && findLanePlaceholder(participants, lanePlaceholderId(0)) != null;
   }
 
-  /** Fixed-lane practice: started without drivers, or sessions without a lane rotation. */
+  /**
+   * A practice whose lanes can be handed out on the fly: fixed lanes, or drivers who each drive one
+   * lane. Once through on laps works like any other race.
+   */
   public static boolean isLanePractice(
-      com.antigravity.models.Race model, // fqn-collision
-      List<RaceParticipant> participants,
-      List<CustomRotation> rotations) {
+      com.antigravity.models.Race model, List<RaceParticipant> participants) { // fqn-collision
     if (model == null || !model.isPractice() || participants.isEmpty()) {
       return false;
     }
-    return allPlaceholders(participants)
-        || (isStaySessions(model, rotations) && !hasTeam(participants));
+    return hasFixedLanes(model, participants)
+        || (isOneLane(model)
+            && (isUnlimited(model) || model.getHeatTimesThrough() != 1 || isTimed(model))
+            && !hasTeam(participants));
   }
 
   private static RaceParticipant lanePlaceholder(int laneIndex) {
     String name = "Lane " + (laneIndex + 1);
-    return new RaceParticipant(
-        new Driver(name, name, LANE_PLACEHOLDER_ID_PREFIX + (laneIndex + 1), null));
+    return new RaceParticipant(new Driver(name, name, lanePlaceholderId(laneIndex), null));
+  }
+
+  private static String lanePlaceholderId(int laneIndex) {
+    return LANE_PLACEHOLDER_ID_PREFIX + (laneIndex + 1);
   }
 
   /**
-   * Sets up the participants of a lane practice before the heats are built:
-   *
-   * <ul>
-   *   <li>Free practice: always starts with one "Lane N" placeholder per lane, ignoring picked
-   *       drivers or teams from setup.
-   *   <li>No drivers picked: one "Lane N" placeholder per lane.
-   *   <li>Sessions in which drivers stay on their lane: lanes left over get a placeholder.
-   * </ul>
-   *
-   * Leaves any other race alone.
+   * Puts a "Lane N" placeholder on every lane of an open practice, or of a practice started without
+   * drivers, before the heats are built. Leaves any other race alone.
    */
   public static void prepareParticipants(
       com.antigravity.models.Race model, // fqn-collision
       List<RaceParticipant> participants,
-      int numLanes,
-      List<CustomRotation> rotations) {
+      int numLanes) {
     if (model == null || !model.isPractice()) {
       return;
     }
-    if (isFreePractice(model, rotations)) {
-      participants.clear();
-      for (int lane = 0; lane < numLanes; lane++) {
-        participants.add(lanePlaceholder(lane));
+    if (!isOpenPractice(model)) {
+      for (RaceParticipant p : participants) {
+        if (isRealDriver(p) || (p != null && p.isTeamParticipant())) {
+          return;
+        }
       }
-      return;
-    }
-    if (hasTeam(participants)) {
-      return;
-    }
-    List<RaceParticipant> real = new ArrayList<>();
-    for (RaceParticipant p : participants) {
-      if (isRealDriver(p)) {
-        real.add(p);
-      }
-    }
-    if (!real.isEmpty() && !isStaySessions(model, rotations)) {
-      return; // a practice with a lane rotation, or one session, works like any other race
     }
     participants.clear();
-    participants.addAll(real);
-    for (int lane = real.size(); lane < numLanes; lane++) {
+    for (int lane = 0; lane < numLanes; lane++) {
       participants.add(lanePlaceholder(lane));
     }
   }
@@ -231,143 +168,99 @@ public final class PracticeSessions {
     return null;
   }
 
-  /**
-   * The heats of a lane practice: one heat per session, participant N on lane N. Participants
-   * beyond the number of lanes take turns in the later sessions.
-   */
-  public static List<Heat> buildLaneHeats(
-      com.antigravity.models.Race model, // fqn-collision
-      List<RaceParticipant> participants,
-      int numLanes) {
-    int passes = Math.max(1, model.getHeatTimesThrough());
+  /** One pass over the heats of a race; see the class comment for those of a practice. */
+  static List<Heat> buildHeats(Race race, List<RaceParticipant> participants) {
+    com.antigravity.models.Race model = race.getRaceModel(); // fqn-collision
+    if (!hasFixedLanes(model, participants)) {
+      if (!isLanePractice(model, participants)) {
+        return HeatBuilder.buildHeats(race, participants, race.getCustomRotations());
+      }
+      List<Heat> heats =
+          HeatBuilder.buildHeats(race, realDrivers(participants), race.getCustomRotations());
+      fillEmptyLanes(heats, participants);
+      return heats;
+    }
     List<DriverHeatData> lanes = new ArrayList<>();
-    for (int i = 0; i < numLanes; i++) {
-      RaceParticipant p =
-          i < participants.size() ? participants.get(i) : new RaceParticipant(Driver.EMPTY_DRIVER);
-      DriverHeatData dhd = new DriverHeatData(p);
+    for (int i = 0; i < race.getTrack().getLanes().size(); i++) {
+      DriverHeatData dhd =
+          new DriverHeatData(findLanePlaceholder(participants, lanePlaceholderId(i)));
       dhd.setLane(i);
       lanes.add(dhd);
     }
     List<Heat> result = new ArrayList<>();
     result.add(laneHeat(model, 1, lanes));
-    while (result.size() < passes) {
-      result.add(nextLaneHeat(model, participants, result));
+    if (!isUnlimited(model)) {
+      while (result.size() < model.getHeatTimesThrough()) {
+        result.add(copyLaneHeat(model, result.get(0), result.size() + 1));
+      }
     }
     return result;
   }
 
+  /** Lanes nobody drives get their "Lane N" placeholder, so they are live and count laps. */
+  private static void fillEmptyLanes(List<Heat> heats, List<RaceParticipant> participants) {
+    for (Heat heat : heats) {
+      for (DriverHeatData dhd : heat.getDrivers()) {
+        if (dhd.getDriver() != null && !dhd.getDriver().isEmptyParticipant()) {
+          continue;
+        }
+        RaceParticipant placeholder =
+            findLanePlaceholder(participants, lanePlaceholderId(dhd.getLane()));
+        if (placeholder == null) {
+          placeholder = lanePlaceholder(dhd.getLane());
+          addPlaceholder(participants, placeholder);
+        }
+        dhd.setDriver(placeholder);
+        dhd.setActualDriver(placeholder.getDriver());
+      }
+    }
+  }
+
+  /** Takes the place of an empty participant, if there is one. */
+  private static void addPlaceholder(
+      List<RaceParticipant> participants, RaceParticipant placeholder) {
+    for (int i = 0; i < participants.size(); i++) {
+      if (participants.get(i).isEmptyParticipant()) {
+        placeholder.setSeed(participants.get(i).getSeed());
+        participants.set(i, placeholder);
+        return;
+      }
+    }
+    participants.add(placeholder);
+  }
+
+  private static List<RaceParticipant> realDrivers(List<RaceParticipant> participants) {
+    List<RaceParticipant> real = new ArrayList<>();
+    for (RaceParticipant p : participants) {
+      if (isRealDriver(p)) {
+        real.add(p);
+      }
+    }
+    return real;
+  }
+
+  /** Nobody has to wait for a lane, so everyone can keep theirs from heat to heat. */
+  private static boolean everyoneFits(Race race) {
+    return race.isLanePractice()
+        && (hasFixedLanes(race.getRaceModel(), race.getDrivers())
+            || realDrivers(race.getDrivers()).size() <= race.getTrack().getLanes().size());
+  }
+
   /**
-   * Works out the sessions after {@code changed} again, after a driver was put on one of its lanes,
-   * so whoever was put there stays for the sessions that follow.
+   * The heats after a driver was put on a lane of {@code changed}. When everyone fits on the track
+   * the driver keeps that lane from then on; otherwise the change is for that heat only.
    */
-  static List<Heat> rebuildSessionsAfter(Race race, Heat changed) {
+  static List<Heat> heatsAfterDriverChange(Race race, Heat changed) {
     List<Heat> heats = race.getHeats();
     int idx = heats.indexOf(changed);
-    if (idx < 0) {
+    if (idx < 0 || !everyoneFits(race)) {
       return heats;
     }
     List<Heat> result = new ArrayList<>(heats.subList(0, idx + 1));
     while (result.size() < heats.size()) {
-      result.add(nextLaneHeat(race.getRaceModel(), race.getDrivers(), result));
+      result.add(copyLaneHeat(race.getRaceModel(), changed, result.size() + 1));
     }
     return result;
-  }
-
-  private static String driverId(DriverHeatData dhd) {
-    Driver d = dhd.getActualDriver();
-    return d != null ? d.getEntityId() : null;
-  }
-
-  private static boolean isRealDriver(DriverHeatData dhd) {
-    Driver d = dhd.getActualDriver();
-    return d != null
-        && d.getEntityId() != null
-        && !Driver.EMPTY_DRIVER_ID.equals(d.getEntityId())
-        && !isLanePlaceholder(d);
-  }
-
-  /**
-   * The lane-practice session after {@code heats}. With more drivers than lanes the drivers with
-   * the fewest sessions get the lanes; otherwise everyone keeps their lane.
-   */
-  static Heat nextLaneHeat(
-      com.antigravity.models.Race model, // fqn-collision
-      List<RaceParticipant> participants,
-      List<Heat> heats) {
-    Heat from = heats.get(heats.size() - 1);
-    int heatNumber = heats.size() + 1;
-    List<DriverHeatData> fromLanes = from.getDrivers();
-    int laneCount = fromLanes.size();
-
-    // Who could drive: the drivers picked in setup, plus anyone put on a lane since.
-    Map<String, RaceParticipant> candidates = new LinkedHashMap<>();
-    for (RaceParticipant p : participants) {
-      if (isRealDriver(p)) {
-        candidates.putIfAbsent(p.getDriver().getEntityId(), p);
-      }
-    }
-    for (DriverHeatData dhd : fromLanes) {
-      if (isRealDriver(dhd)) {
-        RaceParticipant p = dhd.getDriver();
-        if (p == null || !isRealDriver(p)) {
-          p = new RaceParticipant(dhd.getActualDriver());
-        }
-        candidates.putIfAbsent(driverId(dhd), p);
-      }
-    }
-    if (candidates.size() <= laneCount) {
-      return copyLaneHeat(model, from, heatNumber);
-    }
-
-    // Sessions driven so far, and the last session each driver was on a lane.
-    Map<String, Integer> sessions = new HashMap<>();
-    Map<String, Integer> lastSession = new HashMap<>();
-    for (int h = 0; h < heats.size(); h++) {
-      for (DriverHeatData dhd : heats.get(h).getDrivers()) {
-        if (isRealDriver(dhd)) {
-          sessions.merge(driverId(dhd), 1, Integer::sum);
-          lastSession.put(driverId(dhd), h);
-        }
-      }
-    }
-    List<String> order = new ArrayList<>(candidates.keySet());
-    List<String> ranked = new ArrayList<>(order);
-    ranked.sort(
-        Comparator.<String>comparingInt(id -> sessions.getOrDefault(id, 0))
-            .thenComparingInt(id -> lastSession.getOrDefault(id, -1))
-            .thenComparingInt(order::indexOf));
-    Set<String> next = new HashSet<>(ranked.subList(0, laneCount));
-
-    // Drivers who stay keep their lane; the freed lanes go to the incoming drivers.
-    String[] laneDriver = new String[laneCount];
-    Set<String> placed = new HashSet<>();
-    for (int i = 0; i < laneCount; i++) {
-      String id = driverId(fromLanes.get(i));
-      if (id != null && next.contains(id) && placed.add(id)) {
-        laneDriver[i] = id;
-      }
-    }
-    List<String> incoming = new ArrayList<>();
-    for (String id : ranked) {
-      if (next.contains(id) && !placed.contains(id)) {
-        incoming.add(id);
-      }
-    }
-    int in = 0;
-    for (int i = 0; i < laneCount; i++) {
-      if (laneDriver[i] == null && in < incoming.size()) {
-        laneDriver[i] = incoming.get(in++);
-      }
-    }
-
-    List<DriverHeatData> lanes = new ArrayList<>();
-    for (int i = 0; i < laneCount; i++) {
-      RaceParticipant p = candidates.get(laneDriver[i]);
-      DriverHeatData dhd = new DriverHeatData(p, p.getDriver());
-      dhd.setLane(fromLanes.get(i).getLane());
-      lanes.add(dhd);
-    }
-    return laneHeat(model, heatNumber, lanes);
   }
 
   /** The next lane-practice heat: the same drivers on the same lanes as the given heat. */
@@ -390,23 +283,20 @@ public final class PracticeSessions {
   }
 
   /**
-   * One more session for an unlimited practice, numbered on from the existing heats. A lane
-   * practice works out the next line-up; otherwise the rotation is built again like the first pass.
+   * The heats of one more time through for an unlimited practice, numbered on from the existing
+   * ones. When everyone fits on the track they keep their lanes; otherwise the turns start again.
    */
   static List<Heat> nextPass(Race race) {
     List<Heat> heats = race.getHeats();
     int offset = heats.size();
-    List<Heat> pass;
-    if (race.isLanePractice() && !heats.isEmpty()) {
-      pass =
-          new ArrayList<>(
-              Collections.singletonList(
-                  nextLaneHeat(race.getRaceModel(), race.getDrivers(), heats)));
-    } else {
-      pass = HeatBuilder.buildHeats(race, race.getDrivers(), race.getCustomRotations());
-      for (int i = 0; i < pass.size(); i++) {
-        pass.get(i).setHeatNumber(offset + i + 1);
-      }
+    if (everyoneFits(race) && !heats.isEmpty()) {
+      return new ArrayList<>(
+          Collections.singletonList(
+              copyLaneHeat(race.getRaceModel(), heats.get(offset - 1), offset + 1)));
+    }
+    List<Heat> pass = buildHeats(race, race.getDrivers());
+    for (int i = 0; i < pass.size(); i++) {
+      pass.get(i).setHeatNumber(offset + i + 1);
     }
     logger.info("Unlimited practice: added heats {}-{}", offset + 1, offset + pass.size());
     return pass;

@@ -12,8 +12,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.antigravity.context.DatabaseContext;
-import com.antigravity.models.CustomHeat;
-import com.antigravity.models.CustomRotation;
 import com.antigravity.models.Driver;
 import com.antigravity.models.HeatRotationType;
 import com.antigravity.models.HeatScoring;
@@ -25,8 +23,6 @@ import com.antigravity.race.states.NotStarted;
 import com.antigravity.race.states.RaceOver;
 import com.antigravity.service.ServerConfigService;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -167,23 +163,6 @@ public class PracticeSessionsTest {
   }
 
   @Test
-  public void testACustomRotationOfOneHeatKeepsDriversOnTheirLane() {
-    com.antigravity.models.Race model = // fqn-collision
-        new com.antigravity.models.Race.Builder() // fqn-collision
-            .withHeatRotationType(HeatRotationType.Custom)
-            .withPractice(true)
-            .build();
-    CustomHeat heat = new CustomHeat();
-    CustomRotation one = new CustomRotation(1, Collections.singletonList(heat));
-    CustomRotation two = new CustomRotation(2, Arrays.asList(heat, heat));
-
-    // Like the built-in Practice race: one heat, however many drivers
-    assertTrue(PracticeSessions.staysOnLane(model, Collections.singletonList(one)));
-    assertFalse(PracticeSessions.staysOnLane(model, Arrays.asList(one, two)));
-    assertFalse(PracticeSessions.staysOnLane(model, new ArrayList<>()));
-  }
-
-  @Test
   public void testOnceThroughOnLapsWorksLikeAnyOtherRace() {
     HeatScoring laps =
         new HeatScoring(
@@ -194,61 +173,66 @@ public class PracticeSessionsTest {
     assertFalse(buildScoredPractice(laps, drivers(6)).isLanePractice());
   }
 
+  private static HeatScoring timed(int seconds) {
+    return new HeatScoring(
+        HeatScoring.FinishMethod.Timed,
+        seconds,
+        HeatScoring.HeatRanking.LAP_COUNT,
+        HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME);
+  }
+
   @Test
-  public void testFreePracticeIsOneSessionAlsoWithMoreDriversThanLanes() {
-    for (int seconds : new int[] {0, 300}) {
-      HeatScoring timed =
-          new HeatScoring(
-              HeatScoring.FinishMethod.Timed,
-              seconds,
-              HeatScoring.HeatRanking.LAP_COUNT,
-              HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME);
-      for (int driverCount : new int[] {0, 2, 6}) {
-        Race race = buildScoredPractice(timed, drivers(driverCount));
-        assertEquals(1, race.getHeats().size());
-        assertTrue(race.isLastHeat());
-        assertTrue(race.isLanePractice());
-        List<DriverHeatData> lanes = race.getCurrentHeat().getDrivers();
-        assertEquals(4, lanes.size());
-        for (int lane = 0; lane < 4; lane++) {
-          Driver actual = lanes.get(lane).getActualDriver();
-          assertTrue(PracticeSessions.isLanePlaceholder(actual));
-          assertEquals("Lane " + (lane + 1), actual.getName());
-          assertEquals("Lane " + (lane + 1), actual.getNickname());
-        }
+  public void testOpenPracticeIsOneHeatWithoutThePickedDrivers() {
+    for (int driverCount : new int[] {0, 2, 6}) {
+      Race race = buildScoredPractice(timed(0), drivers(driverCount));
+      assertEquals(1, race.getHeats().size());
+      assertTrue(race.isLastHeat());
+      assertTrue(race.isLanePractice());
+      List<DriverHeatData> lanes = race.getCurrentHeat().getDrivers();
+      assertEquals(4, lanes.size());
+      for (int lane = 0; lane < 4; lane++) {
+        Driver actual = lanes.get(lane).getActualDriver();
+        assertTrue(PracticeSessions.isLanePlaceholder(actual));
+        assertEquals("Lane " + (lane + 1), actual.getName());
+        assertEquals("Lane " + (lane + 1), actual.getNickname());
       }
     }
   }
 
   @Test
-  public void testTimedDriverSessionsKeepPickedDriversOnLanes() {
-    HeatScoring timed =
-        new HeatScoring(
-            HeatScoring.FinishMethod.Timed,
-            600,
-            HeatScoring.HeatRanking.LAP_COUNT,
-            HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME);
-    Race base = buildRace(true, 0, new ArrayList<>(), 4);
-    com.antigravity.models.Race model = // fqn-collision
-        new com.antigravity.models.Race.Builder() // fqn-collision
-            .from(base.getRaceModel())
-            .withHeatScoring(timed)
-            .withHeatTimesThrough(0)
-            .build();
-    Race race =
-        new Race.Builder()
-            .model(model)
-            .drivers(drivers(2))
-            .track(base.getTrack())
-            .isDemoMode(true)
-            .build();
+  public void testOneTimeGivesEveryDriverOneHeat() {
+    Race race = buildScoredPractice(timed(300), drivers(20));
 
-    assertTrue(race.isLanePractice());
-    List<DriverHeatData> lanes = race.getCurrentHeat().getDrivers();
-    assertEquals("d1", lanes.get(0).getActualDriver().getEntityId());
-    assertEquals("d2", lanes.get(1).getActualDriver().getEntityId());
-    assertTrue(PracticeSessions.isLanePlaceholder(lanes.get(2).getActualDriver()));
-    assertTrue(PracticeSessions.isLanePlaceholder(lanes.get(3).getActualDriver()));
+    // 20 drivers on 4 lanes
+    assertEquals(5, race.getHeats().size());
+    Map<String, Integer> counts = heatsPerDriver(race);
+    assertEquals(20, counts.size());
+    for (int count : counts.values()) {
+      assertEquals(1, count);
+    }
+  }
+
+  @Test
+  public void testOneTimeOnEveryLaneGivesEveryDriverEveryLane() {
+    Race race = buildRace(true, 1, drivers(20), 4, HeatRotationType.FriendlyRoundRobin);
+
+    assertEquals(20, race.getHeats().size());
+    Set<String> driverLanes = new HashSet<>();
+    for (Heat h : race.getHeats()) {
+      for (int lane = 0; lane < 4; lane++) {
+        driverLanes.add(laneDriverId(h, lane) + "/" + lane);
+      }
+    }
+    assertEquals(20 * 4, driverLanes.size());
+  }
+
+  @Test
+  public void testTimedHeatWithoutDriversOpensEveryLane() {
+    Race race = buildScoredPractice(timed(300), new ArrayList<>());
+
+    assertEquals(1, race.getHeats().size());
+    assertTrue(race.isLastHeat());
+    assertEquals(4, race.getCurrentHeat().getActiveDriverCount());
   }
 
   @Test
@@ -275,16 +259,41 @@ public class PracticeSessionsTest {
   }
 
   @Test
-  public void testAFixedNumberOfSessionsIsThatManyHeatsAndWaitingDriversTakeTurns() {
+  public void testThreeTimesGivesEveryDriverThreeHeats() {
     Race race = buildRace(true, 3, drivers(6), 4);
 
-    assertEquals(3, race.getHeats().size());
-    // 3 sessions x 4 lanes = 12 drives over 6 drivers = 2 each
-    for (int count : sessionsPerDriver(race).values()) {
-      assertEquals(2, count);
+    // 2 heats of 3 drivers each time; the lane left over is live too
+    assertEquals(6, race.getHeats().size());
+    for (Map.Entry<String, Integer> e : heatsPerDriver(race).entrySet()) {
+      if (!e.getKey().startsWith(PracticeSessions.LANE_PLACEHOLDER_ID_PREFIX)) {
+        assertEquals(3, (int) e.getValue());
+      }
+    }
+    for (Heat h : race.getHeats()) {
+      assertEquals(PracticeSessions.LANE_PLACEHOLDER_ID_PREFIX + "4", laneDriverId(h, 3));
     }
     goToLastHeat(race);
     assertTrue(race.isLastHeat());
+  }
+
+  @Test
+  public void testAChangeWhileOthersWaitIsForThatHeatOnly() {
+    Race race = buildRace(true, 2, drivers(8), 4);
+    Heat first = race.getCurrentHeat();
+    putOnLane(race, first, 0, "d9");
+
+    assertEquals("d9", laneDriverId(first, 0));
+    assertEquals(4, race.getHeats().size());
+    assertEquals("d5", laneDriverId(race.getHeats().get(1), 0));
+    assertEquals("d1", laneDriverId(race.getHeats().get(2), 0));
+  }
+
+  private void putOnLane(Race race, Heat heat, int lane, String id) {
+    Driver driver = new Driver("Dave", "DA", id, "9");
+    DriverHeatData dhd = heat.getDrivers().get(lane);
+    dhd.setDriver(new RaceParticipant(driver));
+    dhd.setActualDriver(driver);
+    race.addPracticeDriver(heat, dhd.getDriver());
   }
 
   @Test
@@ -304,12 +313,49 @@ public class PracticeSessionsTest {
   }
 
   @Test
-  public void testZeroTimesThroughOnARaceStillEndsAfterOnePass() {
-    Race race = buildRace(false, 0);
+  public void testInfiniteTimesThroughOnARegularRaceRepeatsPasses() {
+    com.antigravity.models.Track track =
+        new com.antigravity.models.Track.Builder()
+            .name("Practice Track")
+            .lanes(
+                java.util.Arrays.asList(new Lane("c1", "white", 100), new Lane("c2", "white", 100)))
+            .entityId("track1")
+            .build();
+    com.antigravity.models.Race model = // fqn-collision
+        new com.antigravity.models.Race.Builder() // fqn-collision
+            .withName("Endurance")
+            .withTrackEntityId("track1")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withPractice(false)
+            .withHeatTimesThrough(3)
+            .withInfiniteTimesThrough(true)
+            .withEntityId("endurance1")
+            .build();
+    Race race =
+        new Race.Builder().model(model).drivers(drivers(2)).track(track).isDemoMode(true).build();
     int heatsPerPass = race.getHeats().size();
 
-    assertFalse(race.isUnlimitedPractice());
-    assertEquals(0, race.appendUnlimitedPracticePass());
+    // Even with heatTimesThrough = 3 saved, infinite generates one pass upfront and appends on
+    // advance
+    assertEquals(2, heatsPerPass);
+    assertTrue(race.isUnlimitedHeats());
+    goToLastHeat(race);
+    assertFalse(race.isLastHeat());
+
+    Common.advanceToNextHeat(race);
+
+    assertFalse(race.getState() instanceof RaceOver);
+    assertEquals(heatsPerPass * 2, race.getHeats().size());
+    assertEquals(3, race.getCurrentHeat().getHeatNumber());
+  }
+
+  @Test
+  public void testRegularRaceWithoutInfiniteEndsAfterPass() {
+    Race race = buildRace(false, 1);
+    int heatsPerPass = race.getHeats().size();
+
+    assertFalse(race.isUnlimitedHeats());
+    assertEquals(0, race.appendUnlimitedPass());
     goToLastHeat(race);
     assertTrue(race.isLastHeat());
 
@@ -411,7 +457,7 @@ public class PracticeSessionsTest {
     assertNull(race.findLanePlaceholder(null));
   }
 
-  // Practice with the drivers present that day: in their order, waiting drivers take turns
+  // Practice with the drivers present that day: in their order, everyone gets a turn
 
   private List<RaceParticipant> drivers(int n) {
     List<RaceParticipant> list = new ArrayList<>();
@@ -421,7 +467,7 @@ public class PracticeSessionsTest {
     return list;
   }
 
-  private Map<String, Integer> sessionsPerDriver(Race race) {
+  private Map<String, Integer> heatsPerDriver(Race race) {
     Map<String, Integer> counts = new HashMap<>();
     for (Heat h : race.getHeats()) {
       for (DriverHeatData dhd : h.getDrivers()) {
@@ -467,64 +513,50 @@ public class PracticeSessionsTest {
   }
 
   @Test
-  public void testWaitingDriversRotateInSoEveryoneDrivesAboutTheSame() {
-    Race race = buildRace(true, 0, drivers(6), 4);
-    assertEquals(4, race.getCurrentHeat().getDrivers().size());
+  public void testRepeatingStartsTheTurnsAgain() {
+    Race race = buildRace(true, 0, drivers(8), 4);
+    assertEquals(2, race.getHeats().size());
 
-    for (int session = 2; session <= 9; session++) {
-      Heat previous = race.getCurrentHeat();
+    for (int i = 0; i < 5; i++) {
       Common.advanceToNextHeat(race);
-      Heat next = race.getCurrentHeat();
-
-      // Everyone drives within one session of everyone else
-      Map<String, Integer> counts = sessionsPerDriver(race);
-      assertEquals(6, counts.size());
-      int min = Collections.min(counts.values());
-      int max = Collections.max(counts.values());
-      assertTrue("session " + session + ": " + counts, max - min <= 1);
-
-      // 4 different drivers on the lanes, 2 of them new, and those who stay keep their lane
-      Set<String> nextIds = new HashSet<>();
-      int stayed = 0;
-      for (int lane = 0; lane < 4; lane++) {
-        String id = laneDriverId(next, lane);
-        nextIds.add(id);
-        for (int l = 0; l < 4; l++) {
-          if (id.equals(laneDriverId(previous, l))) {
-            assertEquals("a driver who stays keeps the lane", l, lane);
-            stayed++;
-          }
-        }
-      }
-      assertEquals(4, nextIds.size());
-      assertEquals(2, stayed);
+      assertFalse(race.getState() instanceof RaceOver);
     }
-    // 9 sessions x 4 lanes = 36 drives over 6 drivers = 6 each
-    for (int count : sessionsPerDriver(race).values()) {
-      assertEquals(6, count);
+
+    assertEquals(6, race.getHeats().size());
+    assertEquals(6, race.getCurrentHeat().getHeatNumber());
+    for (int count : heatsPerDriver(race).values()) {
+      assertEquals(3, count);
     }
   }
 
   @Test
-  public void testDriverPutOnALaneDuringTheBreakDrivesTheNextSession() {
-    Race race = buildRace(true, 0, drivers(6), 4);
+  public void testDriverPutOnALaneDuringTheBreakDrivesTheNextHeatAndJoinsIn() {
+    Race race = buildRace(true, 0, drivers(4), 4);
     race.changeState(new HeatOver());
     Heat next = race.getOrCreateNextHeat();
-    // The director puts Dave on lane 1 for the next session
-    Driver dave = new Driver("Dave", "DA", "d9", "9");
-    DriverHeatData lane1 = next.getDrivers().get(0);
-    lane1.setDriver(new RaceParticipant(dave));
-    lane1.setActualDriver(dave);
-    race.addPracticeDriver(next, lane1.getDriver());
+    putOnLane(race, next, 0, "d9");
 
     Common.advanceToNextHeat(race);
 
     assertSame(next, race.getCurrentHeat());
     assertEquals("d9", laneDriverId(race.getCurrentHeat(), 0));
-    // Dave now takes part in the rotation like everyone else
-    for (int i = 0; i < 6; i++) {
-      Common.advanceToNextHeat(race);
+    // Five drivers on four lanes now: from here on they take turns
+    Common.advanceToNextHeat(race);
+    Common.advanceToNextHeat(race);
+    assertEquals(4, race.getHeats().size());
+    for (int d = 2; d <= 4; d++) {
+      assertEquals(3, (int) heatsPerDriver(race).get("d" + d));
     }
-    assertTrue(sessionsPerDriver(race).get("d9") >= 2);
+    assertEquals(2, (int) heatsPerDriver(race).get("d9"));
+    assertEquals(2, (int) heatsPerDriver(race).get("d1"));
+  }
+
+  @Test
+  public void testRegeneratingKeepsTheLanePlaceholders() {
+    Race race = buildRace(true, 0, drivers(3), 4);
+    race.regenerateHeats(com.antigravity.proto.RegenerateHeatsRequest.getDefaultInstance());
+    Heat heat = race.getHeats().get(0);
+    assertEquals("d1", laneDriverId(heat, 0));
+    assertTrue(PracticeSessions.isLanePlaceholder(heat.getDrivers().get(3).getActualDriver()));
   }
 }

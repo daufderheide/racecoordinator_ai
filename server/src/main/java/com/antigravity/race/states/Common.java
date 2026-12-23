@@ -145,8 +145,8 @@ public class Common {
     }
 
     int nextIndex = findNextActiveHeat(heats, currentIndex);
-    if (nextIndex == -1 && race.isUnlimitedPractice() && race.appendUnlimitedPracticePass() > 0) {
-      // Unlimited practice (#471): the rotation ran out, so start the next pass.
+    if (nextIndex == -1 && race.isUnlimitedHeats() && race.appendUnlimitedPass() > 0) {
+      // Unlimited heats: the rotation ran out, so start the next pass.
       heats = race.getHeats();
       nextIndex = findNextActiveHeat(heats, currentIndex);
     }

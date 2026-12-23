@@ -71,7 +71,8 @@ El expansor de Ajustes generales controla la presentación, los filtros de tiemp
 - **Bandera amarilla automática en vuelta mínima**: Desactivado por defecto. Cuando está activado, un paso por debajo del tiempo mínimo de vuelta actúa como una llamada de pista en ese carril, activando Racing Yellow (si está habilitado) o pausando la manga.
 - **Tiempo de deslizamiento (s)**: Ventana de detección para gestionar coches derrapando sobre la línea de meta.
 - **Excluir vueltas con derrape de los récords**: Cuando está activado, las vueltas completadas con derrape se excluyen de los récords de carrera, manga y piloto.
-- **Usar para el ranking de pilotos**: Activado por defecto. Desactívelo para carreras que no deban cambiar el ranking de pilotos, como clasificaciones o carreras de diversión. Al marcar **Practice** se desactiva, así que las carreras de práctica solo cuentan si lo vuelve a activar. Cambiarlo después también cambia las carreras ya corridas con esta carrera. Consulte [Clasificación ELO de Pilotos](elo-rankings.es.md) para ver cómo se calculan las puntuaciones.
+- **Practice**: Desactivado por defecto. Habilita el modo de práctica: permite iniciar sin pilotos seleccionados (usando marcadores `Lane N`), cambiar pilotos y reiniciar carriles individuales en carrera, clasificaciones sin orden competitivo y configurar el límite de **Tiempo** en `0` segundos para una manga abierta. Al activar **Practice**, se desactiva **Usar para el ranking de pilotos** por defecto.
+- **Usar para el ranking de pilotos**: Activado por defecto. Desactívelo para carreras que no deban cambiar el ranking de pilotos, como clasificaciones o carreras de diversión. Al activar **Practice** se desactiva por defecto, así que las carreras de práctica solo cuentan si lo vuelve a activar. Cambiarlo después también cambia las carreras ya corridas con esta carrera. Consulte [Clasificación ELO de Pilotos](elo-rankings.es.md) para ver cómo se calculan las puntuaciones.
 - **Reglas de bandera amarilla**: Pausas automáticas o manuales de bandera amarilla con corte de energía en pista.
 - **Opciones de interfaz personalizada**: Tablas de clasificación y widgets de telemetría especializados.
 
@@ -192,26 +193,6 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
-## Formato de práctica {: #practice-format }
-
-Activa **Practice** con el interruptor en la cabecera de la sección y elige cómo funciona:
-
-- **Práctica libre**: Una sesión. No hacen falta pilotos: cualquiera puede usar cualquier carril.
-    - **Seguir hasta que yo pare**: Desactívalo para que la sesión termine tras un tiempo fijo.
-- **Sesiones por pilotos**: Varias sesiones con un descanso entre ellas. Los pilotos elegidos se turnan.
-    - **Seguir hasta que yo pare**: tras cada descanso empieza una nueva sesión, hasta que termines la carrera. Si no, fijas el número de sesiones.
-    - **Quién corre y cuándo**: Los pilotos ocupan los carriles en el orden de la preparación del día de carrera.
-    - **Los pilotos cambian de carril**: Activado: todos corren en cada carril. Desactivado: los pilotos siguen en su carril y los que esperan se turnan.
-    - **Descanso entre sesiones**: Tiempo de auto-avance (s), Tiempo de auto-inicio (s). Con 0 espera a tu clic.
-
-Son los mismos ajustes que en Mangas y Puntuación: un cambio aquí se ve también allí. En una práctica, 0 repeticiones significa ilimitado.
-
-Una práctica puede empezar sin pilotos. Los carriles sin piloto se llaman Lane 1, Lane 2, etc. y cuentan vueltas. Haz clic en un número de carril en la pantalla de carrera para poner un piloto; en un descanso, el cambio vale para la siguiente sesión.
-
-Todos los carriles suenan, también sin piloto. Elige los sonidos en Anulaciones de audio del piloto.
-
----
-
 ## Opciones de tanda {: #heat-options }
 
 El expansor de Opciones de tanda configura los tiempos automatizados, los ciclos de carrera y la secuencia de rotación:
@@ -220,7 +201,15 @@ El expansor de Opciones de tanda configura los tiempos automatizados, los ciclos
 - **Tiempo de enfriamiento para avance (s)** (`auto_advance_warmup_time`): Duración con corriente en pista al **final del avance automático**, justo antes de pasar a la siguiente tanda.
 - **Tiempo de inicio automático (s)**: Retardo de cuenta atrás antes de iniciar automáticamente la siguiente tanda.
 - **Tiempo de calentamiento para inicio (s)** (`auto_start_warmup_time`): Duración con corriente en pista al **principio del inicio automático**, antes de que corte la corriente para la cuenta atrás de salida.
-- **Contar vueltas en calentamiento/enfriamiento** (`allow_warmup_lap_counting`): Controla si se registran vueltas durante el calentamiento/enfriamiento (activado por defecto). Las vueltas solo actualizan la pantalla de la manga y nunca cuentan para la puntuación de la tanda, clasificación general o récords.
+- **Contar vueltas en calentamiento/enfriamiento** (`allow_warmup_lap_counting`): Controla si se registran vueltas durante el calentamiento/enfriamiento (activado por defecto). Cuando está activado, las vueltas solo actualizan la pantalla de la manga y nunca cuentan para la puntuación de la tanda, clasificación general o récords. Cuando está desactivado, no se registran vueltas durante este período.
+- **Pasadas por tanda**: Especifica cuántas veces cada piloto completa la rotación total de tandas (`1` o más).
+- **Veces infinitas**: Desactivado por defecto en carreras normales y activado en la carrera Practice de fábrica. Cuando está activado, las tandas se repiten ciclo tras ciclo en cualquier configuración hasta finalizar la carrera.
+- **Tandas invertidas**: Invierte el orden programado de las tandas para correr en sentido inverso.
+- **Los coches se quedan en su carril (IROC)**: Desactivado por defecto. Cada coche se queda en su carril toda la carrera y los pilotos rotan por los carriles. Eliges el coche de cada carril en la configuración del día de carrera, y los resultados muestran qué piloto corrió con qué coche. Solo es útil cuando la [base de datos de slotcars](car-editor.md) tiene coches. Consulta [Los coches se quedan en su carril](car-editor.md#cars-in-lanes).
+- **Selección de carril del piloto**: Controla si la pantalla de Modificar Mangas (Modify Heats) se abre automáticamente en modo Elección de Carril para que los pilotos elijan sus carriles:
+    - **Activado**: Abre automáticamente la pantalla de Modificar Mangas en modo Elección de Carril cuando sea necesario elegir carril (al inicio de la carrera en carreras estándar y carreras solo por grupos, y al inicio de cada fase o grupo en carreras escalonadas). En carreras solo por grupos sin fases escalonadas, todos los grupos realizan su asignación de carriles al inicio de la carrera mediante las pestañas de grupo (que muestran qué grupos están listos o faltan por elegir), por lo que la pantalla no vuelve a abrirse antes de la primera manga de los grupos siguientes. Los pilotos seleccionan su carril inicial (o posición de descanso) por orden de clasificación/siembra, y todas las mangas del grupo se generan a partir de sus elecciones.
+    - **Desactivado** (Por defecto): Las mangas se disputan en rotación estándar sin abrir la pantalla de Elección de Carril.
+    - **Interacción con el temporizador de inicio automático**: Con la selección de carril activa, cualquier temporizador de inicio automático sigue contando con normalidad mientras la pantalla está abierta. Si el temporizador expira con la pantalla abierta, el inicio automático no se dispara; una vez cerrada, el usuario inicia la manga manualmente.
 
 ### Tiempos de calentamiento y enfriamiento {: #warmup-cooldown-timing }
 
@@ -229,13 +218,7 @@ Durante el **calentamiento (Warmup)** y el **enfriamiento (Cooldown)**, la **cor
 - El **tiempo de enfriamiento** ocurre al **final del avance automático** (justo antes de avanzar a la siguiente tanda).
 - El **tiempo de calentamiento** ocurre al **principio del inicio automático** (justo después de avanzar, antes de cortar la corriente para la salida).
 - **Práctica continua con corriente:** Al combinarlos, proporcionan un **período continuo con corriente en pista** entre tandas para practicar sin afectar la puntuación oficial.
-- **Pasadas por tanda**: Especifica cuántas veces cada piloto completa la rotación total de tandas.
-- **Tandas invertidas**: Invierte el orden programado de las tandas para correr en sentido inverso.
-- **Los coches se quedan en su carril (IROC)**: Desactivado por defecto. Cada coche se queda en su carril toda la carrera y los pilotos rotan por los carriles. Eliges el coche de cada carril en la configuración del día de carrera, y los resultados muestran qué piloto corrió con qué coche. Solo es útil cuando la [base de datos de slotcars](car-editor.md) tiene coches. Consulta [Los coches se quedan en su carril](car-editor.md#cars-in-lanes).
-- **Selección de carril del piloto**: Controla si la pantalla de Modificar Mangas (Modify Heats) se abre automáticamente en modo Elección de Carril para que los pilotos elijan sus carriles:
-    - **Activado**: Abre automáticamente la pantalla de Modificar Mangas en modo Elección de Carril cuando sea necesario elegir carril (al inicio de la carrera en carreras estándar y carreras solo por grupos, y al inicio de cada fase o grupo en carreras escalonadas). En carreras solo por grupos sin fases escalonadas, todos los grupos realizan su asignación de carriles al inicio de la carrera mediante las pestañas de grupo (que muestran qué grupos están listos o faltan por elegir), por lo que la pantalla no vuelve a abrirse antes de la primera manga de los grupos siguientes. Los pilotos seleccionan su carril inicial (o posición de descanso) por orden de clasificación/siembra, y todas las mangas del grupo se generan a partir de sus elecciones.
-    - **Desactivado** (Por defecto): Las mangas se disputan en rotación estándar sin abrir la pantalla de Elección de Carril.
-    - **Interacción con el temporizador de inicio automático**: Con la selección de carril activa, cualquier temporizador de inicio automático sigue contando con normalidad mientras la pantalla está abierta. Si el temporizador expira con la pantalla abierta, el inicio automático no se dispara; una vez cerrada, el usuario inicia la manga manualmente.
+
 ---
 
 ## Reglas de puntuación {: #scoring-rules }

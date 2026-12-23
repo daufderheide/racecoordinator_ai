@@ -62,6 +62,21 @@ describe("RacedayHeatInfoComponent", () => {
     expect((await harness.getHeatStatus()).trim()).toBe("3 of 6");
   });
 
+  it("should show an infinite total for any race with infinite_times_through", async () => {
+    fixture.componentRef.setInput("heat", { heatNumber: 5, group: 0 } as Heat);
+    fixture.componentRef.setInput("totalHeats", 6);
+    fixture.componentRef.setInput("race", {
+      practice: false,
+      heat_times_through: 2,
+      infinite_times_through: true,
+      group_options: { enabled: false },
+    } as Race);
+
+    fixture.detectChanges();
+
+    expect((await harness.getHeatStatus()).trim()).toBe("5 of ∞");
+  });
+
   // https://github.com/daufderheide/racecoordinator_ai/issues/471
   it("should show an infinite total for an unlimited practice", async () => {
     fixture.componentRef.setInput("heat", { heatNumber: 5, group: 0 } as Heat);

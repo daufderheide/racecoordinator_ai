@@ -265,19 +265,15 @@ public class Race implements ProtocolListener {
   private void initializeHeats(Builder builder) {
     if (builder.heats == null) {
       int numLanes = this.track.getLanes().size();
-      // Lane practice (#471): drivers on fixed lanes, spare lanes get "Lane N"
-      PracticeSessions.prepareParticipants(
-          this.model, this.drivers, numLanes, getCustomRotations());
+      // Practice without drivers (#471): every lane gets a "Lane N"
+      PracticeSessions.prepareParticipants(this.model, this.drivers, numLanes);
       for (int i = 0; i < this.drivers.size(); i++) {
         this.drivers.get(i).setSeed(i + 1);
       }
       while (this.drivers.size() < numLanes) {
         this.drivers.add(new RaceParticipant(Driver.EMPTY_DRIVER));
       }
-      this.heats =
-          isLanePractice()
-              ? PracticeSessions.buildLaneHeats(this.model, this.drivers, numLanes)
-              : HeatBuilder.buildHeats(this, this.drivers, getCustomRotations());
+      this.heats = PracticeSessions.buildHeats(this, this.drivers);
       this.currentHeat = this.heats.get(0);
       recordsManager.resetHeatRecords();
     } else {
@@ -498,14 +494,19 @@ public class Race implements ProtocolListener {
     return model != null && model.isPractice();
   }
 
-  /** Unlimited practice (Heat Times Through 0), see {@link PracticeSessions}. #471 */
-  public boolean isUnlimitedPractice() {
+  /** Unlimited heats (infinite times through), see {@link PracticeSessions}. */
+  public boolean isUnlimitedHeats() {
     return PracticeSessions.isUnlimited(model);
   }
 
-  /** Practice started without drivers ("Lane N" placeholders), see {@link PracticeSessions}. */
+  /** Unlimited practice (deprecated alias for {@link #isUnlimitedHeats()}). #471 */
+  public boolean isUnlimitedPractice() {
+    return isUnlimitedHeats();
+  }
+
+  /** Practice whose lanes can be handed out on the fly, see {@link PracticeSessions}. */
   public boolean isLanePractice() {
-    return PracticeSessions.isLanePractice(model, drivers, getCustomRotations());
+    return PracticeSessions.isLanePractice(model, drivers);
   }
 
   public RaceParticipant findLanePlaceholder(String entityId) {
@@ -513,22 +514,23 @@ public class Race implements ProtocolListener {
   }
 
   /**
-   * A driver put on a lane of a lane practice joins it and stays there in later sessions (#471).
+   * A driver put on a lane of a lane practice joins it, see {@link
+   * PracticeSessions#heatsAfterDriverChange} (#471).
    */
   public synchronized void addPracticeDriver(Heat heat, RaceParticipant participant) {
     if (isLanePractice()) {
       PracticeSessions.addToPool(drivers, participant);
-      setHeats(PracticeSessions.rebuildSessionsAfter(this, heat));
+      setHeats(PracticeSessions.heatsAfterDriverChange(this, heat));
     }
   }
 
   /**
-   * Adds one more pass to an unlimited practice.
+   * Adds one more pass to an unlimited race or practice.
    *
    * @return the number of heats added
    */
-  public synchronized int appendUnlimitedPracticePass() {
-    if (!isUnlimitedPractice()) {
+  public synchronized int appendUnlimitedPass() {
+    if (!isUnlimitedHeats()) {
       return 0;
     }
     List<Heat> pass = PracticeSessions.nextPass(this);
@@ -536,6 +538,11 @@ public class Race implements ProtocolListener {
     grown.addAll(pass);
     setHeats(grown);
     return pass.size();
+  }
+
+  /** Alias for {@link #appendUnlimitedPass()}. */
+  public synchronized int appendUnlimitedPracticePass() {
+    return appendUnlimitedPass();
   }
 
   /**
@@ -1891,7 +1898,7 @@ public class Race implements ProtocolListener {
   }
 
   public boolean isLastHeat() {
-    if (isUnlimitedPractice()) {
+    if (isUnlimitedHeats()) {
       return false;
     }
     return heats.indexOf(currentHeat) == heats.size() - 1;

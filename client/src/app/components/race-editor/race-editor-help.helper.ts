@@ -20,12 +20,6 @@ const EXPANDER_HELP_DEFS: ExpanderHelpDef[] = [
     sectionKey: "general",
   },
   {
-    targetId: "practice-format-section",
-    titleKey: "RE_PRACTICE_FORMAT_HEADER",
-    contentKey: "RE_HELP_EXPANDER_PRACTICE_FORMAT_CONTENT",
-    sectionKey: "practice_format",
-  },
-  {
     targetId: "heats-section",
     titleKey: "RE_HELP_EXPANDER_HEATS_TITLE",
     contentKey: "RE_HELP_EXPANDER_HEATS_CONTENT",

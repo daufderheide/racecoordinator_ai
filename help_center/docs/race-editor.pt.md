@@ -71,7 +71,8 @@ O acordeão de Configurações gerais controla a apresentação, filtros de temp
 - **Amarela automática em volta mínima**: Desativado por padrão. Quando ativado, uma passagem abaixo do tempo mínimo de volta age como um botão de chamada nessa pista — entrando em Racing Yellow (se habilitado) ou pausando a bateria.
 - **Tempo de derrapagem (s)**: Janela de detecção para gerenciar carros derrapando sobre a linha de chegada.
 - **Excluir voltas com drift dos recordes**: Quando ativado, as voltas concluídas com drift são excluídas dos recordes de corrida, bateria e piloto.
-- **Usar para o ranking de pilotos**: ligado por predefinição. Desligue para corridas que não devem alterar o ranking de pilotos, como qualificações ou corridas por diversão. Marcar **Practice** desliga a opção, então as corridas de treino só contam se você a ligar de novo. Alterá-lo mais tarde também altera as corridas já disputadas com esta corrida. Consulte [Classificação ELO de Pilotos](elo-rankings.pt.md) para saber como os pontos são calculados.
+- **Practice**: Desativado por padrão. Ativa o comportamento de treino: permite iniciar sem pilotos selecionados (usando marcadores `Lane N`), trocar pilotos e reiniciar pistas individuais na tela de corrida, manter classificações sem ranking e definir **Tempo** como `0` segundo para uma sessão livre. Ao ativar **Practice**, **Usar para o ranking de pilotos** é desativado por padrão.
+- **Usar para o ranking de pilotos**: ligado por predefinição. Desligue para corridas que não devem alterar o ranking de pilotos, como qualificações ou corridas por diversão. Ativar **Practice** desliga a opção por padrão, então as corridas de treino só contam se você a ligar de novo. Alterá-lo mais tarde também altera as corridas já disputadas com esta corrida. Consulte [Classificação ELO de Pilotos](elo-rankings.pt.md) para saber como os pontos são calculados.
 - **Regras de bandeira amarela**: Pausas automáticas ou manuais sob bandeira amarela com corte de energia na pista.
 - **Opções de interface personalizada**: Tabelas de classificação e widgets de telemetria dedicados.
 
@@ -192,26 +193,6 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
-## Formato do treino {: #practice-format }
-
-Ligue **Practice** no seletor do cabeçalho da seção e escolha como o treino funciona:
-
-- **Treino livre**: Uma sessão. Não precisa de pilotos: qualquer um pode usar qualquer pista.
-    - **Continuar até eu parar**: Desligue para encerrar a sessão após um tempo fixo.
-- **Sessões por pilotos**: Várias sessões com uma pausa entre elas. Os pilotos escolhidos se revezam.
-    - **Continuar até eu parar**: após cada pausa começa uma nova sessão, até você encerrar a corrida. Caso contrário, você define o número de sessões.
-    - **Quem corre e quando**: Os pilotos ocupam as pistas na ordem da preparação do dia de corrida.
-    - **Os pilotos mudam de pista**: Ligado: todos correm em cada pista. Desligado: os pilotos ficam na sua pista e quem espera reveza.
-    - **Pausa entre sessões**: Tempo auto-avanço (s), Tempo auto-início (s). Com 0, espera pelo seu clique.
-
-São as mesmas configurações de Baterias e Pontuação: uma mudança aqui aparece lá também. Num treino, 0 repetições significa ilimitado.
-
-Um treino pode começar sem pilotos. Pistas sem piloto se chamam Lane 1, Lane 2 etc. e contam voltas. Clique no número de uma pista na tela de corrida para pôr um piloto; durante uma pausa, vale para a próxima sessão.
-
-Todas as pistas emitem sons, mesmo sem piloto. Escolha os sons em Substituições de áudio do piloto.
-
----
-
 ## Opções de bateria {: #heat-options }
 
 O acordeão de Opções de bateria configura os tempos automatizados, ciclos de corrida e sequência de rotação:
@@ -220,7 +201,15 @@ O acordeão de Opções de bateria configura os tempos automatizados, ciclos de 
 - **Tempo de resfriamento para avanço (s)** (`auto_advance_warmup_time`): Duração com energia na pista no **final do avanço automático**, logo antes de passar para a próxima bateria.
 - **Tempo de largada automática (s)**: Atraso de contagem regressiva antes de iniciar automaticamente a próxima bateria.
 - **Tempo de aquecimento para largada (s)** (`auto_start_warmup_time`): Duração com energia na pista no **início da largada automática**, antes da energia ser desligada para a contagem de largada.
-- **Contar voltas no aquecimento/resfriamento** (`allow_warmup_lap_counting`): Controla se voltas são registradas (ativado por padrão). Elas atualizam apenas a tela da bateria e nunca contam para a pontuação da bateria, classificação geral ou recordes.
+- **Contar voltas no aquecimento/resfriamento** (`allow_warmup_lap_counting`): Controla se voltas são registradas (ativado por padrão). Quando ativado, as voltas atualizam apenas a tela da bateria e nunca contam para a pontuação da bateria, classificação geral ou recordes. Quando desativado, nenhuma volta é registrada durante esse período.
+- **Passagens por bateria**: Especifica quantas vezes cada piloto completa o ciclo inteiro de baterias (`1` ou mais).
+- **Vezes infinitas**: Desativado por padrão em corridas normais e ativado na corrida Practice de fábrica. Quando ativado, as baterias se repetem ciclo após ciclo em qualquer configuração até você encerrar a corrida.
+- **Baterias invertidas**: Inverte a sequência programada das baterias para correr em ordem contrária.
+- **Os carros ficam na sua pista (IROC)**: desligado por padrão. Cada carro fica na sua pista a corrida toda e os pilotos rodam pelas pistas. Você escolhe o carro de cada pista na preparação do dia de corrida, e os resultados mostram que piloto correu com que carro. Só é útil quando a [base de dados de slotcars](car-editor.md) tem carros. Veja [Os carros ficam na sua pista](car-editor.md#cars-in-lanes).
+- **Seleção de pista do piloto**: Controla se a tela Modificar Baterias (Modify Heats) abre automaticamente no modo Escolha de Pista para os pilotos escolherem suas pistas:
+    - **Ativado**: Abre automaticamente a tela de modificação no modo Escolha de Pista sempre que escolhas de pista forem necessárias (no início da corrida para corridas padrão e corridas apenas por grupos, e no início de cada etapa ou grupo em corridas escalonadas). Em corridas apenas por grupos sem etapas, todos os grupos concluem suas escolhas de pista no início da corrida usando as abas de grupo (que mostram quais grupos estão concluídos ou ainda precisam escolher), evitando reabrir a tela na primeira bateria dos grupos seguintes. Os pilotos selecionam sua pista de largada (ou posição de espera) na ordem de qualificação/chaveamento, e todas as baterias daquele conjunto são geradas a partir de suas escolhas.
+    - **Desativado** (Padrão): As baterias ocorrem na rotação padrão sem abrir a tela de Escolha de Pista.
+    - **Interação com temporizador de início automático**: Quando a seleção de pista está ativa, o temporizador de início automático continua a contagem regressiva normalmente com a tela aberta. Se o temporizador expirar enquanto a tela estiver aberta, o início automático não dispara; após fechar a tela, o usuário inicia a bateria manualmente.
 
 ### Tempos de aquecimento e resfriamento {: #warmup-cooldown-timing }
 
@@ -229,13 +218,7 @@ Durante o **aquecimento (Warmup)** e o **resfriamento (Cooldown)**, a **energia 
 - O **tempo de resfriamento** ocorre no **final do avanço automático** (logo antes de avançar para a bateria seguinte).
 - O **tempo de aquecimento** ocorre no **início da largada automática** (logo após avançar, antes da contagem de largada).
 - **Período contínuo de treino:** Usados em conjunto, criam um **período contínuo com energia na pista** entre baterias para os pilotos praticarem sem afetar a pontuação.
-- **Passagens por bateria**: Especifica quantas vezes cada piloto completa o ciclo inteiro de baterias.
-- **Baterias invertidas**: Inverte a sequência programada das baterias para correr em ordem contrária.
-- **Os carros ficam na sua pista (IROC)**: desligado por padrão. Cada carro fica na sua pista a corrida toda e os pilotos rodam pelas pistas. Você escolhe o carro de cada pista na preparação do dia de corrida, e os resultados mostram que piloto correu com que carro. Só é útil quando a [base de dados de slotcars](car-editor.md) tem carros. Veja [Os carros ficam na sua pista](car-editor.md#cars-in-lanes).
-- **Seleção de pista do piloto**: Controla se a tela Modificar Baterias (Modify Heats) abre automaticamente no modo Escolha de Pista para os pilotos escolherem suas pistas:
-    - **Ativado**: Abre automaticamente a tela de modificação no modo Escolha de Pista sempre que escolhas de pista forem necessárias (no início da corrida para corridas padrão e corridas apenas por grupos, e no início de cada etapa ou grupo em corridas escalonadas). Em corridas apenas por grupos sem etapas, todos os grupos concluem suas escolhas de pista no início da corrida usando as abas de grupo (que mostram quais grupos estão concluídos ou ainda precisam escolher), evitando reabrir a tela na primeira bateria dos grupos seguintes. Os pilotos selecionam sua pista de largada (ou posição de espera) na ordem de qualificação/chaveamento, e todas as baterias daquele conjunto são geradas a partir de suas escolhas.
-    - **Desativado** (Padrão): As baterias ocorrem na rotação padrão sem abrir a tela de Escolha de Pista.
-    - **Interação com temporizador de início automático**: Quando a seleção de pista está ativa, o temporizador de início automático continua a contagem regressiva normalmente com a tela aberta. Se o temporizador expirar enquanto a tela estiver aberta, o início automático não dispara; após fechar a tela, o usuário inicia a bateria manualmente.
+
 ---
 
 ## Regras de pontuação {: #scoring-rules }

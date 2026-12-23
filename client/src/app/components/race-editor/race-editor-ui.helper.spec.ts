@@ -9,7 +9,6 @@ describe("RaceEditorUiHelper", () => {
   beforeEach(() => {
     defaultSections = {
       general: true,
-      practice_format: true,
       start_method: true,
       scoring: true,
       points_scoring: true,

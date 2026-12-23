@@ -95,6 +95,8 @@ public class RaceCompatibilityEvaluator {
                   "customRotations",
                   "heat_times_through",
                   "heatTimesThrough",
+                  "infinite_times_through",
+                  "infiniteTimesThrough",
                   "reverse_heats",
                   "reverseHeats",
                   "hot_start",

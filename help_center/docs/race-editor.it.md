@@ -32,7 +32,8 @@ Il pannello sinistro configura il formato base e la pista associata per la tua g
 - **Pista**: La pista fisica associata a questa gara. Determina la disponibilità della simulazione di carburante analogico o digitale.
 - **Layout**: Il layout dell'interfaccia visualizzato durante questa gara.
 - **Formato rotazione manche**: Scegli tra rotazioni standard (**Round Robin**, **Scala**, **Torneo**) o sequenze personalizzate.
-- **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche.
+- **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche (`1` o più).
+- **Passaggi infiniti**: Disattivato per impostazione predefinita nelle gare normali e attivato nella gara Practice predefinita. Quando abilitato, le manche si ripetono ciclo dopo ciclo per qualsiasi configurazione finché non termini la gara.
 - **Manche invertite**: Inverte l'ordine delle manche per far gareggiare i piloti in sequenza inversa.
 - **Anteprima numero piloti**: Mostra in tempo reale l'elenco delle manche generate in base al numero di piloti.
 
@@ -71,7 +72,8 @@ La sezione Impostazioni generali gestisce presentazione, filtri di cronometraggi
 - **Gialla automatica su giro minimo**: Disattivata per impostazione predefinita. Quando abilitata, un passaggio sotto il tempo minimo sul giro agisce come un pulsante di chiamata su quella corsia, entrando in Racing Yellow (se abilitato) o mettendo in pausa la manche.
 - **Tempo di scivolamento (s)**: Finestra di rilevamento per gestire le auto in derapata sul traguardo.
 - **Escludi giri con derapata dai record**: Quando abilitato, i giri completati con derapata sono esclusi dai record di gara, manche e pilota.
-- **Usa per la classifica piloti**: attivo per impostazione predefinita. Disattivalo per le gare che non devono cambiare la classifica piloti, come qualifiche o gare per divertimento. Selezionando **Practice** si disattiva, quindi le gare di prova contano solo se lo riattivi. Cambiarlo in seguito cambia anche le gare già corse con questa gara. Vedi [Classifica ELO Piloti](elo-rankings.it.md) per i dettagli sul calcolo.
+- **Practice**: Disattivato per impostazione predefinita. Abilita la modalità prove: consente di avviare senza piloti preselezionati (con segnaposto `Lane N`), cambiare pilota e azzerare singole corsie in gara, mantenere classifiche di manche/generali non valide e impostare il **Tempo** a `0` secondi per una sessione aperta. Attivando **Practice**, **Usa per la classifica piloti** viene disattivato per impostazione predefinita.
+- **Usa per la classifica piloti**: attivo per impostazione predefinita. Disattivalo per le gare che non devono cambiare la classifica piloti, come qualifiche o gare per divertimento. Attivando **Practice** si disattiva per impostazione predefinita, quindi le gare di prova contano solo se lo riattivi. Cambiarlo in seguito cambia anche le gare già corse con questa gara. Vedi [Classifica ELO Piloti](elo-rankings.it.md) per i dettagli sul calcolo.
 - **Regole bandiera gialla**: Sospensioni automatiche o manuali con interruzione della corrente in pista.
 - **Opzioni interfaccia personalizzata**: Classifiche e widget di telemetria dedicati.
 
@@ -192,26 +194,6 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
-## Formato delle prove {: #practice-format }
-
-Attiva **Practice** tramite l'interruttore nell'intestazione della sezione e scegli come si svolgono:
-
-- **Prove libere**: Una sessione. Non servono piloti: chiunque può usare qualsiasi corsia.
-    - **Continua finché non la fermo**: Spegnilo per terminare la sessione dopo un tempo fisso.
-- **Sessioni per piloti**: Più sessioni con una pausa in mezzo. I piloti scelti fanno a turno.
-    - **Continua finché non la fermo**: dopo ogni pausa inizia una nuova sessione, finché non termini la gara. Altrimenti imposti il numero di sessioni.
-    - **Chi corre e quando**: I piloti prendono le corsie nell'ordine della preparazione del giorno di gara.
-    - **I piloti cambiano corsia**: Attivo: tutti corrono su ogni corsia. Spento: i piloti restano sulla loro corsia e chi aspetta fa a turno.
-    - **Pausa tra le sessioni**: Tempo auto-avanzamento (s), Tempo auto-avvio (s). Con 0 aspetta il tuo clic.
-
-Sono le stesse impostazioni di Manche e Punteggio: una modifica qui si vede anche lì. Nelle prove, 0 ripetizioni significa illimitato.
-
-Le prove possono iniziare senza piloti. Le corsie senza pilota si chiamano Lane 1, Lane 2 e così via e contano i giri. Fai clic sul numero di una corsia nella schermata di gara per metterci un pilota; durante una pausa vale per la sessione successiva.
-
-Ogni corsia emette suoni, anche senza pilota. Scegli i suoni in Sostituzioni audio pilota.
-
----
-
 ## Opzioni manche {: #heat-options }
 
 La sezione Opzioni manche definisce la gestione automatica dei tempi, i cicli e la sequenza delle manche:
@@ -220,7 +202,15 @@ La sezione Opzioni manche definisce la gestione automatica dei tempi, i cicli e 
 - **Tempo di raffreddamento per avanzamento (s)** (`auto_advance_warmup_time`): Durata con pista alimentata alla **fine dell'avanzamento automatico**, subito prima di passare alla manche successiva.
 - **Tempo di avvio automatico (s)**: Ritardo del conto alla rovescia prima di avviare automaticamente la manche successiva.
 - **Tempo di riscaldamento per avvio (s)** (`auto_start_warmup_time`): Durata con pista alimentata all'**inizio dell'avvio automatico**, prima che la corrente venga tolta per il conto alla rovescia di partenza.
-- **Conta giri in riscaldamento/raffreddamento** (`allow_warmup_lap_counting`): Controlla la registrazione dei giri (attivo per impostazione predefinita). I giri aggiornano solo la schermata della manche e non contano mai per il punteggio di manche, classifica generale o record.
+- **Conta giri in riscaldamento/raffreddamento** (`allow_warmup_lap_counting`): Controlla la registrazione dei giri (attivo per impostazione predefinita). Quando attivo, i giri aggiornano solo la schermata della manche e non contano mai per il punteggio di manche, classifica generale o record. Quando disattivato, nessun giro viene registrato durante questo periodo.
+- **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche (`1` o più).
+- **Passaggi infiniti**: Disattivato per impostazione predefinita nelle gare normali e attivato nella gara Practice predefinita. Quando abilitato, le manche si ripetono ciclo dopo ciclo per qualsiasi configurazione finché non termini la gara.
+- **Manche invertite**: Inverte la sequenza delle manche per gareggiare in ordine inverso.
+- **Le auto restano nella loro corsia (IROC)**: disattivato per impostazione predefinita. Ogni auto resta nella sua corsia per tutta la gara e i piloti ruotano tra le corsie. Scegli l'auto di ogni corsia nella preparazione della giornata di gara, e i risultati mostrano quale pilota ha corso con quale auto. Utile solo quando il [database delle slotcar](car-editor.md) contiene auto. Vedi [Le auto restano nella loro corsia](car-editor.md#cars-in-lanes).
+- **Selezione corsia pilota**: Controlla se aprire automaticamente la schermata Modifica Manche (Modify Heats) in modalità Scelta Corsia affinché i piloti possano scegliere le loro corsie:
+    - **Attivato**: Apre automaticamente la schermata di modifica in modalità Scelta Corsia ogni volta che è richiesta una selezione (all'inizio della gara per le gare standard e le gare solo a gruppi, e all'inizio di ogni tappa o gruppo per le gare a tappe). Nelle gare solo a gruppi senza tappe, tutti i gruppi completano la scelta delle corsie all'inizio della gara tramite le schede dei gruppi (che mostrano quali gruppi sono completati o ancora da scegliere), evitando così di riaprire la schermata alla prima manche dei gruppi successivi. I piloti scelgono la corsia di partenza (o la posizione di riposo) in ordine di qualificazione/semina, e tutte le manche di quel gruppo vengono generate in base alle loro scelte.
+    - **Disattivato** (Predefinito): Le manche procedono secondo la rotazione standard senza aprire la schermata di Scelta Corsia.
+    - **Interazione con il timer di avvio automatico**: Con la selezione corsia attiva, l'eventuale timer di avvio automatico continua il conto alla rovescia mentre la schermata è aperta. Se il timer scade mentre la schermata è aperta, l'avvio automatico non si attiva; dopo la chiusura della schermata, l'utente avvia la manche manualmente.
 
 ### Tempi di riscaldamento e raffreddamento {: #warmup-cooldown-timing }
 
@@ -229,13 +219,7 @@ Durante **riscaldamento (Warmup)** e **raffreddamento (Cooldown)** la **corrente
 - Il **raffreddamento** avviene alla **fine dell'avanzamento automatico** (subito prima del passaggio alla manche successiva).
 - Il **riscaldamento** avviene all'**inizio dell'avvio automatico** (subito dopo il passaggio, prima che la corrente scenda per il via).
 - **Finestra continua di prova:** Usati insieme creano un **periodo continuo con pista alimentata** tra le manche per esercitarsi senza conteggi nel punteggio ufficiale.
-- **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche.
-- **Manche invertite**: Inverte la sequenza delle manche per gareggiare in ordine inverso.
-- **Le auto restano nella loro corsia (IROC)**: disattivato per impostazione predefinita. Ogni auto resta nella sua corsia per tutta la gara e i piloti ruotano tra le corsie. Scegli l'auto di ogni corsia nella preparazione della giornata di gara, e i risultati mostrano quale pilota ha corso con quale auto. Utile solo quando il [database delle slotcar](car-editor.md) contiene auto. Vedi [Le auto restano nella loro corsia](car-editor.md#cars-in-lanes).
-- **Selezione corsia pilota**: Controlla se aprire automaticamente la schermata Modifica Manche (Modify Heats) in modalità Scelta Corsia affinché i piloti possano scegliere le loro corsie:
-    - **Attivato**: Apre automaticamente la schermata di modifica in modalità Scelta Corsia ogni volta che è richiesta una selezione (all'inizio della gara per le gare standard e le gare solo a gruppi, e all'inizio di ogni tappa o gruppo per le gare a tappe). Nelle gare solo a gruppi senza tappe, tutti i gruppi completano la scelta delle corsie all'inizio della gara tramite le schede dei gruppi (che mostrano quali gruppi sono completati o ancora da scegliere), evitando così di riaprire la schermata alla prima manche dei gruppi successivi. I piloti scelgono la corsia di partenza (o la posizione di riposo) in ordine di qualificazione/semina, e tutte le manche di quel gruppo vengono generate in base alle loro scelte.
-    - **Disattivato** (Predefinito): Le manche procedono secondo la rotazione standard senza aprire la schermata di Scelta Corsia.
-    - **Interazione con il timer di avvio automatico**: Con la selezione corsia attiva, l'eventuale timer di avvio automatico continua il conto alla rovescia mentre la schermata è aperta. Se il timer scade mentre la schermata è aperta, l'avvio automatico non si attiva; dopo la chiusura della schermata, l'utente avvia la manche manualmente.
+
 ---
 
 ## Regole di punteggio {: #scoring-rules }

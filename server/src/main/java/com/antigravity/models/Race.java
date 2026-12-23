@@ -109,6 +109,10 @@ public class Race extends Model {
   @JsonAlias("heatTimesThrough")
   private final int heatTimesThrough;
 
+  @JsonProperty("infinite_times_through")
+  @JsonAlias("infiniteTimesThrough")
+  private final boolean infiniteTimesThrough;
+
   @JsonProperty("reverse_heats")
   @JsonAlias("reverseHeats")
   private final boolean reverseHeats;
@@ -254,6 +258,8 @@ public class Race extends Model {
       @JsonProperty("custom_rotations") @JsonAlias("customRotations")
           List<CustomRotation> customRotations,
       @JsonProperty("heat_times_through") @JsonAlias("heatTimesThrough") Integer heatTimesThrough,
+      @JsonProperty("infinite_times_through") @JsonAlias("infiniteTimesThrough")
+          Boolean infiniteTimesThrough,
       @JsonProperty("reverse_heats") @JsonAlias("reverseHeats") Boolean reverseHeats,
       @JsonProperty("hot_start") @JsonAlias("hotStart") Boolean hotStart,
       @JsonProperty("start_at_current") @JsonAlias("startAtCurrent") Boolean startAtCurrent,
@@ -338,7 +344,13 @@ public class Race extends Model {
             ? customRotationAssetName
             : null;
     this.customRotations = customRotations != null ? customRotations : new ArrayList<>();
-    this.heatTimesThrough = heatTimesThrough != null ? heatTimesThrough : 1;
+    boolean isInfinite =
+        infiniteTimesThrough != null
+            ? infiniteTimesThrough
+            : (heatTimesThrough != null && heatTimesThrough <= 0);
+    this.infiniteTimesThrough = isInfinite;
+    this.heatTimesThrough =
+        (heatTimesThrough != null && heatTimesThrough >= 1) ? heatTimesThrough : 1;
     this.reverseHeats = reverseHeats != null ? reverseHeats : false;
     this.hotStart = hotStart != null ? hotStart : false;
     this.startAtCurrent = startAtCurrent != null ? startAtCurrent : false;
@@ -423,6 +435,7 @@ public class Race extends Model {
     private String customRotationAssetName;
     private List<CustomRotation> customRotations = new ArrayList<>();
     private int heatTimesThrough = 1;
+    private Boolean infiniteTimesThrough = null;
     private boolean reverseHeats = false;
     private boolean hotStart = false;
     private boolean startAtCurrent = false;
@@ -478,6 +491,7 @@ public class Race extends Model {
       this.customRotationAssetName = other.getCustomRotationAssetName();
       this.customRotations = other.getCustomRotations();
       this.heatTimesThrough = other.getHeatTimesThrough();
+      this.infiniteTimesThrough = other.isInfiniteTimesThrough();
       this.reverseHeats = other.isReverseHeats();
       this.hotStart = other.isHotStart();
       this.startAtCurrent = other.isStartAtCurrent();
@@ -648,6 +662,11 @@ public class Race extends Model {
 
     public Builder withHeatTimesThrough(int heatTimesThrough) {
       this.heatTimesThrough = heatTimesThrough;
+      return this;
+    }
+
+    public Builder withInfiniteTimesThrough(boolean infiniteTimesThrough) {
+      this.infiniteTimesThrough = infiniteTimesThrough;
       return this;
     }
 
@@ -822,6 +841,7 @@ public class Race extends Model {
           customRotationAssetName,
           customRotations,
           heatTimesThrough,
+          infiniteTimesThrough,
           reverseHeats,
           hotStart,
           startAtCurrent,
@@ -1022,6 +1042,10 @@ public class Race extends Model {
 
   public int getHeatTimesThrough() {
     return heatTimesThrough;
+  }
+
+  public boolean isInfiniteTimesThrough() {
+    return infiniteTimesThrough;
   }
 
   public boolean isReverseHeats() {

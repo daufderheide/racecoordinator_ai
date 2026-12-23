@@ -71,7 +71,8 @@ Het uitklapgedeelte Algemene instellingen regelt de presentatie, tijdfilters en 
 - **Automatisch geel bij min. rondetijd**: Standaard uitgeschakeld. Indien ingeschakeld gedraagt een detectie onder de minimale rondetijd zich als een callbutton-druk op dat spoor: naar Racing Yellow (indien ingeschakeld) of naar de gepauzeerde status.
 - **Drifttijd (s)**: Detectievenster voor driftende of glijdende auto's over de finishlijn.
 - **Rondes met drift uitsluiten van records**: Indien ingeschakeld, worden rondes met drift uitgesloten van race-, heat- en coureurrecords.
-- **Gebruiken voor de coureursranglijst**: standaard aan. Zet het uit voor races die de coureursranglijst niet mogen veranderen, zoals kwalificaties of funraces. Met **Practice** gaat het uit, dus oefenraces tellen alleen mee als je het weer aanzet. Pas je het later aan, dan geldt dat ook voor de races die al met deze race gereden zijn. Zie [Coureur ELO-ranglijst](elo-rankings.nl.md) voor meer uitleg over de berekening.
+- **Practice**: Standaard uit. Schakelt trainingsgedrag in: starten zonder vooraf gekozen coureurs (met `Lane N`-aanduidingen), coureurs wisselen en losse banen resetten op racedag, ongeklasseerde heat-/totaalstanden, en **Tijd** op `0` seconden zetten voor een open sessie. Bij inschakelen van **Practice** gaat **Gebruiken voor de coureursranglijst** standaard uit.
+- **Gebruiken voor de coureursranglijst**: standaard aan. Zet het uit voor races die de coureursranglijst niet mogen veranderen, zoals kwalificaties of funraces. Met **Practice** gaat het standaard uit, dus oefenraces tellen alleen mee als je het weer aanzet. Pas je het later aan, dan geldt dat ook voor de races die al met deze race gereden zijn. Zie [Coureur ELO-ranglijst](elo-rankings.nl.md) voor meer uitleg over de berekening.
 - **Gele-vlagregels**: Automatische of handmatige onderbrekingen met stroomonderbreking op de baan.
 - **Aangepaste UI-opties**: Selecteer gespecialiseerde ranglijsten en telemetrie-widgets.
 
@@ -192,26 +193,6 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ---
 
-## Trainingsvorm {: #practice-format }
-
-Schakel **Practice** in met de schakelaar in de kop van de sectie en kies hoe de training loopt:
-
-- **Vrije training**: Eén sessie. Geen coureurs nodig: iedereen kan op elke baan.
-    - **Doorgaan tot ik stop**: Zet dit uit om de sessie na een vaste tijd te laten eindigen.
-- **Sessies met coureurs**: Meerdere sessies met een pauze ertussen. De gekozen coureurs rijden om de beurt.
-    - **Doorgaan tot ik stop**: na elke pauze begint een nieuwe sessie, tot je de race beëindigt. Zonder deze keuze stel je het aantal sessies in.
-    - **Wie rijdt wanneer**: Coureurs krijgen de banen in de volgorde van Racedag Instellen.
-    - **Coureurs wisselen van baan**: Aan: iedereen rijdt op elke baan. Uit: coureurs blijven op hun baan en wie wacht, rijdt om de beurt.
-    - **Pauze tussen sessies**: Auto-doorstroom tijd (s), Auto-start tijd (s). Zet er een op 0 en hij wacht op jouw klik.
-
-Dit zijn dezelfde instellingen als bij Heats en Scoren: een wijziging bij de een zie je ook bij de ander. In een training betekent 0 keer doorlopen onbeperkt.
-
-Je kunt een training zonder coureurs starten. Banen zonder coureur heten Lane 1, Lane 2 enzovoort en tellen ronden. Klik op het racescherm op een baannummer om er een coureur op te zetten; tijdens een pauze geldt dat voor de volgende sessie.
-
-Elke baan geeft geluid, ook zonder coureur. Kies de geluiden bij Coureuraudio-overschrijvingen.
-
----
-
 ## Heat-opties {: #heat-options }
 
 Het uitklapgedeelte Heat-opties regelt geautomatiseerde timing, herhalingscycli en de heat-volgorde:
@@ -220,7 +201,15 @@ Het uitklapgedeelte Heat-opties regelt geautomatiseerde timing, herhalingscycli 
 - **Afkoeltijd voor doorlopen (s)** (`auto_advance_warmup_time`): Periode met baanstroom aan het **einde van het automatisch doorlopen**, vlak voordat de volgende heat start.
 - **Automatische starttijd (s)**: Aftelvertraging voordat de volgende heat automatisch van start gaat.
 - **Opwarmtijd voor start (s)** (`auto_start_warmup_time`): Periode met baanstroom aan het **begin van de automatische start**, voordat de baanstroom uitgaat voor het startaftellen.
-- **Ronden tellen tijdens opwarmen/afkoelen** (`allow_warmup_lap_counting`): Bepaalt of ronden geregistreerd worden (standaard aan). Ronden werken alleen het live heatscherm bij en tellen nooit mee voor heatscore, algemeen klassement of records.
+- **Ronden tellen tijdens opwarmen/afkoelen** (`allow_warmup_lap_counting`): Bepaalt of ronden geregistreerd worden (standaard aan). Indien ingeschakeld werken ronden alleen het live heatscherm bij en tellen nooit mee voor heatscore, algemeen klassement of records. Indien uitgeschakeld worden er tijdens deze periode geen ronden geregistreerd.
+- **Aantal heat-doorgangen**: Bepaalt hoe vaak elke coureur de complete heat-rotatie doorloopt (`1` of meer).
+- **Oneindig aantal keren**: Standaard uit voor gewone races en aan voor de standaard Practice-race. Indien ingeschakeld herhalen de heats zich voor elke raceconfiguratie totdat je de race beëindigt.
+- **Omgekeerde heats**: Draait de volgorde van de heats om zodat coureurs in omgekeerde volgorde rijden.
+- **Auto's blijven in hun baan (IROC)**: standaard uit. Elke auto blijft de hele race in zijn baan en de coureurs rouleren door de banen. Je kiest de auto per baan in de racedag-voorbereiding, en de uitslagen tonen welke coureur met welke auto reed. Alleen nuttig als de [slotcardatabase](car-editor.md) auto's bevat. Zie [Auto's blijven in hun baan](car-editor.md#cars-in-lanes).
+- **Baanselectie coureur**: Bepaalt of het scherm Heats wijzigen (Modify Heats) automatisch opent in de Baankeuze-modus zodat coureurs hun startbanen kunnen kiezen:
+    - **Ingeschakeld**: Opent automatisch het wijzigingsscherm in Baankeuze-modus wanneer baanselecties nodig zijn (bij de start van de race voor standaardraces en groepsraces zonder ladder, en bij de start van elke stap/groep bij ladderraces). Bij groepsraces zonder ladder maken alle groepen hun baankeuzes aan het begin van de race via de groepstabbladen (die aangeven welke groepen klaar zijn of nog keuzes nodig hebben), zodat het scherm niet opnieuw opent bij de eerste heat van volgende groepen. Coureurs kiezen hun startbaan (of wachtpositie) in volgorde van plaatsing/seed, waarna alle heats voor die set worden gegenereerd op basis van hun keuzes.
+    - **Uitgeschakeld** (Standaard): De heats volgen de standaardtussentijdse rotatie zonder het Baankeuze-scherm te openen.
+    - **Interactie met automatische starttimer**: Wanneer baanselectie actief is, loopt een eventuele automatische starttimer normaal door terwijl het wijzigingsscherm openstaat. Als de timer afloopt terwijl het scherm openstaat, start de heat niet automatisch; zodra het scherm gesloten wordt, start de gebruiker de heat handmatig.
 
 ### Opwarm- en afkoeltijden (Warmup & Cooldown) {: #warmup-cooldown-timing }
 
@@ -229,13 +218,7 @@ Tijdens zowel **opwarmtijd** als **afkoeltijd** blijft de **baanstroom ingeschak
 - De **afkoeltijd** vindt plaats aan het **einde van automatisch doorlopen** (vlak voor de overgang naar de volgende heat).
 - De **opwarmtijd** vindt plaats aan het **begin van automatisch starten** (direct na de overgang, vóór het startaftellen).
 - **Doorlopende oefenperiode:** Samen vormen zij één **aaneengesloten periode met stroom op de baan** tussen heats door om vrij te oefenen zonder invloed op de score.
-- **Aantal heat-doorgangen**: Bepaalt hoe vaak elke coureur de complete heat-rotatie doorloopt.
-- **Omgekeerde heats**: Draait de volgorde van de heats om zodat coureurs in omgekeerde volgorde rijden.
-- **Auto's blijven in hun baan (IROC)**: standaard uit. Elke auto blijft de hele race in zijn baan en de coureurs rouleren door de banen. Je kiest de auto per baan in de racedag-voorbereiding, en de uitslagen tonen welke coureur met welke auto reed. Alleen nuttig als de [slotcardatabase](car-editor.md) auto's bevat. Zie [Auto's blijven in hun baan](car-editor.md#cars-in-lanes).
-- **Baanselectie coureur**: Bepaalt of het scherm Heats wijzigen (Modify Heats) automatisch opent in de Baankeuze-modus zodat coureurs hun startbanen kunnen kiezen:
-    - **Ingeschakeld**: Opent automatisch het wijzigingsscherm in Baankeuze-modus wanneer baanselecties nodig zijn (bij de start van de race voor standaardraces en groepsraces zonder ladder, en bij de start van elke stap/groep bij ladderraces). Bij groepsraces zonder ladder maken alle groepen hun baankeuzes aan het begin van de race via de groepstabbladen (die aangeven welke groepen klaar zijn of nog keuzes nodig hebben), zodat het scherm niet opnieuw opent bij de eerste heat van volgende groepen. Coureurs kiezen hun startbaan (of wachtpositie) in volgorde van plaatsing/seed, waarna alle heats voor die set worden gegenereerd op basis van hun keuzes.
-    - **Uitgeschakeld** (Standaard): De heats volgen de standaardtussentijdse rotatie zonder het Baankeuze-scherm te openen.
-    - **Interactie met automatische starttimer**: Wanneer baanselectie actief is, loopt een eventuele automatische starttimer normaal door terwijl het wijzigingsscherm openstaat. Als de timer afloopt terwijl het scherm openstaat, start de heat niet automatisch; zodra het scherm gesloten wordt, start de gebruiker de heat handmatig.
+
 ---
 
 ## Scoringsregels {: #scoring-rules }

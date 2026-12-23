@@ -4,7 +4,6 @@ import { TranslationService } from "@app/services/translation.service";
 
 export interface RaceEditorSections {
   general: boolean;
-  practice_format: boolean;
   start_method: boolean;
   scoring: boolean;
   points_scoring: boolean;
@@ -31,11 +30,6 @@ export class RaceEditorUiHelper {
         id: "general-section",
         label: translationService.translate("RE_GENERAL_HEADER"),
         active: sectionsExpanded ? !!sectionsExpanded.general : false,
-      },
-      {
-        id: "practice-format-section",
-        label: translationService.translate("RE_PRACTICE_FORMAT_HEADER"),
-        active: sectionsExpanded ? !!sectionsExpanded.practice_format : false,
       },
       {
         id: "heats-section",
@@ -236,7 +230,6 @@ export class RaceEditorUiHelper {
     keyof RaceEditorSections
   > = {
     "general-section": "general",
-    "practice-format-section": "practice_format",
     "start-method-section": "start_method",
     "scoring-section": "scoring",
     "points-scoring-section": "points_scoring",
