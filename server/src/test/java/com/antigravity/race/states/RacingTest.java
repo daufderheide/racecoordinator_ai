@@ -354,18 +354,37 @@ public class RacingTest {
   @Test
   public void testGetFlagType_ThemedFlagResolution() {
     racing.exit(race);
+    Race flagRace = mock(Race.class);
+    Heat flagHeat = mock(Heat.class);
+    List<DriverHeatData> flagDrivers = new ArrayList<>();
+    flagDrivers.add(createDriverData("d1", "Driver 1"));
+    when(flagHeat.getDrivers()).thenReturn(flagDrivers);
+    when(flagRace.getCurrentHeat()).thenReturn(flagHeat);
+    com.antigravity.models.Race timedRace =
+        new com.antigravity.models.Race.Builder()
+            .withHeatScoring(
+                new HeatScoring(
+                    FinishMethod.Timed,
+                    60,
+                    HeatRanking.LAP_COUNT,
+                    HeatRankingTiebreaker.FASTEST_LAP_TIME,
+                    AllowFinish.NoneAutoSegments))
+            .build();
+    when(flagRace.getRaceModel()).thenReturn(timedRace);
+
+    Racing flagRacing = new Racing();
     java.util.Map<String, String> slots = new java.util.HashMap<>();
     slots.put("flag.racing", "default_flag_yellow");
     slots.put("flag.one_lap_to_go", "default_flag_black");
     slots.put("flag.heat_finishing", "default_flag_red");
-    when(race.resolveFlag(anyString(), any()))
+    when(flagRace.resolveFlag(anyString(), any()))
         .thenAnswer(
             inv ->
                 com.antigravity.models.RaceMediaDefaults.resolveFlag(
                     slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     // Active racing -> resolves to yellow
-    assertEquals(RaceFlag.YELLOW, racing.getFlagType(race));
+    assertEquals(RaceFlag.YELLOW, flagRacing.getFlagType(flagRace));
 
     // Lap based with 1 lap to go
     com.antigravity.models.Race lapRace =
@@ -378,14 +397,14 @@ public class RacingTest {
                     HeatRankingTiebreaker.FASTEST_LAP_TIME,
                     AllowFinish.None))
             .build();
-    when(race.getRaceModel()).thenReturn(lapRace);
+    when(flagRace.getRaceModel()).thenReturn(lapRace);
 
-    DriverHeatData d1 = drivers.get(0);
+    DriverHeatData d1 = flagDrivers.get(0);
     // 4 laps out of 5 -> 1 lap to go -> black
     for (int i = 0; i < 4; i++) {
       d1.addLap(10.0, false, true);
     }
-    assertEquals(RaceFlag.BLACK, racing.getFlagType(race));
+    assertEquals(RaceFlag.BLACK, flagRacing.getFlagType(flagRace));
 
     // Finish allowed and d1 finishes -> heat_finishing -> red
     com.antigravity.models.Race allowFinishRace =
@@ -398,10 +417,10 @@ public class RacingTest {
                     HeatRankingTiebreaker.FASTEST_LAP_TIME,
                     AllowFinish.Allow))
             .build();
-    when(race.getRaceModel()).thenReturn(allowFinishRace);
+    when(flagRace.getRaceModel()).thenReturn(allowFinishRace);
 
     d1.addLap(10.0, false, true); // 5 laps
-    assertEquals(RaceFlag.RED, racing.getFlagType(race));
+    assertEquals(RaceFlag.RED, flagRacing.getFlagType(flagRace));
   }
 
   @Test
