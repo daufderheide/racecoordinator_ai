@@ -207,15 +207,48 @@ public class PracticeSessionsTest {
         Race race = buildScoredPractice(timed, drivers(driverCount));
         assertEquals(1, race.getHeats().size());
         assertTrue(race.isLastHeat());
+        assertTrue(race.isLanePractice());
         List<DriverHeatData> lanes = race.getCurrentHeat().getDrivers();
         assertEquals(4, lanes.size());
         for (int lane = 0; lane < 4; lane++) {
-          assertEquals(
-              lane >= driverCount,
-              PracticeSessions.isLanePlaceholder(lanes.get(lane).getActualDriver()));
+          Driver actual = lanes.get(lane).getActualDriver();
+          assertTrue(PracticeSessions.isLanePlaceholder(actual));
+          assertEquals("Lane " + (lane + 1), actual.getName());
+          assertEquals("Lane " + (lane + 1), actual.getNickname());
         }
       }
     }
+  }
+
+  @Test
+  public void testTimedDriverSessionsKeepPickedDriversOnLanes() {
+    HeatScoring timed =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Timed,
+            600,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME);
+    Race base = buildRace(true, 0, new ArrayList<>(), 4);
+    com.antigravity.models.Race model = // fqn-collision
+        new com.antigravity.models.Race.Builder() // fqn-collision
+            .from(base.getRaceModel())
+            .withHeatScoring(timed)
+            .withHeatTimesThrough(0)
+            .build();
+    Race race =
+        new Race.Builder()
+            .model(model)
+            .drivers(drivers(2))
+            .track(base.getTrack())
+            .isDemoMode(true)
+            .build();
+
+    assertTrue(race.isLanePractice());
+    List<DriverHeatData> lanes = race.getCurrentHeat().getDrivers();
+    assertEquals("d1", lanes.get(0).getActualDriver().getEntityId());
+    assertEquals("d2", lanes.get(1).getActualDriver().getEntityId());
+    assertTrue(PracticeSessions.isLanePlaceholder(lanes.get(2).getActualDriver()));
+    assertTrue(PracticeSessions.isLanePlaceholder(lanes.get(3).getActualDriver()));
   }
 
   @Test

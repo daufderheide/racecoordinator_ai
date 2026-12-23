@@ -875,6 +875,14 @@ public class CustomUI extends Model {
     return layoutJson;
   }
 
+  public static String ensurePracticeLayoutUpdated(String layoutJson) {
+    return PracticeLayoutUpgrader.ensurePracticeLayoutUpdated(layoutJson, null);
+  }
+
+  public static String ensurePracticeLayoutUpdated(String layoutJson, String columnsJson) {
+    return PracticeLayoutUpgrader.ensurePracticeLayoutUpdated(layoutJson, columnsJson);
+  }
+
   public static String ensureRaceResultsLayoutUpdated(String layoutJson) {
     if (layoutJson == null || layoutJson.trim().isEmpty()) {
       return layoutJson;

@@ -20,6 +20,8 @@ import com.antigravity.models.Team;
 import com.antigravity.models.TeamOptions;
 import com.antigravity.models.Track;
 import com.antigravity.proto.AssetMessage;
+import com.antigravity.proto.CustomHeat;
+import com.antigravity.proto.CustomRotation;
 import com.antigravity.protocols.arduino.ArduinoConfig;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.util.GlobalIds;
@@ -42,7 +44,10 @@ import org.slf4j.LoggerFactory;
 
 public class DatabaseInitializer {
   private static final Logger logger = LoggerFactory.getLogger(DatabaseInitializer.class);
-  public static final String CURRENT_BACKFILL_VERSION = "1.2.2";
+  public static final String CURRENT_BACKFILL_VERSION = "1.2.4";
+  private static final String LEGACY_PRACTICE_ROTATION_ASSET_ID =
+      "b2daf3bf-0cbe-430f-9abc-8ba2abdf885b";
+  private static final String LEGACY_PRACTICE_FALLBACK_ASSET_ID = "default_practice_single_heat";
 
   private AudioConfig lastMigratedDriftAudio;
 
@@ -460,7 +465,7 @@ public class DatabaseInitializer {
     return new Race.Builder()
         .withName("Practice")
         .withTrackEntityId(trackEntityId)
-        .withHeatRotationType(HeatRotationType.Custom)
+        .withHeatRotationType(HeatRotationType.SingleHeat)
         .withHeatScoring(heatScoring)
         .withOverallScoring(overallScoring)
         .withMinLapTime(3.0)
@@ -469,7 +474,6 @@ public class DatabaseInitializer {
         .withAutoAdvanceWarmupTime(0.0)
         .withAutoStartWarmupTime(0.0)
         .withStartBehindSensor(true)
-        .withCustomRotationAssetId("default_practice_single_heat")
         .withPractice(true)
         .withLayoutId(CustomUI.PRACTICE_UI_ID)
         .withEntityId(raceEntityId)
@@ -491,9 +495,18 @@ public class DatabaseInitializer {
 
   public void backfillRaces(DatabaseContext context) {
     SqliteRepository<Race> raceRepo = new SqliteRepository<>(context, "races", Race.class);
+    AssetService assetService =
+        context.getDataRoot() != null
+            ? new AssetService(
+                context,
+                Paths.get(context.getDataRoot(), context.getCurrentDatabaseName(), "assets")
+                    .toString())
+            : null;
+    Set<String> legacyAssetIds = findLegacyPracticeRotationIds(assetService);
     List<Race> races = raceRepo.findAll();
     boolean hasPractice = false;
     boolean hasFuelRace = false;
+    Set<String> referencedCustomRotations = new HashSet<>();
     for (Race race : races) {
       if ("Practice".equals(race.getName())) {
         hasPractice = true;
@@ -503,6 +516,22 @@ public class DatabaseInitializer {
       }
       boolean modified = false;
       Race.Builder raceBuilder = new Race.Builder().from(race);
+      if (race.isPractice()
+          && race.getHeatRotationType() == HeatRotationType.Custom
+          && legacyAssetIds.contains(race.getCustomRotationAssetId())) {
+        raceBuilder
+            .withHeatRotationType(HeatRotationType.SingleHeat)
+            .withCustomRotationAssetId(null)
+            .withCustomRotationAssetName(null);
+        modified = true;
+        logger.info(
+            "Migrated practice race '{}' ({}) from legacy custom rotation to SingleHeat.",
+            race.getName(),
+            race.getEntityId());
+      } else if (race.getHeatRotationType() == HeatRotationType.Custom
+          && race.getCustomRotationAssetId() != null) {
+        referencedCustomRotations.add(race.getCustomRotationAssetId());
+      }
       if (race.getLayoutId() == null || race.getLayoutId().trim().isEmpty()) {
         String layoutId = CustomUI.DEFAULT_UI_ID;
         if (race.isPractice() || "Practice".equalsIgnoreCase(race.getName())) {
@@ -540,6 +569,8 @@ public class DatabaseInitializer {
       }
     }
 
+    cleanupUnusedLegacyPracticeRotations(assetService, legacyAssetIds, referencedCustomRotations);
+
     if (!hasPractice || !hasFuelRace) {
       SqliteRepository<Track> trackRepo = new SqliteRepository<>(context, "tracks", Track.class);
       List<Track> tracks = trackRepo.findAll();
@@ -554,6 +585,58 @@ public class DatabaseInitializer {
           Race practiceRace = createDefaultPracticeRace(track.getEntityId(), GlobalIds.newUid());
           raceRepo.save(practiceRace);
           logger.info("Backfilled Practice Race to database.");
+        }
+      }
+    }
+  }
+
+  private Set<String> findLegacyPracticeRotationIds(AssetService assetService) {
+    Set<String> ids = new HashSet<>();
+    ids.add(LEGACY_PRACTICE_ROTATION_ASSET_ID);
+    ids.add(LEGACY_PRACTICE_FALLBACK_ASSET_ID);
+    if (assetService == null) {
+      return ids;
+    }
+    for (AssetMessage asset : assetService.getAllAssets()) {
+      if ("custom_rotation".equalsIgnoreCase(asset.getType())
+          && asset.hasModel()
+          && isLegacyFactoryPracticeRotation(asset)) {
+        ids.add(asset.getModel().getEntityId());
+      }
+    }
+    return ids;
+  }
+
+  private boolean isLegacyFactoryPracticeRotation(AssetMessage asset) {
+    if (LEGACY_PRACTICE_ROTATION_ASSET_ID.equals(asset.getModel().getEntityId())) {
+      return true;
+    }
+    if (!"Practice Rotation".equals(asset.getName()) || asset.getCustomRotationsCount() != 1) {
+      return false;
+    }
+    CustomRotation rotation = asset.getCustomRotations(0);
+    if (rotation.getHeatsCount() != 1) {
+      return false;
+    }
+    CustomHeat heat = rotation.getHeats(0);
+    return heat.getDriverIndicesList().equals(Arrays.asList(1, 2, 3, 4));
+  }
+
+  private void cleanupUnusedLegacyPracticeRotations(
+      AssetService assetService, Set<String> legacyAssetIds, Set<String> referencedIds) {
+    if (assetService == null) {
+      return;
+    }
+    for (AssetMessage asset : assetService.getAllAssets()) {
+      if (!asset.hasModel()) {
+        continue;
+      }
+      String id = asset.getModel().getEntityId();
+      if ("custom_rotation".equalsIgnoreCase(asset.getType())
+          && legacyAssetIds.contains(id)
+          && !referencedIds.contains(id)) {
+        if (assetService.deleteAsset(id)) {
+          logger.info("Removed unused legacy Practice Rotation asset ({})", id);
         }
       }
     }
@@ -681,10 +764,23 @@ public class DatabaseInitializer {
     }
 
     String layoutJson = ui.getLayoutJson();
+    String columnsJson = ui.getColumnsJson();
+    String columnVisibilityJson = ui.getColumnVisibilityJson();
+    String columnWidthsJson = ui.getColumnWidthsJson();
+    String columnAnchorsJson = ui.getColumnAnchorsJson();
     if (layoutJson != null) {
-      String updatedLayoutJson = backfillLayoutJsonDefaults(entityId, layoutJson);
+      String updatedLayoutJson = backfillLayoutJsonDefaults(entityId, layoutJson, columnsJson);
       if (!updatedLayoutJson.equals(layoutJson)) {
         layoutJson = updatedLayoutJson;
+        if (CustomUI.PRACTICE_UI_ID.equals(entityId)
+            && !updatedLayoutJson.equals(backfillPracticeStepOnly(entityId, ui.getLayoutJson()))) {
+          CustomUI factoryPractice = CustomUI.createPractice();
+          columnsJson = factoryPractice.getColumnsJson();
+          columnLayoutsJson = factoryPractice.getColumnLayoutsJson();
+          columnVisibilityJson = factoryPractice.getColumnVisibilityJson();
+          columnWidthsJson = factoryPractice.getColumnWidthsJson();
+          columnAnchorsJson = factoryPractice.getColumnAnchorsJson();
+        }
         updated = true;
       }
     }
@@ -695,11 +791,11 @@ public class DatabaseInitializer {
               name,
               ui.isDefault(),
               layoutJson,
-              ui.getColumnsJson(),
+              columnsJson,
               columnLayoutsJson,
-              ui.getColumnVisibilityJson(),
-              ui.getColumnWidthsJson(),
-              ui.getColumnAnchorsJson(),
+              columnVisibilityJson,
+              columnWidthsJson,
+              columnAnchorsJson,
               ui.getDriverAudioOverrides(),
               entityId,
               ui.getId());
@@ -708,7 +804,20 @@ public class DatabaseInitializer {
     }
   }
 
-  private String backfillLayoutJsonDefaults(String entityId, String layoutJson) {
+  private String backfillPracticeStepOnly(String entityId, String layoutJson) {
+    String updated = LegacyResultsLayoutMigrator.migrate(layoutJson);
+    updated = CustomUI.ensureCountdownWidget(updated);
+    updated = CustomUI.ensureAspectRatioAndDimensions(updated);
+    updated = CustomUI.ensureDriftIndicatorInsets(updated);
+    if (CustomUI.PRACTICE_UI_ID.equals(entityId)) {
+      updated = CustomUI.ensurePracticeTopRowCoordinates(updated);
+      updated = CustomUI.ensureHeatGridExpandToLaneCount(updated);
+    }
+    return updated;
+  }
+
+  private String backfillLayoutJsonDefaults(
+      String entityId, String layoutJson, String columnsJson) {
     String updatedLayoutJson = LegacyResultsLayoutMigrator.migrate(layoutJson);
     updatedLayoutJson = CustomUI.ensureCountdownWidget(updatedLayoutJson);
     updatedLayoutJson = CustomUI.ensureAspectRatioAndDimensions(updatedLayoutJson);
@@ -720,6 +829,9 @@ public class DatabaseInitializer {
         || CustomUI.PRACTICE_UI_ID.equals(entityId)
         || CustomUI.FUEL_UI_ID.equals(entityId)) {
       updatedLayoutJson = CustomUI.ensureHeatGridExpandToLaneCount(updatedLayoutJson);
+    }
+    if (CustomUI.PRACTICE_UI_ID.equals(entityId)) {
+      updatedLayoutJson = CustomUI.ensurePracticeLayoutUpdated(updatedLayoutJson, columnsJson);
     }
     if (CustomUI.DRIVER_STATION_UI_ID.equals(entityId)) {
       updatedLayoutJson = CustomUI.ensureDriverStationLapHighlight(updatedLayoutJson);

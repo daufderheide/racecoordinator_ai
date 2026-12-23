@@ -194,7 +194,7 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ## Formato do treino {: #practice-format }
 
-Visível quando **Practice** está ligado em Geral. Escolha como o treino funciona:
+Ligue **Practice** no seletor do cabeçalho da seção e escolha como o treino funciona:
 
 - **Treino livre**: Uma sessão. Não precisa de pilotos: qualquer um pode usar qualquer pista.
     - **Continuar até eu parar**: Desligue para encerrar a sessão após um tempo fixo.

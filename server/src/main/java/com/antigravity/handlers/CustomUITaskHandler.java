@@ -96,9 +96,22 @@ public class CustomUITaskHandler {
     }
 
     String layoutJson = ui.getLayoutJson();
+    String columnsJson = ui.getColumnsJson();
+    String columnLayoutsJson = ui.getColumnLayoutsJson();
+    String columnVisibilityJson = ui.getColumnVisibilityJson();
+    String columnWidthsJson = ui.getColumnWidthsJson();
+    String columnAnchorsJson = ui.getColumnAnchorsJson();
     String upgradedLayoutJson = upgradeDefaultResultsLayout(entityId, ui, layoutJson);
     if (upgradedLayoutJson != null && !upgradedLayoutJson.equals(layoutJson)) {
       layoutJson = upgradedLayoutJson;
+      if (CustomUI.PRACTICE_UI_ID.equals(entityId)) {
+        CustomUI factoryPractice = CustomUI.createPractice();
+        columnsJson = factoryPractice.getColumnsJson();
+        columnLayoutsJson = factoryPractice.getColumnLayoutsJson();
+        columnVisibilityJson = factoryPractice.getColumnVisibilityJson();
+        columnWidthsJson = factoryPractice.getColumnWidthsJson();
+        columnAnchorsJson = factoryPractice.getColumnAnchorsJson();
+      }
       updated = true;
     }
 
@@ -108,11 +121,11 @@ public class CustomUITaskHandler {
               name,
               ui.isDefault(),
               layoutJson,
-              ui.getColumnsJson(),
-              ui.getColumnLayoutsJson(),
-              ui.getColumnVisibilityJson(),
-              ui.getColumnWidthsJson(),
-              ui.getColumnAnchorsJson(),
+              columnsJson,
+              columnLayoutsJson,
+              columnVisibilityJson,
+              columnWidthsJson,
+              columnAnchorsJson,
               ui.getDriverAudioOverrides(),
               entityId,
               ui.getId());
@@ -126,7 +139,9 @@ public class CustomUITaskHandler {
       return layoutJson;
     }
     String result = layoutJson;
-    if (CustomUI.RACE_RESULTS_UI_ID.equals(entityId)) {
+    if (CustomUI.PRACTICE_UI_ID.equals(entityId)) {
+      result = CustomUI.ensurePracticeLayoutUpdated(result, ui.getColumnsJson());
+    } else if (CustomUI.RACE_RESULTS_UI_ID.equals(entityId)) {
       result = CustomUI.ensureRaceResultsLayoutUpdated(result);
     } else if (CustomUI.HEAT_RESULTS_UI_ID.equals(entityId)) {
       result = CustomUI.ensureHeatResultsLayoutUpdated(result);

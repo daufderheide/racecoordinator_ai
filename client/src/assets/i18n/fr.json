@@ -5353,5 +5353,6 @@
   "RE_PF_SUM_ROUNDS": "{{count}}× sur toutes les pistes, {{time}} chacune",
   "RE_PF_SUM_KEEP_GOING": "Séances de {{time}} jusqu'à l'arrêt",
   "RE_PF_SUM_LAPS": "Se termine aux tours",
-  "RE_HELP_EXPANDER_PRACTICE_FORMAT_CONTENT": "Visible quand Practice est activé. Les essais libres sont une seule séance, jusqu'à l'arrêt ou pour une durée fixe, sans pilotes requis. Dans les séances par pilotes, les pilotes choisis roulent à tour de rôle, avec une pause entre deux."
+  "RE_PF_SUM_OFF": "se déroule comme une course normale",
+  "RE_HELP_EXPANDER_PRACTICE_FORMAT_CONTENT": "Activez Practice pour lancer un entraînement non classé au lieu d'une course officielle. Les essais libres sont une seule séance, jusqu'à l'arrêt ou pour une durée fixe, sans pilotes requis. Dans les séances par pilotes, les pilotes choisis roulent à tour de rôle, avec une pause entre deux."
 }

@@ -194,7 +194,7 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ## Formato delle prove {: #practice-format }
 
-Visibile quando **Practice** è attivo in Generale. Scegli come si svolgono:
+Attiva **Practice** tramite l'interruttore nell'intestazione della sezione e scegli come si svolgono:
 
 - **Prove libere**: Una sessione. Non servono piloti: chiunque può usare qualsiasi corsia.
     - **Continua finché non la fermo**: Spegnilo per terminare la sessione dopo un tempo fisso.

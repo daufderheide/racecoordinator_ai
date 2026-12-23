@@ -80,7 +80,6 @@ export class RaceEditorNavHelper {
   /** The menu's groups, with the sections' own titles. */
   static getNavGroups(
     translationService: TranslationService,
-    practice = false,
   ): EditorNavGroup[] {
     const labels = new Map(
       RaceEditorUiHelper.getRaceTabs(translationService).map((t) => [
@@ -93,7 +92,6 @@ export class RaceEditorNavHelper {
       label: translationService.translate(g.labelKey),
       items: g.items
         .filter((id) => labels.has(id))
-        .filter((id) => practice || id !== PRACTICE_SECTION_ID)
         .map((id) => ({ id, label: labels.get(id)! })),
     })).filter((g) => g.items.length > 0);
   }
@@ -184,13 +182,9 @@ export class RaceEditorNavState {
 
   constructor(private readonly host: RaceNavHost) {}
 
-  private get practice(): boolean {
-    return !!this.host.editingRace?.practice;
-  }
-
-  /** The menu depends on the language, and a practice has a card of its own. */
+  /** The menu depends on the language. */
   private get cacheKey(): string {
-    return `${this.host.translationService.translate("RE_NAV_GROUP_RACE")}|${this.practice}`;
+    return this.host.translationService.translate("RE_NAV_GROUP_RACE");
   }
 
   get groups(): EditorNavGroup[] {
@@ -198,10 +192,7 @@ export class RaceEditorNavState {
     if (this.navGroups?.key !== key) {
       this.navGroups = {
         key,
-        groups: RaceEditorNavHelper.getNavGroups(
-          this.host.translationService,
-          this.practice,
-        ),
+        groups: RaceEditorNavHelper.getNavGroups(this.host.translationService),
       };
     }
     return this.navGroups.groups;
@@ -214,7 +205,7 @@ export class RaceEditorNavState {
         key,
         options: RaceEditorOptionsHelper.getNavOptions(
           this.host.translationService,
-        ).filter((o) => this.practice || o.sectionId !== PRACTICE_SECTION_ID),
+        ),
       };
     }
     return this.navOptions.options;

@@ -69,7 +69,7 @@ The General Settings expander controls presentation, timing filters, and race ma
 - **Auto Yellow on Min Lap Time**: Off by default. When enabled, a crossing that triggers the minimum lap time filter acts as a track call on that lane—entering Racing Yellow (if enabled) or pausing the heat.
 - **Drift Time (s)**: Sensor trigger window to handle car drift or sliding over the finish line.
 - **Exclude Laps With Drift from Records**: When enabled, laps completed with drifting are excluded from race, heat, and driver records.
-- **Use for Driver Rankings**: On by default. Switch it off for races that shouldn't change the driver rankings, such as qualifying or fun races. Ticking **Practice** switches it off, so practice races don't count unless you switch it back on. Switching it later also changes the races already run with this race. See [Driver ELO Rankings](elo-rankings.md) for how ratings and head-to-head matchups work.
+- **Use for Driver Rankings**: On by default. Switch it off for races that shouldn't change the driver rankings, such as qualifying or fun races. Switching **Practice** on in the Practice Format card switches this off, so practice races don't count unless you switch it back on. Switching it later also changes the races already run with this race. See [Driver ELO Rankings](elo-rankings.md) for how ratings and head-to-head matchups work.
 - **Yellow Flag Rules**: Automatic or manual yellow flag pauses and track power cutoff.
 - **Custom UI Options**: Select specialized leaderboards and custom telemetry widgets.
 
@@ -115,7 +115,7 @@ Race Coordinator AI provides two dedicated race configuration options in the **G
 +---------------------------------------------------------------------------------+
 | Minimum Lap Time (s): [ 2.0 ]       Drift Time (s): [ 0.5 ]                     |
 |                                                                                 |
-| [ ] Practice Mode    [X] Exclude Laps With Drift from Records                   |
+| [X] Exclude Laps With Drift from Records                                          |
 +---------------------------------------------------------------------------------+
 ```
 
@@ -192,7 +192,7 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ## Practice Format {: #practice-format }
 
-Shown when **Practice** is on in General. Choose how the practice runs:
+Turn on **Practice** using the toggle switch in the section header to configure how the practice runs:
 
 - **Free practice**: One session. No drivers needed: anyone can go on any lane.
     - **Keep going until I stop it**: Turn it off to end the session after a set time.

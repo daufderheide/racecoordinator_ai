@@ -5353,5 +5353,6 @@
   "RE_PF_SUM_ROUNDS": "{{count}}× über alle Spuren, je {{time}}",
   "RE_PF_SUM_KEEP_GOING": "Sitzungen à {{time}}, bis Sie stoppen",
   "RE_PF_SUM_LAPS": "Endet nach Runden",
-  "RE_HELP_EXPANDER_PRACTICE_FORMAT_CONTENT": "Sichtbar, wenn Practice an ist. Freies Training ist eine Sitzung, bis Sie stoppen oder für eine feste Zeit, und braucht keine Fahrer. In Fahrersitzungen wechseln sich die gewählten Fahrer ab, mit Pause dazwischen."
+  "RE_PF_SUM_OFF": "läuft als reguläres Rennen",
+  "RE_HELP_EXPANDER_PRACTICE_FORMAT_CONTENT": "Schalten Sie Practice ein, um ein ungewertetes Training statt eines gewerteten Rennens durchzuführen. Freies Training ist eine Sitzung, bis Sie stoppen oder für eine feste Zeit, und braucht keine Fahrer. In Fahrersitzungen wechseln sich die gewählten Fahrer ab, mit Pause dazwischen."
 }

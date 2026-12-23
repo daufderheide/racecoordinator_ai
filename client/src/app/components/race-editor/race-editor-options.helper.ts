@@ -41,9 +41,9 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
   },
   {
     id: "practice-input",
-    sectionId: "general-section",
+    sectionId: "practice-format-section",
     labelKey: "RE_PRACTICE",
-    hintKey: "RE_GRP_OPTIONS",
+    hintKey: "RE_PRACTICE_FORMAT_HEADER",
     extraKeywords:
       "unlimited practice, endless practice, never-ending, open practice, practice sessions, until I stop it",
   },

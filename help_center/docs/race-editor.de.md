@@ -194,7 +194,7 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ## Trainingsformat {: #practice-format }
 
-Sichtbar, wenn unter Allgemein **Practice** eingeschaltet ist. Wählen Sie, wie das Training läuft:
+Schalten Sie **Practice** über den Schalter in der Abschnittsleiste ein und wählen Sie, wie das Training läuft:
 
 - **Freies Training**: Eine Sitzung. Keine Fahrer nötig: Jeder kann auf jede Spur.
     - **Weiter, bis ich stoppe**: Ausschalten, damit die Sitzung nach einer festen Zeit endet.

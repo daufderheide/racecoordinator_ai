@@ -1,5 +1,10 @@
 import { Track } from "@app/models/track";
 import { TranslationService } from "@app/services/translation.service";
+import {
+  applyBestLapLevel,
+  BestLapLevel,
+  bestLapLevel,
+} from "@app/utils/tech-flags.utils";
 
 import {
   PracticeSets,
@@ -13,6 +18,7 @@ import { RaceEditorUiHelper } from "./race-editor-ui.helper";
 
 /** An optional feature with a switch in its section card. */
 export type RaceFeature =
+  | "practice"
   | "groups"
   | "cnl"
   | "analogFuel"
@@ -61,6 +67,7 @@ export class RaceEditorCardsHelper {
     hasDigitalFuel: boolean,
   ): Record<RaceFeature, boolean> {
     return {
+      practice: !!race?.practice,
       groups: !!race?.group_options?.enabled,
       cnl: !!race?.crash_and_learn_options?.enabled,
       analogFuel: !!race?.fuel_options?.enabled && !hasDigitalFuel,
@@ -75,6 +82,14 @@ export class RaceEditorCardsHelper {
     feature: RaceFeature,
     enabled: boolean,
   ): boolean {
+    if (feature === "practice") {
+      if (!race) return false;
+      // Practice races start excluded from driver rankings; user can re-enable rankings (#1252).
+      race.practice = enabled;
+      race.exclude_from_rankings = enabled;
+      if (!enabled) RaceEditorPracticeHelper.onPracticeOff(race);
+      return true;
+    }
     const options = {
       groups: race?.group_options,
       cnl: race?.crash_and_learn_options,
@@ -92,6 +107,7 @@ export class RaceEditorCardsHelper {
     f: Record<RaceFeature, boolean>,
   ): Record<string, boolean> {
     return {
+      "practice-format-section": f.practice,
       "group-section": f.groups,
       "crash-and-learn-section": f.cnl,
       "analog-fuel-section": f.analogFuel,
@@ -128,6 +144,8 @@ export interface RaceCardsControllerHost extends RaceCardsHost {
 export class RaceEditorCards {
   private navStates?: Record<string, boolean>;
   navCollapsed = RaceEditorUiHelper.loadFolded("nav");
+  /** Set while "Custom %" is picked, so a custom value equal to a preset stays custom. */
+  techFlagsBestLapCustom = false;
 
   constructor(private readonly host: RaceCardsControllerHost) {}
 
@@ -166,6 +184,17 @@ export class RaceEditorCards {
 
   onNavCollapsedChange(collapsed: boolean): void {
     RaceEditorUiHelper.saveFolded("nav", collapsed);
+  }
+
+  get techFlagsBestLapLevel(): BestLapLevel {
+    const flags = this.host.editingRace?.tech_flag_options;
+    return flags ? bestLapLevel(flags, this.techFlagsBestLapCustom) : "medium";
+  }
+
+  setTechFlagsBestLapLevel(level: BestLapLevel): void {
+    this.techFlagsBestLapCustom = level === "percent";
+    applyBestLapLevel(this.host.editingRace.tech_flag_options, level);
+    this.host.captureState();
   }
 
   stepDriverCount(delta: number): void {

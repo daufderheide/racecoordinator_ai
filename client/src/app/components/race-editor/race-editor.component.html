@@ -317,27 +317,7 @@
                   <h2 class="config-header">
                     {{ "RE_GRP_OPTIONS" | translate }}
                   </h2>
-                  <div class="card-fields cols-3 switches">
-                    <div class="config-section checkbox-section">
-                      <label
-                        id="practice-input"
-                        class="checkbox-container"
-                        [class.disabled]="!isEditMode"
-                      >
-                        <input
-                          type="checkbox"
-                          [ngModel]="editingRace.practice"
-                          (ngModelChange)="onPracticeChange($event)"
-                          class="practice-input"
-                          data-testid="practice-input"
-                          [disabled]="!isEditMode"
-                        />
-                        <span class="checkmark"></span>
-                        <span class="checkbox-label">
-                          {{ "RE_PRACTICE" | translate }}
-                        </span>
-                      </label>
-                    </div>
+                  <div class="card-fields cols-2 switches">
                     <div class="config-section checkbox-section">
                       <label
                         id="use-for-rankings-input"
@@ -393,27 +373,31 @@
               </div>
             </app-editor-section>
 
-            <!-- Practice Format: only for a practice (#471) -->
-            @if (editingRace.practice) {
-              <app-editor-section
+            <!-- Practice Format (#471) -->
+            <app-editor-section
+              [locked]="!isEditMode"
+              sectionId="practice-format-section"
+              variant="card"
+              icon="timer"
+              [summary]="cards.summaries.practiceFormat"
+              [switchable]="true"
+              [enabled]="cards.featureEnabled.practice"
+              (enabledToggled)="cards.setFeatureEnabled('practice', $event)"
+              switchId="practice-input"
+              [switchLabel]="'RE_PRACTICE' | translate"
+              [switchLocked]="!isEditMode"
+              titleKey="RE_PRACTICE_FORMAT_HEADER"
+              headingLevel="h1"
+              [(expanded)]="sectionsExpanded.practice_format"
+              (toggle)="toggleSection('practice_format', $event)"
+            >
+              <app-race-practice-format
+                [race]="editingRace"
                 [locked]="!isEditMode"
-                sectionId="practice-format-section"
-                variant="card"
-                icon="timer"
-                [summary]="cards.summaries.practiceFormat"
-                titleKey="RE_PRACTICE_FORMAT_HEADER"
-                headingLevel="h1"
-                [(expanded)]="sectionsExpanded.practice_format"
-                (toggle)="toggleSection('practice_format', $event)"
-              >
-                <app-race-practice-format
-                  [race]="editingRace"
-                  [locked]="!isEditMode"
-                  [rotationAssets]="customRotationAssets"
-                  (changed)="onRotationTypeChange()"
-                ></app-race-practice-format>
-              </app-editor-section>
-            }
+                [rotationAssets]="customRotationAssets"
+                (changed)="onRotationTypeChange()"
+              ></app-race-practice-format>
+            </app-editor-section>
 
             <!-- Heats Section -->
             <app-editor-section
@@ -4602,8 +4586,10 @@
                         <app-custom-select
                           id="tech-flags-best-lap-level-select"
                           data-testid="tech-flags-best-lap-level-select"
-                          [ngModel]="techFlagsBestLapLevel"
-                          (ngModelChange)="setTechFlagsBestLapLevel($event)"
+                          [ngModel]="cards.techFlagsBestLapLevel"
+                          (ngModelChange)="
+                            cards.setTechFlagsBestLapLevel($event)
+                          "
                           [disabled]="
                             !isEditMode ||
                             !editingRace.tech_flag_options.best_lap_enabled
@@ -4647,8 +4633,8 @@
                           [disabled]="
                             !isEditMode ||
                             !editingRace.tech_flag_options.best_lap_enabled ||
-                            (techFlagsBestLapLevel !== 'percent' &&
-                              techFlagsBestLapLevel !== 'seconds')
+                            (cards.techFlagsBestLapLevel !== 'percent' &&
+                              cards.techFlagsBestLapLevel !== 'seconds')
                           "
                         />
                       </div>

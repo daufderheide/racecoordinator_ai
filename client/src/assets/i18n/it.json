@@ -5353,5 +5353,6 @@
   "RE_PF_SUM_ROUNDS": "{{count}}× su tutte le corsie, {{time}} ciascuna",
   "RE_PF_SUM_KEEP_GOING": "Sessioni da {{time}} finché non fermi",
   "RE_PF_SUM_LAPS": "Finisce a giri",
-  "RE_HELP_EXPANDER_PRACTICE_FORMAT_CONTENT": "Visibile quando Practice è attivo. Le prove libere sono una sola sessione, finché non la fermi o per un tempo fisso, e non richiedono piloti. Nelle sessioni per piloti, quelli scelti fanno a turno, con una pausa in mezzo."
+  "RE_PF_SUM_OFF": "si svolge come una gara normale",
+  "RE_HELP_EXPANDER_PRACTICE_FORMAT_CONTENT": "Attiva Practice per svolgere prove non valide per la classifica invece di una gara. Le prove libere sono una sola sessione, finché non la fermi o per un tempo fisso, e non richiedono piloti. Nelle sessioni per piloti, quelli scelti fanno a turno, con una pausa in mezzo."
 }

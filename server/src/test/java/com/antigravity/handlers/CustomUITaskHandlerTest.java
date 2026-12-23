@@ -862,4 +862,54 @@ public class CustomUITaskHandlerTest {
     CustomUI duplicated = (CustomUI) dupCaptor.getValue();
     assertNotNull(duplicated.getDriverAudioOverrides().get("best_lap"));
   }
+
+  @Test
+  public void testEnsureDefaultCustomUIs_UpgradesUncustomizedPracticeAndPreservesCustom() {
+    SqliteRepository<CustomUI> repo =
+        new SqliteRepository<>(databaseContext, "custom_uis", CustomUI.class);
+    repo.drop();
+
+    String oldGrid = CustomUI.loadResourceLayout("/defaults/legacy_grid_practice_ui_layout.json");
+    repo.save(
+        new CustomUI(
+            CustomUI.PRACTICE_UI_NAME,
+            true,
+            oldGrid,
+            "[\"laneNumber\",\"lastLapTime\",\"bestLapTime\",\"lastLaps\",\"lapCount\"]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            CustomUI.PRACTICE_UI_ID,
+            null));
+
+    handler.ensureDefaultCustomUIs();
+
+    CustomUI upgraded = repo.findByEntityId(CustomUI.PRACTICE_UI_ID);
+    assertNotNull(upgraded);
+    assertEquals(CustomUI.createPractice().getLayoutJson(), upgraded.getLayoutJson());
+    assertEquals(CustomUI.createPractice().getColumnLayoutsJson(), upgraded.getColumnLayoutsJson());
+
+    repo.drop();
+    String customGrid = oldGrid.replace("\"timeFontSize\":90", "\"timeFontSize\":72");
+    repo.save(
+        new CustomUI(
+            CustomUI.PRACTICE_UI_NAME,
+            true,
+            customGrid,
+            "[\"laneNumber\",\"lastLapTime\",\"bestLapTime\",\"lastLaps\",\"lapCount\"]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            CustomUI.PRACTICE_UI_ID,
+            null));
+
+    handler.ensureDefaultCustomUIs();
+
+    CustomUI preserved = repo.findByEntityId(CustomUI.PRACTICE_UI_ID);
+    assertNotNull(preserved);
+    assertTrue(preserved.getLayoutJson().contains("\"timeFontSize\":72"));
+    assertFalse(preserved.getLayoutJson().contains("\"widgetType\":\"clock\""));
+  }
 }

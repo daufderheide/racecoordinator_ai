@@ -5353,5 +5353,6 @@
   "RE_PF_SUM_ROUNDS": "{{count}}× through all lanes, {{time}} each",
   "RE_PF_SUM_KEEP_GOING": "Sessions of {{time}} until you stop",
   "RE_PF_SUM_LAPS": "Ends on laps",
-  "RE_HELP_EXPANDER_PRACTICE_FORMAT_CONTENT": "Shown when Practice is on. Free practice is one session, until you stop it or for a set time, and needs no drivers. Driver sessions let the drivers you pick take turns, with a break in between."
+  "RE_PF_SUM_OFF": "runs as a regular race",
+  "RE_HELP_EXPANDER_PRACTICE_FORMAT_CONTENT": "Turn on Practice to run unranked practice instead of a scored race. Free practice is one session, until you stop it or for a set time, and needs no drivers. Driver sessions let the drivers you pick take turns, with a break in between."
 }

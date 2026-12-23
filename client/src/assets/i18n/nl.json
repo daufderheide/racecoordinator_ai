@@ -5353,5 +5353,6 @@
   "RE_PF_SUM_ROUNDS": "{{count}}× over alle banen, steeds {{time}}",
   "RE_PF_SUM_KEEP_GOING": "Sessies van {{time}} tot je stopt",
   "RE_PF_SUM_LAPS": "Eindigt op ronden",
-  "RE_HELP_EXPANDER_PRACTICE_FORMAT_CONTENT": "Zichtbaar als Practice aan staat. Vrije training is één sessie, tot je stopt of voor een vaste tijd, en heeft geen coureurs nodig. Bij sessies met coureurs rijden de gekozen coureurs om de beurt, met een pauze ertussen."
+  "RE_PF_SUM_OFF": "loopt als een normale race",
+  "RE_HELP_EXPANDER_PRACTICE_FORMAT_CONTENT": "Schakel Practice in om een ongerangschikte training te rijden in plaats van een race. Vrije training is één sessie, tot je stopt of voor een vaste tijd, en heeft geen coureurs nodig. Bij sessies met coureurs rijden de gekozen coureurs om de beurt, met een pauze ertussen."
 }

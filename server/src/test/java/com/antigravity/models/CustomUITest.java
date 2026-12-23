@@ -65,6 +65,8 @@ public class CustomUITest {
     assertEquals(CustomUI.PRACTICE_UI_NAME, practiceUi.getName());
     assertEquals(CustomUI.PRACTICE_UI_ID, practiceUi.getEntityId());
     assertTrue(practiceUi.getLayoutJson().contains("\"widgetType\":\"lane-column\""));
+    assertTrue(practiceUi.getLayoutJson().contains("\"widgetType\":\"clock\""));
+    assertTrue(practiceUi.getLayoutJson().contains("\"columnKey\":\"driver.nickname\""));
     assertFalse(practiceUi.getLayoutJson().contains("\"widgetType\":\"lane-view\""));
     assertFalse(CustomUI.hasLaneView(practiceUi.getLayoutJson()));
     assertTrue(practiceUi.getLayoutJson().contains("\"highlightLapStyle\":\"shimmer\""));
@@ -919,5 +921,54 @@ public class CustomUITest {
     assertFalse(upgraded.contains("w-sr-races"));
     assertTrue(upgraded.contains("season-summary-header"));
     assertTrue(upgraded.contains("\"dynamicHeight\":true"));
+  }
+
+  @Test
+  public void testEnsurePracticeLayoutUpdatedUpgradesUncustomizedAndPreservesCustom() {
+    assertNull(CustomUI.ensurePracticeLayoutUpdated(null));
+    assertEquals("", CustomUI.ensurePracticeLayoutUpdated(""));
+    assertEquals("not json", CustomUI.ensurePracticeLayoutUpdated("not json"));
+
+    // Current factory practice layout stays untouched
+    String currentFactory = CustomUI.createPractice().getLayoutJson();
+    assertEquals(currentFactory, CustomUI.ensurePracticeLayoutUpdated(currentFactory));
+
+    // Uncustomized prior 31-widget factory grid upgrades cleanly
+    String oldGrid = CustomUI.loadResourceLayout("/defaults/legacy_grid_practice_ui_layout.json");
+    assertEquals(currentFactory, CustomUI.ensurePracticeLayoutUpdated(oldGrid));
+
+    // Variant from earlier factory commits (timeFontSize:100, pre-drift insets) also upgrades
+    String olderGridVariant =
+        oldGrid
+            .replace("\"timeFontSize\":90", "\"timeFontSize\":100")
+            .replace("\"insets\":{\"bottom-center\":\"driftIndicator\"},", "");
+    assertEquals(currentFactory, CustomUI.ensurePracticeLayoutUpdated(olderGridVariant));
+
+    // Uncustomized legacy lane-view practice layout upgrades when columns are default
+    String legacyLaneView = CustomUI.loadResourceLayout("/defaults/legacy_practice_ui_layout.json");
+    assertEquals(
+        currentFactory,
+        CustomUI.ensurePracticeLayoutUpdated(
+            legacyLaneView,
+            "[\"laneNumber\",\"lastLapTime\",\"bestLapTime\",\"lastLaps\",\"lapCount\"]"));
+
+    // Preserved legacy heat view stays untouched
+    String preservedLegacy =
+        legacyLaneView.replaceFirst("\\{", "{\"preserveLegacyHeatView\":true,");
+    assertEquals(preservedLegacy, CustomUI.ensurePracticeLayoutUpdated(preservedLegacy));
+
+    // Customized columns on legacy lane-view stay untouched
+    assertEquals(
+        legacyLaneView,
+        CustomUI.ensurePracticeLayoutUpdated(legacyLaneView, "[\"driver.nickname\",\"lapCount\"]"));
+
+    // Customized prior 31-widget grid stays untouched (e.g. timer font size edited by user)
+    String customizedGrid = oldGrid.replace("\"timeFontSize\":90", "\"timeFontSize\":72");
+    assertEquals(customizedGrid, CustomUI.ensurePracticeLayoutUpdated(customizedGrid));
+
+    // Customized countdown glow setting stays untouched
+    String customizedCountdown =
+        oldGrid.replace("\"glowGreenOverlap\":25", "\"glowGreenOverlap\":55");
+    assertEquals(customizedCountdown, CustomUI.ensurePracticeLayoutUpdated(customizedCountdown));
   }
 }

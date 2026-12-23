@@ -2735,7 +2735,7 @@ describe("RaceEditorComponent", () => {
   describe("Guided Help", () => {
     it("should return complete guided help steps in expected order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(19);
+      expect(steps.length).toBe(20);
       expect(steps[0].title).toBe("RE_HELP_WELCOME_TITLE");
       expect(steps[1].selector).toBe("#editor-object-nav");
       expect(steps[2].selector).toBe("#edit-track-btn");
@@ -2743,24 +2743,26 @@ describe("RaceEditorComponent", () => {
       expect(steps[2].highlightSelector).toBe(".toolbar-container");
       expect(steps[3].selector).toBe("#race-config-panel");
       expect(steps[4].selector).toBe("#general-section");
-      expect(steps[5].selector).toBe("#heats-section");
-      expect(steps[10].selector).toBe("#scoring-section");
-      expect(steps[11].selector).toBe("#points-scoring-section");
-      expect(steps[6].selector).toBe("#group-section");
-      expect(steps[9].selector).toBe("#start-method-section");
-      expect(steps[7].selector).toBe("#team-options-section");
-      expect(steps[8].selector).toBe("#crash-and-learn-section");
-      expect(steps[15].selector).toBe("#media-images-section");
-      expect(steps[16].selector).toBe("#media-audio-section");
-      expect(steps[17].selector).toBe("#media-driver-audio-section");
-      expect(steps[18].selector).toBe("#tech-flags-section");
-      expect(steps[13].selector).toBe("#analog-fuel-section");
-      expect(steps[14].selector).toBe("#digital-fuel-outer-section");
-      expect(steps[12].selector).toBe("#season-points-section");
+      expect(steps[5].selector).toBe("#practice-format-section");
+      expect(steps[6].selector).toBe("#heats-section");
+      expect(steps[11].selector).toBe("#scoring-section");
+      expect(steps[12].selector).toBe("#points-scoring-section");
+      expect(steps[7].selector).toBe("#group-section");
+      expect(steps[10].selector).toBe("#start-method-section");
+      expect(steps[8].selector).toBe("#team-options-section");
+      expect(steps[9].selector).toBe("#crash-and-learn-section");
+      expect(steps[16].selector).toBe("#media-images-section");
+      expect(steps[17].selector).toBe("#media-audio-section");
+      expect(steps[18].selector).toBe("#media-driver-audio-section");
+      expect(steps[19].selector).toBe("#tech-flags-section");
+      expect(steps[14].selector).toBe("#analog-fuel-section");
+      expect(steps[15].selector).toBe("#digital-fuel-outer-section");
+      expect(steps[13].selector).toBe("#season-points-section");
     });
 
     it("should expand corresponding sections when executing onEnter hooks", () => {
       component.sectionsExpanded.general = false;
+      component.sectionsExpanded.practice_format = false;
       component.sectionsExpanded.start_method = false;
       component.sectionsExpanded.scoring = false;
       component.sectionsExpanded.points_scoring = false;
@@ -2781,45 +2783,48 @@ describe("RaceEditorComponent", () => {
       expect(component.sectionsExpanded.general).toBeTrue();
 
       steps[5].onEnter!();
-      expect(component.sectionsExpanded.heats).toBeTrue();
-
-      steps[10].onEnter!();
-      expect(component.sectionsExpanded.scoring).toBeTrue();
-
-      steps[11].onEnter!();
-      expect(component.sectionsExpanded.points_scoring).toBeTrue();
+      expect(component.sectionsExpanded.practice_format).toBeTrue();
 
       steps[6].onEnter!();
-      expect(component.sectionsExpanded.groups).toBeTrue();
+      expect(component.sectionsExpanded.heats).toBeTrue();
 
-      steps[9].onEnter!();
-      expect(component.sectionsExpanded.start_method).toBeTrue();
-
-      steps[7].onEnter!();
-      expect(component.sectionsExpanded.team).toBeTrue();
-
-      steps[8].onEnter!();
-      expect(component.sectionsExpanded.crash_and_learn).toBeTrue();
-
-      steps[15].onEnter!();
-      expect(component.sectionsExpanded.media_images).toBeTrue();
-
-      steps[16].onEnter!();
-      expect(component.sectionsExpanded.media_audio).toBeTrue();
-
-      steps[17].onEnter!();
-      expect(component.sectionsExpanded.media_driver_audio).toBeTrue();
-
-      steps[18].onEnter!();
-      expect(component.sectionsExpanded.tech_flags).toBeTrue();
-
-      steps[13].onEnter!();
-      expect(component.sectionsExpanded.fuel_analog).toBeTrue();
-
-      steps[14].onEnter!();
-      expect(component.sectionsExpanded.fuel_digital).toBeTrue();
+      steps[11].onEnter!();
+      expect(component.sectionsExpanded.scoring).toBeTrue();
 
       steps[12].onEnter!();
+      expect(component.sectionsExpanded.points_scoring).toBeTrue();
+
+      steps[7].onEnter!();
+      expect(component.sectionsExpanded.groups).toBeTrue();
+
+      steps[10].onEnter!();
+      expect(component.sectionsExpanded.start_method).toBeTrue();
+
+      steps[8].onEnter!();
+      expect(component.sectionsExpanded.team).toBeTrue();
+
+      steps[9].onEnter!();
+      expect(component.sectionsExpanded.crash_and_learn).toBeTrue();
+
+      steps[16].onEnter!();
+      expect(component.sectionsExpanded.media_images).toBeTrue();
+
+      steps[17].onEnter!();
+      expect(component.sectionsExpanded.media_audio).toBeTrue();
+
+      steps[18].onEnter!();
+      expect(component.sectionsExpanded.media_driver_audio).toBeTrue();
+
+      steps[19].onEnter!();
+      expect(component.sectionsExpanded.tech_flags).toBeTrue();
+
+      steps[14].onEnter!();
+      expect(component.sectionsExpanded.fuel_analog).toBeTrue();
+
+      steps[15].onEnter!();
+      expect(component.sectionsExpanded.fuel_digital).toBeTrue();
+
+      steps[13].onEnter!();
       expect(component.sectionsExpanded.season_points).toBeTrue();
     });
 
@@ -2830,17 +2835,18 @@ describe("RaceEditorComponent", () => {
       const calledSteps = (
         helpService.startGuide as jasmine.Spy
       ).calls.mostRecent().args[0];
-      expect(calledSteps.length).toBe(19);
+      expect(calledSteps.length).toBe(20);
       expect(calledSteps[0].title).toBe("RE_HELP_WELCOME_TITLE");
       expect(calledSteps[1].selector).toBe("#editor-object-nav");
       expect(calledSteps[2].selector).toBe("#edit-track-btn");
       expect(calledSteps[3].selector).toBe("#race-config-panel");
       expect(calledSteps[4].selector).toBe("#general-section");
-      expect(calledSteps[11].selector).toBe("#points-scoring-section");
-      expect(calledSteps[8].selector).toBe("#crash-and-learn-section");
-      expect(calledSteps[17].selector).toBe("#media-driver-audio-section");
-      expect(calledSteps[18].selector).toBe("#tech-flags-section");
-      expect(calledSteps[12].selector).toBe("#season-points-section");
+      expect(calledSteps[5].selector).toBe("#practice-format-section");
+      expect(calledSteps[12].selector).toBe("#points-scoring-section");
+      expect(calledSteps[9].selector).toBe("#crash-and-learn-section");
+      expect(calledSteps[18].selector).toBe("#media-driver-audio-section");
+      expect(calledSteps[19].selector).toBe("#tech-flags-section");
+      expect(calledSteps[13].selector).toBe("#season-points-section");
     });
 
     it("should verify that all guide step DOM targets exist in the component DOM", () => {
@@ -3469,10 +3475,17 @@ describe("RaceEditorComponent", () => {
       expect(Object.keys(summaries).length).toBe(13);
     });
 
-    it("has the Practice Format card only for a practice (#471)", () => {
+    it("keeps the Practice Format card switchable on its expander like Groups and Fuel (#471)", () => {
+      fixture.detectChanges();
       component.isLoading = false;
+      component.isEditMode = true;
       const card = () =>
         fixture.nativeElement.querySelector("#practice-format-section");
+      const sw = () =>
+        fixture.nativeElement.querySelector(
+          "#practice-input",
+        ) as HTMLButtonElement | null;
+      const body = () => card()?.querySelector("app-race-practice-format");
       const inMenu = () =>
         component.raceNavGroups.some((g) =>
           g.items.some((i) => i.id === "practice-format-section"),
@@ -3483,15 +3496,26 @@ describe("RaceEditorComponent", () => {
           .some((s) => s.targetId === "practice-format-section");
       component.onPracticeChange(false);
       fixture.detectChanges();
-      expect([!!card(), inMenu(), inTour()]).toEqual([false, false, false]);
-
-      component.onPracticeChange(true);
-      fixture.detectChanges();
       expect([!!card(), inMenu(), inTour()]).toEqual([true, true, true]);
+      expect(sw()?.getAttribute("aria-checked")).toBe("false");
+      expect(body()).toBeFalsy();
+      expect(cards().navItemStates["practice-format-section"]).toBeFalse();
+
+      sw()!.click();
+      fixture.detectChanges();
+      expect(component.editingRace.practice).toBeTrue();
+      expect(component.editingRace.exclude_from_rankings).toBeTrue();
+      expect(sw()?.getAttribute("aria-checked")).toBe("true");
+      expect(body()).toBeTruthy();
+      expect(cards().navItemStates["practice-format-section"]).toBeTrue();
 
       component.editingRace.heat_times_through = 0;
-      component.onPracticeChange(false);
+      sw()!.click();
+      fixture.detectChanges();
+      expect(component.editingRace.practice).toBeFalse();
+      expect(component.editingRace.exclude_from_rankings).toBeFalse();
       expect(component.editingRace.heat_times_through).toBe(1);
+      expect(body()).toBeFalsy();
     });
 
     it("greys out what Practice Format sets, with a note why (#471)", async () => {
@@ -3768,6 +3792,7 @@ describe("RaceEditorComponent", () => {
       expect([...ids].sort()).toEqual(
         [
           "general-section",
+          "practice-format-section",
           "heats-section",
           "scoring-section",
           "points-scoring-section",
@@ -4574,17 +4599,17 @@ describe("RaceEditorComponent", () => {
         fixture.detectChanges();
 
         expect(component.isEditMode).toBeTrue();
-        const practiceCb = fixture.nativeElement.querySelector(
-          "input.practice-input",
-        ) as HTMLInputElement;
+        const practiceSwitch = fixture.nativeElement.querySelector(
+          "button#practice-input[role='switch']",
+        ) as HTMLButtonElement;
         const driftCb = fixture.nativeElement.querySelector(
           "input.adjust-drift-laps-input",
         ) as HTMLInputElement;
         const reverseCb = fixture.nativeElement.querySelector(
           "input.reverse-heats-input",
         ) as HTMLInputElement;
-        expect(practiceCb).toBeTruthy();
-        expect(practiceCb.disabled).toBeFalse();
+        expect(practiceSwitch).toBeTruthy();
+        expect(practiceSwitch.disabled).toBeFalse();
         expect(driftCb).toBeTruthy();
         expect(driftCb.disabled).toBeFalse();
         const driftLabel = fixture.nativeElement.querySelector(
@@ -4837,11 +4862,7 @@ describe("RaceEditorComponent", () => {
 
         // Switches sharing a horizontal row must align both their centers and bottom dotted lines.
         expectHorizontallyAlignedSwitches(
-          [
-            "#practice-input",
-            "#use-for-rankings-input",
-            "#adjust-drift-laps-input",
-          ],
+          ["#use-for-rankings-input", "#adjust-drift-laps-input"],
           "General Options",
         );
         expectHorizontallyAlignedSwitches(

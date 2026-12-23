@@ -125,7 +125,10 @@ export class RaceEditorPracticeHelper {
     t: TranslationService,
     rotationAssets: any[] = [],
   ): string {
-    if (!race?.practice) return "";
+    if (!race) return "";
+    if (!race.practice) {
+      return `${t.translate("RE_SUM_OFF")} · ${t.translate("RE_PF_SUM_OFF")}`;
+    }
     const format = this.format(race, rotationAssets);
     if (format === "laps") return t.translate("RE_PF_SUM_LAPS");
     const time = this.clock(this.seconds(race));

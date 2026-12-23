@@ -5353,5 +5353,6 @@
   "RE_PF_SUM_ROUNDS": "{{count}}× por todas as pistas, {{time}} cada",
   "RE_PF_SUM_KEEP_GOING": "Sessões de {{time}} até você parar",
   "RE_PF_SUM_LAPS": "Termina por voltas",
-  "RE_HELP_EXPANDER_PRACTICE_FORMAT_CONTENT": "Visível quando Practice está ligado. O treino livre é uma única sessão, até você parar ou por um tempo fixo, e não precisa de pilotos. Nas sessões por pilotos, os escolhidos se revezam, com uma pausa entre elas."
+  "RE_PF_SUM_OFF": "funciona como uma corrida normal",
+  "RE_HELP_EXPANDER_PRACTICE_FORMAT_CONTENT": "Ligue Practice para realizar um treino não pontuado em vez de uma corrida. O treino livre é uma única sessão, até você parar ou por um tempo fixo, e não precisa de pilotos. Nas sessões por pilotos, os escolhidos se revezam, com uma pausa entre elas."
 }

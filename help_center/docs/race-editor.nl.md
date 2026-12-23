@@ -194,7 +194,7 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ## Trainingsvorm {: #practice-format }
 
-Zichtbaar als **Practice** aan staat bij Algemeen. Kies hoe de training loopt:
+Schakel **Practice** in met de schakelaar in de kop van de sectie en kies hoe de training loopt:
 
 - **Vrije training**: Eén sessie. Geen coureurs nodig: iedereen kan op elke baan.
     - **Doorgaan tot ik stop**: Zet dit uit om de sessie na een vaste tijd te laten eindigen.

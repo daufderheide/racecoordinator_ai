@@ -136,6 +136,9 @@ describe("RaceEditorPracticeHelper", () => {
         t,
       ),
     ).toBe("RE_PF_SUM_ROUNDS 2 1:30");
-    expect(Practice.summary(race({ practice: false }), t)).toBe("");
+    expect(Practice.summary(race({ practice: false }), t)).toBe(
+      "RE_SUM_OFF · RE_PF_SUM_OFF",
+    );
+    expect(Practice.summary(null, t)).toBe("");
   });
 });

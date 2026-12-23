@@ -22,7 +22,23 @@ describe("RaceEditorCardsHelper", () => {
   });
 
   it("switches a feature, unless the race has no options for it", () => {
-    const race: any = { group_options: { enabled: false } };
+    const race: any = {
+      practice: false,
+      exclude_from_rankings: false,
+      heat_times_through: 0,
+      group_options: { enabled: false },
+    };
+    expect(
+      RaceEditorCardsHelper.setFeatureEnabled(race, "practice", true),
+    ).toBeTrue();
+    expect(race.practice).toBeTrue();
+    expect(race.exclude_from_rankings).toBeTrue();
+    expect(
+      RaceEditorCardsHelper.setFeatureEnabled(race, "practice", false),
+    ).toBeTrue();
+    expect(race.practice).toBeFalse();
+    expect(race.exclude_from_rankings).toBeFalse();
+    expect(race.heat_times_through).toBe(1);
     expect(
       RaceEditorCardsHelper.setFeatureEnabled(race, "groups", true),
     ).toBeTrue();
@@ -48,15 +64,17 @@ describe("RaceEditorCardsHelper", () => {
 
   it("maps the features to the menu's sections", () => {
     const states = RaceEditorCardsHelper.navItemStates({
+      practice: false,
       groups: true,
       cnl: false,
       analogFuel: true,
       digitalFuel: false,
       techFlags: false,
     });
+    expect(states["practice-format-section"]).toBeFalse();
     expect(states["group-section"]).toBeTrue();
     expect(states["crash-and-learn-section"]).toBeFalse();
-    expect(Object.keys(states).length).toBe(5);
+    expect(Object.keys(states).length).toBe(6);
   });
 });
 
@@ -104,5 +122,16 @@ describe("RaceEditorCards", () => {
     const cards = new RaceEditorCards(host());
     cards.onNavCollapsedChange(true);
     expect(RaceEditorUiHelper.saveFolded).toHaveBeenCalledWith("nav", true);
+  });
+
+  it("tracks and applies tech flags best lap preset levels", () => {
+    const h = host();
+    h.editingRace.tech_flag_options = { best_lap_margin: 0.05 };
+    const cards = new RaceEditorCards(h);
+    expect(cards.techFlagsBestLapLevel).toBeDefined();
+    cards.setTechFlagsBestLapLevel("percent");
+    expect(cards.techFlagsBestLapCustom).toBeTrue();
+    expect(cards.techFlagsBestLapLevel).toBe("percent");
+    expect(h.captureState).toHaveBeenCalled();
   });
 });

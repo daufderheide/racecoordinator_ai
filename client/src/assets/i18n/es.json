@@ -5353,5 +5353,6 @@
   "RE_PF_SUM_ROUNDS": "{{count}}× por todos los carriles, {{time}} cada uno",
   "RE_PF_SUM_KEEP_GOING": "Sesiones de {{time}} hasta que pares",
   "RE_PF_SUM_LAPS": "Termina por vueltas",
-  "RE_HELP_EXPANDER_PRACTICE_FORMAT_CONTENT": "Visible cuando Practice está activada. La práctica libre es una sola sesión, hasta que pares o durante un tiempo fijo, y no necesita pilotos. En las sesiones por pilotos, los elegidos se turnan, con un descanso entre ellas."
+  "RE_PF_SUM_OFF": "funciona como una carrera normal",
+  "RE_HELP_EXPANDER_PRACTICE_FORMAT_CONTENT": "Activa Practice para realizar una práctica no puntuable en lugar de una carrera. La práctica libre es una sola sesión, hasta que pares o durante un tiempo fijo, y no necesita pilotos. En las sesiones por pilotos, los elegidos se turnan, con un descanso entre ellas."
 }
