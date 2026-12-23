@@ -76,6 +76,7 @@ export class DataRaceControlHelper {
     groupOptions: any = null,
     stepUp: number = 0,
     practice: boolean = false,
+    openPractice: boolean = false,
   ): Observable<any> {
     return this.http.post<any>(`${this.getBaseUrl()}/api/heats/preview`, {
       trackId,
@@ -90,6 +91,7 @@ export class DataRaceControlHelper {
       groupOptions,
       stepUp,
       practice,
+      openPractice,
     });
   }
 

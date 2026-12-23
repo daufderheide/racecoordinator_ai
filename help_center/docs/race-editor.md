@@ -192,20 +192,23 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ## Practice Format {: #practice-format }
 
-Turn on **Practice** using the toggle switch in the section header to configure how the practice runs:
+Turn on **Practice** with the switch in the section header, then pick one of the two:
 
-- **Free practice**: One session. No drivers needed: anyone can go on any lane.
-    - **Keep going until I stop it**: Turn it off to end the session after a set time.
-- **Driver sessions**: Several sessions with a pause in between. The drivers you pick take turns.
-    - **Session time** and **Number of sessions**. Turn on **No limit** and sessions keep coming until you stop the practice.
-    - **Drivers change lanes**: On: everyone drives every lane. Off: drivers keep their lane; with more drivers than lanes, the drivers with the fewest sessions drive the next one.
-    - **Pause between sessions**: after a session, Auto-Advance gets the next one ready and Auto-Start starts it. Set one to 0 and it waits for your click.
+- **Open practice**: Anyone can drive. It runs until you stop it.
+- **Take turns**: Every driver you pick gets a turn.
+    - **Time per heat**
+    - **Each driver drives**
+        - **One lane**: One turn is one heat. 20 drivers on 4 lanes = 5 heats.
+        - **Every lane**: One turn is every lane once. 20 drivers on 4 lanes = 20 heats.
+    - **How many times**: 1 = everyone gets one turn. 2 = everyone gets two turns.
+    - **Repeat until I stop it**: The turns start again each time.
+    - **Pause between heats**: The next heat starts by itself after this many seconds, and so does the first one. 0 = you start each heat yourself.
 
-Practice Format uses the same settings as the Heats and Scoring cards. For a free practice or driver sessions, those cards show them greyed out with a note: the lane rotation, Heat Times Through and the time are set here, and for driver sessions also Auto-Start and Auto-Advance. A practice that ends on laps (an older race) uses the Heats and Scoring cards as usual; there **Heat Times Through** 0 means unlimited.
-
-You can start a practice without drivers. Lanes without one are called Lane 1, Lane 2 and so on, and they count laps. Click a lane number on the race screen to put a driver on it; during a break the change is for the next session.
+Every lane counts laps. On the race screen, click the name above a lane to choose its driver. Open practice does not use the drivers you picked on Race Day Setup. Lanes without a driver are called Lane 1, Lane 2 and so on.
 
 Every lane beeps, also without a driver. Choose the sounds under Driver Audio Overrides.
+
+Practice Format fills in settings of the Heats and Scoring cards. Those are greyed out there. A practice that ends after a number of laps uses the Heats and Scoring cards as usual. There, **Heat Times Through** 0 repeats the heats until you stop.
 
 ---
 

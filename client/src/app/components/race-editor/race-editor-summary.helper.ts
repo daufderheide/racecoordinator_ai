@@ -25,7 +25,6 @@ export interface RaceEditorSummaryContext {
   layoutName?: string;
   heatCount: number;
   hasDigitalFuel: boolean;
-  rotationAssets?: any[];
 }
 
 const SEP = " · ";
@@ -119,11 +118,7 @@ export class RaceEditorSummaryHelper {
     const l = new Lines(ts);
     const summaries: RaceEditorSummaries = {
       ...this.race(race, ctx, l),
-      practiceFormat: RaceEditorPracticeHelper.summary(
-        race,
-        ts,
-        ctx.rotationAssets,
-      ),
+      practiceFormat: RaceEditorPracticeHelper.summary(race, ts),
       ...this.startAndScoring(race, l),
       ...this.points(race, l),
       ...this.fuel(race, ctx, l),

@@ -194,21 +194,23 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ## Formato de práctica {: #practice-format }
 
-Activa **Practice** con el interruptor en la cabecera de la sección y elige cómo funciona:
+Activa **Practice** con el interruptor en el encabezado de la sección y elige una de las dos opciones:
 
-- **Práctica libre**: Una sesión. No hacen falta pilotos: cualquiera puede usar cualquier carril.
-    - **Seguir hasta que yo pare**: Desactívalo para que la sesión termine tras un tiempo fijo.
-- **Sesiones por pilotos**: Varias sesiones con un descanso entre ellas. Los pilotos elegidos se turnan.
-    - **Seguir hasta que yo pare**: tras cada descanso empieza una nueva sesión, hasta que termines la carrera. Si no, fijas el número de sesiones.
-    - **Quién corre y cuándo**: Los pilotos ocupan los carriles en el orden de la preparación del día de carrera.
-    - **Los pilotos cambian de carril**: Activado: todos corren en cada carril. Desactivado: los pilotos siguen en su carril y los que esperan se turnan.
-    - **Descanso entre sesiones**: Tiempo de auto-avance (s), Tiempo de auto-inicio (s). Con 0 espera a tu clic.
+- **Práctica abierta**: Cualquiera puede conducir. Sigue hasta que la detengas.
+- **Por turnos**: Cada piloto elegido tiene su turno.
+    - **Tiempo por manga**
+    - **Cada piloto conduce en**
+        - **Un carril**: Un turno es una manga. 20 pilotos en 4 carriles = 5 mangas.
+        - **Todos los carriles**: Un turno es cada carril una vez. 20 pilotos en 4 carriles = 20 mangas.
+    - **Cuántas veces**: 1 = todos tienen un turno. 2 = todos tienen dos turnos.
+    - **Repetir hasta que yo la detenga**: Los turnos vuelven a empezar cada vez.
+    - **Pausa entre mangas**: La siguiente manga empieza sola tras estos segundos, y la primera también. 0 = tú inicias cada manga.
 
-Son los mismos ajustes que en Mangas y Puntuación: un cambio aquí se ve también allí. En una práctica, 0 repeticiones significa ilimitado.
-
-Una práctica puede empezar sin pilotos. Los carriles sin piloto se llaman Lane 1, Lane 2, etc. y cuentan vueltas. Haz clic en un número de carril en la pantalla de carrera para poner un piloto; en un descanso, el cambio vale para la siguiente sesión.
+Cada carril cuenta vueltas. En la pantalla de carrera, haz clic en el nombre encima de un carril para elegir su piloto. La práctica abierta no usa los pilotos elegidos al preparar el día de carrera. Los carriles sin piloto se llaman Lane 1, Lane 2, etc.
 
 Todos los carriles suenan, también sin piloto. Elige los sonidos en Anulaciones de audio del piloto.
+
+El formato de práctica rellena ajustes de las tarjetas Mangas y Puntuación. Allí aparecen en gris. Una práctica que termina tras un número de vueltas usa las tarjetas Mangas y Puntuación como siempre. Allí, **Veces que pasan las mangas** 0 repite las mangas hasta que la detengas.
 
 ---
 

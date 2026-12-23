@@ -403,6 +403,7 @@ describe("RaceEditorComponent", () => {
       jasmine.any(Object),
       0,
       false,
+      false,
     );
     expect(component.generatedHeats.length).toBeGreaterThan(0);
   }));
@@ -428,6 +429,7 @@ describe("RaceEditorComponent", () => {
       jasmine.any(Object),
       0,
       false,
+      false,
     );
 
     component.driverCount = 12;
@@ -446,6 +448,7 @@ describe("RaceEditorComponent", () => {
       false,
       jasmine.any(Object),
       0,
+      false,
       false,
     );
   }));
@@ -2105,6 +2108,7 @@ describe("RaceEditorComponent", () => {
         jasmine.any(Object),
         0,
         false,
+        false,
       );
     }));
   });
@@ -2260,6 +2264,7 @@ describe("RaceEditorComponent", () => {
         jasmine.any(Object),
         jasmine.any(Number),
         false,
+        false,
       );
     }));
 
@@ -2287,6 +2292,7 @@ describe("RaceEditorComponent", () => {
         true, // reverseHeats
         jasmine.any(Object),
         jasmine.any(Number),
+        false,
         false,
       );
     }));
@@ -3533,13 +3539,13 @@ describe("RaceEditorComponent", () => {
       const q = (sel: string) => fixture.nativeElement.querySelector(sel);
       const input = (id: string) => q(id) as HTMLInputElement;
 
-      // Driver sessions: rotation, heats, time and the pause all come from the card.
+      // Take turns: rotation, heats, time and the pause all come from the card.
       race().heat_scoring.finish_method = "Timed";
       race().heat_scoring.finish_value = 600;
       race().heat_rotation_type = "SingleHeat";
       race().heat_times_through = 0;
       await settle();
-      expect(cards().practiceSets).toEqual({ heats: true, breaks: true });
+      expect(cards().practiceSets).toEqual({ heats: true, pause: true });
       expect(q('[data-testid="heats-set-by-practice"]')).toBeTruthy();
       expect(q('[data-testid="auto-set-by-practice"]')).toBeTruthy();
       expect(q('[data-testid="time-set-by-practice"]')).toBeTruthy();
@@ -3547,13 +3553,16 @@ describe("RaceEditorComponent", () => {
       expect(input("#auto-start-time-input").disabled).toBeTrue();
       expect(input("#auto-advance-time-input").disabled).toBeTrue();
       expect(input("#finish-value-input").disabled).toBeTrue();
+      // The card has no warmup, so that stays here.
+      expect(input("#auto-start-warmup-time-input").disabled).toBeFalse();
+      expect(input("#auto-advance-warmup-time-input").disabled).toBeFalse();
       expect(q("#auto-start-time-input").closest(".practice-set")).toBeTruthy();
 
-      // Free practice: one session, so Auto-Start and Auto-Advance stay here.
+      // Open practice: one heat, so Auto-Start and Auto-Advance stay here.
       race().heat_times_through = 1;
       race().heat_scoring.finish_value = 0;
       await settle();
-      expect(cards().practiceSets).toEqual({ heats: true, breaks: false });
+      expect(cards().practiceSets).toEqual({ heats: true, pause: false });
       expect(q('[data-testid="auto-set-by-practice"]')).toBeNull();
       expect(input("#auto-start-time-input").disabled).toBeFalse();
       expect(input("#heat-times-through-input").disabled).toBeTrue();

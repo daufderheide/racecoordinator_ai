@@ -4,6 +4,8 @@ import { DataService } from "@app/data.service";
 import { Track } from "@app/models/track";
 import { LoggerService } from "@app/services/logger.service";
 
+import { RaceEditorPracticeHelper } from "./race-editor-practice.helper";
+
 export interface RaceHeatHost {
   editingRace: any;
   tracks: Track[];
@@ -325,6 +327,8 @@ export class RaceEditorHeatHelper {
         host.editingRace.group_options,
         host.editingRace.step_up || 0,
         !!host.editingRace.practice,
+        !!host.editingRace.practice &&
+          RaceEditorPracticeHelper.format(host.editingRace) === "open",
       )
       .subscribe({
         next: (response) => {

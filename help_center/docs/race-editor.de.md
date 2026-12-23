@@ -194,21 +194,23 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ## Trainingsformat {: #practice-format }
 
-Schalten Sie **Practice** über den Schalter in der Abschnittsleiste ein und wählen Sie, wie das Training läuft:
+Schalten Sie **Practice** mit dem Schalter im Abschnittskopf ein und wählen Sie eine der beiden Optionen:
 
-- **Freies Training**: Eine Sitzung. Keine Fahrer nötig: Jeder kann auf jede Spur.
-    - **Weiter, bis ich stoppe**: Ausschalten, damit die Sitzung nach einer festen Zeit endet.
-- **Fahrersitzungen**: Mehrere Sitzungen mit Pause dazwischen. Die gewählten Fahrer wechseln sich ab.
-    - **Weiter, bis ich stoppe**: nach jeder Pause beginnt eine neue Sitzung, bis Sie das Rennen beenden. Sonst legen Sie die Anzahl der Sitzungen fest.
-    - **Wer fährt wann**: Die Fahrer bekommen die Spuren in der Reihenfolge der Renntag-Einrichtung.
-    - **Fahrer wechseln die Spur**: An: Jeder fährt auf jeder Spur. Aus: Fahrer bleiben auf ihrer Spur, wartende Fahrer wechseln sich ab.
-    - **Pause zwischen Sitzungen**: Auto-Weiterzeit (s), Auto-Startzeit (s). Bei 0 wird auf Ihren Klick gewartet.
+- **Freies Fahren**: Jeder kann fahren. Es läuft, bis Sie es stoppen.
+- **Abwechselnd**: Jeder ausgewählte Fahrer kommt an die Reihe.
+    - **Zeit pro Lauf**
+    - **Jeder Fahrer fährt auf**
+        - **Einer Spur**: Einmal ist ein Lauf. 20 Fahrer auf 4 Spuren = 5 Läufe.
+        - **Jeder Spur**: Einmal ist jede Spur einmal. 20 Fahrer auf 4 Spuren = 20 Läufe.
+    - **Wie oft**: 1 = jeder kommt einmal an die Reihe. 2 = jeder kommt zweimal an die Reihe.
+    - **Wiederholen, bis ich stoppe**: Danach beginnt es immer wieder von vorn.
+    - **Pause zwischen den Läufen**: Der nächste Lauf startet nach so vielen Sekunden von selbst, der erste auch. 0 = Sie starten jeden Lauf selbst.
 
-Es sind dieselben Einstellungen wie bei Heats und Wertung: Eine Änderung hier sehen Sie auch dort. In einem Training bedeuten 0 Durchgänge unbegrenzt.
-
-Ein Training kann ohne Fahrer starten. Spuren ohne Fahrer heißen Lane 1, Lane 2 usw. und zählen Runden. Klicken Sie im Rennbildschirm auf eine Spurnummer, um einen Fahrer darauf zu setzen; in der Pause gilt das für die nächste Sitzung.
+Jede Spur zählt Runden. Klicken Sie im Rennbildschirm auf den Namen über einer Spur, um den Fahrer zu wählen. Freies Fahren verwendet die beim Einrichten des Renntags gewählten Fahrer nicht. Spuren ohne Fahrer heißen Lane 1, Lane 2 usw.
 
 Jede Spur gibt Töne, auch ohne Fahrer. Die Töne wählen Sie unter Fahrer-Audio-Überschreibungen.
+
+Das Trainingsformat füllt Einstellungen der Karten Heats und Wertung aus. Dort sind sie ausgegraut. Ein Training, das nach einer Anzahl Runden endet, verwendet die Karten Heats und Wertung wie gewohnt. Dort wiederholt **Anzahl der Durchgänge** 0 die Läufe, bis Sie stoppen.
 
 ---
 

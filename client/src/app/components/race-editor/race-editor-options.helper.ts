@@ -64,40 +64,50 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
 
   // Practice Format (only for a practice)
   {
-    id: "practice-format-free",
+    id: "practice-format-open",
     sectionId: "practice-format-section",
-    labelKey: "RE_PF_FREE",
+    labelKey: "RE_PF_OPEN",
     hintKey: "RE_PRACTICE_FORMAT_HEADER",
     extraKeywords:
-      "unlimited practice, endless practice, never-ending, open practice, practice sessions, until I stop it",
+      "free practice, unlimited practice, endless practice, never-ending, until I stop it",
   },
   {
-    id: "practice-format-sessions",
+    id: "practice-format-turns",
     sectionId: "practice-format-section",
-    labelKey: "RE_PF_SESSIONS",
+    labelKey: "RE_PF_TURNS",
     hintKey: "RE_PRACTICE_FORMAT_HEADER",
-    extraKeywords: "timed practice, session time, session length",
+    extraKeywords:
+      "driver sessions, practice sessions, timed practice, everyone drives",
   },
   {
-    id: "practice-keep-going",
+    id: "practice-heat-time",
     sectionId: "practice-format-section",
-    labelKey: "RE_PF_KEEP_GOING",
+    labelKey: "RE_PF_HEAT_TIME",
     hintKey: "RE_PRACTICE_FORMAT_HEADER",
-    extraKeywords: "unlimited sessions, infinite heats, 0 times through",
+    extraKeywords: "practice time, session time, session length",
   },
   {
-    id: "practice-session-count",
-    sectionId: "practice-format-section",
-    labelKey: "RE_PF_COUNT",
-    hintKey: "RE_PRACTICE_FORMAT_HEADER",
-    extraKeywords: "how many sessions",
-  },
-  {
-    id: "practice-change-lanes",
+    id: "practice-lanes",
     sectionId: "practice-format-section",
     labelKey: "RE_PF_LANES",
     hintKey: "RE_PRACTICE_FORMAT_HEADER",
-    extraKeywords: "rotating practice, rotate lanes, stay on lane",
+    extraKeywords:
+      "rotating practice, rotate lanes, change lanes, stay on lane",
+  },
+  {
+    id: "practice-times",
+    sectionId: "practice-format-section",
+    labelKey: "RE_PF_TIMES",
+    hintKey: "RE_PRACTICE_FORMAT_HEADER",
+    extraKeywords:
+      "repeat, rounds, number of sessions, unlimited, 0 times through",
+  },
+  {
+    id: "practice-pause",
+    sectionId: "practice-format-section",
+    labelKey: "RE_PF_PAUSE",
+    hintKey: "RE_PRACTICE_FORMAT_HEADER",
+    extraKeywords: "break between sessions, auto start, auto advance",
   },
 
   // Heats
