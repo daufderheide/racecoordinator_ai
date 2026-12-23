@@ -8,15 +8,25 @@ Assets sind anpassbare Ressourcen, mit denen das Rennerlebnis personalisiert wir
 
 - **Sounddateien:** Benutzerdefinierte Audioansagen, Startsignale, Zielhörner und Kommentarausschnitte.
 - **Audiosets:** Gruppierte Sammlungen von Audiodateien oder Text-to-Speech (TTS)-Ansagen, die bestimmten Schwellenwerten zugeordnet sind (Zeit in Sekunden, verbleibende Runden oder Kraftstoffprozentsatz).
-- **Bilder:** Fahrzeuggrafiken, Fahrer-Avatare, Flaggen, Sponsorenlogos und Hintergrundbilder.
+- **Bilder:** Fahrzeuggrafiken, Fahrer-Avatare, Flaggen, Sponsorenlogos und Hintergrundbilder. RC AI enthält wehende Flaggen und drei zusätzliche Sätze Startlampen (**Neon**, **Panel**, **Dial**). Sie wählen sie pro Rennen im Renneditor im Bereich für Bilder.
 - **Bilderserien:** Sammlungen aufeinanderfolgender Bilder (z. B. für Kraftstoffanzeigen oder Countdown-Sequenzen).
 - **Benutzerdefinierte Rotationssets:** Benutzerdefinierte Heat-Rotationssets für spezielle Rennformate.
+
+### Orientierung {: #section-menu }
+
+Die linke Spalte enthält von oben nach unten:
+
+- Die Liste **Bibliothek**: **Alle**, **Bilder**, **Bildersets**, **Töne**, **Audio-Sets** und **Benutzerdefinierte Rotationssets**, jeweils mit ihrer Anzahl. Klicken Sie auf einen Eintrag, um nur diesen Typ anzuzeigen. Wie die gespeicherten Listen in den Editoren lässt sie sich auf eine Zeile einklappen.
+- Den Speicherverbrauch der aktiven Datenbank, je Asset-Typ.
+- Die Upload-Zone und die Schaltflächen **Neue Bilderserie**, **Neues Audio-Set** und **Neues benutzerdefiniertes Rotationsset**.
+
+Die Assets des gewählten Typs erscheinen rechts, unter einem Band mit dem Namen des Typs und der Anzahl seiner Assets.
 
 ---
 
 ## Assets hinzufügen {: #adding-assets }
 
-Das linke Bedienfeld des Asset Managers bietet vier Steuerelemente, um neue Assets einzeln oder im Massenupload zur Bibliothek hinzuzufügen:
+Der untere Teil der linken Spalte bietet vier Steuerelemente, um neue Assets einzeln oder im Massenupload zur Bibliothek hinzuzufügen:
 
 1. **Upload-Zone:** Ziehen Sie eine oder mehrere Dateien per Drag & Drop direkt in den gestrichelten Bereich oder klicken Sie darauf, um den Dateibrowser zu öffnen. Sie können mehrere Dateien gleichzeitig hochladen.
    - Unterstützte Bildformate: `.png`, `.jpg`, `.jpeg`, `.svg`, `.gif`, `.webp`.
@@ -29,7 +39,7 @@ Das linke Bedienfeld des Asset Managers bietet vier Steuerelemente, um neue Asse
 
 ## Asset-Bibliothek & Aktionen {: #asset-library }
 
-Das Hauptbedienfeld zeigt alle in der Datenbank gespeicherten Bild- und Audio-Assets.
+Die Bibliothek auf der rechten Seite zeigt die in der Datenbank gespeicherten Bild- und Audio-Assets.
 
 Wenn Sie mit der Maus über eine Asset-Karte fahren, werden Schnellaktionen angezeigt:
 - **Audio-Wiedergabe:** Klicken Sie auf die Wiedergabetaste bei Audiokarten, um Soundeffekte direkt vorzuhören.
@@ -43,17 +53,17 @@ Durch Klicken auf Assets können Sie diese auswählen. Bei ausgewählten Assets 
 
 ## Filter & Layout-Optionen {: #filter-tabs }
 
-Der Asset Manager bietet Filter- und Ansichtssteuerelemente am oberen Rand der Bibliothek:
+Der Asset Manager bietet diese Filter- und Ansichtssteuerelemente:
 
-- **Filter-Reiter:** Schnelles Filtern nach Ressourcentyp (Ihre Registerkartenauswahl wird bei jedem Aufruf automatisch gespeichert und wiederhergestellt):
+- **Liste Bibliothek (linke Spalte):** Schnelles Filtern nach Ressourcentyp (Ihre Auswahl wird bei jedem Aufruf automatisch gespeichert und wiederhergestellt). Jeder Eintrag zeigt, wie viele Assets dieses Typs Sie haben:
   - **Alle:** Zeigt jedes Asset in der Datenbank an.
   - **Bilder:** Zeigt nur einzelne statische Bilddateien an (`.png`, `.jpg`, `.svg` usw.).
   - **Bildersets:** Zeigt mehrstufige Bilderserien und Tankanzeigen an.
-  - **Sounds:** Zeigt einzelne Sounddateien an (`.wav`, `.mp3`, `.ogg`).
-  - **Audiosets:** Zeigt schwellenwertgesteuerte Audiosammlungen an.
+  - **Töne:** Zeigt einzelne Sounddateien an (`.wav`, `.mp3`, `.ogg`).
+  - **Audio-Sets:** Zeigt schwellenwertgesteuerte Audiosammlungen an.
   - **Benutzerdefinierte Rotationssets:** Zeigt benutzerdefinierte Rotationsschemata an.
-- **Layout-Umschalter:** Wechseln Sie zwischen **Listenansicht**, **Kleinen Miniaturansichten**, **Mittleren Miniaturansichten** und **Großen Miniaturansichten**.
-- **Nach Namen filtern:** Echtzeit-Suchfeld zur sofortigen Eingrenzung der Asset-Liste bei der Eingabe.
+- **Layout-Umschalter (oben in der Bibliothek):** Wechseln Sie zwischen **Listenansicht**, **Kleinen Miniaturansichten**, **Mittleren Miniaturansichten** und **Großen Miniaturansichten**.
+- **Nach Namen filtern (oben in der Bibliothek):** Echtzeit-Suchfeld zur sofortigen Eingrenzung der Asset-Liste bei der Eingabe.
 
 ---
 

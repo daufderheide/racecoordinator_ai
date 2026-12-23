@@ -69,6 +69,15 @@ describe("RaceEditorSummaryHelper", () => {
     );
   });
 
+  it("shows infinite heats in the heats summary when infinite_times_through is on", () => {
+    const r: any = race();
+    r.infinite_times_through = true;
+    const s = RaceEditorSummaryHelper.build(r, ctx, ts);
+    expect(s.heats).toBe(
+      "RE_ROTATION_FRIENDLY_ROUND_ROBIN · RE_SUM_INFINITE_HEATS · RE_SUM_AUTO_START(60)",
+    );
+  });
+
   it("says why an optional feature is off", () => {
     const s = RaceEditorSummaryHelper.build(race(), ctx, ts);
     expect(s.groups).toBe("RE_SUM_OFF · RE_SUM_GROUPS_OFF");

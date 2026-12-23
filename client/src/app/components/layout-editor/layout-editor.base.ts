@@ -88,6 +88,7 @@ export abstract class LayoutEditorBase {
   abstract editingLayout: CustomUI | null;
   abstract editingSettings: any;
   abstract isEditMode: boolean;
+  abstract isSaving: boolean;
   isWidgetConfigVisible: boolean = true;
   abstract selectedWidgetId: string | null;
   abstract currentSelectedWidget: any | null;
@@ -608,7 +609,7 @@ export abstract class LayoutEditorBase {
 
   // --- Import & Export ---
   onImportLayout(event: Event): Promise<void> | void {
-    if (this.editingLayout && this.isEditMode) {
+    if (!this.isEditMode && !this.isSaving) {
       return onImportLayout(
         event,
         this.editingLayout,

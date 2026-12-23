@@ -4,31 +4,36 @@
     [id]="'trakmate-editor-' + interfaceIndex()"
   >
     <div class="config-section">
-      <div class="section-header" (click)="toggleSection('trakmate')">
-        <span
-          class="expander-icon"
-          [class.collapsed]="!sectionsExpanded.trakmate"
-          >▼</span
-        >
-        <h1>
-          {{ "TME_HEADER" | translate }}
-        </h1>
-        <div class="spacer"></div>
-        <button
-          class="action-btn danger small"
-          [disabled]="!isEditMode()"
-          (click)="onRemove()"
-          title="{{ 'TME_REMOVE_INTERFACE' | translate }}"
-        >
-          <span class="material-icons">delete</span>
-        </button>
-      </div>
+      @if (!embedded()) {
+        <div class="section-header" (click)="toggleSection('trakmate')">
+          <span
+            class="expander-icon"
+            [class.collapsed]="!sectionsExpanded.trakmate"
+            >▼</span
+          >
+          <h1>
+            {{ "TME_HEADER" | translate }}
+          </h1>
+          <div class="spacer"></div>
+          <button
+            class="action-btn danger small"
+            [disabled]="!isEditMode()"
+            (click)="onRemove()"
+            title="{{ 'TME_REMOVE_INTERFACE' | translate }}"
+          >
+            <span class="material-icons">delete</span>
+          </button>
+        </div>
+      }
 
-      @if (sectionsExpanded.trakmate) {
+      @if (embedded() || sectionsExpanded.trakmate) {
         <div class="section-content">
           <div class="sections-wrapper">
             <!-- Main Configuration Section -->
-            <div class="config-section">
+            <div
+              class="config-section"
+              [id]="'trakmate-main-section-' + interfaceIndex()"
+            >
               <div class="section-header" (click)="toggleSection('main')">
                 <span
                   class="expander-icon"
@@ -161,11 +166,13 @@
                     </div>
 
                     <div class="board-preview">
-                      <img
-                        src="assets/images/trakmate_logo.jpg"
-                        alt="Trakmate"
-                        class="board-image"
-                      />
+                      <div class="hw-art-frame">
+                        <app-hw-art
+                          kind="trackmate"
+                          size="card"
+                          [lights]="laneLights()"
+                        ></app-hw-art>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -173,7 +180,10 @@
             </div>
 
             <!-- Read / Write Section -->
-            <div class="config-section">
+            <div
+              class="config-section"
+              [id]="'trakmate-pins-' + interfaceIndex()"
+            >
               <div class="section-header" (click)="toggleSection('rw')">
                 <span
                   class="expander-icon"

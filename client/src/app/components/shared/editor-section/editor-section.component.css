@@ -3,7 +3,7 @@
   width: 100%;
 }
 
-@import '../shared-editor-layout.css';
+@import "../shared-editor-layout.css";
 
 .header-spacer {
   flex: 1;
@@ -93,6 +93,34 @@
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: #fff;
+}
+
+/* "What is this?" next to a card's title: a tooltip, and a click opens the help popup. */
+.card-help-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #38bdf8;
+  cursor: help;
+}
+
+.card-help-btn:hover,
+.card-help-btn:focus-visible {
+  background: rgba(56, 189, 248, 0.15);
+  color: #fff;
+  outline: none;
+}
+
+.card-help-btn .material-icons {
+  font-size: 20px;
 }
 
 .card-summary {
@@ -199,10 +227,21 @@
 }
 
 .section-card.option-search-highlight {
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.85), 0 0 18px rgba(56, 189, 248, 0.45);
+  box-shadow:
+    0 0 0 2px rgba(56, 189, 248, 0.85),
+    0 0 18px rgba(56, 189, 248, 0.45);
 }
 
 .section-card.option-search-highlight > .section-header.card-header {
   border-color: #38bdf8;
   background: rgba(56, 189, 248, 0.16);
+}
+
+/* Only locks the fields; takes no part in the layout */
+.card-lock {
+  display: contents;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }

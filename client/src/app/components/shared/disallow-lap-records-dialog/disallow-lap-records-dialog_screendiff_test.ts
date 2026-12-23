@@ -2,25 +2,35 @@ import { expect, Page, test } from "@playwright/test";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 async function openDisallowDialog(page: Page) {
-  const manageMenu = page.locator(".config-menu-container .setup-menu-item");
-  await expect(manageMenu).toBeVisible();
-  await manageMenu.click();
+  const setupMenu = page.locator('[data-testid="setup-menu-setup"]');
+  await expect(setupMenu).toBeVisible();
+  await setupMenu.click();
 
-  const historyMenuItem = page.locator("#setup-menu-race-history");
+  const historyMenuItem = page
+    .locator(".setup-menu-dropdown-item")
+    .filter({ hasText: "Race History" });
   await expect(historyMenuItem).toBeVisible();
   await historyMenuItem.click();
 
-  const historyDialog = page.locator(
-    "app-race-history-dialog .race-history-container",
-  );
-  await expect(historyDialog).toBeVisible();
+  // Race History is a page now: pick Daytona (which has ineligible laps in
+  // mockFinishedRaceHistory) in the race list, then Manage Lap Records.
+  await expect(page).toHaveURL(/\/race-history/);
+  const historyPage = page.locator("app-race-history .race-history-page");
+  await expect(historyPage).toBeVisible();
 
-  // Click 'Manage Lap Records' on Daytona (which has ineligible laps in mockFinishedRaceHistory)
-  const editButton = historyDialog
-    .locator(".race-card")
-    .filter({ hasText: "Daytona" })
-    .locator(".btn-edit-laps");
-  await expect(editButton).toBeVisible();
+  const raceItem = historyPage
+    .locator("button.saved-list-item")
+    .filter({ hasText: "Daytona" });
+  await expect(raceItem).toBeVisible();
+  await raceItem.click();
+  await expect(historyPage.locator("#race-history-band")).toContainText(
+    "Daytona",
+  );
+
+  const editButton = historyPage.locator(
+    "#race-history-records-section .btn-edit-laps",
+  );
+  await expect(editButton).toBeEnabled();
   await editButton.click();
 
   const disallowDialog = page.locator(

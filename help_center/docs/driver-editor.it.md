@@ -12,6 +12,19 @@ L'Editor Piloti integra la selezione e la modifica dei piloti in un'interfaccia 
 - **Salvataggio delle modifiche**: Cliccando sull'icona **Fine Modifica** (segno di spunta), le modifiche vengono convalidate, salvate sul server e l'editor torna in modalità sola lettura.
 - **Annullamento delle modifiche**: Se si tenta di lasciare l'editor con modifiche non salvate, viene mostrata una richiesta di conferma. Annullando le modifiche, tutti i campi tornano alla versione salvata in precedenza.
 
+### Orientarsi {: #section-menu }
+
+L'Editor Piloti funziona come l'[Editor di Gara](race-editor.md): il nome del pilota, i piloti salvati e un menu delle sezioni si trovano nella colonna di sinistra, e le impostazioni sono schede sulla destra, in due gruppi:
+
+- **Pilota:** Profilo, Etichette e Sincronizzazione club.
+- **Suoni:** Suoni Giro Personale, Suoni giro di gara, Suoni Miglior Giro Assoluto / Pista e Suoni Eventi.
+
+Ogni scheda mostra un riepilogo di una riga nell'intestazione, ad esempio quanti dei suoi suoni sono attivi ("3 su 5 attivi"). Fai clic sull'intestazione di una scheda per aprirla o chiuderla. Fai clic su una sezione del menu per aprirla e andarci; la casella **Trova una sezione** filtra il menu.
+
+L'elenco **Piloti salvati** sotto il nome mostra tutti i tuoi piloti. Fai clic su un pilota per aprirlo; se ci sono modifiche non salvate, ti viene chiesto prima. Con più di sei piloti compare una casella di filtro, e l'elenco si chiude su una riga come il menu delle sezioni.
+
+Usa il pulsante **«** in cima alla colonna di sinistra per chiuderla in una barra sottile e dare alle schede tutta la larghezza; **»** la riapre. Ogni editor con un menu delle sezioni ricorda questa scelta.
+
 ## Azioni della Barra degli Strumenti
 
 La barra degli strumenti superiore offre le seguenti azioni:
@@ -22,13 +35,13 @@ La barra degli strumenti superiore offre le seguenti azioni:
 - **Modifica / Fine Modifica**: Alterna tra modalità sola lettura e modalità modifica (scorciatoia da tastiera: Cmd/Ctrl+E).
 - **Importa Piloti**: Apre la finestra modale per importare profili pilota, avatar e impostazioni audio da file esterni.
 - **Esporta Piloti**: Apre la finestra modale per esportare i piloti e i relativi file audio e avatar in un archivio ZIP scaricabile in formato CSV, Excel o JSON.
-- **Espandi / Comprimi tutto**: Espande o comprime tutte le sezioni a soffietto contemporaneamente.
+- **Espandi / Comprimi tutto**: Apre o chiude tutte le schede contemporaneamente.
 - **Elimina Pilota**: Rimuove il profilo del pilota selezionato previa conferma.
 - **Guida (?)**: Avvia il tour guidato interattivo che illustra le sezioni dell'editor.
 
 ## Profilo del Pilota {: #driver-profile }
 
-Configura l'identità visiva, i nomi e le etichette di classificazione del pilota:
+Il nome del pilota si trova in cima alla colonna di sinistra; la scheda **Profilo** contiene l'avatar e il soprannome, e la scheda **Etichette** le etichette del pilota:
 
 - **Avatar**: Scegli un'immagine o un'icona personalizzata per il pilota. In modalità Modifica, fai clic per caricare una nuova immagine o sceglierne una esistente.
 - **Nome**: Il nome completo ufficiale del pilota visualizzato nelle classifiche.
@@ -38,7 +51,7 @@ Configura l'identità visiva, i nomi e le etichette di classificazione del pilot
 
 ## ID Club Sync {: #club-sync-id }
 
-Ogni pilota salvato ha un **ID Club Sync**: un ID globale che viaggia con le sue gare quando il tuo club sincronizza le classifiche ELO. Ogni PC dà ai propri piloti un ID proprio, quindi la stessa persona su due PC ha due ID, e Club Sync non li unisce mai solo per nome.
+La scheda **Sincronizzazione club** mostra l'**ID Club Sync** del pilota. Ogni pilota salvato ne ha uno: un ID globale che viaggia con le sue gare quando il tuo club sincronizza le classifiche ELO. Ogni PC dà ai propri piloti un ID proprio, quindi la stessa persona su due PC ha due ID, e Club Sync non li unisce mai solo per nome.
 
 - **Copia**: copia l'ID da incollare su un altro PC del tuo club.
 - **Collega un pilota di un altro PC** (direttori, con Club Sync attivo): incolla l'ID dello stesso pilota dell'altro PC e fai clic su **Verifica**. RC AI mostra a chi appartiene l'ID; fai clic su **Collega** per farne un unico pilota. Il collegamento arriva a tutti i PC del club con la prossima sincronizzazione o file USB.
@@ -48,14 +61,14 @@ L'ID non è una password: si trova anche nei file delle gare sincronizzate. Solo
 
 ## Annunci Audio e Suoni {: #audio-callouts-sounds }
 
-Configura effetti sonori o annunci vocali (TTS) per questo pilota. In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot audio del pilota in una sola volta e usa **Annulla** per ripristinare le impostazioni precedenti in un solo passaggio:
+Configura effetti sonori o annunci vocali (TTS) per questo pilota. Il gruppo **Suoni** ha quattro schede; ogni intestazione conta quanti dei suoi suoni sono attivi. In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot audio del pilota in una sola volta e usa **Annulla** per ripristinare le impostazioni precedenti in un solo passaggio:
 
 ### Suoni giro personale {: #personal-lap-sounds }
 
 - **Audio Giro**: Riprodotto al completamento di un giro normale quando non ci sono record prioritari.
 - **Miglior Giro Personale**: Riprodotto quando il pilota stabilisce il suo miglior tempo della sessione attuale.
 
-### Suoni giro gara e manche {: #race-lap-sounds }
+### Suoni giro di gara {: #race-lap-sounds }
 
 - **Miglior Giro di Gara**: Riprodotto quando il pilota ottiene il giro più veloce dell'intera gara attiva.
 - **Miglior Giro Corsia Gara**: Riprodotto quando il pilota segna il miglior giro nella sua corsia assegnata.
@@ -63,12 +76,12 @@ Configura effetti sonori o annunci vocali (TTS) per questo pilota. In modalità 
 - **Nuovo Leader di Gara**: Riprodotto quando questo pilota prende la testa della gara.
 - **Nuovo Leader di Manche**: Riprodotto quando questo pilota prende la testa della manche.
 
-### Suoni miglior giro assoluto {: #overall-best-lap-sounds }
+### Suoni miglior giro assoluto / pista {: #overall-best-lap-sounds }
 
 - **Miglior Giro Assoluto**: Riprodotto quando il pilota batte il record storico assoluto del tracciato.
 - **Miglior Giro Assoluto Corsia**: Riprodotto quando il pilota batte il record storico per una corsia specifica.
 
-### Suoni eventi e penalità {: #event-sounds }
+### Suoni eventi {: #event-sounds }
 
 - **Ingresso ai Box**: Riprodotto quando il pilota entra nella corsia box per fare rifornimento.
 - **Livelli Carburante**: Avvisi vocali o suoni corrispondenti alle soglie carburante (Avviso, Basso, Vuoto, Pieno).

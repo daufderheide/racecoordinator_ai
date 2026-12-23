@@ -1,24 +1,41 @@
 import { expect, Page, test } from "@playwright/test";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
-async function openRaceHistoryDialog(page: Page) {
-  const manageMenu = page.locator(".config-menu-container .setup-menu-item");
-  await expect(manageMenu).toBeVisible();
-  await manageMenu.click();
+/**
+ * Race History is a page now (Home > Race History on Race Day Setup navigates
+ * to /race-history). The page reuses the dialog's logic, so its visuals are
+ * kept with the dialog's tests.
+ */
+async function openRaceHistoryPage(page: Page, raceName = "Daytona") {
+  const setupMenu = page.locator('[data-testid="setup-menu-setup"]');
+  await expect(setupMenu).toBeVisible();
+  await setupMenu.click();
 
-  const historyMenuItem = page.locator("#setup-menu-race-history");
+  const historyMenuItem = page.locator('[data-testid="menu-race-history"]');
   await expect(historyMenuItem).toBeVisible();
   await historyMenuItem.click();
 
-  const dialog = page.locator(
-    "app-race-history-dialog .race-history-container",
+  await expect(page).toHaveURL(/\/race-history/);
+  const historyPage = page.locator("app-race-history .race-history-page");
+  await expect(historyPage).toBeVisible();
+
+  const raceItem = historyPage
+    .locator("button.saved-list-item")
+    .filter({ hasText: raceName });
+  await expect(raceItem).toBeVisible();
+  await raceItem.click();
+  await expect(raceItem).toHaveClass(/active/);
+  await expect(historyPage.locator("#race-history-band")).toContainText(
+    raceName,
   );
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator(".race-card").first()).toBeVisible();
-  return dialog;
+
+  await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+  await page.mouse.move(0, 0);
+  await TestSetupHelper.disableAnimations(page);
+  return historyPage;
 }
 
-test.describe("Race History Dialog Visuals", () => {
+test.describe("Race History Page Visuals", () => {
   test.beforeEach(async ({ page }) => {
     await TestSetupHelper.setupStandardMocks(page, {
       skipIntro: true,
@@ -37,50 +54,62 @@ test.describe("Race History Dialog Visuals", () => {
     });
   });
 
-  test("should display race history dialog with ineligible lap counts", async ({
+  test("should display race history page with ineligible lap counts", async ({
     page,
   }) => {
-    const dialog = await openRaceHistoryDialog(page);
+    const historyPage = await openRaceHistoryPage(page);
+    // Daytona has 2 ineligible laps; the Lap records card summarises them.
+    await expect(
+      historyPage.locator("#race-history-records-section .card-header"),
+    ).toContainText("2");
 
-    await expect(dialog).toHaveScreenshot("race-history-dialog.png", {
+    await expect(historyPage).toHaveScreenshot("race-history-dialog.png", {
       maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });
   });
 
   test("should filter race history list by search term", async ({ page }) => {
-    const dialog = await openRaceHistoryDialog(page);
+    const historyPage = await openRaceHistoryPage(page);
 
-    const searchInput = dialog.locator(".search-input");
+    const searchInput = historyPage.locator("#race-history-search");
     await expect(searchInput).toBeVisible();
     await searchInput.fill("Daytona");
+    await expect(historyPage.locator("button.saved-list-item")).toHaveCount(1);
+    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
 
-    await expect(dialog).toHaveScreenshot("race-history-dialog-filtered.png", {
-      maxDiffPixelRatio: 0.05,
-      animations: "disabled",
-    });
+    await expect(historyPage).toHaveScreenshot(
+      "race-history-dialog-filtered.png",
+      {
+        maxDiffPixelRatio: 0.05,
+        animations: "disabled",
+      },
+    );
   });
 
   test("should display expanded race details with export package button", async ({
     page,
   }) => {
-    const dialog = await openRaceHistoryDialog(page);
+    const historyPage = await openRaceHistoryPage(page);
 
-    const firstCard = dialog.locator(".race-card").first();
-    await firstCard.click();
-    await expect(firstCard.locator(".btn-export-package")).toBeVisible();
-    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
-    await page.mouse.move(0, 0);
-    await TestSetupHelper.disableAnimations(page);
+    const shareCard = historyPage.locator("#race-history-share-section");
+    await shareCard.scrollIntoViewIfNeeded();
+    await expect(shareCard.locator(".btn-export-package")).toBeVisible();
+    await expect(
+      historyPage.locator("#race-history-runs-section .run-row").first(),
+    ).toBeVisible();
 
-    await expect(dialog).toHaveScreenshot("race-history-dialog-expanded.png", {
-      maxDiffPixelRatio: 0.05,
-      animations: "disabled",
-    });
+    await expect(historyPage).toHaveScreenshot(
+      "race-history-dialog-expanded.png",
+      {
+        maxDiffPixelRatio: 0.05,
+        animations: "disabled",
+      },
+    );
   });
 });
 
-test.describe("Race History Dialog Visuals - German Locale", () => {
+test.describe("Race History Page Visuals - German Locale", () => {
   test.beforeEach(async ({ page }) => {
     await TestSetupHelper.setupStandardMocks(page, {
       skipIntro: true,
@@ -100,12 +129,15 @@ test.describe("Race History Dialog Visuals - German Locale", () => {
     });
   });
 
-  test("should display race history dialog with German date format", async ({
+  test("should display race history page with German date format", async ({
     page,
   }) => {
-    const dialog = await openRaceHistoryDialog(page);
+    const historyPage = await openRaceHistoryPage(page);
+    await expect(
+      historyPage.locator("#race-history-runs-section .run-row .col-date"),
+    ).not.toHaveCount(0);
 
-    await expect(dialog).toHaveScreenshot("race-history-dialog-de.png", {
+    await expect(historyPage).toHaveScreenshot("race-history-dialog-de.png", {
       maxDiffPixelRatio: 0.05,
       animations: "disabled",
     });

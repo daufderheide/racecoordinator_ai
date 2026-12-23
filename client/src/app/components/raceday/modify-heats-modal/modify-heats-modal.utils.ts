@@ -249,6 +249,17 @@ export function getParticipantName(
   return participant.driver.name;
 }
 
+/** Full display nickname for a participant (falling back to name, or team/step-up label). */
+export function getParticipantNickname(
+  participant: RaceParticipant,
+  translationService?: TranslationService,
+): string {
+  if (isStepUpParticipant(participant) || participant.team) {
+    return getParticipantName(participant, translationService);
+  }
+  return participant.driver.nickname || participant.driver.name;
+}
+
 export function getParticipantMeta(
   p: RaceParticipant,
   translationService: TranslationService,
@@ -257,6 +268,17 @@ export function getParticipantMeta(
     return `${p.team.driverIds.length} ${translationService.translate("RDS_TEAM_DRIVERS")}`;
   }
   return p.driver.nickname || p.driver.name;
+}
+
+/** Secondary line for a participant in the Racing pool when nickname is prominent. */
+export function getParticipantPoolMeta(
+  p: RaceParticipant,
+  translationService: TranslationService,
+): string {
+  if (p.team) {
+    return getParticipantMeta(p, translationService);
+  }
+  return p.driver?.name || "";
 }
 
 export function getParticipantKey(
@@ -454,6 +476,12 @@ export function calculateHeatDropAction(
 ): HeatDropAction {
   if (!cards || cards.length === 0) return null;
 
+  // Heats shown as rows of the heat grid (one heat per row, wider than tall):
+  // insert above or below a row, or swap with it.
+  if (isRowLayout(cards)) {
+    return calculateRowDropAction(pointerY, cards, lastStartedIdx);
+  }
+
   // Group cards into rows based on vertical alignment (cards with similar top within 30px)
   const sorted = [...cards].sort(
     (a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left,
@@ -557,6 +585,46 @@ export function calculateHeatDropAction(
   return null;
 }
 
+/** True when every heat is its own full-width row (the heat grid). */
+export function isRowLayout(cards: HeatCardBounds[]): boolean {
+  if (cards.length === 0) return false;
+  const tops = new Set(cards.map((c) => Math.round(c.rect.top / 10)));
+  return (
+    tops.size === cards.length &&
+    cards.every((c) => c.rect.width > c.rect.height * 3)
+  );
+}
+
+/** Rows: top quarter inserts above, bottom quarter below, the middle swaps. */
+export function calculateRowDropAction(
+  pointerY: number,
+  cards: HeatCardBounds[],
+  lastStartedIdx: number = -1,
+): HeatDropAction {
+  const rows = [...cards].sort((a, b) => a.rect.top - b.rect.top);
+  const insert = (slotIdx: number): HeatDropAction =>
+    slotIdx > lastStartedIdx ? { type: "insert", slotIndex: slotIdx } : null;
+  if (pointerY < rows[0].rect.top) return insert(rows[0].index);
+  const last = rows[rows.length - 1];
+  if (pointerY > last.rect.bottom) return insert(last.index + 1);
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (pointerY >= row.rect.top && pointerY <= row.rect.bottom) {
+      const h = row.rect.height || 1;
+      if (pointerY < row.rect.top + h * 0.25) return insert(row.index);
+      if (pointerY > row.rect.bottom - h * 0.25) return insert(row.index + 1);
+      return row.index > lastStartedIdx && !row.started
+        ? { type: "swap", targetIndex: row.index }
+        : null;
+    }
+    const next = rows[i + 1];
+    if (next && pointerY > row.rect.bottom && pointerY < next.rect.top) {
+      return insert(next.index);
+    }
+  }
+  return null;
+}
+
 export function executeHeatReorder(
   heats: Heat[],
   fromIdx: number,
@@ -650,15 +718,24 @@ export function calculateHeatCardHoverAction(
   lastStartedIdx: number,
   targetHeat: Heat,
   isHeatStarted: (heat: Heat) => boolean,
+  clientY?: number,
 ): HeatDropAction {
-  const x = clientX - rect.left;
-  const ratio = rect.width > 0 ? x / rect.width : 0.5;
+  // A heat-grid row (wider than tall) uses the pointer's height instead.
+  const isRow =
+    clientY !== undefined && rect.height > 0 && rect.width > rect.height * 3;
+  const ratio = isRow
+    ? (clientY! - rect.top) / rect.height
+    : rect.width > 0
+      ? (clientX - rect.left) / rect.width
+      : 0.5;
+  const low = isRow ? 0.25 : 0.2;
+  const high = isRow ? 0.75 : 0.8;
 
-  if (ratio < 0.2) {
+  if (ratio < low) {
     if (index > lastStartedIdx) {
       return { type: "insert", slotIndex: index };
     }
-  } else if (ratio > 0.8) {
+  } else if (ratio > high) {
     if (index + 1 > lastStartedIdx) {
       return { type: "insert", slotIndex: index + 1 };
     }
@@ -752,6 +829,15 @@ export function getOriginalHeatDisplay(
     }
   }
   return "--";
+}
+
+export function shouldShowOriginalHeatTag(
+  heat: Heat,
+  originalHeats: Heat[] = [],
+): boolean {
+  return (
+    getOriginalHeatDisplay(heat, originalHeats) !== String(heat.heatNumber)
+  );
 }
 
 export function isHeatStarted(

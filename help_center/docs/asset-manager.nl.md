@@ -8,15 +8,25 @@ Assets zijn aanpasbare bestanden om de race-ervaring persoonlijk te maken:
 
 - **Geluidsbestanden:** Aangepaste audiomeldingen, startsignalen, finishhoorns en commentaren.
 - **Audiosets:** Gegroepeerde verzamelingen geluidsbestanden of tekst-naar-spraak (TTS)-meldingen gekoppeld aan specifieke drempelwaarden (seconden, resterende ronden of brandstofniveau).
-- **Afbeeldingen:** Auto-afbeeldingen, coureursavatars, aangepaste vlaggen, sponsorlogo's en achtergronden.
+- **Afbeeldingen:** Auto-afbeeldingen, coureursavatars, aangepaste vlaggen, sponsorlogo's en achtergronden. RC AI heeft wapperende vlaggen en drie extra sets startlichten (**Neon**, **Panel**, **Dial**). U kiest ze per race in de race-editor, bij de afbeeldingen.
 - **Afbeeldingenseries:** Reeksen opeenvolgende afbeeldingen voor animaties (zoals brandstofmeters of startlichten).
 - **Aangepaste rotatiesets:** Gebruikersgedefinieerde baanrotaties voor speciale raceformats.
+
+### De weg vinden {: #section-menu }
+
+De linkerkolom bevat, van boven naar beneden:
+
+- De lijst **Bibliotheek**: **Alle**, **Afbeeldingen**, **Beeldsets**, **Geluiden**, **Audiosets** en **Aangepaste rotatiesets**, elk met het aantal. Klik op een type om alleen dat type te tonen. Net als de opgeslagen lijsten in de editors klapt de lijst in tot één regel.
+- Het opslaggebruik van de actieve database, per assettype.
+- De uploadzone en de knoppen **Nieuwe afbeeldingenset**, **Nieuwe audioset** en **Nieuwe aangepaste rotatieset**.
+
+De assets van het gekozen type staan aan de rechterkant, onder een balk met de naam van het type en het aantal assets.
 
 ---
 
 ## Assets toevoegen {: #adding-assets }
 
-Het linkerpaneel van Assetbeheer biedt vier knoppen om nieuwe assets toe te voegen aan uw bibliotheek, afzonderlijk of in bulk:
+Onderaan de linkerkolom van Assetbeheer vindt u vier knoppen om nieuwe assets toe te voegen aan uw bibliotheek, afzonderlijk of in bulk:
 
 1. **Uploadzone (Drop Zone):** Sleep bestanden rechtstreeks naar het gestreepte vak of klik erop om de bestandsverkenner te openen. U kunt meerdere bestanden tegelijk uploaden.
    - Ondersteunde afbeeldingsformaten: `.png`, `.jpg`, `.jpeg`, `.svg`, `.gif`, `.webp`.
@@ -29,7 +39,7 @@ Het linkerpaneel van Assetbeheer biedt vier knoppen om nieuwe assets toe te voeg
 
 ## Assetbibliotheek & Acties {: #asset-library }
 
-Het hoofdpaneel toont alle opgeslagen beeld- en audio-assets in uw database.
+De bibliotheek aan de rechterkant toont de opgeslagen beeld- en audio-assets in uw database.
 
 Wanneer u met de muis over een assetkaart beweegt, verschijnen handige snelacties:
 - **Audio afspelen:** Klik op de afspeelknop op audiokaarten om het geluid meteen te beluisteren zonder een editor te openen.
@@ -43,17 +53,17 @@ U kunt ook assets aanklikken om ze te selecteren. Bij geselecteerde items biedt 
 
 ## Filters & Weergaveopties {: #filter-tabs }
 
-Bovenaan de bibliotheek vindt u diverse functies om snel het juiste bestand te vinden:
+Assetbeheer biedt deze functies om snel het juiste bestand te vinden:
 
-- **Filtertabbladen:** Filter de bibliotheek op assettype (uw geselecteerde tabblad wordt automatisch opgeslagen en hersteld bij een volgend bezoek):
-  - **Alles:** Toont elk bestand in de database.
+- **Lijst Bibliotheek (linkerkolom):** Filter de bibliotheek op assettype (uw keuze wordt automatisch opgeslagen en hersteld bij een volgend bezoek). Elk type toont hoeveel assets u ervan heeft:
+  - **Alle:** Toont elk bestand in de database.
   - **Afbeeldingen:** Enkelvoudige statische afbeeldingen (`.png`, `.jpg`, `.svg`, enz.).
-  - **Afbeeldingensets:** Animaties en brandstofmeters bestaande uit meerdere afbeeldingen.
+  - **Beeldsets:** Animaties en brandstofmeters bestaande uit meerdere afbeeldingen.
   - **Geluiden:** Losse audioclips (`.wav`, `.mp3`, `.ogg`).
   - **Audiosets:** Geluidsverzamelingen gekoppeld aan numerieke drempelwaarden.
   - **Aangepaste rotatiesets:** Baanrotatieschema's voor heats.
-- **Weergave-indeling:** Schakel tussen **Lijstweergave**, **Kleine miniaturen**, **Middelgrote miniaturen** en **Grote miniaturen**.
-- **Filteren op naam:** Zoekveld dat de lijst in realtime filtert terwijl u typt.
+- **Weergave-indeling (bovenaan de bibliotheek):** Schakel tussen **Lijstweergave**, **Kleine miniaturen**, **Middelgrote miniaturen** en **Grote miniaturen**.
+- **Filteren op naam (bovenaan de bibliotheek):** Zoekveld dat de lijst in realtime filtert terwijl u typt.
 
 ---
 

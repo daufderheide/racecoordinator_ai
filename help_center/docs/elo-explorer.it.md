@@ -1,10 +1,12 @@
 # Esplora Classifiche ELO
 
-**Esplora ELO** consente di analizzare, verificare, simulare e reimpostare i punteggi ELO **al di fuori di una gara in corso**. È accessibile da **Setup Gara → Gestisci → Esplora ELO**, dalla barra superiore di **Classifiche ELO** o direttamente da **Editor Stagione**, **Risultati Stagione**, **Editor Piloti** ed **Editor Gare**.
+**Esplora ELO** consente di analizzare, verificare, simulare e reimpostare i punteggi ELO **al di fuori di una gara in corso**. È accessibile da **Setup Gara → Home → Esplora ELO**, dalla barra superiore di **Classifiche ELO** o direttamente da **Editor Stagione**, **Risultati Stagione**, **Editor Piloti** ed **Editor Gare**.
 
 ---
 
 ## Ambiti e Filtri
+
+L'ambito e i filtri si trovano nella colonna di sinistra, sotto **Filtri**. Sotto di essi, l'elenco **Piloti in classifica** mostra ogni pilota e squadra in classifica; fai clic su uno per aprire il suo **Dettaglio Pilota**. Le quattro viste sono schede sulla destra, e ognuna mostra i risultati in riquadri che si aprono e si chiudono. Usa il pulsante **«** in cima alla colonna di sinistra per chiuderla in una barra sottile; **»** la riapre.
 
 - **Generale**: Classifica storica complessiva su tutte le gare valide.
 - **Per Gara**: Classifica ELO indipendente calcolata solo per le sessioni di uno specifico formato gara.

@@ -53,7 +53,7 @@ const ROUTE_PAGE_NAMES: { prefix: string; name: string }[] = [
   { prefix: "/raceday", name: "Raceday" },
   { prefix: "/driver-editor", name: "Driver Editor" },
   { prefix: "/team-editor", name: "Team Editor" },
-  { prefix: "/car-editor", name: "Slotcar Editor" },
+  { prefix: "/car-editor", name: "Slot Car Editor" },
   { prefix: "/car-stats", name: "Car Stats" },
   { prefix: "/track-editor", name: "Track Editor" },
   { prefix: "/race-editor", name: "Race Editor" },

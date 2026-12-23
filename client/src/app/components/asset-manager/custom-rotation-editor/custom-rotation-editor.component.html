@@ -6,11 +6,13 @@
   <app-editor-title
     titleKey="AM_ROTATION_EDITOR"
     [itemName]="internalAssetName"
+    [items]="cards.savedItems"
+    [selectedId]="internalAssetId"
+    (selectedIdChange)="cards.openSet($event)"
     [undoManager]="undoManager"
     [showAdd]="true"
     [showCopy]="true"
-    [showExpandCollapse]="true"
-    [allExpanded]="areAllRotationsExpanded()"
+    [showExpandCollapse]="false"
     [showRegenerate]="false"
     [showLaneCheck]="false"
     [showImport]="true"
@@ -18,7 +20,6 @@
     [importTitleKey]="'AM_BTN_IMPORT_ROTATION'"
     [exportTitleKey]="'AM_BTN_EXPORT_ROTATION'"
     [isSaving]="isSaving"
-    (expandCollapse)="toggleAllRotations()"
     (add)="addRotation()"
     (copy)="saveAsNew()"
     (import)="fileInput.click()"
@@ -44,287 +45,152 @@
   </app-editor-title>
 
   <div class="content-split">
-    <!-- Left Panel: Configurations & Virtual Drivers Pool -->
-    <div class="editor-panel">
-      <!-- Premium Config Selectors -->
-      <div class="config-section">
-        <div class="input-group" [class.invalid]="isNameInvalid">
-          <label>{{ "AM_LABEL_ASSET_NAME" | translate }}</label>
-          <input
-            id="custom-rotation-name-input"
-            type="text"
-            [(ngModel)]="internalAssetName"
-            [appAutoSelectDefault]="defaultRotationName"
-            (ngModelChange)="onInputChange()"
-            (focus)="onInputFocus()"
-            (blur)="onInputBlur()"
-            [placeholder]="'AM_PLACEHOLDER_ASSET_NAME' | translate"
-            autocomplete="off"
-            data-dashlane-ignore="true"
-            data-1p-ignore="true"
-            data-lpignore="true"
-            data-bwignore="true"
-            data-form-type="other"
-          />
-        </div>
-        <div class="input-group">
-          <label>{{ "RM_COL_TRACK" | translate }}</label>
-          <app-custom-select
-            id="custom-rotation-track-select"
-            [(ngModel)]="selectedTrackId"
-            (change)="onTrackChange()"
-          >
-            @for (
-              track of tracks;
-              track $any(track).entity_id || track.model?.entityId
-            ) {
-              <app-custom-option
-                [value]="($any(track).entity_id || track.model?.entityId) ?? ''"
-              >
-                {{ track.name }}
-              </app-custom-option>
-            }
-          </app-custom-select>
-        </div>
+    <!-- Left: the set's name, the track, the saved sets and the drivers palette -->
+    <div
+      id="custom-rotation-config-panel"
+      class="editor-panel"
+      [class.panel-collapsed]="sidePanelCollapsed"
+    >
+      <app-editor-panel-toggle
+        [(collapsed)]="sidePanelCollapsed"
+      ></app-editor-panel-toggle>
+      <div
+        id="custom-rotation-name-section"
+        class="editor-section fixed-header"
+        [class.invalid]="isNameInvalid"
+      >
+        <label class="section-label" for="custom-rotation-name-input">{{
+          "AM_SET_EDITOR_NAME" | translate
+        }}</label>
+        <input
+          id="custom-rotation-name-input"
+          type="text"
+          [(ngModel)]="internalAssetName"
+          [appAutoSelectDefault]="defaultRotationName"
+          (ngModelChange)="onInputChange()"
+          (focus)="onInputFocus()"
+          (blur)="onInputBlur()"
+          [placeholder]="'AM_PLACEHOLDER_ASSET_NAME' | translate"
+          autocomplete="off"
+          data-dashlane-ignore="true"
+          data-1p-ignore="true"
+          data-lpignore="true"
+          data-bwignore="true"
+          data-form-type="other"
+        />
       </div>
-
-      <!-- Virtual Drivers List -->
-      <div class="driver-pool-section">
-        <div class="section-header">
-          <h3>{{ "RDS_SECTION_RACING" | translate }}</h3>
-          <div class="drivers-count-input-container">
-            <span class="count-label">{{
-              "AM_LABEL_NUM_DRIVERS" | translate
-            }}</span>
-            <input
-              type="number"
-              class="drivers-count-input"
-              [(ngModel)]="numVirtualDrivers"
-              (change)="onNumVirtualDriversChange()"
-              min="1"
-              max="999"
-            />
-          </div>
-        </div>
-
-        <div
-          id="driver-pool"
-          cdkDropList
-          [cdkDropListData]="virtualDrivers"
-          [cdkDropListConnectedTo]="heatDropListIds"
-          class="driver-pool"
-          (cdkDropListDropped)="onDrop($event)"
+      <div class="input-group track-field" data-testid="rotation-track-field">
+        <label for="custom-rotation-track-select">{{
+          "RM_COL_TRACK" | translate
+        }}</label>
+        <app-custom-select
+          id="custom-rotation-track-select"
+          [(ngModel)]="selectedTrackId"
+          (change)="onTrackChange()"
         >
-          @for (driver of virtualDrivers; track driver.id) {
-            <div
-              class="driver-item"
-              cdkDrag
-              [cdkDragData]="driver"
-              [class.driver-highlighted]="isDriverHighlighted(driver.id)"
-              [class.driver-dimmed]="
-                hasHighlightedDrivers() && !isDriverHighlighted(driver.id)
-              "
-              [style.--driver-highlight-color]="
-                getDriverHighlightColor(driver.id)
-              "
+          @for (
+            track of tracks;
+            track $any(track).entity_id || track.model?.entityId
+          ) {
+            <app-custom-option
+              [value]="($any(track).entity_id || track.model?.entityId) ?? ''"
             >
-              <div class="driver-seed">({{ driver.id }})</div>
-              <!-- Premium helmet graphic icon -->
-              <svg
-                class="graphic-icon driver-icon"
-                viewBox="0 0 100 100"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <defs>
-                  <linearGradient
-                    [id]="'driverGrad-' + driver.id"
-                    x1="0%"
-                    y1="0%"
-                    x2="100%"
-                    y2="100%"
-                  >
-                    <stop offset="0%" stop-color="#38bdf8" />
-                    <stop offset="100%" stop-color="#0369a1" />
-                  </linearGradient>
-                  <linearGradient
-                    [id]="'visorGrad-' + driver.id"
-                    x1="0%"
-                    y1="0%"
-                    x2="0%"
-                    y2="100%"
-                  >
-                    <stop offset="0%" stop-color="#0f172a" />
-                    <stop offset="100%" stop-color="#1e293b" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M20,55 C20,30 35,15 50,15 C65,15 80,30 80,55 C80,68 72,75 65,75 L35,75 C28,75 20,68 20,55 Z"
-                  [attr.fill]="'url(#driverGrad-' + driver.id + ')'"
-                />
-                <path
-                  d="M25,72 L75,72 C75,72 80,78 75,82 L25,82 C20,78 25,72 25,72 Z"
-                  fill="#0f172a"
-                  opacity="0.4"
-                />
-                <path
-                  d="M32,38 L68,38 C75,38 78,42 76,52 L73,58 C71,62 65,65 58,65 L42,65 C35,65 29,62 27,58 L24,52 C22,42 25,38 32,38 Z"
-                  [attr.fill]="'url(#visorGrad-' + driver.id + ')'"
-                  stroke="#38bdf8"
-                  stroke-width="2"
-                />
-                <path
-                  d="M38,44 L48,44"
-                  stroke="#ffffff"
-                  stroke-width="3"
-                  stroke-linecap="round"
-                  opacity="0.6"
-                />
-              </svg>
-              <div class="driver-details">
-                <div
-                  class="driver-name clickable-driver-name"
-                  (click)="toggleDriverHighlight(driver.id, $event)"
-                  (dblclick)="$event.stopPropagation()"
-                  [title]="
-                    isDriverHighlighted(driver.id)
-                      ? ('RDS_REMOVE_HIGHLIGHT' | translate)
-                      : ('RDS_HIGHLIGHT_DRIVER' | translate)
-                  "
-                >
-                  <span class="driver-name-text">Driver {{ driver.id }}</span>
-                  @if (getDriverHighlightColor(driver.id); as hlColor) {
-                    <span
-                      class="driver-highlight-badge"
-                      [style.background-color]="hlColor"
-                      [style.box-shadow]="'0 0 6px ' + hlColor"
-                    ></span>
-                  }
-                </div>
-                <div class="driver-meta">
-                  <span class="driver-meta-text">Driver {{ driver.id }}</span>
-                  @if (getDriverGroupBadge(driver.id); as gBadge) {
-                    <span class="driver-group-badge" [title]="gBadge">{{
-                      gBadge
-                    }}</span>
-                  }
-                  @if (getDriverStepBadge(driver.id); as sBadge) {
-                    <span class="driver-step-badge" [title]="sBadge">{{
-                      sBadge
-                    }}</span>
-                  }
-                </div>
-              </div>
-              @if (getDriverHighlightColor(driver.id); as hlColor) {
-                <div
-                  class="driver-highlight-chip"
-                  [style.background-color]="hlColor"
-                  [style.color]="getContrastTextColor(hlColor)"
-                  [style.box-shadow]="'0 0 10px ' + hlColor"
-                  [title]="'RDS_REMOVE_HIGHLIGHT' | translate"
-                  (click)="toggleDriverHighlight(driver.id, $event)"
-                  (dblclick)="$event.stopPropagation()"
-                >
-                  <span class="chip-dot"></span>
-                  <span class="chip-text">Driver {{ driver.id }}</span>
-                </div>
-              }
-            </div>
+              {{ track.name }}
+            </app-custom-option>
           }
-        </div>
+        </app-custom-select>
       </div>
-
-      <!-- Step-Up Drivers List -->
-      <div class="driver-pool-section step-up-pool-section">
-        <div class="section-header">
-          <h3>{{ "RE_STEP_UP" | translate }}</h3>
-          <div class="drivers-count-input-container">
-            <span class="count-label">{{
+      <!-- Drivers palette: drag a chip onto a lane, click it to follow the driver -->
+      @if (activeRotation; as rotation) {
+        @let paletteChecks = checks(rotation);
+        <div
+          class="rot-box palette-box"
+          id="rotation-driver-palette"
+          data-testid="rotation-driver-palette"
+        >
+          <div class="rot-box-head">
+            <span class="rot-box-icon material-icons">groups</span>
+            <span class="rot-box-title">{{
               "AM_LABEL_NUM_DRIVERS" | translate
             }}</span>
+            <span class="rot-box-count">{{ rotation.numDrivers || 0 }}</span>
+          </div>
+          <div id="driver-pool" class="palette-chips" data-testid="driver-pool">
+            @for (count of paletteChecks.heatCounts; track $index) {
+              @let d = $index + 1;
+              <div
+                class="palette-chip"
+                draggable="true"
+                role="button"
+                tabindex="0"
+                [attr.data-testid]="'palette-driver-' + d"
+                [class.hl]="isDriverHighlighted(d)"
+                [style.--hl]="getDriverHighlightColor(d)"
+                [title]="
+                  isDriverHighlighted(d)
+                    ? ('RDS_REMOVE_HIGHLIGHT' | translate)
+                    : ('RDS_HIGHLIGHT_DRIVER' | translate)
+                "
+                (click)="toggleDriverHighlight(d, $event)"
+                (keydown.enter)="toggleDriverHighlight(d)"
+                (dragstart)="grid.startDrag($event, { value: d })"
+                (dragend)="grid.endDrag()"
+              >
+                {{ d }}
+                <small
+                  [title]="'RE_ROT_RACES_COUNT' | translate: { count: count }"
+                  >×{{ count }}</small
+                >
+              </div>
+            }
+          </div>
+          <div class="palette-sub">
+            <span class="rot-label">{{ "RE_STEP_UP" | translate }}</span>
             <input
+              id="step-up-count-input"
               type="number"
-              class="drivers-count-input"
+              class="palette-count-input"
+              data-testid="step-up-count-input"
               [(ngModel)]="numStepUpDrivers"
               (change)="onNumStepUpDriversChange()"
               min="1"
               max="99"
+              [title]="'RE_ROT_STEP_UP_COUNT' | translate"
+              [attr.aria-label]="'RE_ROT_STEP_UP_COUNT' | translate"
             />
           </div>
-        </div>
-
-        <div
-          id="step-up-pool"
-          cdkDropList
-          [cdkDropListData]="stepUpDrivers"
-          [cdkDropListConnectedTo]="heatDropListIds"
-          class="driver-pool"
-          (cdkDropListDropped)="onDrop($event)"
-        >
-          @for (driver of stepUpDrivers; track driver.id) {
-            <div
-              class="driver-item step-up-item"
-              cdkDrag
-              [cdkDragData]="driver"
-              [class.driver-highlighted]="isDriverHighlighted(driver.id)"
-              [class.driver-dimmed]="
-                hasHighlightedDrivers() && !isDriverHighlighted(driver.id)
-              "
-              [style.--driver-highlight-color]="
-                getDriverHighlightColor(driver.id)
-              "
-            >
-              <span
-                class="material-icons step-up-icon"
-                style="color: #38bdf8; font-size: 24px; margin-right: 8px"
-                >arrow_upward</span
+          <div
+            id="step-up-pool"
+            class="palette-chips"
+            data-testid="step-up-pool"
+          >
+            @for (su of stepUpDrivers; track su.id) {
+              <div
+                class="palette-chip su"
+                draggable="true"
+                role="button"
+                tabindex="0"
+                [attr.data-testid]="'palette-step-up-' + su.stepUpIndex"
+                [class.hl]="isDriverHighlighted(su.id)"
+                [style.--hl]="getDriverHighlightColor(su.id)"
+                [title]="'RD_STEP_UP_N' | translate: { n: su.stepUpIndex }"
+                (click)="toggleDriverHighlight(su.id, $event)"
+                (keydown.enter)="toggleDriverHighlight(su.id)"
+                (dragstart)="grid.startDrag($event, { value: su.id })"
+                (dragend)="grid.endDrag()"
               >
-              <div class="driver-details">
-                <div
-                  class="driver-name clickable-driver-name"
-                  (click)="toggleDriverHighlight(driver.id, $event)"
-                  (dblclick)="$event.stopPropagation()"
-                  [title]="
-                    isDriverHighlighted(driver.id)
-                      ? ('RDS_REMOVE_HIGHLIGHT' | translate)
-                      : ('RDS_HIGHLIGHT_DRIVER' | translate)
-                  "
-                >
-                  <span class="driver-name-text">
-                    {{ "RD_STEP_UP_N" | translate: { n: driver.stepUpIndex } }}
-                  </span>
-                  @if (getDriverHighlightColor(driver.id); as hlColor) {
-                    <span
-                      class="driver-highlight-badge"
-                      [style.background-color]="hlColor"
-                      [style.box-shadow]="'0 0 6px ' + hlColor"
-                    ></span>
-                  }
-                </div>
+                <span class="material-icons chip-arrow">arrow_upward</span
+                >{{ su.stepUpIndex }}
               </div>
-              @if (getDriverHighlightColor(driver.id); as hlColor) {
-                <div
-                  class="driver-highlight-chip"
-                  [style.background-color]="hlColor"
-                  [style.color]="getContrastTextColor(hlColor)"
-                  [style.box-shadow]="'0 0 10px ' + hlColor"
-                  [title]="'RDS_REMOVE_HIGHLIGHT' | translate"
-                  (click)="toggleDriverHighlight(driver.id, $event)"
-                  (dblclick)="$event.stopPropagation()"
-                >
-                  <span class="chip-dot"></span>
-                  <span class="chip-text">{{
-                    "RD_STEP_UP_N" | translate: { n: driver.stepUpIndex }
-                  }}</span>
-                </div>
-              }
-            </div>
-          }
+            }
+          </div>
+          <p class="palette-hint">{{ "RE_ROT_PALETTE_HINT" | translate }}</p>
         </div>
-      </div>
+      }
     </div>
 
-    <!-- Right Panel: Rotations Expanders -->
-    <div class="preview-panel">
+    <!-- Main: one tab per rotation, its bar and the heat grid; checks on the right -->
+    <div class="rhs-wrapper">
       <input
         #fileInput
         type="file"
@@ -333,600 +199,659 @@
         style="display: none"
         (change)="onImportFiles($event)"
       />
-
-      <!-- Expanders list -->
-      <div class="rotations-expanders">
-        @if (internalRotations.length === 0) {
-          <div class="empty-state-container animate-fade-in">
-            <div class="empty-state-card">
-              <div class="empty-state-icon-wrapper">
-                <span class="material-icons empty-state-icon">info</span>
-                <div class="empty-state-glow"></div>
-              </div>
-              <div class="empty-state-text">
-                {{ "AM_HELP_EMPTY_ROTATIONS" | translate }}
-              </div>
-              <a
-                id="custom-rotation-learn-more-link"
-                class="empty-state-help-link"
-                href="javascript:void(0)"
-                (click)="openLearnMore($event)"
-                [attr.aria-label]="'AM_LEARN_MORE_CUSTOM_ROTATIONS' | translate"
+      <div class="sections-wrapper rotation-workspace">
+        <div class="rotation-main">
+          <div class="rotation-tabs" id="rotation-tabs" role="tablist">
+            @for (rot of internalRotations; track rot; let i = $index) {
+              <button
+                type="button"
+                role="tab"
+                class="rotation-tab"
+                [id]="'rotation-tab-' + i"
+                [attr.data-testid]="'rotation-tab-' + i"
+                [class.active]="i === activeRotationIdx"
+                [attr.aria-selected]="i === activeRotationIdx"
+                (click)="selectRotation(i)"
               >
-                {{ "AM_LEARN_MORE_CUSTOM_ROTATIONS" | translate }}
-              </a>
-            </div>
-          </div>
-        }
-
-        @for (
-          rotation of internalRotations;
-          track rotation;
-          let rotIdx = $index
-        ) {
-          <div
-            class="rotation-expander-card"
-            [class.expanded]="rotation.isExpanded"
-          >
-            <!-- Header of expander -->
-            <div class="expander-header" (click)="toggleExpander(rotation)">
-              <div class="expander-title-section">
-                <span class="chevron-icon">
-                  <span class="material-icons">{{
-                    rotation.isExpanded ? "expand_more" : "chevron_right"
-                  }}</span>
-                </span>
-                <span class="expander-title">
-                  {{ "AM_LABEL_NUM_DRIVERS" | translate }}:
-                </span>
-                <div
-                  class="drivers-count-inline"
-                  (click)="$event.stopPropagation()"
-                >
-                  <input
-                    type="number"
-                    [(ngModel)]="rotation.numDrivers"
-                    (change)="onNumDriversChange()"
-                    min="1"
-                    class="drivers-count-input"
-                  />
-                </div>
-                <div
-                  class="rotation-desc-inline"
-                  (click)="$event.stopPropagation()"
-                >
-                  <label
-                    [for]="'rotation-desc-input-' + rotIdx"
-                    class="expander-title rotation-desc-label"
+                {{ cards.title(rot) }}
+                @if (isRotationEqual(rot)) {
+                  <span
+                    class="material-icons tab-state ok"
+                    [title]="'AM_ROT_SUM_LANES_EQUAL' | translate"
+                    >check_circle</span
                   >
-                    {{ "AM_LABEL_ROTATION_DESCRIPTION" | translate }}:
-                  </label>
-                  <input
-                    [id]="'rotation-desc-input-' + rotIdx"
-                    type="text"
-                    [(ngModel)]="rotation.description"
-                    (ngModelChange)="onInputChange()"
-                    (focus)="onInputFocus()"
-                    (blur)="onInputBlur()"
-                    [placeholder]="
-                      'AM_ROTATION_DESCRIPTION_PLACEHOLDER' | translate
-                    "
-                    [title]="'AM_ROTATION_DESCRIPTION_TOOLTIP' | translate"
-                    [attr.aria-label]="
-                      'AM_ROTATION_DESCRIPTION_TOOLTIP' | translate
-                    "
-                    class="rotation-desc-input"
-                    maxlength="100"
-                  />
-                </div>
-              </div>
+                } @else {
+                  <span
+                    class="material-icons tab-state warn"
+                    [title]="'AM_ROT_SUM_LANES_UNEQUAL' | translate"
+                    >error</span
+                  >
+                }
+              </button>
+            }
+            <button
+              type="button"
+              id="add-rotation-tab"
+              data-testid="add-rotation-tab"
+              class="rotation-tab add"
+              [title]="'AM_BTN_ADD_ROTATION' | translate"
+              (click)="addRotation()"
+            >
+              <span class="material-icons">add</span
+              >{{ "RE_ROT_TAB_ADD" | translate }}
+            </button>
+          </div>
 
-              <!-- Header Actions -->
-              <div class="expander-actions" (click)="$event.stopPropagation()">
-                <!-- Equality badge -->
+          @if (activeRotation; as rotation) {
+            @let rotIdx = activeRotationIdx;
+            <div class="rotation-bar" data-testid="rotation-bar">
+              <label
+                class="rot-inline-field"
+                [for]="'rotation-desc-input-' + rotIdx"
+              >
+                <span class="rot-label">{{
+                  "AM_LABEL_ROTATION_DESCRIPTION" | translate
+                }}</span>
+                <input
+                  [id]="'rotation-desc-input-' + rotIdx"
+                  type="text"
+                  class="rot-input rotation-desc-input"
+                  [(ngModel)]="rotation.description"
+                  (ngModelChange)="onInputChange()"
+                  (focus)="onInputFocus()"
+                  (blur)="onInputBlur()"
+                  [placeholder]="
+                    'AM_ROTATION_DESCRIPTION_PLACEHOLDER' | translate
+                  "
+                  [title]="'AM_ROTATION_DESCRIPTION_TOOLTIP' | translate"
+                  [attr.aria-label]="
+                    'AM_ROTATION_DESCRIPTION_TOOLTIP' | translate
+                  "
+                  autocomplete="off"
+                  data-dashlane-ignore="true"
+                  data-1p-ignore="true"
+                  data-lpignore="true"
+                  data-bwignore="true"
+                  data-form-type="other"
+                  maxlength="100"
+                />
+              </label>
+              <label
+                class="rot-inline-field"
+                [for]="'rotation-drivers-input-' + rotIdx"
+              >
+                <span class="rot-label">{{
+                  "AM_LABEL_NUM_DRIVERS" | translate
+                }}</span>
+                <input
+                  [id]="'rotation-drivers-input-' + rotIdx"
+                  type="number"
+                  class="rot-input drivers-count-input"
+                  [(ngModel)]="rotation.numDrivers"
+                  (change)="onNumDriversChange()"
+                  min="1"
+                />
+              </label>
+              <span class="rot-count" data-testid="rotation-heat-count">{{
+                ((rotation.heats || []).length === 1
+                  ? "RE_ROT_ONE_HEAT"
+                  : "RE_SUM_HEATS"
+                ) | translate: { count: (rotation.heats || []).length }
+              }}</span>
+              <div class="rot-actions">
                 <button
-                  class="equality-btn icon-only"
-                  [class.unequal]="!isRotationEqual(rotation)"
-                  (click)="showEqualityReport(rotation, rotIdx)"
-                  [title]="'AM_LABEL_LANE_EQUALITY' | translate"
+                  type="button"
+                  id="fill-round-robin-btn"
+                  class="rot-btn"
+                  [title]="'RE_ROT_FILL_ROUND_ROBIN_TIP' | translate"
+                  (click)="fillRoundRobin(rotation)"
                 >
-                  <span class="material-icons">check</span>
+                  <span class="material-icons">auto_fix_high</span
+                  >{{ "RE_ROT_FILL_ROUND_ROBIN" | translate }}
                 </button>
-
-                <!-- Add Heat -->
                 <button
-                  class="add-heat-card-btn icon-only"
-                  (click)="addHeat(rotation)"
+                  type="button"
+                  id="add-heat-btn"
+                  class="rot-btn add-heat-card-btn"
                   [title]="'AM_BTN_ADD_HEAT' | translate"
+                  (click)="addHeat(rotation)"
                 >
-                  <span class="material-icons">add</span>
+                  <span class="material-icons">add</span
+                  >{{ "RD_HEAT" | translate }}
                 </button>
-
-                <!-- Export Rotation -->
                 <button
-                  class="export-rotation-card-btn"
-                  (click)="exportSingleRotation(rotation)"
+                  type="button"
+                  id="export-rotation-btn"
+                  class="rot-btn export-rotation-card-btn"
                   [title]="'AM_BTN_EXPORT_ROTATION' | translate"
+                  (click)="exportSingleRotation(rotation)"
                 >
-                  <span class="material-icons">upload</span>
+                  <span class="material-icons">upload</span
+                  >{{ "RE_ROT_EXPORT" | translate }}
                 </button>
-
-                <!-- Delete Rotation -->
                 <button
-                  class="delete-rotation-btn"
-                  (click)="removeRotation(rotIdx)"
-                  [title]="'TM_DELETE' | translate"
+                  type="button"
+                  id="equality-report-btn"
+                  class="rot-btn equality-btn"
+                  [class.unequal]="!isRotationEqual(rotation)"
+                  [title]="'AM_LABEL_LANE_EQUALITY' | translate"
+                  (click)="showEqualityReport(rotation, rotIdx)"
                 >
-                  <span class="material-icons">delete</span>
+                  <span class="material-icons">fact_check</span
+                  >{{ "AM_LABEL_LANE_EQUALITY" | translate }}
+                </button>
+                <button
+                  type="button"
+                  id="delete-rotation-btn"
+                  class="rot-btn red delete-rotation-btn"
+                  [title]="'RE_ROT_DELETE' | translate"
+                  (click)="removeRotation(rotIdx)"
+                >
+                  <span class="material-icons">delete</span
+                  >{{ "RE_ROT_DELETE" | translate }}
                 </button>
               </div>
             </div>
 
-            <!-- Body of expander -->
-            @if (rotation.isExpanded) {
-              <div class="expander-body">
-                <app-heats-filter-bar
-                  [hasGroupFilter]="hasRotationGroupFilter(rotation)"
-                  [hasStepFilter]="hasRotationStepFilter(rotation)"
-                  [availableGroups]="getRotationAvailableGroups(rotation)"
-                  [availableSteps]="getRotationAvailableSteps(rotation)"
-                  [selectedGroup]="rotation.selectedGroup ?? null"
-                  [selectedStep]="rotation.selectedStep ?? null"
-                  [totalHeats]="(rotation.heats || []).length"
-                  [visibleHeats]="getFilteredHeats(rotation).length"
-                  [showGroupDividers]="showGroupDividers()"
-                  [showStepDividers]="showStepDividers()"
-                  (toggleGroupDividers)="toggleGroupDividers($event)"
-                  (toggleStepDividers)="toggleStepDividers($event)"
-                  (groupChange)="setRotationGroupFilter(rotation, $event)"
-                  (stepChange)="setRotationStepFilter(rotation, $event)"
-                  (clearFilters)="clearRotationFilters(rotation)"
-                />
-                <div
-                  class="heats-grid"
-                  [class.has-driver-highlight]="hasHighlightedDrivers()"
-                  [style.zoom]="zoomLevel / 100"
-                  cdkDropList
-                  cdkDropListOrientation="mixed"
-                  [cdkDropListData]="rotation.heats || []"
-                  (cdkDropListDropped)="dropHeat(rotation, $event)"
-                >
-                  @for (
-                    heat of getFilteredHeats(rotation);
-                    track heat;
-                    let fIdx = $index
-                  ) {
-                    @if (getHeatDivider(rotation, fIdx); as divider) {
-                      <app-heats-grid-divider [divider]="divider" />
-                    }
-                    @let hIdx = getHeatIndex(rotation, heat);
-                    <div
-                      class="heat-card"
-                      cdkDrag
-                      [cdkDragData]="heat"
-                      cdkDragPreviewContainer="parent"
-                      [class.is-step-boundary]="heat.isStepUpBoundary"
-                      [class.heat-has-highlight]="isHeatHighlighted(heat)"
-                      [class.heat-dimmed]="
-                        hasHighlightedDrivers() && !isHeatHighlighted(heat)
-                      "
-                      [class.heat-error]="
-                        heatHasError(rotation, hIdx) ||
-                        heatHasGroupConflict(rotation, hIdx)
-                      "
-                    >
-                      <div class="heat-header">
-                        <div class="header-title">
-                          <span
-                            class="material-icons drag-handle-icon"
-                            cdkDragHandle
-                            >drag_indicator</span
-                          >
-                          <h4 class="heat-title-text">
-                            {{ "RD_HEAT" | translate }} {{ hIdx + 1 }}
-                            @if (rotationHasStepUps(rotation)) {
-                              <span class="step-badge"
-                                >-
-                                {{
-                                  "RD_STEP_LADDER_STEP"
-                                    | translate: { step: heat.step || 1 }
-                                }}</span
-                              >
-                            }
-                          </h4>
-                          @if (getHeatHighlightColors(heat); as pips) {
-                            @if (pips.length > 0) {
-                              <span class="heat-highlight-pips">
-                                @for (pipColor of pips; track pipColor) {
-                                  <span
-                                    class="heat-pip"
-                                    [style.background-color]="pipColor"
-                                    [style.box-shadow]="'0 0 6px ' + pipColor"
-                                  ></span>
-                                }
-                              </span>
-                            }
-                          }
-                          @if (heatHasStepUpInStepOne(rotation, hIdx)) {
-                            <span
-                              class="warning-icon"
-                              [title]="'RD_ERR_STEP_UP_IN_STEP_ONE' | translate"
-                              ><span class="material-icons">warning</span></span
-                            >
-                          }
-                        </div>
-                        <div class="header-group-container">
-                          <app-custom-select
-                            class="group-select header-group-select"
-                            [ngModel]="heat.group || 0"
-                            (change)="
-                              onHeatGroupSelectChange(rotation, heat, $event)
-                            "
-                            (click)="$event.stopPropagation()"
-                            (mousedown)="$event.stopPropagation()"
-                          >
-                            @for (
-                              grp of getRotationGroupOptions(rotation);
-                              track grp.index
-                            ) {
-                              <app-custom-option [value]="grp.index">
-                                {{ grp.name }}
-                              </app-custom-option>
-                            }
-                          </app-custom-select>
-                          @if (heatHasGroupConflict(rotation, hIdx)) {
-                            <span
-                              class="warning-icon"
-                              title="Driver is assigned to multiple groups!"
-                              ><span class="material-icons">warning</span></span
-                            >
-                          }
-                        </div>
-                        <div class="header-actions">
-                          <button
-                            class="btn-remove"
-                            (click)="
-                              removeHeat(rotation, hIdx);
-                              $event.stopPropagation()
-                            "
-                            [title]="'REMOVE' | translate"
-                          >
-                            <span class="material-icons">delete</span>
-                          </button>
-                        </div>
-                      </div>
-                      <div class="heat-subheader">
+            <app-heats-filter-bar
+              [hasGroupFilter]="filters.hasGroupFilter(rotation)"
+              [hasStepFilter]="filters.hasStepFilter(rotation)"
+              [availableGroups]="filters.groups(rotation)"
+              [availableSteps]="filters.steps(rotation)"
+              [selectedGroup]="rotation.selectedGroup ?? null"
+              [selectedStep]="rotation.selectedStep ?? null"
+              [totalHeats]="(rotation.heats || []).length"
+              [visibleHeats]="filters.heats(rotation).length"
+              [showGroupDividers]="filters.showGroupDividers()"
+              [showStepDividers]="filters.showStepDividers()"
+              [showStepDividerToggle]="false"
+              [hasSitOuts]="rotationHasSitOuts(rotation, rotIdx)"
+              [sitOutsCollapsed]="areAllSitOutsCollapsed(rotation, rotIdx)"
+              (toggleGroupDividers)="filters.toggleGroupDividers($event)"
+              (toggleStepDividers)="filters.toggleStepDividers($event)"
+              (toggleSitOuts)="toggleAllSitOuts(rotation, rotIdx)"
+              (groupChange)="filters.setGroup(rotation, $event); grid.clear()"
+              (stepChange)="filters.setStep(rotation, $event); grid.clear()"
+              (clearFilters)="filters.clear(rotation)"
+            />
+
+            @let lanes = laneColors();
+            <div
+              class="grid-wrap"
+              id="rotation-grid"
+              data-testid="rotation-grid"
+              cdkScrollable
+              [class.has-driver-highlight]="hasHighlightedDrivers()"
+              [style.--lanes]="lanes.length"
+              [style.zoom]="zoomLevel / 100"
+            >
+              <div class="grid-head grid-row-cols" role="row">
+                <div class="gh-cell">{{ "RD_HEAT" | translate }}</div>
+                @for (lane of lanes; track $index) {
+                  <div
+                    class="gh-cell gh-lane"
+                    [style.background]="lane.bg"
+                    [style.color]="lane.fg"
+                  >
+                    {{ "DR_LABEL_LANE" | translate: { lane: $index + 1 } }}
+                  </div>
+                }
+                <div class="gh-cell"></div>
+              </div>
+              <div
+                class="grid-body heats-grid"
+                cdkDropList
+                [cdkDropListData]="rotation.heats || []"
+                (cdkDropListDropped)="dropHeat(rotation, $event)"
+              >
+                @for (
+                  heat of filters.heats(rotation);
+                  track heat;
+                  let fIdx = $index;
+                  let lastHeat = $last
+                ) {
+                  @if (filters.divider(rotation, fIdx); as divider) {
+                    <app-heats-grid-divider [divider]="divider" />
+                  }
+                  @let hIdx = getHeatIndex(rotation, heat);
+                  <div
+                    class="heat-card"
+                    cdkDrag
+                    [cdkDragData]="heat"
+                    cdkDragPreviewContainer="parent"
+                    [attr.data-testid]="'heat-row-' + hIdx"
+                    [class.is-step-boundary]="heat.isStepUpBoundary"
+                    [class.heat-has-highlight]="isHeatHighlighted(heat)"
+                    [class.heat-dimmed]="
+                      hasHighlightedDrivers() && !isHeatHighlighted(heat)
+                    "
+                    [class.heat-error]="
+                      heatHasError(rotation, hIdx) ||
+                      heatHasGroupConflict(rotation, hIdx)
+                    "
+                  >
+                    <div class="heat-row grid-row-cols" role="row">
+                      <div class="heat-name">
                         <span
-                          class="original-heat-tag"
-                          [attr.data-original-heat]="
-                            getOriginalHeatDisplay(heat)
-                          "
-                        >
-                          <span class="original-heat-label"
-                            >{{ "RD_ORIGINAL_HEAT" | translate }}:</span
+                          class="grp-bar"
+                          [style.background]="groupColor(heat.group)"
+                        ></span>
+                        <div class="heat-name-text">
+                          <span class="heat-title-text"
+                            >{{ "RD_HEAT" | translate }} {{ hIdx + 1 }}</span
                           >
+                          <small class="heat-meta">
+                            @if (filters.hasStepFilter(rotation)) {
+                              {{
+                                "RD_STEP_LADDER_STEP"
+                                  | translate: { step: heat.step || 1 }
+                              }}
+                              ·
+                            }
+                            {{
+                              "DR_LABEL_GROUP"
+                                | translate: { group: (heat.group || 0) + 1 }
+                            }}
+                            <span
+                              class="original-heat-tag"
+                              [attr.data-original-heat]="
+                                getOriginalHeatDisplay(heat)
+                              "
+                              [class.is-new]="
+                                getOriginalHeatDisplay(heat) === '--'
+                              "
+                              [title]="
+                                ('RD_ORIGINAL_HEAT' | translate) +
+                                ': ' +
+                                getOriginalHeatDisplay(heat)
+                              "
+                              >· #{{ getOriginalHeatDisplay(heat) }}</span
+                            >
+                          </small>
+                        </div>
+                        @if (heatHasStepUpInStepOne(rotation, hIdx)) {
                           <span
-                            class="original-heat-value"
-                            [class.is-new]="
-                              getOriginalHeatDisplay(heat) === '--'
-                            "
-                            >{{ getOriginalHeatDisplay(heat) }}</span
+                            class="warning-icon"
+                            data-testid="heat-step-up-warning"
+                            [title]="'RD_ERR_STEP_UP_IN_STEP_ONE' | translate"
+                            ><span class="material-icons">warning</span></span
                           >
-                        </span>
+                        }
+                        @if (heatHasGroupConflict(rotation, hIdx)) {
+                          <span
+                            class="warning-icon"
+                            title="Driver is assigned to multiple groups!"
+                            ><span class="material-icons">warning</span></span
+                          >
+                        }
+                        @if (getHeatHighlightColors(heat); as pips) {
+                          @if (pips.length > 0) {
+                            <span class="heat-highlight-pips">
+                              @for (pipColor of pips; track pipColor) {
+                                <span
+                                  class="heat-pip"
+                                  [style.background-color]="pipColor"
+                                ></span>
+                              }
+                            </span>
+                          }
+                        }
+                      </div>
+                      @for (lane of lanes; track lIdx; let lIdx = $index) {
+                        @let v = heat.driverIndices?.[lIdx] || 0;
+                        <div
+                          class="grid-cell"
+                          role="gridcell"
+                          [id]="
+                            'rot-' + rotIdx + '-heat-' + hIdx + '-lane-' + lIdx
+                          "
+                          [attr.data-testid]="'cell-' + hIdx + '-' + lIdx"
+                          [attr.draggable]="v !== 0"
+                          [class.empty]="v === 0"
+                          [class.su]="v < 0"
+                          [class.sel]="grid.isSelected(hIdx, lIdx)"
+                          [class.drop]="grid.isDropTarget(hIdx, lIdx)"
+                          [class.hl]="isDriverHighlighted(v)"
+                          [class.conflict]="
+                            v > 0 && driverHasGroupConflict(rotation, v)
+                          "
+                          [style.--hl]="getDriverHighlightColor(v)"
+                          [title]="
+                            v === 0
+                              ? ('RD_EMPTY_LANE' | translate)
+                              : v < 0
+                                ? ('RD_STEP_UP_N' | translate: { n: -v })
+                                : ('RE_ROT_DRIVER_N' | translate: { n: v })
+                          "
+                          (click)="grid.select(hIdx, lIdx)"
+                          (dblclick)="removeFromHeat(rotation, heat, lIdx)"
+                          (dragstart)="
+                            grid.startDrag($event, {
+                              cell: { heat: hIdx, lane: lIdx },
+                            })
+                          "
+                          (dragover)="
+                            grid.dragOver($event, { heat: hIdx, lane: lIdx })
+                          "
+                          (drop)="grid.drop($event, { heat: hIdx, lane: lIdx })"
+                          (dragend)="grid.endDrag()"
+                        >
+                          @if (v === 0) {
+                            {{ "RD_EMPTY_LANE" | translate }}
+                          } @else {
+                            <span
+                              class="lane-dot"
+                              [style.background]="lane.bg"
+                            ></span>
+                            @if (v < 0) {
+                              <span class="material-icons cell-arrow"
+                                >arrow_upward</span
+                              >{{ -v }}
+                            } @else {
+                              {{ "RE_ROT_DRIVER_N" | translate: { n: v } }}
+                            }
+                          }
+                        </div>
+                      }
+                      <div class="heat-acts">
+                        <span
+                          class="material-icons drag-handle-icon"
+                          cdkDragHandle
+                          [title]="'RE_ROT_DRAG_HEAT' | translate"
+                          >drag_indicator</span
+                        >
+                        <input
+                          type="number"
+                          class="heat-group-input"
+                          min="1"
+                          [attr.data-testid]="'heat-group-input-' + hIdx"
+                          [value]="(heat.group || 0) + 1"
+                          [title]="'RE_GROUPS_LABEL' | translate"
+                          [attr.aria-label]="'RE_GROUPS_LABEL' | translate"
+                          (change)="
+                            onHeatGroupChange(
+                              rotation,
+                              heat,
+                              $any($event.target).value
+                            )
+                          "
+                        />
                         <button
                           type="button"
-                          class="boundary-badge"
-                          [class.is-boundary]="heat.isStepUpBoundary"
-                          (click)="
-                            toggleStepUpBoundary(rotation, heat);
-                            $event.stopPropagation()
-                          "
-                          [attr.aria-label]="'RD_STEP_UP_BOUNDARY' | translate"
-                          [title]="'RD_STEP_UP_BOUNDARY' | translate"
+                          class="btn-remove"
+                          [title]="'RE_ROT_REMOVE_HEAT' | translate"
+                          (click)="removeHeat(rotation, hIdx)"
                         >
-                          {{ "RD_STEP_UP_BOUNDARY" | translate }}
+                          <span class="material-icons">delete</span>
                         </button>
                       </div>
-
-                      <div class="heat-lanes">
-                        @for (
-                          lane of selectedTrack?.lanes;
-                          track $index;
-                          let lIdx = $index
-                        ) {
-                          <div class="lane-row">
-                            <div
-                              [id]="
-                                'rot-' +
-                                rotIdx +
-                                '-heat-' +
-                                hIdx +
-                                '-lane-' +
-                                lIdx
-                              "
-                              cdkDropList
-                              [cdkDropListData]="{
-                                rotationIndex: rotIdx,
-                                heatIndex: hIdx,
-                                laneIndex: lIdx,
-                              }"
-                              [cdkDropListConnectedTo]="connectedTo"
-                              (cdkDropListDropped)="onDrop($event)"
-                              style="flex: 1; min-height: 40px"
-                            >
-                              @if (heat.driverIndices?.[lIdx]; as driverId) {
-                                @if (driverId < 0) {
-                                  <div
-                                    class="driver-item populated step-up-item"
-                                    cdkDrag
-                                    [cdkDragData]="{ id: driverId }"
-                                    [class.driver-highlighted]="
-                                      isDriverHighlighted(driverId)
-                                    "
-                                    [class.driver-dimmed]="
-                                      hasHighlightedDrivers() &&
-                                      !isDriverHighlighted(driverId)
-                                    "
-                                    [style.--driver-highlight-color]="
-                                      getDriverHighlightColor(driverId)
-                                    "
-                                    [style.background-color]="
-                                      $any(lane).background_color ||
-                                      lane.backgroundColor
-                                    "
-                                    [style.color]="
-                                      $any(lane).foreground_color ||
-                                      lane.foregroundColor
-                                    "
-                                    (dblclick)="
-                                      removeFromHeat(rotation, heat, lIdx);
-                                      $event.stopPropagation()
-                                    "
-                                  >
-                                    <span
-                                      class="material-icons step-up-icon"
-                                      style="
-                                        font-size: 22px;
-                                        margin-right: 6px;
-                                        display: inline-flex;
-                                        align-items: center;
-                                        justify-content: center;
-                                      "
-                                      >arrow_upward</span
-                                    >
-                                    <div class="driver-details">
-                                      <div
-                                        class="driver-name clickable-driver-name"
-                                        [style.color]="
-                                          $any(lane).foreground_color ||
-                                          lane.foregroundColor
-                                        "
-                                        (click)="
-                                          toggleDriverHighlight(
-                                            driverId,
-                                            $event
-                                          )
-                                        "
-                                        (dblclick)="$event.stopPropagation()"
-                                        [title]="
-                                          isDriverHighlighted(driverId)
-                                            ? ('RDS_REMOVE_HIGHLIGHT'
-                                              | translate)
-                                            : ('RDS_HIGHLIGHT_DRIVER'
-                                              | translate)
-                                        "
-                                      >
-                                        <span class="driver-name-text">
-                                          {{
-                                            "RD_STEP_UP_N"
-                                              | translate: { n: -driverId }
-                                          }}
-                                        </span>
-                                        @if (
-                                          getDriverHighlightColor(driverId);
-                                          as hlColor
-                                        ) {
-                                          <span
-                                            class="driver-highlight-badge"
-                                            [style.background-color]="hlColor"
-                                            [style.box-shadow]="
-                                              '0 0 6px ' + hlColor
-                                            "
-                                          ></span>
-                                        }
-                                      </div>
-                                    </div>
-                                  </div>
-                                } @else {
-                                  <div
-                                    class="driver-item populated"
-                                    cdkDrag
-                                    [cdkDragData]="{ id: driverId }"
-                                    [class.driver-highlighted]="
-                                      isDriverHighlighted(driverId)
-                                    "
-                                    [class.driver-dimmed]="
-                                      hasHighlightedDrivers() &&
-                                      !isDriverHighlighted(driverId)
-                                    "
-                                    [style.--driver-highlight-color]="
-                                      getDriverHighlightColor(driverId)
-                                    "
-                                    [style.background-color]="
-                                      $any(lane).background_color ||
-                                      lane.backgroundColor
-                                    "
-                                    [style.color]="
-                                      $any(lane).foreground_color ||
-                                      lane.foregroundColor
-                                    "
-                                    (dblclick)="
-                                      removeFromHeat(rotation, heat, lIdx);
-                                      $event.stopPropagation()
-                                    "
-                                  >
-                                    <!-- Small helmet icon -->
-                                    <svg
-                                      class="graphic-icon driver-icon"
-                                      viewBox="0 0 100 100"
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      style="width: 24px; height: 24px"
-                                    >
-                                      <defs>
-                                        <linearGradient
-                                          [id]="
-                                            'driverGradSmall-' +
-                                            rotIdx +
-                                            '-' +
-                                            hIdx +
-                                            '-' +
-                                            lIdx
-                                          "
-                                          x1="0%"
-                                          y1="0%"
-                                          x2="100%"
-                                          y2="100%"
-                                        >
-                                          <stop
-                                            offset="0%"
-                                            stop-color="#38bdf8"
-                                          />
-                                          <stop
-                                            offset="100%"
-                                            stop-color="#0369a1"
-                                          />
-                                        </linearGradient>
-                                        <linearGradient
-                                          [id]="
-                                            'visorGradSmall-' +
-                                            rotIdx +
-                                            '-' +
-                                            hIdx +
-                                            '-' +
-                                            lIdx
-                                          "
-                                          x1="0%"
-                                          y1="0%"
-                                          x2="0%"
-                                          y2="100%"
-                                        >
-                                          <stop
-                                            offset="0%"
-                                            stop-color="#0f172a"
-                                          />
-                                          <stop
-                                            offset="100%"
-                                            stop-color="#1e293b"
-                                          />
-                                        </linearGradient>
-                                      </defs>
-                                      <path
-                                        d="M20,55 C20,30 35,15 50,15 C65,15 80,30 80,55 C80,68 72,75 65,75 L35,75 C28,75 20,68 20,55 Z"
-                                        [attr.fill]="
-                                          'url(#driverGradSmall-' +
-                                          rotIdx +
-                                          '-' +
-                                          hIdx +
-                                          '-' +
-                                          lIdx +
-                                          ')'
-                                        "
-                                      />
-                                      <path
-                                        d="M32,38 L68,38 C75,38 78,42 76,52 L73,58 C71,62 65,65 58,65 L42,65 C35,65 29,62 27,58 L24,52 C22,42 25,38 32,38 Z"
-                                        [attr.fill]="
-                                          'url(#visorGradSmall-' +
-                                          rotIdx +
-                                          '-' +
-                                          hIdx +
-                                          '-' +
-                                          lIdx +
-                                          ')'
-                                        "
-                                        stroke="#38bdf8"
-                                        stroke-width="2"
-                                      />
-                                    </svg>
-                                    <div class="driver-details">
-                                      <div
-                                        class="driver-name clickable-driver-name"
-                                        [style.color]="
-                                          $any(lane).foreground_color ||
-                                          lane.foregroundColor
-                                        "
-                                        (click)="
-                                          toggleDriverHighlight(
-                                            driverId,
-                                            $event
-                                          )
-                                        "
-                                        (dblclick)="$event.stopPropagation()"
-                                        [title]="
-                                          isDriverHighlighted(driverId)
-                                            ? ('RDS_REMOVE_HIGHLIGHT'
-                                              | translate)
-                                            : ('RDS_HIGHLIGHT_DRIVER'
-                                              | translate)
-                                        "
-                                      >
-                                        <span class="driver-name-text"
-                                          >Driver {{ driverId }}</span
-                                        >
-                                        @if (
-                                          getDriverHighlightColor(driverId);
-                                          as hlColor
-                                        ) {
-                                          <span
-                                            class="driver-highlight-badge"
-                                            [style.background-color]="hlColor"
-                                            [style.box-shadow]="
-                                              '0 0 6px ' + hlColor
-                                            "
-                                          ></span>
-                                        }
-                                        @if (
-                                          driverHasGroupConflict(
-                                            rotation,
-                                            driverId
-                                          )
-                                        ) {
-                                          <span
-                                            class="warning-icon"
-                                            title="Driver is assigned to multiple groups!"
-                                            ><span class="material-icons"
-                                              >warning</span
-                                            ></span
-                                          >
-                                        }
-                                      </div>
-                                    </div>
-                                  </div>
-                                }
-                              } @else {
-                                <div
-                                  class="driver-item empty"
-                                  [style.border-color]="
-                                    $any(lane).background_color ||
-                                    lane.backgroundColor
-                                  "
-                                  [style.color]="
-                                    $any(lane).background_color ||
-                                    lane.backgroundColor
-                                  "
-                                >
-                                  {{ "RD_EMPTY_LANE" | translate }}
-                                </div>
-                              }
-                            </div>
+                    </div>
+                    @let sitOutDrivers = heatSitsOut(heat, rotation.numDrivers);
+                    @if (sitOutDrivers.length > 0) {
+                      @let sitOutCollapsed =
+                        isHeatSitOutCollapsed(rotIdx, hIdx);
+                      <div
+                        class="sits-out-row"
+                        [class.is-collapsed]="sitOutCollapsed"
+                        [attr.data-testid]="'sits-out-' + hIdx"
+                      >
+                        <button
+                          type="button"
+                          class="sits-out-toggle"
+                          [attr.aria-expanded]="!sitOutCollapsed"
+                          [title]="
+                            (sitOutCollapsed
+                              ? 'RD_EXPAND_SIT_OUTS'
+                              : 'RD_COLLAPSE_SIT_OUTS'
+                            ) | translate
+                          "
+                          (click)="toggleHeatSitOut(rotIdx, hIdx)"
+                        >
+                          <span class="material-icons sitout-chevron">{{
+                            sitOutCollapsed ? "chevron_right" : "expand_more"
+                          }}</span>
+                          <span class="sits-out-label"
+                            >{{ "RE_ROT_SITS_OUT" | translate }} ({{
+                              sitOutDrivers.length
+                            }}){{ sitOutCollapsed ? "" : ":" }}</span
+                          >
+                        </button>
+                        @if (!sitOutCollapsed) {
+                          <div class="sits-out">
+                            @for (d of sitOutDrivers; track d) {
+                              <div
+                                class="sits-out-chip"
+                                draggable="true"
+                                role="button"
+                                tabindex="0"
+                                [attr.data-testid]="'sits-out-driver-' + d"
+                                [class.hl]="isDriverHighlighted(d)"
+                                [style.--hl]="getDriverHighlightColor(d)"
+                                [title]="
+                                  isDriverHighlighted(d)
+                                    ? ('RDS_REMOVE_HIGHLIGHT' | translate)
+                                    : ('RDS_HIGHLIGHT_DRIVER' | translate)
+                                "
+                                (click)="toggleDriverHighlight(d, $event)"
+                                (keydown.enter)="toggleDriverHighlight(d)"
+                                (keydown.space)="
+                                  $event.preventDefault();
+                                  toggleDriverHighlight(d)
+                                "
+                                (dragstart)="
+                                  grid.startDrag($event, { value: d })
+                                "
+                                (dragend)="grid.endDrag()"
+                              >
+                                {{ "RE_ROT_DRIVER_N" | translate: { n: d } }}
+                              </div>
+                            }
                           </div>
                         }
                       </div>
+                    }
+                    @if (heat.isStepUpBoundary) {
+                      <div class="step-cutline" data-testid="step-cutline">
+                        <span class="material-icons">trending_up</span>
+                        {{
+                          "RE_ROT_STEP_ENDS"
+                            | translate
+                              : {
+                                  step: heat.step || 1,
+                                  next: (heat.step || 1) + 1,
+                                }
+                        }}
+                        <button
+                          type="button"
+                          class="cutline-remove"
+                          (click)="toggleStepUpBoundary(rotation, heat)"
+                        >
+                          <span class="material-icons">close</span
+                          >{{ "RE_ROT_REMOVE" | translate }}
+                        </button>
+                      </div>
+                    } @else if (!lastHeat) {
+                      <div class="step-gap">
+                        <button
+                          type="button"
+                          class="boundary-badge"
+                          [attr.aria-label]="'RD_STEP_UP_BOUNDARY' | translate"
+                          (click)="toggleStepUpBoundary(rotation, heat)"
+                        >
+                          + {{ "RE_ROT_END_STEP_HERE" | translate }}
+                        </button>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="empty-state-container animate-fade-in">
+              <div class="empty-state-card">
+                <div class="empty-state-icon-wrapper">
+                  <span class="material-icons empty-state-icon">info</span>
+                  <div class="empty-state-glow"></div>
+                </div>
+                <div class="empty-state-text">
+                  {{ "AM_HELP_EMPTY_ROTATIONS" | translate }}
+                </div>
+                <a
+                  id="custom-rotation-learn-more-link"
+                  class="empty-state-help-link"
+                  href="javascript:void(0)"
+                  (click)="openLearnMore($event)"
+                  [attr.aria-label]="
+                    'AM_LEARN_MORE_CUSTOM_ROTATIONS' | translate
+                  "
+                >
+                  {{ "AM_LEARN_MORE_CUSTOM_ROTATIONS" | translate }}
+                </a>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Right: live checks of the open rotation and of the whole set -->
+        @if (activeRotation; as rotation) {
+          @let rc = checks(rotation);
+          <aside class="rotation-checks" data-testid="rotation-checks">
+            <section
+              class="rot-box"
+              id="lane-balance-panel"
+              data-testid="lane-balance-panel"
+            >
+              <div class="rot-box-head">
+                <span class="rot-box-icon material-icons">balance</span>
+                <span class="rot-box-title">{{
+                  "RE_ROT_LANE_BALANCE" | translate
+                }}</span>
+              </div>
+              <div class="balance-status">
+                @if (rc.balance.uneven === 0) {
+                  <span class="material-icons ok">check_circle</span>
+                  {{ "RE_ROT_BALANCE_OK" | translate }}
+                } @else {
+                  <span class="material-icons warn">error</span>
+                  {{
+                    "RE_ROT_BALANCE_BAD"
+                      | translate: { count: rc.balance.uneven }
+                  }}
+                }
+              </div>
+              <div
+                class="balance-matrix"
+                [style.grid-template-columns]="
+                  '64px repeat(' + laneColors().length + ', minmax(0, 1fr))'
+                "
+              >
+                <div></div>
+                @for (lane of laneColors(); track $index) {
+                  <div
+                    class="mx-head"
+                    [style.background]="lane.bg"
+                    [style.color]="lane.fg"
+                  >
+                    {{ "RE_ROT_LANE_SHORT" | translate: { lane: $index + 1 } }}
+                  </div>
+                }
+                @for (row of rc.balance.rows; track row.driver) {
+                  <button
+                    type="button"
+                    class="mx-driver"
+                    [class.hl]="isDriverHighlighted(row.driver)"
+                    [style.--hl]="getDriverHighlightColor(row.driver)"
+                    (click)="toggleDriverHighlight(row.driver, $event)"
+                  >
+                    {{ "RE_ROT_DRIVER_N" | translate: { n: row.driver } }}
+                  </button>
+                  @for (c of row.counts; track $index) {
+                    <div [class]="'mx-cell mx-' + row.levels[$index]">
+                      {{ c }}
                     </div>
                   }
-                </div>
+                }
               </div>
-            }
-          </div>
+            </section>
+
+            <section class="rot-box" id="rest-panel" data-testid="rest-panel">
+              <div class="rot-box-head">
+                <span class="rot-box-icon material-icons">timelapse</span>
+                <span class="rot-box-title">{{
+                  "RE_ROT_REST" | translate
+                }}</span>
+              </div>
+              <div class="rest-grid">
+                @for (strip of rc.rest; track strip.driver) {
+                  <button
+                    type="button"
+                    class="mx-driver"
+                    [class.hl]="isDriverHighlighted(strip.driver)"
+                    [style.--hl]="getDriverHighlightColor(strip.driver)"
+                    (click)="toggleDriverHighlight(strip.driver, $event)"
+                  >
+                    {{ "RE_ROT_DRIVER_N" | translate: { n: strip.driver } }}
+                  </button>
+                  <div
+                    class="rest-strip"
+                    [title]="
+                      'RE_ROT_LONGEST_WAIT'
+                        | translate: { count: strip.longestWait }
+                    "
+                  >
+                    @for (run of strip.runs; track $index) {
+                      <i [class.on]="run"></i>
+                    }
+                  </div>
+                }
+              </div>
+            </section>
+
+            <section
+              class="rot-box"
+              id="field-sizes-panel"
+              data-testid="field-sizes-panel"
+            >
+              <div class="rot-box-head">
+                <span class="rot-box-icon material-icons">rule</span>
+                <span class="rot-box-title">{{
+                  "RE_ROT_FIELD_SIZES" | translate
+                }}</span>
+              </div>
+              <div class="field-sizes">
+                @for (fs of fieldSizes(); track fs.drivers) {
+                  <div
+                    class="field-size-row"
+                    [class.current]="fs.rotation === rotation.numDrivers"
+                  >
+                    <span>{{
+                      "AM_ROT_DRIVERS_COUNT" | translate: { count: fs.drivers }
+                    }}</span>
+                    <span
+                      ><b>{{ fs.rotation }}</b> ·
+                      @switch (fs.kind) {
+                        @case ("exact") {
+                          {{ "RE_ROT_FIELD_EXACT" | translate }}
+                        }
+                        @case ("above") {
+                          {{
+                            "RE_ROT_FIELD_EMPTY" | translate: { count: fs.diff }
+                          }}
+                        }
+                        @default {
+                          {{
+                            "RE_ROT_FIELD_SIT_OUT"
+                              | translate: { count: fs.diff }
+                          }}
+                        }
+                      }
+                    </span>
+                  </div>
+                }
+              </div>
+              <p class="rot-note">{{ "RE_ROT_FIELD_NOTE" | translate }}</p>
+            </section>
+          </aside>
         }
       </div>
     </div>

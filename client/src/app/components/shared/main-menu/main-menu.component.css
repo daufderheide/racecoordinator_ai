@@ -1,0 +1,250 @@
+/* --- Modernized Menu Bar --- */
+/* The menu sits in the page title row: title, menus, logo, then the page's buttons. */
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: center;
+}
+
+.setup-menu-bar {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: clamp(14px, 1.7vw, 24px);
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  position: relative;
+  z-index: 3000;
+}
+
+.setup-menu-bar .rc-ai-branding {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--app-font-family);
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 1.5px;
+  line-height: 1;
+  color: #38bdf8;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #a5f3fc 35%,
+    #38bdf8 70%,
+    #0284c7 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.75))
+    drop-shadow(0 0 14px rgba(0, 240, 255, 0.4));
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  outline: none;
+  border: none;
+  padding: 0;
+  text-decoration: none;
+  transition: none;
+}
+
+.setup-menu-bar .rc-ai-branding:hover,
+.setup-menu-bar .rc-ai-branding:focus,
+.setup-menu-bar .rc-ai-branding:active {
+  cursor: pointer;
+  outline: none;
+  border: none;
+  text-decoration: none;
+}
+
+.setup-menu-item-wrapper {
+  position: relative;
+}
+
+.setup-menu-item {
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: #94a3b8;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.setup-menu-item:hover,
+.setup-menu-item.open {
+  color: #38bdf8;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+}
+
+.setup-menu-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: #1e2430;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+  min-width: 220px;
+  z-index: 4000;
+  margin-top: 8px;
+  padding: 4px;
+  backdrop-filter: blur(12px);
+}
+
+.setup-menu-dropdown-item {
+  padding: 6px 10px;
+  color: #e2e8f0;
+  cursor: pointer;
+  font-size: 0.9rem;
+  border-radius: 5px;
+}
+
+.setup-menu-dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.setup-menu-dropdown-item.has-preview-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.setup-menu-dropdown-item.has-shortcut {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.setup-menu-shortcut {
+  color: #94a3b8;
+  font-size: 0.8rem;
+  margin-left: 20px;
+}
+
+.setup-menu-dropdown-divider {
+  border: none;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 4px 0;
+}
+
+.setup-menu-item:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.setup-menu-dropdown-item:focus {
+  outline: none;
+}
+
+.setup-menu-dropdown-item:focus-visible:not(.disabled),
+.setup-menu-dropdown-item:hover:not(.disabled) {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.setup-menu-dropdown-item.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.setup-menu-dropdown-item.has-submenu.static {
+  cursor: default;
+}
+
+.setup-menu-dropdown-item.has-submenu.static:hover {
+  background-color: transparent;
+  color: #fff;
+}
+
+.setup-menu-dropdown.submenu.right-side {
+  top: 0;
+  left: 100%;
+  margin-left: 2px;
+}
+
+.setup-menu-dropdown-item.has-submenu {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+}
+
+.setup-submenu-arrow {
+  font-size: 10px;
+  margin-left: auto;
+  opacity: 0.6;
+}
+
+.setup-menu-dropdown.submenu,
+.menu-dropdown.submenu {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  margin-top: 0;
+  margin-left: 2px;
+  z-index: 4000;
+}
+
+/* "You are here": the top menu that holds this page, and its entry. */
+.setup-menu-item.current {
+  position: relative;
+  color: #e2e8f0;
+}
+
+.setup-menu-item.current::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  border-radius: 1px;
+  background: #38bdf8;
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
+}
+
+.setup-menu-dropdown-item.current {
+  position: relative;
+  color: #38bdf8;
+  font-weight: 600;
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.setup-menu-dropdown-item.current::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  background: #38bdf8;
+}
+
+/* Too narrow for title, menus and logo: the logo goes first. */
+.setup-menu-bar.compact .rc-ai-branding {
+  display: none;
+}
+
+/* The menus keep their width; the title next to them gives way instead. */
+:host {
+  flex: 1 0 auto;
+}
+
+.setup-menu-dropdown-item.has-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.setup-menu-dropdown-item.has-icon .material-icons {
+  font-size: 18px;
+}

@@ -6,7 +6,7 @@ export class RacedaySetupUiHelper {
       host.isMac =
         navigator.platform?.toUpperCase().indexOf("MAC") >= 0 ||
         navigator.userAgent?.toUpperCase().indexOf("MAC") >= 0;
-      host.quitShortcut = host.isMac ? "Cmd+Q" : "Alt+F4";
+      host.quitShortcut = host.isMac ? "Cmd+Q" : "Ctrl+Q";
     }
   }
 
@@ -71,9 +71,6 @@ export class RacedaySetupUiHelper {
 
   static onDocumentClick(host: any, event: MouseEvent): void {
     const target = event.target as HTMLElement;
-    if (!target.closest(".custom-dropdown-container")) {
-      host.closeDropdown();
-    }
     if (!target.closest(".options-menu-container")) {
       host.closeOptionsDropdown();
     }
@@ -82,6 +79,9 @@ export class RacedaySetupUiHelper {
     }
     if (!target.closest(".config-menu-container")) {
       host.closeConfigDropdown();
+    }
+    if (!target.closest(".customize-menu-container")) {
+      host.closeCustomizeDropdown();
     }
     if (!target.closest(".help-menu-container")) {
       host.closeHelpDropdown();

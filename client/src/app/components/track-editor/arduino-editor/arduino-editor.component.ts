@@ -9,6 +9,7 @@ import {
   OnInit,
   output,
   untracked,
+  ViewChild,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Subject, Subscription, timer } from "rxjs";
@@ -17,6 +18,7 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import { DataService } from "@app/data.service";
 import { Lane } from "@app/models/lane";
 import {
@@ -63,20 +65,26 @@ import {
   filterPinActions,
   getLaneForAnalogPin,
   getPinAction,
+  getPinActionLabel,
   getVoltageLanes,
   isOutputPinBehavior,
+  isPinActionDisabled,
   parsePinAction,
   PinAction,
   PinGroup,
   syncArduinoLanes,
 } from "./arduino-pin.helper";
 import {
+  ArduinoSectionsExpanded,
   loadArduinoGroupsCollapsed,
   loadArduinoLedStringsExpanded,
   loadArduinoLedStringsLinked,
   loadArduinoSections,
   loadArduinoVoltageLinked,
+  saveArduinoLedStringsLinked,
   saveArduinoState,
+  saveArduinoVoltageLinked,
+  shouldRevealArduinoPins,
 } from "./arduino-storage.helper";
 import {
   applyMaxToSeen,
@@ -84,6 +92,7 @@ import {
   getLiveVoltageForLane,
   getVoltageMax,
 } from "./arduino-voltage.helper";
+import { ArduinoWiringComponent } from "./arduino-wiring.component";
 
 @Component({
   standalone: true,
@@ -91,6 +100,8 @@ import {
   templateUrl: "./arduino-editor.component.html",
   styleUrls: ["./arduino-editor.component.css"],
   imports: [
+    HwArtComponent,
+    ArduinoWiringComponent,
     FormsModule,
     TranslatePipe,
     CustomSelectComponent,
@@ -107,14 +118,26 @@ export class ArduinoEditorComponent implements OnInit, OnDestroy {
   lanes = input<Lane[]>([]);
   index = input(0);
   isEditMode = input<boolean>(true);
+  /** Shown inside a card on the Track Editor: the card supplies the title bar and remove button. */
+  embedded = input<boolean>(false);
 
   availablePorts: string[] = [];
   interfaceStatus: number = 1; // 0=Connected, 1=Disconnected, 2=NoData
+  /** The pin-by-pin grid sits inside the Pin Layout expander (closed by default). */
+  get showAllPins(): boolean {
+    return !!this.sectionsExpanded.pins;
+  }
+  set showAllPins(val: boolean) {
+    this.sectionsExpanded.pins = !!val;
+    this.saveState();
+  }
   supportsRgbLeds: boolean = true;
   pinActivity: { [key: string]: boolean } = {};
-  sectionsExpanded = {
+  sectionsExpanded: ArduinoSectionsExpanded = {
     arduino: true,
     main: true,
+    wiring: true,
+    pins: false,
     digital: true,
     analog: true,
     voltage: true,
@@ -810,75 +833,53 @@ export class ArduinoEditorComponent implements OnInit, OnDestroy {
   }
 
   toggleVoltageLink() {
-    if (!this.isEditMode()) {
-      return;
-    }
+    if (!this.isEditMode()) return;
     this.isVoltageLinked = !this.isVoltageLinked;
-    localStorage.setItem(
-      `rc.arduino-editor.voltage-linked.${this.index()}`,
-      this.isVoltageLinked.toString(),
-    );
+    saveArduinoVoltageLinked(this.index(), this.isVoltageLinked);
   }
 
   toggleLedStringsLink() {
-    if (!this.isEditMode()) {
-      return;
-    }
+    if (!this.isEditMode()) return;
     this.isLedStringsLinked = !this.isLedStringsLinked;
-    localStorage.setItem(
-      `rc.arduino-editor.led-strings-linked.${this.index()}`,
-      this.isLedStringsLinked.toString(),
-    );
+    saveArduinoLedStringsLinked(this.index(), this.isLedStringsLinked);
+  }
+
+  private applyLedStringChange(updateFn: (cfg: ArduinoConfig) => void) {
+    if (!this.isEditMode()) return;
+    const config = this.config();
+    if (!config?.ledStrings) return;
+    updateFn(config);
+    this.updateArduinoConfig();
   }
 
   onLedStringBrightnessChange(stringIdx: number, val: any) {
-    if (!this.isEditMode()) {
-      return;
-    }
-    const config = this.config();
-    if (!config?.ledStrings) return;
-    updateLedStringBrightness(config, stringIdx, val, this.isLedStringsLinked);
-    this.updateArduinoConfig();
+    this.applyLedStringChange((cfg) =>
+      updateLedStringBrightness(cfg, stringIdx, val, this.isLedStringsLinked),
+    );
   }
 
   onLedStringCountChange(stringIdx: number, val: any) {
-    if (!this.isEditMode()) {
-      return;
-    }
-    const config = this.config();
-    if (!config?.ledStrings) return;
-    updateLedStringCount(config, stringIdx, val, this.isLedStringsLinked);
-    this.updateArduinoConfig();
+    this.applyLedStringChange((cfg) =>
+      updateLedStringCount(cfg, stringIdx, val, this.isLedStringsLinked),
+    );
   }
 
   onLedStringLedTypeChange(stringIdx: number, val: any) {
-    if (!this.isEditMode()) {
-      return;
-    }
-    const config = this.config();
-    if (!config?.ledStrings) return;
-    updateLedStringLedType(config, stringIdx, val, this.isLedStringsLinked);
-    this.updateArduinoConfig();
+    this.applyLedStringChange((cfg) =>
+      updateLedStringLedType(cfg, stringIdx, val, this.isLedStringsLinked),
+    );
   }
 
   onLedStringColorOrderChange(stringIdx: number, val: any) {
-    if (!this.isEditMode()) {
-      return;
-    }
-    const config = this.config();
-    if (!config?.ledStrings) return;
-    updateLedStringColorOrder(config, stringIdx, val, this.isLedStringsLinked);
-    this.updateArduinoConfig();
+    this.applyLedStringChange((cfg) =>
+      updateLedStringColorOrder(cfg, stringIdx, val, this.isLedStringsLinked),
+    );
   }
 
   onLedStringFlashRateChange(stringIdx: number, val: any) {
-    if (!this.isEditMode()) {
-      return;
-    }
-    const config = this.config();
-    if (!config?.ledStrings) return;
-    updateLedStringFlashRate(config, stringIdx, val, this.isLedStringsLinked);
-    this.updateLedString();
+    this.applyLedStringChange((cfg) =>
+      updateLedStringFlashRate(cfg, stringIdx, val, this.isLedStringsLinked),
+    );
   }
 
   onLedStringLaneColorChange(
@@ -1043,25 +1044,19 @@ export class ArduinoEditorComponent implements OnInit, OnDestroy {
   }
 
   getCurrentActionLabel(isDigital: boolean, pin: number): string {
-    const actionValue = this.getPinAction(isDigital, pin);
-    const actions = isDigital ? this.digitalPinActions : this.analogPinActions;
-    for (const group of actions) {
-      const action = group.actions.find((a) => a.value === actionValue);
-      if (action) return action.label;
-    }
-    return this.translationService.translate("AE_PIN_UNUSED");
+    return getPinActionLabel(
+      this.getPinAction(isDigital, pin),
+      isDigital ? this.digitalPinActions : this.analogPinActions,
+      this.translationService,
+    );
   }
 
   selectPinAction(isDigital: boolean, pin: number, actionValue: string) {
-    if (!this.isEditMode()) {
+    if (
+      !this.isEditMode() ||
+      isPinActionDisabled(this.getFilteredActions(isDigital, pin), actionValue)
+    ) {
       return;
-    }
-    const groups = this.getFilteredActions(isDigital, pin);
-    for (const group of groups) {
-      const action = group.actions.find((a) => a.value === actionValue);
-      if (action?.disabled) {
-        return;
-      }
     }
     this.setPinAction(isDigital, pin, actionValue);
     this.openPinDropdown = null;
@@ -1077,9 +1072,29 @@ export class ArduinoEditorComponent implements OnInit, OnDestroy {
     this.dropdownOpenUp = {};
   }
 
+  @ViewChild("wiring") private wiringView?: ArduinoWiringComponent;
+
+  /**
+   * Makes a setting found by the Track Editor's search visible: opens the sub-sections, a folded
+   * wiring group, or the pin-by-pin grid.
+   */
+  revealOption(id: string): void {
+    const group = /^arduino-wiring-([a-z]+)-\d+$/.exec(id);
+    if (group) this.wiringView?.unfold(group[1]);
+    if (shouldRevealArduinoPins(id)) this.sectionsExpanded.pins = true;
+    this.ensureSectionsExpanded();
+  }
+
   ensureSectionsExpanded(): void {
     const s = this.sectionsExpanded;
-    s.arduino = s.main = s.digital = s.analog = s.voltage = s.leds = true;
+    s.arduino =
+      s.main =
+      s.wiring =
+      s.digital =
+      s.analog =
+      s.voltage =
+      s.leds =
+        true;
     if (this.config()?.ledStrings?.length) {
       this.ledStringExpanded[0] = true;
     }
@@ -1090,6 +1105,7 @@ export class ArduinoEditorComponent implements OnInit, OnDestroy {
     const expand = (key: keyof typeof this.sectionsExpanded, isLed = false) => {
       this.sectionsExpanded.arduino = true;
       this.sectionsExpanded[key] = true;
+      if (key === "digital" || key === "analog") this.showAllPins = true;
       if (isLed && this.config()?.ledStrings?.length) {
         this.ledStringExpanded[0] = true;
       }

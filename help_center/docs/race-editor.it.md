@@ -32,7 +32,8 @@ Il pannello sinistro configura il formato base e la pista associata per la tua g
 - **Pista**: La pista fisica associata a questa gara. Determina la disponibilità della simulazione di carburante analogico o digitale.
 - **Layout**: Il layout dell'interfaccia visualizzato durante questa gara.
 - **Formato rotazione manche**: Scegli tra rotazioni standard (**Round Robin**, **Scala**, **Torneo**) o sequenze personalizzate.
-- **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche.
+- **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche (`1` o più).
+- **Passaggi infiniti**: Disattivato per impostazione predefinita nelle gare normali e attivato nella gara Practice predefinita. Quando abilitato, le manche si ripetono ciclo dopo ciclo per qualsiasi configurazione finché non termini la gara.
 - **Manche invertite**: Inverte l'ordine delle manche per far gareggiare i piloti in sequenza inversa.
 - **Anteprima numero piloti**: Mostra in tempo reale l'elenco delle manche generate in base al numero di piloti.
 
@@ -47,6 +48,7 @@ Il menu nella colonna di sinistra, sotto il nome della gara, elenca le impostazi
 - Fai clic su una sezione per aprirla e andarci. La sezione che stai guardando è evidenziata, e la casella **Trova un'opzione** cerca tutte le opzioni di configurazione in ogni sezione per passare direttamente a qualsiasi impostazione corrispondente.
 - **Sì** o **No** accanto a Gruppi, Crash and Learn, alle sezioni del carburante e all'Ispezione tecnica indica se la funzione è attiva.
 - Il menu si chiude in un'unica barra **Sezioni** con la freccia a destra. La barra continua a indicare la sezione che stai guardando.
+- Il pulsante **«** in cima alla colonna di sinistra chiude l'intera colonna in una barra sottile, così le schede occupano tutta la larghezza; **»** la riapre. La scelta viene ricordata per ogni editor con un menu delle sezioni.
 
 ## Schede delle sezioni {: #section-cards }
 
@@ -70,7 +72,8 @@ La sezione Impostazioni generali gestisce presentazione, filtri di cronometraggi
 - **Gialla automatica su giro minimo**: Disattivata per impostazione predefinita. Quando abilitata, un passaggio sotto il tempo minimo sul giro agisce come un pulsante di chiamata su quella corsia, entrando in Racing Yellow (se abilitato) o mettendo in pausa la manche.
 - **Tempo di scivolamento (s)**: Finestra di rilevamento per gestire le auto in derapata sul traguardo.
 - **Escludi giri con derapata dai record**: Quando abilitato, i giri completati con derapata sono esclusi dai record di gara, manche e pilota.
-- **Usa per la classifica piloti**: attivo per impostazione predefinita. Disattivalo per le gare che non devono cambiare la classifica piloti, come qualifiche o gare per divertimento. Selezionando **Practice** si disattiva, quindi le gare di prova contano solo se lo riattivi. Cambiarlo in seguito cambia anche le gare già corse con questa gara. Vedi [Classifica ELO Piloti](elo-rankings.it.md) per i dettagli sul calcolo.
+- **Practice**: Disattivato per impostazione predefinita. Abilita la modalità prove: consente di avviare senza piloti preselezionati (con segnaposto `Lane N`), cambiare pilota e azzerare singole corsie in gara, mantenere classifiche di manche/generali non valide e impostare il **Tempo** a `0` secondi per una sessione aperta. Attivando **Practice**, **Usa per la classifica piloti** viene disattivato per impostazione predefinita.
+- **Usa per la classifica piloti**: attivo per impostazione predefinita. Disattivalo per le gare che non devono cambiare la classifica piloti, come qualifiche o gare per divertimento. Attivando **Practice** si disattiva per impostazione predefinita, quindi le gare di prova contano solo se lo riattivi. Cambiarlo in seguito cambia anche le gare già corse con questa gara. Vedi [Classifica ELO Piloti](elo-rankings.it.md) per i dettagli sul calcolo.
 - **Regole bandiera gialla**: Sospensioni automatiche o manuali con interruzione della corrente in pista.
 - **Opzioni interfaccia personalizzata**: Classifiche e widget di telemetria dedicati.
 
@@ -200,7 +203,8 @@ La sezione Opzioni manche definisce la gestione automatica dei tempi, i cicli e 
 - **Tempo di avvio automatico (s)**: Ritardo del conto alla rovescia prima di avviare automaticamente la manche successiva.
 - **Tempo di riscaldamento per avvio (s)**: Durata del riscaldamento prima dell'avvio automatico.
 - **Conta giri in riscaldamento/raffreddamento** (`allow_warmup_lap_counting`): Controlla se i giri vengono registrati durante il riscaldamento/raffreddamento (attivo per impostazione predefinita). Quando attivo, i giri aggiornano solo la schermata della manche e non modificano la classifica generale né i record di gara. Quando disattivato, nessun giro viene registrato durante questo periodo.
-- **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche.
+- **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche (`1` o più).
+- **Passaggi infiniti**: Disattivato per impostazione predefinita nelle gare normali e attivato nella gara Practice predefinita. Quando abilitato, le manche si ripetono ciclo dopo ciclo per qualsiasi configurazione finché non termini la gara.
 - **Manche invertite**: Inverte la sequenza delle manche per gareggiare in ordine inverso.
 - **Le auto restano nella loro corsia (IROC)**: disattivato per impostazione predefinita. Ogni auto resta nella sua corsia per tutta la gara e i piloti ruotano tra le corsie. Scegli l'auto di ogni corsia nella preparazione della giornata di gara, e i risultati mostrano quale pilota ha corso con quale auto. Utile solo quando il [database delle slotcar](car-editor.md) contiene auto. Vedi [Le auto restano nella loro corsia](car-editor.md#cars-in-lanes).
 - **Selezione corsia pilota**: Controlla se aprire automaticamente la schermata Modifica Manche (Modify Heats) in modalità Scelta Corsia affinché i piloti possano scegliere le loro corsie:
@@ -402,7 +406,7 @@ La sezione Gruppi e fasi separa i piloti in gruppi distinti che non gareggiano d
 
 ## Metodi di partenza {: #start-methods }
 
-Attiva **Bandiera gialla in movimento** per iniziare la fase di cautela con il pulsante principale, un pulsante di corsia, il widget Track Call o la barra spaziatrice. Il cronometro e il conteggio dei giri continuano. Usa il pulsante principale, il widget o la barra spaziatrice per tornare al verde. Usa **Pausa** nel menu della direzione di gara per interrompere l’alimentazione. La pista resta alimentata durante la cautela e i piloti rallentano da soli.
+Attiva **Bandiera gialla in movimento** per iniziare la fase di cautela con il pulsante principale, un pulsante di corsia, il widget Track Call o la barra spaziatrice. Il cronometro e il conteggio dei giri continuano. Usa il pulsante principale, il widget o la barra spaziatrice per tornare al verde. Usa **Pausa** nel menu Controllo gara per interrompere l’alimentazione. La pista resta alimentata durante la cautela e i piloti rallentano da soli.
 
 Alla fine della bandiera gialla, RC AI esegue prima un conto alla rovescia fino al verde. Il banner mostra i secondi rimanenti, le bandiere gialle restano e la manche continua. Imposta la durata in **Conto alla rovescia per il verde (s)**; con `0` si torna subito al verde. Una chiamata pista durante il conto alla rovescia mantiene la gialla.
 
@@ -559,4 +563,14 @@ La sezione **Immagini** configura tutte le grafiche della gara (bandiere, luci d
 
 ## Audio {: #media-audio }
 
-La sezione **Audio** configura gli effetti sonori di sistema, gli annunci vocali (TTS) e i set audio della gara. In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot audio della gara in una sola volta. Le sostituzioni audio per singolo pilota specifiche per finestra si configurano nel layout tramite l'[Editor di layout](layout-editor.it.md#driver-audio).
+La sezione **Audio** configura gli effetti sonori di sistema, gli annunci vocali (TTS) e i set audio della gara. In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot audio della gara in una sola volta.
+
+---
+
+## Sostituzioni audio pilota {: #media-driver-audio }
+
+La sezione **Sostituzioni audio pilota** offre le stesse opzioni di sostituzione audio per singolo pilota (giri, record, cambi leader, penalità, carburante, derapata) presenti nell'[Editor di layout](layout-editor.it.md#driver-audio), applicate a questa gara:
+
+- **Ereditarietà predefinita**: Gli slot non impostati ereditano il profilo configurato nell'[Editor piloti](driver-editor.it.md).
+- **Precedenza (`Pilota < Gara < Layout`)**: Le sostituzioni di gara si applicano al layout aperto e alle finestre secondarie, a meno che il layout non imposti esplicitamente lo stesso slot (in tal caso il layout prevale per singolo slot).
+- **Azioni rapide**: In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot del pilota o **Ripristina tutto** per tornare ai profili individuali.

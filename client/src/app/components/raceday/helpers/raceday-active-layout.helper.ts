@@ -2,8 +2,10 @@ import { AnchorPoint } from "@app/components/raceday/column_definition";
 import { RacedayRuntimeFlowHelper } from "@app/components/raceday/helpers/raceday-runtime-flow.helper";
 import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
 import { LaneViewMigrationHelper } from "@app/components/raceday/utils/lane-view-migration.helper";
+import { mergeDriverAudioOverrides } from "@app/components/shared/driver-audio-config/driver-audio-overrides.helper";
 import { isLegacyDriverStationUiName } from "@app/components/ui-editor/ui-editor-crud.helper";
 import { CustomUI } from "@app/models/custom-ui";
+import { AudioConfig } from "@app/models/driver";
 import {
   DEFAULT_CUSTOM_UI_ID,
   DRIVER_STATION_CUSTOM_UI_ID,
@@ -29,6 +31,19 @@ export class RacedayActiveLayoutHelper {
     );
   }
 
+  /**
+   * Resolves effective driver audio overrides with precedence:
+   * driver defaults < race overrides < layout overrides.
+   */
+  static resolveDriverAudioOverrides(host: any): Record<string, AudioConfig> {
+    const race = host.race || host.raceService?.getRace?.();
+    const layout = RacedayActiveLayoutHelper.resolveEffectiveCustomUi(host);
+    return mergeDriverAudioOverrides(
+      race?.driver_audio_overrides ?? race?.driverAudioOverrides,
+      layout?.driver_audio_overrides ?? layout?.driverAudioOverrides,
+    );
+  }
+
   static isDriverStationLayout(host: any): boolean {
     if (host.isUIEditorMode() && host.activeCustomUi()) {
       const entityId = host.activeCustomUi()!.entity_id;
@@ -48,18 +63,30 @@ export class RacedayActiveLayoutHelper {
     return track?.lanes?.[host.activeLaneIndex];
   }
 
+  /**
+   * The lane whose colours the layout shows. The layout editor has no lane of its own, so it
+   * previews lane 1, the lane its widgets are labelled with.
+   */
+  static getColourLane(host: any): any | undefined {
+    const lane = host.activeLane;
+    if (lane || !host.isUIEditorMode()) return lane;
+    const track =
+      host.track || host.race?.track || host.raceService?.getRace()?.track;
+    return track?.lanes?.[0];
+  }
+
   static getActiveLaneBackgroundColor(host: any): string {
-    if (host.isUIEditorMode()) {
-      return "#ffffff";
-    }
-    return host.activeLane?.background_color || "#ffffff";
+    return (
+      RacedayActiveLayoutHelper.getColourLane(host)?.background_color ||
+      "#ffffff"
+    );
   }
 
   static getActiveLaneForegroundColor(host: any): string {
-    if (host.isUIEditorMode()) {
-      return "#000000";
-    }
-    return host.activeLane?.foreground_color || "#000000";
+    return (
+      RacedayActiveLayoutHelper.getColourLane(host)?.foreground_color ||
+      "#000000"
+    );
   }
 
   static getSeasonName(host: any): string {

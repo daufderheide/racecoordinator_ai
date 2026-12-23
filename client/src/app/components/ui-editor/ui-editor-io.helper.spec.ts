@@ -11,6 +11,7 @@ import {
   exportMigrationDiagnostics,
   formatImportErrorMessage,
   getDefaultLayoutResetData,
+  getFactoryLayoutResetData,
   parseLayoutImport,
   parseLayoutImportDetailed,
   preMigrationLayoutCache,
@@ -35,6 +36,21 @@ describe("ui-editor-io.helper", () => {
     const dsData = getDefaultLayoutResetData(false, 1080, 1920, true);
     expect(dsData.defaultLayout).toBeDefined();
     expect(dsData.columns).toEqual([]);
+
+    for (const resultsId of [
+      "heat_results_ui_layout_rc_ai",
+      "race_results_ui_layout_rc_ai",
+      "season_results_ui_layout_rc_ai",
+      "prediction_results_ui_layout_rc_ai",
+      "elo_rankings_ui_layout_rc_ai",
+      "driver_results_ui_layout_rc_ai",
+    ]) {
+      const resultsData = getFactoryLayoutResetData(resultsId, 1280, 720);
+      expect(resultsData.defaultLayout.baseWidth).toBe(1920);
+      expect(resultsData.defaultLayout.scaleMode).toBe("fit-width");
+      expect(resultsData.defaultLayout.widgets.length).toBeGreaterThan(0);
+      expect(resultsData.columns).toEqual([]);
+    }
   });
 
   it("should build layout export data and filename", () => {

@@ -162,4 +162,36 @@ public class DatabaseStatisticsServiceTest {
       runtimeRace.stop();
     }
   }
+
+  @Test
+  public void testGetDriverTrackStats_LegacyUuidFallback() {
+    DriverTrackStats legacy = new DriverTrackStats();
+    legacy.setId("legacy-random-uuid-1");
+    legacy.setDriverId("d_legacy");
+    legacy.setTrackId("track_legacy");
+    legacy.setOverallMedianLapTime(4.25);
+    legacy.setTotalLaps(18);
+    new com.antigravity.repository.SqliteRepository<>(
+            context, "driver_track_stats", DriverTrackStats.class)
+        .insert(legacy);
+
+    DriverTrackStats found =
+        statsService.getDriverTrackStats(context, "d_legacy", "track_legacy", false);
+    assertNotNull(found);
+    assertEquals(4.25, found.getOverallMedianLapTime(), 0.001);
+    assertEquals(18, found.getTotalLaps());
+
+    // Even if a zero-pace composite row exists, usable fallback wins
+    DriverTrackStats emptyComposite = new DriverTrackStats();
+    emptyComposite.setId("d_legacy_track_legacy");
+    emptyComposite.setDriverId("d_legacy");
+    emptyComposite.setTrackId("track_legacy");
+    emptyComposite.setOverallMedianLapTime(0.0);
+    statsService.saveDriverTrackStats(context, emptyComposite, false);
+
+    DriverTrackStats preferred =
+        statsService.getDriverTrackStats(context, "d_legacy", "track_legacy", false);
+    assertNotNull(preferred);
+    assertEquals(4.25, preferred.getOverallMedianLapTime(), 0.001);
+  }
 }

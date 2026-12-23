@@ -117,7 +117,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -329,7 +329,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -551,7 +551,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -713,7 +713,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -774,7 +774,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -784,6 +784,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     // CRITICAL: Wait for modal localization
     await TestSetupHelper.waitForLocalization(page);
+    await modalHarness.waitForLoaderToBeHidden();
 
     const firstHeatCard = page.locator(".heat-card").first();
 
@@ -798,9 +799,9 @@ test.describe("Modify Heats Modal Visuals", () => {
     // Move Alice to Heat 1
     await modalHarness.dragDriverToHeat("Alice", 0);
 
-    // Wait for Alice to be in heat
+    // Wait for Alice (The Rocket) to be in heat
     await firstHeatCard
-      .locator('.driver-item:has-text("Alice")')
+      .locator('.driver-item:has-text("The Rocket")')
       .waitFor({ state: "visible" });
 
     // Screenshot after move
@@ -814,15 +815,15 @@ test.describe("Modify Heats Modal Visuals", () => {
     // Move Alice to Heat 1
     await modalHarness.dragDriverToHeat("Alice", 0);
     await firstHeatCard
-      .locator('.driver-item:has-text("Alice")')
+      .locator('.driver-item:has-text("The Rocket")')
       .waitFor({ state: "visible" });
 
     // Undo
     await modalHarness.clickUndo();
 
-    // Wait for Alice to NOT be in heat anymore
+    // Wait for Alice (The Rocket) to NOT be in heat anymore
     await firstHeatCard
-      .locator('.driver-item:has-text("Alice")')
+      .locator('.driver-item:has-text("The Rocket")')
       .waitFor({ state: "hidden" });
 
     // Screenshot after undo
@@ -836,21 +837,21 @@ test.describe("Modify Heats Modal Visuals", () => {
     // Move Alice to Heat 1
     await modalHarness.dragDriverToHeat("Alice", 0);
     await firstHeatCard
-      .locator('.driver-item:has-text("Alice")')
+      .locator('.driver-item:has-text("The Rocket")')
       .waitFor({ state: "visible" });
 
     // Undo
     await modalHarness.clickUndo();
     await firstHeatCard
-      .locator('.driver-item:has-text("Alice")')
+      .locator('.driver-item:has-text("The Rocket")')
       .waitFor({ state: "hidden" });
 
     // Redo
     await modalHarness.clickRedo();
 
-    // Wait for Alice to be in heat again
+    // Wait for Alice (The Rocket) to be in heat again
     await firstHeatCard
-      .locator('.driver-item:has-text("Alice")')
+      .locator('.driver-item:has-text("The Rocket")')
       .waitFor({ state: "visible" });
 
     // Screenshot after redo
@@ -914,7 +915,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -1023,7 +1024,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -1244,7 +1245,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -1276,12 +1277,14 @@ test.describe("Modify Heats Modal Visuals", () => {
     // Wait for driver highlight chips to appear in the pool
     await page
       .locator(
-        '#driver-pool .driver-item:has-text("Alice") .driver-highlight-chip',
+        // The heat grid marks a followed driver with a dot by the name.
+        '#driver-pool .driver-item:has-text("Alice") .driver-highlight-badge',
       )
       .waitFor({ state: "visible", timeout: 5000 });
     await page
       .locator(
-        '#driver-pool .driver-item:has-text("Bob") .driver-highlight-chip',
+        // The heat grid marks a followed driver with a dot by the name.
+        '#driver-pool .driver-item:has-text("Bob") .driver-highlight-badge',
       )
       .waitFor({ state: "visible", timeout: 5000 });
 
@@ -1460,7 +1463,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -1673,7 +1676,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -2111,7 +2114,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(

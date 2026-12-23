@@ -13,6 +13,16 @@ L'Editor del Team integra la selezione e la modifica del team in un'interfaccia 
 - **Termina Modifica**: Facendo clic sull'icona **Termina Modifica** (segno di spunta), le modifiche vengono convalidate, salvate sul server e viene ripristinata la modalità sola lettura.
 - **Annulla Modifiche**: Se si tenta di uscire con modifiche non salvate o non valide, la finestra di dialogo di conferma richiederà l'approvazione. L'annullamento ripristina tutte le modifiche all'ultima versione salvata.
 
+### Orientarsi {: #section-menu }
+
+L'Editor del Team funziona come l'[Editor di Gara](race-editor.md): il nome del team, i team salvati e un menu delle sezioni si trovano nella colonna di sinistra, e le impostazioni sono schede sulla destra, nel gruppo **Team**: **Profilo**, **Etichette** e **Membri**.
+
+Ogni scheda mostra un riepilogo di una riga nell'intestazione; fai clic sull'intestazione per aprire o chiudere la scheda. Fai clic su una sezione del menu per aprirla e andarci.
+
+L'elenco **Team salvati** sotto il nome del team mostra tutti i tuoi team. Fai clic su un team per aprirlo; se ci sono modifiche non salvate, ti viene chiesto prima. Con più di sei team compare una casella di filtro, e l'elenco si chiude su una riga come il menu delle sezioni.
+
+Usa il pulsante **«** in cima alla colonna di sinistra per chiuderla in una barra sottile e dare alle schede tutta la larghezza; **»** la riapre. Ogni editor con un menu delle sezioni ricorda questa scelta.
+
 ## Azioni della Barra degli Strumenti
 
 La barra degli strumenti superiore fornisce le seguenti azioni:
@@ -27,7 +37,7 @@ La barra degli strumenti superiore fornisce le seguenti azioni:
 
 ## Profilo del Team {: #team-profile }
 
-Il pannello di sinistra raccoglie le impostazioni principali di identità e categorizzazione del team:
+Il nome del team si trova in cima alla colonna di sinistra; la scheda **Profilo** contiene l'immagine e la scheda **Etichette** le etichette del team:
 
 - **Nome del Team**: Il nome univoco del team visualizzato nelle classifiche, nelle tabelle dei record e nei tabelloni di gara.
 - **Immagine / Logo del Team**: Scegli un'icona preimpostata o carica un logo personalizzato per rappresentare il team.
@@ -35,7 +45,7 @@ Il pannello di sinistra raccoglie le impostazioni principali di identità e cate
 
 ## Membri del Team & Formazione {: #team-members }
 
-La sezione superiore del pannello destro mostra i piloti attualmente assegnati a questo team:
+La parte superiore della scheda **Membri** mostra i piloti attualmente assegnati a questo team:
 
 - **Gestione della Formazione**: In modalità modifica, puoi trascinare e rilasciare i piloti tramite la maniglia (`☰`) per riordinare la sequenza del team, oppure fare clic sul pulsante elimina (<span class="material-icons">delete</span>) per rimuovere un pilota dal team.
 - **Rotazione Round-Robin**: Quando un team disputa una gara, i piloti assegnati ruotano automaticamente tra le manche assegnate al team seguendo un ordine round-robin basato su questo elenco.
@@ -44,7 +54,7 @@ La sezione superiore del pannello destro mostra i piloti attualmente assegnati a
 
 ## Piloti Disponibili {: #available-drivers }
 
-La sezione inferiore del pannello destro elenca tutti i piloti registrati che non sono attualmente assegnati a questo team:
+Sotto di essi, la scheda **Membri** elenca tutti i piloti registrati che non sono attualmente assegnati a questo team:
 
 - **Aggiunta Piloti**: In modalità modifica, fai clic sulla scheda di qualsiasi pilota o sull'icona di aggiunta (<span class="material-icons">add</span>) per aggiungerlo immediatamente alla formazione del team.
 - **Appartenenza a Più Team**: Un pilota può appartenere a più di un team nel tuo database.

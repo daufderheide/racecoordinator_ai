@@ -8,8 +8,8 @@ De **Lay-out Editor** biedt een speciale canvas-interface op volledig scherm voo
 
 De Lay-out Editor is toegankelijk vanaf verschillende locaties binnen de applicatie:
 
-- **Racedag Instellingen Werkbalk**: Selecteer **Config > Lay-out Editor** (`/layout-editor` of `/layout-manager`).
-- **Menu Racedagbeheer**: Selecteer **Beheren > Lay-out Editor** (`/layout-editor`). Navigeren tijdens een actieve race behoudt de raceverbinding en status.
+- **Racedag Instellingen Werkbalk**: Selecteer **Aanpassen > Lay-outeditor** (`/layout-editor` of `/layout-manager`).
+- **Racedag-menu Aanpassen**: Selecteer **Aanpassen > Lay-outeditor** (`/layout-editor`). Navigeren tijdens een actieve race behoudt de raceverbinding en status.
 - **UI Editor**: Klik op **Lay-out Editor openen** in het onderdeel UI Lay-outs in de UI Editor (`/ui-editor`).
 
 ### Alleen-lezen en Bewerkingsmodus
@@ -20,7 +20,7 @@ De Lay-out Editor is toegankelijk vanaf verschillende locaties binnen de applica
 - **Wijzigingen Verwerpen**: Bij het verlaten of navigeren met niet-opgeslagen wijzigingen verschijnt het standaard bevestigingsvenster om gegevensverlies te voorkomen.
 - **Ongedaan Maken / Opnieuw**: Volledig geïntegreerd met standaardsneltoetsen (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> en <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
-Alle ingebouwde secundaire vensters (**Heatresultaten**, **Raceresultaten**, **Seizoensresultaten**, **Voorspellingsresultaten**, **ELO-ranglijst** en **Rijdersresultaten**) zijn bewerkbare Lay-outeditor-ontwerpen opgebouwd uit elementaire widgets (rasters, lijn-/staafgrafieken, heatkiezer, ELO-filters, statusbanners, labels en actieknoppen). Configureer de onderdelen en aangepaste lay-outs van het menu Vensters rechtstreeks in de **Menubalk**-widget.
+Alle ingebouwde secundaire vensters (**Heatresultaten**, **Raceresultaten**, **Seizoensresultaten**, **Voorspellingsresultaten**, **ELO-ranglijst** en **Rijdersresultaten**) zijn bewerkbare Lay-outeditor-ontwerpen opgebouwd uit elementaire widgets (rasters, lijn-/staafgrafieken, heatkiezer, ELO-filters, statusbanners, labels en actieknoppen). Configureer de onderdelen en aangepaste lay-outs van het menu Weergave rechtstreeks in de **Menubalk**-widget.
 
 ---
 
@@ -118,8 +118,8 @@ Race Coordinator AI bevat een complete collectie ingebouwde widgets:
    - **Doel**: Toont dynamische racemetadata (Racenaam, Huidige Heat, Baannaam, Evenementnaam en Seizoensnaam).
    - **Configuratieopties**: **Heatinfo** en **Racenaam** bieden opties om het voorvoegsel in **Inhoud** weer te geven of te verbergen (**Label tonen**) en aan te passen (**Labeltekst**), plus lettertype, grootte, stijl, uitlijning en kleuren.
 9. **Menubalk-widget**:
-   - **Doel**: Bovenste racedag-menubalk voor bestandsbeheer, wedstrijdleider-bediening, editors, opties, extra vensters en help.
-   - **Configuratieopties**: Zichtbaarheid schakelen voor **Bestand**, **Race Directeur**, **Beheren**, **Opties** en **Vensters** onder **Inhoud** (standaard allemaal ingeschakeld; **Help** wordt altijd weergegeven en kan niet worden verwijderd), plus typografie van de menutekst, kleuren, achtergrond, rand (inclusief **Randgloed**) en lay-outopties.
+   - **Doel**: Bovenste racedag-menubalk: **Start** (terug naar de voorbereiding, opslaan, exporteren, historie), **Racebesturing** (heatbediening, baanstroom, correcties), **Weergave** (extra vensters), **Aanpassen** (editors), **Instellingen** (taal) en **Help**. Een badge rechts toont wie er is ingelogd (Kijker, Race Directeur of Beheerder); klik erop om in of uit te loggen.
+   - **Configuratieopties**: Zichtbaarheid schakelen voor **Start**, **Racebesturing**, **Weergave**, **Aanpassen** en **Instellingen** onder **Inhoud** (standaard allemaal ingeschakeld; **Help** wordt altijd weergegeven en kan niet worden verwijderd), plus typografie van de menutekst, kleuren, achtergrond, rand (inclusief **Randgloed**) en lay-outopties.
 10. **Aankomende Heats (Volgende Heat & On Deck)**:
     - **Doel**: Informeert coureurs over de opstelling van de komende heat en geplande baanrotaties.
     - **Configuratieopties**: **Volgende Heat** biedt opties om de koptekst in **Inhoud** weer te geven of te verbergen (**Titel tonen**) en aan te passen (**Titeltekst**), plus titelgloed, rijschaduw, contrast van afwisselende rijen en typografie. Zowel **Volgende Heat** als **On Deck** ondersteunen een instelbare **Rijafstand** onder **Indeling** (**Auto**, **Compact** of **Aangepast** met **Tussenruimte rijen** en **Rij-opvulling** in pixels).
@@ -141,7 +141,7 @@ Race Coordinator AI bevat een complete collectie ingebouwde widgets:
 
 16. **Grafieken, Analyse & Elementaire Vensterwidgets**:
     - **Racelijngrafiek (`race-line-graph`)**, **Rondestaafdiagram (`lap-bar-chart`)**, **ELO-historiegrafiek (`elo-history-graph`)**, **Baanrecords (`track-records`)**, **Heat-Baandetails (`heat-expanders`)**, **Rijdersresultaten (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Heatkiezer (`heat-selector`)**, **ELO-filterbalk (`elo-filter-bar`)**, **Statusbanner (`status-banner`)**, **Seizoensrace-overzicht (`season-race-breakdown`)**, **ELO-confrontaties (`elo-matchups`)**, **ELO-tabel (`elo-table`)** en **Voorspellingstabel (`prediction-table`)** (inclusief algemene en baanrecords).
-    - Rasters ondersteunen **Autonaam (`car.name`)**, **Heatbron**, **Rijklikactie** (*Rijdersresultaten openen*) en **Uitbreiden met inhoud (pagina verschuiven)** voor verticale rasters en resultatentabellen (actief op Resultaten-, Seizoen-, Voorspelling- en ELO-pagina's voor één paginaschuifbalk); de **Menubalk** ondersteunt instelbare **Venstermenu-items**.
+    - Rasters ondersteunen **Autonaam (`car.name`)**, **Heatbron**, **Rijklikactie** (*Rijdersresultaten openen*) en **Uitbreiden met inhoud (pagina verschuiven)** voor verticale rasters en resultatentabellen (actief op Resultaten-, Seizoen-, Voorspelling- en ELO-pagina's voor één paginaschuifbalk); de **Menubalk** ondersteunt instelbare **Items in het Weergave-menu**.
 
 17. **Laatste Rondetijd-indicator Widget (Heat- & Algemene Gegevens)**:
     - **Doel**: Toont een groene of rode richtingspijl die de laatste rondetijd van een coureur vergelijkt met een instelbare referentiewaarde (zoals persoonlijk gemiddelde, mediaan, vorige ronde, persoonlijk beste, heat-/algemeen leider, spoor-/baanrecords of een aangepaste doeltijd). Beschikbaar onder zowel **Heatgegevens** (`lastLapTimeIndicator`) als **Algemene Racegegevens** (`overallLastLapTimeIndicator`) voor losse kaarten, rasterkolommen, `lane-view` en insets.
@@ -172,7 +172,7 @@ Elke lay-out heeft een eigen achtergrondinstelling. Klik in de **Bewerkingsmodus
 
 Standaard gebruikt elke coureur de geluiden uit de [Coureureditor](driver-editor.nl.md). Elke lay-out heeft in de knoppenbalk een knop **Coureuraudio-overschrijvingen** (<span class="material-icons">graphic_eq</span>) om coureurgeluiden voor die specifieke lay-out te overschrijven (bijvoorbeeld gesproken rondetijden op een **Coureurstation**).
 
-- **Standaard overerven**: Alle niet-aangevinkte velden erven automatisch het profiel van elke coureur.
+- **Standaard overerven**: Alle niet-aangevinkte velden erven eventuele overschrijvingen uit de [Race-editor](race-editor.nl.md#media-driver-audio) en anders automatisch het profiel van elke coureur. Zodra een slot op een lay-out is ingesteld, heeft dat per slot voorrang boven de race.
 - **Per-slot overschrijven**: Schakel in de bewerkingsmodus een slot in voor een presetgeluid, geüpload bestand, tekst-naar-spraak (TTS) of **Geen** (dempen).
 - **Alles op Geen zetten**: Klik in de bewerkingsmodus op **Alles op Geen zetten** om alle audio-slots van de coureur voor deze lay-out in één keer te overschrijven en te dempen. Gebruik **Ongedaan maken** om eerdere overschrijvingen te herstellen.
 - **Alles resetten**: Reset alle overschrijvingen om terug te keren naar de coureurprofielen.

@@ -45,7 +45,6 @@ import { GhostTrajectoryDialogComponent } from "@app/components/shared/ghost-tra
 import { InputDialogComponent } from "@app/components/shared/input-dialog/input-dialog.component";
 import { LayoutBackgroundComponent } from "@app/components/shared/layout-background/layout-background.component";
 import { PdfExportDialogComponent } from "@app/components/shared/pdf-export-dialog/pdf-export-dialog.component";
-import { RaceHistoryDialogComponent } from "@app/components/shared/race-history-dialog/race-history-dialog.component";
 import { DataService } from "@app/data.service";
 import { CanComponentDeactivate } from "@app/guards/raceday.guard";
 import { Car } from "@app/models/car";
@@ -147,7 +146,6 @@ export type { LapDisplayInfo } from "./helpers/raceday-column-layout.helper";
     NgTemplateOutlet,
     DisallowLapRecordsDialogComponent,
     GhostTrajectoryDialogComponent,
-    RaceHistoryDialogComponent,
     BrowserNavigationComponent,
     RacedaySlotcarsDialogComponent,
     LayoutBackgroundComponent,
@@ -169,7 +167,6 @@ export class DefaultRacedayComponent
   showSaveRaceDialog = false;
   saveRaceName = "";
   showDisallowLapRecordsDialog = false;
-  showRaceHistoryDialog = false;
   /** Race day "Slotcars…" (#1210). */
   showSlotcarsDialog = false;
   raceCars: Car[] = [];

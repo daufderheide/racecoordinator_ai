@@ -53,7 +53,20 @@ describe("RaceEditorScoringHelper", () => {
       expect(mockEditingRace.heat_scoring.heatRanking).toBe("LAP_COUNT");
     });
 
-    it("should clamp heat times through to at least 1", () => {
+    it("should migrate legacy 0 heat times through to infinite_times_through", () => {
+      mockEditingRace.heat_times_through = 0;
+      mockEditingRace.infinite_times_through = false;
+      RaceEditorScoringHelper.validateHeatConfigurations(mockEditingRace);
+      expect(mockEditingRace.infinite_times_through).toBeTrue();
+      expect(mockEditingRace.heat_times_through).toBe(1);
+    });
+
+    it("should clamp negative or empty heat times through to 1", () => {
+      mockEditingRace.heat_times_through = -1;
+      RaceEditorScoringHelper.validateHeatConfigurations(mockEditingRace);
+      expect(mockEditingRace.heat_times_through).toBe(1);
+
+      mockEditingRace.heat_times_through = null;
       RaceEditorScoringHelper.validateHeatConfigurations(mockEditingRace);
       expect(mockEditingRace.heat_times_through).toBe(1);
     });

@@ -20,11 +20,16 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import { EditorSavedListComponent } from "@app/components/shared/editor-saved-list/editor-saved-list.component";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { isAtLeast, Role } from "@app/models/role";
 import { LocalDatePipe } from "@app/pipes/local-date.pipe";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AuthService } from "@app/services/auth.service";
+import { DateTimeFormatService } from "@app/services/date-time-format.service";
 import {
   EloAuditPoint,
   EloAuditRow,
@@ -58,6 +63,16 @@ import {
   saveEloExplorerConfig,
   sortAuditRows,
 } from "./elo-explorer.utils";
+import {
+  ELO_EXPLORER_CARD_GROUPS,
+  headToHeadSummary,
+  historySummary,
+  leaderboardSummary,
+  ledgerSummary,
+  rankedDriverItems,
+  ratingSummary,
+  simulatorSummary,
+} from "./elo-explorer-cards.helper";
 import { EloResetModalComponent } from "./elo-reset-modal/elo-reset-modal.component";
 import {
   EloRulesDraft,
@@ -80,6 +95,9 @@ import { EloSyncModalComponent } from "./elo-sync-modal/elo-sync-modal.component
     TranslatePipe,
     LocalDatePipe,
     EditorTitleComponent,
+    EditorPanelToggleComponent,
+    EditorSavedListComponent,
+    EditorSectionComponent,
     CustomSelectComponent,
     CustomOptionComponent,
     EloHistoryGraphComponent,
@@ -101,6 +119,20 @@ export class EloExplorerComponent implements OnInit, OnDestroy {
   });
   private readonly route = inject(ActivatedRoute, { optional: true });
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly dateFormat = inject(DateTimeFormatService, {
+    optional: true,
+  });
+
+  /** The left column (filters and ranked drivers) folded to a rail. */
+  sidePanelCollapsed = false;
+  rankedListCollapsed = false;
+  /** Which cards are open, remembered between visits. */
+  readonly nav = new EditorCardNav({
+    groups: ELO_EXPLORER_CARD_GROUPS,
+    container: ".elo-sections-wrapper",
+    storageKey: "elo_explorer_cards",
+    translation: this.translationService as TranslationService,
+  });
 
   data = signal<EloExplorerResponse | null>(null);
   isLoading = signal<boolean>(true);
@@ -249,6 +281,54 @@ export class EloExplorerComponent implements OnInit, OnDestroy {
     }
     return longest;
   });
+
+  readonly rankedItems = computed(() =>
+    rankedDriverItems(this.data()?.rankings || []),
+  );
+
+  /** A driver picked in the left column opens on Driver Breakdown. */
+  onRankedDriverPicked(key: string): void {
+    const row = (this.data()?.rankings || []).find(
+      (r) => `${r.kind}:${r.id}` === key,
+    );
+    if (row) this.inspectDriver(row);
+  }
+
+  get leaderboardSummary(): string {
+    return leaderboardSummary(this.data(), this.tr);
+  }
+
+  get ratingSummary(): string {
+    const total = this.data()?.rankings?.length || 0;
+    return ratingSummary(this.selectedDriver(), total, this.tr);
+  }
+
+  get historySummary(): string {
+    const cmp = this.compareDriverKey();
+    const rival =
+      (this.data()?.rankings || []).find((r) => `${r.kind}:${r.id}` === cmp) ||
+      null;
+    return historySummary(this.selectedDriver(), rival, this.tr);
+  }
+
+  get ledgerSummary(): string {
+    return ledgerSummary(this.selectedDriver(), this.tr, (ts) =>
+      this.dateFormat
+        ? this.dateFormat.format(ts, { day: "numeric", month: "short" })
+        : new Date(ts).toLocaleDateString(),
+    );
+  }
+
+  get headToHeadSummary(): string {
+    return headToHeadSummary(this.selectedDriver(), this.tr);
+  }
+
+  get simulatorSummary(): string {
+    return simulatorSummary(this.simulatorLineup()?.length || 0, this.tr);
+  }
+
+  private readonly tr = (key: string, params?: Record<string, string>) =>
+    this.translate(key, params);
 
   ngOnInit(): void {
     this.restoreSavedConfig();

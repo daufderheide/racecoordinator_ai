@@ -2,7 +2,7 @@
 
 ## Release-Kanäle & Automatische Updates { #release-channels }
 
-Race Coordinator AI bietet mehrere Update-Kanäle, sodass Rennleiter den für ihre Anforderungen passenden Release-Stream wählen können. Sie können Ihren Kanal jederzeit unter **Optionen → Automatische Updates** im Renntag-Setup oder in der Renntag-Menüleiste anpassen.
+Race Coordinator AI bietet mehrere Update-Kanäle, sodass Rennleiter den für ihre Anforderungen passenden Release-Stream wählen können. Sie können Ihren Kanal jederzeit unter **Einstellungen → Automatische Updates** im Bildschirm Renntag-Setup anpassen.
 
 ### 🟢 Produktions-Releases
 Offizielle, produktionsbereite Versionen, die umfassend getestet und für alle Club-, Turnier- und allgemeinen Rennbetriebe vollständig validiert sind. Empfohlen, wenn maximale Betriebsstabilität oberste Priorität hat.

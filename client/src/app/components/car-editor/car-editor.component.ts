@@ -16,6 +16,12 @@ import {
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { DriverExportModalComponent } from "@app/components/shared/driver-export-modal/driver-export-modal.component";
+import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import { EditorSectionClickDirective } from "@app/components/shared/editor-section-nav/editor-section-click.directive";
+import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
 import { ImportModalComponent } from "@app/components/shared/import-modal/import-modal.component";
@@ -39,6 +45,7 @@ import {
   getNextSelectionAfterDelete,
   isEntityNameUnique,
   mapToSelectItems,
+  showEmptyEditor,
 } from "@app/utils/editor-utils";
 
 import {
@@ -52,6 +59,14 @@ import {
   setCustomValue,
   withoutField,
 } from "./car-editor.helper";
+import {
+  carCustomSummary,
+  carNavOptions,
+  carNotesSummary,
+  carProfileSummary,
+  carSetupSummary,
+  createCarEditorNav,
+} from "./car-editor-cards.helper";
 import { CarFieldManagerComponent } from "./car-field-manager/car-field-manager.component";
 
 /** Key for NavigationService's "last edited" memory. */
@@ -67,8 +82,13 @@ const NAV_KEY = "car";
   templateUrl: "./car-editor.component.html",
   styleUrls: ["./car-editor.component.css"],
   imports: [
+    EditorEmptyComponent,
     AutoSelectDefaultDirective,
     EditorTitleComponent,
+    EditorPanelToggleComponent,
+    EditorSectionComponent,
+    EditorSectionNavComponent,
+    EditorSectionClickDirective,
     ImageSelectorComponent,
     FormsModule,
     TranslatePipe,
@@ -174,6 +194,31 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   /** The import dialog (#1210, step 6b). */
   showImportModal = false;
 
+  /** The left column folded into a rail. */
+  sidePanelCollapsed = false;
+  /** The section menu and which cards are open. */
+  readonly nav: EditorCardNav;
+
+  get profileSummary(): string {
+    return carProfileSummary(this.editingCar, this.translationService);
+  }
+
+  get setupSummary(): string {
+    return carSetupSummary(this.editingCar, this.translationService);
+  }
+
+  get customSummary(): string {
+    return carCustomSummary(
+      this.editingCar,
+      this.carFields,
+      this.translationService,
+    );
+  }
+
+  get notesSummary(): string {
+    return carNotesSummary(this.editingCar, this.translationService);
+  }
+
   isConnectionLost = false;
   private connectionSubscription: Subscription | null = null;
   private subscriptions: Subscription[] = [];
@@ -190,6 +235,9 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     private logger: LoggerService,
     private navigationService: NavigationService,
   ) {
+    this.nav = createCarEditorNav(this.translationService, () =>
+      carNavOptions(this.translationService, this.carFields),
+    );
     this.undoManager = new UndoManager<Car>(
       {
         clonner: (c) => cloneCar(c),
@@ -339,6 +387,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
           this.carFields = sortCarFields(
             ((result.fields as any[]) || []).map((f) => CarField.fromJSON(f)),
           );
+          this.nav.invalidateOptions();
           this.setAllCars((result.cars as any[]) || []);
           this.imageAssets = (result.assets || []).filter(
             (a: any) => a && a.type === "image",
@@ -352,7 +401,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         }
       },
       error: (err) => {
-        this.logger.error("Failed to load slotcars", err);
+        this.logger.error("Failed to load slot cars", err);
         this.isLoading = false;
         if (!this.isDestroyed) {
           this.cdr.detectChanges();
@@ -419,7 +468,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         this.isEditMode = false;
         this.navigationService.setLastEditedId(NAV_KEY, found.entity_id);
       } else {
-        this.startNewCar();
+        this.showEmpty();
       }
     }
 
@@ -502,11 +551,19 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     }
   }
 
+  get isEmpty(): boolean {
+    return !this.isLoading && !this.isSaving && this.allCars.length === 0;
+  }
+
+  readonly showEmpty = () =>
+    showEmptyEditor(this, "selectedCar", "selectedCarId");
+
   /** Creates a car with a free default name and opens it for editing. */
   startNewCar() {
     this.isSaving = true;
     const defaultName =
-      this.translationService.translate("CE_DEFAULT_CAR_NAME") || "New Slotcar";
+      this.translationService.translate("CE_DEFAULT_CAR_NAME") ||
+      "New Slot Car";
     const uniqueName = generateUniqueCarName(defaultName, this.allCars, false);
     const newCar = new Car("new", uniqueName);
 
@@ -536,7 +593,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
           });
         },
         error: (err) => {
-          this.logger.error("Failed to create slotcar", err);
+          this.logger.error("Failed to create slot car", err);
           this.isSaving = false;
           this.cdr.detectChanges();
         },
@@ -589,12 +646,12 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
             replaceUrl: true,
           });
         } else {
-          this.startNewCar();
+          this.showEmpty();
         }
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.logger.error("Failed to delete slotcar", err);
+        this.logger.error("Failed to delete slot car", err);
         this.isSaving = false;
         this.cdr.detectChanges();
       },
@@ -689,6 +746,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   onFieldsChange(fields: CarField[]) {
     this.carFields = sortCarFields(fields);
+    this.nav.invalidateOptions();
     this.cdr.detectChanges();
   }
 
@@ -892,7 +950,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   }
 
   private handleSaveError(err: any, isAutoSave: boolean) {
-    this.logger.error("Failed to save slotcar", err);
+    this.logger.error("Failed to save slot car", err);
     if (!isAutoSave) {
       if (err.status === 409) {
         alert(this.translationService.translate("CE_ERROR_NAME_EXISTS"));
@@ -928,6 +986,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         this.carFields = sortCarFields(
           ((r.fields as any[]) || []).map((f) => CarField.fromJSON(f)),
         );
+        this.nav.invalidateOptions();
         this.imageAssets = (r.assets || []).filter(
           (a: any) => a?.type === "image",
         );
@@ -948,8 +1007,22 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         this.setAllCars((cars as any[]) || []);
         this.cdr.detectChanges();
       },
-      error: (err) => this.logger.error("Failed to refresh slotcars", err),
+      error: (err) => this.logger.error("Failed to refresh slot cars", err),
     });
+  }
+
+  onOpenImportModal(): void {
+    if (this.isEditMode || this.isSaving) {
+      return;
+    }
+    this.showImportModal = true;
+  }
+
+  onOpenExportModal(): void {
+    if (this.isSaving || this.allCars.length === 0) {
+      return;
+    }
+    this.showExportModal = true;
   }
 
   saveAsNew() {
@@ -967,7 +1040,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   }
 
   getHelpSteps(): GuideStep[] {
-    return getCarEditorHelpSteps(this.translationService);
+    return getCarEditorHelpSteps(this.translationService, this.nav);
   }
 
   startHelp() {

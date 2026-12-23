@@ -38,8 +38,14 @@ export class RaceEditorScoringHelper {
 
   static validateHeatConfigurations(editingRace: any): void {
     if (!editingRace) return;
+    if (editingRace.heat_times_through === 0) {
+      editingRace.infinite_times_through = true;
+      editingRace.heat_times_through = 1;
+      return;
+    }
     if (
       editingRace.heat_times_through === null ||
+      editingRace.heat_times_through === undefined ||
       editingRace.heat_times_through < 1
     ) {
       editingRace.heat_times_through = 1;

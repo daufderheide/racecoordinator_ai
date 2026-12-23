@@ -1,6 +1,7 @@
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
 import { LaneViewMigrationHelper } from "@app/components/raceday/utils/lane-view-migration.helper";
 import { CustomUI } from "@app/models/custom-ui";
+import { getResultsFactoryLayout } from "@app/models/default-layouts";
 import { LayoutConfig, Settings } from "@app/models/settings";
 import { deepCopy } from "@app/utils/clone.utils";
 
@@ -10,6 +11,7 @@ import {
   exportMigrationDiagnostics,
   formatImportErrorMessage,
   getDefaultLayoutResetData,
+  getFactoryLayoutResetData,
   parseLayoutImportDetailed,
   preMigrationLayoutCache,
   restorePreMigrationLayout,
@@ -22,15 +24,10 @@ export function applyResetLayout(
   windowWidth?: number,
   windowHeight?: number,
 ): any {
-  const isPractice = ui.entity_id === "practice_ui_layout_rc_ai";
-  const isDriverStation = ui.entity_id === "driver_station_ui_layout_rc_ai";
-  const isFuel = ui.entity_id === "default_fuel_ui_layout_rc_ai";
-  const data = getDefaultLayoutResetData(
-    isPractice,
+  const data = getFactoryLayoutResetData(
+    ui.entity_id,
     windowWidth,
     windowHeight,
-    isDriverStation,
-    isFuel,
   );
 
   ui.layoutJson = JSON.stringify(data.defaultLayout);
@@ -128,14 +125,17 @@ export function applyClearLayout(
     }
   }
   if (!layout) {
+    const resultsLayout = getResultsFactoryLayout(ui.entity_id);
     const isPractice = ui.entity_id === "practice_ui_layout_rc_ai";
     const isDriverStation = ui.entity_id === "driver_station_ui_layout_rc_ai";
-    layout = isDriverStation
-      ? Settings.DEFAULT_DRIVER_STATION_LAYOUT
-      : isPractice
-        ? editingSettings?.practiceRacedayLayout ||
-          Settings.DEFAULT_PRACTICE_LAYOUT
-        : editingSettings?.racedayLayout || Settings.DEFAULT_LAYOUT;
+    layout = resultsLayout
+      ? resultsLayout
+      : isDriverStation
+        ? Settings.DEFAULT_DRIVER_STATION_LAYOUT
+        : isPractice
+          ? editingSettings?.practiceRacedayLayout ||
+            Settings.DEFAULT_PRACTICE_LAYOUT
+          : editingSettings?.racedayLayout || Settings.DEFAULT_LAYOUT;
     layout = deepCopy(layout);
   }
   layout.widgets = [];

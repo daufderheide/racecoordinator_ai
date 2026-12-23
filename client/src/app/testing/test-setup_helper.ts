@@ -2126,6 +2126,44 @@ export class TestSetupHelper {
       });
     });
 
+    await page.route("**/api/races/*/generate-heats", async (route) => {
+      const url = route.request().url();
+      const match = /\/api\/races\/([^/]+)\/generate-heats/.exec(url);
+      const raceId = match ? match[1] : "";
+      const body = route.request().postDataJSON?.() || {};
+      const driverCount = Number(body?.driverCount) || 0;
+      const race = currentRaces.find((r) => r.entity_id === raceId);
+      const track = MOCK_TRACKS.find(
+        (t) => t.entity_id === race?.track_entity_id,
+      );
+      const lanes = track?.lanes || [];
+      const laneTotal = lanes.length || 2;
+      if (driverCount <= 0) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ heats: [] }),
+        });
+        return;
+      }
+      const isSingleHeat = race?.heat_rotation_type === "SingleHeat";
+      const heatTotal = isSingleHeat ? 1 : Math.max(driverCount, laneTotal);
+      const heats = Array.from({ length: heatTotal }, (_, h) => ({
+        heatNumber: h + 1,
+        lanes: Array.from({ length: laneTotal }, (_, l) => ({
+          laneNumber: l + 1,
+          driverNumber: l < driverCount ? ((h + l) % driverCount) + 1 : 0,
+          backgroundColor: lanes[l]?.background_color || "#334155",
+          foregroundColor: lanes[l]?.foreground_color || "#ffffff",
+        })),
+      }));
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ heats }),
+      });
+    });
+
     await page.route("**/api/saved-races*", async (route) => {
       const url = route.request().url();
       const isDemo = url.includes("demo=true");

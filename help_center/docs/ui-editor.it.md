@@ -13,8 +13,17 @@ La pagina di personalizzazione dell'interfaccia offre un controllo centralizzato
 
 - **Ambito globale**: Le modifiche apportate in questa pagina si applicano all'intera applicazione e a tutte le sessioni di gara.
 - **Salvataggio automatico continuo**: Le modifiche a volume, tonalità della voce, tempi di attesa della coda, percorsi delle cartelle e transizioni hanno effetto immediato e vengono salvate automaticamente.
-- **Sezioni espandibili dedicate**: Le impostazioni sono suddivise in sezioni comprimibili per **Impostazioni interfaccia utente** e **Impostazioni audio**.
+- **Schede delle impostazioni**: Le impostazioni sono suddivise in schede che si aprono e si chiudono: **Cartelle**, **Modello Excel**, **Aspetto** e **Audio**.
 - **Supporto Annulla / Ripeti**: Le modifiche apportate durante la sessione corrente possono essere rapidamente annullate o riapplicate tramite i comandi della barra degli strumenti.
+
+### Orientarsi {: #section-menu }
+
+Il menu delle sezioni si trova nella colonna di sinistra, e la pagina sulla destra, in due gruppi:
+
+- **Editor:** due riquadri che aprono gli editor. **Layout interfaccia utente** apre l'[Editor di layout](layout-editor.it.md) e **Temi** apre l'[Editor dei temi](theme-editor.it.md).
+- **Impostazioni:** le schede **Cartelle**, **Modello Excel**, **Aspetto** e **Audio**.
+
+Ogni scheda mostra un riepilogo di una riga nell'intestazione; fai clic sull'intestazione per aprire o chiudere la scheda. Fai clic su una sezione del menu per aprirla e andarci. Usa il pulsante **«** in cima alla colonna di sinistra per chiuderla in una barra sottile; **»** la riapre.
 
 ---
 
@@ -24,13 +33,13 @@ La barra degli strumenti superiore fornisce azioni essenziali di navigazione e g
 
 - **Indietro**: Ritorna alla schermata o al menu di navigazione precedente.
 - **Annulla / Ripeti**: Annulla o ripristina le modifiche recenti apportate durante la sessione di modifica corrente.
-- **Guida (?)**: Avvia il tour guidato interattivo che evidenzia ciascuna sezione e pannello della pagina.
+- **Guida (?)**: Avvia il tour guidato interattivo che evidenzia ciascuna sezione e scheda della pagina.
 
 ---
 
 ## Impostazioni interfaccia utente {: #customize-ui-settings }
 
-La sezione **Impostazioni interfaccia utente** configura le cartelle del file system locale, i modelli di esportazione in Excel e le animazioni delle schermate:
+Tre schede del gruppo **Impostazioni** configurano le cartelle del file system locale, i modelli di esportazione in Excel e le animazioni delle schermate: **Cartelle** contiene la directory dell'interfaccia personalizzata e quella dei widget personalizzati, **Modello Excel** il modello di esportazione personalizzato, e **Aspetto** le transizioni di pagina.
 
 ### Directory dell'interfaccia personalizzata
 
@@ -84,7 +93,7 @@ Controlla lo stile dell'animazione visiva utilizzata durante il passaggio da una
 
 ## Impostazioni audio {: #audio-settings }
 
-La sezione **Impostazioni audio** gestisce i livelli di volume principale del sistema, i comportamenti della coda del gestore audio e la sintesi vocale (TTS):
+La scheda **Audio** gestisce i livelli di volume principale del sistema, i comportamenti della coda del gestore audio e la sintesi vocale (TTS):
 
 ### Volume principale
 

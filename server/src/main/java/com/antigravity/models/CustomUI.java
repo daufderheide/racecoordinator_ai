@@ -340,6 +340,7 @@ public class CustomUI extends Model {
             + "{\"id\":\"widget-ds-flag\",\"widgetType\":\"flag\",\"scaleMode\":\"auto\",\"x\":120,\"y\":1570,\"width\":840,\"height\":330,\"zIndex\":100,\"customSettings\":{\"displayMode\":\"color-bar\",\"highlightRowOnLap\":true,\"highlightLapStyle\":\"full-glow\"}},"
             + "{\"id\":\"widget-ds-fuel\",\"widgetType\":\"progress-gauge\",\"scaleMode\":\"auto\",\"x\":980,\"y\":20,\"width\":80,\"height\":1880,\"zIndex\":100,\"customSettings\":{\"gaugeType\":\"fuel\",\"gaugeStyle\":\"thermometer\",\"orientation\":\"vertical\",\"bindingMode\":\"hostLane\",\"borderColor\":\"#ffffff\",\"textColor\":\"#ffffff\",\"fillColor\":\"#d3d3d3\",\"highlightRowOnLap\":true,\"highlightLapStyle\":\"full-glow\"}}"
             + "],\"baseWidth\":1080,\"baseHeight\":1920,\"aspectRatio\":\"9:16\",\"scaleMode\":\"stretch\"}";
+    layoutJson = DriverStationTheme.apply(layoutJson);
     return new CustomUI(
         DRIVER_STATION_UI_NAME,
         true,
@@ -874,6 +875,14 @@ public class CustomUI extends Model {
     return layoutJson;
   }
 
+  public static String ensurePracticeLayoutUpdated(String layoutJson) {
+    return PracticeLayoutUpgrader.ensurePracticeLayoutUpdated(layoutJson, null);
+  }
+
+  public static String ensurePracticeLayoutUpdated(String layoutJson, String columnsJson) {
+    return PracticeLayoutUpgrader.ensurePracticeLayoutUpdated(layoutJson, columnsJson);
+  }
+
   public static String ensureRaceResultsLayoutUpdated(String layoutJson) {
     if (layoutJson == null || layoutJson.trim().isEmpty()) {
       return layoutJson;
@@ -887,6 +896,8 @@ public class CustomUI extends Model {
       }
       boolean hasClose = false;
       boolean hasSideBySideGraph = false;
+      int narrowLineGraphs = 0;
+      boolean hasLegacyRaceResultsWidget = false;
       boolean hasTrackRecords = false;
       boolean hasCompactStackedGraphs = false;
       boolean hasCompactTrackRecords = false;
@@ -896,9 +907,21 @@ public class CustomUI extends Model {
         }
         String id = w.has("id") ? w.get("id").asText("") : "";
         String type = w.has("widgetType") ? w.get("widgetType").asText("") : "";
-        if ("w-rr-close".equals(id) && "action-close".equals(type)) {
+        if ("action-close".equals(type) || "w-rr-close".equals(id)) {
           hasClose = true;
-        } else if ("w-rr-graph".equals(id) && w.has("width") && w.get("width").asInt() == 908) {
+        }
+        if ("race-line-graph".equals(type)) {
+          int width = w.path("width").asInt(0);
+          if (width > 0 && width <= 1000) {
+            narrowLineGraphs++;
+          }
+        }
+        if ("records".equals(type)
+            || "action-export-xls".equals(type)
+            || "lap-bar-chart".equals(type)) {
+          hasLegacyRaceResultsWidget = true;
+        }
+        if ("w-rr-graph".equals(id) && w.has("width") && w.get("width").asInt() == 908) {
           hasSideBySideGraph = true;
         } else if ("w-rr-graph".equals(id)
             && w.path("width").asInt() == 1840
@@ -911,7 +934,13 @@ public class CustomUI extends Model {
           }
         }
       }
-      boolean isLegacySideBySide = hasClose && hasSideBySideGraph && !hasTrackRecords;
+      boolean isLegacySideBySide =
+          !hasTrackRecords
+              && ((hasClose
+                      && (hasSideBySideGraph
+                          || narrowLineGraphs >= 2
+                          || hasLegacyRaceResultsWidget))
+                  || (narrowLineGraphs >= 2 && hasLegacyRaceResultsWidget));
       boolean isCompactStackedDefault =
           !hasClose
               && root.path("baseHeight").asInt() == 1880
@@ -949,7 +978,7 @@ public class CustomUI extends Model {
         }
         String id = w.path("id").asText("");
         String type = w.path("widgetType").asText("");
-        if ("w-hr-close".equals(id) && "action-close".equals(type)) {
+        if ("action-close".equals(type)) {
           hasClose = true;
         } else if ("w-hr-graph-rank".equals(id) && w.path("width").asInt() == 908) {
           hasSideBySideGraph = true;
@@ -995,7 +1024,7 @@ public class CustomUI extends Model {
         }
         String id = w.path("id").asText("");
         String type = w.path("widgetType").asText("");
-        if ("w-dr-close".equals(id) && "action-close".equals(type)) {
+        if ("action-close".equals(type)) {
           hasClose = true;
         } else if ("grid-driver-overall-c0".equals(id)
             || "grid-driver-heat-c0".equals(id)

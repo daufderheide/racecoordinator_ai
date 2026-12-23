@@ -1,3 +1,7 @@
+import {
+  SHOW_GROUP_DIVIDERS_STORAGE_KEY,
+  SHOW_STEP_DIVIDERS_STORAGE_KEY,
+} from "@app/components/shared/heats-filter-bar/heats-filter.utils";
 import { TranslationService } from "@app/services/translation.service";
 
 import { LocalRotation } from "./rotation-export.utils";
@@ -11,6 +15,7 @@ import {
   getRotationGroupOptions,
   hasRotationGroupFilter,
   hasRotationStepFilter,
+  RotationFilterView,
 } from "./rotation-filter.helper";
 
 describe("rotation-filter.helper", () => {
@@ -159,6 +164,60 @@ describe("rotation-filter.helper", () => {
       };
       expect(getActiveRotation([rot1, rot2])).toBe(rot2);
       expect(getActiveRotation([rot1])).toBe(rot1);
+    });
+  });
+  describe("RotationFilterView", () => {
+    let view: RotationFilterView;
+    let rot: LocalRotation;
+
+    beforeEach(() => {
+      localStorage.removeItem(SHOW_GROUP_DIVIDERS_STORAGE_KEY);
+      localStorage.removeItem(SHOW_STEP_DIVIDERS_STORAGE_KEY);
+      view = new RotationFilterView(mockTranslationService);
+      rot = {
+        heats: [
+          { driverIndices: [1, 2], group: 0, step: 1 },
+          { driverIndices: [3, 4], group: 1, step: 1 },
+          { driverIndices: [1, 2], group: 0, step: 1 },
+        ],
+      };
+    });
+
+    afterEach(() => {
+      localStorage.removeItem(SHOW_GROUP_DIVIDERS_STORAGE_KEY);
+      localStorage.removeItem(SHOW_STEP_DIVIDERS_STORAGE_KEY);
+    });
+
+    it("filters by group and gives the indices of the visible heats", () => {
+      expect(view.visibleIndices(rot)).toEqual([0, 1, 2]);
+      view.setGroup(rot, 0);
+      expect(view.heats(rot).length).toBe(2);
+      expect(view.visibleIndices(rot)).toEqual([0, 2]);
+      view.clear(rot);
+      expect(rot.selectedGroup).toBeNull();
+      expect(rot.selectedStep).toBeNull();
+      expect(view.visibleIndices(undefined)).toEqual([]);
+    });
+
+    it("lists groups and steps and sets the step filter", () => {
+      expect(view.hasGroupFilter(rot)).toBeTrue();
+      expect(view.hasStepFilter(rot)).toBeFalse();
+      expect(view.groups(rot).length).toBe(2);
+      expect(view.steps(rot).length).toBeGreaterThan(0);
+      view.setStep(rot, 1);
+      expect(rot.selectedStep).toBe(1);
+    });
+
+    it("stores the divider switches and shows a group divider", () => {
+      view.toggleGroupDividers(true);
+      view.toggleStepDividers(false);
+      expect(view.showGroupDividers()).toBeTrue();
+      expect(localStorage.getItem(SHOW_STEP_DIVIDERS_STORAGE_KEY)).toBe(
+        "false",
+      );
+      expect(view.divider(rot, 1)?.groupChanged).toBeTrue();
+      view.toggleGroupDividers(false);
+      expect(view.divider(rot, 1)).toBeNull();
     });
   });
 });

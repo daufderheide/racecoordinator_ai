@@ -96,7 +96,8 @@
 .splash-content {
   width: 100%;
   height: 100%;
-  background: url('../../../assets/images/splash_screen.png') no-repeat center center;
+  background: url("../../../assets/images/splash_screen.png") no-repeat center
+    center;
   background-size: cover;
   display: flex;
   flex-direction: column;
@@ -122,7 +123,8 @@
 
 .progress-bar-fill {
   height: 100%;
-  background: url('../../../assets/images/progress_bar_fill.png') no-repeat center center;
+  background: url("../../../assets/images/progress_bar_fill.png") no-repeat
+    center center;
   background-size: 100% 100%;
   width: 100%;
   animation: fillProgress 5s linear infinite;
@@ -247,108 +249,7 @@
   opacity: 0;
 }
 
-.modal-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.7);
-  z-index: 20009;
-  /* Below modal (20010) but above everything else */
-  backdrop-filter: blur(2px);
-}
-
-.server-config-modal {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 20010;
-  background: rgba(10, 10, 18, 0.95);
-  border: 2px solid #00f0ff;
-  padding: 30px;
-  border-radius: 8px;
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
-  color: #fff;
-  min-width: 300px;
-  text-align: center;
-}
-
-.server-config-modal h3 {
-  margin-top: 0;
-  color: #00f0ff;
-  font-family: var(--app-font-family);
-  margin-bottom: 20px;
-}
-
-.form-group {
-  margin-bottom: 15px;
-  text-align: left;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 5px;
-  font-size: 14px;
-  color: #ccc;
-}
-
-.form-group input {
-  width: 100%;
-  padding: 8px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid #444;
-  color: #fff;
-  border-radius: 4px;
-  font-family: var(--app-font-family);
-  box-sizing: border-box;
-}
-
-.form-group input:focus {
-  border-color: #00f0ff;
-  outline: none;
-}
-
-.form-group input:disabled {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: #222;
-  color: #666;
-  cursor: not-allowed;
-}
-
-.actions {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 20px;
-}
-
-.actions button {
-  background: transparent;
-  border: 1px solid #444;
-  color: #fff;
-  padding: 8px 16px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-family: var(--app-font-family);
-  transition: all 0.3s ease;
-}
-
-.actions button:hover {
-  border-color: #00f0ff;
-  color: #00f0ff;
-}
-
-.actions button:first-child {
-  background: #00f0ff;
-  color: #000;
-  border: none;
-}
-
-.actions button:first-child:hover {
-  background: #00c0cc;
-  box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
-}
+/* The Server Configuration dialog uses the shared .rc-dialog look (styles.css). */
 
 .connection-lost-overlay {
   position: fixed;
@@ -409,46 +310,14 @@
   z-index: 20005;
 }
 
-.client-version, .server-version, .server-address {
+.client-version,
+.server-version,
+.server-address {
   color: #fff;
   font-size: 1.4rem;
   font-weight: bold;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
   font-family: var(--app-font-family);
-}
-
-.password-input-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-.password-input-wrapper input {
-  padding-right: 40px !important;
-}
-
-.toggle-password-btn {
-  position: absolute;
-  right: 8px;
-  background: transparent;
-  border: none;
-  color: #aaa;
-  cursor: pointer;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.2s;
-  z-index: 1;
-}
-
-.toggle-password-btn:hover {
-  color: #00f0ff;
-}
-
-.toggle-password-btn .material-icons {
-  font-size: 1.2rem;
 }
 
 /* Update Banner */
@@ -476,6 +345,12 @@
   max-width: 90vw;
   white-space: nowrap;
   transition: all 0.3s ease;
+}
+
+/* On the setup page the banner sits centered below the menu bar so it never
+   covers the navigation items. */
+.update-banner.below-menu {
+  top: 52px;
 }
 
 .update-banner.is-updating {
@@ -641,12 +516,7 @@
 
 .update-progress-bar.indeterminate .update-progress-fill {
   width: 100% !important;
-  background: linear-gradient(
-    90deg,
-    #000 0%,
-    #007bff 50%,
-    #000 100%
-  );
+  background: linear-gradient(90deg, #000 0%, #007bff 50%, #000 100%);
   background-size: 200% 100%;
   animation: updateIndeterminateAnim 1.5s infinite linear;
 }

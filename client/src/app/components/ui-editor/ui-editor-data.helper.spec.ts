@@ -15,24 +15,26 @@ import {
 } from "./ui-editor-data.helper";
 
 describe("ui-editor-data.helper", () => {
-  it("should ensure default custom UIs for raceday, practice, fuel, and driver station", () => {
+  it("should ensure all 10 default custom UIs including results layouts", () => {
     const uis: CustomUI[] = [];
     const settings = new Settings();
 
     ensureDefaultCustomUis(uis, settings);
-    expect(uis.length).toBe(4);
-    expect(
-      uis.some((u) => u.entity_id === "default_ui_layout_rc_ai"),
-    ).toBeTrue();
-    expect(
-      uis.some((u) => u.entity_id === "practice_ui_layout_rc_ai"),
-    ).toBeTrue();
-    expect(
-      uis.some((u) => u.entity_id === "default_fuel_ui_layout_rc_ai"),
-    ).toBeTrue();
-    expect(
-      uis.some((u) => u.entity_id === "driver_station_ui_layout_rc_ai"),
-    ).toBeTrue();
+    expect(uis.length).toBe(10);
+    for (const id of [
+      "default_ui_layout_rc_ai",
+      "practice_ui_layout_rc_ai",
+      "default_fuel_ui_layout_rc_ai",
+      "driver_station_ui_layout_rc_ai",
+      "heat_results_ui_layout_rc_ai",
+      "race_results_ui_layout_rc_ai",
+      "season_results_ui_layout_rc_ai",
+      "prediction_results_ui_layout_rc_ai",
+      "elo_rankings_ui_layout_rc_ai",
+      "driver_results_ui_layout_rc_ai",
+    ]) {
+      expect(uis.some((u) => u.entity_id === id)).toBeTrue();
+    }
   });
 
   it("should normalize loaded custom UIs without adding missing defaults", () => {
@@ -94,7 +96,7 @@ describe("ui-editor-data.helper", () => {
     );
   });
 
-  it("should migrate driver station custom UI useLaneColors:false to true in ensureDefaultCustomUis and normalizeLoadedCustomUis", () => {
+  it("keeps lane colours off on the built-in driver station in ensureDefaultCustomUis and normalizeLoadedCustomUis", () => {
     const uis: CustomUI[] = [
       {
         entity_id: "driver_station_ui_layout_rc_ai",
@@ -113,8 +115,8 @@ describe("ui-editor-data.helper", () => {
     ];
 
     normalizeLoadedCustomUis(uis);
-    expect(uis[0].layoutJson).toContain('"useLaneColors":true');
-    expect(uis[0].layoutJson).not.toContain('"useLaneColors":false');
+    expect(uis[0].layoutJson).toContain('"useLaneColors":false');
+    expect(uis[0].layoutJson).not.toContain('"useLaneColors":true');
 
     uis[0].layoutJson = JSON.stringify({
       widgets: [
@@ -130,8 +132,8 @@ describe("ui-editor-data.helper", () => {
     const dsUi = uis.find(
       (u) => u.entity_id === "driver_station_ui_layout_rc_ai",
     );
-    expect(dsUi?.layoutJson).toContain('"useLaneColors":true');
-    expect(dsUi?.layoutJson).not.toContain('"useLaneColors":false');
+    expect(dsUi?.layoutJson).toContain('"useLaneColors":false');
+    expect(dsUi?.layoutJson).not.toContain('"useLaneColors":true');
   });
 
   it("should migrate legacy fuel custom UI with entity_id '2'", () => {
@@ -200,7 +202,7 @@ describe("ui-editor-data.helper", () => {
     expect(result.customDirectoryName).toBe("custom-folder");
     expect(result.customWidgetDirectoryName).toBe("custom-widgets");
     expect(result.track).toEqual({ id: "track1" });
-    expect(result.initialState.customUIs?.length).toBe(4);
+    expect(result.initialState.customUIs?.length).toBe(10);
   });
 
   it("should preserve deletion of default custom UIs in processLoadedEditorData when remaining custom UIs exist", () => {

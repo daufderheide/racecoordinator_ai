@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Arrays;
+import java.util.Collections;
 import org.junit.Test;
 
 public class RaceTest {
@@ -281,6 +282,8 @@ public class RaceTest {
             .withDriverLaneSelection(true)
             .withAllowWarmupLapCounting(false)
             .withAutoYellowOnMinLapTime(true)
+            .withDriverAudioOverrides(
+                Collections.singletonMap("lap", new AudioConfig("preset", "asset_1", "")))
             .withEntityId("ent_123")
             .withId("id_123")
             .build();
@@ -335,5 +338,25 @@ public class RaceTest {
         mapper.readValue(
             "{\"@id\":1,\"name\":\"Camel\",\"autoYellowOnMinLapTime\":true}", Race.class);
     assertTrue(camelCase.isAutoYellowOnMinLapTime());
+  }
+
+  @Test
+  public void testDriverAudioOverridesDefaultsEmptyAndDeserializesBothKeys() throws Exception {
+    Race defaultRace = new Race.Builder().withName("Default").build();
+    assertNotNull(defaultRace.getDriverAudioOverrides());
+    assertTrue(defaultRace.getDriverAudioOverrides().isEmpty());
+
+    ObjectMapper mapper = new ObjectMapper();
+    Race snake =
+        mapper.readValue(
+            "{\"@id\":1,\"name\":\"Snake\",\"driver_audio_overrides\":{\"lap\":{\"type\":\"preset\",\"url\":\"a1\",\"text\":\"\"}}}",
+            Race.class);
+    assertEquals("a1", snake.getDriverAudioOverrides().get("lap").getUrl());
+
+    Race camel =
+        mapper.readValue(
+            "{\"@id\":1,\"name\":\"Camel\",\"driverAudioOverrides\":{\"bestLap\":{\"type\":\"tts\",\"url\":\"\",\"text\":\"Best!\"}}}",
+            Race.class);
+    assertEquals("Best!", camel.getDriverAudioOverrides().get("bestLap").getText());
   }
 }

@@ -15,6 +15,7 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import { DataService } from "@app/data.service";
 import { DsConfig, DsType } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -29,6 +30,7 @@ import { LoggerService } from "@app/services/logger.service";
   styleUrls: ["./ds-editor.component.css"],
   standalone: true,
   imports: [
+    HwArtComponent,
     CommonModule,
     FormsModule,
     TranslatePipe,
@@ -37,9 +39,21 @@ import { LoggerService } from "@app/services/logger.service";
   ],
 })
 export class DsEditorComponent implements OnInit, OnDestroy, OnChanges {
+  /** Lane colours from the track, for the drawing's lane dots. */
+  laneColors = input<string[]>([]);
+
+  laneLights(): { label: string; color: string }[] {
+    return this.laneColors().map((color, i) => ({
+      label: `L${i + 1}`,
+      color: color || "#38bdf8",
+    }));
+  }
+
   config = input.required<DsConfig>();
   interfaceIndex = input.required<number>();
   isEditMode = input<boolean>(true);
+  /** Shown inside a card on the Track Editor: the card supplies the title bar and remove button. */
+  embedded = input<boolean>(false);
 
   change = output<void>();
   remove = output<void>();

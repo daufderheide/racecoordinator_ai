@@ -1,31 +1,36 @@
 @if (config()) {
   <div class="arduino-config-container" [id]="'arduino-editor-' + index()">
     <div class="config-section">
-      <div class="section-header" (click)="toggleSection('arduino')">
-        <span
-          class="expander-icon"
-          [class.collapsed]="!sectionsExpanded.arduino"
-          >▼</span
-        >
-        <h1>
-          {{ "AE_HEADER" | translate
-          }}{{ count() > 1 ? " #" + (index() + 1) : "" }}
-        </h1>
-        <div class="spacer"></div>
-        <button
-          class="action-btn danger small"
-          [disabled]="!isEditMode()"
-          (click)="removeInterface($event)"
-          [title]="'TM_DELETE' | translate"
-        >
-          <span class="material-icons">delete</span>
-        </button>
-      </div>
-      @if (sectionsExpanded.arduino) {
+      @if (!embedded()) {
+        <div class="section-header" (click)="toggleSection('arduino')">
+          <span
+            class="expander-icon"
+            [class.collapsed]="!sectionsExpanded.arduino"
+            >▼</span
+          >
+          <h1>
+            {{ "AE_HEADER" | translate
+            }}{{ count() > 1 ? " #" + (index() + 1) : "" }}
+          </h1>
+          <div class="spacer"></div>
+          <button
+            class="action-btn danger small"
+            [disabled]="!isEditMode()"
+            (click)="removeInterface($event)"
+            [title]="'TM_DELETE' | translate"
+          >
+            <span class="material-icons">delete</span>
+          </button>
+        </div>
+      }
+      @if (embedded() || sectionsExpanded.arduino) {
         <div class="section-content">
           <div class="sections-wrapper">
             <!-- Main Configuration Section -->
-            <div class="config-section">
+            <div
+              class="config-section"
+              [id]="'arduino-main-section-' + index()"
+            >
               <div class="section-header" (click)="toggleSection('main')">
                 <span
                   class="expander-icon"
@@ -178,110 +183,211 @@
                     </div>
 
                     <div class="board-preview">
-                      @if (config()?.hardwareType == 0) {
-                        <img
-                          src="assets/images/arduino_uno_board.png"
-                          [alt]="'AE_BOARD_UNO' | translate"
-                          class="board-image"
-                        />
-                      }
-                      @if (config()?.hardwareType == 1) {
-                        <img
-                          src="assets/images/arduino_mega_board.png"
-                          [alt]="'AE_BOARD_MEGA' | translate"
-                          class="board-image"
-                        />
-                      }
+                      <div class="hw-art-frame">
+                        <app-hw-art
+                          kind="arduino"
+                          size="card"
+                          [lights]="wiring.lights()"
+                        ></app-hw-art>
+                        <div class="hw-art-legend">
+                          @for (item of wiring.legendItems(); track item.key) {
+                            <span
+                              ><i [style.background]="item.color"></i
+                              >{{ item.titleKey | translate }}</span
+                            >
+                          }
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
               }
             </div>
+            <!-- Wiring by job (lap sensor per lane, relays, call buttons, lights) -->
+            <div
+              class="config-section wiring-section"
+              [id]="'arduino-wiring-section-' + index()"
+            >
+              <div class="section-header" (click)="toggleSection('wiring')">
+                <span
+                  class="expander-icon"
+                  [class.collapsed]="!sectionsExpanded.wiring"
+                  >▼</span
+                >
+                <h4>{{ "AE_WIRING" | translate }}</h4>
+                <span class="wiring-hint">{{
+                  "AE_WIRING_HINT" | translate
+                }}</span>
+              </div>
+              <div class="section-content" [hidden]="!sectionsExpanded.wiring">
+                <app-arduino-wiring #wiring [host]="this"></app-arduino-wiring>
+              </div>
+            </div>
             <!-- Scrollable Pins Section -->
             <div class="pins-section">
               <div class="pins-config">
-                <!-- Digital Pins Section -->
-                <div class="config-section">
+                <!-- Pin Layout Expander (contains Digital & Analog Pins) -->
+                <div
+                  class="config-section pin-layout-section"
+                  [id]="'arduino-pin-layout-' + index()"
+                >
                   <div
-                    class="section-header"
-                    (click)="toggleSection('digital')"
+                    class="section-header pin-layout-section-header"
+                    (click)="toggleSection('pins')"
                   >
                     <span
                       class="expander-icon"
-                      [class.collapsed]="!sectionsExpanded.digital"
+                      [class.collapsed]="!sectionsExpanded.pins"
                       >▼</span
                     >
-                    <h4>{{ "AE_DIGITAL_PINS" | translate }}</h4>
+                    <h4>{{ "AE_PIN_LAYOUT" | translate }}</h4>
+                    <span class="wiring-hint">{{
+                      "AE_PINS_IN_USE"
+                        | translate
+                          : {
+                              used: wiring.usedCount(),
+                              total: wiring.totalPins(),
+                            }
+                    }}</span>
                   </div>
-                  @if (sectionsExpanded.digital) {
-                    <div class="section-content">
-                      <div class="pin-grid">
-                        @for (pin of availablePins; track pin) {
-                          <div class="pin-item">
-                            <div class="pin-header">
-                              <label>D{{ pin }}</label>
-                              <span
-                                [id]="'arduino-digital-status-' + pin"
-                                class="status-badge small"
-                                [class.connected]="isPinActive(true, pin)"
-                                (click)="togglePinState(true, pin)"
-                                style="cursor: pointer"
-                              ></span>
-                            </div>
-                            <div class="custom-dropdown-container pin-selector">
-                              <div
-                                [id]="'arduino-digital-selector-' + pin"
-                                class="dropdown-trigger"
-                                [class.disabled]="!isEditMode()"
-                                [class.open]="
-                                  isPinDropdownOpen('digital-' + pin)
-                                "
-                                (click)="
-                                  togglePinDropdown('digital-' + pin, $event)
-                                "
-                              >
-                                <span class="selected-value">{{
-                                  getCurrentActionLabel(true, pin)
-                                }}</span>
-                                <div
-                                  class="dropdown-arrow"
-                                  [class.open]="
-                                    isPinDropdownOpen('digital-' + pin)
-                                  "
-                                >
-                                  ▼
+                  <div
+                    class="section-content pin-layout-body"
+                    [hidden]="!sectionsExpanded.pins"
+                  >
+                    <!-- Digital Pins Section -->
+                    <div
+                      class="config-section"
+                      [id]="'arduino-digital-' + index()"
+                    >
+                      <div
+                        class="section-header"
+                        (click)="toggleSection('digital')"
+                      >
+                        <span
+                          class="expander-icon"
+                          [class.collapsed]="!sectionsExpanded.digital"
+                          >▼</span
+                        >
+                        <h4>{{ "AE_DIGITAL_PINS" | translate }}</h4>
+                      </div>
+                      @if (sectionsExpanded.digital) {
+                        <div class="section-content">
+                          <div class="pin-grid">
+                            @for (pin of availablePins; track pin) {
+                              <div class="pin-item">
+                                <div class="pin-header">
+                                  <label>D{{ pin }}</label>
+                                  <span
+                                    [id]="'arduino-digital-status-' + pin"
+                                    class="status-badge small"
+                                    [class.connected]="isPinActive(true, pin)"
+                                    (click)="togglePinState(true, pin)"
+                                    style="cursor: pointer"
+                                  ></span>
                                 </div>
-                              </div>
-                              @if (isPinDropdownOpen("digital-" + pin)) {
                                 <div
-                                  class="dropdown-menu"
-                                  [class.open-up]="
-                                    dropdownOpenUp['digital-' + pin]
-                                  "
-                                  (click)="$event.stopPropagation()"
+                                  class="custom-dropdown-container pin-selector"
                                 >
-                                  @for (
-                                    group of getFilteredActions(true, pin);
-                                    track group.key
-                                  ) {
-                                    @if (group.label) {
-                                      <div
-                                        class="group-header"
-                                        (click)="
-                                          toggleGroupCollapse(group.key, $event)
-                                        "
-                                      >
-                                        <span
-                                          class="expander-icon"
-                                          [class.collapsed]="
-                                            isGroupCollapsed(group.key)
-                                          "
-                                          >▼</span
-                                        >
-                                        {{ group.label }}
-                                      </div>
-                                      @if (!isGroupCollapsed(group.key)) {
-                                        <div class="group-items">
+                                  <div
+                                    [id]="'arduino-digital-selector-' + pin"
+                                    class="dropdown-trigger"
+                                    [class.disabled]="!isEditMode()"
+                                    [class.open]="
+                                      isPinDropdownOpen('digital-' + pin)
+                                    "
+                                    (click)="
+                                      togglePinDropdown(
+                                        'digital-' + pin,
+                                        $event
+                                      )
+                                    "
+                                  >
+                                    <span class="selected-value">{{
+                                      getCurrentActionLabel(true, pin)
+                                    }}</span>
+                                    <div
+                                      class="dropdown-arrow"
+                                      [class.open]="
+                                        isPinDropdownOpen('digital-' + pin)
+                                      "
+                                    >
+                                      ▼
+                                    </div>
+                                  </div>
+                                  @if (isPinDropdownOpen("digital-" + pin)) {
+                                    <div
+                                      class="dropdown-menu"
+                                      [class.open-up]="
+                                        dropdownOpenUp['digital-' + pin]
+                                      "
+                                      (click)="$event.stopPropagation()"
+                                    >
+                                      @for (
+                                        group of getFilteredActions(true, pin);
+                                        track group.key
+                                      ) {
+                                        @if (group.label) {
+                                          <div
+                                            class="group-header"
+                                            (click)="
+                                              toggleGroupCollapse(
+                                                group.key,
+                                                $event
+                                              )
+                                            "
+                                          >
+                                            <span
+                                              class="expander-icon"
+                                              [class.collapsed]="
+                                                isGroupCollapsed(group.key)
+                                              "
+                                              >▼</span
+                                            >
+                                            {{ group.label }}
+                                          </div>
+                                          @if (!isGroupCollapsed(group.key)) {
+                                            <div class="group-items">
+                                              @for (
+                                                action of group.actions;
+                                                track action.value
+                                              ) {
+                                                <div
+                                                  class="dropdown-item"
+                                                  [class.selected]="
+                                                    getPinAction(true, pin) ===
+                                                    action.value
+                                                  "
+                                                  [class.disabled]="
+                                                    action.disabled
+                                                  "
+                                                  [title]="
+                                                    action.disabled
+                                                      ? action.tooltip || ''
+                                                      : ''
+                                                  "
+                                                  (click)="
+                                                    !action.disabled &&
+                                                      selectPinAction(
+                                                        true,
+                                                        pin,
+                                                        action.value
+                                                      )
+                                                  "
+                                                >
+                                                  <span class="check-slot">{{
+                                                    getPinAction(true, pin) ===
+                                                    action.value
+                                                      ? "✓"
+                                                      : ""
+                                                  }}</span>
+                                                  <span>{{
+                                                    action.label
+                                                  }}</span>
+                                                </div>
+                                              }
+                                            </div>
+                                          }
+                                        } @else {
                                           @for (
                                             action of group.actions;
                                             track action.value
@@ -316,133 +422,148 @@
                                               <span>{{ action.label }}</span>
                                             </div>
                                           }
-                                        </div>
+                                        }
                                       }
-                                    } @else {
-                                      @for (
-                                        action of group.actions;
-                                        track action.value
-                                      ) {
-                                        <div
-                                          class="dropdown-item"
-                                          [class.selected]="
-                                            getPinAction(true, pin) ===
-                                            action.value
-                                          "
-                                          [class.disabled]="action.disabled"
-                                          [title]="
-                                            action.disabled
-                                              ? action.tooltip || ''
-                                              : ''
-                                          "
-                                          (click)="
-                                            !action.disabled &&
-                                              selectPinAction(
-                                                true,
-                                                pin,
-                                                action.value
-                                              )
-                                          "
-                                        >
-                                          <span class="check-slot">{{
-                                            getPinAction(true, pin) ===
-                                            action.value
-                                              ? "✓"
-                                              : ""
-                                          }}</span>
-                                          <span>{{ action.label }}</span>
-                                        </div>
-                                      }
-                                    }
+                                    </div>
                                   }
                                 </div>
-                              }
-                            </div>
-                          </div>
-                        }
-                      </div>
-                    </div>
-                  }
-                </div>
-                <!-- Analog Pins Section -->
-                <div class="config-section">
-                  <div class="section-header" (click)="toggleSection('analog')">
-                    <span
-                      class="expander-icon"
-                      [class.collapsed]="!sectionsExpanded.analog"
-                      >▼</span
-                    >
-                    <h4>{{ "AE_ANALOG_PINS" | translate }}</h4>
-                  </div>
-                  @if (sectionsExpanded.analog) {
-                    <div class="section-content">
-                      <div class="pin-grid">
-                        @for (pin of availableAnalogPins; track pin) {
-                          <div class="pin-item">
-                            <div class="pin-header">
-                              <label>A{{ pin }}</label>
-                              <span
-                                [id]="'arduino-analog-status-' + pin"
-                                class="status-badge small"
-                                [class.connected]="isPinActive(false, pin)"
-                                (click)="togglePinState(false, pin)"
-                                style="cursor: pointer"
-                              ></span>
-                            </div>
-                            <div class="custom-dropdown-container pin-selector">
-                              <div
-                                [id]="'arduino-analog-selector-' + pin"
-                                class="dropdown-trigger"
-                                [class.disabled]="!isEditMode()"
-                                [class.open]="
-                                  isPinDropdownOpen('analog-' + pin)
-                                "
-                                (click)="
-                                  togglePinDropdown('analog-' + pin, $event)
-                                "
-                              >
-                                <span class="selected-value">{{
-                                  getCurrentActionLabel(false, pin)
-                                }}</span>
-                                <div
-                                  class="dropdown-arrow"
-                                  [class.open]="
-                                    isPinDropdownOpen('analog-' + pin)
-                                  "
-                                >
-                                  ▼
-                                </div>
                               </div>
-                              @if (isPinDropdownOpen("analog-" + pin)) {
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+                    <!-- Analog Pins Section -->
+                    <div
+                      class="config-section"
+                      [id]="'arduino-analog-' + index()"
+                    >
+                      <div
+                        class="section-header"
+                        (click)="toggleSection('analog')"
+                      >
+                        <span
+                          class="expander-icon"
+                          [class.collapsed]="!sectionsExpanded.analog"
+                          >▼</span
+                        >
+                        <h4>{{ "AE_ANALOG_PINS" | translate }}</h4>
+                      </div>
+                      @if (sectionsExpanded.analog) {
+                        <div class="section-content">
+                          <div class="pin-grid">
+                            @for (pin of availableAnalogPins; track pin) {
+                              <div class="pin-item">
+                                <div class="pin-header">
+                                  <label>A{{ pin }}</label>
+                                  <span
+                                    [id]="'arduino-analog-status-' + pin"
+                                    class="status-badge small"
+                                    [class.connected]="isPinActive(false, pin)"
+                                    (click)="togglePinState(false, pin)"
+                                    style="cursor: pointer"
+                                  ></span>
+                                </div>
                                 <div
-                                  class="dropdown-menu"
-                                  [class.open-up]="
-                                    dropdownOpenUp['analog-' + pin]
-                                  "
-                                  (click)="$event.stopPropagation()"
+                                  class="custom-dropdown-container pin-selector"
                                 >
-                                  @for (
-                                    group of getFilteredActions(false, pin);
-                                    track group.key
-                                  ) {
-                                    @if (group.label) {
-                                      <div
-                                        class="group-header"
-                                        (click)="
-                                          toggleGroupCollapse(group.key, $event)
-                                        "
-                                      >
-                                        <span
-                                          class="expander-icon"
-                                          [class.collapsed]="
-                                            isGroupCollapsed(group.key)
-                                          "
-                                          >▼</span
-                                        >
-                                        {{ group.label }}
-                                      </div>
-                                      @if (!isGroupCollapsed(group.key)) {
-                                        <div class="group-items">
+                                  <div
+                                    [id]="'arduino-analog-selector-' + pin"
+                                    class="dropdown-trigger"
+                                    [class.disabled]="!isEditMode()"
+                                    [class.open]="
+                                      isPinDropdownOpen('analog-' + pin)
+                                    "
+                                    (click)="
+                                      togglePinDropdown('analog-' + pin, $event)
+                                    "
+                                  >
+                                    <span class="selected-value">{{
+                                      getCurrentActionLabel(false, pin)
+                                    }}</span>
+                                    <div
+                                      class="dropdown-arrow"
+                                      [class.open]="
+                                        isPinDropdownOpen('analog-' + pin)
+                                      "
+                                    >
+                                      ▼
+                                    </div>
+                                  </div>
+                                  @if (isPinDropdownOpen("analog-" + pin)) {
+                                    <div
+                                      class="dropdown-menu"
+                                      [class.open-up]="
+                                        dropdownOpenUp['analog-' + pin]
+                                      "
+                                      (click)="$event.stopPropagation()"
+                                    >
+                                      @for (
+                                        group of getFilteredActions(false, pin);
+                                        track group.key
+                                      ) {
+                                        @if (group.label) {
+                                          <div
+                                            class="group-header"
+                                            (click)="
+                                              toggleGroupCollapse(
+                                                group.key,
+                                                $event
+                                              )
+                                            "
+                                          >
+                                            <span
+                                              class="expander-icon"
+                                              [class.collapsed]="
+                                                isGroupCollapsed(group.key)
+                                              "
+                                              >▼</span
+                                            >
+                                            {{ group.label }}
+                                          </div>
+                                          @if (!isGroupCollapsed(group.key)) {
+                                            <div class="group-items">
+                                              @for (
+                                                action of group.actions;
+                                                track action.value
+                                              ) {
+                                                <div
+                                                  class="dropdown-item"
+                                                  [class.selected]="
+                                                    getPinAction(false, pin) ===
+                                                    action.value
+                                                  "
+                                                  [class.disabled]="
+                                                    action.disabled
+                                                  "
+                                                  [title]="
+                                                    action.disabled
+                                                      ? action.tooltip || ''
+                                                      : ''
+                                                  "
+                                                  (click)="
+                                                    !action.disabled &&
+                                                      selectPinAction(
+                                                        false,
+                                                        pin,
+                                                        action.value
+                                                      )
+                                                  "
+                                                >
+                                                  <span class="check-slot">{{
+                                                    getPinAction(false, pin) ===
+                                                    action.value
+                                                      ? "✓"
+                                                      : ""
+                                                  }}</span>
+                                                  <span>{{
+                                                    action.label
+                                                  }}</span>
+                                                </div>
+                                              }
+                                            </div>
+                                          }
+                                        } @else {
                                           @for (
                                             action of group.actions;
                                             track action.value
@@ -477,53 +598,18 @@
                                               <span>{{ action.label }}</span>
                                             </div>
                                           }
-                                        </div>
+                                        }
                                       }
-                                    } @else {
-                                      @for (
-                                        action of group.actions;
-                                        track action.value
-                                      ) {
-                                        <div
-                                          class="dropdown-item"
-                                          [class.selected]="
-                                            getPinAction(false, pin) ===
-                                            action.value
-                                          "
-                                          [class.disabled]="action.disabled"
-                                          [title]="
-                                            action.disabled
-                                              ? action.tooltip || ''
-                                              : ''
-                                          "
-                                          (click)="
-                                            !action.disabled &&
-                                              selectPinAction(
-                                                false,
-                                                pin,
-                                                action.value
-                                              )
-                                          "
-                                        >
-                                          <span class="check-slot">{{
-                                            getPinAction(false, pin) ===
-                                            action.value
-                                              ? "✓"
-                                              : ""
-                                          }}</span>
-                                          <span>{{ action.label }}</span>
-                                        </div>
-                                      }
-                                    }
+                                    </div>
                                   }
                                 </div>
-                              }
-                            </div>
+                              </div>
+                            }
                           </div>
-                        }
-                      </div>
+                        </div>
+                      }
                     </div>
-                  }
+                  </div>
                 </div>
                 <!-- Voltage Divider Configuration Section -->
                 <div
@@ -673,6 +759,13 @@
                             </div>
                           }
                         </div>
+                      } @else {
+                        <p
+                          class="section-empty-hint"
+                          [id]="'arduino-voltage-empty-' + index()"
+                        >
+                          {{ "AE_VOLTAGE_EMPTY" | translate }}
+                        </p>
                       }
                     </div>
                   }
@@ -692,6 +785,14 @@
                   </div>
                   @if (sectionsExpanded.leds) {
                     <div class="section-content">
+                      @if (!config()?.ledStrings?.length) {
+                        <p
+                          class="section-empty-hint"
+                          [id]="'arduino-led-empty-' + index()"
+                        >
+                          {{ "AE_LED_EMPTY" | translate }}
+                        </p>
+                      }
                       <div class="led-strings-list">
                         @for (
                           ls of config()?.ledStrings;

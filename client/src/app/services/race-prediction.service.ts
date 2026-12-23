@@ -144,4 +144,19 @@ export class RacePredictionService {
     this.inFlightEvaluations.set(key, req$);
     return req$;
   }
+
+  previewPreRacePredictions(
+    raceId: string,
+    driverIds: string[],
+    isDemo = false,
+  ): Observable<PredictionSnapshot | null> {
+    if (!raceId || !driverIds || driverIds.length === 0) {
+      return of(null);
+    }
+    const baseUrl = this.dataService.serverUrl || "";
+    const url = `${baseUrl}/api/predictions/preview`;
+    return this.http
+      .post<PredictionSnapshot>(url, { raceId, driverIds, isDemo })
+      .pipe(catchError(() => of(null)));
+  }
 }

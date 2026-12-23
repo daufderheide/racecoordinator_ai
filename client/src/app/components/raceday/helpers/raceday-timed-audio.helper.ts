@@ -1002,7 +1002,7 @@ export class RacedayTimedAudioHelper {
       host.track,
       host.assets,
       canPlayAudio,
-      RacedayActiveLayoutHelper.resolveEffectiveCustomUi(host),
+      RacedayActiveLayoutHelper.resolveDriverAudioOverrides(host),
     );
   }
 }

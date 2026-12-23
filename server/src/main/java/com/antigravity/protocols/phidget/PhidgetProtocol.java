@@ -53,14 +53,29 @@ public class PhidgetProtocol extends DefaultProtocol {
     return paths;
   }
 
-  static {
+  private static volatile boolean nativeLibraryInitialized = false;
+
+  /**
+   * Ensures the bundled Phidget22 JNI native library is loaded once before any Phidget22 API calls
+   * (such as {@code com.phidget22.Manager}) execute on any thread.
+   */
+  public static synchronized void ensureNativeLibraryLoaded() {
+    if (nativeLibraryInitialized) {
+      return;
+    }
     try {
       if (!"true".equals(System.getProperty("skip.jni.load"))) {
-        List<String> paths =
-            getNativeLibraryPaths(
-                System.getProperty("os.name"),
-                System.getProperty("os.arch"),
-                System.getProperty("user.dir"));
+        String osName = System.getProperty("os.name");
+        String osArch = System.getProperty("os.arch");
+        String userDir = System.getProperty("user.dir");
+        List<String> paths = getNativeLibraryPaths(osName, osArch, userDir);
+        if (!paths.isEmpty()
+            && !java.nio.file.Files.exists(java.nio.file.Paths.get(paths.get(0)))) {
+          java.nio.file.Path serverSubdir = java.nio.file.Paths.get(userDir, "server");
+          if (java.nio.file.Files.isDirectory(serverSubdir)) {
+            paths = getNativeLibraryPaths(osName, osArch, serverSubdir.toString());
+          }
+        }
         for (String path : paths) {
           logger.info("Loading Phidget native library from absolute path: {}", path);
           System.load(path);
@@ -70,9 +85,14 @@ public class PhidgetProtocol extends DefaultProtocol {
       } else {
         logger.info("Skipping Phidget22 JNI library load for test environment.");
       }
+      nativeLibraryInitialized = true;
     } catch (Throwable e) {
       logger.error("Failed to initialize Phidget22 native library", e);
     }
+  }
+
+  static {
+    ensureNativeLibraryLoaded();
   }
 
   private volatile PhidgetConfig config;

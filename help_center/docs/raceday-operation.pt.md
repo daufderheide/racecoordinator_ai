@@ -38,7 +38,7 @@ Os diretores de prova podem ajustar manualmente a contagem de voltas e os tempos
 
 ### Como Abrir o Diálogo de Ajuste
 - **Clique na Célula**: Clique com o botão esquerdo em qualquer célula ou cartão de **Contagem de Voltas** (`lapCount`, `physicalLapCount`) ou **Tempo Total** (`totalTime`, `overallTotalTime`) para aquela pista.
-- **Menu do Diretor de Prova**: Abra o **Menu do Diretor de Prova** e selecione **Ajustar seções de volta/tempo** para modificar qualquer piloto em baterias atuais, passadas ou ainda não iniciadas em lote.
+- **Menu Controle da corrida**: Abra o menu **Controle da corrida** e selecione **Ajustar seções de volta/tempo** para modificar qualquer piloto em baterias atuais, passadas ou ainda não iniciadas em lote.
 - **Telas de Resultados**: Também acessível pelas telas de **Resultados da Bateria** e **Resultados da Corrida** para editar baterias após o término.
 
 ### Atalhos Rápidos (Voltas)

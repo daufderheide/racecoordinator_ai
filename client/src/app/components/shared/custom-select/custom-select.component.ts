@@ -77,7 +77,16 @@ export class CustomSelectComponent
   maxDropdownHeight = input<number | string | undefined>(undefined);
   fitWidestOption = input(false, { transform: booleanAttribute });
   widestLabel = input<string>("");
+  /** A box at the top of the open list to find an option by typing. */
+  searchable = input(false, { transform: booleanAttribute });
+  /** Placeholder of that box (already translated). */
+  searchPlaceholder = input<string>("");
+  /** Shown when nothing matches the typed text (already translated). */
+  searchNoMatch = input<string>("");
   readonly change = output<any>();
+
+  /** The text typed in the search box. */
+  searchQuery = "";
 
   @ContentChildren(CustomOptionComponent)
   customOptions!: QueryList<CustomOptionComponent>;
@@ -160,6 +169,36 @@ export class CustomSelectComponent
       }
     }
     return longest;
+  }
+
+  /** The options shown in the open list: all, or those matching the search box. */
+  get visibleOptions(): CustomOptionComponent[] {
+    if (!this.customOptions) return [];
+    const all = this.customOptions.toArray();
+    const q = this.searchable() ? this.searchQuery.trim().toLowerCase() : "";
+    if (!q) return all;
+    return all.filter((opt) => opt.label.toLowerCase().includes(q));
+  }
+
+  onSearchInput(value: string): void {
+    this.searchQuery = value;
+  }
+
+  /** Enter in the search box picks the first match. */
+  onSearchEnter(event: Event): void {
+    event.preventDefault();
+    const first = this.visibleOptions.find((opt) => !opt.disabled());
+    if (first) this.selectOption(first, event);
+  }
+
+  private focusSearch(): void {
+    if (!this.searchable()) return;
+    setTimeout(() => {
+      const box = (this.elementRef.nativeElement as HTMLElement).querySelector(
+        ".custom-select-search input",
+      ) as HTMLInputElement | null;
+      box?.focus();
+    });
   }
 
   isEmptyValue(val: any): boolean {
@@ -247,10 +286,12 @@ export class CustomSelectComponent
     if (this.disabled()) return;
     this.isOpen = !this.isOpen;
     if (this.isOpen) {
+      this.searchQuery = "";
       this.checkDropdownPosition();
       this.onTouch();
       this.updateSelectedLabel();
       this.scrollToSelectedOption();
+      this.focusSearch();
     }
   }
 

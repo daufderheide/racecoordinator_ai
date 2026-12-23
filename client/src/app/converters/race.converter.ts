@@ -132,7 +132,7 @@ export class RaceConverter {
         p.custom_rotation_asset_id ||
         customRotationAssetName,
       p.customRotations || p.custom_rotations || [],
-      p.heatTimesThrough || p.heat_times_through || 1,
+      RaceConverter.parseHeatTimesThrough(p),
       p.reverseHeats || p.reverse_heats || false,
       p.hotStart || p.hot_start || false,
       p.restartOnFalseStart || p.restart_on_false_start || false,
@@ -160,6 +160,10 @@ export class RaceConverter {
       p.excludeFromRankings ?? p.exclude_from_rankings ?? false,
       this.parseSlots(p.slots),
       this.parseAudioSlots(p.audioSlots || p.audio_slots),
+      this.parseDriverAudioOverrides(
+        p.driverAudioOverrides || p.driver_audio_overrides,
+      ),
+      RaceConverter.parseInfiniteTimesThrough(p),
     );
     return Object.assign(race, {
       tech_flag_options: this.parseTechFlagOptions(
@@ -188,12 +192,28 @@ export class RaceConverter {
   private static parseAudioSlots(
     rawAudioSlots: any,
   ): Record<string, AudioConfig> {
-    const audioSlots = createDefaultRaceAudioSlots();
-    if (rawAudioSlots && typeof rawAudioSlots === "object") {
-      for (const [k, v] of Object.entries(rawAudioSlots)) {
+    return this.parseAudioConfigMap(
+      rawAudioSlots,
+      createDefaultRaceAudioSlots(),
+    );
+  }
+
+  private static parseDriverAudioOverrides(
+    rawOverrides: any,
+  ): Record<string, AudioConfig> {
+    return this.parseAudioConfigMap(rawOverrides, {});
+  }
+
+  private static parseAudioConfigMap(
+    rawMap: any,
+    initial: Record<string, AudioConfig>,
+  ): Record<string, AudioConfig> {
+    const result: Record<string, AudioConfig> = { ...initial };
+    if (rawMap && typeof rawMap === "object") {
+      for (const [k, v] of Object.entries(rawMap)) {
         if (v && typeof v === "object") {
           const cfg = v as any;
-          audioSlots[k] = {
+          result[k] = {
             type: cfg.type || "none",
             url: cfg.url || undefined,
             text: cfg.text || undefined,
@@ -201,7 +221,7 @@ export class RaceConverter {
         }
       }
     }
-    return audioSlots;
+    return result;
   }
 
   private static laneSelectionOf(p: any): boolean {
@@ -239,6 +259,20 @@ export class RaceConverter {
       );
     }
     return false;
+  }
+
+  private static parseHeatTimesThrough(p: any): number {
+    const value = p.heatTimesThrough ?? p.heat_times_through;
+    return value && value >= 1 ? value : 1;
+  }
+
+  private static parseInfiniteTimesThrough(p: any): boolean {
+    const explicit = p.infiniteTimesThrough ?? p.infinite_times_through;
+    if (explicit !== undefined && explicit !== null) {
+      return Boolean(explicit);
+    }
+    const times = p.heatTimesThrough ?? p.heat_times_through;
+    return times === 0;
   }
 
   private static parseHeatScoring(rawScoring: any): HeatScoring {

@@ -2,11 +2,13 @@ import { CommonModule } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
+  inject,
   input,
   model,
   output,
 } from "@angular/core";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { HelpService } from "@app/services/help.service";
 
 @Component({
   standalone: true,
@@ -41,8 +43,19 @@ export class EditorSectionComponent {
   enabled = model<boolean>(true);
   /** The switch can't be changed (read-only editor, or the feature isn't available). */
   switchLocked = input<boolean>(false);
+  /** View mode: no field in the card can be changed, by mouse or keyboard. */
+  locked = input<boolean>(false);
   switchId = input<string | undefined>(undefined);
   switchLabel = input<string | undefined>(undefined);
+  /**
+   * A short plain-language explanation of the section. Shows a help icon in a card header: its
+   * tooltip is this text, and a click opens it in the help popup.
+   */
+  helpKey = input<string | undefined>(undefined);
+  /** The help popup's title; defaults to the card's title. */
+  helpTitleKey = input<string | undefined>(undefined);
+
+  private readonly helpService = inject(HelpService, { optional: true });
 
   toggle = output<boolean>();
   /** The header switch was flipped by the user. */
@@ -69,15 +82,37 @@ export class EditorSectionComponent {
     }
   }
 
-  onHeaderClick(_event: MouseEvent) {
+  /** Opens the section's help text in the help popup, next to the card's header. */
+  onHelpClick(event: Event) {
+    event.stopPropagation();
+    const content = this.helpKey();
+    if (!content || !this.helpService) return;
+    const header =
+      this.headerId() ||
+      (this.sectionId() ? `${this.sectionId()}-header` : undefined);
+    this.helpService.startGuide([
+      {
+        targetId: header,
+        title: this.helpTitleKey() || this.titleKey() || this.titleText() || "",
+        content,
+        position: "bottom",
+      },
+    ]);
+  }
+
+  onHeaderClick(event: MouseEvent) {
     if (this.disabled() || !this.collapsible()) return;
     if (this.switchable() && !this.enabled()) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("button, .card-badges")) return;
     this.toggleSection();
   }
 
   onKeydown(e: Event) {
     if (this.disabled() || !this.collapsible()) return;
     if (this.switchable() && !this.enabled()) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("button, .card-badges")) return;
     e.preventDefault();
     this.toggleSection();
   }

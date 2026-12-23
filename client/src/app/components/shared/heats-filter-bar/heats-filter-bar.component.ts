@@ -23,6 +23,10 @@ export class HeatsFilterBarComponent {
   readonly showDividers = input<boolean>(true);
   readonly showGroupDividers = input<boolean>(true);
   readonly showStepDividers = input<boolean>(true);
+  /** False hides the step-divider switch (a screen that draws its own step lines). */
+  readonly showStepDividerToggle = input<boolean>(true);
+  readonly hasSitOuts = input<boolean>(false);
+  readonly sitOutsCollapsed = input<boolean>(false);
 
   readonly groupChange = output<number | null>();
   readonly stepChange = output<number | null>();
@@ -30,6 +34,7 @@ export class HeatsFilterBarComponent {
   readonly toggleDividers = output<boolean>();
   readonly toggleGroupDividers = output<boolean>();
   readonly toggleStepDividers = output<boolean>();
+  readonly toggleSitOuts = output<boolean>();
 
   isFilterActive(): boolean {
     return this.selectedGroup() !== null || this.selectedStep() !== null;
@@ -45,6 +50,10 @@ export class HeatsFilterBarComponent {
 
   onToggleStepDividers(): void {
     this.toggleStepDividers.emit(!this.showStepDividers());
+  }
+
+  onToggleSitOuts(): void {
+    this.toggleSitOuts.emit(!this.sitOutsCollapsed());
   }
 
   onSelectGroup(grp: number | null): void {

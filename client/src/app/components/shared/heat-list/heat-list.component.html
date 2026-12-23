@@ -1,71 +1,356 @@
 @if (layout() === "table" && heats().length > 0) {
-  <div
-    class="heat-table"
-    [class.compact]="isCompact()"
-    [style.--lane-count]="tableLanes().length"
-  >
-    <div class="ht-row ht-head">
-      <span></span>
-      @for (lane of tableLanes(); track trackByLaneNumber($index, lane)) {
-        <span class="ht-lane" [style.--lane]="lane.backgroundColor">
-          {{ isCompact() ? "" : ("RM_LABEL_LANE" | translate) + " " }}{{
-            lane.laneNumber
-          }}
-        </span>
-      }
-    </div>
-    @for (heat of heats(); track trackByHeatNumber($index, heat); let i = $index) {
-      @if (tableGroupLabel(i) !== null) {
-        <div class="ht-group">
-          {{
-            tableGroupLabel(i) ||
-              ("RE_GROUPS_LABEL" | translate) + " " + (heat.group + 1)
-          }}
-        </div>
-      }
+  @let lanes = tableLanes();
+  <div class="heat-preview-layout">
+    <app-heats-filter-bar
+      [hasGroupFilter]="hasGroupFilter()"
+      [hasStepFilter]="hasStepFilter()"
+      [availableGroups]="availableGroups()"
+      [availableSteps]="availableSteps()"
+      [selectedGroup]="selectedGroup()"
+      [selectedStep]="selectedStep()"
+      [totalHeats]="normalizedHeats().length"
+      [visibleHeats]="filteredHeats().length"
+      [showGroupDividers]="showGroupDividers()"
+      [showStepDividers]="showStepDividers()"
+      [showStepDividerToggle]="true"
+      [hasSitOuts]="hasSitOuts()"
+      [sitOutsCollapsed]="areAllSitOutsCollapsed()"
+      (toggleGroupDividers)="toggleGroupDividers($event)"
+      (toggleStepDividers)="toggleStepDividers($event)"
+      (toggleSitOuts)="toggleAllSitOuts()"
+      (groupChange)="setGroupFilter($event)"
+      (stepChange)="setStepFilter($event)"
+      (clearFilters)="clearFilters()"
+    />
+
+    <div class="heat-preview-body">
       <div
-        class="ht-row heat-item"
-        cdkDropList
-        cdkDropListOrientation="horizontal"
-        (cdkDropListDropped)="onDrop($event, heat)"
+        class="grid-wrap"
+        data-testid="heat-preview-grid"
+        [class.has-driver-highlight]="highlight.hasHighlightedDrivers()"
+        [style.--lanes]="lanes.length"
       >
-        <span
-          class="ht-heat"
-          [title]="'RM_LABEL_HEAT_NUMBER' | translate: { number: heat.heatNumber }"
-          >{{ heat.heatNumber }}</span
-        >
-        @for (lane of heat.lanes; track trackByLaneNumber($index, lane)) {
-          <div
-            class="ht-cell lane-item"
-            [style.--lane]="lane.backgroundColor"
-            [class.empty]="!isLaneOccupied(lane)"
-            [class.draggable]="canDragLanes() && isLaneOccupied(lane)"
-            [class.clickable]="canDragLanes() && !isLaneOccupied(lane)"
-            cdkDrag
-            [cdkDragDisabled]="!isLaneOccupied(lane) || !canDragLanes()"
-            (click)="onLaneClick(lane.laneNumber - 1)"
-          >
-            <span class="driver-number">{{
-              lane.isStepUp
-                ? ("RD_STEP_UP_N"
-                  | translate
-                    : {
-                        n:
-                          lane.stepUpIndex != null && lane.stepUpIndex > 0
-                            ? lane.stepUpIndex
-                            : 1,
-                      })
-                : !lane.driverNumber || lane.driverNumber <= 0
-                  ? "–"
-                  : isCompact()
-                    ? lane.driverNumber
-                    : ("RM_LABEL_DRIVER" | translate) + " " + lane.driverNumber
-            }}</span>
-            <div *cdkDragPlaceholder></div>
-          </div>
-        }
+        <div class="grid-head grid-row-cols" role="row">
+          <div class="gh-cell">{{ "RD_HEAT" | translate }}</div>
+          @for (lane of lanes; track trackByLaneNumber($index, lane)) {
+            <div
+              class="gh-cell gh-lane"
+              [style.background]="lane.backgroundColor || '#334155'"
+              [style.color]="lane.foregroundColor || '#e2e8f0'"
+            >
+              {{ "DR_LABEL_LANE" | translate: { lane: lane.laneNumber } }}
+            </div>
+          }
+        </div>
+
+        <div class="grid-body heats-grid">
+          @for (
+            heat of filteredHeats();
+            track trackByHeatNumber($index, heat);
+            let fIdx = $index
+          ) {
+            @if (getHeatDivider(fIdx); as divider) {
+              <app-heats-grid-divider [divider]="divider" />
+            }
+            <div
+              class="heat-card"
+              [attr.data-testid]="'preview-heat-row-' + fIdx"
+              [class.is-step-boundary]="heat.isStepUpBoundary"
+              [class.heat-has-highlight]="
+                highlight.isHeatHighlighted(heat.customHeat)
+              "
+              [class.heat-dimmed]="
+                highlight.hasHighlightedDrivers() &&
+                !highlight.isHeatHighlighted(heat.customHeat)
+              "
+            >
+              <div
+                class="heat-row grid-row-cols heat-item"
+                role="row"
+                cdkDropList
+                cdkDropListOrientation="horizontal"
+                (cdkDropListDropped)="onDrop($event, heat.raw)"
+              >
+                <div class="heat-name">
+                  <span
+                    class="grp-bar"
+                    [style.background]="groupColor(heat.group)"
+                  ></span>
+                  <div class="heat-name-text">
+                    <span class="heat-title-text"
+                      >{{ "RD_HEAT" | translate }} {{ heat.heatNumber }}</span
+                    >
+                    <small class="heat-meta">
+                      @if (hasStepFilter()) {
+                        {{
+                          "RD_STEP_LADDER_STEP" | translate: { step: heat.step }
+                        }}
+                        ·
+                      }
+                      @if (showGroups() && getCustomGroupName(heat.group)) {
+                        {{ getCustomGroupName(heat.group) }}
+                      } @else {
+                        {{
+                          "DR_LABEL_GROUP"
+                            | translate: { group: heat.group + 1 }
+                        }}
+                      }
+                    </small>
+                  </div>
+                  @if (
+                    highlight.getHeatHighlightColors(heat.customHeat);
+                    as pips
+                  ) {
+                    @if (pips.length > 0) {
+                      <span class="heat-highlight-pips">
+                        @for (pipColor of pips; track pipColor) {
+                          <span
+                            class="heat-pip"
+                            [style.background-color]="pipColor"
+                          ></span>
+                        }
+                      </span>
+                    }
+                  }
+                </div>
+
+                @for (
+                  lane of heat.lanes;
+                  track trackByLaneNumber($index, lane)
+                ) {
+                  @let v = getCellDriverValue(lane);
+                  <div
+                    class="grid-cell lane-item"
+                    role="gridcell"
+                    [style.--lane]="lane.backgroundColor"
+                    [class.empty]="v === 0"
+                    [class.su]="v < 0"
+                    [class.hl]="v !== 0 && highlight.isDriverHighlighted(v)"
+                    [style.--hl]="
+                      v !== 0 ? highlight.getDriverHighlightColor(v) : null
+                    "
+                    [class.draggable]="canDragLanes() && isLaneOccupied(lane)"
+                    [class.clickable]="canDragLanes() && !isLaneOccupied(lane)"
+                    cdkDrag
+                    [cdkDragDisabled]="!isLaneOccupied(lane) || !canDragLanes()"
+                    [title]="
+                      v === 0
+                        ? ('RD_EMPTY_LANE' | translate)
+                        : v < 0
+                          ? ('RD_STEP_UP_N' | translate: { n: -v })
+                          : ('RE_ROT_DRIVER_N' | translate: { n: v })
+                    "
+                    (click)="onCellClick(heat, lane, v, $event)"
+                  >
+                    @if (v === 0) {
+                      {{ "RD_EMPTY_LANE" | translate }}
+                    } @else {
+                      <span
+                        class="lane-dot"
+                        [style.background]="lane.backgroundColor || '#334155'"
+                      ></span>
+                      @if (v < 0) {
+                        <span class="material-icons cell-arrow"
+                          >arrow_upward</span
+                        >
+                        <span class="driver-number">{{
+                          "RD_STEP_UP_N" | translate: { n: -v }
+                        }}</span>
+                      } @else {
+                        <span class="driver-number">{{
+                          "RE_ROT_DRIVER_N" | translate: { n: v }
+                        }}</span>
+                      }
+                    }
+                    <div *cdkDragPlaceholder></div>
+                  </div>
+                }
+              </div>
+
+              @let sitOutDrivers = getSitOutDrivers(heat);
+              @if (sitOutDrivers.length > 0) {
+                @let sitOutCollapsed = isHeatSitOutCollapsed(heat);
+                <div
+                  class="sits-out-row"
+                  [class.is-collapsed]="sitOutCollapsed"
+                  [attr.data-testid]="'sits-out-' + fIdx"
+                >
+                  <button
+                    type="button"
+                    class="sits-out-toggle"
+                    [attr.aria-expanded]="!sitOutCollapsed"
+                    [title]="
+                      (sitOutCollapsed
+                        ? 'RD_EXPAND_SIT_OUTS'
+                        : 'RD_COLLAPSE_SIT_OUTS'
+                      ) | translate
+                    "
+                    (click)="toggleHeatSitOut(heat)"
+                  >
+                    <span class="material-icons sitout-chevron">{{
+                      sitOutCollapsed ? "chevron_right" : "expand_more"
+                    }}</span>
+                    <span class="sits-out-label"
+                      >{{ "RE_ROT_SITS_OUT" | translate }} ({{
+                        sitOutDrivers.length
+                      }}){{ sitOutCollapsed ? "" : ":" }}</span
+                    >
+                  </button>
+                  @if (!sitOutCollapsed) {
+                    <div class="sits-out">
+                      @for (d of sitOutDrivers; track d) {
+                        <button
+                          type="button"
+                          class="sits-out-chip"
+                          [attr.data-testid]="'sits-out-driver-' + d"
+                          [class.hl]="highlight.isDriverHighlighted(d)"
+                          [style.--hl]="highlight.getDriverHighlightColor(d)"
+                          [title]="
+                            highlight.isDriverHighlighted(d)
+                              ? ('RDS_REMOVE_HIGHLIGHT' | translate)
+                              : ('RDS_HIGHLIGHT_DRIVER' | translate)
+                          "
+                          (click)="highlight.toggleDriverHighlight(d, $event)"
+                        >
+                          {{ "RE_ROT_DRIVER_N" | translate: { n: d } }}
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+
+              @if (heat.isStepUpBoundary) {
+                <div class="step-cutline" data-testid="step-cutline">
+                  <span class="material-icons">trending_up</span>
+                  {{
+                    "RE_ROT_STEP_ENDS"
+                      | translate: { step: heat.step, next: heat.step + 1 }
+                  }}
+                </div>
+              }
+            </div>
+          }
+
+          @if (filteredHeats().length === 0 && heats().length > 0) {
+            <div class="empty-filter-state">
+              <span class="material-icons">filter_list_off</span>
+              <p>{{ "RD_NO_HEATS_MATCH_FILTER" | translate }}</p>
+              <button
+                type="button"
+                class="btn-clear-filter-empty"
+                (click)="clearFilters()"
+              >
+                {{ "RD_CLEAR_FILTERS" | translate }}
+              </button>
+            </div>
+          }
+        </div>
       </div>
-    }
+
+      @let rc = checks();
+      <div class="heat-preview-aside-slot">
+        <aside class="heat-preview-aside" data-testid="heat-preview-checks">
+          <section
+            class="rot-box"
+            id="heat-preview-lane-balance"
+            data-testid="lane-balance-panel"
+          >
+            <div class="rot-box-head">
+              <span class="rot-box-icon material-icons">balance</span>
+              <span class="rot-box-title">{{
+                "RE_ROT_LANE_BALANCE" | translate
+              }}</span>
+            </div>
+            <div class="balance-status">
+              @if (rc.balance.uneven === 0) {
+                <span class="material-icons ok">check_circle</span>
+                {{ "RE_ROT_BALANCE_OK" | translate }}
+              } @else {
+                <span class="material-icons warn">error</span>
+                {{
+                  "RE_ROT_BALANCE_BAD" | translate: { count: rc.balance.uneven }
+                }}
+              }
+            </div>
+            <div
+              class="balance-matrix"
+              [style.grid-template-columns]="
+                'minmax(68px, auto) repeat(' +
+                lanes.length +
+                ', minmax(0, 1fr))'
+              "
+            >
+              <div></div>
+              @for (lane of lanes; track trackByLaneNumber($index, lane)) {
+                <div
+                  class="mx-head"
+                  [style.background]="lane.backgroundColor || '#334155'"
+                  [style.color]="lane.foregroundColor || '#e2e8f0'"
+                >
+                  {{
+                    "RE_ROT_LANE_SHORT" | translate: { lane: lane.laneNumber }
+                  }}
+                </div>
+              }
+              @for (row of rc.balance.rows; track row.driver) {
+                <button
+                  type="button"
+                  class="mx-driver"
+                  [class.hl]="highlight.isDriverHighlighted(row.driver)"
+                  [style.--hl]="highlight.getDriverHighlightColor(row.driver)"
+                  (click)="highlight.toggleDriverHighlight(row.driver, $event)"
+                >
+                  {{ "RE_ROT_DRIVER_N" | translate: { n: row.driver } }}
+                </button>
+                @for (c of row.counts; track $index) {
+                  <div [class]="'mx-cell mx-' + row.levels[$index]">
+                    {{ c }}
+                  </div>
+                }
+              }
+            </div>
+          </section>
+
+          <section
+            class="rot-box"
+            id="heat-preview-rest"
+            data-testid="rest-panel"
+          >
+            <div class="rot-box-head">
+              <span class="rot-box-icon material-icons">schedule</span>
+              <span class="rot-box-title">{{ "RE_ROT_REST" | translate }}</span>
+            </div>
+            <div class="rest-grid">
+              @for (strip of rc.rest; track strip.driver) {
+                <button
+                  type="button"
+                  class="mx-driver"
+                  [class.hl]="highlight.isDriverHighlighted(strip.driver)"
+                  [style.--hl]="highlight.getDriverHighlightColor(strip.driver)"
+                  (click)="
+                    highlight.toggleDriverHighlight(strip.driver, $event)
+                  "
+                >
+                  {{ "RE_ROT_DRIVER_N" | translate: { n: strip.driver } }}
+                </button>
+                <div
+                  class="rest-strip"
+                  [title]="
+                    'RE_ROT_LONGEST_WAIT'
+                      | translate: { count: strip.longestWait }
+                  "
+                >
+                  @for (run of strip.runs; track $index) {
+                    <i [class.on]="run"></i>
+                  }
+                </div>
+              }
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
   </div>
 } @else if (heats().length > 0) {
   <div class="heat-list">
@@ -138,7 +423,7 @@
                               })
                         : !lane.driverNumber || lane.driverNumber <= 0
                           ? ("RD_EMPTY_LANE" | translate)
-                          : ("RM_LABEL_DRIVER" | translate) +
+                          : ("RM_LABEL_SEED" | translate) +
                             " " +
                             lane.driverNumber
                     }}

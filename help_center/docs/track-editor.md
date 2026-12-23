@@ -17,10 +17,18 @@ The Track Editor provides a unified interface for selecting, viewing, configurin
 - **Exiting Edit Mode**: Clicking the **Done Editing** (checkmark) icon validates your changes, ensures all edits are persisted, and returns the editor to Read-Only Mode.
 - **Discarding Changes**: If you attempt to leave the editor with unsaved or invalid changes, the unsaved changes dialog prompts you to confirm. Discarding changes reverts all edits back to the last-saved version and restores Read-Only Mode.
 
-The editor workspace is split into two synchronized working panels:
+### Finding your way {: #section-menu }
 
-- **Left Panel (General Track & Lane Properties)**: Configure track identification, segment counts, physical scale, and individual lane attributes (dimensions, ordering, and colors). Add new hardware interfaces from the bottom of this panel.
-- **Right Panel (Hardware Interfaces & Interactive Testing)**: Configure attached hardware controllers, map physical pins and channels to track behaviors, configure addressable RGB LED lighting strips, and test sensors and relays in real time.
+The Track Editor works like the [Race Editor](race-editor.md): the track name, the saved tracks and a section menu sit in the left column, and the settings are cards on the right, in two groups:
+
+- **Track:** General (sections and scale) and Lanes.
+- **Hardware:** Add interface, then one card for each interface on the track, such as **Arduino 1**. Here you map pins and channels to track behaviors, set up addressable RGB LED strips, and test sensors and relays in real time.
+
+Each card shows a one-line summary in its header; click the header to fold the card open or closed. Click a section in the menu to open it and scroll to it; every interface has its own entry in the menu.
+
+The **Saved Tracks** list under the track name shows all your tracks. Click a track to open it; if you have unsaved changes, you are asked first. With more than six tracks a filter box appears, and the list folds away to one line like the section menu.
+
+Use the **«** button at the top of the left column to fold it into a slim rail and give the cards the full width; **»** brings it back. Every editor with a section menu remembers this choice.
 
 All modifications made in the Track Editor are **automatically validated and saved in real time**. If an invalid configuration is detected (such as a blank track name, duplicate name, or an unassigned required pin), saving is temporarily halted and visual warning indicators highlight the fields requiring correction.
 
@@ -28,7 +36,7 @@ All modifications made in the Track Editor are **automatically validated and sav
 
 ## General Track Configuration {: #track-settings }
 
-The header section of the Track Editor defines the foundational properties of your layout:
+The track name at the top of the left column and the **General** card define the foundational properties of your layout:
 
 ### Track Name
 The unique identifier for your track across the Race Coordinator AI database. Each track must have a distinct name.
@@ -58,25 +66,14 @@ Select the physical scale of your track from the dropdown menu:
 
 ## Lane Configuration {: #lane-configuration }
 
-The **Lane Editor** section allows you to customize the geometry, starting grid order, and visual styling of every lane on your track.
-
-```
-+---------------+-------------------+--------------------+-------------------+
-|  Reorder / X  |  Lane # & Length  |  Background Color  |  Foreground Color |
-+---------------+-------------------+--------------------+-------------------+
-|  [::]   [X]   |  #1  [ 48.50 ] ft |      [ Red ]       |     [ White ]     |
-|  [::]   [X]   |  #2  [ 50.25 ] ft |     [ White ]      |     [ Black ]     |
-|  [::]   [X]   |  #3  [ 52.00 ] ft |      [ Blue ]      |     [ White ]     |
-|  [::]   [X]   |  #4  [ 53.75 ] ft |     [ Yellow ]     |     [ Black ]     |
-+---------------+-------------------+--------------------+-------------------+
-```
+The **Lanes** card allows you to customize the geometry, starting grid order, and visual styling of every lane on your track. The lanes sit side by side; each lane shows its number and length on the lane's own colors, with the two color pickers below.
 
 ### Adding and Deleting Lanes
-- **Add Lane (`+`)**: Click the **`+`** button in the Lane Editor header to append a new lane. Race Coordinator AI dynamically provisions default background and foreground contrast colors for each added lane.
-- **Delete Lane (`X`)**: Click the red **`X`** button beside any lane to remove it. When a lane is deleted, all hardware interfaces automatically re-index and prune obsolete channel bindings.
+- **Add Lane (`+`)**: Click the **`+`** button in the **Lanes** card header to append a new lane. Race Coordinator AI dynamically provisions default background and foreground contrast colors for each added lane.
+- **Delete Lane**: Click the red delete button (<span class="material-icons">delete</span>) on any lane to remove it. When a lane is deleted, all hardware interfaces automatically re-index and prune obsolete channel bindings.
 
 ### Drag-and-Drop Lane Reordering
-Grab the drag handle icon (**`::`**) on the left of any lane item to drag it up or down in the grid order. Reordering lanes immediately updates heat rotation grids, driver station lane indices, and scoreboard positions without losing length or color settings.
+In Edit Mode, grab the drag handle (<span class="material-icons">drag_indicator</span>) of any lane and drag it to a new place in the order. Reordering lanes immediately updates heat rotation grids, driver station lane indices, and scoreboard positions without losing length or color settings.
 
 ### Lane Length (Feet / Meters)
 Enter the physical centerline length of each lane in **feet**. 
@@ -113,8 +110,8 @@ You can combine different hardware controllers on the same track. For example:
 - Simultaneously attach an **Arduino** running the Race Coordinator AI sketch to drive addressable FastLED RGB start light gantries, pit lane refueling bar graphs, and yellow caution flag flashers.
 - Connect a **Phidget** digital interface to handle driver call buttons, pit stop sensors, or sector split timing.
 
-### Interface Tabs & Quick Navigation
-The right panel displays tab buttons for every configured interface along the top bar. Clicking any interface tab smoothly scrolls the preview panel directly to that controller's configuration section.
+### Adding Interfaces & Quick Navigation
+In Edit Mode, the **Add interface** card at the top of the **Hardware** group has a button for each interface type: **+ Arduino**, **+ DS**, **+ Phidget** and **+ Trackmate**. Each interface you add gets its own card below, such as **Arduino 1**, with a delete button in its header. Every interface also has its own entry in the section menu; click it to jump straight to that controller's card.
 
 ### Live Connection Status Indicators
 Each interface card features a prominent real-time status badge:
@@ -290,7 +287,7 @@ The top toolbar of the Track Editor provides essential management tools:
 - **Add Track (+)**: Creates a new track template and enters Edit Mode.
 - **Duplicate Track**: Creates an exact copy of the currently selected track under a new unique name. Ideal for creating alternate configurations (e.g., standard racing vs. digital fuel layout) without rebuilding lane dimensions and pin assignments from scratch.
 - **Edit / Done Editing (`Cmd/Ctrl+E`)**: Toggles between Read-Only Mode and Edit Mode. When exiting Edit Mode, changes are validated and persisted.
-- **Expand / Collapse All**: Expands or collapses all configuration sections and hardware interface panels at once.
+- **Expand / Collapse All**: Opens or closes all cards, including the hardware interface cards, at once.
 - **Delete Track**: Deletes the selected track after confirmation.
 - **Undo (`Ctrl+Z`) / Redo (`Ctrl+Y`)**: Seamlessly revert or restore changes across lane dimensions, color adjustments, pin reassignments, and interface additions.
 - **Help (`?`)**: Opens the interactive guided tour highlighting every control, field, and button directly on the screen.

@@ -47,6 +47,28 @@ public class AssetDefaultsInitializerTest {
   }
 
   @Test
+  public void testBackfillDefaults_AddsRcAiFlagsAndFuelGauges() {
+    initializer.backfillDefaults();
+
+    for (String style : new String[] {"neon", "crossed", "panel"}) {
+      for (String colour :
+          new String[] {"green", "yellow", "red", "white", "checkered", "black", "green_yellow"}) {
+        AssetMessage flag = assetService.getAssetById("default_flag_" + style + "_" + colour);
+        assertNotNull("Flag " + style + " " + colour + " should be backfilled", flag);
+        assertEquals("image", flag.getType());
+      }
+    }
+    for (String style : new String[] {"dial", "tank", "ring"}) {
+      AssetMessage set = assetService.getAssetById("default_fuel_gauge_" + style);
+      assertNotNull("Fuel gauge " + style + " should be backfilled", set);
+      assertEquals("image_set", set.getType());
+      assertEquals(11, set.getImagesCount());
+    }
+    // The original gauge is still there and still the default.
+    assertNotNull(assetService.getAssetById("default_fuel_gauge"));
+  }
+
+  @Test
   public void testBackfillDefaults() {
     initializer.backfillDefaults();
 

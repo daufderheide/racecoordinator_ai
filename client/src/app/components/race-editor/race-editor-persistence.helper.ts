@@ -12,6 +12,7 @@ import { TranslationService } from "@app/services/translation.service";
 import { deepCopy } from "@app/utils/clone.utils";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 import {
+  firstByName,
   getNextSelectionAfterDelete,
   isEntityNameUnique,
 } from "@app/utils/editor-utils";
@@ -19,6 +20,7 @@ import {
 import { RaceEditorNormalizationHelper } from "./race-editor-normalization.helper";
 
 export interface RacePersistenceHost {
+  showEmpty(): void;
   editingRace: any;
   selectedRace: any;
   selectedRaceId?: string;
@@ -266,7 +268,7 @@ export class RaceEditorPersistenceHelper {
             replaceUrl: true,
           });
         } else {
-          this.startNewRace(host);
+          host.showEmpty();
         }
         host.cdr.detectChanges();
       },
@@ -613,9 +615,9 @@ export class RaceEditorPersistenceHelper {
         if (race) {
           host.selectRace(race);
         } else if (races.length > 0) {
-          host.selectRace(races[0]);
+          host.selectRace(firstByName(races));
         } else {
-          this.startNewRace(host);
+          host.showEmpty();
           return;
         }
         const isNew = host.route.snapshot.queryParamMap.get("isNew") === "true";

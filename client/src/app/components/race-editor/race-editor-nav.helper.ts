@@ -1,5 +1,9 @@
 import { ChangeDetectorRef } from "@angular/core";
 import {
+  EditorNavScroll,
+  SectionSelection,
+} from "@app/components/shared/editor-section-nav/editor-nav-scroll";
+import {
   EditorNavGroup,
   EditorNavOption,
 } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
@@ -46,7 +50,11 @@ export const RACE_NAV_GROUPS: {
   {
     id: "media",
     labelKey: "RE_NAV_GROUP_MEDIA",
-    items: ["media-images-section", "media-audio-section"],
+    items: [
+      "media-images-section",
+      "media-audio-section",
+      "media-driver-audio-section",
+    ],
   },
   {
     id: "extras",
@@ -58,19 +66,12 @@ export const RACE_NAV_GROUPS: {
 /** Where the settings scroll; the section in view is worked out against it. */
 const SECTIONS_CONTAINER = ".sections-wrapper";
 
-/** A section counts as in view once its top is this close to the container's top. */
-const IN_VIEW_OFFSET = 80;
-
 export class RaceEditorNavHelper {
   /**
    * How long a menu click's smooth scroll may take. Until then the clicked section stays
    * highlighted: near the end of the page the scroll stops with a later section lowest in view.
    */
-  static readonly SCROLL_SETTLE_MS = 1200;
-  private static readonly highlightTimers = new WeakMap<
-    Element,
-    ReturnType<typeof setTimeout>
-  >();
+  static readonly SCROLL_SETTLE_MS = EditorNavScroll.SCROLL_SETTLE_MS;
 
   /** The menu's groups, with the sections' own titles. */
   static getNavGroups(
@@ -96,37 +97,7 @@ export class RaceEditorNavHelper {
     container: Element | null,
     ids: string[] = RACE_NAV_GROUPS.flatMap((g) => g.items),
   ): string | null {
-    if (!container) return null;
-    const box = container.getBoundingClientRect();
-    const top = box.top + IN_VIEW_OFFSET;
-    // Scrolled to the end, the last sections can't reach the top: take the lowest one in view.
-    const atEnd =
-      container.scrollHeight > container.clientHeight &&
-      container.scrollTop + container.clientHeight >=
-        container.scrollHeight - 2;
-    if (atEnd) {
-      const inView = ids
-        .map((id) => ({ id, el: document.getElementById(id) }))
-        .filter((s) => s.el && s.el.getBoundingClientRect().top < box.bottom)
-        .sort(
-          (a, b) =>
-            b.el!.getBoundingClientRect().top -
-            a.el!.getBoundingClientRect().top,
-        );
-      if (inView.length) return inView[0].id;
-    }
-    let current: { id: string; top: number } | null = null;
-    let first: { id: string; top: number } | null = null;
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (!el) continue;
-      const elTop = el.getBoundingClientRect().top;
-      if (!first || elTop < first.top) first = { id, top: elTop };
-      if (elTop <= top && (!current || elTop > current.top)) {
-        current = { id, top: elTop };
-      }
-    }
-    return (current ?? first)?.id ?? null;
+    return EditorNavScroll.sectionInView(container, ids);
   }
 
   /** Opens a section from the menu and scrolls to it. Unlike the old tabs, it never closes one. */
@@ -175,38 +146,14 @@ export class RaceEditorNavHelper {
   }
 
   private static flashHighlight(element: Element): void {
-    const prevTimer = this.highlightTimers.get(element);
-    if (prevTimer) {
-      clearTimeout(prevTimer);
-    }
-    element.classList.remove("option-search-highlight");
-    // Force reflow so re-clicking the same option replays the highlight animation.
-    void (element as HTMLElement).offsetWidth;
-    element.classList.add("option-search-highlight");
-    const timer = setTimeout(() => {
-      element.classList.remove("option-search-highlight");
-      this.highlightTimers.delete(element);
-    }, 1800);
-    this.highlightTimers.set(element, timer);
+    EditorNavScroll.flashHighlight(element);
   }
 
   private static scrollContainerTo(
     element: HTMLElement | null,
     offsetTop: number,
   ): void {
-    const container = document.querySelector(SECTIONS_CONTAINER);
-    if (element && container) {
-      const topPos =
-        element.getBoundingClientRect().top -
-        container.getBoundingClientRect().top +
-        container.scrollTop;
-      container.scrollTo({
-        top: Math.max(0, topPos - offsetTop),
-        behavior: "smooth",
-      });
-    } else if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    EditorNavScroll.scrollContainerTo(SECTIONS_CONTAINER, element, offsetTop);
   }
 }
 
@@ -214,6 +161,7 @@ export interface RaceNavHost {
   sectionsExpanded: RaceEditorSections;
   translationService: TranslationService;
   cdr: ChangeDetectorRef;
+  editingRace?: any;
 }
 
 /** Owns the Race Editor's left-column nav state, option catalog cache, and scroll tracking. */
@@ -221,16 +169,25 @@ export class RaceEditorNavState {
   activeSectionId: string | null = "general-section";
   activeOptionId: string | null = null;
   navScrollUntil = 0;
-  private navGroups?: { lang: string; groups: EditorNavGroup[] };
-  private navOptions?: { lang: string; options: EditorNavOption[] };
+  private navGroups?: { key: string; groups: EditorNavGroup[] };
+  private navOptions?: { key: string; options: EditorNavOption[] };
+  private sectionLookupCache?: {
+    key: string;
+    lookup: Map<string, SectionSelection>;
+  };
 
   constructor(private readonly host: RaceNavHost) {}
 
+  /** The menu depends on the language. */
+  private get cacheKey(): string {
+    return this.host.translationService.translate("RE_NAV_GROUP_RACE");
+  }
+
   get groups(): EditorNavGroup[] {
-    const lang = this.host.translationService.translate("RE_NAV_GROUP_RACE");
-    if (this.navGroups?.lang !== lang) {
+    const key = this.cacheKey;
+    if (this.navGroups?.key !== key) {
       this.navGroups = {
-        lang,
+        key,
         groups: RaceEditorNavHelper.getNavGroups(this.host.translationService),
       };
     }
@@ -238,10 +195,10 @@ export class RaceEditorNavState {
   }
 
   get options(): EditorNavOption[] {
-    const lang = this.host.translationService.translate("RE_NAV_GROUP_RACE");
-    if (this.navOptions?.lang !== lang) {
+    const key = this.cacheKey;
+    if (this.navOptions?.key !== key) {
       this.navOptions = {
-        lang,
+        key,
         options: RaceEditorOptionsHelper.getNavOptions(
           this.host.translationService,
         ),
@@ -270,5 +227,39 @@ export class RaceEditorNavState {
     if (Date.now() < this.navScrollUntil) return;
     const id = RaceEditorNavHelper.sectionInView(event.target as Element);
     if (id && id !== this.activeSectionId) this.activeSectionId = id;
+  }
+
+  /**
+   * Highlights the section containing the clicked element.
+   * Returns true when the active highlight changed.
+   */
+  onContentClick(event: Event): boolean {
+    const boundary =
+      event.currentTarget instanceof Element ? event.currentTarget : null;
+    const hit = EditorNavScroll.sectionForTarget(
+      event.target,
+      this.sectionLookup(),
+      boundary,
+    );
+    if (!hit) return false;
+    const changed =
+      hit.sectionId !== this.activeSectionId ||
+      hit.childId !== this.activeOptionId;
+    this.activeSectionId = hit.sectionId;
+    this.activeOptionId = hit.childId;
+    this.navScrollUntil = Date.now() + EditorNavScroll.CLICK_SETTLE_MS;
+    if (changed) this.host.cdr.markForCheck();
+    return changed;
+  }
+
+  private sectionLookup(): Map<string, SectionSelection> {
+    const key = this.cacheKey;
+    if (this.sectionLookupCache?.key !== key) {
+      this.sectionLookupCache = {
+        key,
+        lookup: EditorNavScroll.buildSectionLookup(this.groups),
+      };
+    }
+    return this.sectionLookupCache.lookup;
   }
 }

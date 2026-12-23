@@ -111,6 +111,17 @@ public class Common {
     return false;
   }
 
+  private static int findNextActiveHeat(List<Heat> heats, int currentIndex) {
+    if (heats != null) {
+      for (int i = currentIndex + 1; i < heats.size(); i++) {
+        if (heats.get(i).getActiveDriverCount() > 0) {
+          return i;
+        }
+      }
+    }
+    return -1;
+  }
+
   public static void resetAndEnterNotStarted(Race race) {
     // Reset heat data and auto-timer flags before re-entering NotStarted so
     // NotStarted.enter() initializes hardware and arms auto-start from clean state.
@@ -133,14 +144,11 @@ public class Common {
       race.getHeatManager().handleStepUpAdvancement(currentHeat);
     }
 
-    int nextIndex = -1;
-    if (heats != null) {
-      for (int i = currentIndex + 1; i < heats.size(); i++) {
-        if (heats.get(i).getActiveDriverCount() > 0) {
-          nextIndex = i;
-          break;
-        }
-      }
+    int nextIndex = findNextActiveHeat(heats, currentIndex);
+    if (nextIndex == -1 && race.isUnlimitedHeats() && race.appendUnlimitedPass() > 0) {
+      // Unlimited heats: the rotation ran out, so start the next pass.
+      heats = race.getHeats();
+      nextIndex = findNextActiveHeat(heats, currentIndex);
     }
 
     if (nextIndex != -1) {

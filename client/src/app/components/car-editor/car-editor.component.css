@@ -1,3 +1,6 @@
+@import "../shared/shared-editor-layout.css";
+@import "../shared/editor-card-layout.css";
+
 :host {
   display: block;
   width: 100vw;
@@ -38,31 +41,12 @@
     30px 30px;
   overflow: hidden;
 }
-@import "../shared/shared-editor-layout.css";
-
-.editor-panel {
-  padding-top: 15px;
-}
 
 .editor-section {
   margin-bottom: 20px;
   display: flex;
   flex-direction: column;
   gap: 5px;
-}
-
-.editor-section h1 {
-  font-size: 1.8rem;
-  color: #ffffff;
-  font-weight: 300;
-  letter-spacing: 1px;
-}
-
-.editor-section label {
-  color: #94a3b8;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-transform: uppercase;
 }
 
 .dm-input {
@@ -89,19 +73,6 @@
   border-color: #ef4444 !important;
   color: #ef4444 !important;
   background: rgba(239, 68, 68, 0.05);
-}
-
-.avatar-column {
-  margin-bottom: 20px;
-  display: flex;
-  justify-content: center;
-}
-
-.editor-actions {
-  display: flex;
-  padding-top: 20px;
-  margin-top: auto;
-  border-top: 1px solid rgba(0, 240, 255, 0.2);
 }
 
 .action-btn {
@@ -135,34 +106,6 @@
   background: rgba(239, 68, 68, 0.2);
   color: #ef4444;
   border: 1px solid rgba(239, 68, 68, 0.5);
-}
-
-.preview-panel {
-  flex: 1;
-  border: none;
-  border-radius: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  overflow-x: hidden;
-  background-color: transparent;
-  padding: 15px 10px 0 20px;
-  border-left: 1px solid rgba(56, 189, 248, 0.15);
-  gap: 20px;
-}
-
-.config-section {
-  background: rgba(15, 23, 42, 0.4);
-  border: 1px solid rgba(148, 163, 184, 0.1);
-  border-radius: 6px;
-  padding: 15px;
-}
-
-.section-header h1 {
-  font-size: 1.5rem;
-  color: #ffffff;
-  margin-bottom: 10px;
 }
 
 .spacer {
@@ -203,13 +146,6 @@
   border-color: rgba(148, 163, 184, 0.15);
 }
 
-/* Setup fields on the right, two per row */
-.setup-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 20px;
-}
-
 .notes-input {
   resize: vertical;
   min-height: 90px;
@@ -224,11 +160,6 @@
 /* Stock / modified checkbox (same look as the race editor) */
 .modified-section {
   justify-content: center;
-}
-
-.modified-hint {
-  font-size: 0.85rem;
-  color: #94a3b8;
 }
 
 .checkbox-container {
@@ -302,39 +233,6 @@
   opacity: 0.7;
 }
 
-/* Your own fields (step 2) */
-.custom-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.btn-manage-fields {
-  background: transparent;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
-  border-radius: 6px;
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  transition: all 0.15s;
-}
-
-.btn-manage-fields:hover {
-  background: rgba(56, 189, 248, 0.15);
-  border-color: #38bdf8;
-  color: #ffffff;
-}
-
-.btn-manage-fields .material-icons {
-  font-size: 16px;
-}
-
 .custom-empty {
   margin: 0;
   font-size: 0.9rem;
@@ -378,4 +276,60 @@
 .car-title-btn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
+}
+
+/* ---------- card layout ---------- */
+.avatar-column {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* Profile: the picture on the left, brand, class and scale next to it. */
+.car-profile-grid {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+/* Setup and Your Fields: three per row. */
+.card-fields.car-setup-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.car-setup-fields > .editor-section {
+  margin: 0;
+  min-width: 0;
+}
+
+.car-setup-fields .modified-section {
+  align-self: center;
+}
+
+.sections-wrapper .checkbox-container {
+  font-size: 0.95rem;
+  letter-spacing: 0;
+}
+
+/* Your Fields: the Manage fields button above the fields. */
+.custom-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.sections-wrapper .notes-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#car-notes-section .editor-section {
+  margin: 0;
+}
+
+/* The Notes card's title already says what the box is for. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

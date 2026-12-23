@@ -400,6 +400,12 @@ public class PhidgetProtocolTest {
   }
 
   @Test
+  public void testEnsureNativeLibraryLoadedIsIdempotent() {
+    PhidgetProtocol.ensureNativeLibraryLoaded();
+    PhidgetProtocol.ensureNativeLibraryLoaded();
+  }
+
+  @Test
   public void testNullEntriesInPhidgetConfigDoesNotThrowNpe() {
     PhidgetConfig nullConfig = new PhidgetConfig();
     nullConfig.digitalInIds = Arrays.asList(null, PinBehavior.BEHAVIOR_CALL_BUTTON_VALUE, null);

@@ -17,10 +17,18 @@ O Editor de Pistas disponibiliza uma interface unificada para selecionar, visual
 - **Concluir Edição**: Clicar no ícone **Concluir Edição** (marca de verificação) valida as alterações, assegura a sua persistência no servidor e regressa ao modo somente leitura.
 - **Descartar Alterações**: Se tentar sair do editor com alterações não gravadas ou inválidas, uma caixa de diálogo solicita confirmação. O descarte reverte todas as modificações para a última versão gravada e restaura o modo somente leitura.
 
-A área de trabalho está dividida em duas áreas sincronizadas:
+### Orientação {: #section-menu }
 
-- **Painel Esquerdo (Propriedades Gerais & Calhas)**: Configure o nome da pista, número de setores, escala física e as propriedades individuais de cada calha (comprimento, ordenação e cores). Adicione novas interfaces de hardware na parte inferior deste panel.
-- **Painel Direito (Interfaces de Hardware & Testes Interativos)**: Configure os controladores de hardware ligados, mapeie pinos e canais às funções da pista, configure tiras LED RGB endereçáveis e teste sensores e relés em tempo real.
+O Editor de Pistas funciona como o [Editor de Corridas](race-editor.md): o nome da pista, as pistas guardadas e um menu de secções ficam na coluna da esquerda, e as definições são cartões à direita, em dois grupos:
+
+- **Pista:** Geral (setores e escala) e Pistas (as calhas).
+- **Hardware:** Adicionar interface e, a seguir, um cartão para cada interface da pista, como **Arduino 1**. Aqui mapeia pinos e canais às funções da pista, configura tiras LED RGB endereçáveis e testa sensores e relés em tempo real.
+
+Cada cartão mostra um resumo de uma linha no cabeçalho; clique no cabeçalho para abrir ou fechar o cartão. Clique numa secção do menu para a abrir e ir até ela; cada interface tem a sua própria entrada no menu.
+
+A lista **Pistas guardadas** sob o nome da pista mostra todas as suas pistas. Clique numa pista para a abrir; se tiver alterações por guardar, é-lhe perguntado primeiro. Com mais de seis pistas aparece uma caixa de filtro, e a lista recolhe-se numa linha tal como o menu de secções.
+
+Use o botão **«** no topo da coluna da esquerda para a recolher numa barra estreita e dar toda a largura aos cartões; **»** volta a mostrá-la. Cada editor com menu de secções memoriza esta escolha.
 
 Todas as alterações efetuadas no Editor de Pistas são **automaticamente validadas e gravadas em tempo real**. Se for detetada uma configuração inválida (como um nome em branco ou duplicado, ou um pino obrigatório por atribuir), a gravação é temporariamente suspensa e avisos visuais destacam os campos que necessitam de correção.
 
@@ -28,7 +36,7 @@ Todas as alterações efetuadas no Editor de Pistas são **automaticamente valid
 
 ## Configuração Geral da Pista {: #track-settings }
 
-A secção superior define as propriedades fundamentais do seu circuito:
+O nome da pista no topo da coluna da esquerda e o cartão **Geral** definem as propriedades fundamentais do seu circuito:
 
 ### Nome da Pista (Track Name)
 O identificador exclusivo da sua pista na base de dados do Race Coordinator AI. Cada pista deve ter um nome distinto.
@@ -58,25 +66,14 @@ Selecione a escala física da pista no menu pendente:
 
 ## Configuração de Calhas (Lane Configuration) {: #lane-configuration }
 
-A secção **Editor de Calhas (Lane Editor)** permite personalizar a geometria, a ordem de partida na grelha e o aspeto visual de cada calha.
-
-```
-+---------------+-------------------+--------------------+-------------------+
-|  Reordenar/X  |  Calha # e Comp.  |  Cor de Fundo      |  Cor do Texto     |
-+---------------+-------------------+--------------------+-------------------+
-|  [::]   [X]   |  #1  [ 48.50 ] ft |     [ Vermelho ]   |    [ Branco ]     |
-|  [::]   [X]   |  #2  [ 50.25 ] ft |     [ Branco ]     |     [ Preto ]     |
-|  [::]   [X]   |  #3  [ 52.00 ] ft |      [ Azul ]      |    [ Branco ]     |
-|  [::]   [X]   |  #4  [ 53.75 ] ft |     [ Amarelo ]    |     [ Preto ]     |
-+---------------+-------------------+--------------------+-------------------+
-```
+O cartão **Pistas** permite personalizar a geometria, a ordem de partida na grelha e o aspeto visual de cada calha. As calhas ficam lado a lado; cada calha mostra o seu número e comprimento nas suas próprias cores, com os dois seletores de cor por baixo.
 
 ### Adicionar e Eliminar Calhas
-- **Adicionar Calha (`+`)**: Clique no botão **`+`** no cabeçalho do Editor de Calhas para acrescentar uma calha. O sistema atribui automaticamente cores de contraste recomendadas.
-- **Eliminar Calha (`X`)**: Clique no **`X`** vermelho junto a uma calha para a remover. Todas as interfaces de hardware reajustam automaticamente as suas atribuições.
+- **Adicionar Calha (`+`)**: Clique no botão **`+`** no cabeçalho do cartão **Pistas** para acrescentar uma calha. O sistema atribui automaticamente cores de contraste recomendadas.
+- **Eliminar Calha**: Clique no botão vermelho de eliminar (<span class="material-icons">delete</span>) de uma calha para a remover. Todas as interfaces de hardware reajustam automaticamente as suas atribuições.
 
 ### Reordenação por Arrastar e Largar (Drag-and-Drop)
-Segure no ícone de arrasto (**`::`**) à esquerda de uma calha para a puxar para cima ou para baixo. A reordenação atualiza de imediato as rotações de mangas, os postos de piloto e os ecrãs de tempos.
+No modo de edição, segure na pega de arrasto (<span class="material-icons">drag_indicator</span>) de uma calha e arraste-a para um novo lugar na ordem. A reordenação atualiza de imediato as rotações de mangas, os postos de piloto e os ecrãs de tempos.
 
 ### Comprimento da Calha (Pés / Metros)
 Introduza o comprimento físico pela linha central de cada calha em **pés (ft)**.
@@ -113,8 +110,8 @@ Pode combinar diferentes controladores na mesma pista:
 - Ligar em simultâneo um **Arduino** com o sketch do Race Coordinator AI para semáforos de partida FastLED RGB, gráficos de abastecimento nas boxes e avisos de bandeira amarela.
 - Adicionar um módulo digital **Phidget** para botões de pausa dos pilotos ou sensores de tempo intermédio.
 
-### Separadores de Interface & Navegação Rápida
-Na barra superior do painel direito encontram-se separadores para cada interface, permitindo deslocar a vista diretamente para a secção pretendida.
+### Adicionar Interfaces & Navegação Rápida
+No modo de edição, o cartão **Adicionar interface** no topo do grupo **Hardware** tem um botão para cada tipo de interface: **+ Arduino**, **+ DS**, **+ Phidget** e **+ Trackmate**. Cada interface adicionada recebe o seu próprio cartão abaixo, como **Arduino 1**, com um botão de eliminar no cabeçalho. Cada interface tem também a sua entrada no menu de secções; clique nela para saltar diretamente para o cartão desse controlador.
 
 ### Indicadores de Ligação em Tempo Real
 Cada interface apresenta um distintivo visual de estado:
@@ -271,7 +268,7 @@ A barra de ferramentas superior do Editor de Pistas disponibiliza ferramentas es
 - **Adicionar Pista (+)**: Cria um novo modelo de pista e entra no modo de edição.
 - **Duplicar Pista**: Cria uma cópia exata com outro nome único, ideal para testar configurações sem alterar a original.
 - **Editar / Concluir Edição (`Cmd/Ctrl+E`)**: Alterna entre o modo somente leitura e o modo de edição. Ao sair do modo de edição, as alterações são validadas e gravadas.
-- **Expandir / Recolher tudo**: Expande ou recolhe todas as seções de configuração e painéis de interfaces de uma vez.
+- **Expandir / Recolher tudo**: Abre ou fecha todos os cartões, incluindo os cartões das interfaces de hardware, de uma vez.
 - **Eliminar Pista**: Elimina a pista selecionada após confirmação.
 - **Anular (`Ctrl+Z`) / Refazer (`Ctrl+Y`)**: Reversão imediata de qualquer alteração nas calhas, cores ou pinos.
 - **Ajuda (`?`)**: Inicia uma visita guiada interativa no ecrã demonstrando todos os comandos.

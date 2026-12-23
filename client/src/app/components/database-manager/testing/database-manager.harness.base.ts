@@ -2,8 +2,8 @@ export abstract class DatabaseManagerHarnessBase {
   static readonly hostSelector = "app-database-manager";
 
   static readonly selectors = {
-    listItem: ".list-item",
-    itemName: ".item-name",
+    listItem: "button.saved-list-item",
+    itemName: ".section-nav-item-label",
     detailHeader: ".detail-header h2",
     modalBackdrop: ".modal-backdrop",
     modalTitle: ".modal-title",

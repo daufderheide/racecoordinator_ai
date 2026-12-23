@@ -16,6 +16,7 @@ import { HelpLinkService } from "@app/services/help-link.service";
 import { LoggerService } from "@app/services/logger.service";
 import { TranslationService } from "@app/services/translation.service";
 import { MOCK_TRACK_INSTANCES } from "@app/testing/data/tracks_data";
+import { provideMockAuthService } from "@app/testing/mock-auth.service";
 import {
   mockDataService,
   mockLoggerService,
@@ -39,6 +40,7 @@ describe("CustomRotationEditorComponent", () => {
     TestBed.configureTestingModule({
       imports: [FormsModule, CustomRotationEditorComponent, TranslatePipe],
       providers: [
+        provideMockAuthService(),
         { provide: DataService, useValue: mockDataService },
         { provide: LoggerService, useValue: mockLoggerService },
         { provide: TranslationService, useValue: mockTranslationService },
@@ -352,10 +354,12 @@ describe("CustomRotationEditorComponent", () => {
       expect(component.internalNumLanes).toBe(4);
       expect(component.internalRotations.length).toBe(1);
       expect(component.internalRotations[0].numDrivers).toBe(4);
-      expect(component.internalRotations[0].isExpanded).toBeFalse();
+      // The only rotation's tab is open
+      expect(component.activeRotationIdx).toBe(0);
+      expect(component.internalRotations[0].isExpanded).toBeTrue();
     }));
 
-    it("should start with all rotations collapsed when opening an asset with multiple rotations", fakeAsync(() => {
+    it("should open only the first rotation's tab when opening an asset with multiple rotations", fakeAsync(() => {
       const mockAsset = {
         name: "Multi Rotation Asset",
         numLanes: 4,
@@ -377,20 +381,31 @@ describe("CustomRotationEditorComponent", () => {
       fixture.detectChanges();
 
       expect(component.internalRotations.length).toBe(2);
-      expect(
-        component.internalRotations.every((r) => r.isExpanded === false),
-      ).toBeTrue();
-      expect(component.areAllRotationsExpanded()).toBeFalse();
+      expect(component.activeRotationIdx).toBe(0);
+      expect(component.activeRotation).toBe(component.internalRotations[0]);
+      expect(component.internalRotations.map((r) => r.isExpanded)).toEqual([
+        true,
+        false,
+      ]);
+      // Only the open rotation's lanes are drop targets
       expect(component.heatDropListIds).toEqual([
         "driver-pool",
         "step-up-pool",
+        "rot-0-heat-0-lane-0",
+        "rot-0-heat-0-lane-1",
+        "rot-0-heat-0-lane-2",
+        "rot-0-heat-0-lane-3",
       ]);
+      expect(
+        fixture.nativeElement.querySelectorAll(".rotation-tab:not(.add)")
+          .length,
+      ).toBe(2);
       expect(fixture.nativeElement.querySelectorAll(".heat-card").length).toBe(
-        0,
+        1,
       );
     }));
 
-    it("should start with all rotations collapsed when initialized from input rotations", fakeAsync(() => {
+    it("should open only the first rotation's tab when initialized from input rotations", fakeAsync(() => {
       fixture.componentRef.setInput("rotations", [
         { numDrivers: 4, heats: [{ driverIndices: [1, 2, 3, 4] }] },
         { numDrivers: 5, heats: [{ driverIndices: [1, 2, 3, 4] }] },
@@ -399,10 +414,11 @@ describe("CustomRotationEditorComponent", () => {
       tick();
 
       expect(component.internalRotations.length).toBe(2);
-      expect(
-        component.internalRotations.every((r) => r.isExpanded === false),
-      ).toBeTrue();
-      expect(component.areAllRotationsExpanded()).toBeFalse();
+      expect(component.activeRotationIdx).toBe(0);
+      expect(component.internalRotations.map((r) => r.isExpanded)).toEqual([
+        true,
+        false,
+      ]);
     }));
   });
 
@@ -667,20 +683,17 @@ describe("CustomRotationEditorComponent", () => {
       // Initial equal check
       expect(component.isRotationEqual(rotation)).toBeTrue();
 
-      // Spy on checkRotationLaneEqualityDirect to see if cache is bypassed
-      spyOn(
-        component as any,
-        "checkRotationLaneEqualityDirect",
-      ).and.callThrough();
+      // A re-check writes rotation.isEqual; clear it to see whether one runs
+      rotation.isEqual = undefined;
+      component.isRotationEqual(rotation);
+      expect(rotation.isEqual).toBeUndefined(); // cache hit, no re-check
 
       // Mutate track lanes
       component.internalNumLanes = 3;
 
-      // Cache signature includes internalNumLanes, so it should re-evaluate and call checkRotationLaneEqualityDirect
+      // Cache signature includes internalNumLanes, so it should re-evaluate
       component.isRotationEqual(rotation);
-      expect(
-        (component as any).checkRotationLaneEqualityDirect,
-      ).toHaveBeenCalled();
+      expect(rotation.isEqual).toBeDefined();
     });
 
     it("should call validateAllRotationsLaneEquality on track selection / loading tracks", fakeAsync(() => {
@@ -1487,14 +1500,12 @@ describe("CustomRotationEditorComponent", () => {
         { driverIndices: [1, 2, 3, 4], group: 0 },
         { driverIndices: [5, 6, 7, 8], group: 1 },
       ];
-      rotation.isExpanded = true;
       fixture.detectChanges();
 
       const compiled = fixture.nativeElement as HTMLElement;
       const heatsGrid = compiled.querySelector(".heats-grid");
       expect(heatsGrid).toBeTruthy();
       expect(heatsGrid?.hasAttribute("cdkdroplist")).toBeTrue();
-      expect(heatsGrid?.getAttribute("cdkdroplistorientation")).toBe("mixed");
       expect(heatsGrid?.hasAttribute("cdkdroplistsortingdisabled")).toBeFalse();
 
       const heatCards = compiled.querySelectorAll(".heat-card");
@@ -1644,138 +1655,6 @@ describe("CustomRotationEditorComponent", () => {
       spyOnProperty(window, "innerHeight", "get").and.returnValue(450);
       component.onResize();
       expect(component.scale).toBe(0.5); // min(800/1600, 450/900)
-    });
-  });
-
-  describe("Rotation Expander & Drop Connections", () => {
-    it("should toggle rotation expanded state and update drop list connections", () => {
-      fixture.detectChanges();
-      component.internalNumLanes = 2;
-      component.internalRotations = [
-        { numDrivers: 2, heats: [{ driverIndices: [0, 0] }], isExpanded: true },
-      ];
-
-      component.updateDropListConnections();
-      expect(component.heatDropListIds).toContain("rot-0-heat-0-lane-0");
-
-      component.toggleExpander(component.internalRotations[0]);
-      expect(component.internalRotations[0].isExpanded).toBeFalse();
-      expect(component.heatDropListIds).not.toContain("rot-0-heat-0-lane-0");
-    });
-
-    it("should report areAllRotationsExpanded accurately for empty, mixed, collapsed, and expanded states", () => {
-      fixture.detectChanges();
-
-      component.internalRotations = [];
-      expect(component.areAllRotationsExpanded()).toBeFalse();
-
-      component.internalRotations = [
-        { numDrivers: 4, heats: [], isExpanded: false },
-        { numDrivers: 6, heats: [], isExpanded: false },
-      ];
-      expect(component.areAllRotationsExpanded()).toBeFalse();
-
-      component.internalRotations[0].isExpanded = true;
-      expect(component.areAllRotationsExpanded()).toBeFalse();
-
-      component.internalRotations[1].isExpanded = true;
-      expect(component.areAllRotationsExpanded()).toBeTrue();
-    });
-
-    it("should expand all rotations when collapsed or mixed and collapse all when all expanded", () => {
-      fixture.detectChanges();
-      component.internalNumLanes = 2;
-      component.internalRotations = [
-        { numDrivers: 2, heats: [{ driverIndices: [0, 0] }], isExpanded: true },
-        {
-          numDrivers: 4,
-          heats: [{ driverIndices: [0, 0] }],
-          isExpanded: false,
-        },
-      ];
-      component.updateDropListConnections();
-
-      // Mixed -> expands all
-      component.toggleAllRotations();
-      expect(component.internalRotations[0].isExpanded).toBeTrue();
-      expect(component.internalRotations[1].isExpanded).toBeTrue();
-      expect(component.areAllRotationsExpanded()).toBeTrue();
-      expect(component.heatDropListIds).toContain("rot-0-heat-0-lane-0");
-      expect(component.heatDropListIds).toContain("rot-1-heat-0-lane-0");
-
-      // All expanded -> collapses all
-      component.toggleAllRotations();
-      expect(component.internalRotations[0].isExpanded).toBeFalse();
-      expect(component.internalRotations[1].isExpanded).toBeFalse();
-      expect(component.areAllRotationsExpanded()).toBeFalse();
-      expect(component.heatDropListIds).not.toContain("rot-0-heat-0-lane-0");
-      expect(component.heatDropListIds).not.toContain("rot-1-heat-0-lane-0");
-
-      // Forced state
-      component.toggleAllRotations(true);
-      expect(component.areAllRotationsExpanded()).toBeTrue();
-      component.toggleAllRotations(false);
-      expect(component.areAllRotationsExpanded()).toBeFalse();
-    });
-
-    it("should handle toggleAllRotations safely when no rotations exist", () => {
-      fixture.detectChanges();
-      component.internalRotations = [];
-      expect(() => component.toggleAllRotations()).not.toThrow();
-      expect(component.areAllRotationsExpanded()).toBeFalse();
-    });
-
-    it("should render expand/collapse all toolbar button and toggle all rotations on click", () => {
-      fixture.detectChanges();
-      component.internalNumLanes = 2;
-      component.internalRotations = [
-        {
-          numDrivers: 2,
-          heats: [{ driverIndices: [1, 2] }],
-          isExpanded: false,
-        },
-        {
-          numDrivers: 4,
-          heats: [{ driverIndices: [1, 2] }],
-          isExpanded: false,
-        },
-      ];
-      fixture.detectChanges();
-
-      const expandBtn = fixture.nativeElement.querySelector(
-        "#expand-collapse-all-btn",
-      ) as HTMLButtonElement;
-      expect(expandBtn).toBeTruthy();
-      expect(
-        expandBtn.querySelector(".material-icons")?.textContent?.trim(),
-      ).toBe("unfold_more");
-      expect(fixture.nativeElement.querySelectorAll(".heat-card").length).toBe(
-        0,
-      );
-
-      // Click to expand all
-      expandBtn.click();
-      fixture.detectChanges();
-
-      expect(component.areAllRotationsExpanded()).toBeTrue();
-      expect(
-        expandBtn.querySelector(".material-icons")?.textContent?.trim(),
-      ).toBe("unfold_less");
-      expect(fixture.nativeElement.querySelectorAll(".heat-card").length).toBe(
-        2,
-      );
-
-      // Click to collapse all
-      expandBtn.click();
-      fixture.detectChanges();
-
-      expect(component.areAllRotationsExpanded()).toBeFalse();
-      expect(
-        expandBtn.querySelector(".material-icons")?.textContent?.trim(),
-      ).toBe("unfold_more");
-      expect(fixture.nativeElement.querySelectorAll(".heat-card").length).toBe(
-        0,
-      );
     });
   });
 
@@ -2117,7 +1996,7 @@ describe("CustomRotationEditorComponent", () => {
         fixture.detectChanges();
 
         const compiled = fixture.nativeElement as HTMLElement;
-        const grid = compiled.querySelector(".heats-grid") as HTMLElement;
+        const grid = compiled.querySelector("#rotation-grid") as HTMLElement;
         expect(grid).toBeTruthy();
         expect(grid.style.zoom).toBe("1");
 
@@ -2128,15 +2007,71 @@ describe("CustomRotationEditorComponent", () => {
     });
 
     describe("Step-Up Support", () => {
-      it("should initialize step-up pool according to numStepUpDrivers", () => {
+      it("should initialize step-up pool to 2 by default and keep it when changing tracks", () => {
         fixture.detectChanges();
-        expect(component.numStepUpDrivers).toBe(component.internalNumLanes - 1);
-        expect(component.stepUpDrivers.length).toBe(
-          component.internalNumLanes - 1,
-        );
+        expect(component.numStepUpDrivers).toBe(2);
+        expect(component.stepUpDrivers.length).toBe(2);
         expect(component.stepUpDrivers[0].id).toBe(-1);
         expect(component.stepUpDrivers[0].name).toBe("Step-Up 1");
+        expect(component.stepUpDrivers[1].id).toBe(-2);
+        expect(component.stepUpDrivers[1].name).toBe("Step-Up 2");
+
+        // Changing to a 4-lane track keeps the default of 2
+        component.selectedTrackId = "t2";
+        component.onTrackChange();
+        expect(component.internalNumLanes).toBe(4);
+        expect(component.numStepUpDrivers).toBe(2);
+        expect(component.stepUpDrivers.length).toBe(2);
       });
+
+      it("should default step-up pool count to the max step-up in an existing rotation set", fakeAsync(() => {
+        const activatedRoute = TestBed.inject(ActivatedRoute);
+        spyOn(activatedRoute.snapshot.queryParamMap, "get").and.callFake(
+          (key: string) => (key === "id" ? "su-asset-1" : null),
+        );
+
+        mockDataService.listAssets.and.returnValue(
+          of([
+            {
+              name: "Single Step-Up Asset",
+              numLanes: 4,
+              customRotations: [
+                {
+                  numDrivers: 4,
+                  heats: [{ driverIndices: [1, 2, -1, 0], step: 2 }],
+                },
+              ],
+              model: { entityId: "su-asset-1" },
+            } as any,
+          ]),
+        );
+
+        component.ngOnInit();
+        tick();
+        expect(component.numStepUpDrivers).toBe(1);
+        expect(component.stepUpDrivers.length).toBe(1);
+
+        mockDataService.listAssets.and.returnValue(
+          of([
+            {
+              name: "Four Step-Up Asset",
+              numLanes: 4,
+              customRotations: [
+                {
+                  numDrivers: 6,
+                  heats: [{ driverIndices: [-4, -1, 1, 2], step: 2 }],
+                },
+              ],
+              model: { entityId: "su-asset-1" },
+            } as any,
+          ]),
+        );
+
+        component.ngOnInit();
+        tick();
+        expect(component.numStepUpDrivers).toBe(4);
+        expect(component.stepUpDrivers.length).toBe(4);
+      }));
 
       it("should update stepUpDrivers when onNumStepUpDriversChange is called", () => {
         fixture.detectChanges();
@@ -2193,39 +2128,22 @@ describe("CustomRotationEditorComponent", () => {
         expect(rot.heats?.[1]?.step).toBe(1);
       });
 
-      it("should render step badge and boundary button in heat card header", () => {
+      it("should display a step-up driver in its lane cell", () => {
         fixture.detectChanges();
         component.addRotation();
-        const rot = component.internalRotations[0];
-        component.addHeat(rot);
-        fixture.detectChanges();
-
-        const boundaryBtn = fixture.nativeElement.querySelector(
-          ".boundary-badge",
-        ) as HTMLButtonElement;
-        expect(boundaryBtn).toBeTruthy();
-        expect(boundaryBtn.classList.contains("is-boundary")).toBeFalse();
-
-        boundaryBtn.click();
-        fixture.detectChanges();
-        expect(boundaryBtn.classList.contains("is-boundary")).toBeTrue();
-        expect(rot.heats?.[0]?.isStepUpBoundary).toBeTrue();
-
-        const stepBadge = fixture.nativeElement.querySelector(".step-badge");
-        expect(stepBadge).toBeTruthy();
-        expect(stepBadge.textContent).toContain("RD_STEP_LADDER_STEP");
-      });
-
-      it("should display step-up driver item in lane cell", () => {
-        fixture.detectChanges();
-        component.addRotation();
-        const rot = component.internalRotations[0];
+        // The grid shows the open rotation, which is the one just added
+        const rot = component.activeRotation!;
         rot.heats![0].driverIndices![0] = -1;
         fixture.detectChanges();
 
-        const stepUpItem = fixture.nativeElement.querySelector(".step-up-item");
-        expect(stepUpItem).toBeTruthy();
-        expect(stepUpItem.textContent).toContain("RD_STEP_UP_N");
+        const stepUpCell = fixture.nativeElement.querySelector(
+          "[data-testid='cell-0-0']",
+        ) as HTMLElement;
+        expect(stepUpCell).toBeTruthy();
+        expect(stepUpCell.classList.contains("su")).toBeTrue();
+        expect(stepUpCell.querySelector(".cell-arrow")).toBeTruthy();
+        expect(stepUpCell.textContent).toContain("1");
+        expect(stepUpCell.getAttribute("title")).toContain("RD_STEP_UP_N");
       });
 
       it("should automatically expand rotation numDrivers to maximum driver index in heats on save", fakeAsync(() => {
@@ -2457,43 +2375,30 @@ describe("CustomRotationEditorComponent", () => {
       fixture.detectChanges();
     });
 
-    it("should toggle virtual driver highlight when driver name is clicked in driver pool", () => {
+    it("should toggle a driver's highlight when its chip is clicked in the drivers palette", () => {
       expect(component.isDriverHighlighted(1)).toBeFalse();
       expect(component.getDriverHighlightColor(1)).toBeNull();
 
-      const poolDriverNames = fixture.debugElement.queryAll(
-        By.css("#driver-pool .clickable-driver-name"),
+      const chips = fixture.debugElement.queryAll(
+        By.css("#driver-pool .palette-chip"),
       );
-      expect(poolDriverNames.length).toBeGreaterThan(0);
+      expect(chips.length).toBe(4);
 
       // Click Driver 1
-      poolDriverNames[0].nativeElement.click();
+      chips[0].nativeElement.click();
       fixture.detectChanges();
 
       expect(component.isDriverHighlighted(1)).toBeTrue();
-      const hlColor = component.getDriverHighlightColor(1);
-      expect(hlColor).toBeTruthy();
+      expect(component.getDriverHighlightColor(1)).toBeTruthy();
+      expect(chips[0].nativeElement.classList.contains("hl")).toBeTrue();
+      expect(chips[1].nativeElement.classList.contains("hl")).toBeFalse();
 
-      // Check driver item in pool has highlighted class
-      const poolDriverItems = fixture.debugElement.queryAll(
-        By.css("#driver-pool .driver-item"),
-      );
-      expect(
-        poolDriverItems[0].nativeElement.classList.contains(
-          "driver-highlighted",
-        ),
-      ).toBeTrue();
-      expect(
-        poolDriverItems[1].nativeElement.classList.contains("driver-dimmed"),
-      ).toBeTrue();
+      const grid = fixture.nativeElement.querySelector(
+        "#rotation-grid",
+      ) as HTMLElement;
+      expect(grid.classList.contains("has-driver-highlight")).toBeTrue();
 
-      // Check badge and chip exist
-      const badge = poolDriverNames[0].query(By.css(".driver-highlight-badge"));
-      expect(badge).toBeTruthy();
-      const chip = poolDriverItems[0].query(By.css(".driver-highlight-chip"));
-      expect(chip).toBeTruthy();
-
-      // Check heat card highlighting: Heat 1 has driver 1, Heat 2 does not
+      // Heat 1 has driver 1, Heat 2 does not
       const heatCards = fixture.debugElement.queryAll(By.css(".heat-card"));
       expect(
         heatCards[0].nativeElement.classList.contains("heat-has-highlight"),
@@ -2502,45 +2407,41 @@ describe("CustomRotationEditorComponent", () => {
         heatCards[1].nativeElement.classList.contains("heat-dimmed"),
       ).toBeTrue();
 
-      // Check heat pips in Heat 1
-      const pips = heatCards[0].queryAll(By.css(".heat-pip"));
-      expect(pips.length).toBe(1);
+      // One pip in Heat 1
+      expect(heatCards[0].queryAll(By.css(".heat-pip")).length).toBe(1);
 
-      // Check lane 0 in Heat 1 (driver 1) is highlighted
-      const laneDriver = heatCards[0].query(
-        By.css(".driver-item.populated.driver-highlighted"),
-      );
-      expect(laneDriver).toBeTruthy();
+      // Lane 1 of Heat 1 (driver 1) is highlighted
+      const laneCell = fixture.nativeElement.querySelector(
+        "[data-testid='cell-0-0']",
+      ) as HTMLElement;
+      expect(laneCell.classList.contains("hl")).toBeTrue();
 
-      // Click Driver 1 again to remove highlight
-      poolDriverNames[0].nativeElement.click();
+      // Click Driver 1 again to remove the highlight
+      chips[0].nativeElement.click();
       fixture.detectChanges();
 
       expect(component.isDriverHighlighted(1)).toBeFalse();
       expect(component.hasHighlightedDrivers()).toBeFalse();
-      expect(
-        poolDriverItems[0].nativeElement.classList.contains(
-          "driver-highlighted",
-        ),
-      ).toBeFalse();
+      expect(chips[0].nativeElement.classList.contains("hl")).toBeFalse();
       expect(
         heatCards[0].nativeElement.classList.contains("heat-has-highlight"),
       ).toBeFalse();
+      expect(grid.classList.contains("has-driver-highlight")).toBeFalse();
     });
 
     it("should toggle step-up driver highlight when clicked in step-up pool", () => {
-      const stepUpNames = fixture.debugElement.queryAll(
-        By.css("#step-up-pool .clickable-driver-name"),
+      const stepUpChips = fixture.debugElement.queryAll(
+        By.css("#step-up-pool .palette-chip"),
       );
-      expect(stepUpNames.length).toBeGreaterThan(0);
+      expect(stepUpChips.length).toBeGreaterThan(0);
 
       // Click Step-Up 1 (ID -1)
-      stepUpNames[0].nativeElement.click();
+      stepUpChips[0].nativeElement.click();
       fixture.detectChanges();
 
       expect(component.isDriverHighlighted(-1)).toBeTrue();
-      const hlColor = component.getDriverHighlightColor(-1);
-      expect(hlColor).toBeTruthy();
+      expect(component.getDriverHighlightColor(-1)).toBeTruthy();
+      expect(stepUpChips[0].nativeElement.classList.contains("hl")).toBeTrue();
 
       const heatCards = fixture.debugElement.queryAll(By.css(".heat-card"));
       // Heat 2 contains step-up driver -1
@@ -2549,22 +2450,33 @@ describe("CustomRotationEditorComponent", () => {
       ).toBeTrue();
     });
 
-    it("should toggle driver highlight when clicking driver name in heat lane", () => {
-      const heatCards = fixture.debugElement.queryAll(By.css(".heat-card"));
-      const laneDriverName = heatCards[0].query(
-        By.css(".clickable-driver-name"),
+    it("should toggle driver highlight from the lane balance panel", () => {
+      const balanceDrivers = fixture.debugElement.queryAll(
+        By.css("#lane-balance-panel .mx-driver"),
       );
-      expect(laneDriverName).toBeTruthy();
+      expect(balanceDrivers.length).toBe(4);
 
-      laneDriverName.nativeElement.click();
+      balanceDrivers[0].nativeElement.click();
       fixture.detectChanges();
-
       expect(component.isDriverHighlighted(1)).toBeTrue();
+      expect(
+        balanceDrivers[0].nativeElement.classList.contains("hl"),
+      ).toBeTrue();
 
-      // Click again in lane to toggle off
-      laneDriverName.nativeElement.click();
+      // Click again to toggle off
+      balanceDrivers[0].nativeElement.click();
+      fixture.detectChanges();
+      expect(component.isDriverHighlighted(1)).toBeFalse();
+    });
+
+    it("should select a lane cell on click without highlighting its driver", () => {
+      const laneCell = fixture.nativeElement.querySelector(
+        "[data-testid='cell-0-0']",
+      ) as HTMLElement;
+      laneCell.click();
       fixture.detectChanges();
 
+      expect(component.grid.isSelected(0, 0)).toBeTrue();
       expect(component.isDriverHighlighted(1)).toBeFalse();
     });
 
@@ -2629,16 +2541,12 @@ describe("CustomRotationEditorComponent", () => {
 
       const tags = fixture.debugElement.queryAll(By.css(".original-heat-tag"));
       expect(tags.length).toBe(2);
-      expect(
-        tags[0]
-          .query(By.css(".original-heat-value"))
-          .nativeElement.textContent.trim(),
-      ).toBe("1");
-      expect(
-        tags[1]
-          .query(By.css(".original-heat-value"))
-          .nativeElement.textContent.trim(),
-      ).toBe("2");
+      expect(tags[0].nativeElement.getAttribute("data-original-heat")).toBe(
+        "1",
+      );
+      expect(tags[1].nativeElement.getAttribute("data-original-heat")).toBe(
+        "2",
+      );
     });
 
     it("should display '--' for newly added heats without originalHeatNumber", () => {
@@ -2651,9 +2559,11 @@ describe("CustomRotationEditorComponent", () => {
 
       const tags = fixture.debugElement.queryAll(By.css(".original-heat-tag"));
       expect(tags.length).toBe(3);
-      const newTagValue = tags[2].query(By.css(".original-heat-value"));
-      expect(newTagValue.nativeElement.textContent.trim()).toBe("--");
-      expect(newTagValue.nativeElement.classList.contains("is-new")).toBeTrue();
+      const newTag = tags[2].nativeElement as HTMLElement;
+      expect(newTag.getAttribute("data-original-heat")).toBe("--");
+      expect(newTag.textContent).toContain("#--");
+      expect(newTag.classList.contains("is-new")).toBeTrue();
+      expect(tags[0].nativeElement.classList.contains("is-new")).toBeFalse();
     });
 
     it("should preserve originalHeatNumber when heats are reordered", () => {
@@ -2672,16 +2582,12 @@ describe("CustomRotationEditorComponent", () => {
       expect(component.getOriginalHeatDisplay(reorderedHeats[1])).toBe("1");
 
       const tags = fixture.debugElement.queryAll(By.css(".original-heat-tag"));
-      expect(
-        tags[0]
-          .query(By.css(".original-heat-value"))
-          .nativeElement.textContent.trim(),
-      ).toBe("2");
-      expect(
-        tags[1]
-          .query(By.css(".original-heat-value"))
-          .nativeElement.textContent.trim(),
-      ).toBe("1");
+      expect(tags[0].nativeElement.getAttribute("data-original-heat")).toBe(
+        "2",
+      );
+      expect(tags[1].nativeElement.getAttribute("data-original-heat")).toBe(
+        "1",
+      );
     });
   });
 
@@ -2709,10 +2615,28 @@ describe("CustomRotationEditorComponent", () => {
 
       expect(heat.driverIndices![1]).toBe(0);
 
-      // Verify lane 1 in DOM renders empty driver item
-      const heatCards = fixture.debugElement.queryAll(By.css(".heat-card"));
-      const emptySlot = heatCards[0].query(By.css(".driver-item.empty"));
-      expect(emptySlot).toBeTruthy();
+      // Verify lane 2 in DOM renders as an empty cell
+      const laneCell = fixture.nativeElement.querySelector(
+        "[data-testid='cell-0-1']",
+      ) as HTMLElement;
+      expect(laneCell.classList.contains("empty")).toBeTrue();
+      expect(laneCell.textContent).toContain("RD_EMPTY_LANE");
+    });
+
+    it("should empty a lane when its cell is double-clicked", () => {
+      const heat = component.internalRotations[0].heats![0];
+      spyOn(component, "captureState").and.callThrough();
+      const laneCell = fixture.nativeElement.querySelector(
+        "[data-testid='cell-0-0']",
+      ) as HTMLElement;
+      expect(laneCell.classList.contains("empty")).toBeFalse();
+
+      laneCell.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+      fixture.detectChanges();
+
+      expect(heat.driverIndices).toEqual([0, 2, 3, 4]);
+      expect(laneCell.classList.contains("empty")).toBeTrue();
+      expect(component.captureState).toHaveBeenCalled();
     });
   });
 
@@ -2740,59 +2664,125 @@ describe("CustomRotationEditorComponent", () => {
       fixture.detectChanges();
     });
 
-    it("should accurately report hasRotationGroupFilter and hasRotationStepFilter", () => {
+    it("should accurately report the group and step filters of a rotation", () => {
       const rot = component.internalRotations[0];
-      expect(component.hasRotationGroupFilter(rot)).toBeTrue();
-      expect(component.hasRotationStepFilter(rot)).toBeTrue();
+      expect(component.filters.hasGroupFilter(rot)).toBeTrue();
+      expect(component.filters.hasStepFilter(rot)).toBeTrue();
 
       const noFilterRot = {
         numDrivers: 4,
         heats: [{ driverIndices: [1, 2, 3, 4], group: 0, step: 1 }],
       };
-      expect(component.hasRotationGroupFilter(noFilterRot)).toBeFalse();
-      expect(component.hasRotationStepFilter(noFilterRot)).toBeFalse();
+      expect(component.filters.hasGroupFilter(noFilterRot)).toBeFalse();
+      expect(component.filters.hasStepFilter(noFilterRot)).toBeFalse();
     });
 
     it("should filter heats by selectedGroup and selectedStep", () => {
       const rot = component.internalRotations[0];
-      expect(component.getFilteredHeats(rot).length).toBe(3);
+      expect(component.filters.heats(rot).length).toBe(3);
 
-      component.setRotationGroupFilter(rot, 1);
-      expect(component.getFilteredHeats(rot).length).toBe(2);
+      component.filters.setGroup(rot, 1);
+      expect(component.filters.heats(rot).length).toBe(2);
+      expect(component.filters.visibleIndices(rot)).toEqual([1, 2]);
 
-      component.setRotationStepFilter(rot, 2);
-      expect(component.getFilteredHeats(rot).length).toBe(1);
-      expect(component.getFilteredHeats(rot)[0].step).toBe(2);
+      component.filters.setStep(rot, 2);
+      expect(component.filters.heats(rot).length).toBe(1);
+      expect(component.filters.heats(rot)[0].step).toBe(2);
+      expect(component.filters.visibleIndices(rot)).toEqual([2]);
 
-      component.clearRotationFilters(rot);
-      expect(component.getFilteredHeats(rot).length).toBe(3);
+      component.filters.clear(rot);
+      expect(component.filters.heats(rot).length).toBe(3);
+      expect(rot.selectedGroup).toBeNull();
+      expect(rot.selectedStep).toBeNull();
+    });
+
+    it("should render only the filtered heats, keeping their true heat numbers", () => {
+      const rot = component.internalRotations[0];
+      component.filters.setGroup(rot, 1);
+      fixture.detectChanges();
+
+      const rows = Array.from(
+        fixture.nativeElement.querySelectorAll(".heat-card"),
+      ) as HTMLElement[];
+      expect(rows.map((r) => r.getAttribute("data-testid"))).toEqual([
+        "heat-row-1",
+        "heat-row-2",
+      ]);
+      expect(rows[0].querySelector(".heat-title-text")?.textContent).toContain(
+        "2",
+      );
+    });
+
+    it("should apply a group picked in the filter bar and clear the cell selection", () => {
+      const rot = component.internalRotations[0];
+      component.grid.select(0, 0);
+      const filterBar = fixture.debugElement.query(
+        By.css("app-heats-filter-bar"),
+      );
+      filterBar.triggerEventHandler("groupChange", 1);
+      fixture.detectChanges();
+
+      expect(rot.selectedGroup).toBe(1);
+      expect(component.grid.selected).toBeNull();
+      expect(fixture.nativeElement.querySelectorAll(".heat-card").length).toBe(
+        2,
+      );
+
+      filterBar.triggerEventHandler("clearFilters", undefined);
+      fixture.detectChanges();
+      expect(rot.selectedGroup).toBeNull();
+      expect(fixture.nativeElement.querySelectorAll(".heat-card").length).toBe(
+        3,
+      );
     });
 
     it("should return the true heat index even when filtered", () => {
       const rot = component.internalRotations[0];
       const heat3 = rot.heats![2];
 
-      component.setRotationStepFilter(rot, 2);
-      const filtered = component.getFilteredHeats(rot);
+      component.filters.setStep(rot, 2);
+      const filtered = component.filters.heats(rot);
       expect(filtered.length).toBe(1);
       expect(component.getHeatIndex(rot, filtered[0])).toBe(2);
       expect(component.getHeatIndex(rot, heat3)).toBe(2);
     });
 
-    it("should update heat group via onHeatGroupSelectChange", () => {
+    it("should update heat group via onHeatGroupChange from the 1-based group number", () => {
       const rot = component.internalRotations[0];
       const heat = rot.heats![0];
       expect(heat.group).toBe(0);
 
-      component.onHeatGroupSelectChange(rot, heat, 2); // Select Group 3 (index 2)
+      component.onHeatGroupChange(rot, heat, 3); // Group 3 is index 2
       expect(heat.group).toBe(2);
+
+      // Below 1 or not a number falls back to group 1 (index 0)
+      component.onHeatGroupChange(rot, heat, 0);
+      expect(heat.group).toBe(0);
+      component.onHeatGroupChange(rot, heat, NaN);
+      expect(heat.group).toBe(0);
+    });
+
+    it("should change a heat's group from the group input in the grid", () => {
+      const rot = component.internalRotations[0];
+      const input = fixture.nativeElement.querySelector(
+        "[data-testid='heat-group-input-0']",
+      ) as HTMLInputElement;
+      expect(input).toBeTruthy();
+      expect(input.value).toBe("1");
+
+      spyOn(component, "captureState").and.callThrough();
+      input.value = "2";
+      input.dispatchEvent(new Event("change"));
+
+      expect(rot.heats![0].group).toBe(1);
+      expect(component.captureState).toHaveBeenCalled();
     });
 
     it("should handle dropHeat correctly when filtered", () => {
       const rot = component.internalRotations[0];
       // Filter to group 1 (which has indices 1 and 2 in rot.heats)
-      component.setRotationGroupFilter(rot, 1);
-      const filtered = component.getFilteredHeats(rot);
+      component.filters.setGroup(rot, 1);
+      const filtered = component.filters.heats(rot);
       expect(filtered.length).toBe(2);
 
       const event = {
@@ -2807,73 +2797,492 @@ describe("CustomRotationEditorComponent", () => {
       expect(!!rot.heats![2].isStepUpBoundary).toBeFalse();
     });
 
-    it("should render heats filter bar when filters are available", () => {
+    it("should render the heats filter bar without the step-divider switch", () => {
       const filterBar = fixture.debugElement.query(
         By.css("app-heats-filter-bar"),
       );
       expect(filterBar).toBeTruthy();
+      expect(filterBar.componentInstance.showStepDividerToggle()).toBeFalse();
+      expect(filterBar.componentInstance.hasStepFilter()).toBeTrue();
+
+      const barEl = filterBar.nativeElement as HTMLElement;
+      expect(barEl.querySelector(".btn-toggle-group-dividers")).toBeTruthy();
+      expect(barEl.querySelector(".btn-toggle-step-dividers")).toBeNull();
     });
 
-    it("should display group and step badges on virtual drivers in the racing list", () => {
-      expect(component.getDriverGroupBadge(1)).toBe("G1");
-      expect(component.getDriverStepBadge(1)).toBe("S1");
-      expect(component.getDriverGroupBadge(99)).toBeNull();
-
+    it("should show group dividers only, since the grid draws its own step rows", () => {
+      const rot = component.internalRotations[0];
+      component.filters.toggleGroupDividers(true);
       fixture.detectChanges();
 
-      const driverItems = fixture.debugElement.queryAll(
-        By.css("#driver-pool .driver-item"),
-      );
-      expect(driverItems.length).toBeGreaterThan(0);
+      expect(component.filters.divider(rot, 0)).toBeNull();
 
-      // Driver 1 is in heat 1 (G1, S1)
-      const firstDriverMeta = driverItems[0].query(By.css(".driver-meta"));
-      expect(firstDriverMeta).toBeTruthy();
-
-      const gBadge = firstDriverMeta.query(By.css(".driver-group-badge"));
-      expect(gBadge).toBeTruthy();
-      expect(gBadge.nativeElement.textContent.trim()).toBe("G1");
-      expect(gBadge.nativeElement.getAttribute("title")).toBe("G1");
-
-      const sBadge = firstDriverMeta.query(By.css(".driver-step-badge"));
-      expect(sBadge).toBeTruthy();
-      expect(sBadge.nativeElement.textContent.trim()).toBe("S1");
-      expect(sBadge.nativeElement.getAttribute("title")).toBe("S1");
-    });
-
-    it("should return heat divider info when step or group changes between heats", () => {
-      const rot = component.internalRotations[0];
-      expect(component.getHeatDivider(rot, 0)).toBeNull();
-
-      const div1 = component.getHeatDivider(rot, 1);
+      const div1 = component.filters.divider(rot, 1);
       expect(div1).not.toBeNull();
       expect(div1?.groupChanged).toBeTrue();
       expect(div1?.stepChanged).toBeFalse();
 
-      const div2 = component.getHeatDivider(rot, 2);
-      expect(div2).not.toBeNull();
-      expect(div2?.stepChanged).toBeTrue();
-      expect(div2?.groupChanged).toBeFalse();
+      // Heat 3 only changes step: no divider from the filter view
+      expect(component.filters.divider(rot, 2)).toBeNull();
+      expect(
+        fixture.nativeElement.querySelectorAll("app-heats-grid-divider").length,
+      ).toBe(1);
+      // The step boundary is drawn as the grid's own cut line instead
+      expect(
+        fixture.nativeElement.querySelectorAll("[data-testid='step-cutline']")
+          .length,
+      ).toBe(1);
 
-      // Toggling group dividers off hides group divider on heat 1 (which only has group change)
-      component.toggleGroupDividers(false);
-      expect(component.showGroupDividers()).toBeFalse();
-      expect(component.getHeatDivider(rot, 1)).toBeNull();
-      // Heat 2 has step change only, so it should still be present
-      expect(component.getHeatDivider(rot, 2)).not.toBeNull();
+      component.filters.toggleGroupDividers(false);
+      fixture.detectChanges();
+      expect(component.filters.showGroupDividers()).toBeFalse();
+      expect(component.filters.divider(rot, 1)).toBeNull();
+      expect(
+        fixture.nativeElement.querySelectorAll("app-heats-grid-divider").length,
+      ).toBe(0);
 
-      // Toggling step dividers off hides step divider on heat 2
-      component.toggleStepDividers(false);
-      expect(component.showStepDividers()).toBeFalse();
-      expect(component.getHeatDivider(rot, 2)).toBeNull();
+      component.filters.toggleGroupDividers(true);
+      expect(component.filters.showGroupDividers()).toBeTrue();
+      expect(component.filters.divider(rot, 1)).not.toBeNull();
+    });
+  });
 
-      // Toggling both back on restores both dividers
-      component.toggleGroupDividers(true);
-      component.toggleStepDividers(true);
-      expect(component.showGroupDividers()).toBeTrue();
-      expect(component.showStepDividers()).toBeTrue();
-      expect(component.getHeatDivider(rot, 1)).not.toBeNull();
-      expect(component.getHeatDivider(rot, 2)).not.toBeNull();
+  describe("Heat Grid", () => {
+    const keydown = (key: string, target: EventTarget = window): void => {
+      target.dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true }),
+      );
+      fixture.detectChanges();
+    };
+    const cell = (heat: number, lane: number): HTMLElement =>
+      fixture.nativeElement.querySelector(
+        `[data-testid='cell-${heat}-${lane}']`,
+      );
+    const tab = (i: number): HTMLButtonElement =>
+      fixture.nativeElement.querySelector(`[data-testid='rotation-tab-${i}']`);
+
+    beforeEach(() => {
+      fixture.detectChanges();
+      // Track t2 has 4 lanes
+      component.selectedTrackId = "t2";
+      component.onTrackChange();
+      component.internalAssetName = "Grid Test";
+      component.internalRotations = [
+        {
+          numDrivers: 4,
+          heats: [
+            { driverIndices: [1, 2, 3, 4], group: 0 },
+            { driverIndices: [0, 0, 0, 0], group: 0 },
+          ],
+        },
+        {
+          numDrivers: 6,
+          heats: [{ driverIndices: [1, 2, 3, 4], group: 0 }],
+        },
+      ];
+      component.selectRotation(0);
+      fixture.detectChanges();
+    });
+
+    it("should render one tab per rotation and switch the open rotation on click", () => {
+      expect(component.internalNumLanes).toBe(4);
+      expect(
+        fixture.nativeElement.querySelectorAll(".rotation-tab:not(.add)")
+          .length,
+      ).toBe(2);
+      expect(tab(0).classList.contains("active")).toBeTrue();
+      expect(tab(0).getAttribute("aria-selected")).toBe("true");
+      expect(tab(1).classList.contains("active")).toBeFalse();
+      expect(fixture.nativeElement.querySelectorAll(".heat-card").length).toBe(
+        2,
+      );
+      expect(
+        fixture.nativeElement.querySelectorAll("#driver-pool .palette-chip")
+          .length,
+      ).toBe(4);
+
+      tab(1).click();
+      fixture.detectChanges();
+
+      expect(component.activeRotationIdx).toBe(1);
+      expect(component.activeRotation).toBe(component.internalRotations[1]);
+      expect(component.internalRotations[1].isExpanded).toBeTrue();
+      expect(component.internalRotations[0].isExpanded).toBeFalse();
+      expect(tab(1).classList.contains("active")).toBeTrue();
+      expect(tab(1).getAttribute("aria-selected")).toBe("true");
+      expect(tab(0).classList.contains("active")).toBeFalse();
+      expect(fixture.nativeElement.querySelectorAll(".heat-card").length).toBe(
+        1,
+      );
+      // The palette follows the open rotation's driver count
+      expect(
+        fixture.nativeElement.querySelectorAll("#driver-pool .palette-chip")
+          .length,
+      ).toBe(6);
+    });
+
+    it("should connect only the open rotation's lanes as drop targets", () => {
+      expect(component.heatDropListIds).toContain("rot-0-heat-1-lane-3");
+      expect(component.heatDropListIds).not.toContain("rot-1-heat-0-lane-0");
+
+      component.selectRotation(1);
+      expect(component.heatDropListIds).toContain("rot-1-heat-0-lane-0");
+      expect(component.heatDropListIds).not.toContain("rot-0-heat-0-lane-0");
+    });
+
+    it("should clear the cell selection and clamp the index when switching tabs", () => {
+      component.grid.select(0, 1);
+      component.selectRotation(1);
+      expect(component.grid.selected).toBeNull();
+
+      component.selectRotation(5);
+      expect(component.activeRotationIdx).toBe(1);
+      component.selectRotation(-3);
+      expect(component.activeRotationIdx).toBe(0);
+    });
+
+    it("should keep a valid tab open after removing the open rotation", () => {
+      component.selectRotation(1);
+      component.removeRotation(1);
+      expect(component.internalRotations.length).toBe(1);
+      expect(component.activeRotationIdx).toBe(0);
+      expect(component.activeRotation).toBe(component.internalRotations[0]);
+    });
+
+    it("should open the new rotation's tab when a rotation is added", () => {
+      const addTab = fixture.nativeElement.querySelector(
+        "[data-testid='add-rotation-tab']",
+      ) as HTMLButtonElement;
+      addTab.click();
+      fixture.detectChanges();
+
+      expect(component.internalRotations.length).toBe(3);
+      expect(component.activeRotation?.numDrivers).toBe(5);
+      expect(component.activeRotationIdx).toBe(1);
+      expect(tab(1).classList.contains("active")).toBeTrue();
+    });
+
+    it("should fill the open rotation as a round robin", () => {
+      const rot = component.internalRotations[0];
+      spyOn(component, "captureState").and.callThrough();
+      component.grid.select(1, 1);
+
+      const fillBtn = fixture.nativeElement.querySelector(
+        "#fill-round-robin-btn",
+      ) as HTMLButtonElement;
+      expect(fillBtn).toBeTruthy();
+      fillBtn.click();
+      fixture.detectChanges();
+
+      expect(rot.heats!.map((h) => h.driverIndices)).toEqual([
+        [1, 2, 3, 4],
+        [2, 3, 4, 1],
+        [3, 4, 1, 2],
+        [4, 1, 2, 3],
+      ]);
+      expect(component.isRotationEqual(rot)).toBeTrue();
+      expect(component.hasValidationErrors()).toBeFalse();
+      expect(component.grid.selected).toBeNull();
+      expect(component.captureState).toHaveBeenCalled();
+      expect(fixture.nativeElement.querySelectorAll(".heat-card").length).toBe(
+        4,
+      );
+      expect(component.heatDropListIds).toContain("rot-0-heat-3-lane-3");
+    });
+
+    it("should select a cell on click and type a driver into it", () => {
+      const rot = component.internalRotations[0];
+      spyOn(component, "captureState").and.callThrough();
+
+      cell(1, 2).click();
+      fixture.detectChanges();
+      expect(component.grid.isSelected(1, 2)).toBeTrue();
+      expect(cell(1, 2).classList.contains("sel")).toBeTrue();
+
+      keydown("3");
+
+      expect(rot.heats![1].driverIndices).toEqual([0, 0, 3, 0]);
+      // The selection moves on to the next lane
+      expect(component.grid.isSelected(1, 3)).toBeTrue();
+      expect(cell(1, 3).classList.contains("sel")).toBeTrue();
+      expect(cell(1, 2).textContent?.trim()).toBe("RE_ROT_DRIVER_N");
+      expect(mockTranslationService.translate).toHaveBeenCalledWith(
+        "RE_ROT_DRIVER_N",
+        { n: 3 },
+      );
+      expect(component.captureState).toHaveBeenCalled();
+    });
+
+    it("should display driver lane assignments as 'Driver X' using RE_ROT_DRIVER_N", () => {
+      mockTranslationService.translate.and.callFake(
+        (key: string, params?: Record<string, unknown>) => {
+          if (key === "RE_ROT_DRIVER_N") {
+            return `Driver ${params?.["n"]}`;
+          }
+          return key;
+        },
+      );
+      fixture.detectChanges();
+
+      expect(cell(0, 0).textContent?.trim()).toBe("Driver 1");
+      expect(cell(0, 0).getAttribute("title")).toBe("Driver 1");
+      expect(cell(0, 3).textContent?.trim()).toBe("Driver 4");
+      expect(cell(1, 0).textContent?.trim()).toBe("RD_EMPTY_LANE");
+    });
+
+    it("should swap places when the typed driver is already in the heat", () => {
+      const rot = component.internalRotations[0];
+      cell(0, 0).click();
+      keydown("3");
+
+      // Driver 3 moves to lane 1, driver 1 takes driver 3's old lane
+      expect(rot.heats![0].driverIndices).toEqual([3, 2, 1, 4]);
+      expect(component.heatHasError(rot, 0)).toBeFalse();
+      expect(component.grid.isSelected(0, 1)).toBeTrue();
+    });
+
+    it("should ignore drivers above the rotation's count and type step-ups after 's'", () => {
+      const rot = component.internalRotations[0];
+      cell(1, 0).click();
+
+      keydown("5"); // only 4 drivers
+      expect(rot.heats![1].driverIndices).toEqual([0, 0, 0, 0]);
+      expect(component.grid.isSelected(1, 0)).toBeTrue();
+
+      keydown("s");
+      keydown("1");
+      expect(rot.heats![1].driverIndices).toEqual([-1, 0, 0, 0]);
+      expect(cell(1, 0).classList.contains("su")).toBeTrue();
+      expect(cell(1, 0).getAttribute("title")).toBe("RD_STEP_UP_N");
+    });
+
+    it("should empty the cell on Delete and deselect on Escape", () => {
+      const rot = component.internalRotations[0];
+      cell(0, 2).click();
+      keydown("Delete");
+      expect(rot.heats![0].driverIndices).toEqual([1, 2, 0, 4]);
+      expect(cell(0, 2).classList.contains("empty")).toBeTrue();
+
+      keydown("Escape");
+      expect(component.grid.selected).toBeNull();
+      expect(fixture.nativeElement.querySelector(".grid-cell.sel")).toBeNull();
+    });
+
+    it("should not type into the grid while a text field has focus", () => {
+      const rot = component.internalRotations[0];
+      cell(1, 0).click();
+      const desc = fixture.nativeElement.querySelector(
+        "#rotation-desc-input-0",
+      ) as HTMLInputElement;
+      expect(desc).toBeTruthy();
+
+      const label = desc.closest("label.rot-inline-field") as HTMLLabelElement;
+      expect(label).toBeTruthy();
+      expect(label.getAttribute("for")).toBe("rotation-desc-input-0");
+      expect(label.querySelector(".rot-label")?.textContent?.trim()).toBe(
+        "AM_LABEL_ROTATION_DESCRIPTION",
+      );
+
+      keydown("2", desc);
+      expect(rot.heats![1].driverIndices).toEqual([0, 0, 0, 0]);
+    });
+
+    it("should place a palette driver dropped on a cell", () => {
+      const rot = component.internalRotations[0];
+      const dragEvent = () => ({
+        preventDefault: jasmine.createSpy("preventDefault"),
+        dataTransfer: null,
+      });
+      const chip = fixture.debugElement.query(
+        By.css("[data-testid='palette-driver-2']"),
+      );
+      const target = fixture.debugElement.query(
+        By.css("[data-testid='cell-1-3']"),
+      );
+
+      chip.triggerEventHandler("dragstart", dragEvent());
+      const drop = dragEvent();
+      target.triggerEventHandler("drop", drop);
+      fixture.detectChanges();
+
+      expect(rot.heats![1].driverIndices).toEqual([0, 0, 0, 2]);
+      expect(drop.preventDefault).toHaveBeenCalled();
+      expect(component.grid.drag).toBeNull();
+      expect(component.grid.isSelected(1, 3)).toBeTrue();
+    });
+
+    it("should list the drivers who sit out each heat below the heat row as Driver X", () => {
+      mockTranslationService.translate.and.callFake(
+        (key: string, params?: Record<string, unknown>) => {
+          if (key === "RE_ROT_DRIVER_N") {
+            return `Driver ${params?.["n"]}`;
+          }
+          return key;
+        },
+      );
+      fixture.detectChanges();
+
+      const sitsOutRow = (row: number): HTMLElement | null =>
+        fixture.nativeElement.querySelector(
+          `[data-testid='heat-row-${row}'] [data-testid='sits-out-${row}']`,
+        );
+      const sitsOut = (row: number): string[] =>
+        Array.from(
+          fixture.nativeElement.querySelectorAll(
+            `[data-testid='heat-row-${row}'] [data-testid='sits-out-${row}'] .sits-out-chip`,
+          ),
+        ).map((s) => (s as HTMLElement).textContent!.trim());
+
+      expect(sitsOutRow(0)).toBeNull();
+      expect(sitsOut(1)).toEqual([
+        "Driver 1",
+        "Driver 2",
+        "Driver 3",
+        "Driver 4",
+      ]);
+
+      component.selectRotation(1);
+      fixture.detectChanges();
+      expect(sitsOut(0)).toEqual(["Driver 5", "Driver 6"]);
+
+      // Clicking a sit-out chip highlights that driver
+      const firstChip = sitsOutRow(0)!.querySelector(
+        ".sits-out-chip",
+      ) as HTMLElement;
+      firstChip.click();
+      fixture.detectChanges();
+      expect(component.isDriverHighlighted(5)).toBeTrue();
+      expect(firstChip.classList.contains("hl")).toBeTrue();
+    });
+
+    it("should collapse and expand all sit-out sections via the global toggle and per-heat toggle", () => {
+      component.selectRotation(1);
+      component.addHeat(component.internalRotations[1]);
+      fixture.detectChanges();
+
+      const toggleAllBtn = fixture.nativeElement.querySelector(
+        "app-heats-filter-bar #toggle-all-sitouts-btn",
+      ) as HTMLButtonElement;
+      expect(toggleAllBtn).toBeTruthy();
+      expect(toggleAllBtn.getAttribute("aria-label")).toBe(
+        "RD_COLLAPSE_ALL_SIT_OUTS",
+      );
+      expect(toggleAllBtn.getAttribute("aria-expanded")).toBe("true");
+      expect(toggleAllBtn.textContent).toContain("unfold_less");
+      expect(toggleAllBtn.textContent).toContain("RD_COLLAPSE_ALL_SIT_OUTS");
+      expect(fixture.nativeElement.querySelectorAll(".sits-out").length).toBe(
+        2,
+      );
+
+      toggleAllBtn.click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll(".sits-out").length).toBe(
+        0,
+      );
+      expect(
+        fixture.nativeElement.querySelectorAll(".sits-out-row.is-collapsed")
+          .length,
+      ).toBe(2);
+      expect(toggleAllBtn.getAttribute("aria-label")).toBe(
+        "RD_EXPAND_ALL_SIT_OUTS",
+      );
+      expect(toggleAllBtn.getAttribute("aria-expanded")).toBe("false");
+      expect(toggleAllBtn.textContent).toContain("unfold_more");
+
+      // Expand one heat individually
+      const firstToggle = fixture.nativeElement.querySelector(
+        ".sits-out-toggle",
+      ) as HTMLButtonElement;
+      firstToggle.click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll(".sits-out").length).toBe(
+        1,
+      );
+      expect(toggleAllBtn.getAttribute("aria-label")).toBe(
+        "RD_COLLAPSE_ALL_SIT_OUTS",
+      );
+      expect(toggleAllBtn.getAttribute("aria-expanded")).toBe("true");
+
+      // Collapse all again, then expand all
+      toggleAllBtn.click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll(".sits-out").length).toBe(
+        0,
+      );
+      toggleAllBtn.click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll(".sits-out").length).toBe(
+        2,
+      );
+    });
+
+    it("should place a sit-out driver dragged into the heat grid as if from the drivers list", () => {
+      const rot = component.internalRotations[1];
+      component.selectRotation(1);
+      fixture.detectChanges();
+
+      const dragEvent = () => ({
+        preventDefault: jasmine.createSpy("preventDefault"),
+        dataTransfer: null,
+      });
+      const sitOutChip = fixture.debugElement.query(
+        By.css("[data-testid='sits-out-driver-5']"),
+      );
+      expect(sitOutChip).toBeTruthy();
+      expect(sitOutChip.attributes["draggable"]).toBe("true");
+
+      const target = fixture.debugElement.query(
+        By.css("[data-testid='cell-0-2']"),
+      );
+
+      sitOutChip.triggerEventHandler("dragstart", dragEvent());
+      const drop = dragEvent();
+      target.triggerEventHandler("drop", drop);
+      fixture.detectChanges();
+
+      expect(rot.heats![0].driverIndices).toEqual([1, 2, 5, 4]);
+      expect(drop.preventDefault).toHaveBeenCalled();
+      expect(component.grid.drag).toBeNull();
+      expect(component.grid.isSelected(0, 2)).toBeTrue();
+    });
+
+    it("should end a step at a heat with the boundary button and remove it again", () => {
+      const rot = component.internalRotations[0];
+      const badges = fixture.nativeElement.querySelectorAll(".boundary-badge");
+      // No boundary button below the last heat
+      expect(badges.length).toBe(1);
+      expect(
+        fixture.nativeElement.querySelector("[data-testid='step-cutline']"),
+      ).toBeNull();
+
+      mockDataService.saveCustomRotation.calls.reset();
+      (badges[0] as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(rot.heats![0].isStepUpBoundary).toBeTrue();
+      expect(rot.heats![0].step).toBe(1);
+      expect(rot.heats![1].step).toBe(2);
+      // The edit is recorded and auto-saved
+      expect(mockDataService.saveCustomRotation).toHaveBeenCalled();
+
+      const cutline = fixture.nativeElement.querySelector(
+        "[data-testid='step-cutline']",
+      ) as HTMLElement;
+      expect(cutline).toBeTruthy();
+      expect(cutline.textContent).toContain("RE_ROT_STEP_ENDS");
+      expect(fixture.nativeElement.querySelector(".boundary-badge")).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector(".heat-meta")?.textContent,
+      ).toContain("RD_STEP_LADDER_STEP");
+
+      (cutline.querySelector(".cutline-remove") as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(rot.heats![0].isStepUpBoundary).toBeFalse();
+      expect(rot.heats![1].step).toBe(1);
+      expect(
+        fixture.nativeElement.querySelector("[data-testid='step-cutline']"),
+      ).toBeNull();
     });
   });
 });

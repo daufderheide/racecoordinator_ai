@@ -3,6 +3,8 @@ import { LoggerService } from "@app/services/logger.service";
 export interface ArduinoSectionsExpanded {
   arduino: boolean;
   main: boolean;
+  wiring?: boolean;
+  pins?: boolean;
   digital: boolean;
   analog: boolean;
   voltage: boolean;
@@ -118,5 +120,14 @@ export function saveArduinoLedStringsLinked(
   localStorage.setItem(
     `rc.arduino-editor.led-strings-linked.${index}`,
     linked.toString(),
+  );
+}
+
+export function shouldRevealArduinoPins(id: string): boolean {
+  return (
+    id.startsWith("arduino-pin-layout-") ||
+    id.startsWith("arduino-digital-") ||
+    id.startsWith("arduino-analog-") ||
+    id.startsWith("arduino-all-pins-")
   );
 }

@@ -96,6 +96,12 @@
   margin-top: 2px;
 }
 
+.filter-summary:first-child {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+
 .filter-count {
   font-size: 0.76rem;
   color: #94a3b8;
@@ -170,6 +176,18 @@
   border-color: rgba(192, 132, 252, 0.5);
   color: #c084fc;
   box-shadow: 0 0 8px rgba(192, 132, 252, 0.2);
+}
+
+.btn-toggle-sitouts:hover {
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.btn-toggle-sitouts.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.2);
 }
 
 .btn-clear-filters {

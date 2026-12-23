@@ -21,8 +21,22 @@ describe("RaceEditorCardsHelper", () => {
     );
   });
 
-  it("switches a feature, unless the race has no options for it", () => {
-    const race: any = { group_options: { enabled: false } };
+  it("switches a feature or practice, unless the race has no options for it", () => {
+    const race: any = {
+      practice: false,
+      exclude_from_rankings: false,
+      heat_times_through: 2,
+      infinite_times_through: false,
+      group_options: { enabled: false },
+    };
+    expect(RaceEditorCardsHelper.setPracticeEnabled(race, true)).toBeTrue();
+    expect(race.practice).toBeTrue();
+    expect(race.exclude_from_rankings).toBeTrue();
+    expect(race.heat_times_through).toBe(2);
+    expect(race.infinite_times_through).toBeFalse();
+    expect(RaceEditorCardsHelper.setPracticeEnabled(race, false)).toBeTrue();
+    expect(race.practice).toBeFalse();
+    expect(race.exclude_from_rankings).toBeFalse();
     expect(
       RaceEditorCardsHelper.setFeatureEnabled(race, "groups", true),
     ).toBeTrue();
@@ -104,5 +118,16 @@ describe("RaceEditorCards", () => {
     const cards = new RaceEditorCards(host());
     cards.onNavCollapsedChange(true);
     expect(RaceEditorUiHelper.saveFolded).toHaveBeenCalledWith("nav", true);
+  });
+
+  it("tracks and applies tech flags best lap preset levels", () => {
+    const h = host();
+    h.editingRace.tech_flag_options = { best_lap_margin: 0.05 };
+    const cards = new RaceEditorCards(h);
+    expect(cards.techFlagsBestLapLevel).toBeDefined();
+    cards.setTechFlagsBestLapLevel("percent");
+    expect(cards.techFlagsBestLapCustom).toBeTrue();
+    expect(cards.techFlagsBestLapLevel).toBe("percent");
+    expect(h.captureState).toHaveBeenCalled();
   });
 });

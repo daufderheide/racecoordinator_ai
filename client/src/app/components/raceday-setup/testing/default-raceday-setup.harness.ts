@@ -13,7 +13,8 @@ export class DriverItemHarness extends ComponentHarness {
   }
 
   async isSelected(): Promise<boolean> {
-    return await (await this.host()).hasClass("selected");
+    // On the Steps page, drivers in the race sit on a lane.
+    return await (await this.host()).hasClass("rdl-lane");
   }
 }
 
@@ -57,9 +58,6 @@ export class DefaultRacedaySetupHarness
   );
   protected getStartBtn = this.locatorForOptional(
     DefaultRacedaySetupHarnessBase.selectors.startBtn,
-  );
-  protected getRaceCards = this.locatorForAll(
-    DefaultRacedaySetupHarnessBase.selectors.raceCard,
   );
   protected getDropdownTrigger = this.locatorForOptional(
     DefaultRacedaySetupHarnessBase.selectors.dropdownTrigger,
@@ -222,10 +220,6 @@ export class DefaultRacedaySetupHarness
         selectedCount++;
       }
     }
-  }
-
-  async getRaceCardCount(): Promise<number> {
-    return (await this.getRaceCards()).length;
   }
 
   async clickRaceDropdown(): Promise<void> {

@@ -1,3 +1,7 @@
+import {
+  DEFAULT_WINDOW_LAYOUT_IDS,
+  WindowRole,
+} from "@app/components/raceday/helpers/raceday-window-context.helper";
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
 import { LaneGridFactoryHelper } from "@app/components/raceday/utils/lane-grid-factory.helper";
 import { LaneGridHeaderHelper } from "@app/components/raceday/utils/lane-grid-header.helper";
@@ -20,6 +24,7 @@ import {
   getEffectiveCanvasHeight,
 } from "@app/components/ui-editor/ui-editor-resolution.helper";
 import { WIDGET_REGISTRY } from "@app/components/ui-editor/widget-registry";
+import { getResultsFactoryLayout } from "@app/models/default-layouts";
 import {
   AbsoluteWidgetNode,
   LayoutConfig,
@@ -80,6 +85,15 @@ export class RacedayLayoutEditorHelper {
   }
 
   public static getDefaultLayout(host: any): LayoutConfig {
+    const windowRole = host.activeWindowRole as WindowRole | undefined;
+    if (windowRole && DEFAULT_WINDOW_LAYOUT_IDS[windowRole]) {
+      const resultsLayout = getResultsFactoryLayout(
+        DEFAULT_WINDOW_LAYOUT_IDS[windowRole],
+      );
+      if (resultsLayout) {
+        return resultsLayout;
+      }
+    }
     const defaultTemplate =
       host.isDriverStationLayout || host.isDriverStation
         ? Settings.DEFAULT_DRIVER_STATION_LAYOUT

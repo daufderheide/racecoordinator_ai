@@ -48,6 +48,10 @@ import { createTrackEditorDataServiceMock } from "./testing/track-editor_helper"
   imports: [FormsModule, DragDropModule],
 })
 class MockEditorTitleComponent {
+  showItemNav = input(true);
+  showExpandCollapse = input(false);
+  allExpanded = input(false);
+  expandCollapse = output<void>();
   titleKey = input<string>("");
   itemName = input<string | undefined>(undefined);
   items = input<{ id: string; name: string }[]>([]);
@@ -224,6 +228,23 @@ describe("TrackEditorComponent", () => {
     expect(editorTitle.componentInstance.titleKey()).toBe("TE_TITLE");
     expect(editorTitle.componentInstance.selectedId()).toBe("t1");
     expect(component.trackSelectItems.length).toBeGreaterThan(0);
+  });
+
+  it("names the track in the title; the left side is the section menu only", () => {
+    fixture.detectChanges();
+    const title = fixture.debugElement.query(By.directive(EditorTitleComponent))
+      .componentInstance as EditorTitleComponent;
+    expect(title.itemName()).toBe(component.editingTrack?.name);
+    expect(
+      fixture.nativeElement.querySelector("#overview-back-btn"),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("app-entity-overview"),
+    ).toBeNull();
+    expect(fixture.nativeElement.querySelector("#track-saved-list")).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("app-editor-saved-list"),
+    ).toBeNull();
   });
 
   it("should have password manager ignore attributes on track name input field", () => {
@@ -790,6 +811,136 @@ describe("TrackEditorComponent", () => {
       expect(component.showDiscardConfirm).toBeFalse();
       expect(router.navigate).toHaveBeenCalledWith(["/raceday-setup"]);
     });
+
+    it("should debounce lane background color changes and auto-save the final color", fakeAsync(() => {
+      dataService.updateTrack.calls.reset();
+      dataService.updateTrack.and.callFake((id: string, payload: any) =>
+        of({ ...payload, entity_id: id }),
+      );
+
+      component.onInputFocus();
+      component.updateLaneBackgroundColor(0, "#00aa00");
+      expect(component.isDirtyState()).toBeTrue();
+      expect(dataService.updateTrack).not.toHaveBeenCalled();
+
+      tick(200);
+      component.updateLaneBackgroundColor(0, "#00ff00");
+      expect(dataService.updateTrack).not.toHaveBeenCalled();
+
+      tick(400);
+      flush();
+      fixture.detectChanges();
+
+      expect(dataService.updateTrack).toHaveBeenCalledTimes(1);
+      const savedPayload = dataService.updateTrack.calls.mostRecent().args[1];
+      expect(savedPayload.lanes[0].background_color).toBe("#00ff00");
+      expect(component.lanes[0].background_color).toBe("#00ff00");
+      expect(component.isDirtyState()).toBeFalse();
+    }));
+
+    it("should save both new lanes' background colors after copying a track and editing them sequentially", fakeAsync(() => {
+      dataService.createTrack.and.callFake((payload: any) =>
+        of({ ...payload, entity_id: "copied-track-id" }),
+      );
+      dataService.updateTrack.and.callFake((id: string, payload: any) =>
+        of({ ...payload, entity_id: id }),
+      );
+
+      component.saveAsNew();
+      tick();
+      dataService.updateTrack.calls.reset();
+
+      component.addLane();
+      component.addLane();
+      tick();
+      flush();
+      dataService.updateTrack.calls.reset();
+
+      const laneIdx1 = component.lanes.length - 2;
+      const laneIdx2 = component.lanes.length - 1;
+
+      // Change first new lane color, then immediately focus & change second new lane color within 400ms
+      component.onInputFocus();
+      component.updateLaneBackgroundColor(laneIdx1, "#112233");
+      tick(100);
+      component.onInputFocus();
+      component.updateLaneBackgroundColor(laneIdx2, "#445566");
+
+      tick(400);
+      flush();
+      fixture.detectChanges();
+
+      expect(dataService.updateTrack).toHaveBeenCalled();
+      const lastCall = dataService.updateTrack.calls.mostRecent();
+      expect(lastCall.args[0]).toBe("copied-track-id");
+      expect(lastCall.args[1].lanes[laneIdx1].background_color).toBe("#112233");
+      expect(lastCall.args[1].lanes[laneIdx2].background_color).toBe("#445566");
+      expect(component.lanes[laneIdx1].background_color).toBe("#112233");
+      expect(component.lanes[laneIdx2].background_color).toBe("#445566");
+      expect(component.isDirtyState()).toBeFalse();
+    }));
+
+    it("should flush pending lane color changes and auto-save on confirmDiscard when valid", fakeAsync(() => {
+      dataService.updateTrack.calls.reset();
+      dataService.updateTrack.and.callFake((id: string, payload: any) =>
+        of({ ...payload, entity_id: id }),
+      );
+
+      component.updateLaneBackgroundColor(0, "#abcdef");
+      expect(component.hasChanges()).toBeTrue();
+      expect(dataService.updateTrack).not.toHaveBeenCalled();
+
+      let canDeactivate: boolean | undefined;
+      component.confirmDiscard().then((res) => (canDeactivate = res));
+      tick();
+      flush();
+
+      expect(dataService.updateTrack).toHaveBeenCalledTimes(1);
+      expect(
+        dataService.updateTrack.calls.mostRecent().args[1].lanes[0]
+          .background_color,
+      ).toBe("#abcdef");
+      expect(component.hasChanges()).toBeFalse();
+      expect(component.showDiscardConfirm).toBeFalse();
+      expect(canDeactivate).toBeTrue();
+    }));
+
+    it("should prompt discard modal on confirmDiscard when track name is invalid", fakeAsync(() => {
+      component.isLoading = false;
+      component.trackName = "";
+      component.updateLaneBackgroundColor(0, "#abcdef");
+
+      let canDeactivate: boolean | undefined;
+      component.confirmDiscard().then((res) => (canDeactivate = res));
+      tick();
+
+      expect(component.showDiscardConfirm).toBeTrue();
+      component.onCancelDiscard();
+      tick();
+      expect(canDeactivate).toBeFalse();
+    }));
+
+    it("should debounce lane foreground color changes and auto-save on blur", fakeAsync(() => {
+      dataService.updateTrack.calls.reset();
+      dataService.updateTrack.and.callFake((id: string, payload: any) =>
+        of({ ...payload, entity_id: id }),
+      );
+
+      component.onInputFocus();
+      component.updateLaneForegroundColor(0, "#123456");
+      expect(dataService.updateTrack).not.toHaveBeenCalled();
+
+      component.onInputBlur();
+      tick();
+      flush();
+
+      expect(dataService.updateTrack).toHaveBeenCalledTimes(1);
+      expect(
+        dataService.updateTrack.calls.mostRecent().args[1].lanes[0]
+          .foreground_color,
+      ).toBe("#123456");
+      expect(component.isDirtyState()).toBeFalse();
+    }));
   });
 
   describe("Guided Help", () => {
@@ -879,7 +1030,7 @@ describe("TrackEditorComponent", () => {
       component.bartConfigs = [];
       component.dsConfigs = [];
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(6);
+      expect(steps.length).toBe(7);
 
       // Step 0: Welcome Step
       expect(steps[0].title).toBe("TE_HELP_WELCOME_TITLE");
@@ -902,23 +1053,29 @@ describe("TrackEditorComponent", () => {
       expect(steps[2].title).toBe("TOOLBAR_HELP_TITLE");
       expect(steps[2].position).toBe("bottom");
 
-      // Step 3: LHS Panel (Track Settings)
-      expect(steps[3].targetId).toBe("track-general-settings");
-      expect(steps[3].selector).toBe("#track-general-settings");
-      expect(steps[3].title).toBe("TE_HELP_LHS_TITLE");
+      // Step 3: LHS Panel (Name & Navigation)
+      expect(steps[3].targetId).toBe("track-config-panel");
+      expect(steps[3].selector).toBe("#track-config-panel");
+      expect(steps[3].title).toBe("TE_HELP_NAV_TITLE");
       expect(steps[3].position).toBe("right");
 
-      // Step 4: Lanes Section
-      expect(steps[4].targetId).toBe("lane-editor-section");
-      expect(steps[4].selector).toBe("#lane-editor-section");
-      expect(steps[4].title).toBe("TE_HELP_LANES_TITLE");
-      expect(steps[4].position).toBe("right");
+      // Step 4: RHS Panel (Track Settings)
+      expect(steps[4].targetId).toBe("track-general-settings");
+      expect(steps[4].selector).toBe("#track-general-settings");
+      expect(steps[4].title).toBe("TE_HELP_LHS_TITLE");
+      expect(steps[4].position).toBe("left");
 
-      // Step 5: Interface List Section
-      expect(steps[5].targetId).toBe("interface-list-section");
-      expect(steps[5].selector).toBe("#interface-list-section");
-      expect(steps[5].title).toBe("TE_HELP_INTERFACE_LIST_TITLE");
-      expect(steps[5].position).toBe("right");
+      // Step 5: Lanes Section
+      expect(steps[5].targetId).toBe("lane-editor-section");
+      expect(steps[5].selector).toBe("#lane-editor-section");
+      expect(steps[5].title).toBe("TE_HELP_LANES_TITLE");
+      expect(steps[5].position).toBe("left");
+
+      // Step 6: Interface List Section
+      expect(steps[6].targetId).toBe("interface-list-section");
+      expect(steps[6].selector).toBe("#interface-list-section");
+      expect(steps[6].title).toBe("TE_HELP_INTERFACE_LIST_TITLE");
+      expect(steps[6].position).toBe("left");
     });
 
     it("should provide all guide steps in correct order when interfaces are configured", () => {
@@ -940,13 +1097,14 @@ describe("TrackEditorComponent", () => {
       component.dsConfigs = [{ name: "DS1", commPort: "COM1", type: 1 } as any];
 
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(11);
+      expect(steps.length).toBe(12);
 
       const targetIds = steps.map((s) => s.targetId);
       expect(targetIds).toEqual([
         undefined,
         "editor-object-nav",
         "edit-track-btn",
+        "track-config-panel",
         "track-general-settings",
         "lane-editor-section",
         "interface-list-section",
@@ -962,6 +1120,7 @@ describe("TrackEditorComponent", () => {
         undefined,
         "#editor-object-nav",
         "#edit-track-btn",
+        "#track-config-panel",
         "#track-general-settings",
         "#lane-editor-section",
         "#interface-list-section",
@@ -997,34 +1156,90 @@ describe("TrackEditorComponent", () => {
       const steps = component.getHelpSteps();
       GuideStepTestHelper.verifyGuideStepsExistInDom(fixture, steps);
     });
+
+    it("highlights Arduino (not Trackmate) on LHS nav during the Arduino help step even when scroll hits bottom", () => {
+      component.arduinoConfigs = [
+        { name: "A1", digitalIds: [], analogIds: [], ledStrings: [] } as any,
+      ];
+      component.trackmateConfigs = [{ name: "T1", lapPinBehaviors: [] } as any];
+      component.nav.setOpen("interface-arduino-0", false);
+      fixture.detectChanges();
+
+      const steps = component.getHelpSteps();
+      const arduinoStep = steps.find(
+        (s) => s.selector === "#interface-arduino-0",
+      );
+      arduinoStep?.onEnter?.();
+      fixture.detectChanges();
+
+      expect(component.nav.isOpen("interface-arduino-0")).toBeTrue();
+      expect(component.nav.activeSectionId).toBe("interface-arduino-0");
+
+      // Simulate scroll handler seeing Trackmate at the bottom right after step scroll
+      const wrapper = fixture.nativeElement.querySelector(
+        ".track-sections-wrapper",
+      ) as HTMLElement;
+      component.nav.onScroll({ target: wrapper } as unknown as Event);
+      expect(component.nav.activeSectionId).toBe("interface-arduino-0");
+    });
+
+    it("highlights the interface card and nested child section when clicking inside an interface expander", () => {
+      fixture.detectChanges();
+      const wiringSection = fixture.nativeElement.querySelector(
+        "#arduino-wiring-section-0",
+      ) as HTMLElement;
+      expect(wiringSection).toBeTruthy();
+
+      wiringSection.click();
+      fixture.detectChanges();
+      expect(component.nav.activeSectionId).toBe("interface-arduino-0");
+      expect(component.nav.activeOptionId).toBe("arduino-wiring-section-0");
+
+      const parentBtn = fixture.nativeElement.querySelector(
+        '#track-editor-nav button[data-section="interface-arduino-0"]:not(.section-nav-child)',
+      ) as HTMLElement;
+      const childBtn = fixture.nativeElement.querySelector(
+        '#track-editor-nav button[data-child="arduino-wiring-section-0"]',
+      ) as HTMLElement;
+      expect(parentBtn.classList).toContain("active");
+      expect(childBtn.classList).toContain("active");
+
+      const cardHeader = fixture.nativeElement.querySelector(
+        "#interface-arduino-0-header",
+      ) as HTMLElement;
+      cardHeader.click();
+      fixture.detectChanges();
+      expect(component.nav.activeSectionId).toBe("interface-arduino-0");
+      expect(component.nav.activeOptionId).toBeNull();
+      expect(parentBtn.classList).toContain("active");
+      expect(childBtn.classList).not.toContain("active");
+    });
   });
 
   describe("Interface List Ordering & Badges", () => {
-    it("should render interfaces in alphabetical order without unexpected badges", fakeAsync(() => {
-      component.sectionsExpanded.interfaces = true;
+    it("shows a tile for each kind of hardware, with how many are added", fakeAsync(() => {
+      component.isEditMode = true;
+      component.nav.setOpen("interface-list-section", true);
       fixture.detectChanges();
       tick();
 
-      const interfaceHeaders = fixture.nativeElement.querySelectorAll(
-        ".config-section .section-content .editor-section .section-header",
-      );
-      expect(interfaceHeaders.length).toBe(4);
+      const tiles = (): HTMLElement[] =>
+        Array.from(
+          fixture.nativeElement.querySelectorAll(".hw-tiles .hw-tile"),
+        );
+      expect(tiles().map((t) => t.id)).toEqual([
+        "add-interface-btn",
+        "add-trakmate-btn",
+        "add-phidget-btn",
+        "add-ds-btn",
+      ]);
+      const before = component.hardwareCount("trackmate");
 
-      const names = Array.from(interfaceHeaders).map((header: any) =>
-        header.querySelector("span")?.textContent?.trim(),
-      );
-      expect(names).toEqual(["Arduino", "DS", "Phidget", "Trackmate"]);
-
-      const dsBadge = interfaceHeaders[1].querySelector(".interface-badge");
-      expect(dsBadge).toBeNull();
-
-      const phidgetBadge =
-        interfaceHeaders[2].querySelector(".interface-badge");
-      expect(phidgetBadge).toBeNull();
-
-      const trakmateBadge =
-        interfaceHeaders[3].querySelector(".interface-badge");
-      expect(trakmateBadge).toBeNull();
+      tiles()[1].click();
+      fixture.detectChanges();
+      tick();
+      expect(component.hardwareCount("trackmate")).toBe(before + 1);
+      expect(tiles()[1].querySelector(".hw-tile-count")).toBeTruthy();
     }));
   });
 
@@ -1285,41 +1500,52 @@ describe("TrackEditorComponent", () => {
       expect(component.sectionsExpanded["lanes"]).toBeTrue();
     });
 
-    it("should toggle lane section in a single header click in the DOM", () => {
-      component.sectionsExpanded["lanes"] = true;
+    it("shows the lanes inside the Track & lanes card", () => {
+      component.nav.setOpen("track-general-settings", true);
       fixture.detectChanges();
-
-      const headerEl = fixture.debugElement.query(
-        By.css("#lane-editor-section .section-header"),
+      const card = fixture.nativeElement.querySelector(
+        "#track-general-settings",
       );
-      expect(headerEl).toBeTruthy();
+      expect(card).toBeTruthy();
+      const lanes = card.querySelector("#lane-editor-section");
+      expect(lanes).toBeTruthy();
+      expect(lanes.querySelectorAll(".lane-item").length).toBe(
+        component.lanes.length,
+      );
+      expect(card.querySelector(".card-add-btn")).toBeTruthy();
+    });
+
+    it("searches the track's settings, the interfaces' ones included", () => {
+      component.arduinoConfigs = [{} as any];
+      component.ngDoCheck();
+      const ids = component.nav.options.map((o) => o.id);
+      expect(ids).toContain("track-scale-select");
+      expect(ids).toContain("arduino-wiring-reserved-0");
       expect(
-        fixture.debugElement.query(
-          By.css("#lane-editor-section .section-content"),
-        ),
-      ).toBeTruthy();
+        component.nav.options.find((o) => o.id === "arduino-com-port-0")
+          ?.sectionId,
+      ).toBe("interface-arduino-0");
+    });
 
-      // Click once to close
-      headerEl.nativeElement.click();
-      fixture.detectChanges();
-
-      expect(component.sectionsExpanded["lanes"]).toBeFalse();
-      expect(
-        fixture.debugElement.query(
-          By.css("#lane-editor-section .section-content"),
-        ),
-      ).toBeFalsy();
-
-      // Click once to open
-      headerEl.nativeElement.click();
-      fixture.detectChanges();
-
-      expect(component.sectionsExpanded["lanes"]).toBeTrue();
-      expect(
-        fixture.debugElement.query(
-          By.css("#lane-editor-section .section-content"),
-        ),
-      ).toBeTruthy();
+    it("opens a found setting's card and the part of the editor holding it", () => {
+      jasmine.clock().install();
+      const arduino = jasmine.createSpyObj("arduino", [
+        "ensureSectionsExpanded",
+        "revealOption",
+      ]);
+      (component as any).arduinoEditors = { get: () => arduino };
+      component.nav.openOption({
+        id: "arduino-wiring-pit-0",
+        sectionId: "interface-arduino-0",
+        label: "Pits",
+      });
+      expect(arduino.revealOption).toHaveBeenCalledWith("arduino-wiring-pit-0");
+      expect(component.nav.isOpen("interface-arduino-0")).toBeTrue();
+      expect(component.nav.activeOptionId).toBe("arduino-wiring-pit-0");
+      component.nav.openSection("interface-arduino-0");
+      expect(arduino.ensureSectionsExpanded).toHaveBeenCalled();
+      jasmine.clock().tick(1);
+      jasmine.clock().uninstall();
     });
 
     it("should allow toggling sections when in read-only mode", () => {
@@ -1444,7 +1670,6 @@ describe("TrackEditorComponent", () => {
       component.addDsConfig();
       expect(component.dsConfigs.length).toBe(1);
       component.onDsConfigChange();
-      expect(component.trackByDsConfig(0, component.dsConfigs[0])).toBe(0);
       component.removeDsConfig(0);
       expect(component.dsConfigs.length).toBe(0);
     });
@@ -1461,6 +1686,34 @@ describe("TrackEditorComponent", () => {
 
       expect((component as any).captureState).toHaveBeenCalled();
       expect(initSpy).not.toHaveBeenCalled();
+    });
+
+    it("removes an interface when clicking the header trashcan in edit mode and keeps expander state when read-only", () => {
+      component.isLoading = false;
+      component.isEditMode = false;
+      component.addPhidgetConfig();
+      fixture.detectChanges();
+
+      const btn = fixture.nativeElement.querySelector(
+        "#interface-phidget-remove-0",
+      ) as HTMLButtonElement;
+      const icon = btn.querySelector(".material-icons") as HTMLElement;
+      expect(btn.disabled).toBeTrue();
+      expect(getComputedStyle(btn).color).toBe("rgb(100, 116, 139)");
+
+      const wasOpen = component.nav.isOpen("interface-phidget-0");
+      btn.click();
+      icon.click();
+      fixture.detectChanges();
+      expect(component.phidgetConfigs.length).toBe(1);
+      expect(component.nav.isOpen("interface-phidget-0")).toBe(wasOpen);
+
+      component.isEditMode = true;
+      fixture.detectChanges();
+      expect(btn.disabled).toBeFalse();
+      btn.click();
+      fixture.detectChanges();
+      expect(component.phidgetConfigs.length).toBe(0);
     });
 
     describe("Track Scale and Decimal Lane Length", () => {
@@ -1759,7 +2012,7 @@ describe("TrackEditorComponent", () => {
       const sectionsInput: HTMLInputElement =
         fixture.nativeElement.querySelector("#num-track-sections-input");
       const addLaneBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
-        "#lane-editor-section .add-list-btn",
+        "#lane-editor-section .card-add-btn",
       );
       const laneLengthInput: HTMLInputElement =
         fixture.nativeElement.querySelector("#lane-length-0");

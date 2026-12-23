@@ -1,4 +1,5 @@
 import { QueryList } from "@angular/core";
+import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
 import { getEditorToolbarHelpStep } from "@app/components/shared/toolbar/toolbar.component";
 import { ArduinoEditorComponent } from "@app/components/track-editor/arduino-editor/arduino-editor.component";
 import { BartEditorComponent } from "@app/components/track-editor/bart-editor/bart-editor.component";
@@ -33,7 +34,9 @@ export interface TrackEditorHelpConfigs {
 
 function scrollElementToTopOfPreview(targetId: string): void {
   const element = document.getElementById(targetId);
-  const container = document.querySelector(".preview-panel");
+  const container =
+    document.querySelector(".track-sections-wrapper") ??
+    document.querySelector(".preview-panel");
   if (element && container) {
     const topPos =
       element.getBoundingClientRect().top -
@@ -54,6 +57,7 @@ export class TrackEditorHelpHelper {
       interfaces?: boolean;
       lanes?: boolean;
     },
+    nav?: EditorCardNav,
   ): GuideStep[] {
     const t = translationService;
     return [
@@ -73,38 +77,51 @@ export class TrackEditorHelpHelper {
       },
       // 3) Toolbar: Standard toolbar step pointing directly to pencil
       getEditorToolbarHelpStep(t, true),
-      // 4) LHS: Name, section count, and scale with link to help center
+      // 4) LHS: Track name & section navigation menu
+      {
+        targetId: "track-config-panel",
+        selector: "#track-config-panel",
+        title: t.translate("TE_HELP_NAV_TITLE"),
+        content: t.translate("TE_HELP_NAV_CONTENT"),
+        position: "right",
+      },
+      // 5) Track & Lanes card: Section count and scale
       {
         targetId: "track-general-settings",
         selector: "#track-general-settings",
         title: t.translate("TE_HELP_LHS_TITLE"),
         content: t.translate("TE_HELP_LHS_CONTENT"),
-        position: "right",
+        position: "left",
+        onEnter: () => {
+          nav?.highlightForHelp("track-general-settings");
+        },
       },
-      // 5) Lane expander: Highlight expander and contents, onEnter expand
+      // 6) Lane expander: Highlight expander and contents, onEnter expand
       {
         targetId: "lane-editor-section",
         selector: "#lane-editor-section",
         title: t.translate("TE_HELP_LANES_TITLE"),
         content: t.translate("TE_HELP_LANES_CONTENT"),
-        position: "right",
+        position: "left",
         onEnter: () => {
           if (sectionsExpanded) {
             sectionsExpanded.lanes = true;
           }
+          nav?.highlightForHelp("track-general-settings");
         },
       },
-      // 6) Interface list on LHS: Highlight all of it, onEnter expand
+      // 7) Interface list: Highlight hardware tiles, onEnter expand
       {
         targetId: "interface-list-section",
         selector: "#interface-list-section",
         title: t.translate("TE_HELP_INTERFACE_LIST_TITLE"),
         content: t.translate("TE_HELP_INTERFACE_LIST_CONTENT"),
-        position: "right",
+        position: "left",
         onEnter: () => {
           if (sectionsExpanded) {
             sectionsExpanded.interfaces = true;
           }
+          nav?.highlightForHelp("interface-list-section");
         },
       },
     ];
@@ -114,23 +131,24 @@ export class TrackEditorHelpHelper {
     translationService: TranslationService,
     editors: TrackEditorHelpEditors,
     configs: TrackEditorHelpConfigs,
+    nav?: EditorCardNav,
   ): GuideStep[] {
     const steps: GuideStep[] = [];
 
     if (configs.arduinoConfigs && configs.arduinoConfigs.length > 0) {
-      steps.push(this.buildArduinoHelpStep(translationService, editors));
+      steps.push(this.buildArduinoHelpStep(translationService, editors, nav));
     }
     if (configs.trackmateConfigs && configs.trackmateConfigs.length > 0) {
-      steps.push(this.buildTrackmateHelpStep(translationService, editors));
+      steps.push(this.buildTrackmateHelpStep(translationService, editors, nav));
     }
     if (configs.phidgetConfigs && configs.phidgetConfigs.length > 0) {
-      steps.push(this.buildPhidgetHelpStep(translationService, editors));
+      steps.push(this.buildPhidgetHelpStep(translationService, editors, nav));
     }
     if (configs.bartConfigs && configs.bartConfigs.length > 0) {
-      steps.push(this.buildBartHelpStep(translationService, editors));
+      steps.push(this.buildBartHelpStep(translationService, editors, nav));
     }
     if (configs.dsConfigs && configs.dsConfigs.length > 0) {
-      steps.push(this.buildDsHelpStep(translationService, editors));
+      steps.push(this.buildDsHelpStep(translationService, editors, nav));
     }
 
     return steps;
@@ -139,6 +157,7 @@ export class TrackEditorHelpHelper {
   private static buildArduinoHelpStep(
     t: TranslationService,
     editors: TrackEditorHelpEditors,
+    nav?: EditorCardNav,
   ): GuideStep {
     return {
       targetId: "interface-arduino-0",
@@ -147,11 +166,13 @@ export class TrackEditorHelpHelper {
       content: t.translate("TE_HELP_ARDUINO_CONTENT"),
       position: "left",
       onEnter: () => {
+        nav?.highlightForHelp("interface-arduino-0");
         const firstArduino = editors.arduinoEditors?.first;
         if (firstArduino) {
           firstArduino.sectionsExpanded = {
             arduino: true,
             main: false,
+            wiring: false,
             digital: false,
             analog: false,
             voltage: false,
@@ -168,6 +189,7 @@ export class TrackEditorHelpHelper {
   private static buildTrackmateHelpStep(
     t: TranslationService,
     editors: TrackEditorHelpEditors,
+    nav?: EditorCardNav,
   ): GuideStep {
     return {
       targetId: "interface-trackmate-0",
@@ -176,6 +198,7 @@ export class TrackEditorHelpHelper {
       content: t.translate("TE_HELP_TRAKMATE_CONTENT"),
       position: "left",
       onEnter: () => {
+        nav?.highlightForHelp("interface-trackmate-0");
         const firstTrackmate = editors.trakmateEditors?.first;
         if (firstTrackmate) {
           firstTrackmate.sectionsExpanded = {
@@ -193,6 +216,7 @@ export class TrackEditorHelpHelper {
   private static buildPhidgetHelpStep(
     t: TranslationService,
     editors: TrackEditorHelpEditors,
+    nav?: EditorCardNav,
   ): GuideStep {
     return {
       targetId: "interface-phidget-0",
@@ -201,11 +225,13 @@ export class TrackEditorHelpHelper {
       content: t.translate("TE_HELP_PHIDGET_CONTENT"),
       position: "left",
       onEnter: () => {
+        nav?.highlightForHelp("interface-phidget-0");
         const firstPhidget = editors.phidgetEditors?.first;
         if (firstPhidget) {
           firstPhidget.sectionsExpanded = {
             phidget: true,
             main: false,
+            wiring: false,
             pins: false,
             digitalIn: false,
             digitalOut: false,
@@ -220,6 +246,7 @@ export class TrackEditorHelpHelper {
   private static buildBartHelpStep(
     t: TranslationService,
     editors: TrackEditorHelpEditors,
+    nav?: EditorCardNav,
   ): GuideStep {
     return {
       targetId: "interface-bart-0",
@@ -228,6 +255,7 @@ export class TrackEditorHelpHelper {
       content: t.translate("TE_HELP_BART_CONTENT"),
       position: "left",
       onEnter: () => {
+        nav?.highlightForHelp("interface-bart-0");
         const firstBart = editors.bartEditors?.first;
         if (firstBart) {
           firstBart.sectionsExpanded = {
@@ -245,6 +273,7 @@ export class TrackEditorHelpHelper {
   private static buildDsHelpStep(
     t: TranslationService,
     editors: TrackEditorHelpEditors,
+    nav?: EditorCardNav,
   ): GuideStep {
     return {
       targetId: "interface-ds-0",
@@ -253,6 +282,7 @@ export class TrackEditorHelpHelper {
       content: t.translate("TE_HELP_DS_CONTENT"),
       position: "left",
       onEnter: () => {
+        nav?.highlightForHelp("interface-ds-0");
         const firstDs = editors.dsEditors?.first;
         if (firstDs) {
           firstDs.ensureSectionsExpanded();
@@ -272,16 +302,19 @@ export class TrackEditorHelpHelper {
       interfaces?: boolean;
       lanes?: boolean;
     },
+    nav?: EditorCardNav,
   ): GuideStep[] {
     return [
       ...TrackEditorHelpHelper.getBaseHelpSteps(
         translationService,
         sectionsExpanded,
+        nav,
       ),
       ...TrackEditorHelpHelper.getInterfaceHelpSteps(
         translationService,
         editors,
         configs,
+        nav,
       ),
     ];
   }

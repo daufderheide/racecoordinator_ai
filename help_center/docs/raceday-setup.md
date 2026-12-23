@@ -8,7 +8,7 @@ The Race Day Setup screen is organized into two main workspaces:
 
 - **Driver Pool (Left Panel)**: Split into **Available Drivers** (your full roster ready to race) and **Racing Drivers** (the active drivers participating in the event and their seeding order).
 - **Race Configuration & Controls (Right Panel)**: Includes Quick Start cards for recently run races, format and season selectors, real-time configuration summaries, and buttons to start an official or demo race.
-- **Top Menu Bar**: Provides quick access to all configuration managers, race file management, and application preferences.
+- **Top Menu Bar**: Five menus (Home, Race Setup, Customization, Settings and Help) give quick access to saved races, every editor, and application settings.
 
 ## Available Drivers {: #available-drivers }
 
@@ -33,7 +33,7 @@ The **Racing Drivers** section displays the drivers selected to compete in the c
     - **Randomize (Shuffle)**: Randomly shuffles the seeding order of all racing drivers.
     - **Sort by Ranking**: Orders the racing drivers by their ELO rating, highest first, so the best-rated driver gets the first seed. Drivers and teams without a rating yet go last, in their current order. Only real races count, never demo races. The button is off until there are ratings and at least two racers.
 - **Search Racing Drivers**: Filter the active racing roster in real time to locate drivers, press **Enter** to remove them, or **Cmd/Ctrl+Click** (or press **Cmd/Ctrl+E** on a selected entry) to edit them directly.
-- **Slotcars**: When the [Slotcar database](car-editor.md) has cars, every racer shows a car icon: click it to pick the car they race with (a team can have one car, or one per driver). Picks are remembered for next time. With **Cars stay in their lanes** on, you pick one car per lane instead. See [Slotcars in a Race](car-editor.md#car-in-race) and [Cars Stay in Their Lanes](car-editor.md#cars-in-lanes).
+- **Slot Cars**: When the [Slot Car database](car-editor.md) has cars, every racer shows a car icon: click it to pick the car they race with (a team can have one car, or one per driver). Picks are remembered for next time. With **Cars stay in their lanes** on, you pick one car per lane instead. See [Slot Cars in a Race](car-editor.md#car-in-race) and [Cars Stay in Their Lanes](car-editor.md#cars-in-lanes).
 
 ## Race and Season Selection {: #race-and-season-selection }
 
@@ -43,6 +43,7 @@ The **Race and Season Selection** area allows you to choose what type of competi
 - **Season Selector**: Link the race to an active championship season to record points and update standings, or choose **None** for an exhibition or standalone race.
 - **Configuration & Standings Summary**: Displays key configuration details for the selected race (ranking methods, fuel options, hands-free mode, track, and layout) or live championship standings for the selected season.
 - **ELO Rankings**: With no season selected, the card shows the [ELO Rankings](elo-rankings.md) of all real races instead: position, rating, races and wins, with **PROV** next to a provisional rating. Demo races never count. The compass button opens ELO Explorer.
+- **Projections**: In the Steps, Grid, and Cards layouts, switch to the **Projections** tab to preview Monte Carlo pre-race predictions (projected finishing rank, win probability, podium probability, and expected laps or time) for the currently selected race and line-up. Just like ELO rankings on Race Day Setup, projections use real race history only and exclude demo races.
 - **Edit Selected Race**: Click the pencil icon next to the selected race title to quickly open the Race Editor and adjust parameters before starting.
 
 ## Quick Start Races {: #quick-start-races }
@@ -54,14 +55,16 @@ Above the race selector, two large **Quick Start** cards display your two most r
 When your driver roster and race format are ready, use the action buttons at the bottom right:
 
 - **Start Race**: Begins the official race session. Requires your track hardware interface (e.g., Arduino, Phidget, Trakmate) to be configured and active.
-- **Demo Race**: Starts a simulated demo race that mimics race events without requiring physical track sensors. Perfect for testing race setups, video layouts, and audio announcements.
+- **Demo Race**: Starts a simulated demo race that mimics race events without requiring physical track sensors. Perfect for testing race setups, video layouts, and audio announcements. The gear button next to it opens the Demo Mode Configuration: lap times, pit stops and the other settings the demo uses. They are saved, so you only set them once.
 - **Join Race / End Race**: When a race is currently in progress, these buttons allow you to rejoin the live session or safely end the running race.
 
 ## Menu Bar {: #menu-bar }
 
-The modernized top menu bar provides centralized navigation across the entire application:
+The top menu bar groups everything by what you want to do. The race screen uses the same names, so what you learn here works there too.
 
-- **File**: Load saved races, export application settings to JSON, import settings, or quit the application.
-- **Manage**: Open configuration managers and tools for Drivers, Teams, Races, Race History, ELO Explorer, Events, Seasons, Tracks, Layouts, Assets, and Databases.
-- **Options**: Configure Custom UI preferences, Server settings, application language, check for software updates, and adjust demo mode options.
-- **Help**: Adjust client and server log levels, view the About dialog, or open the Help Center.
+- **Home**: Back to Race Day, resume a saved race, open Race History or the ELO Explorer, or quit the application.
+- **Race Setup**: Tracks, Race, Events and Seasons. The demo settings are under the gear next to **Demo Race**.
+- **Drivers & Cars**: Drivers, Teams and Slot Cars. Each opens on an overview of everyone; click a card to edit it.
+- **Customization**: The Layout Editor and the Assets library.
+- **Settings**: Language, Server, Databases, software updates, Export Settings and Import Settings (a backup of your settings as JSON), and client and server Log Levels.
+- **Help**: Open the Help Center, the Keyboard Shortcuts list (also the **?** key), or the About dialog.

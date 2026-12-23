@@ -256,3 +256,47 @@
   background: rgba(56, 189, 248, 0.1);
   transition: box-shadow 0.25s ease, background 0.25s ease;
 }
+
+/* --------------------------------------------------------------------------
+   Folded side panel: the left column shrinks to a rail with only its
+   <app-editor-panel-toggle>, and the settings get the full width.
+   -------------------------------------------------------------------------- */
+.editor-panel.panel-collapsed {
+  width: 48px !important;
+  min-width: 48px !important;
+  overflow: hidden !important;
+}
+
+.editor-panel.panel-collapsed > :not(app-editor-panel-toggle) {
+  display: none !important;
+}
+
+.editor-panel.panel-collapsed > app-editor-panel-toggle {
+  justify-content: center;
+}
+
+/* The fold button sits in the corner beside the name, not on a row of its own,
+   and the side panel keeps a gap before its scrollbar. */
+.editor-panel:has(> app-editor-panel-toggle) {
+  position: relative;
+  padding-right: 12px;
+}
+
+.editor-panel:not(.panel-collapsed) > app-editor-panel-toggle {
+  position: absolute;
+  top: 32px;
+  right: 12px;
+  padding-top: 0;
+  z-index: 1;
+}
+
+.editor-panel.panel-collapsed {
+  padding-right: 0 !important;
+}
+
+/* No name above the menu: the fold button gets a slim row of its own. */
+.editor-panel:not(.panel-collapsed):not(:has(> .fixed-header))
+  > app-editor-panel-toggle {
+  position: static;
+  padding: 10px 0 6px;
+}

@@ -4,8 +4,16 @@ import {
   getCustomUiDisplayNameKey,
   isCustomUiDefault,
 } from "@app/components/ui-editor/ui-editor-crud.helper";
-import { getDefaultLayoutResetData } from "@app/components/ui-editor/ui-editor-io.helper";
+import {
+  getDefaultLayoutResetData,
+  getFactoryLayoutResetData,
+  LayoutImportResult,
+} from "@app/components/ui-editor/ui-editor-io.helper";
 import { CustomUI } from "@app/models/custom-ui";
+import {
+  getAllResultsFactoryCustomUis,
+  getResultsFactoryCustomUi,
+} from "@app/models/default-layouts";
 import { Settings } from "@app/models/settings";
 import { NavigationService } from "@app/services/navigation.service";
 import { TranslationService } from "@app/services/translation.service";
@@ -106,6 +114,7 @@ export function createFallbackDefaultLayouts(
       columnWidthsJson: JSON.stringify(defaultSettings.columnWidths),
       columnAnchorsJson: JSON.stringify(defaultSettings.columnAnchors),
     },
+    ...getAllResultsFactoryCustomUis(),
   ];
 }
 
@@ -285,6 +294,13 @@ export function buildLayoutTemplateOptions(
   return options;
 }
 
+const FACTORY_MAIN_LAYOUT_NAMES: Record<string, string> = {
+  default_ui_layout_rc_ai: "RC AI",
+  practice_ui_layout_rc_ai: "RC AI (Practice)",
+  default_fuel_ui_layout_rc_ai: "RC AI (Fuel)",
+  driver_station_ui_layout_rc_ai: "Driver Station",
+};
+
 export function resolveTemplateSource(
   templateId: string | undefined,
   allLayouts?: CustomUI[],
@@ -293,64 +309,15 @@ export function resolveTemplateSource(
     return "empty";
   }
   const targetId = templateId || "default_ui_layout_rc_ai";
-  if (targetId === "default_ui_layout_rc_ai") {
-    const resetData = getDefaultLayoutResetData(false);
-    return {
-      entity_id: "default_ui_layout_rc_ai",
-      name: "RC AI",
-      is_default: true,
-      layoutJson: JSON.stringify(resetData.defaultLayout),
-      columnsJson: JSON.stringify(resetData.columns),
-      columnLayoutsJson: JSON.stringify(resetData.columnLayouts),
-      columnVisibilityJson: JSON.stringify(resetData.columnVisibility),
-      columnWidthsJson: JSON.stringify(resetData.columnWidths),
-      columnAnchorsJson: JSON.stringify(resetData.columnAnchors),
-    };
+  const resultsFactory = getResultsFactoryCustomUi(targetId);
+  if (resultsFactory) {
+    return resultsFactory;
   }
-  if (targetId === "practice_ui_layout_rc_ai") {
-    const resetData = getDefaultLayoutResetData(true);
+  if (targetId in FACTORY_MAIN_LAYOUT_NAMES) {
+    const resetData = getFactoryLayoutResetData(targetId);
     return {
-      entity_id: "practice_ui_layout_rc_ai",
-      name: "RC AI (Practice)",
-      is_default: true,
-      layoutJson: JSON.stringify(resetData.defaultLayout),
-      columnsJson: JSON.stringify(resetData.columns),
-      columnLayoutsJson: JSON.stringify(resetData.columnLayouts),
-      columnVisibilityJson: JSON.stringify(resetData.columnVisibility),
-      columnWidthsJson: JSON.stringify(resetData.columnWidths),
-      columnAnchorsJson: JSON.stringify(resetData.columnAnchors),
-    };
-  }
-  if (targetId === "driver_station_ui_layout_rc_ai") {
-    const resetData = getDefaultLayoutResetData(
-      false,
-      undefined,
-      undefined,
-      true,
-    );
-    return {
-      entity_id: "driver_station_ui_layout_rc_ai",
-      name: "Driver Station",
-      is_default: true,
-      layoutJson: JSON.stringify(resetData.defaultLayout),
-      columnsJson: JSON.stringify(resetData.columns),
-      columnLayoutsJson: JSON.stringify(resetData.columnLayouts),
-      columnVisibilityJson: JSON.stringify(resetData.columnVisibility),
-      columnWidthsJson: JSON.stringify(resetData.columnWidths),
-      columnAnchorsJson: JSON.stringify(resetData.columnAnchors),
-    };
-  }
-  if (targetId === "default_fuel_ui_layout_rc_ai") {
-    const resetData = getDefaultLayoutResetData(
-      false,
-      undefined,
-      undefined,
-      false,
-      true,
-    );
-    return {
-      entity_id: "default_fuel_ui_layout_rc_ai",
-      name: "RC AI (Fuel)",
+      entity_id: targetId,
+      name: FACTORY_MAIN_LAYOUT_NAMES[targetId],
       is_default: true,
       layoutJson: JSON.stringify(resetData.defaultLayout),
       columnsJson: JSON.stringify(resetData.columns),
@@ -443,6 +410,52 @@ export function buildDuplicateLayoutTemplate(
   cloned.name = newName;
   cloned.is_default = false;
   return cloned;
+}
+
+export function buildImportedLayoutTemplate(
+  rawJsonObj: any,
+  importedData: NonNullable<LayoutImportResult["data"]>,
+  fileName: string,
+  existingLayouts: CustomUI[],
+  fallbackName: string,
+): CustomUI {
+  const jsonName =
+    typeof rawJsonObj?.name === "string" && rawJsonObj.name.trim()
+      ? rawJsonObj.name.trim()
+      : typeof rawJsonObj?.layoutExport?.name === "string" &&
+          rawJsonObj.layoutExport.name.trim()
+        ? rawJsonObj.layoutExport.name.trim()
+        : "";
+  const fileBaseName = (fileName || "")
+    .replace(/([_-]?layout)?\.json$/i, "")
+    .replace(/[_-]+/g, " ")
+    .trim();
+  const baseName = jsonName || fileBaseName || fallbackName || "New UI Layout";
+  const newName = generateUniqueCustomUiName(baseName, existingLayouts || []);
+
+  const created: CustomUI = {
+    "@id": 1,
+    entity_id: "new",
+    name: newName,
+    is_default: false,
+    layoutJson: JSON.stringify(importedData.layout),
+    columnsJson: JSON.stringify(importedData.columns),
+    columnLayoutsJson: JSON.stringify(importedData.columnLayouts),
+    columnVisibilityJson: JSON.stringify(importedData.columnVisibility),
+    columnAnchorsJson: JSON.stringify(importedData.columnAnchors),
+    columnWidthsJson: JSON.stringify(importedData.columnWidths),
+  };
+
+  if (
+    rawJsonObj?.driver_audio_overrides &&
+    typeof rawJsonObj.driver_audio_overrides === "object"
+  ) {
+    created.driver_audio_overrides = deepCopy(
+      rawJsonObj.driver_audio_overrides,
+    );
+  }
+
+  return created;
 }
 
 export function getLayoutUnsavedReasons(

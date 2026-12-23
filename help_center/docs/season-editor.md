@@ -12,6 +12,16 @@ The Season Editor provides a comprehensive interface for season management:
 - **Continuous Auto-Save**: Changes to the season name, dropped race counts, and race additions or removals are saved automatically in the background.
 - **Exiting Edit Mode**: Clicking the **Done Editing** (checkmark) icon validates the season, ensures all changes are saved, and returns the editor to Read-Only Mode.
 
+### Finding your way {: #section-menu }
+
+The Season Editor works like the [Race Editor](race-editor.md): the season name, the saved seasons and a section menu sit in the left column, and the season is shown as cards on the right, in the **Season** group: **Settings**, **Standings** and **Races**.
+
+Each card shows a one-line summary in its header; click the header to fold the card open or closed. Click a section in the menu to open it and scroll to it.
+
+The **Saved Seasons** list under the season name shows all your seasons. Click a season to open it; if you have unsaved changes, you are asked first. With more than six seasons a filter box appears, and the list folds away to one line like the section menu.
+
+Use the **«** button at the top of the left column to fold it into a slim rail and give the cards the full width; **»** brings it back. Every editor with a section menu remembers this choice.
+
 ---
 
 ## Toolbar Actions
@@ -30,7 +40,7 @@ The top toolbar provides essential editing and management actions:
 
 ## Season Configuration {: #season-configuration }
 
-The left-hand panel configures general championship rules and scoring parameters:
+The season name sits at the top of the left column; the **Settings** card holds the scoring rules:
 
 - **Season Name**: A unique championship name displayed on leaderboards, reports, and Race Day Setup.
 - **Dropped Races (Drops)**: The number of lowest-scoring races discarded from each driver's championship point total. Dropped races allow competitors to miss a round or discard their worst race results without falling out of championship contention.
@@ -39,7 +49,7 @@ The left-hand panel configures general championship rules and scoring parameters
 
 ## Season Information & Race Management {: #season-info-bar }
 
-The header bar above the right panel provides live season status metrics and race entry controls:
+The top of the **Standings** card shows the season's status and the race entry control:
 
 - **Races Run**: Displays the total count of completed races and events included in the championship season.
 - **Demo Races Badge**: Indicates if any practice or demonstration races have been recorded in the season's event history.
@@ -49,7 +59,7 @@ The header bar above the right panel provides live season status metrics and rac
 
 ## Season Standings {: #season-standings }
 
-The standings section computes and displays real-time championship rankings:
+The **Standings** card computes and displays real-time championship rankings:
 
 - **Rank & Podium**: Drivers are sorted by total points, with gold, silver, and bronze medals highlighting the top three competitors.
 - **Driver Name**: Full display name of each participating competitor.
@@ -64,7 +74,7 @@ The standings section computes and displays real-time championship rankings:
 
 ## Race Breakdowns {: #race-breakdowns }
 
-The race breakdown section provides detailed performance cards for each race included in the season:
+The **Races** card lists each race included in the season:
 
 - **Expandable Race Cards**: Click any race card to expand or collapse its per-driver results table, showing finishing positions, individual points earned, and any bonus points awarded.
 - **Removing Races**: In Edit Mode, click the trashcan icon (<span class="material-icons">delete</span>) in the title bar of a race card to remove that completed race from the championship season.
@@ -75,7 +85,7 @@ The race breakdown section provides detailed performance cards for each race inc
 
 To aggregate race results from other computers or tracks into your championship season:
 
-- **Exporting Completed Races**: On the source track PC, open the **Race History** dialog from the toolbar and click **Export Package** (<span class="material-icons">file_download</span>) on the finished race. This packages the full race history, race configuration, heat lap records, calculated driver season points, and driver profiles into a `.rcpack` archive.
+- **Exporting Completed Races**: On the source track PC, open **Race History** (**Home → Race History** on Race Day Setup, or **File → Race History** on the race screen), pick the finished race and its run, and click **Export Package** (<span class="material-icons">file_download</span>) in the **Share** card. This packages the full race history, race configuration, heat lap records, calculated driver season points, and driver profiles into a `.rcpack` archive.
 - **One-Step Season Ingestion**: On your destination computer, open the Season Editor, enter Edit Mode, and click **+ Add Race**. In the modal, click **Import Race Package...** (<span class="material-icons">file_upload</span>) and choose the `.rcpack` file.
 - **Race Configuration & Driver Resolution**: An interactive dialog matches drivers and detects any race configuration collisions. If a race configuration with the same name already exists locally, you can choose to **Auto-Rename** (creates a unique copy), **Overwrite Existing**, or **Use Existing Configuration**. Drivers are matched by exact name or nickname with options to link or create new entries.
 - **Automatic Ingestion**: The race configuration, results, and season points are saved to your local database and immediately appended to the season ledger, recalculating net standings, dropped points, and tiebreakers in real time.

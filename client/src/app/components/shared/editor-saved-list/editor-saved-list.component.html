@@ -1,0 +1,80 @@
+<button
+  type="button"
+  class="section-nav-bar expander-toggle"
+  data-testid="editor-saved-list-toggle"
+  [class.open]="!collapsed()"
+  [attr.aria-expanded]="!collapsed()"
+  (click)="toggleCollapsed()"
+>
+  <span class="nav-bar-icon" aria-hidden="true">
+    <span class="material-icons">{{ icon() }}</span>
+  </span>
+  <span class="nav-bar-titles">
+    <span class="nav-bar-title-row">
+      <span class="nav-bar-title">{{ titleKey() | translate }}</span>
+      <span class="nav-bar-count">{{ items().length }}</span>
+    </span>
+    @if (selectedName()) {
+      <span class="nav-bar-summary">
+        <b>{{ selectedName() }}</b>
+      </span>
+    }
+  </span>
+  <span
+    class="material-icons nav-bar-chevron"
+    aria-hidden="true"
+    [class.collapsed]="collapsed()"
+    >expand_more</span
+  >
+</button>
+@if (!collapsed()) {
+  <div
+    class="section-nav under-bar saved-list"
+    role="list"
+    [attr.aria-label]="titleKey() | translate"
+  >
+    @if (showFilter()) {
+      <div class="section-nav-search">
+        <span class="material-icons" aria-hidden="true">filter_list</span>
+        <input
+          type="search"
+          data-testid="editor-saved-list-filter"
+          [value]="query()"
+          (input)="onFilter($any($event.target).value)"
+          [placeholder]="filterPlaceholderKey() | translate"
+          [attr.aria-label]="filterPlaceholderKey() | translate"
+          autocomplete="off"
+          data-lpignore="true"
+          data-form-type="other"
+        />
+      </div>
+    }
+    <div class="saved-list-items">
+      @for (item of visibleItems(); track item.id) {
+        <button
+          type="button"
+          role="listitem"
+          class="section-nav-item saved-list-item"
+          [class.active]="item.id === selectedId()"
+          [attr.aria-current]="item.id === selectedId() ? 'true' : null"
+          [attr.data-saved-id]="item.id"
+          [title]="item.name"
+          (click)="onPick(item.id)"
+        >
+          <span class="section-nav-item-label">{{ item.name }}</span>
+          @if (item.tagKey) {
+            <span class="section-nav-state off">{{
+              item.tagKey | translate
+            }}</span>
+          }
+        </button>
+      } @empty {
+        <div class="section-nav-empty">
+          {{
+            (items().length ? "EDITOR_NAV_NO_MATCH" : emptyKey()) | translate
+          }}
+        </div>
+      }
+    </div>
+  </div>
+}

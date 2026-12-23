@@ -1,0 +1,704 @@
+/* Shared look of the Race Day layouts (steps, grid, cards). */
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 25px 16px;
+  color: #e2e8f0;
+}
+
+/*
+ * The layouts fill the window and the page itself never scrolls: only the
+ * lists inside the columns do. On very small windows the page scrolls after
+ * all, so nothing becomes unreachable.
+ */
+.rdl-fill {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+}
+
+@media (max-height: 560px) {
+  :host {
+    overflow: auto;
+  }
+
+  .rdl-fill {
+    flex: 1 0 auto;
+    min-height: 480px;
+  }
+}
+
+/* A list that takes the room left in its column and scrolls. */
+.rdl-scroll {
+  flex: 1 1 0;
+  min-height: 96px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
+}
+
+.rdl-panel {
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-radius: 12px;
+  padding: 14px;
+  min-width: 0;
+}
+
+.rdl-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font: 700 15px/1.2 var(--app-font-family);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.rdl-h .material-icons {
+  color: #38bdf8;
+}
+
+.rdl-h .rdl-sub {
+  margin-left: auto;
+  font: 500 12px var(--app-font-family);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #94a3b8;
+}
+
+.rdl-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #0284c7;
+  border: 1px solid #38bdf8;
+  font: 800 15px var(--app-font-family);
+  color: #fff;
+}
+
+.rdl-label {
+  margin: 10px 0 8px;
+  font: 700 12px var(--app-font-family);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.rdl-search {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 10px;
+  font: 14px var(--app-font-family);
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 8px;
+  padding: 8px 10px;
+  min-height: 38px;
+}
+
+.rdl-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin-bottom: 10px;
+}
+
+.rdl-filter-row .rdl-search {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.rdl-filter-row app-rdl-label-filter {
+  flex: 1 1 0;
+  max-width: 220px;
+  min-width: 0;
+}
+
+.rdl-search:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+/* Driver tiles (tap to add) */
+/* Equal columns filling top-to-bottom, so names read down the first half then the second. */
+.rdl-pool {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 6px 8px;
+}
+
+.rdl-pool.empty {
+  grid-auto-flow: row;
+  grid-template-columns: 1fr;
+}
+
+.rdl-pool .rdl-empty-note {
+  grid-column: 1 / -1;
+}
+
+.rdl-drv {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 5px 10px;
+  text-align: left;
+  color: #e2e8f0;
+  font: inherit;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.rdl-drv > span:not(.rdl-plus) {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Edit pencil: shows on hover / focus, opens the Driver or Team Editor */
+.rdl-edit-p {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 17px;
+  color: #94a3b8;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.rdl-lane:hover .rdl-edit-p,
+.rdl-lane:focus-within .rdl-edit-p,
+.rdl-drv:hover .rdl-edit-p,
+.rdl-drv:focus-visible .rdl-edit-p {
+  opacity: 1;
+}
+
+.rdl-edit-p:hover {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+}
+
+/* On a driver tile the pencil sits over the picture, so it takes no room */
+.rdl-drv {
+  position: relative;
+}
+
+.rdl-drv .rdl-edit-p {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+}
+
+.rdl-drv:hover,
+.rdl-drv:focus-visible {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.08);
+  outline: none;
+}
+
+.rdl-drv img,
+.rdl-avatar {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #0f172a;
+}
+
+.rdl-name {
+  display: block;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A long name uses a second line in its tile instead of being cut off */
+.rdl-drv .rdl-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.rdl-nick {
+  display: block;
+  font-size: 12px;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rdl-drv .rdl-plus {
+  flex: none;
+  margin-left: auto;
+  color: #38bdf8;
+}
+
+.rdl-empty-note {
+  color: #94a3b8;
+  font-size: 13px;
+  margin: 6px 0;
+}
+
+/* Car chip: tap to pick a car */
+.rdl-car {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+  font: 12px var(--app-font-family);
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.rdl-car:hover {
+  border-color: #38bdf8;
+}
+
+.rdl-car .material-icons {
+  font-size: 15px;
+}
+
+.rdl-car.none {
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.4);
+  padding: 3px 6px;
+}
+
+.rdl-x {
+  flex: none;
+  background: none;
+  border: 0;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+  display: inline-flex;
+}
+
+.rdl-x:hover {
+  color: #f87171;
+}
+
+.rdl-facts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rdl-facts li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 8px;
+  background: rgba(15, 23, 42, 0.55);
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.rdl-facts .material-icons {
+  color: #38bdf8;
+  font-size: 17px;
+}
+
+.rdl-edit-link {
+  margin-left: auto;
+  background: none;
+  border: 0;
+  color: #38bdf8;
+  cursor: pointer;
+  font: 600 12px var(--app-font-family);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Start / demo: one row, Start takes all the room Demo leaves */
+.rdl-start-row {
+  display: flex;
+  gap: 10px;
+}
+
+.rdl-go {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: 800 21px var(--app-font-family);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #052e16;
+  background: linear-gradient(90deg, #22c55e, #34d399);
+  border: 0;
+  border-radius: 12px;
+  padding: 17px 12px;
+  cursor: pointer;
+  box-shadow: 0 0 24px rgba(34, 197, 94, 0.35);
+}
+
+.rdl-go:disabled {
+  background: rgba(51, 65, 85, 0.6);
+  color: #64748b;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.rdl-demo {
+  flex: none;
+  font: 700 13px var(--app-font-family);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #38bdf8;
+  background: transparent;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+}
+
+/* Demo Race and its settings gear: one split button, so Start keeps its room */
+.rdl-demo-group {
+  flex: none;
+  display: flex;
+}
+
+.rdl-demo-group .rdl-demo:not(.rdl-demo-gear) {
+  border-radius: 10px 0 0 10px;
+  padding: 12px 10px;
+}
+
+.rdl-demo-gear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border-left: 0;
+  border-radius: 0 10px 10px 0;
+}
+
+.rdl-demo-gear .material-icons {
+  font-size: 20px;
+}
+
+.rdl-demo:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.rdl-why {
+  margin: 0 0 6px;
+  text-align: center;
+  color: #f59e0b;
+  font-size: 13px;
+  min-height: 18px;
+}
+
+.rdl-why:empty {
+  display: none;
+}
+
+/* Season / ELO mini cards keep their own look */
+.rdl-standings {
+  margin-top: 14px;
+}
+
+.rdl-standings.rdl-scroll {
+  min-height: 160px;
+}
+
+/* Side-by-side Race and Season selectors */
+.rdl-select-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.rdl-select-col {
+  min-width: 0;
+}
+
+/* A selector's title row, with its Edit button on the right */
+.rdl-box-head {
+  display: flex;
+  align-items: center;
+  min-height: 20px;
+  margin-bottom: 6px;
+}
+
+.rdl-box-head .rdl-label {
+  margin: 0;
+}
+
+.rdl-box-head .rdl-edit-link .material-icons {
+  font-size: 16px;
+}
+
+.rdl-box-head + .rdl-select {
+  margin-top: 0;
+}
+
+/* The race's settings: two columns (label, value below) */
+.rdl-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 12px 0 0;
+}
+
+.rdl-details > div {
+  min-width: 0;
+}
+
+.rdl-details dt {
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.rdl-details dd {
+  margin: 1px 0 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Short windows: tighter rows, so the season below keeps its room */
+@media (max-height: 820px) {
+  .rdl-details {
+    gap: 3px 12px;
+    margin-top: 8px;
+  }
+
+  .rdl-details dt {
+    font-size: 10px;
+  }
+
+  .rdl-details dd {
+    margin: 0;
+    font-size: 13px;
+  }
+}
+
+.rdl-box-head ~ .rdl-facts {
+  margin-top: 10px;
+}
+
+.rdl-select {
+  display: block;
+  margin-top: 10px;
+}
+
+.rdl-label + .rdl-select {
+  margin-top: 0;
+}
+
+/* Drag and drop (rdl-drag.ts) */
+.rdl-draggable {
+  cursor: grab;
+}
+
+.rdl-draggable:active {
+  cursor: grabbing;
+}
+
+.rdl-drop-over {
+  outline: 2px dashed #38bdf8;
+  outline-offset: 2px;
+  background-color: rgba(56, 189, 248, 0.12) !important;
+}
+
+.rdl-drop-before,
+.rdl-drop-after {
+  position: relative;
+}
+
+.rdl-drop-before::before,
+.rdl-drop-after::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 3px;
+  border-radius: 2px;
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.rdl-drop-before::before {
+  top: -3px;
+}
+
+.rdl-drop-after::after {
+  bottom: -3px;
+}
+
+.rdl-list-drop {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px rgba(248, 113, 113, 0.6);
+  background: rgba(248, 113, 113, 0.06);
+}
+
+/* The driver Enter would add, while typing in "Find a driver". */
+.rdl-drv.kb-active {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  box-shadow: inset 0 0 0 1px #38bdf8;
+}
+
+/* A lane picked with the keyboard (Tab). */
+[data-rdl-lane]:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 1px;
+}
+
+/* Small icon buttons in a heading (shuffle, remove all). */
+.rdl-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: #94a3b8;
+  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.rdl-tool:hover,
+.rdl-tool:focus-visible {
+  color: #fff;
+  border-color: #38bdf8;
+  outline: none;
+}
+
+.rdl-tool .material-icons {
+  font-size: 18px;
+}
+
+/* Season / ELO / Projections rankings tabs */
+.rdl-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  flex: none;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.rdl-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  font: 600 13px var(--app-font-family);
+  white-space: nowrap;
+  color: #94a3b8;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+
+.rdl-tab .material-icons {
+  font-size: 17px;
+}
+
+/* Narrow column: the four tabs stay on one line without their icons */
+@container (max-width: 440px) {
+  .rdl-tab {
+    padding: 7px 8px;
+  }
+
+  .rdl-tab .material-icons {
+    display: none;
+  }
+}
+
+.rdl-tab.active {
+  color: #fff;
+  border-bottom-color: #38bdf8;
+}
+
+.rdl-tab:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: -2px;
+}
+
+.rdl-tab-body {
+  padding-top: 8px;
+}
+
+/* Label filter: as wide as the column; Any/All is a small word button. */
+.rdl-label-select {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.rdl-tool.rdl-match-mode {
+  width: auto;
+  padding: 0 8px;
+  font: 600 12px var(--app-font-family);
+}

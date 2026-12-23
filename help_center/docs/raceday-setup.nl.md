@@ -8,7 +8,7 @@ Het scherm is opgedeeld in twee hoofdpanelen:
 
 - **Deelnemerspool (Linkerpaneel)**: Verdeeld in **Beschikbare Coureurs** (alle beschikbare coureurs in uw database) en **Deelnemende Coureurs** (de actieve coureurs en hun startvolgorde).
 - **Raceconfiguratie & Bediening (Rechterpaneel)**: Snelstartkaarten voor recente races, race- en seizoensselectie, configuratieoverzichten en startknoppen.
-- **Bovenste Menubalk**: Snelle toegang tot configuratiebeheerders, bestandsbeheer en instellingen.
+- **Bovenste Menubalk**: Vijf menu's (Start, Race voorbereiden, Aanpassen, Instellingen en Help) geven snel toegang tot opgeslagen races, alle editors en de applicatie-instellingen.
 
 ## Beschikbare Coureurs {: #available-drivers }
 
@@ -43,6 +43,7 @@ Kies het gewenste wedstrijdformaat:
 - **Seizoensselector**: Koppel de race aan een kampioenschap of kies **Geen** voor een losse race.
 - **Configuratie- & Standenoverzicht**: Toont details over puntentelling, brandstof, handsfree-modus, baan en thema, of de actuele tussenstand.
 - **ELO-ranglijst**: zonder geselecteerd seizoen toont de kaart de [ELO-ranglijst](elo-rankings.md) van alle echte races: positie, score, races en overwinningen, met **PROV** bij een voorlopige score. Demoraces tellen nooit mee. De kompasknop opent ELO Explorer.
+- **Prognoses**: schakel in de lay-outs Stappen, Startgrid en Kaarten naar het tabblad **Prognoses** om pre-race Monte-Carlo-voorspellingen (verwachte eindpositie, winstkans, podiumkans en verwachte ronden of tijd) te bekijken voor de geselecteerde race en opstelling. Net als de ELO-ranglijst op de racedag-instelling gebruiken prognoses alleen echte racegeschiedenis en worden demo-races uitgesloten.
 - **Geselecteerde race bewerken**: Klik op het potloodicoon om instellingen in de Race Editor aan te passen.
 
 ## Snelstart Races {: #quick-start-races }
@@ -59,9 +60,10 @@ Als de startlijst en configuratie compleet zijn, gebruikt u de knoppen rechtsond
 
 ## Menubalk {: #menu-bar }
 
-De bovenste menubalk biedt centrale toegang tot de applicatie:
+De bovenste menubalk groepeert alles naar wat u wilt doen. Het racescherm gebruikt dezelfde namen, dus wat u hier leert, werkt daar ook.
 
-- **Bestand**: Races laden, instellingen exporteren/importeren of afsluiten.
-- **Beheren**: Beheer voor coureurs, teams, banen, races, racehistorie, ELO-verkenner, seizoenen en lay-outs.
-- **Opties**: Gebruikersinterface, server, taal, updates en demomodus.
-- **Help**: Logboekniveaus, over-dialoogvenster en Helpcentrum.
+- **Start**: Een opgeslagen race hervatten, de Racehistorie of de ELO-verkenner openen, of de applicatie afsluiten.
+- **Race voorbereiden**: Alles wat in een race gaat: Coureurs, Teams, Slotcars, Banen, Race, Evenementen en Seizoenen, plus Demorace instellen.
+- **Aanpassen**: Hoe Race Coordinator eruitziet: de Lay-outeditor, de Thema-editor, UI Aanpassen en de Assets-bibliotheek.
+- **Instellingen**: Taal, Server, Databases, software-updates, Instellingen exporteren en Instellingen importeren (een back-up van uw instellingen als JSON), en de Logniveaus van client en server.
+- **Help**: Het Helpcentrum of het venster Over openen.

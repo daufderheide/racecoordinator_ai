@@ -2,22 +2,26 @@
   @if (season()) {
     @if (showHeader()) {
       <div class="detail-header">
-        <div class="header-title-row">
-          <h2 id="season-detail-name">{{ season()?.name }}</h2>
-          @if (showEdit()) {
-            <button
-              type="button"
-              class="action-btn edit-season-btn"
-              id="edit-selected-season-btn"
-              (click)="onEdit($event)"
-              (mousedown)="$event.preventDefault()"
-              [title]="'RDS_BTN_EDIT_SEASON' | translate"
-              data-testid="edit-selected-season-btn"
-            >
-              <span class="material-icons">edit</span>
-            </button>
-          }
-        </div>
+        @if (showName() || showEdit()) {
+          <div class="header-title-row">
+            @if (showName()) {
+              <h2 id="season-detail-name">{{ season()?.name }}</h2>
+            }
+            @if (showEdit()) {
+              <button
+                type="button"
+                class="action-btn edit-season-btn"
+                id="edit-selected-season-btn"
+                (click)="onEdit($event)"
+                (mousedown)="$event.preventDefault()"
+                [title]="'RDS_BTN_EDIT_SEASON' | translate"
+                data-testid="edit-selected-season-btn"
+              >
+                <span class="material-icons">edit</span>
+              </button>
+            }
+          </div>
+        }
         <div id="season-detail-meta" class="season-meta">
           <span id="season-detail-drops" class="meta-pill"
             >{{ "SM_DROPS_COUNT" | translate }}:
@@ -55,12 +59,15 @@
                   <th class="col-pts">
                     {{ "SM_NET_POINTS" | translate }}
                   </th>
-                  <th class="col-pts">
-                    {{ "SM_DROPPED_POINTS" | translate }}
-                  </th>
-                  <th class="col-pts">
-                    {{ "SM_GROSS_POINTS" | translate }}
-                  </th>
+                  <!-- The small home card shows Net and Races; Dropped and Gross are in each row's tooltip. -->
+                  @if (!compact()) {
+                    <th class="col-pts">
+                      {{ "SM_DROPPED_POINTS" | translate }}
+                    </th>
+                    <th class="col-pts">
+                      {{ "SM_GROSS_POINTS" | translate }}
+                    </th>
+                  }
                   <th class="col-races" [title]="'SM_RACES' | translate">
                     {{ "SM_RACES" | translate }}
                   </th>
@@ -80,30 +87,51 @@
                     [class.podium-1]="rankIdx === 0"
                     [class.podium-2]="rankIdx === 1"
                     [class.podium-3]="rankIdx === 2"
+                    [attr.title]="
+                      compact()
+                        ? ('SM_ROW_SUMMARY'
+                          | translate
+                            : {
+                                net: (item.net_points | number: '1.0-2'),
+                                dropped:
+                                  (item.dropped_points | number: '1.0-2'),
+                                gross: (item.gross_points | number: '1.0-2'),
+                                races: item.races_run,
+                              })
+                        : null
+                    "
                   >
-                    <td class="col-rank">
-                      @if (rankIdx === 0) {
-                        🥇 1
-                      } @else if (rankIdx === 1) {
-                        🥈 2
-                      } @else if (rankIdx === 2) {
-                        🥉 3
+                    <td
+                      class="col-rank"
+                      [attr.title]="compact() ? null : rankIdx + 1"
+                    >
+                      @if (rankIdx < 3) {
+                        <!-- The medal shows the place; the number stays for screen readers. -->
+                        <span aria-hidden="true">{{
+                          rankIdx === 0 ? "🥇" : rankIdx === 1 ? "🥈" : "🥉"
+                        }}</span>
+                        <span class="sr-only">{{ rankIdx + 1 }}</span>
                       } @else {
                         {{ rankIdx + 1 }}
                       }
                     </td>
-                    <td class="col-driver" [title]="item.driver_name">
+                    <td
+                      class="col-driver"
+                      [attr.title]="compact() ? null : item.driver_name"
+                    >
                       <strong>{{ item.driver_name }}</strong>
                     </td>
                     <td class="col-pts net-highlight">
                       <strong>{{ item.net_points | number: "1.0-2" }}</strong>
                     </td>
-                    <td class="col-pts">
-                      {{ item.dropped_points | number: "1.0-2" }}
-                    </td>
-                    <td class="col-pts">
-                      {{ item.gross_points | number: "1.0-2" }}
-                    </td>
+                    @if (!compact()) {
+                      <td class="col-pts">
+                        {{ item.dropped_points | number: "1.0-2" }}
+                      </td>
+                      <td class="col-pts">
+                        {{ item.gross_points | number: "1.0-2" }}
+                      </td>
+                    }
                     <td class="col-races">{{ item.races_run }}</td>
                   </tr>
                 }

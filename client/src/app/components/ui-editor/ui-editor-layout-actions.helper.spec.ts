@@ -106,6 +106,30 @@ describe("ui-editor-layout-actions.helper", () => {
       expect(settings.practiceRacedayLayout).toBeDefined();
       expect(settings.practiceRacedayColumns).toBeDefined();
     });
+
+    it("should reset race results factory layout back to factory defaults", () => {
+      const raceResultsUi: CustomUI = {
+        entity_id: "race_results_ui_layout_rc_ai",
+        name: "RC AI (Race Results)",
+        is_default: true,
+        layoutJson: JSON.stringify({
+          baseWidth: 1920,
+          baseHeight: 1080,
+          widgets: [{ id: "legacy_broken", widgetType: "action-close" }],
+        }),
+      };
+
+      applyResetLayout(raceResultsUi, settings);
+
+      const parsed = JSON.parse(raceResultsUi.layoutJson!);
+      const widgetIds = parsed.widgets.map((w: { id: string }) => w.id);
+      expect(parsed.scaleMode).toBe("fit-width");
+      expect(widgetIds).not.toContain("legacy_broken");
+      expect(widgetIds).toContain("w-rr-track-records");
+      expect(widgetIds).toContain("w-rr-graph");
+      expect(widgetIds).toContain("w-rr-graph-laps");
+      expect(JSON.parse(raceResultsUi.columnsJson!)).toEqual([]);
+    });
   });
 
   describe("applyClearLayout and executeClearLayout", () => {

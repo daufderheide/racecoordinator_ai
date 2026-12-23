@@ -1,0 +1,21 @@
+<button
+  type="button"
+  class="panel-toggle"
+  data-testid="editor-panel-toggle"
+  [class.collapsed]="collapsed()"
+  [attr.aria-expanded]="!collapsed()"
+  [attr.aria-label]="
+    (collapsed() ? 'EDITOR_PANEL_SHOW' : 'EDITOR_PANEL_HIDE') | translate
+  "
+  [title]="
+    (collapsed() ? 'EDITOR_PANEL_SHOW' : 'EDITOR_PANEL_HIDE') | translate
+  "
+  (click)="toggle()"
+>
+  <span class="material-icons" aria-hidden="true">{{
+    collapsed() ? "keyboard_double_arrow_right" : "keyboard_double_arrow_left"
+  }}</span>
+  @if (collapsed()) {
+    <span class="rail-label">{{ "EDITOR_NAV_TITLE" | translate }}</span>
+  }
+</button>

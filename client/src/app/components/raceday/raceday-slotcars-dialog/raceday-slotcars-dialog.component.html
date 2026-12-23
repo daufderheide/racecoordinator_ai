@@ -62,21 +62,26 @@
               [title]="row.name"
               >{{ row.name || ("RSD_EMPTY_LANE" | translate) }}</span
             >
-            <app-custom-select
-              class="rsd-select"
-              [value]="row.carId"
+            <button
+              type="button"
+              class="rsd-car-btn"
+              [id]="'slotcars-car-btn-' + row.lane"
+              [class.none]="!row.carId"
               [disabled]="locked()"
-              (change)="onSwap(row, $event)"
+              [title]="'RDS_CAR_PICK_TOOLTIP' | translate"
+              [attr.aria-label]="row.carLabel || ('CPD_NO_CAR' | translate)"
+              (click)="openCarPick(row)"
             >
-              <app-custom-option value="">{{
-                "CPD_NO_CAR" | translate
-              }}</app-custom-option>
-              @for (car of sortedCars(); track car.entity_id) {
-                <app-custom-option [value]="car.entity_id">{{
-                  label(car)
-                }}</app-custom-option>
-              }
-            </app-custom-select>
+              <span class="material-icons rsd-car-icon" aria-hidden="true">
+                directions_car
+              </span>
+              <span class="rsd-car-label">{{
+                row.carLabel || ("CPD_NO_CAR" | translate)
+              }}</span>
+              <span class="material-icons rsd-car-arrow" aria-hidden="true">
+                chevron_right
+              </span>
+            </button>
           </div>
         } @empty {
           <p class="cpd-hint" id="slotcars-empty">
@@ -97,4 +102,16 @@
       </div>
     </div>
   </div>
+
+  <app-car-pick-dialog
+    [visible]="pickingRow() !== null"
+    [entryName]="pickingEntryName()"
+    [cars]="cars()"
+    [mode]="'single'"
+    [choice]="pickingChoice()"
+    [takenBy]="pickingTakenBy()"
+    [serverUrl]="serverUrl()"
+    (save)="onCarPicked($event)"
+    (close)="pickingLane.set(null)"
+  ></app-car-pick-dialog>
 }

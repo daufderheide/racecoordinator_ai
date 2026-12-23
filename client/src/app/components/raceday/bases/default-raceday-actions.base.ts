@@ -16,10 +16,19 @@ import { HeatScoring } from "@app/models/heat_scoring";
 import { RaceParticipant } from "@app/models/race_participant";
 import { IRecordEntry } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
+import {
+  racedayShortcuts,
+  registerPageShortcuts,
+} from "@app/services/page-shortcuts";
 import { RacePredictionRecord } from "@app/services/race-prediction.service";
 import { TeammateUtils } from "@app/utils/teammate.utils";
 
 export abstract class DefaultRacedayActionsBase extends DefaultRacedayAudioEventsBase {
+  /** Race Day's keys on the shortcuts sheet (? key). */
+  protected readonly pageShortcuts = registerPageShortcuts("raceday", () =>
+    racedayShortcuts(this),
+  );
+
   showTrajectoryModal = false;
   trajectoryDriverAName = "";
   trajectoryDriverALapTimes: number[] = [];

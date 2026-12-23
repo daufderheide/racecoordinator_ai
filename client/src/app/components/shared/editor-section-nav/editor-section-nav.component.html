@@ -13,10 +13,7 @@
     <span class="nav-bar-titles">
       <span class="nav-bar-title-row">
         <span class="nav-bar-title">{{ "EDITOR_NAV_TITLE" | translate }}</span>
-        <span class="nav-bar-count">{{
-          "EDITOR_NAV_SUMMARY"
-            | translate: { count: sectionCount(), groups: groups().length }
-        }}</span>
+        <span class="nav-bar-count">{{ sectionCount() }}</span>
       </span>
       @if (activeLabel()) {
         <span class="nav-bar-summary">
@@ -47,8 +44,9 @@
         [value]="query()"
         (input)="onSearch($any($event.target).value)"
         (keydown.enter)="onSearchEnter()"
-        [placeholder]="searchPlaceholderKey() | translate"
-        [attr.aria-label]="searchPlaceholderKey() | translate"
+        (keydown.shift.enter)="onSearchEnter(true)"
+        [placeholder]="effectiveSearchPlaceholderKey() | translate"
+        [attr.aria-label]="effectiveSearchPlaceholderKey() | translate"
         autocomplete="off"
         data-lpignore="true"
         data-form-type="other"
@@ -103,7 +101,9 @@
           }
         </div>
       } @empty {
-        <div class="section-nav-empty">{{ noMatchKey() | translate }}</div>
+        <div class="section-nav-empty">
+          {{ effectiveNoMatchKey() | translate }}
+        </div>
       }
     } @else {
       @for (group of visibleGroups(); track group.id) {
@@ -130,11 +130,43 @@
                 >
               }
             </button>
+            @for (child of item.children ?? []; track child.id) {
+              <button
+                type="button"
+                class="section-nav-item section-nav-child"
+                [class.active]="child.id === activeOptionId()"
+                [attr.aria-current]="
+                  child.id === activeOptionId() ? 'true' : null
+                "
+                [attr.data-section]="item.id"
+                [attr.data-child]="child.id"
+                [title]="child.label"
+                (click)="onChildClick(item, child)"
+              >
+                <span class="section-nav-item-label">{{ child.label }}</span>
+              </button>
+              @for (sub of child.children ?? []; track sub.id) {
+                <button
+                  type="button"
+                  class="section-nav-item section-nav-child section-nav-grandchild"
+                  [class.active]="sub.id === activeOptionId()"
+                  [attr.aria-current]="
+                    sub.id === activeOptionId() ? 'true' : null
+                  "
+                  [attr.data-section]="item.id"
+                  [attr.data-child]="sub.id"
+                  [title]="sub.label"
+                  (click)="onChildClick(item, sub)"
+                >
+                  <span class="section-nav-item-label">{{ sub.label }}</span>
+                </button>
+              }
+            }
           }
         </div>
       } @empty {
         <div class="section-nav-empty">
-          {{ "EDITOR_NAV_NO_MATCH" | translate }}
+          {{ effectiveNoMatchKey() | translate }}
         </div>
       }
     }

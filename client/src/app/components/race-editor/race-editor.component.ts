@@ -18,17 +18,17 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { DriverAudioOverridesComponent } from "@app/components/shared/driver-audio-config/driver-audio-overrides.component";
+import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorSectionClickDirective } from "@app/components/shared/editor-section-nav/editor-section-click.directive";
 import {
   EditorNavGroup,
   EditorNavOption,
   EditorSectionNavComponent,
 } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
-import {
-  FormatConflictChoice,
-  FormatConflictModalComponent,
-} from "@app/components/shared/format-conflict-modal/format-conflict-modal.component";
 import { HeatListComponent } from "@app/components/shared/heat-list/heat-list.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
@@ -53,15 +53,13 @@ import { RaceMediaClipboardService } from "@app/services/race-media-clipboard.se
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
-import { mapToSelectItems } from "@app/utils/editor-utils";
-import {
-  applyBestLapLevel,
-  BestLapLevel,
-  bestLapLevel,
-} from "@app/utils/tech-flags.utils";
+import { mapToSelectItems, showEmptyEditor } from "@app/utils/editor-utils";
 
 import { FuelGraphHoverPoint, FuelGraphPlot } from "./fuel-graph.helper";
-import { RaceEditorCards } from "./race-editor-cards.helper";
+import {
+  RaceEditorCards,
+  RaceEditorCardsHelper,
+} from "./race-editor-cards.helper";
 import {
   RaceCatalogHost,
   RaceEditorCatalogHelper,
@@ -91,8 +89,11 @@ import {
   handleCopyRaceMedia,
   handlePasteRaceMedia,
   handleRaceAudioChanged,
+  handleRaceDriverAudioOverrideChange,
   handleRaceSlotChanged,
+  handleResetRaceDriverAudioOverrides,
   handleSetAllAudioToNone,
+  handleSetAllRaceDriverAudioOverridesToNone,
   RACE_AUDIO_SLOT_DEFS,
   RACE_FLAG_SLOT_DEFS,
   RACE_FUEL_GAUGE_SLOT_DEF,
@@ -123,20 +124,23 @@ import {
   templateUrl: "./race-editor.component.html",
   styleUrls: ["./race-editor.component.css"],
   imports: [
+    EditorEmptyComponent,
     AcknowledgementModalComponent,
     AudioSelectorComponent,
     AutoSelectDefaultDirective,
+    EditorPanelToggleComponent,
     EditorSectionComponent,
     EditorSectionNavComponent,
+    EditorSectionClickDirective,
     EditorTitleComponent,
     FormsModule,
     HeatListComponent,
     ImageSelectorComponent,
     TranslatePipe,
     ConfirmationModalComponent,
-    FormatConflictModalComponent,
     CustomSelectComponent,
     CustomOptionComponent,
+    DriverAudioOverridesComponent,
   ],
 })
 export class RaceEditorComponent
@@ -151,6 +155,9 @@ export class RaceEditorComponent
     RaceValidationHost,
     RaceConnectionHost
 {
+  /** The left column folded into a rail. */
+  sidePanelCollapsed = false;
+
   lifecycle!: EditorLifecycleHelper;
 
   // Delete Race Confirmation Modal
@@ -306,6 +313,13 @@ export class RaceEditorComponent
   onAddNewRace() {
     RaceEditorUiHelper.onAddNewRace(this);
   }
+
+  get isEmpty(): boolean {
+    return !this.isLoading && !this.isSaving && this.allRaces.length === 0;
+  }
+
+  readonly showEmpty = () =>
+    showEmptyEditor(this, "selectedRace", "selectedRaceId");
 
   startNewRace() {
     RaceEditorPersistenceHelper.startNewRace(this);
@@ -653,6 +667,23 @@ export class RaceEditorComponent
     handleSetAllAudioToNone(this);
   }
 
+  onRaceDriverAudioOverrideChange(event: {
+    key: string;
+    config: AudioConfig | null;
+  }): void {
+    handleRaceDriverAudioOverrideChange(this, event);
+  }
+
+  onResetRaceDriverAudioOverrides(): void {
+    handleResetRaceDriverAudioOverrides(this);
+  }
+
+  onSetAllRaceDriverAudioOverridesToNone(
+    overrides: Record<string, AudioConfig>,
+  ): void {
+    handleSetAllRaceDriverAudioOverridesToNone(this, overrides);
+  }
+
   get hasCopiedMedia(): boolean {
     return this.mediaClipboard.hasCopied();
   }
@@ -711,27 +742,19 @@ export class RaceEditorComponent
 
   /** Practice races start out of the driver rankings; the user can switch them back on (#1252). */
   onPracticeChange(practice: boolean): void {
-    this.editingRace.practice = practice;
-    this.editingRace.exclude_from_rankings = practice;
+    if (RaceEditorCardsHelper.setPracticeEnabled(this.editingRace, practice)) {
+      this.captureState();
+      this.loadHeats();
+    }
+  }
+
+  onInfiniteTimesThroughChange(): void {
     this.captureState();
+    this.loadHeats();
   }
 
   captureState() {
     captureRaceEditorState(this);
-  }
-
-  /** Set while "Custom %" is picked, so a custom value equal to a preset stays custom. */
-  techFlagsBestLapCustom = false;
-
-  get techFlagsBestLapLevel(): BestLapLevel {
-    const flags = this.editingRace?.tech_flag_options;
-    return flags ? bestLapLevel(flags, this.techFlagsBestLapCustom) : "medium";
-  }
-
-  setTechFlagsBestLapLevel(level: BestLapLevel) {
-    this.techFlagsBestLapCustom = level === "percent";
-    applyBestLapLevel(this.editingRace.tech_flag_options, level);
-    this.captureState();
   }
 
   enforceFuelRules() {
@@ -798,10 +821,6 @@ export class RaceEditorComponent
   }
 
   // Export / Import Configuration
-  showConfigConflictModal = false;
-  configConflictExistingName = "";
-  configConflictSuggestedName = "";
-  pendingImportFile: File | null = null;
   @ViewChild("configFileInput")
   configFileInputRef!: ElementRef<HTMLInputElement>;
 
@@ -810,30 +829,19 @@ export class RaceEditorComponent
   }
 
   onImportRaceConfig(): void {
+    if (this.isEditMode || this.isSaving) {
+      return;
+    }
     RaceEditorExportHelper.triggerImport(
       this.configFileInputRef?.nativeElement,
     );
   }
 
   onConfigFileSelected(event: Event): void {
+    if (this.isEditMode || this.isSaving) {
+      return;
+    }
     RaceEditorExportHelper.handleFileSelected(this, event);
-  }
-
-  onResolveConfigConflict(
-    resolution: "OVERWRITE" | "AUTO_RENAME" | "CANCEL",
-  ): void {
-    RaceEditorExportHelper.resolveConflict(this, resolution);
-  }
-
-  /** "Use mine" keeps the Race Editor as it is, so nothing is imported. */
-  onFormatConflictChoice(choice: FormatConflictChoice): void {
-    this.onResolveConfigConflict(
-      choice === "SAVE_COPY"
-        ? "AUTO_RENAME"
-        : choice === "REPLACE_MINE"
-          ? "OVERWRITE"
-          : "CANCEL",
-    );
   }
 
   isNameDuplicate(): boolean {

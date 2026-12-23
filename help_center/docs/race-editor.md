@@ -45,6 +45,7 @@ The menu in the left column, under the race name, lists the race settings in gro
 - Click a section to open it and scroll to it. The section you're looking at is highlighted, and the **Find an option** box searches all configuration options across every section so you can jump directly to any matching setting.
 - **On** or **Off** next to Groups, Crash and Learn, the fuel sections and Tech Inspection Flags shows whether that feature is switched on.
 - The menu folds away to a single **Sections** bar with the arrow on its right. The bar still names the section you're looking at.
+- The **«** button at the top of the left column folds the whole column into a slim rail, so the cards get the full width; **»** brings it back. The choice is remembered for every editor with a section menu.
 
 ## Section Cards {: #section-cards }
 
@@ -68,7 +69,8 @@ The General Settings expander controls presentation, timing filters, and race ma
 - **Auto Yellow on Min Lap Time**: Off by default. When enabled, a crossing that triggers the minimum lap time filter acts as a track call on that lane—entering Racing Yellow (if enabled) or pausing the heat.
 - **Drift Time (s)**: Sensor trigger window to handle car drift or sliding over the finish line.
 - **Exclude Laps With Drift from Records**: When enabled, laps completed with drifting are excluded from race, heat, and driver records.
-- **Use for Driver Rankings**: On by default. Switch it off for races that shouldn't change the driver rankings, such as qualifying or fun races. Ticking **Practice** switches it off, so practice races don't count unless you switch it back on. Switching it later also changes the races already run with this race. See [Driver ELO Rankings](elo-rankings.md) for how ratings and head-to-head matchups work.
+- **Practice**: Off by default. Enables practice behavior: allows launching without pre-selected drivers (using `"Lane N"` placeholders), swapping drivers and resetting individual lanes on Raceday, unranked heat/overall standings, and setting **Timed** finish to `0` seconds for an open-ended heat. Turning **Practice** on also defaults **Use for Driver Rankings** to off.
+- **Use for Driver Rankings**: On by default. Switch it off for races that shouldn't change the driver rankings, such as qualifying or fun races. Turning **Practice** on switches this off by default, so practice races don't count unless you switch it back on. Switching it later also changes the races already run with this race. See [Driver ELO Rankings](elo-rankings.md) for how ratings and head-to-head matchups work.
 - **Yellow Flag Rules**: Automatic or manual yellow flag pauses and track power cutoff.
 - **Custom UI Options**: Select specialized leaderboards and custom telemetry widgets.
 
@@ -114,7 +116,7 @@ Race Coordinator AI provides two dedicated race configuration options in the **G
 +---------------------------------------------------------------------------------+
 | Minimum Lap Time (s): [ 2.0 ]       Drift Time (s): [ 0.5 ]                     |
 |                                                                                 |
-| [ ] Practice Mode    [X] Exclude Laps With Drift from Records                   |
+| [X] Exclude Laps With Drift from Records                                          |
 +---------------------------------------------------------------------------------+
 ```
 
@@ -198,9 +200,10 @@ The Heat Options expander configures automated pacing, heat cycle counts, and ro
 - **Auto Start Time (s)**: Automated countdown delay before initiating the next heat once drivers are staged.
 - **Auto Start Warmup Time (s)**: Staging warmup duration before the auto start countdown begins.
 - **Count Warmup/Cooldown Laps** (`allow_warmup_lap_counting`): Controls whether laps register during warmup/cooldown (defaults to enabled). When enabled, laps update the heat data display only and do not change the overall standings or race records. When disabled, laps do not register during this period.
-- **Heat Times Through**: Specifies how many times each driver cycles through the entire heat rotation schedule.
+- **Heat Times Through**: Specifies how many times each driver cycles through the entire heat rotation schedule (`1` or more).
+- **Infinite Times Through**: Off by default for regular races and on for the factory Practice race. When enabled, heats repeat pass after pass for any race configuration until you end the race.
 - **Reverse Heats**: Inverts the scheduled heat sequence so drivers run heats in reverse order.
-- **Cars Stay in Their Lanes (IROC)**: Off by default. Each car stays in its lane for the whole race while the drivers rotate through the lanes. You pick the car for each lane in Race Day Setup, and the results show which driver raced which car. Only useful when the [Slotcar database](car-editor.md) has cars. See [Cars Stay in Their Lanes](car-editor.md#cars-in-lanes).
+- **Cars Stay in Their Lanes (IROC)**: Off by default. Each car stays in its lane for the whole race while the drivers rotate through the lanes. You pick the car for each lane in Race Day Setup, and the results show which driver raced which car. Only useful when the [Slot Car database](car-editor.md) has cars. See [Cars Stay in Their Lanes](car-editor.md#cars-in-lanes).
 - **Driver Lane Selection**: Controls whether the Modify Heats screen automatically opens in Lane Choice mode for drivers to select their lane assignments:
     - **Enabled**: Automatically opens the Modify Heats screen in Lane Choice mode whenever lane choices are needed (at the start of the race for standard races and group-only races, and at the start of each step/group set in step-up races). For group-only races without step-ups, all groups complete their lane assignments at the start of the race using the group tabs (which indicate which groups are done or still need picks), so Lane Choice does not reopen before subsequent groups' first heats. Drivers select their starting lane (or sit-out position) in seed order, and all heats for that set are derived from their picks.
     - **Disabled** (Default): Heats run in standard rotation without opening the Lane Choice screen.
@@ -212,7 +215,7 @@ The Heat Options expander configures automated pacing, heat cycle counts, and ro
 The Scoring Rules expander defines how drivers are ranked in heats and across the entire race:
 
 - **Heat Ranking Method**: Rank drivers in each heat by **Most Laps**, **Fastest Lap**, or **Fastest Total Time**, with configurable tiebreakers.
-- **Finish Method**: Set how the end of a heat is determined (by target **Lap Count** or elapsed **Time** in seconds).
+- **Finish Method**: Set how the end of a heat is determined (by target **Lap Count** or elapsed **Time** in seconds). When **Practice** is enabled, **Time** can be set to `0` for an open-ended session that runs until stopped.
 - **Allow Finish**: Choose how cars complete their laps when the leader finishes or time expires (e.g., immediate end, allow all to finish, single lap finish, or automatic segment credit). See [Allow Finish Modes & Automatic Segment Calculations](#allow-finish-options) below for exhaustive details.
 - **Overall Ranking Method**: Rank overall race standings across all completed heats by **Lap Count**, **Fastest Lap**, **Total Time**, **Average Lap**, or **Points**, with customizable tiebreakers (including **Lap Count**) and dropped heats.
 - **Step-Up**: Configures progressive ladder step-up racing. Defaults to `0` (disabled). When set to a positive integer $S > 0$, heats are organized into progressive ladder steps where drivers in higher steps await advancing qualifiers from lower steps.
@@ -372,7 +375,7 @@ When the heat ranking method is **Most Laps**, the adjusted lap count determines
 
 ### Lap and Time Adjustments (Impact on Rankings and Metrics)
 
-Race Coordinator AI allows race directors to manually adjust a driver's lap count and total heat time during or after a heat (via cell click on lap/time columns, keyboard shortcuts, or the Race Director Menu). Because the server acts as the authoritative source of truth for all calculations, manual adjustments flow deterministically into heat standings, overall rankings, and telemetry statistics:
+Race Coordinator AI allows race directors to manually adjust a driver's lap count and total heat time during or after a heat (via cell click on lap/time columns, keyboard shortcuts, or the Race Control menu). Because the server acts as the authoritative source of truth for all calculations, manual adjustments flow deterministically into heat standings, overall rankings, and telemetry statistics:
 
 - **Adjusted Laps (`userLaps`)**:
   - **Formula**: $\text{Adjusted Lap Count} = \text{Physical Laps} + \text{Penalty Laps} + \text{User Laps} + \text{Auto Segments}$.
@@ -439,7 +442,7 @@ The Groups & Stages expander separates drivers into distinct groups that do not 
 
 ## Start Methods {: #start-methods }
 
-Enable **Racing Yellow** to start a rolling caution from the main or any individual lane call button, the Race Day Track Call widget, or Spacebar. The heat clock and laps continue. Use the main Track Call, its Race Day widget, or Spacebar again to return to green. Lane buttons can still report an incident while the caution is active. Use **Pause** in the Race Director menu for a full power-cut pause.
+Enable **Racing Yellow** to start a rolling caution from the main or any individual lane call button, the Race Day Track Call widget, or Spacebar. The heat clock and laps continue. Use the main Track Call, its Race Day widget, or Spacebar again to return to green. Lane buttons can still report an incident while the caution is active. Use **Pause Heat** in the Race Control menu for a full power-cut pause.
 
 Track power stays on during the caution, so drivers slow down themselves. Racing Yellow is its own race state: RC AI keeps timing the heat and shows a caution flag.
 
@@ -639,8 +642,8 @@ The Race Editor toolbar provides export and import capabilities for sharing and 
 
 The **Images** section configures all race-level visual assets used by Race Day screens and any child windows launched from Race Day (such as Driver Station, Driver View, Results windows, and custom layouts):
 
-- **Flag Images**: Green racing, yellow paused, racing yellow caution, heat/race checkered finishes, warmup, not started, starting, restarting, one lap to go, penalty, driver finished, and disqualified flags.
-- **Start Lamps**: Red dim (off), red illuminated (on), and green GO countdown sequence lights.
+- **Flag Images**: Green racing, yellow paused, racing yellow caution, heat/race checkered finishes, warmup, not started, starting, restarting, one lap to go, penalty, driver finished, and disqualified flags. Besides the standard flags you can pick flags that move: search the image list for **Waving** or **moving**. Choose one for each flag you want to change.
+- **Start Lamps**: Red dim (off), red illuminated (on), and green GO countdown sequence lights. Three extra sets are built in: **Neon**, **Panel** and **Dial**. Choose the red, dim and green lamp of the same set.
 - **Fuel Gauge Image**: Multi-frame fuel gauge image set for fuel races.
 - **Copy / Paste Images & Audio**: Use **Copy Images & Audio** and **Paste Images & Audio** in this section's header to copy flag images, start lamps, fuel gauge, and all audio settings between races without affecting your race layout selection or scoring rules.
 
@@ -648,4 +651,14 @@ The **Images** section configures all race-level visual assets used by Race Day 
 
 ## Audio {: #media-audio }
 
-The **Audio** section configures system-wide race sound effects, TTS callouts, and audio sets played during the race (start countdown, green lamp GO, yellow flag, auto-start/auto-advance, seconds left, halfway, laps left, heat/race over, and minimum lap time). Select **Set All to None** in Edit Mode to mute every race audio slot at once. Opened secondary windows inherit this race's audio automatically; to customize driver lap audio per window, configure **Driver Audio Overrides** inside the target layout in the [Layout Editor](layout-editor.md#driver-audio).
+The **Audio** section configures system-wide race sound effects, TTS callouts, and audio sets played during the race (start countdown, green lamp GO, yellow flag, auto-start/auto-advance, seconds left, halfway, laps left, heat/race over, and minimum lap time). Select **Set All to None** in Edit Mode to mute every race audio slot at once. Opened secondary windows inherit this race's audio automatically.
+
+---
+
+## Driver Audio Overrides {: #media-driver-audio }
+
+The **Driver Audio Overrides** section configures the same driver-specific sound overrides (laps, records, leader changes, penalties, fuel, drift) available in the [Layout Editor](layout-editor.md#driver-audio), scoped to this race:
+
+- **Default Inherit Behavior**: Unset slots inherit each driver's configured sound profile from the [Driver Editor](driver-editor.md).
+- **Precedence (`Driver < Race < Layout`)**: Race-level overrides apply to the opened layout and secondary windows unless that layout explicitly configures the same slot, in which case the layout override takes precedence per slot.
+- **Bulk Actions**: In Edit Mode, select **Set All to None** to override and mute all driver audio slots for the race, or **Reset Driver Overrides** to clear every override back to inheriting each driver's profile.

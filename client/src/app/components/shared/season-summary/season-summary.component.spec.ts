@@ -5,6 +5,14 @@ import { TranslationService } from "@app/services/translation.service";
 
 import { SeasonSummaryComponent } from "./season-summary.component";
 
+/** The rank cell as "🥇 1": the medal plus its screen-reader place number. */
+function rankText(row: Element): string {
+  const cell = row.querySelector(".col-rank")!;
+  const medal = cell.querySelector('[aria-hidden="true"]')?.textContent?.trim();
+  const place = cell.querySelector(".sr-only")?.textContent?.trim();
+  return medal ? `${medal} ${place}` : (cell.textContent ?? "").trim();
+}
+
 describe("SeasonSummaryComponent", () => {
   let component: SeasonSummaryComponent;
   let fixture: ComponentFixture<SeasonSummaryComponent>;
@@ -142,21 +150,21 @@ describe("SeasonSummaryComponent", () => {
     expect(firstRowCells[5].textContent.trim()).toBe("3");
 
     expect(rows[0].classList).toContain("podium-1");
-    expect(rows[0].textContent).toContain("🥇 1");
+    expect(rankText(rows[0])).toBe("🥇 1");
     expect(rows[0].textContent).toContain("First Driver");
     expect(rows[0].textContent).toContain("50");
     expect(rows[0].textContent).toContain("70");
     expect(rows[0].textContent).toContain("20");
 
     expect(rows[1].classList).toContain("podium-2");
-    expect(rows[1].textContent).toContain("🥈 2");
+    expect(rankText(rows[1])).toBe("🥈 2");
     expect(rows[1].textContent).toContain("Second Driver");
     expect(rows[1].textContent).toContain("40");
     expect(rows[1].textContent).toContain("55");
     expect(rows[1].textContent).toContain("15");
 
     expect(rows[2].classList).toContain("podium-3");
-    expect(rows[2].textContent).toContain("🥉 3");
+    expect(rankText(rows[2])).toBe("🥉 3");
 
     expect(rows[3].textContent).toContain("4");
     expect(rows[3].textContent).toContain("Fourth Driver");
@@ -306,9 +314,9 @@ describe("SeasonSummaryComponent", () => {
     expect(rows.length).toBe(105);
 
     // Podium ranks
-    expect(rows[0].querySelector(".col-rank").textContent.trim()).toBe("🥇 1");
-    expect(rows[1].querySelector(".col-rank").textContent.trim()).toBe("🥈 2");
-    expect(rows[2].querySelector(".col-rank").textContent.trim()).toBe("🥉 3");
+    expect(rankText(rows[0])).toBe("🥇 1");
+    expect(rankText(rows[1])).toBe("🥈 2");
+    expect(rankText(rows[2])).toBe("🥉 3");
 
     // Regular ranks including 2-digit and 3-digit
     expect(rows[3].querySelector(".col-rank").textContent.trim()).toBe("4");
@@ -532,5 +540,14 @@ describe("SeasonSummaryComponent", () => {
 
     expect(window.getComputedStyle(headerContainer).paddingRight).toBe("0px");
     expect(window.getComputedStyle(bodyContainer).paddingRight).toBe("0px");
+
+    const headers = Array.from(
+      fixture.nativeElement.querySelectorAll(".standings-table th"),
+    ) as HTMLElement[];
+    expect(headers.length).toBe(4);
+    const rankStyle = window.getComputedStyle(headers[0]);
+    const driverStyle = window.getComputedStyle(headers[1]);
+    expect(driverStyle.fontSize).toBe(rankStyle.fontSize);
+    expect(driverStyle.fontWeight).toBe(rankStyle.fontWeight);
   });
 });

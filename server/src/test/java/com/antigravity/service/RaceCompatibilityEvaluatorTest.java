@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import com.antigravity.handlers.DatabaseHandlerUtils;
+import com.antigravity.models.AudioConfig;
 import com.antigravity.models.OverallScoring;
 import com.antigravity.models.Race;
 import com.antigravity.models.RaceCompatibility;
@@ -371,5 +372,20 @@ public class RaceCompatibilityEvaluatorTest {
     assertTrue(copied.isCarsStayInLanes());
     assertTrue(copied.isPractice());
     assertEquals(3, copied.getStepUp());
+  }
+
+  @Test
+  public void testRaceWithDriverAudioOverridesIsCompatible() throws Exception {
+    Race race =
+        new Race.Builder()
+            .withName("Overrides GP")
+            .withDriverAudioOverrides(
+                Collections.singletonMap("lap", new AudioConfig("tts", "", "Nice lap")))
+            .build();
+    String rawJson = objectMapper.writeValueAsString(race);
+
+    RaceCompatibility compat = evaluator.evaluate(race, rawJson);
+    assertEquals(Status.COMPATIBLE, compat.getStatus());
+    assertTrue(compat.getIgnoredFeatures().isEmpty());
   }
 }

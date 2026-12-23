@@ -1,5 +1,5 @@
 import { ChangeDetectorRef } from "@angular/core";
-import { EditorTab } from "@app/components/shared/editor-tabs/editor-tabs.component";
+import { EditorTab } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { DataService } from "@app/data.service";
 import {
   ArduinoConfig,

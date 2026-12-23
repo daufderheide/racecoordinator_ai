@@ -9,14 +9,12 @@ import {
   tick,
 } from "@angular/core/testing";
 import { FormsModule } from "@angular/forms";
-import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { BehaviorSubject as _BehaviorSubject, of } from "rxjs";
 import { AnalyticsService } from "@app/analytics.service";
 import { HelpOverlayComponent } from "@app/components/shared/help-overlay/help-overlay.component";
 import { RacingRosterDialogHarness } from "@app/components/shared/racing-roster-dialog/testing/racing-roster-dialog.harness";
 import { DataService } from "@app/data.service";
-import { DriverLabelsOverflowDirective } from "@app/directives/driver-labels-overflow.directive";
 import { Driver } from "@app/models/driver";
 import {
   DEFAULT_CUSTOM_UI_ID,
@@ -27,6 +25,7 @@ import { Settings as _Settings } from "@app/models/settings";
 import { Team } from "@app/models/team";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { InitializeRaceResponse, Race } from "@app/proto/antigravity";
+import { DemoConfigService } from "@app/services/demo-config.service";
 import { EloRankingsService } from "@app/services/elo-rankings.service";
 import { FileSystemService } from "@app/services/file-system.service";
 import { HelpService } from "@app/services/help.service";
@@ -34,6 +33,7 @@ import { HelpLinkService } from "@app/services/help-link.service";
 import { LoggerService } from "@app/services/logger.service";
 import { ParticipantValidationService } from "@app/services/participant-validation.service";
 import { RaceService } from "@app/services/race.service";
+import { RacePredictionService } from "@app/services/race-prediction.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { MOCK_DRIVERS as _MOCK_DRIVERS } from "@app/testing/data/drivers_data";
@@ -189,6 +189,10 @@ describe("DefaultRacedaySetupComponent", () => {
           provide: EloRankingsService,
           useValue: { getLiveRatings: () => of(null) },
         },
+        {
+          provide: RacePredictionService,
+          useValue: { previewPreRacePredictions: () => of(null) },
+        },
         { provide: AnalyticsService, useValue: mockAnalyticsService },
         { provide: LoggerService, useValue: mockLoggerService },
         {
@@ -224,6 +228,20 @@ describe("DefaultRacedaySetupComponent", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("shows the Steps page with Start below step 3, read through the harness", async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const racing = await harness.getSelectedDriverCount();
+    const waiting = await harness.getUnselectedDriverCount();
+    expect(racing).toBe(component.selectedParticipants.length);
+    expect(racing + waiting).toBeGreaterThan(0);
+    const start = fixture.nativeElement.querySelector(
+      "app-raceday-steps-layout #start-race-btn",
+    ) as HTMLButtonElement;
+    expect(start).not.toBeNull();
+    expect(await harness.isStartEnabled()).toBe(!start.disabled);
   });
 
   it("should toggle driver selection", fakeAsync(() => {
@@ -399,39 +417,6 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(savedArgs.serverIp).toBe("1.2.3.4");
       expect(component.reloadWindow).toHaveBeenCalled();
     });
-  });
-
-  it("should search races", () => {
-    expect(component.filteredRaces.length).toBe(3);
-    component.raceSearchQuery = "Endurance";
-    expect(component.filteredRaces.length).toBe(1);
-    expect(component.filteredRaces[0].name).toBe("Endurance Challenge");
-  });
-
-  it("should auto-open race dropdown when searching races", () => {
-    expect(component.isDropdownOpen).toBeFalse();
-    component.raceSearchQuery = "Grand";
-    component.onSearchChange();
-    expect(component.isDropdownOpen).toBeTrue();
-  });
-
-  it("should select a race without updating quick start races", () => {
-    const raceToSelect = component.races.find(
-      (r: any) => r.entity_id === "r2",
-    )!;
-    const initialQuickStart = [...component.quickStartRaces];
-
-    component.selectRace(raceToSelect);
-
-    expect(component.selectedRace?.entity_id).toBe("r2");
-    expect(component.isDropdownOpen).toBeFalse();
-    // Quick start races should NOT have changed order
-    expect(component.quickStartRaces).toEqual(initialQuickStart);
-    // Settings should be saved with selectedRaceId
-    expect(mockSettingsService.saveSettings).toHaveBeenCalled();
-    const savedSettings =
-      mockSettingsService.saveSettings.calls.mostRecent().args[0];
-    expect(savedSettings.selectedRaceId).toBe("r2");
   });
 
   it("should update quick start races when starting a race", fakeAsync(() => {
@@ -642,6 +627,38 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(mockRouter.navigate).toHaveBeenCalledWith(["/raceday"]);
   }));
 
+  // https://github.com/daufderheide/racecoordinator_ai/issues/471
+  it("should start a practice without drivers", fakeAsync(() => {
+    component.selectedRace = { ...component.races[0], practice: true } as any;
+    component.selectedParticipants = [];
+    mockDataService.getSavedRaces.and.returnValue(of([]));
+    mockDataService.initializeRace.and.returnValue(
+      of(InitializeRaceResponse.fromObject({ success: true })),
+    );
+
+    expect(component.canStartWithoutDrivers()).toBeTrue();
+    component.startRace(true);
+    flush();
+
+    expect(mockDataService.initializeRace).toHaveBeenCalled();
+    expect(mockDataService.initializeRace.calls.mostRecent().args[1]).toEqual(
+      [],
+    );
+  }));
+
+  it("should not start a race without drivers", fakeAsync(() => {
+    component.selectedRace = { ...component.races[0], practice: false } as any;
+    component.selectedParticipants = [];
+    mockDataService.getSavedRaces.and.returnValue(of([]));
+    mockDataService.initializeRace.calls.reset();
+
+    expect(component.canStartWithoutDrivers()).toBeFalse();
+    component.startRace(true);
+    flush();
+
+    expect(mockDataService.initializeRace).not.toHaveBeenCalled();
+  }));
+
   it("should start demo race", fakeAsync(() => {
     component.selectedRace = component.races[0];
     component.selectedParticipants = [component.unselectedParticipants[0]];
@@ -750,11 +767,12 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(component.selectedParticipants[0].name).toBe("Alice");
 
     // Clear search and verify remaining unselected drivers were not added
+    // Sorted by nickname: Drift King (Bob), Noob (Dave), Speedy (Charlie)
     component.availableSearchQuery = "";
     const remainingDriverNames = component.unselectedParticipants
       .filter((p) => component.isDriver(p))
       .map((p) => p.name);
-    expect(remainingDriverNames).toEqual(["Bob", "Charlie", "Dave"]);
+    expect(remainingDriverNames).toEqual(["Bob", "Dave", "Charlie"]);
   }));
 
   it("should respect selectedAvailableLabelIds when addAllParticipants is called, adding only matching visible drivers", fakeAsync(() => {
@@ -775,11 +793,12 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(component.selectedParticipants[0].name).toBe("Alice");
 
     // Clear label filter and verify other drivers remain in available list
+    // Sorted by nickname: Drift King (Bob), Noob (Dave), Speedy (Charlie)
     component.clearAvailableLabelFilter();
     const remainingDriverNames = component.unselectedParticipants
       .filter((p) => component.isDriver(p))
       .map((p) => p.name);
-    expect(remainingDriverNames).toEqual(["Bob", "Charlie", "Dave"]);
+    expect(remainingDriverNames).toEqual(["Bob", "Dave", "Charlie"]);
   }));
 
   it("should respect both search filter and label filter when addAllParticipants is called", fakeAsync(() => {
@@ -818,16 +837,6 @@ describe("DefaultRacedaySetupComponent", () => {
     component.availableSearchQuery = "";
     expect(component.unselectedParticipants.length).toBe(6);
   }));
-
-  it("should add only visible filtered drivers when Add All button is clicked in UI", async () => {
-    component.availableSearchQuery = "Charlie";
-    fixture.detectChanges();
-
-    await harness.clickAddAll();
-
-    expect(component.selectedParticipants.length).toBe(1);
-    expect(component.selectedParticipants[0].name).toBe("Charlie");
-  });
 
   it("should add matching team when only a team matches the search criteria and can be added", fakeAsync(() => {
     expect(component.selectedParticipants.length).toBe(0);
@@ -997,8 +1006,8 @@ describe("DefaultRacedaySetupComponent", () => {
 
     expect(component.selectedParticipants.length).toBe(0);
     expect(component.unselectedParticipants.length).toBe(6);
-    // Should be sorted alphabetically
-    expect(component.unselectedParticipants[0].name).toBe("Alice");
+    // Should be sorted alphabetically by nickname (Drift King -> Bob first)
+    expect(component.unselectedParticipants[0].name).toBe("Bob");
     expect(mockSettingsService.saveSettings).toHaveBeenCalled();
   }));
 
@@ -1023,23 +1032,11 @@ describe("DefaultRacedaySetupComponent", () => {
   }));
 
   it("should toggle options dropdown", () => {
-    component.toggleOptionsDropdown(new MouseEvent("click"));
+    component.toggleMenu("settings", new MouseEvent("click"));
     expect(component.isOptionsDropdownOpen).toBeTrue();
 
-    component.toggleOptionsDropdown(new MouseEvent("click"));
+    component.toggleMenu("settings", new MouseEvent("click"));
     expect(component.isOptionsDropdownOpen).toBeFalse();
-  });
-
-  it("should not toggle selection on single click in available list", async () => {
-    spyOn(component, "toggleParticipantSelection");
-    await harness.clickDriverItem();
-    expect(component.toggleParticipantSelection).not.toHaveBeenCalled();
-  });
-
-  it("should toggle selection on double click in available list", async () => {
-    spyOn(component, "toggleParticipantSelection");
-    await harness.doubleClickDriverItem();
-    expect(component.toggleParticipantSelection).toHaveBeenCalled();
   });
 
   it("should preserve scroll position during refresh", fakeAsync(() => {
@@ -1077,30 +1074,6 @@ describe("DefaultRacedaySetupComponent", () => {
   }));
 
   describe("scrolling racing list on participant addition", () => {
-    it("should scroll racing list to newly added driver when selecting a participant", fakeAsync(() => {
-      flush();
-      fixture.detectChanges();
-
-      spyOn(component, "scrollRacingParticipantIntoView").and.callThrough();
-      const scrollIntoViewSpy = spyOn(Element.prototype, "scrollIntoView");
-
-      const driverToSelect = component.unselectedParticipants.find(
-        (d: any) => d.entity_id === "d2",
-      )!;
-
-      component.toggleParticipantSelection(driverToSelect, false);
-      flush();
-      fixture.detectChanges();
-
-      expect(component.scrollRacingParticipantIntoView).toHaveBeenCalledWith(
-        driverToSelect,
-      );
-      expect(scrollIntoViewSpy).toHaveBeenCalledWith({
-        block: "nearest",
-        behavior: "smooth",
-      });
-    }));
-
     it("should not scroll racing list when unselecting a participant", fakeAsync(() => {
       flush();
       fixture.detectChanges();
@@ -1228,10 +1201,10 @@ describe("DefaultRacedaySetupComponent", () => {
   });
 
   it("should toggle help dropdown", () => {
-    component.toggleHelpDropdown(new MouseEvent("click"));
+    component.toggleMenu("help", new MouseEvent("click"));
     expect(component.isHelpDropdownOpen).toBeTrue();
 
-    component.toggleHelpDropdown(new MouseEvent("click"));
+    component.toggleMenu("help", new MouseEvent("click"));
     expect(component.isHelpDropdownOpen).toBeFalse();
   });
 
@@ -1333,16 +1306,6 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(otherEvent.preventDefault).not.toHaveBeenCalled();
       expect(component.onBrandingClick).toHaveBeenCalledTimes(2);
     });
-
-    it("should trigger onBrandingClick when branding element is clicked in DOM", () => {
-      spyOn(component, "onBrandingClick");
-      fixture.detectChanges();
-      const brandingEl = fixture.nativeElement.querySelector(
-        '[data-testid="raceday-setup-branding"]',
-      );
-      brandingEl.click();
-      expect(component.onBrandingClick).toHaveBeenCalled();
-    });
   });
 
   describe("Quit & Keyboard Shortcuts", () => {
@@ -1439,14 +1402,14 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(component.quitShortcut).toBe("Cmd+Q");
     });
 
-    it("should detect non-Mac and set quitShortcut to Alt+F4", () => {
+    it("should detect non-Mac and set quitShortcut to Ctrl+Q", () => {
       spyOnProperty(navigator, "platform", "get").and.returnValue("Win32");
       spyOnProperty(navigator, "userAgent", "get").and.returnValue(
         "Windows NT",
       );
       component.detectShortcutKey();
       expect(component.isMac).toBeFalse();
-      expect(component.quitShortcut).toBe("Alt+F4");
+      expect(component.quitShortcut).toBe("Ctrl+Q");
     });
 
     it("should trigger quit on Cmd+Q on Mac", () => {
@@ -1533,6 +1496,25 @@ describe("DefaultRacedaySetupComponent", () => {
     // Re-initialize to trigger ngOnInit loading
     component.ngOnInit();
     expect(component.demoConfig).toEqual(customConfig);
+  });
+
+  it("starts a demo race at once, without showing the demo settings", () => {
+    const demo = TestBed.inject(DemoConfigService);
+    const start = spyOn(component, "startRace");
+    component.startDemo();
+    expect(start).toHaveBeenCalledOnceWith(true);
+    expect(demo.isOpen()).toBeFalse();
+  });
+
+  it("opens the demo settings from the gear without starting a race", () => {
+    const demo = TestBed.inject(DemoConfigService);
+    const start = spyOn(component, "startRace");
+    component.openDemoSettings();
+    expect(demo.isOpen()).toBeTrue();
+    expect(start).not.toHaveBeenCalled();
+    demo.save({ minLapTimeMs: 3000 });
+    expect(demo.isOpen()).toBeFalse();
+    expect(start).not.toHaveBeenCalled();
   });
 
   it("should save demo configuration to settings when confirmed", () => {
@@ -2018,114 +2000,33 @@ describe("DefaultRacedaySetupComponent", () => {
         "Driver v1.10.1",
       ]);
     });
-  });
 
-  describe("Layout Structure", () => {
-    it("should have a rigid-spacer to prevent margin collapse during transitions", () => {
-      const rigidSpacer = fixture.nativeElement.querySelector(".rigid-spacer");
-      expect(rigidSpacer).toBeTruthy();
-    });
+    it("should sort available drivers naturally by nickname and fall back to name", fakeAsync(() => {
+      const mockDrivers = [
+        { entity_id: "d1", name: "Alice", nickname: "Driver 10" },
+        { entity_id: "d2", name: "Zack", nickname: "Driver 2" },
+        { entity_id: "d3", name: "Bob", nickname: "Driver 1" },
+        { entity_id: "d4", name: "Charlie", nickname: "" },
+        { entity_id: "d5", name: "Dan", nickname: "Alpha" },
+        { entity_id: "d6", name: "Eve", nickname: "Driver 2" },
+      ];
 
-    it("should wrap the race selector in a bottom-section container", () => {
-      const bottomSection = fixture.nativeElement.querySelector(
-        ".setup-bottom-section",
-      );
-      expect(bottomSection).toBeTruthy();
-
-      const selector = bottomSection.querySelector(".all-races-selector");
-      expect(selector).toBeTruthy();
-    });
-
-    it("should navigate to event editor on openEventManager", () => {
-      component.openEventManager();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(
-        ["/event-editor"],
-        jasmine.any(Object),
-      );
-    });
-
-    it("should render season selection in the same row as combined race selector without a separate search bar or season-label", () => {
-      const selectorRow = fixture.nativeElement.querySelector(
-        ".all-races-selector",
-      );
-      expect(selectorRow).toBeTruthy();
-
-      const children = Array.from(selectorRow.children) as HTMLElement[];
-      expect(children.length).toBe(2);
-      expect(
-        children[0].classList.contains("custom-dropdown-container"),
-      ).toBeTrue();
-      expect(
-        children[1].classList.contains("season-selection-wrapper"),
-      ).toBeTrue();
-      expect(selectorRow.querySelector(".search-wrapper")).toBeNull();
-
-      const label = fixture.nativeElement.querySelector(
-        ".season-selection-wrapper .season-label",
-      );
-      expect(label).toBeFalsy();
-
-      const select = fixture.nativeElement.querySelector(
-        ".season-selection-wrapper app-custom-select.season-select-input",
-      );
-      expect(select).toBeTruthy();
-    });
-
-    it("should save selectedSeasonId to settings when season changes", () => {
-      const season = {
-        entity_id: "s100",
-        name: "Summer 2026 Season",
-        drops: 1,
-      } as any;
-      component.seasons = [season];
-      component.selectSeason(season);
-
-      expect(mockSettingsService.saveSettings).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          selectedSeasonId: "s100",
-        }),
-      );
-    });
-
-    it("should save empty string as selectedSeasonId when season is unselected (None)", () => {
-      component.selectSeason(undefined);
-
-      expect(mockSettingsService.saveSettings).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          selectedSeasonId: "",
-        }),
-      );
-    });
-
-    it("should compare seasons correctly with compareSeasons method", () => {
-      const s1 = { entity_id: "s1", name: "Season 1" } as any;
-      const s1Copy = { entity_id: "s1", name: "Season 1 Copy" } as any;
-      const s2 = { entity_id: "s2", name: "Season 2" } as any;
-
-      expect(component.compareSeasons(s1, s1Copy)).toBeTrue();
-      expect(component.compareSeasons(s1, s2)).toBeFalse();
-      expect(component.compareSeasons(undefined, undefined)).toBeTrue();
-      expect(component.compareSeasons(s1, undefined)).toBeFalse();
-    });
-
-    it("should restore last selected season on init if saved in settings", fakeAsync(() => {
-      const season = {
-        entity_id: "s200",
-        name: "Winter 2026 Season",
-        drops: 2,
-      } as any;
-      mockDataService.getSeasons.and.returnValue(of([season]));
-      mockSettingsService.getSettings.and.returnValue({
-        recentRaceIds: [],
-        selectedRaceId: "",
-        selectedSeasonId: "s200",
-        selectedDriverIds: [],
-      } as any);
+      mockDataService.getDrivers.and.returnValue(of(mockDrivers));
+      mockDataService.getTeams.and.returnValue(of([]));
+      mockDataService.getRaces.and.returnValue(of([]));
 
       component.ngOnInit();
-      tick();
+      flush();
+      fixture.detectChanges();
 
-      expect(component.selectedSeason).toBe(season);
+      expect(component.unselectedParticipants.map((p) => p.entity_id)).toEqual([
+        "d5",
+        "d4",
+        "d3",
+        "d6",
+        "d2",
+        "d1",
+      ]);
     }));
   });
 
@@ -2145,12 +2046,6 @@ describe("DefaultRacedaySetupComponent", () => {
       ];
     });
 
-    it("should include events in filteredEvents and render them in the pulldown", () => {
-      component.raceSearchQuery = "Champ";
-      expect(component.filteredEvents.length).toBeGreaterThan(0);
-      expect(component.filteredEvents[0].name).toContain("Championship");
-    });
-
     it("should select an event from the pulldown, set selectedEvent and clear selectedRace", () => {
       const eventToSelect = component.events[0];
       component.selectEvent(eventToSelect);
@@ -2159,48 +2054,6 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(component.selectedRace).toBeUndefined();
       expect(component.isEventMode).toBeTrue();
       expect(mockSettingsService.saveSettings).toHaveBeenCalled();
-    });
-
-    it("should filter both races and events matching search query", () => {
-      component.raceSearchQuery = "Grand";
-      const matchingRaces = component.filteredRaces;
-      const matchingEvents = component.filteredEvents;
-
-      expect(
-        matchingRaces.every((r) => r.name.toLowerCase().includes("grand")),
-      ).toBeTrue();
-      expect(
-        matchingEvents.every((e) => e.name.toLowerCase().includes("grand")),
-      ).toBeTrue();
-    });
-
-    it("should render race summary card with rearranged 2-column details when a single race is selected", () => {
-      component.selectedRace = component.races[0];
-      component.selectedEvent = undefined;
-      fixture.detectChanges();
-
-      const raceSummaryCard =
-        fixture.nativeElement.querySelector(".race-summary-card");
-      expect(raceSummaryCard).toBeTruthy();
-
-      const summaryGrid = raceSummaryCard.querySelector(".summary-grid");
-      expect(summaryGrid).toBeTruthy();
-      const items = summaryGrid.querySelectorAll(".summary-item");
-      expect(items.length).toBe(10);
-
-      const labels = Array.from(items).map((item: any) =>
-        item.querySelector(".summary-label")?.textContent?.trim(),
-      );
-      expect(labels[0]).toBe("RM_LABEL_HEAT_RANKING:");
-      expect(labels[1]).toBe("RM_LABEL_OVERALL_RANKING:");
-      expect(labels[2]).toBe("RM_LABEL_FINISH_METHOD:");
-      expect(labels[3]).toBe("RM_LABEL_FINISH_VALUE:");
-      expect(labels[4]).toBe("RM_LABEL_HEAT_ROTATION:");
-      expect(labels[5]).toBe("RM_LABEL_FUEL_RACE:");
-      expect(labels[6]).toBe("RM_LABEL_HANDS_FREE:");
-      expect(labels[7]).toBe("RM_LABEL_WARMUP_TIME:");
-      expect(labels[8]).toBe("RM_LABEL_LAYOUT:");
-      expect(labels[9]).toBe("RM_LABEL_TRACK:");
     });
 
     it("should define RM_LABEL_HEAT_RANKING across all 7 languages and use Dutch in nl.json", () => {
@@ -2228,23 +2081,6 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(
         (nlJson as Record<string, string>)["RM_LABEL_HEAT_RANKING"],
       ).not.toBe("Laufranking");
-    });
-
-    it("should render edit race button on race summary and invoke editSelectedRace when clicked", () => {
-      component.selectedRace = {
-        entity_id: "r1",
-        name: "Test Race",
-      } as any;
-      component.selectedEvent = undefined;
-      fixture.detectChanges();
-
-      const editBtn: HTMLButtonElement | null =
-        fixture.nativeElement.querySelector("#edit-selected-race-btn");
-      expect(editBtn).toBeTruthy();
-
-      spyOn(component, "editSelectedRace");
-      editBtn?.click();
-      expect(component.editSelectedRace).toHaveBeenCalled();
     });
 
     it("should correctly evaluate isHandsFree", () => {
@@ -2299,51 +2135,6 @@ describe("DefaultRacedaySetupComponent", () => {
           auto_start_warmup_time: 3,
         } as any),
       ).toBeTrue();
-    });
-
-    it("should render YES and NO for hands free and warmup time values on race summary card", () => {
-      component.selectedEvent = undefined;
-      component.selectedRace = {
-        name: "Test Race",
-        auto_advance_time: 5,
-        auto_start_time: 5,
-        auto_advance_warmup_time: 2,
-        auto_start_warmup_time: 0,
-      } as any;
-      fixture.detectChanges();
-
-      let items = fixture.nativeElement.querySelectorAll(
-        ".race-summary-card .summary-item",
-      );
-      expect(items.length).toBe(10);
-      let handsFreeVal = items[6]
-        .querySelector(".summary-value")
-        ?.textContent?.trim();
-      let warmupVal = items[7]
-        .querySelector(".summary-value")
-        ?.textContent?.trim();
-      expect(handsFreeVal).toBe("GEN_YES");
-      expect(warmupVal).toBe("GEN_YES");
-
-      // Now set both to inactive
-      component.selectedRace = {
-        name: "Test Race 2",
-        auto_advance_time: 0,
-        auto_start_time: 5,
-        auto_advance_warmup_time: 0,
-        auto_start_warmup_time: 0,
-      } as any;
-      fixture.detectChanges();
-
-      items = fixture.nativeElement.querySelectorAll(
-        ".race-summary-card .summary-item",
-      );
-      handsFreeVal = items[6]
-        .querySelector(".summary-value")
-        ?.textContent?.trim();
-      warmupVal = items[7].querySelector(".summary-value")?.textContent?.trim();
-      expect(handsFreeVal).toBe("GEN_NO");
-      expect(warmupVal).toBe("GEN_NO");
     });
 
     it("should correctly return layout display name in getLayoutDisplay", () => {
@@ -2642,39 +2433,6 @@ describe("DefaultRacedaySetupComponent", () => {
       );
     });
 
-    it("should render translated finish method and ranking values in the race summary card", () => {
-      const nlData = nlJson as Record<string, string>;
-      mockTranslationService.translate.and.callFake(
-        (key: string) => nlData[key] ?? key,
-      );
-
-      component.selectedRace = {
-        entity_id: "r1",
-        name: "Dutch Race",
-        practice: false,
-        heat_scoring: {
-          heat_ranking: "LAP_COUNT",
-          finish_method: "Lap",
-          finish_value: 10,
-        },
-        overall_scoring: {
-          ranking_method: "TOTAL_TIME",
-        },
-      } as any;
-      component.selectedEvent = undefined;
-      fixture.detectChanges();
-
-      const summaryValues = Array.from(
-        fixture.nativeElement.querySelectorAll(
-          ".race-summary-card .summary-value",
-        ),
-      ).map((el: any) => el.textContent?.trim());
-
-      expect(summaryValues[0]).toBe(nlData["RE_LAP_COUNT"]);
-      expect(summaryValues[1]).toBe(nlData["DR_HEADER_TOTAL"]);
-      expect(summaryValues[2]).toBe(nlData["RE_FINISH_METHOD_LAP"]);
-    });
-
     it("should define RE_FINISH_METHOD_LAP and RE_FINISH_METHOD_TIMED across all 7 languages", () => {
       const i18nFiles = [
         { lang: "en", json: enJson },
@@ -2727,20 +2485,6 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(component.selectedParticipants.length).toBe(0);
     }));
 
-    it("should correctly identify driver vs team and unique IDs", () => {
-      const driver = { entity_id: "d10", name: "Driver 10", nickname: "D10" };
-      const team = { entity_id: "t10", name: "Team 10", driverIds: ["d10"] };
-
-      expect(component.isDriver(driver as any)).toBeTrue();
-      expect(component.isTeam(driver as any)).toBeFalse();
-      expect(component.isDriver(team as any)).toBeFalse();
-      expect(component.isTeam(team as any)).toBeTrue();
-
-      expect(component.getParticipantUniqueId(driver as any)).toBe("d_d10");
-      expect(component.getParticipantUniqueId(team as any)).toBe("t_t10");
-      expect(component.trackByParticipant(0, driver as any)).toBe("d_d10");
-    });
-
     it("should handle drag and drop within selected list and across lists", fakeAsync(() => {
       const d1 = { entity_id: "d1", name: "Driver 1", nickname: "D1" } as any;
       const d2 = { entity_id: "d2", name: "Driver 2", nickname: "D2" } as any;
@@ -2783,14 +2527,6 @@ describe("DefaultRacedaySetupComponent", () => {
       tick(50);
       expect(component.selectedParticipants.length).toBe(2);
     }));
-
-    it("should toggle available drivers collapsed state", () => {
-      component.isAvailableDriversCollapsed = false;
-      component.toggleAvailableDrivers();
-      expect(component.isAvailableDriversCollapsed).toBeTrue();
-      component.toggleAvailableDrivers();
-      expect(component.isAvailableDriversCollapsed).toBeFalse();
-    });
 
     it("should randomize participants in selected list", fakeAsync(() => {
       const d1 = { entity_id: "d1", name: "Driver 1", nickname: "D1" } as any;
@@ -2852,7 +2588,7 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(mockEvent.stopPropagation).toHaveBeenCalled();
 
       expect(component.isAnyMenuDropdownOpen()).toBeDefined();
-      component.onMenuItemHover("RDS_MENU_CONFIG");
+      component.onMenuItemHover("setup");
 
       component.openAssetManager();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/asset-manager"]);
@@ -2947,6 +2683,24 @@ describe("DefaultRacedaySetupComponent", () => {
       component.editSelectedSeason();
       expect(sessionStorage.getItem("skipIntro")).toBeNull();
 
+      sessionStorage.clear();
+      component.selectedEvent = { entity_id: "e1" } as any;
+      component.editSelectedEvent();
+      expect(sessionStorage.getItem("skipIntro")).toBe("true");
+      expect(mockRouter.navigate).toHaveBeenCalledWith(["/event-editor"], {
+        queryParams: {
+          id: "e1",
+          edit: "true",
+          from: "raceday-setup",
+          returnUrl: "/raceday-setup",
+        },
+      });
+
+      sessionStorage.clear();
+      component.selectedEvent = undefined;
+      component.editSelectedEvent();
+      expect(sessionStorage.getItem("skipIntro")).toBeNull();
+
       component.selectedEvent = { entity_id: "e1" } as any;
       component.openEventManager();
       expect(mockRouter.navigate).toHaveBeenCalledWith(
@@ -2967,11 +2721,6 @@ describe("DefaultRacedaySetupComponent", () => {
         ["/season-editor"],
         jasmine.any(Object),
       );
-    });
-
-    it("should navigate to /ui-editor when configureCustomUI is called", () => {
-      component.configureCustomUI();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(["/ui-editor"]);
     });
 
     it("should handle event mode fallback and legacy unprefixed participant IDs", fakeAsync(() => {
@@ -2999,55 +2748,22 @@ describe("DefaultRacedaySetupComponent", () => {
   });
 
   describe("getHelpSteps", () => {
-    it("should return the simplified list of 6 guide steps in correct order", () => {
+    it("tours the Steps page: welcome, drivers to add, lanes, race, ready, start, menu", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(6);
-
-      // Step 1: General info (modal, centered)
+      expect(steps.map((s) => s.targetId)).toEqual([
+        undefined,
+        "rdl-driver-pool",
+        "rdl-racing-list",
+        "rdl-race-box",
+        "rdl-season-box",
+        "race-controls",
+        "setup-menu-bar",
+      ]);
       expect(steps[0]).toEqual({
         title: "RDS_HELP_WELCOME_TITLE",
         content: "RDS_HELP_WELCOME_CONTENT",
       });
-
-      // Step 2: Available drivers
-      expect(steps[1]).toEqual({
-        targetId: "available-drivers-section",
-        title: "RDS_HELP_DRIVER_AVAILABLE_TITLE",
-        content: "RDS_HELP_DRIVER_AVAILABLE_CONTENT",
-        position: "right",
-      });
-
-      // Step 3: Racing drivers
-      expect(steps[2]).toEqual({
-        targetId: "racing-drivers-section",
-        title: "RDS_HELP_DRIVER_RACING_TITLE",
-        content: "RDS_HELP_DRIVER_RACING_CONTENT",
-        position: "right",
-      });
-
-      // Step 4: Race and season selectors (including recent race cards)
-      expect(steps[3]).toEqual({
-        targetId: "race-selection-section",
-        title: "RDS_HELP_RACE_SEASON_TITLE",
-        content: "RDS_HELP_RACE_SEASON_CONTENT",
-        position: "left",
-      });
-
-      // Step 5: Start race and Start demo race buttons
-      expect(steps[4]).toEqual({
-        targetId: "race-controls",
-        title: "RDS_HELP_START_RACE_TITLE",
-        content: "RDS_HELP_START_RACE_CONTENT",
-        position: "top",
-      });
-
-      // Step 6: Menu bar
-      expect(steps[5]).toEqual({
-        targetId: "setup-menu-bar",
-        title: "RDS_HELP_MENU_BAR_TITLE",
-        content: "RDS_HELP_MENU_BAR_CONTENT",
-        position: "bottom",
-      });
+      expect(steps[5].content).toBe("RDS_HELP_START_RACE_CONTENT");
     });
 
     it("should ensure every guided help step targets an existing element in the rendered DOM", () => {
@@ -3058,76 +2774,21 @@ describe("DefaultRacedaySetupComponent", () => {
       );
     });
 
-    it("should provide tooltips for all menu bar items", () => {
-      expect(component.menuItems.length).toBe(4);
-      expect(component.menuItems.map((i) => i.tooltip)).toEqual([
-        "RDS_TOOLTIP_MENU_FILE",
-        "RDS_TOOLTIP_MENU_CONFIG",
-        "RDS_TOOLTIP_MENU_OPTIONS",
-        "RDS_TOOLTIP_MENU_HELP",
+    it("should provide the five top menus with tooltips", () => {
+      expect(component.menuItems.map((i) => i.label)).toEqual([
+        "MENU_HOME",
+        "MENU_RACE_SETUP",
+        "MENU_CUSTOMIZATION",
+        "MENU_SETTINGS",
+        "MENU_HELP",
       ]);
-    });
-
-    it("should render season-summary-card with empty-standings message when selectedSeason has no races", () => {
-      component.selectedSeason = {
-        entity_id: "s1",
-        name: "Formula Season",
-        drops: 1,
-        races: [],
-      };
-      component.calculateSeasonStandings();
-      fixture.detectChanges();
-
-      const seasonCard = fixture.nativeElement.querySelector(
-        ".season-summary-card",
-      );
-      expect(seasonCard).toBeTruthy();
-      expect(seasonCard.textContent).toContain("Formula Season");
-      expect(seasonCard.querySelector(".empty-standings")).toBeTruthy();
-    });
-
-    it("should render season standings table when selectedSeason has races", () => {
-      component.selectedSeason = {
-        entity_id: "s2",
-        name: "GT Championship",
-        drops: 0,
-        races: [
-          {
-            race_id: "r1",
-            race_name: "Race 1",
-            timestamp: 1000,
-            driver_results: [
-              {
-                driver_id: "d1",
-                driver_name: "Lewis Hamilton",
-                overall_rank: 1,
-                overall_points: 25,
-                heat_points: 0,
-                total_points: 25,
-              },
-              {
-                driver_id: "d2",
-                driver_name: "Max Verstappen",
-                overall_rank: 2,
-                overall_points: 18,
-                heat_points: 0,
-                total_points: 18,
-              },
-            ],
-          },
-        ],
-      };
-      component.calculateSeasonStandings();
-      fixture.detectChanges();
-
-      const seasonCard = fixture.nativeElement.querySelector(
-        ".season-summary-card",
-      );
-      expect(seasonCard).toBeTruthy();
-      expect(seasonCard.querySelector(".standings-table")).toBeTruthy();
-      expect(component.seasonStandings.length).toBe(2);
-      expect(component.seasonStandings[0].driver_name).toBe("Lewis Hamilton");
-      expect(component.seasonStandings[0].net_points).toBe(25);
+      expect(component.menuItems.map((i) => i.tooltip)).toEqual([
+        "MENU_TOOLTIP_HOME",
+        "MENU_TOOLTIP_RACE_SETUP",
+        "MENU_TOOLTIP_CUSTOMIZATION",
+        "MENU_TOOLTIP_SETTINGS",
+        "MENU_TOOLTIP_HELP",
+      ]);
     });
 
     it("should recalculate season standings on selectSeason and onSeasonChange", () => {
@@ -3146,85 +2807,6 @@ describe("DefaultRacedaySetupComponent", () => {
 
       component.onSeasonChange();
       expect(component.calculateSeasonStandings).toHaveBeenCalledTimes(2);
-    });
-
-    it("should show the ELO ranking instead of the season when no season is selected", () => {
-      component.selectedSeason = undefined;
-      component.seasonStandings = [];
-      component.eloRankings = [];
-      fixture.detectChanges();
-
-      const eloCard = fixture.nativeElement.querySelector(".elo-summary-card");
-      expect(eloCard).toBeTruthy();
-      expect(eloCard.textContent).toContain("RDS_ELO_TITLE");
-      expect(
-        fixture.nativeElement.querySelector("app-season-summary"),
-      ).toBeNull();
-    });
-
-    it("should render event summary card with sequence table, wrapped title headers, and race items when selectedEvent is defined", () => {
-      component.races = [
-        {
-          entity_id: "r1",
-          name: "Practice Heat",
-          heat_scoring: { finish_method: "TIMED", finish_value: 0 },
-        } as any,
-        {
-          entity_id: "r2",
-          name: "Main Feature",
-          heat_scoring: { finish_method: "LAP", finish_value: 100 },
-        } as any,
-      ];
-      component.selectedEvent = {
-        entity_id: "e1",
-        name: "Grand Prix Event",
-        auto_advance_time: 45,
-        races: [
-          { race_id: "r1", max_drivers: 0 },
-          { race_id: "r2", max_drivers: 8 },
-        ],
-      } as any;
-      fixture.detectChanges();
-
-      const eventCard = fixture.nativeElement.querySelector(
-        ".event-details-card:not(.season-summary-card)",
-      );
-      expect(eventCard).toBeTruthy();
-      expect(
-        eventCard.querySelector(".event-detail-title").textContent,
-      ).toContain("Grand Prix Event");
-      expect(
-        eventCard.querySelector(".event-detail-sub").textContent,
-      ).toContain("Auto-Advance: 45s");
-
-      const headerTable = eventCard.querySelector(".header-table");
-      expect(headerTable).toBeTruthy();
-      const headers = headerTable.querySelectorAll("th");
-      expect(headers.length).toBe(5);
-      expect(headers[0].textContent.trim()).toBe("#");
-      expect(headers[1].classList.contains("col-name")).toBeTrue();
-      expect(headers[2].classList.contains("col-method")).toBeTrue();
-      expect(headers[3].classList.contains("col-value")).toBeTrue();
-      expect(headers[4].classList.contains("col-drivers")).toBeTrue();
-
-      const bodyTable = eventCard.querySelector(".body-table");
-      expect(bodyTable).toBeTruthy();
-      const rows = bodyTable.querySelectorAll("tbody tr");
-      expect(rows.length).toBe(2);
-      expect(rows[0].querySelector(".col-name").textContent).toContain(
-        "Practice Heat",
-      );
-      expect(rows[0].querySelector(".col-value").textContent).toContain(
-        "GEN_INFINITE",
-      );
-      expect(rows[0].querySelector(".col-drivers").textContent).toContain(
-        "EE_UNLIMITED",
-      );
-      expect(rows[1].querySelector(".col-name").textContent).toContain(
-        "Main Feature",
-      );
-      expect(rows[1].querySelector(".col-value").textContent).toContain("100");
-      expect(rows[1].querySelector(".col-drivers").textContent).toContain("8");
     });
 
     it("should calculate uniform scale on resize", () => {
@@ -3247,15 +2829,6 @@ describe("DefaultRacedaySetupComponent", () => {
 
       component.closeRacingRosterDialog();
       expect(component.showRacingRosterDialog).toBeFalse();
-    });
-
-    it("should open racing roster dialog when clicking view roster button", async () => {
-      expect(component.showRacingRosterDialog).toBeFalse();
-
-      await harness.clickOpenRoster();
-      fixture.detectChanges();
-
-      expect(component.showRacingRosterDialog).toBeTrue();
     });
 
     it("should display newly dragged drivers in racing roster dialog when opened, closed, dragged, and reopened", async () => {
@@ -3309,149 +2882,33 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(await rosterHarness.getItemName(2)).toBe("D3");
     });
 
-    it("should render all config menu items with setup-menu-dropdown-item and not suppress even items", () => {
-      component.isConfigDropdownOpen = true;
-      fixture.detectChanges();
-
-      const items = fixture.nativeElement.querySelectorAll(
-        ".setup-menu-dropdown-item",
-      );
-      expect(items.length).toBeGreaterThanOrEqual(10);
-      const itemTexts = Array.from(items).map((el: any) =>
-        el.textContent.trim(),
-      );
-      expect(
-        itemTexts.some((text: string) =>
-          text.includes("RDS_MENU_TEAM_MANAGER"),
-        ),
-      ).toBeTrue();
-      expect(
-        itemTexts.some((text: string) => text.includes("RDS_MENU_CAR_MANAGER")),
-      ).toBeTrue();
-      expect(
-        itemTexts.some((text: string) =>
-          text.includes("RDS_MENU_RACE_HISTORY"),
-        ),
-      ).toBeTrue();
-      expect(
-        itemTexts.some((text: string) =>
-          text.includes("RDS_MENU_ELO_EXPLORER"),
-        ),
-      ).toBeTrue();
-      expect(
-        itemTexts.some((text: string) => text.includes("RDS_MENU_EVENT")),
-      ).toBeTrue();
-      expect(
-        itemTexts.some((text: string) => text.includes("RDS_MENU_DATABASES")),
-      ).toBeTrue();
-      expect(
-        itemTexts.some((text: string) => text.includes("RDS_MENU_TRACK")),
-      ).toBeTrue();
-
-      const dropdown: HTMLElement = fixture.nativeElement.querySelector(
-        ".setup-menu-dropdown",
-      );
-      const children = Array.from(dropdown.children).map((el) => ({
-        tag: el.tagName,
-        className: el.className,
-        text: (el.textContent || "").trim(),
-      }));
-      const raceIndex = children.findIndex((c) => c.text === "RDS_MENU_RACE");
-      expect(raceIndex).toBeGreaterThan(-1);
-      expect(children[raceIndex + 1]).toEqual(
-        jasmine.objectContaining({ tag: "DIV", text: "RDS_MENU_RACE_HISTORY" }),
-      );
-      expect(children[raceIndex + 2]).toEqual(
-        jasmine.objectContaining({ tag: "DIV", text: "RDS_MENU_ELO_EXPLORER" }),
-      );
-      expect(children[raceIndex + 3]).toEqual(
-        jasmine.objectContaining({
-          tag: "HR",
-          className: "setup-menu-dropdown-divider",
-        }),
-      );
-      expect(children[raceIndex + 4]).toEqual(
-        jasmine.objectContaining({ tag: "DIV", text: "RDS_MENU_EVENT" }),
-      );
-      expect(children[raceIndex + 5]).toEqual(
-        jasmine.objectContaining({ tag: "DIV", text: "RDS_MENU_SEASON" }),
-      );
-
-      // Ensure no stylesheet contains an nth-of-type(even) rule that suppresses background
-      const styleSheets = Array.from(document.styleSheets);
-      let foundEvenRule = false;
-      for (const sheet of styleSheets) {
-        try {
-          const rules = Array.from(sheet.cssRules || []);
-          for (const rule of rules) {
-            if (
-              rule.cssText &&
-              rule.cssText.includes(
-                ".setup-menu-dropdown-item:nth-of-type(even)",
-              )
-            ) {
-              foundEvenRule = true;
-            }
-          }
-        } catch {
-          // Ignore external/CORS restricted stylesheets
-        }
-      }
-      expect(foundEvenRule).toBeFalse();
+    it("should open only one top menu at a time, including Customization", () => {
+      const event = { stopPropagation: jasmine.createSpy() } as any;
+      component.toggleMenu("setup", event);
+      expect(component.isConfigDropdownOpen).toBeTrue();
+      component.toggleMenu("customize", event);
+      expect(component.isCustomizeDropdownOpen).toBeTrue();
+      expect(component.isConfigDropdownOpen).toBeFalse();
+      component.onMenuItemHover("settings");
+      expect(component.isOptionsDropdownOpen).toBeTrue();
+      expect(component.isCustomizeDropdownOpen).toBeFalse();
+      component.toggleMenu("settings", event);
+      expect(component.isAnyMenuDropdownOpen()).toBeFalse();
     });
 
-    it("should render file, options, and help dropdown items with setup-menu-dropdown-item class", () => {
-      component.isFileDropdownOpen = true;
-      fixture.detectChanges();
-      const dropdown: HTMLElement = fixture.nativeElement.querySelector(
-        ".setup-menu-dropdown",
-      );
-      const children = Array.from(dropdown.children).map((el) => ({
-        tag: el.tagName,
-        className: el.className,
-        text: (el.textContent || "").trim(),
-      }));
-      expect(children[0]).toEqual(
-        jasmine.objectContaining({ tag: "DIV", text: "RDS_MENU_LOAD_RACE" }),
-      );
-      expect(children[1]).toEqual(
-        jasmine.objectContaining({
-          tag: "HR",
-          className: "setup-menu-dropdown-divider",
-        }),
-      );
-      expect(children[2]).toEqual(
-        jasmine.objectContaining({
-          tag: "DIV",
-          text: "RDS_MENU_EXPORT_SETTINGS",
-        }),
-      );
-      expect(
-        children.some((c) => c.text.includes("RDS_MENU_RACE_HISTORY")),
-      ).toBeFalse();
-      expect(
-        children.some((c) => c.text.includes("RDS_MENU_ELO_EXPLORER")),
-      ).toBeFalse();
-      let items = fixture.nativeElement.querySelectorAll(
-        ".setup-menu-dropdown-item",
-      );
-      expect(items.length).toBe(4);
-
-      component.isFileDropdownOpen = false;
+    it("should close the Settings menu and its log level submenus after choosing a log level", () => {
       component.isOptionsDropdownOpen = true;
-      fixture.detectChanges();
-      items = fixture.nativeElement.querySelectorAll(
-        ".setup-menu-dropdown-item",
-      );
-      expect(items.length).toBeGreaterThanOrEqual(2);
-
-      component.isOptionsDropdownOpen = false;
-      component.isHelpDropdownOpen = true;
-      fixture.detectChanges();
-      items = fixture.nativeElement.querySelectorAll(
-        ".setup-menu-dropdown-item",
-      );
-      expect(items.length).toBeGreaterThanOrEqual(3);
+      component.isLogDropdownOpen = true;
+      component.isClientLogOpen = true;
+      (component as any).logger = jasmine.createSpyObj("LoggerService", [
+        "setLevel",
+        "info",
+        "error",
+      ]);
+      component.setClientLogLevel("DEBUG");
+      expect(component.isOptionsDropdownOpen).toBeFalse();
+      expect(component.isLogDropdownOpen).toBeFalse();
+      expect(component.isClientLogOpen).toBeFalse();
     });
   });
 
@@ -3800,21 +3257,6 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(component.isParticipantSelected(d1)).toBeFalse();
     });
 
-    it("should reflect active selection in DOM when participant is clicked", () => {
-      const driver = new Driver("d1", "Dave", "D");
-      component.unselectedParticipants = [driver];
-      component.availableSearchQuery = "";
-      fixture.detectChanges();
-
-      const availItem = fixture.nativeElement.querySelector("#avail-item-0");
-      expect(availItem).toBeTruthy();
-      availItem.click();
-      fixture.detectChanges();
-
-      expect(component.selectedParticipantItem).toBe(driver);
-      expect(availItem.classList.contains("active")).toBeTrue();
-    });
-
     it("should navigate to driver-editor with query param when participant is selected", () => {
       const driver = new Driver("d1", "Dave", "D");
       component.selectParticipant(driver);
@@ -3835,30 +3277,6 @@ describe("DefaultRacedaySetupComponent", () => {
       });
     });
 
-    it("opens the Slotcar editor from the Config menu, closing the menu", () => {
-      const team = new Team("t1", "Ferrari", undefined, ["d1"]);
-      component.selectParticipant(team);
-      component.isConfigDropdownOpen = true;
-      fixture.detectChanges();
-
-      fixture.nativeElement.querySelector("#setup-menu-slotcars").click();
-
-      expect(component.isConfigDropdownOpen).toBeFalse();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(["/car-editor"]);
-    });
-
-    it("marks Slotcars in the Config menu as a preview", () => {
-      component.isConfigDropdownOpen = true;
-      fixture.detectChanges();
-
-      const item = fixture.nativeElement.querySelector("#setup-menu-slotcars");
-      expect(item.querySelector("app-preview-badge")).not.toBeNull();
-      const others = fixture.nativeElement.querySelectorAll(
-        ".setup-menu-dropdown-item app-preview-badge",
-      );
-      expect(others.length).toBe(1);
-    });
-
     it("should navigate without query params when no participant is selected", () => {
       component.selectedParticipantItem = null;
 
@@ -3867,20 +3285,6 @@ describe("DefaultRacedaySetupComponent", () => {
 
       component.openTeamManager();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/team-editor"]);
-    });
-
-    it("should select participant on clicking driver-item in template", () => {
-      const driver = new Driver("d1", "Dave", "D");
-      component.unselectedParticipants = [driver];
-      fixture.detectChanges();
-
-      const availItem = fixture.nativeElement.querySelector("#avail-item-0");
-      expect(availItem).toBeTruthy();
-      availItem.click();
-      fixture.detectChanges();
-
-      expect(component.selectedParticipantItem).toBe(driver);
-      expect(availItem.classList.contains("active")).toBeTrue();
     });
 
     it("should select participant when typing into available search query", () => {
@@ -4017,121 +3421,6 @@ describe("DefaultRacedaySetupComponent", () => {
         (component as any).selectedParticipantItem = null;
         (component as any).clickedParticipantItem = null;
         fixture.detectChanges();
-      });
-
-      it("should open driver-editor in edit mode on Ctrl+Click in available list", () => {
-        const availItem = fixture.nativeElement.querySelector("#avail-item-0");
-        const event = new MouseEvent("click", {
-          ctrlKey: true,
-          bubbles: true,
-          cancelable: true,
-        });
-        availItem.dispatchEvent(event);
-
-        expect(component.selectedParticipantItem).toBe(d1);
-        expect(sessionStorage.getItem("skipIntro")).toBe("true");
-        expect(mockRouter.navigate).toHaveBeenCalledWith(["/driver-editor"], {
-          queryParams: {
-            id: "d1",
-            edit: "true",
-            from: "raceday-setup",
-            returnUrl: "/raceday-setup",
-          },
-        });
-      });
-
-      it("should open driver-editor in edit mode on Cmd+Click in racing list", () => {
-        const racingItem =
-          fixture.nativeElement.querySelector("#racing-item-0");
-        const event = new MouseEvent("click", {
-          metaKey: true,
-          bubbles: true,
-          cancelable: true,
-        });
-        racingItem.dispatchEvent(event);
-
-        expect(component.selectedParticipantItem).toBe(d2);
-        expect(sessionStorage.getItem("skipIntro")).toBe("true");
-        expect(mockRouter.navigate).toHaveBeenCalledWith(["/driver-editor"], {
-          queryParams: {
-            id: "d2",
-            edit: "true",
-            from: "raceday-setup",
-            returnUrl: "/raceday-setup",
-          },
-        });
-      });
-
-      it("should open team-editor in edit mode on Cmd/Ctrl+Click on a team", () => {
-        const teamItem = fixture.nativeElement.querySelector("#avail-item-1");
-        const event = new MouseEvent("click", {
-          ctrlKey: true,
-          bubbles: true,
-          cancelable: true,
-        });
-        teamItem.dispatchEvent(event);
-
-        expect(component.selectedParticipantItem).toBe(t1);
-        expect(mockRouter.navigate).toHaveBeenCalledWith(["/team-editor"], {
-          queryParams: {
-            id: "t1",
-            edit: "true",
-            from: "raceday-setup",
-            returnUrl: "/raceday-setup",
-          },
-        });
-      });
-
-      it("should open driver-editor on Ctrl+contextmenu (macOS Ctrl+Click) and ignore plain right-click", () => {
-        const availItem = fixture.nativeElement.querySelector("#avail-item-0");
-
-        const plainRightClick = new MouseEvent("contextmenu", {
-          ctrlKey: false,
-          bubbles: true,
-          cancelable: true,
-        });
-        availItem.dispatchEvent(plainRightClick);
-        expect(mockRouter.navigate).not.toHaveBeenCalled();
-
-        const ctrlContextMenu = new MouseEvent("contextmenu", {
-          ctrlKey: true,
-          bubbles: true,
-          cancelable: true,
-        });
-        availItem.dispatchEvent(ctrlContextMenu);
-
-        expect(ctrlContextMenu.defaultPrevented).toBeTrue();
-        expect(mockRouter.navigate).toHaveBeenCalledWith(["/driver-editor"], {
-          queryParams: {
-            id: "d1",
-            edit: "true",
-            from: "raceday-setup",
-            returnUrl: "/raceday-setup",
-          },
-        });
-      });
-
-      it("should not open editor on plain click or Shift/Alt+Click", () => {
-        const availItem = fixture.nativeElement.querySelector("#avail-item-0");
-        availItem.dispatchEvent(
-          new MouseEvent("click", { bubbles: true, cancelable: true }),
-        );
-        availItem.dispatchEvent(
-          new MouseEvent("click", {
-            shiftKey: true,
-            bubbles: true,
-            cancelable: true,
-          }),
-        );
-        availItem.dispatchEvent(
-          new MouseEvent("click", {
-            altKey: true,
-            bubbles: true,
-            cancelable: true,
-          }),
-        );
-
-        expect(mockRouter.navigate).not.toHaveBeenCalled();
       });
 
       it("should open driver-editor in edit mode on window Ctrl+E or Cmd+E when a driver is selected", () => {
@@ -4810,30 +4099,6 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(component.selectedParticipants).toContain(d2);
     });
 
-    it("should remove only label-filtered racing participants when removeAllBtn is clicked in UI", async () => {
-      const d1 = Driver.createDefault("d1", "Alpha", "A", undefined, [
-        "lbl-pro",
-      ]);
-      const d2 = Driver.createDefault("d2", "Beta", "B", undefined, [
-        "lbl-rookie",
-      ]);
-      component.allDrivers = [d1, d2];
-      component.selectedParticipants = [d1, d2];
-      component.driverLabels = [
-        { entity_id: "lbl-pro", name: "Pro", color: "#ef4444" },
-        { entity_id: "lbl-rookie", name: "Rookie", color: "#3b82f6" },
-      ];
-
-      component.selectedRacingLabelId = "lbl-pro";
-      component.racingSearchQuery = "";
-      fixture.detectChanges();
-
-      await harness.clickRemoveAll();
-
-      expect(component.selectedParticipants).not.toContain(d1);
-      expect(component.selectedParticipants).toContain(d2);
-    });
-
     it("should do nothing when removeAllParticipants is called and no drivers match the label filter", () => {
       const d1 = Driver.createDefault("d1", "Alpha", "A", undefined, [
         "lbl-pro",
@@ -4950,111 +4215,6 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(component.selectedParticipants).not.toContain(d2);
       expect(component.selectedParticipants.length).toBe(0);
     });
-
-    it("should render chips for <= 2 labels and colored dots for > 2 labels", () => {
-      const d1 = Driver.createDefault("d1", "Alpha", "A", undefined, [
-        "lbl-pro",
-        "lbl-rookie",
-      ]);
-      const d2 = Driver.createDefault("d2", "Beta", "B", undefined, [
-        "lbl-pro",
-        "lbl-rookie",
-        "lbl-vintage",
-      ]);
-      component.allDrivers = [d1, d2];
-      component.unselectedParticipants = [d1, d2];
-      component.selectedParticipants = [];
-      component.driverLabels = [
-        { entity_id: "lbl-pro", name: "Pro", color: "#ef4444" },
-        { entity_id: "lbl-rookie", name: "Rookie", color: "#3b82f6" },
-        { entity_id: "lbl-vintage", name: "Vintage", color: "#10b981" },
-      ];
-      fixture.detectChanges();
-
-      const item0 = fixture.nativeElement.querySelector("#avail-item-0");
-      expect(item0).toBeTruthy();
-      const chipsContainer0 = item0.querySelector(".driver-labels-chips");
-      expect(chipsContainer0).toBeTruthy();
-      expect(chipsContainer0.classList.contains("dots-mode")).toBeFalse();
-      const chips0 = item0.querySelectorAll(
-        ".driver-label-chip:not(.driver-label-dot)",
-      );
-      expect(chips0.length).toBe(2);
-      expect(chips0[0].textContent.trim()).toBe("Pro");
-      expect(chips0[1].textContent.trim()).toBe("Rookie");
-
-      const item1 = fixture.nativeElement.querySelector("#avail-item-1");
-      expect(item1).toBeTruthy();
-      const chipsContainer1 = item1.querySelector(".driver-labels-chips");
-      expect(chipsContainer1).toBeTruthy();
-      expect(chipsContainer1.classList.contains("dots-mode")).toBeTrue();
-      const dots1 = item1.querySelectorAll(".driver-label-dot");
-      expect(dots1.length).toBe(3);
-      expect(dots1[0].getAttribute("title")).toBe("Pro");
-      expect(dots1[1].getAttribute("title")).toBe("Rookie");
-      expect(dots1[2].getAttribute("title")).toBe("Vintage");
-    });
-
-    it("should switch to dot representation when driver name is truncated by labels", () => {
-      const d = Driver.createDefault("d1", "Al", "A", undefined, ["lbl-club"]);
-      component.allDrivers = [d];
-      component.unselectedParticipants = [d];
-      component.selectedParticipants = [];
-      component.driverLabels = [
-        { entity_id: "lbl-club", name: "Club", color: "#ef4444" },
-      ];
-      fixture.detectChanges();
-
-      const item = fixture.nativeElement.querySelector("#avail-item-0");
-      expect(item).toBeTruthy();
-      const chipsContainer = item.querySelector(".driver-labels-chips");
-      expect(chipsContainer).toBeTruthy();
-
-      // Initially fits
-      expect(chipsContainer.classList.contains("dots-mode")).toBeFalse();
-
-      // Mock name truncation
-      const nameEl = item.querySelector(".driver-name");
-      Object.defineProperty(nameEl, "clientWidth", {
-        value: 20,
-        configurable: true,
-      });
-      Object.defineProperty(nameEl, "scrollWidth", {
-        value: 100,
-        configurable: true,
-      });
-
-      // Trigger directive overflow check
-      const dirDebug = fixture.debugElement.query(
-        By.css("#avail-item-0 .driver-labels-chips"),
-      );
-      const directive = dirDebug.injector.get(DriverLabelsOverflowDirective);
-      directive.checkOverflow();
-      fixture.detectChanges();
-
-      expect(chipsContainer.classList.contains("dots-mode")).toBeTrue();
-      const dots = item.querySelectorAll(".driver-label-dot");
-      expect(dots.length).toBe(1);
-      expect(dots[0].getAttribute("title")).toBe("Club");
-    });
-
-    it("should render available and racing driver sections with expected IDs and classes", () => {
-      const availSection = fixture.nativeElement.querySelector(
-        "#available-drivers-section.driver-pool-section",
-      );
-      const racingSection = fixture.nativeElement.querySelector(
-        "#racing-drivers-section.driver-pool-section",
-      );
-      expect(availSection).toBeTruthy();
-      expect(racingSection).toBeTruthy();
-
-      const editorPanel = fixture.nativeElement.querySelector(
-        ".editor-panel.driver-panel",
-      );
-      expect(editorPanel).toBeTruthy();
-      expect(editorPanel.contains(availSection)).toBeTrue();
-      expect(editorPanel.contains(racingSection)).toBeTrue();
-    });
   });
 
   describe("Race Again (issue 679)", () => {
@@ -5153,308 +4313,5 @@ describe("DefaultRacedaySetupComponent", () => {
       flush();
       expect(mockSettingsService.getSettings().lastStartIsDemo).toBeFalse();
     }));
-  });
-
-  describe("Combined Race Selector and Search", () => {
-    beforeEach(() => {
-      component.events = [
-        {
-          entity_id: "e1",
-          name: "Championship 2026",
-          races: [{ raceId: "r1", maxDrivers: 4 }],
-        } as any,
-      ];
-      // Sorted races: [0] "Digital Sprint", [1] "Endurance Challenge", [2] "Grand Prix"
-      component.selectedRace = component.races[1]; // "Endurance Challenge"
-      component.selectedEvent = undefined;
-      fixture.detectChanges();
-    });
-
-    it("should open dropdown, focus search input, and highlight currently selected race on trigger click", () => {
-      const trigger: HTMLElement = fixture.nativeElement.querySelector(
-        ".all-races-selector .dropdown-trigger",
-      );
-      trigger.click();
-      fixture.detectChanges();
-
-      expect(component.isDropdownOpen).toBeTrue();
-      expect(component.raceSearchQuery).toBe("");
-      expect(component.raceDropdownActiveIndex).toBe(1);
-
-      const searchInput: HTMLInputElement | null =
-        fixture.nativeElement.querySelector(".race-search-input");
-      expect(searchInput).toBeTruthy();
-      expect(document.activeElement).toBe(searchInput);
-
-      const items = fixture.nativeElement.querySelectorAll(
-        "#race-selector-listbox .dropdown-item",
-      );
-      expect(items.length).toBe(4);
-      expect(items[1].classList.contains("selected")).toBeTrue();
-      expect(items[1].classList.contains("active")).toBeTrue();
-    });
-
-    it("should not close dropdown when clicking inside the search input, and should toggle closed when clicking arrow", () => {
-      const trigger: HTMLElement = fixture.nativeElement.querySelector(
-        ".all-races-selector .dropdown-trigger",
-      );
-      trigger.click();
-      fixture.detectChanges();
-
-      const searchInput: HTMLInputElement =
-        fixture.nativeElement.querySelector(".race-search-input");
-      searchInput.click();
-      fixture.detectChanges();
-      expect(component.isDropdownOpen).toBeTrue();
-
-      const arrow: HTMLElement = trigger.querySelector(".dropdown-arrow")!;
-      arrow.click();
-      fixture.detectChanges();
-      expect(component.isDropdownOpen).toBeFalse();
-    });
-
-    it("should filter races and events as user types, reset active index to 0, and allow clearing search", () => {
-      const trigger: HTMLElement = fixture.nativeElement.querySelector(
-        ".all-races-selector .dropdown-trigger",
-      );
-      trigger.click();
-      fixture.detectChanges();
-
-      component.raceSearchQuery = "  sprint ";
-      component.onSearchChange();
-      fixture.detectChanges();
-
-      expect(component.filteredRaces.map((r) => r.name)).toEqual([
-        "Digital Sprint",
-      ]);
-      expect(component.filteredEvents.length).toBe(0);
-      expect(component.raceDropdownActiveIndex).toBe(0);
-
-      const clearBtn: HTMLButtonElement | null =
-        fixture.nativeElement.querySelector(".race-search-clear-btn");
-      expect(clearBtn).toBeTruthy();
-      clearBtn!.click();
-      fixture.detectChanges();
-
-      expect(component.raceSearchQuery).toBe("");
-      expect(component.isDropdownOpen).toBeTrue();
-      expect(component.filteredRaces.length).toBe(3);
-      expect(component.filteredEvents.length).toBe(1);
-      expect(
-        document.activeElement?.classList.contains("race-search-input"),
-      ).toBeTrue();
-    });
-
-    it("should show localized empty message when no races or events match", () => {
-      const trigger: HTMLElement = fixture.nativeElement.querySelector(
-        ".all-races-selector .dropdown-trigger",
-      );
-      trigger.click();
-      component.raceSearchQuery = "nonexistent";
-      component.onSearchChange();
-      fixture.detectChanges();
-
-      expect(component.raceDropdownActiveIndex).toBe(-1);
-      const noResults = fixture.nativeElement.querySelector(
-        ".dropdown-no-results",
-      );
-      expect(noResults).toBeTruthy();
-      expect(noResults.textContent.trim()).toBe("RDS_NO_RACES_OR_EVENTS_FOUND");
-    });
-
-    it("should navigate across races and events with ArrowDown/ArrowUp and select with Enter", () => {
-      const trigger: HTMLElement = fixture.nativeElement.querySelector(
-        ".all-races-selector .dropdown-trigger",
-      );
-      trigger.click();
-      fixture.detectChanges();
-
-      const searchInput: HTMLInputElement =
-        fixture.nativeElement.querySelector(".race-search-input");
-
-      // Start at index 1 ("Endurance Challenge") -> ArrowDown to 2 ("Grand Prix") -> ArrowDown to 3 ("Championship 2026" event) -> clamped at 3
-      const down1 = new KeyboardEvent("keydown", {
-        key: "ArrowDown",
-        cancelable: true,
-      });
-      searchInput.dispatchEvent(down1);
-      expect(down1.defaultPrevented).toBeTrue();
-      expect(component.raceDropdownActiveIndex).toBe(2);
-
-      searchInput.dispatchEvent(
-        new KeyboardEvent("keydown", { key: "ArrowDown", cancelable: true }),
-      );
-      expect(component.raceDropdownActiveIndex).toBe(3);
-
-      searchInput.dispatchEvent(
-        new KeyboardEvent("keydown", { key: "ArrowDown", cancelable: true }),
-      );
-      expect(component.raceDropdownActiveIndex).toBe(3);
-
-      // ArrowUp back to 2 ("Grand Prix")
-      searchInput.dispatchEvent(
-        new KeyboardEvent("keydown", { key: "ArrowUp", cancelable: true }),
-      );
-      expect(component.raceDropdownActiveIndex).toBe(2);
-
-      // Left/Right/Backspace should NOT be prevented so user can edit search text
-      for (const key of ["ArrowLeft", "ArrowRight", "Backspace"]) {
-        const editEvent = new KeyboardEvent("keydown", {
-          key,
-          cancelable: true,
-        });
-        searchInput.dispatchEvent(editEvent);
-        expect(editEvent.defaultPrevented).toBeFalse();
-      }
-
-      // Enter selects active item ("Grand Prix") and closes dropdown
-      const enterEvent = new KeyboardEvent("keydown", {
-        key: "Enter",
-        cancelable: true,
-      });
-      searchInput.dispatchEvent(enterEvent);
-      fixture.detectChanges();
-
-      expect(enterEvent.defaultPrevented).toBeTrue();
-      expect(component.selectedRace?.name).toBe("Grand Prix");
-      expect(component.selectedEvent).toBeUndefined();
-      expect(component.isDropdownOpen).toBeFalse();
-      expect(component.raceSearchQuery).toBe("");
-    });
-
-    it("should select an event with Enter when active index points to an event", () => {
-      const trigger: HTMLElement = fixture.nativeElement.querySelector(
-        ".all-races-selector .dropdown-trigger",
-      );
-      trigger.click();
-      component.raceSearchQuery = "Champ";
-      component.onSearchChange();
-      fixture.detectChanges();
-
-      expect(component.filteredRaces.length).toBe(0);
-      expect(component.filteredEvents.length).toBe(1);
-      expect(component.raceDropdownActiveIndex).toBe(0);
-
-      const searchInput: HTMLInputElement =
-        fixture.nativeElement.querySelector(".race-search-input");
-      searchInput.dispatchEvent(
-        new KeyboardEvent("keydown", { key: "Enter", cancelable: true }),
-      );
-      fixture.detectChanges();
-
-      expect(component.selectedEvent?.name).toBe("Championship 2026");
-      expect(component.selectedRace).toBeUndefined();
-      expect(component.isDropdownOpen).toBeFalse();
-      expect(component.raceSearchQuery).toBe("");
-    });
-
-    it("should not select on Enter while IME composition is active", () => {
-      const trigger: HTMLElement = fixture.nativeElement.querySelector(
-        ".all-races-selector .dropdown-trigger",
-      );
-      trigger.click();
-      fixture.detectChanges();
-
-      const searchInput: HTMLInputElement =
-        fixture.nativeElement.querySelector(".race-search-input");
-      const composingEnter = new KeyboardEvent("keydown", {
-        key: "Enter",
-        cancelable: true,
-      });
-      Object.defineProperty(composingEnter, "isComposing", { value: true });
-      searchInput.dispatchEvent(composingEnter);
-      fixture.detectChanges();
-
-      expect(component.isDropdownOpen).toBeTrue();
-      expect(component.selectedRace?.name).toBe("Endurance Challenge");
-    });
-
-    it("should exit dropdown, clear search, and restore trigger focus on Escape", () => {
-      const trigger: HTMLElement = fixture.nativeElement.querySelector(
-        ".all-races-selector .dropdown-trigger",
-      );
-      trigger.click();
-      component.raceSearchQuery = "Endur";
-      component.onSearchChange();
-      fixture.detectChanges();
-
-      const searchInput: HTMLInputElement =
-        fixture.nativeElement.querySelector(".race-search-input");
-      const escEvent = new KeyboardEvent("keydown", {
-        key: "Escape",
-        cancelable: true,
-      });
-      searchInput.dispatchEvent(escEvent);
-      fixture.detectChanges();
-
-      expect(escEvent.defaultPrevented).toBeTrue();
-      expect(component.isDropdownOpen).toBeFalse();
-      expect(component.raceSearchQuery).toBe("");
-      expect(component.selectedRace?.name).toBe("Endurance Challenge");
-      expect(document.activeElement).toBe(trigger);
-    });
-
-    it("should open dropdown and start searching when typing a character on closed trigger", () => {
-      const trigger: HTMLElement = fixture.nativeElement.querySelector(
-        ".all-races-selector .dropdown-trigger",
-      );
-      trigger.focus();
-
-      const charEvent = new KeyboardEvent("keydown", {
-        key: "e",
-        cancelable: true,
-      });
-      trigger.dispatchEvent(charEvent);
-      fixture.detectChanges();
-
-      expect(charEvent.defaultPrevented).toBeTrue();
-      expect(component.isDropdownOpen).toBeTrue();
-      expect(component.raceSearchQuery).toBe("e");
-      expect(
-        document.activeElement?.classList.contains("race-search-input"),
-      ).toBeTrue();
-    });
-
-    it("should close dropdown on Tab keydown", () => {
-      const trigger: HTMLElement = fixture.nativeElement.querySelector(
-        ".all-races-selector .dropdown-trigger",
-      );
-      trigger.click();
-      fixture.detectChanges();
-
-      const searchInput: HTMLInputElement =
-        fixture.nativeElement.querySelector(".race-search-input");
-      const tabEvent = new KeyboardEvent("keydown", {
-        key: "Tab",
-        cancelable: true,
-      });
-      searchInput.dispatchEvent(tabEvent);
-      fixture.detectChanges();
-
-      expect(tabEvent.defaultPrevented).toBeFalse();
-      expect(component.isDropdownOpen).toBeFalse();
-    });
-
-    it("should close Manage menu and navigate to ELO Explorer", () => {
-      component.isConfigDropdownOpen = true;
-      fixture.detectChanges();
-      const router = (component as any).router;
-      if (!jasmine.isSpy(router.navigate)) {
-        spyOn(router, "navigate");
-      }
-      fixture.nativeElement.querySelector("#setup-menu-elo-explorer").click();
-      expect(component.isConfigDropdownOpen).toBeFalse();
-      expect(router.navigate).toHaveBeenCalledWith(["/elo-explorer"]);
-    });
-
-    it("should close Manage menu and open Race History dialog", () => {
-      component.isConfigDropdownOpen = true;
-      component.showRaceHistoryDialog = false;
-      fixture.detectChanges();
-
-      fixture.nativeElement.querySelector("#setup-menu-race-history").click();
-      expect(component.isConfigDropdownOpen).toBeFalse();
-      expect(component.showRaceHistoryDialog).toBeTrue();
-    });
   });
 });

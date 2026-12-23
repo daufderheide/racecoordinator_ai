@@ -32,7 +32,8 @@ Le panneau gauche configure le format de base et la piste associée pour votre c
 - **Piste** : La piste physique associée à cette course. Détermine si la simulation analogique ou numérique est disponible.
 - **Disposition** : La disposition d'interface affichée pendant cette course.
 - **Format de rotation des manches** : Choisissez entre rotations standard (**Round Robin**, **Échelle**, **Tournoi**) ou séquences personnalisées.
-- **Passages de manche** : Nombre de fois où chaque pilote effectue la rotation complète des manches.
+- **Passages de manche** : Nombre de fois où chaque pilote effectue la rotation complète des manches (`1` ou plus).
+- **Passages infinis** : Désactivé par défaut pour les courses normales et activé pour la course Practice d'usine. Lorsqu'il est activé, les manches se répètent cycle après cycle pour toute configuration de course jusqu'à ce que vous arrêtiez la course.
 - **Manches inversées** : Inverse l'ordre des manches pour que les pilotes concourent dans l'ordre inverse.
 - **Aperçu du nombre de pilotes** : Prévisualise dynamiquement la liste des manches selon le nombre de pilotes configuré.
 
@@ -47,6 +48,7 @@ Le menu de la colonne de gauche, sous le nom de la course, présente les réglag
 - Cliquez sur une section pour l'ouvrir et y aller. La section affichée est mise en évidence, et la case **Trouver une option** recherche toutes les options de configuration dans toutes les sections afin d'accéder directement à n'importe quel paramètre correspondant.
 - **Oui** ou **Non** à côté de Groupes, Crash and Learn, des sections carburant et du Contrôle technique indique si la fonction est activée.
 - Le menu se replie en une seule barre **Sections** avec la flèche à droite. La barre indique toujours la section affichée.
+- Le bouton **«** en haut de la colonne de gauche replie toute la colonne en un rail étroit, pour que les cartes occupent toute la largeur ; **»** la fait réapparaître. Ce choix est mémorisé pour chaque éditeur doté d'un menu des sections.
 
 ## Cartes de section {: #section-cards }
 
@@ -70,7 +72,8 @@ L'accordéon Paramètres généraux contrôle la présentation, les filtres de t
 - **Drapeau jaune auto sur tour minimum** : Désactivé par défaut. Lorsqu'activé, un passage déclenchant le filtre de temps au tour minimum agit comme un appel de piste sur cette voie : il passe en Racing Yellow (si activé) ou met la manche en pause.
 - **Temps de glisse (s)** : Fenêtre de détection pour gérer les voitures en dérapage sur la ligne d'arrivée.
 - **Exclure les tours avec dérive des records** : Lorsqu'activé, les tours effectués avec dérive sont exclus des records de course, de manche et de pilote.
-- **Utiliser pour le classement des pilotes** : activé par défaut. Désactivez-le pour les courses qui ne doivent pas changer le classement des pilotes, comme les qualifications ou les courses pour le plaisir. Cocher **Practice** le désactive : les courses d'entraînement ne comptent donc que si vous le réactivez. Le changer plus tard change aussi les courses déjà disputées avec cette course. Consultez [Classement ELO des Pilotes](elo-rankings.fr.md) pour les détails du calcul.
+- **Practice** : Désactivé par défaut. Active le mode entraînement : permet de démarrer sans pilotes présélectionnés (avec des emplacements `Lane N`), de changer de pilote et de réinitialiser une voie individuellement en course, de ne pas classer les manches/le général et de régler le **Temps** sur `0` seconde pour une manche libre. L'activation de **Practice** désactive par défaut **Utiliser pour le classement des pilotes**.
+- **Utiliser pour le classement des pilotes** : activé par défaut. Désactivez-le pour les courses qui ne doivent pas changer le classement des pilotes, comme les qualifications ou les courses pour le plaisir. Activer **Practice** le désactive par défaut : les courses d'entraînement ne comptent donc que si vous le réactivez. Le changer plus tard change aussi les courses déjà disputées avec cette course. Consultez [Classement ELO des Pilotes](elo-rankings.fr.md) pour les détails du calcul.
 - **Règles de drapeau jaune** : Pauses automatiques ou manuelles sous drapeau jaune avec coupure d'alimentation.
 - **Options d'interface personnalisée** : Classements spécialisés et widgets de télémétrie.
 
@@ -200,7 +203,8 @@ L'accordéon Options de manche configure le rythme automatisé, les cycles et la
 - **Délai de départ automatique (s)** : Compte à rebours avant de démarrer automatiquement la manche suivante.
 - **Délai d'échauffement avant départ (s)** : Durée d'échauffement avant le début du compte à rebours automatique.
 - **Compter les tours pendant l'échauffement/refroidissement** (`allow_warmup_lap_counting`) : Contrôle si les tours sont enregistrés pendant l'échauffement/refroidissement (activé par défaut). Lorsqu'il est activé, les tours mettent uniquement à jour l'affichage de la manche et ne modifient pas le classement général ni les records de la course. Lorsqu'il est désactivé, aucun tour n'est enregistré pendant cette période.
-- **Passages de manche** : Nombre de fois où chaque pilote effectue la rotation complète des manches.
+- **Passages de manche** : Nombre de fois où chaque pilote effectue la rotation complète des manches (`1` ou plus).
+- **Passages infinis** : Désactivé par défaut pour les courses normales et activé pour la course Practice d'usine. Lorsqu'il est activé, les manches se répètent cycle après cycle pour toute configuration de course jusqu'à ce que vous arrêtiez la course.
 - **Manches inversées** : Inverse l'ordre prévu des manches pour concourir dans l'ordre inverse.
 - **Les voitures restent dans leur voie (IROC)** : désactivé par défaut. Chaque voiture reste dans sa voie toute la course et les pilotes tournent sur les voies. Vous choisissez la voiture de chaque voie dans la préparation du jour de course, et les résultats montrent quel pilote a couru avec quelle voiture. Utile uniquement quand la [base de données des slotcars](car-editor.md) contient des voitures. Voir [Les voitures restent dans leur voie](car-editor.md#cars-in-lanes).
 - **Sélection de voie du pilote** : Contrôle si l'écran Modifier les séries (Modify Heats) s'ouvre automatiquement en mode Choix de voie pour permettre aux pilotes de choisir leurs voies :
@@ -402,7 +406,7 @@ L'accordéon Groupes et étapes sépare les pilotes en groupes distincts qui ne 
 
 ## Méthodes de départ {: #start-methods }
 
-Activez **Neutralisation en piste** pour lancer une neutralisation avec le bouton principal, un bouton de voie, le widget Track Call ou la barre d’espace. Le chronomètre et le comptage des tours continuent. Utilisez le bouton principal, le widget ou la barre d’espace pour revenir au vert. Choisissez **Pause** dans le menu de direction de course pour couper l’alimentation. La piste reste alimentée pendant la neutralisation, les pilotes ralentissent d’eux-mêmes.
+Activez **Neutralisation en piste** pour lancer une neutralisation avec le bouton principal, un bouton de voie, le widget Track Call ou la barre d’espace. Le chronomètre et le comptage des tours continuent. Utilisez le bouton principal, le widget ou la barre d’espace pour revenir au vert. Choisissez **Pause** dans le menu Contrôle de course pour couper l’alimentation. La piste reste alimentée pendant la neutralisation, les pilotes ralentissent d’eux-mêmes.
 
 À la fin de la neutralisation, RC AI fait d'abord un compte à rebours jusqu'au vert. Le bandeau affiche les secondes restantes, les drapeaux jaunes restent et la manche continue. Réglez la durée dans **Compte à rebours avant le vert (s)** ; avec `0`, on repasse directement au vert. Un appel de piste pendant le compte à rebours maintient la neutralisation.
 
@@ -563,4 +567,14 @@ La section **Images** configure tous les visuels de la course (drapeaux, feux de
 
 ## Audio {: #media-audio }
 
-La section **Audio** configure les effets sonores système, annonces vocales (TTS) et ensembles audio de la course. En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les emplacements audio de la course en une seule fois. Les remplacements audio par pilote propres à une fenêtre se configurent dans sa disposition via l'[Éditeur de disposition](layout-editor.fr.md#driver-audio).
+La section **Audio** configure les effets sonores système, annonces vocales (TTS) et ensembles audio de la course. En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les emplacements audio de la course en une seule fois.
+
+---
+
+## Remplacements audio du pilote {: #media-driver-audio }
+
+La section **Remplacements audio du pilote** propose les mêmes options de remplacement audio par événement (tours, records, changements de leader, pénalités, carburant, dérive) que l'[Éditeur de disposition](layout-editor.fr.md#driver-audio), appliquées à cette course :
+
+- **Héritage par défaut** : Les emplacements vides héritent du profil configuré dans l'[Éditeur de pilotes](driver-editor.fr.md).
+- **Priorité (`Pilote < Course < Disposition`)** : Les remplacements de la course s'appliquent à la disposition ouverte et aux fenêtres secondaires, sauf si la disposition définit explicitement le même emplacement (elle est alors prioritaire par emplacement).
+- **Actions groupées** : En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les emplacements du pilote ou **Tout réinitialiser** pour revenir aux profils individuels.
