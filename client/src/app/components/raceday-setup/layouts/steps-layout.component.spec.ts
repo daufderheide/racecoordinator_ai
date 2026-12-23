@@ -135,7 +135,14 @@ describe("StepsLayoutComponent", () => {
       expect(
         fixture.nativeElement.querySelector("#rdl-step-drivers .rdl-sub")
           .textContent,
-      ).toContain("RDL_LANES_FILLED count=4 lanes=4");
+      ).toContain("RDL_DRIVER_COUNT count=4");
+
+      host.selectedParticipants = [ann];
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector("#rdl-step-drivers .rdl-sub")
+          .textContent,
+      ).toContain("RDL_DRIVER_COUNT_ONE count=1");
     });
 
     it("centers a larger prompt in the racing list when nobody is racing yet", () => {
@@ -252,6 +259,88 @@ describe("StepsLayoutComponent", () => {
       // No heat known for this seed: no badge, rather than a guess.
       expect(rows[1].querySelector(".rdl-first")).toBeNull();
       expect(rows[2].querySelector(".rdl-first")).not.toBeNull();
+    });
+
+    it("aligns car icons and lane badges across rows in 1-column and 2-column layouts", async () => {
+      const origTranslate = translations.translate;
+      translations.translate = (
+        key: string,
+        params?: Record<string, unknown>,
+      ) => {
+        if (key === "RDL_FIRST_HEAT_SHORT") return `H${params?.["heat"]}`;
+        if (key === "RDL_FIRST_HEAT") return `Heat ${params?.["heat"]}`;
+        return origTranslate(key, params);
+      };
+      const style = document.createElement("style");
+      style.textContent =
+        ".material-icons { width: 17px !important; max-width: 17px !important; overflow: hidden !important; display: inline-block !important; }";
+      document.head.appendChild(style);
+      try {
+        render({
+          selectedRace: { entity_id: "r", name: "R", track_entity_id: "t" },
+          tracks: [
+            {
+              entity_id: "t",
+              name: "Oval",
+              lanes: Array(12).fill({ background_color: "#2563eb" }),
+            },
+          ],
+          showCarPick: () => true,
+          selectedParticipants: many(6),
+          firstHeats: {
+            1: { heat: 1, lane: 1 },
+            2: { heat: 10, lane: 1 },
+            3: { heat: 2, lane: 12 },
+            // Seed 4 intentionally has no firstHeat entry to verify spacer alignment
+            5: { heat: 3, lane: 4 },
+            6: { heat: 12, lane: 10 },
+          },
+        });
+
+        // 1-column layout
+        await sizeRacing(600, 480);
+        expect(component.columns()).toBe(1);
+        const carsOneCol = all(fixture, ".rdl-car").map((c) =>
+          c.getBoundingClientRect(),
+        );
+        const baseLeft = Math.round(carsOneCol[0].left);
+        for (const rect of carsOneCol) {
+          expect(Math.round(rect.left)).toBe(baseLeft);
+        }
+        const badgesOneCol = all(fixture, ".rdl-first-lane").map((b) =>
+          b.getBoundingClientRect(),
+        );
+        for (const rect of badgesOneCol) {
+          expect(Math.round(rect.left)).toBe(Math.round(badgesOneCol[0].left));
+          expect(Math.round(rect.width)).toBe(
+            Math.round(badgesOneCol[0].width),
+          );
+        }
+
+        // 2-column layout (height small enough that 6 rows need 2 columns of 3)
+        await sizeRacing(640, 210);
+        expect(component.columns()).toBe(2);
+        const carsTwoCol = all(fixture, ".rdl-car").map((c) =>
+          c.getBoundingClientRect(),
+        );
+        // Column 1: rows 0, 1, 2
+        expect(Math.round(carsTwoCol[1].left)).toBe(
+          Math.round(carsTwoCol[0].left),
+        );
+        expect(Math.round(carsTwoCol[2].left)).toBe(
+          Math.round(carsTwoCol[0].left),
+        );
+        // Column 2: rows 3, 4, 5 (including row 3 with no firstHeat badge)
+        expect(Math.round(carsTwoCol[4].left)).toBe(
+          Math.round(carsTwoCol[3].left),
+        );
+        expect(Math.round(carsTwoCol[5].left)).toBe(
+          Math.round(carsTwoCol[3].left),
+        );
+      } finally {
+        translations.translate = origTranslate;
+        style.remove();
+      }
     });
 
     it("adds a tapped driver from the list", () => {
@@ -396,18 +485,44 @@ describe("StepsLayoutComponent", () => {
     });
 
     it("wires lane drag and drop to the page", () => {
-      render({ selectedParticipants: [ann, bob] });
+      const cam = driver("d3", "Cam");
+      render({ selectedParticipants: [ann, bob, cam] });
       const lanes = all(fixture, ".rdl-lane");
+      const rect = lanes[2].getBoundingClientRect();
       const start = new DragEvent("dragstart", {
         dataTransfer: new DataTransfer(),
       });
       lanes[0].dispatchEvent(start);
-      const over = new DragEvent("dragover", { cancelable: true });
-      lanes[1].dispatchEvent(over);
+      const over = new DragEvent("dragover", {
+        clientX: rect.left + 5,
+        clientY: rect.top + 2,
+        cancelable: true,
+      });
+      lanes[2].dispatchEvent(over);
       fixture.detectChanges();
-      expect(lanes[1].classList).toContain("rdl-drop-over");
-      lanes[1].dispatchEvent(new DragEvent("drop", { cancelable: true }));
-      expect(host.swapParticipants).toHaveBeenCalledWith(0, 1);
+      expect(lanes[2].classList).toContain("rdl-drop-before");
+      lanes[2].dispatchEvent(
+        new DragEvent("drop", {
+          clientX: rect.left + 5,
+          clientY: rect.top + 2,
+          cancelable: true,
+        }),
+      );
+      expect(host.moveParticipant).toHaveBeenCalledWith(0, 1);
+
+      // Alt-drop swaps two lanes
+      lanes[0].dispatchEvent(
+        new DragEvent("dragstart", { dataTransfer: new DataTransfer() }),
+      );
+      lanes[2].dispatchEvent(
+        new DragEvent("dragover", { altKey: true, cancelable: true }),
+      );
+      fixture.detectChanges();
+      expect(lanes[2].classList).toContain("rdl-drop-over");
+      lanes[2].dispatchEvent(
+        new DragEvent("drop", { altKey: true, cancelable: true }),
+      );
+      expect(host.swapParticipants).toHaveBeenCalledWith(0, 2);
     });
 
     it("adds a driver dragged from the list onto a lane", () => {
@@ -572,6 +687,8 @@ describe("StepsLayoutComponent", () => {
         "#rdl-step-available",
       ) as HTMLElement;
       panel.style.width = "470px";
+      component.fitColumns();
+      fixture.detectChanges();
       const box = all(fixture, ".rdl-drv").map((c) =>
         c.getBoundingClientRect(),
       );
@@ -585,6 +702,46 @@ describe("StepsLayoutComponent", () => {
         all(fixture, ".rdl-drv .rdl-name")[0].offsetHeight,
       );
       expect(name.scrollHeight).toBeLessThanOrEqual(name.clientHeight + 1);
+    });
+
+    it("fills the first half down column 1 and the second half down column 2", () => {
+      render({
+        unselectedParticipants: [
+          driver("d1", "Driver A", "A"),
+          driver("d2", "Driver B", "B"),
+          driver("d3", "Driver C", "C"),
+          driver("d4", "Driver D", "D"),
+          driver("d5", "Driver E", "E"),
+          driver("d6", "Driver F", "F"),
+        ],
+      });
+      const panel = fixture.nativeElement.querySelector(
+        "#rdl-step-available",
+      ) as HTMLElement;
+      panel.style.width = "470px";
+      component.fitColumns();
+      fixture.detectChanges();
+
+      const rects = all(fixture, ".rdl-drv").map((el) =>
+        el.getBoundingClientRect(),
+      );
+      // Column 1: A (0), B (1), C (2) top-to-bottom on the left
+      expect(Math.round(rects[0].left)).toBe(Math.round(rects[1].left));
+      expect(Math.round(rects[1].left)).toBe(Math.round(rects[2].left));
+      expect(rects[0].top).toBeLessThan(rects[1].top);
+      expect(rects[1].top).toBeLessThan(rects[2].top);
+
+      // Column 2: D (3), E (4), F (5) top-to-bottom on the right
+      expect(Math.round(rects[3].left)).toBe(Math.round(rects[4].left));
+      expect(Math.round(rects[4].left)).toBe(Math.round(rects[5].left));
+      expect(rects[3].left).toBeGreaterThan(rects[0].right);
+      expect(rects[3].top).toBeLessThan(rects[4].top);
+      expect(rects[4].top).toBeLessThan(rects[5].top);
+
+      // Rows align horizontally: A/D, B/E, C/F
+      expect(Math.round(rects[0].top)).toBe(Math.round(rects[3].top));
+      expect(Math.round(rects[1].top)).toBe(Math.round(rects[4].top));
+      expect(Math.round(rects[2].top)).toBe(Math.round(rects[5].top));
     });
   });
 

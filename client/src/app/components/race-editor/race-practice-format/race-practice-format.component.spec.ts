@@ -81,11 +81,26 @@ describe("RacePracticeFormatComponent", () => {
   it("explains who drives when", async () => {
     await click("practice-format-sessions");
     expect(el("practice-order").textContent).toContain("RE_PF_ORDER_STAY");
+    expect(el("practice-order").querySelectorAll("li").length).toBe(2);
+    expect(el("practice-order").textContent).not.toContain("RE_PF_ORDER_START");
     expect(el("practice-order").textContent).toContain("RE_PF_ORDER_END_OPEN");
     await click("practice-change-lanes");
     await click("practice-keep-going");
     expect(el("practice-order").textContent).toContain("RE_PF_ORDER_CHANGE");
     expect(el("practice-order").textContent).toContain("RE_PF_ORDER_END");
+  });
+
+  it("puts No limit under the number of sessions", async () => {
+    await click("practice-format-sessions");
+    const fields = fixture.nativeElement.querySelector(
+      "#practice-session-count",
+    ).parentElement as HTMLElement;
+    const sw = fixture.nativeElement.querySelector(
+      "#practice-keep-going",
+    ) as HTMLElement;
+    expect(sw.parentElement).toBe(fields);
+    expect(sw.textContent).toContain("RE_PF_NO_LIMIT");
+    expect(sw.textContent).toContain("RE_PF_NO_LIMIT_HINT");
   });
 
   it("needs two sessions, unless drivers change lanes", async () => {

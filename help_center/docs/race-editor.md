@@ -69,7 +69,7 @@ The General Settings expander controls presentation, timing filters, and race ma
 - **Auto Yellow on Min Lap Time**: Off by default. When enabled, a crossing that triggers the minimum lap time filter acts as a track call on that lane—entering Racing Yellow (if enabled) or pausing the heat.
 - **Drift Time (s)**: Sensor trigger window to handle car drift or sliding over the finish line.
 - **Exclude Laps With Drift from Records**: When enabled, laps completed with drifting are excluded from race, heat, and driver records.
-- **Use for Driver Rankings**: On by default. Switch it off for races that shouldn't change the driver rankings, such as qualifying or fun races. Ticking **Practice** switches it off, so practice races don't count unless you switch it back on. Switching it later also changes the races already run with this race. See [Driver ELO Rankings](elo-rankings.md) for how ratings and head-to-head matchups work.
+- **Use for Driver Rankings**: On by default. Switch it off for races that shouldn't change the driver rankings, such as qualifying or fun races. Switching **Practice** on in the Practice Format card switches this off, so practice races don't count unless you switch it back on. Switching it later also changes the races already run with this race. See [Driver ELO Rankings](elo-rankings.md) for how ratings and head-to-head matchups work.
 - **Yellow Flag Rules**: Automatic or manual yellow flag pauses and track power cutoff.
 - **Custom UI Options**: Select specialized leaderboards and custom telemetry widgets.
 
@@ -115,7 +115,7 @@ Race Coordinator AI provides two dedicated race configuration options in the **G
 +---------------------------------------------------------------------------------+
 | Minimum Lap Time (s): [ 2.0 ]       Drift Time (s): [ 0.5 ]                     |
 |                                                                                 |
-| [ ] Practice Mode    [X] Exclude Laps With Drift from Records                   |
+| [X] Exclude Laps With Drift from Records                                          |
 +---------------------------------------------------------------------------------+
 ```
 
@@ -192,17 +192,16 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ## Practice Format {: #practice-format }
 
-Shown when **Practice** is on in General. Choose how the practice runs:
+Turn on **Practice** using the toggle switch in the section header to configure how the practice runs:
 
 - **Free practice**: One session. No drivers needed: anyone can go on any lane.
     - **Keep going until I stop it**: Turn it off to end the session after a set time.
-- **Driver sessions**: Several sessions with a break in between. The drivers you pick take turns.
-    - **Keep going until I stop it**: a new session starts after every break, until you end the race. Without it, you set the number of sessions.
-    - **Who drives when**: Drivers take the lanes in the order of Race Day Setup.
-    - **Drivers change lanes**: On: everyone drives every lane. Off: drivers stay on their lane, and waiting drivers take turns.
-    - **Break between sessions**: Auto-Advance Time (s), Auto-Start Time (s). Set one to 0 and it waits for your click.
+- **Driver sessions**: Several sessions with a pause in between. The drivers you pick take turns.
+    - **Session time** and **Number of sessions**. Turn on **No limit** and sessions keep coming until you stop the practice.
+    - **Drivers change lanes**: On: everyone drives every lane. Off: drivers keep their lane; with more drivers than lanes, the drivers with the fewest sessions drive the next one.
+    - **Pause between sessions**: after a session, Auto-Advance gets the next one ready and Auto-Start starts it. Set one to 0 and it waits for your click.
 
-It uses the same settings as the Heats and Scoring cards, so a change in one shows in the other. In a practice, **Heat Times Through** 0 means unlimited.
+Practice Format uses the same settings as the Heats and Scoring cards. For a free practice or driver sessions, those cards show them greyed out with a note: the lane rotation, Heat Times Through and the time are set here, and for driver sessions also Auto-Start and Auto-Advance. A practice that ends on laps (an older race) uses the Heats and Scoring cards as usual; there **Heat Times Through** 0 means unlimited.
 
 You can start a practice without drivers. Lanes without one are called Lane 1, Lane 2 and so on, and they count laps. Click a lane number on the race screen to put a driver on it; during a break the change is for the next session.
 

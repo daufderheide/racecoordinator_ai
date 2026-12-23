@@ -26,6 +26,7 @@ import { EditorDiffFieldControlComponent } from "@app/components/shared/editor-d
 import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorSectionClickDirective } from "@app/components/shared/editor-section-nav/editor-section-click.directive";
 import {
   EditorNavGroup,
   EditorNavOption,
@@ -55,18 +56,16 @@ import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 import { mapToSelectItems, showEmptyEditor } from "@app/utils/editor-utils";
-import {
-  applyBestLapLevel,
-  BestLapLevel,
-  bestLapLevel,
-} from "@app/utils/tech-flags.utils";
 
 import { FuelGraphHoverPoint, FuelGraphPlot } from "./fuel-graph.helper";
 import {
   cancelRaceDiffReview,
   finishRaceDiffReview,
 } from "./race-editor-assistant.helper";
-import { RaceEditorCards } from "./race-editor-cards.helper";
+import {
+  RaceEditorCards,
+  RaceEditorCardsHelper,
+} from "./race-editor-cards.helper";
 import {
   RaceCatalogHost,
   RaceEditorCatalogHelper,
@@ -119,7 +118,6 @@ import {
   RaceEditorPersistenceHelper,
   RacePersistenceHost,
 } from "./race-editor-persistence.helper";
-import { RaceEditorPracticeHelper } from "./race-editor-practice.helper";
 import { RaceEditorScoringHelper } from "./race-editor-scoring.helper";
 import {
   RaceEditorSections,
@@ -145,6 +143,7 @@ import { RacePracticeFormatComponent } from "./race-practice-format/race-practic
     EditorPanelToggleComponent,
     EditorSectionComponent,
     EditorSectionNavComponent,
+    EditorSectionClickDirective,
     EditorTitleComponent,
     EditorDiffBannerComponent,
     EditorDiffFieldControlComponent,
@@ -723,28 +722,19 @@ export class RaceEditorComponent
 
   /** Practice races start out of the driver rankings; the user can switch them back on (#1252). */
   onPracticeChange(practice: boolean): void {
-    this.editingRace.practice = practice;
-    this.editingRace.exclude_from_rankings = practice;
-    if (!practice) RaceEditorPracticeHelper.onPracticeOff(this.editingRace);
-    this.captureState();
+    if (
+      RaceEditorCardsHelper.setFeatureEnabled(
+        this.editingRace,
+        "practice",
+        practice,
+      )
+    ) {
+      this.captureState();
+    }
   }
 
   captureState() {
     captureRaceEditorState(this);
-  }
-
-  /** Set while "Custom %" is picked, so a custom value equal to a preset stays custom. */
-  techFlagsBestLapCustom = false;
-
-  get techFlagsBestLapLevel(): BestLapLevel {
-    const flags = this.editingRace?.tech_flag_options;
-    return flags ? bestLapLevel(flags, this.techFlagsBestLapCustom) : "medium";
-  }
-
-  setTechFlagsBestLapLevel(level: BestLapLevel) {
-    this.techFlagsBestLapCustom = level === "percent";
-    applyBestLapLevel(this.editingRace.tech_flag_options, level);
-    this.captureState();
   }
 
   enforceFuelRules() {
@@ -1107,7 +1097,6 @@ export class RaceEditorComponent
       this.translationService,
       this.sectionsExpanded,
       () => this.cdr.detectChanges(),
-      !!this.editingRace?.practice,
     );
   }
 

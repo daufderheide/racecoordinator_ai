@@ -88,8 +88,10 @@ export interface RacedayLayoutHost {
   selectRace(race: Race): void;
   selectSeason(season?: Season): void;
   startRace(isDemo: boolean): void;
-  /** Shows the demo settings first; their Start Demo button starts it. */
+  /** Starts a demo race with the saved demo settings. */
   startDemo(): void;
+  /** Opens the demo settings (the gear next to Demo Race). */
+  openDemoSettings(): void;
   joinRace(): void;
   promptEndRace(): void;
   editSelectedRace(): void;
@@ -194,7 +196,44 @@ export interface RaceDetail {
   value: string;
 }
 
-/** "First to 25 laps": how a heat ends, in one go. */
+function formatFinishDuration(
+  totalSeconds: number,
+  t: TranslationService,
+): string {
+  let mins = Math.floor(totalSeconds / 60);
+  let secs = Math.round((totalSeconds - mins * 60) * 100) / 100;
+  if (secs >= 60) {
+    mins += 1;
+    secs = 0;
+  }
+  const formatSeconds = (s: number) =>
+    t.translate(s === 1 ? "RDL_FINISH_SECOND_ONE" : "RDL_FINISH_SECONDS", {
+      value: s,
+    });
+  const formatMinutes = (m: number) =>
+    t.translate(m === 1 ? "RDL_FINISH_MINUTE_ONE" : "RDL_FINISH_MINUTES", {
+      value: m,
+    });
+  if (mins === 0) return formatSeconds(secs);
+  if (secs === 0) return formatMinutes(mins);
+  return t.translate("RDL_FINISH_MINUTES_AND_SECONDS", {
+    minutes: formatMinutes(mins),
+    seconds: formatSeconds(secs),
+  });
+}
+
+function parseDurationSeconds(value: string): number | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const clockMatch = /^(\d+):(\d{1,2}(?:\.\d+)?)$/.exec(trimmed);
+  if (clockMatch) {
+    return Number(clockMatch[1]) * 60 + Number(clockMatch[2]);
+  }
+  const num = Number(trimmed);
+  return Number.isFinite(num) && num >= 0 ? num : null;
+}
+
+/** "20 laps" or "2 minutes and 30 seconds": how a heat ends. */
 function finishText(
   host: RacedayLayoutHost,
   race: any,
@@ -202,18 +241,42 @@ function finishText(
 ): string {
   const method = String(race.heat_scoring?.finish_method || "");
   const value = host.getFinishValueDisplay(race);
-  if (/lap/i.test(method))
-    return t.translate("RDL_FACT_FINISH_LAPS", { value });
+  const rawValue =
+    race.heat_scoring?.finish_value ?? race.heat_scoring?.finishValue;
+  if (
+    rawValue === 0 ||
+    rawValue === "0" ||
+    (value && value === t.translate("GEN_INFINITE"))
+  ) {
+    return value;
+  }
+  if (/lap/i.test(method)) {
+    if (!value) return host.formatEnumDisplay(method);
+    const num = Number(value);
+    return t.translate(num === 1 ? "RDL_FINISH_LAP_ONE" : "RDL_FINISH_LAPS", {
+      value,
+    });
+  }
   if (/time/i.test(method)) {
-    return t.translate("RDL_FACT_FINISH_TIME", { value });
+    const secs =
+      parseDurationSeconds(value) ??
+      (rawValue !== undefined &&
+      rawValue !== null &&
+      Number.isFinite(Number(rawValue))
+        ? Number(rawValue)
+        : null);
+    if (secs !== null) {
+      return formatFinishDuration(secs, t);
+    }
+    return value || host.formatEnumDisplay(method);
   }
   return host.formatEnumDisplay(method);
 }
 
-/** The number of heats, or ∞ for a practice that goes on until it is stopped (#471). */
+/** The number of heats, ∞ for open practice, or "—" before drivers are picked (#471). */
 function heatsText(host: RacedayLayoutHost, race: any): string {
   if (race.practice && RaceEditorPracticeHelper.keepsGoing(race)) return "∞";
-  return host.heatCount ? String(host.heatCount) : "";
+  return host.heatCount ? String(host.heatCount) : "—";
 }
 
 /** "Sessions of 10:00 until you stop": how a practice runs, unless it ends on laps (#471). */
@@ -227,7 +290,7 @@ function practiceDetail(race: any, t: TranslationService): RaceDetail | null {
   };
 }
 
-/** The selected race's settings, as label and value. */
+/** The selected race's settings, as label and value in 2-column grid order. */
 export function raceDetails(
   host: RacedayLayoutHost,
   t: TranslationService,
@@ -247,10 +310,6 @@ export function raceDetails(
         : "",
     },
     { labelKey: "RM_LABEL_LAYOUT", value: host.getLayoutDisplay(race) },
-    practiceDetail(race, t) ?? {
-      labelKey: "RM_LABEL_FINISH_METHOD",
-      value: finishText(host, race, t),
-    },
     {
       labelKey: "RM_LABEL_HEAT_RANKING",
       value: host.getHeatRankingDisplay(race),
@@ -266,6 +325,10 @@ export function raceDetails(
     {
       labelKey: "RDL_LABEL_HEATS",
       value: heatsText(host, race),
+    },
+    practiceDetail(race, t) ?? {
+      labelKey: "RM_LABEL_FINISH_METHOD",
+      value: finishText(host, race, t),
     },
     {
       labelKey: "RM_LABEL_FUEL_RACE",

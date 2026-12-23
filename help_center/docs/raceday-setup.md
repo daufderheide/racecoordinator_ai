@@ -55,7 +55,7 @@ Above the Race Selector, two **Quick Start** cards display your two most recentl
 When your lineup and format are ready, use the footer buttons at the bottom right:
 
 - **Start Race**: Launches the official live race session using your active track hardware interface (Arduino, Trackmate, Phidget, or DS). Disabled if no drivers are selected or if the selected race is incompatible.
-- **Demo Race**: Launches a simulated race without physical track sensors so you can test track layouts, rotation logic, fuel, and audio callouts. Configure simulated car behavior under **Options → Demo Configuration**.
+- **Demo Race**: Launches a simulated race without physical track sensors so you can test track layouts, rotation logic, fuel, and audio callouts. The gear button next to it opens the Demo Mode Configuration: lap times, pit stops, and the other settings the demo uses (they are saved, so you only set them once).
 - **Join Race / End Race**: When a race is already running on the server, **Start Race** and **Demo Race** are replaced by **Join Race** (enter the live Race Day screen) and **End Race** (confirmation prompt to finish/stop the active race).
 
 ## Saved Races, Auto-Save & History {: #saved-races }
@@ -76,7 +76,7 @@ When your lineup and format are ready, use the footer buttons at the bottom righ
 The top menu bar groups everything by what you want to do. The race screen uses the same names, so what you learn here works there too.
 
 - **Home**: Back to Race Day, resume a saved race, open Race History or the ELO Explorer, or quit the application.
-- **Race Setup**: Tracks, Race, Events and Seasons, plus the Demo Race Setup.
+- **Race Setup**: Tracks, Race, Events and Seasons. The demo settings are under the gear next to **Demo Race**.
 - **Drivers & Cars**: Drivers, Teams and Slot Cars. Each opens on an overview of everyone; click a card to edit it.
 - **Customization**: The Layout Editor and the Assets library.
 - **Settings**: Language, Server, Databases, software updates, Export Settings and Import Settings (a backup of your settings as JSON), and client and server Log Levels.

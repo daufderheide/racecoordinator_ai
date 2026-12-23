@@ -64,7 +64,6 @@ import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { UpdateChannel } from "@app/services/update.service";
 import { calculateSeasonStandings } from "@app/utils/season.utils";
-import { naturalSortCompare } from "@app/utils/sorting.utils";
 
 import { RacedaySetupCarPick } from "./raceday-setup-car-pick";
 import { RacedaySetupCarsHelper } from "./raceday-setup-cars.helper";
@@ -119,6 +118,7 @@ import {
   getTeam,
   isDriver,
   isTeam,
+  naturalSortParticipants,
   Participant,
   participantHasLabel,
 } from "./raceday-setup-participant.helper";
@@ -770,7 +770,7 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   }
 
   private naturalSortParticipants(a: Participant, b: Participant): number {
-    return naturalSortCompare(a.name || "", b.name || "");
+    return naturalSortParticipants(a, b);
   }
 
   // --- Options Menu Logic ---
@@ -783,13 +783,14 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     RacedaySetupNavigationHelper.toggleClientLogDropdown(this, event);
   }
 
-  /** Demo Race: shows the demo settings first; Start Demo starts it. */
+  /** Demo Race: starts at once, with the saved demo settings. */
   startDemo() {
-    if (!this.demoConfigService) {
-      this.startRace(true);
-      return;
-    }
-    this.demoConfigService.openForStart(() => this.startRace(true));
+    this.startRace(true);
+  }
+
+  /** The gear next to Demo Race: opens the demo settings. */
+  openDemoSettings() {
+    this.demoConfigService?.open();
     this.cdr.detectChanges();
   }
 

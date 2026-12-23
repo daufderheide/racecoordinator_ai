@@ -3,6 +3,7 @@ import { catchError } from "rxjs/operators";
 import { LaneViewMigrationHelper } from "@app/components/raceday/utils/lane-view-migration.helper";
 import { AssetType, normalizeAssetType } from "@app/models/asset";
 import { CustomUI } from "@app/models/custom-ui";
+import { getAllResultsFactoryCustomUis } from "@app/models/default-layouts";
 import { Settings } from "@app/models/settings";
 import { deepCopy } from "@app/utils/clone.utils";
 
@@ -310,17 +311,6 @@ export function normalizeLoadedCustomUis(
 
   for (const ui of customUIs) {
     normalizeCustomUiNames(ui);
-    if (
-      ui.entity_id === "driver_station_ui_layout_rc_ai" &&
-      ui.is_default &&
-      ui.layoutJson &&
-      ui.layoutJson.includes('"useLaneColors":false')
-    ) {
-      ui.layoutJson = ui.layoutJson.replace(
-        /"useLaneColors":false/g,
-        '"useLaneColors":true',
-      );
-    }
     let layout: any;
     try {
       if (ui.layoutJson) {
@@ -364,6 +354,23 @@ export function ensureDefaultCustomUis(
   ensurePracticeCustomUi(customUIs, s);
   ensureFuelCustomUi(customUIs, s);
   ensureDriverStationCustomUi(customUIs);
+  ensureResultsCustomUis(customUIs);
+}
+
+function ensureResultsCustomUis(customUIs: CustomUI[]): void {
+  for (const factoryUi of getAllResultsFactoryCustomUis()) {
+    const existing = customUIs.find(
+      (u: any) => u.entity_id === factoryUi.entity_id,
+    );
+    if (!existing) {
+      customUIs.push({
+        ...factoryUi,
+        _id: factoryUi.entity_id,
+      });
+    } else if (!existing.name || !existing.name.trim()) {
+      existing.name = factoryUi.name;
+    }
+  }
 }
 
 function ensureRacedayCustomUi(customUIs: CustomUI[], s: Settings): void {
@@ -496,16 +503,6 @@ function ensureDriverStationCustomUi(customUIs: CustomUI[]): void {
   } else {
     if (isLegacyDriverStationUiName(dsUi.name)) {
       dsUi.name = "RC AI (Driver Station)";
-    }
-    if (
-      dsUi.is_default &&
-      dsUi.layoutJson &&
-      dsUi.layoutJson.includes('"useLaneColors":false')
-    ) {
-      dsUi.layoutJson = dsUi.layoutJson.replace(
-        /"useLaneColors":false/g,
-        '"useLaneColors":true',
-      );
     }
   }
 }

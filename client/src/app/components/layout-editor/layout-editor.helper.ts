@@ -6,9 +6,14 @@ import {
 } from "@app/components/ui-editor/ui-editor-crud.helper";
 import {
   getDefaultLayoutResetData,
+  getFactoryLayoutResetData,
   LayoutImportResult,
 } from "@app/components/ui-editor/ui-editor-io.helper";
 import { CustomUI } from "@app/models/custom-ui";
+import {
+  getAllResultsFactoryCustomUis,
+  getResultsFactoryCustomUi,
+} from "@app/models/default-layouts";
 import { Settings } from "@app/models/settings";
 import { NavigationService } from "@app/services/navigation.service";
 import { TranslationService } from "@app/services/translation.service";
@@ -109,6 +114,7 @@ export function createFallbackDefaultLayouts(
       columnWidthsJson: JSON.stringify(defaultSettings.columnWidths),
       columnAnchorsJson: JSON.stringify(defaultSettings.columnAnchors),
     },
+    ...getAllResultsFactoryCustomUis(),
   ];
 }
 
@@ -288,6 +294,13 @@ export function buildLayoutTemplateOptions(
   return options;
 }
 
+const FACTORY_MAIN_LAYOUT_NAMES: Record<string, string> = {
+  default_ui_layout_rc_ai: "RC AI",
+  practice_ui_layout_rc_ai: "RC AI (Practice)",
+  default_fuel_ui_layout_rc_ai: "RC AI (Fuel)",
+  driver_station_ui_layout_rc_ai: "Driver Station",
+};
+
 export function resolveTemplateSource(
   templateId: string | undefined,
   allLayouts?: CustomUI[],
@@ -296,64 +309,15 @@ export function resolveTemplateSource(
     return "empty";
   }
   const targetId = templateId || "default_ui_layout_rc_ai";
-  if (targetId === "default_ui_layout_rc_ai") {
-    const resetData = getDefaultLayoutResetData(false);
-    return {
-      entity_id: "default_ui_layout_rc_ai",
-      name: "RC AI",
-      is_default: true,
-      layoutJson: JSON.stringify(resetData.defaultLayout),
-      columnsJson: JSON.stringify(resetData.columns),
-      columnLayoutsJson: JSON.stringify(resetData.columnLayouts),
-      columnVisibilityJson: JSON.stringify(resetData.columnVisibility),
-      columnWidthsJson: JSON.stringify(resetData.columnWidths),
-      columnAnchorsJson: JSON.stringify(resetData.columnAnchors),
-    };
+  const resultsFactory = getResultsFactoryCustomUi(targetId);
+  if (resultsFactory) {
+    return resultsFactory;
   }
-  if (targetId === "practice_ui_layout_rc_ai") {
-    const resetData = getDefaultLayoutResetData(true);
+  if (targetId in FACTORY_MAIN_LAYOUT_NAMES) {
+    const resetData = getFactoryLayoutResetData(targetId);
     return {
-      entity_id: "practice_ui_layout_rc_ai",
-      name: "RC AI (Practice)",
-      is_default: true,
-      layoutJson: JSON.stringify(resetData.defaultLayout),
-      columnsJson: JSON.stringify(resetData.columns),
-      columnLayoutsJson: JSON.stringify(resetData.columnLayouts),
-      columnVisibilityJson: JSON.stringify(resetData.columnVisibility),
-      columnWidthsJson: JSON.stringify(resetData.columnWidths),
-      columnAnchorsJson: JSON.stringify(resetData.columnAnchors),
-    };
-  }
-  if (targetId === "driver_station_ui_layout_rc_ai") {
-    const resetData = getDefaultLayoutResetData(
-      false,
-      undefined,
-      undefined,
-      true,
-    );
-    return {
-      entity_id: "driver_station_ui_layout_rc_ai",
-      name: "Driver Station",
-      is_default: true,
-      layoutJson: JSON.stringify(resetData.defaultLayout),
-      columnsJson: JSON.stringify(resetData.columns),
-      columnLayoutsJson: JSON.stringify(resetData.columnLayouts),
-      columnVisibilityJson: JSON.stringify(resetData.columnVisibility),
-      columnWidthsJson: JSON.stringify(resetData.columnWidths),
-      columnAnchorsJson: JSON.stringify(resetData.columnAnchors),
-    };
-  }
-  if (targetId === "default_fuel_ui_layout_rc_ai") {
-    const resetData = getDefaultLayoutResetData(
-      false,
-      undefined,
-      undefined,
-      false,
-      true,
-    );
-    return {
-      entity_id: "default_fuel_ui_layout_rc_ai",
-      name: "RC AI (Fuel)",
+      entity_id: targetId,
+      name: FACTORY_MAIN_LAYOUT_NAMES[targetId],
       is_default: true,
       layoutJson: JSON.stringify(resetData.defaultLayout),
       columnsJson: JSON.stringify(resetData.columns),

@@ -28,6 +28,7 @@ public class Racing implements IRaceState {
 
   private ScheduledExecutorService scheduler;
   private ScheduledFuture<?> timerHandle;
+  private volatile Thread tickerThread;
 
   private Race race;
   private HeatExecutionManager executionManager;
@@ -172,6 +173,7 @@ public class Racing implements IRaceState {
             r -> {
               Thread t = new Thread(r, "RacingTicker");
               t.setDaemon(true);
+              tickerThread = t;
               return t;
             });
     timerHandle = scheduler.scheduleAtFixedRate(createTicker(), 0, 100, TimeUnit.MILLISECONDS);
@@ -182,9 +184,21 @@ public class Racing implements IRaceState {
       timerHandle.cancel(false);
       timerHandle = null;
     }
-    if (scheduler != null) {
-      scheduler.shutdown();
-      scheduler = null;
+    ScheduledExecutorService exec = scheduler;
+    Thread activeTicker = tickerThread;
+    scheduler = null;
+    tickerThread = null;
+    if (exec != null) {
+      exec.shutdown();
+      if (Thread.currentThread() != activeTicker) {
+        try {
+          if (!exec.awaitTermination(500, TimeUnit.MILLISECONDS)) {
+            exec.shutdownNow();
+          }
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+        }
+      }
     }
   }
 

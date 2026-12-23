@@ -42,6 +42,9 @@ for (const lang of allLanguages) {
       await TestSetupHelper.disableAnimations(page);
 
       await expect(page.getByText("The Rocket").first()).toBeVisible();
+      await expect(
+        page.locator("#rdl-racing-list .rdl-first").first(),
+      ).toBeVisible();
     });
 
     test("Initial state", async ({ page }) => {
@@ -93,6 +96,9 @@ test.describe("Raceday Setup Functional - en", () => {
     await TestSetupHelper.disableAnimations(page);
 
     await expect(page.getByText("The Rocket").first()).toBeVisible();
+    await expect(
+      page.locator("#rdl-racing-list .rdl-first").first(),
+    ).toBeVisible();
   });
 
   test("No drivers selected", async ({ page }) => {

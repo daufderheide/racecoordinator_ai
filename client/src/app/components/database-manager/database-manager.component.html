@@ -83,6 +83,7 @@
           <div
             class="sections-wrapper database-sections-wrapper"
             (scroll)="nav.onScroll($event)"
+            [appEditorSectionClick]="nav"
           >
             <div class="group-band" id="database-group-band">
               <h2>{{ "DBM_GROUP_DATABASE" | translate }}</h2>

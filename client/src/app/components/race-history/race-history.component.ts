@@ -21,6 +21,7 @@ import {
   buildEditorNavOptions,
   EditorOptionDef,
 } from "@app/components/shared/editor-section-nav/editor-nav-options";
+import { EditorSectionClickDirective } from "@app/components/shared/editor-section-nav/editor-section-click.directive";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
@@ -84,6 +85,7 @@ const RACE_HISTORY_OPTION_DEFS: EditorOptionDef[] = [
     EditorSavedListComponent,
     EditorSectionComponent,
     EditorSectionNavComponent,
+    EditorSectionClickDirective,
     DisallowLapRecordsDialogComponent,
     ConfirmationModalComponent,
     AcknowledgementModalComponent,

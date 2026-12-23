@@ -63,18 +63,30 @@ export class RacedayActiveLayoutHelper {
     return track?.lanes?.[host.activeLaneIndex];
   }
 
+  /**
+   * The lane whose colours the layout shows. The layout editor has no lane of its own, so it
+   * previews lane 1, the lane its widgets are labelled with.
+   */
+  static getColourLane(host: any): any | undefined {
+    const lane = host.activeLane;
+    if (lane || !host.isUIEditorMode()) return lane;
+    const track =
+      host.track || host.race?.track || host.raceService?.getRace()?.track;
+    return track?.lanes?.[0];
+  }
+
   static getActiveLaneBackgroundColor(host: any): string {
-    if (host.isUIEditorMode()) {
-      return "#ffffff";
-    }
-    return host.activeLane?.background_color || "#ffffff";
+    return (
+      RacedayActiveLayoutHelper.getColourLane(host)?.background_color ||
+      "#ffffff"
+    );
   }
 
   static getActiveLaneForegroundColor(host: any): string {
-    if (host.isUIEditorMode()) {
-      return "#000000";
-    }
-    return host.activeLane?.foreground_color || "#000000";
+    return (
+      RacedayActiveLayoutHelper.getColourLane(host)?.foreground_color ||
+      "#000000"
+    );
   }
 
   static getSeasonName(host: any): string {

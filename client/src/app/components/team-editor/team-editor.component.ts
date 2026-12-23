@@ -26,6 +26,7 @@ import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import { EditorSectionClickDirective } from "@app/components/shared/editor-section-nav/editor-section-click.directive";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
@@ -69,6 +70,8 @@ import {
   getAvailableTeamDrivers,
   getTeamEditorHelpSteps,
   getTeamUnsavedReasons,
+  mapRawTeams,
+  resolveInitialTeam,
   resolveTeamAvatarUrl,
 } from "./team-editor.helper";
 import { createTeamAssistantHelper } from "./team-editor-assistant.helper";
@@ -86,6 +89,7 @@ import { TeamEditorCards } from "./team-editor-cards.helper";
     EditorPanelToggleComponent,
     EditorSectionComponent,
     EditorSectionNavComponent,
+    EditorSectionClickDirective,
     ImageSelectorComponent,
     FormsModule,
     CdkDropList,
@@ -374,16 +378,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
             DriverConverter.register(driver);
             return driver;
           });
-          this.allTeams = result.teams.map(
-            (t: any) =>
-              new Team(
-                t.entity_id || t.entityId || "",
-                t.name || "",
-                t.avatarUrl || undefined,
-                t.driverIds || [],
-                t.labelIds || [],
-              ),
-          );
+          this.allTeams = mapRawTeams(result.teams);
           this.loadDataInternal(result.assets);
         } finally {
           this.isLoading = false;
@@ -463,52 +458,22 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
     if (idParam === "new") {
       this.startNewTeam();
-    } else if (idParam) {
-      const found = this.allTeams.find((t) => t.entity_id === idParam);
-      if (found) {
-        this.selectTeam(found);
+    } else {
+      const resolution = resolveInitialTeam(
+        this.allTeams,
+        idParam,
+        this.initialLastEditedId,
+        this.navigationService.getLastEditedId("team"),
+      );
+      if (resolution.team) {
+        this.selectTeam(resolution.team);
         this.isEditMode = false;
-        this.navigationService.setLastEditedId("team", found.entity_id);
-      } else {
-        const lastEdited =
-          this.initialLastEditedId && this.initialLastEditedId !== idParam
-            ? this.initialLastEditedId
-            : this.navigationService.getLastEditedId("team") !== idParam
-              ? this.navigationService.getLastEditedId("team")
-              : null;
-        const foundLast = lastEdited
-          ? this.allTeams.find((t) => t.entity_id === lastEdited)
-          : undefined;
-        if (foundLast) {
-          this.selectTeam(foundLast);
-          this.isEditMode = false;
-          this.navigationService.setLastEditedId("team", foundLast.entity_id);
-        } else if (this.allTeams.length > 0) {
-          this.selectTeam(firstByName(this.allTeams)!);
-          this.isEditMode = false;
+        if (resolution.saveLastEditedId) {
           this.navigationService.setLastEditedId(
             "team",
-            firstByName(this.allTeams)!.entity_id,
+            resolution.saveLastEditedId,
           );
-        } else {
-          this.showEmpty();
         }
-      }
-    } else {
-      const lastEdited = this.navigationService.getLastEditedId("team");
-      const found = lastEdited
-        ? this.allTeams.find((t) => t.entity_id === lastEdited)
-        : undefined;
-      if (found) {
-        this.selectTeam(found);
-        this.isEditMode = false;
-      } else if (this.allTeams.length > 0) {
-        this.selectTeam(firstByName(this.allTeams)!);
-        this.isEditMode = false;
-        this.navigationService.setLastEditedId(
-          "team",
-          firstByName(this.allTeams)!.entity_id,
-        );
       } else {
         this.showEmpty();
       }
@@ -990,16 +955,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   private refreshTeamList() {
     this.dataService.getTeams().subscribe({
       next: (teams) => {
-        this.allTeams = teams.map(
-          (t: any) =>
-            new Team(
-              t.entity_id || t.entityId || "",
-              t.name || "",
-              t.avatarUrl || undefined,
-              t.driverIds || [],
-              t.labelIds || [],
-            ),
-        );
+        this.allTeams = mapRawTeams(teams);
         this.updateTeamSelectItems();
         this.cdr.detectChanges();
       },
@@ -1020,9 +976,15 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     return !!this.editingTeam?.driverIds.includes(driver.entity_id);
   }
 
-  addDriver(driver: Driver) {
+  readonly rejectAvailableDrop = (): boolean => false;
+
+  addDriver(driver: Driver, index?: number) {
     if (!this.editingTeam || this.isDriverInTeam(driver)) return;
-    this.editingTeam.driverIds.push(driver.entity_id);
+    const targetIndex =
+      index === undefined
+        ? this.editingTeam.driverIds.length
+        : Math.max(0, Math.min(index, this.editingTeam.driverIds.length));
+    this.editingTeam.driverIds.splice(targetIndex, 0, driver.entity_id);
     this.captureState();
   }
 
@@ -1036,12 +998,21 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   onDriverDrop(event: CdkDragDrop<Driver[]>) {
     if (!this.editingTeam) return;
-    moveItemInArray(
-      this.editingTeam.driverIds,
-      event.previousIndex,
-      event.currentIndex,
-    );
-    this.captureState();
+    if (event.previousContainer === event.container) {
+      moveItemInArray(
+        this.editingTeam.driverIds,
+        event.previousIndex,
+        event.currentIndex,
+      );
+      this.captureState();
+      return;
+    }
+    const driver =
+      (event.item?.data as Driver | undefined) ??
+      event.previousContainer?.data?.[event.previousIndex];
+    if (driver) {
+      this.addDriver(driver, event.currentIndex);
+    }
   }
 
   saveAsNew() {

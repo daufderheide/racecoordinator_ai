@@ -132,4 +132,11 @@ describe("RaceEditorNavHelper", () => {
       done();
     }, 20);
   });
+
+  it("always includes Practice Format in the race nav group", () => {
+    const ts = { translate: (k: string) => k } as any;
+    const groups = RaceEditorNavHelper.getNavGroups(ts);
+    const race = groups.find((g) => g.id === "race")!;
+    expect(race.items.map((i) => i.id)).toContain("practice-format-section");
+  });
 });

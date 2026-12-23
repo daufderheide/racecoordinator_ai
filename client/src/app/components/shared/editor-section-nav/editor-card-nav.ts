@@ -1,4 +1,7 @@
-import { EditorNavScroll } from "@app/components/shared/editor-section-nav/editor-nav-scroll";
+import {
+  EditorNavScroll,
+  SectionSelection,
+} from "@app/components/shared/editor-section-nav/editor-nav-scroll";
 import {
   EditorNavGroup,
   EditorNavOption,
@@ -57,6 +60,7 @@ export class EditorCardNav {
   private readonly open: Record<string, boolean>;
   private groupList: CardNavGroup[];
   private scrollUntil = 0;
+  private sectionLookupCache?: Map<string, SectionSelection>;
   private cache?: {
     lang: string;
     groups: EditorNavGroup[];
@@ -80,6 +84,7 @@ export class EditorCardNav {
   setGroups(groups: CardNavGroup[]): void {
     this.groupList = groups;
     this.cache = undefined;
+    this.sectionLookupCache = undefined;
     const ids = this.sectionIds();
     if (!this.activeSectionId || !ids.includes(this.activeSectionId)) {
       this.activeSectionId = ids[0] ?? null;
@@ -176,6 +181,37 @@ export class EditorCardNav {
       this.sectionIds(),
     );
     if (id && id !== this.activeSectionId) this.activeSectionId = id;
+  }
+
+  /**
+   * Highlights the section (and any nested child section) containing the clicked element.
+   * Returns true when the active highlight changed.
+   */
+  onContentClick(event: Event): boolean {
+    const boundary =
+      event.currentTarget instanceof Element ? event.currentTarget : null;
+    const hit = EditorNavScroll.sectionForTarget(
+      event.target,
+      this.sectionLookup(),
+      boundary,
+    );
+    if (!hit) return false;
+    const changed =
+      hit.sectionId !== this.activeSectionId ||
+      hit.childId !== this.activeOptionId;
+    this.activeSectionId = hit.sectionId;
+    this.activeOptionId = hit.childId;
+    this.scrollUntil = Date.now() + EditorNavScroll.CLICK_SETTLE_MS;
+    return changed;
+  }
+
+  private sectionLookup(): Map<string, SectionSelection> {
+    if (!this.sectionLookupCache) {
+      this.sectionLookupCache = EditorNavScroll.buildSectionLookup(
+        this.groupList,
+      );
+    }
+    return this.sectionLookupCache;
   }
 
   private load(): Record<string, boolean> {

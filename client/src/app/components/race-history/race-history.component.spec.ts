@@ -338,4 +338,32 @@ describe("RaceHistoryComponent", () => {
       "race-history-export-package-btn",
     ]);
   });
+
+  it("highlights the clicked section in the LHS outline under OnPush", async () => {
+    await setUp();
+    const shareHeader = fixture.nativeElement.querySelector(
+      "#race-history-share-section-header",
+    ) as HTMLElement;
+    expect(shareHeader).toBeTruthy();
+
+    shareHeader.click();
+    fixture.detectChanges();
+    expect(component.nav.activeSectionId).toBe("race-history-share-section");
+    const shareNavBtn = fixture.nativeElement.querySelector(
+      '#race-history-nav button[data-section="race-history-share-section"]',
+    ) as HTMLElement;
+    expect(shareNavBtn.classList).toContain("active");
+
+    const openRunBtn = fixture.nativeElement.querySelector(
+      "#race-history-runs-table .btn-open-race",
+    ) as HTMLElement;
+    expect(openRunBtn).toBeTruthy();
+    openRunBtn.click();
+    fixture.detectChanges();
+    expect(component.nav.activeSectionId).toBe("race-history-runs-section");
+    const runsNavBtn = fixture.nativeElement.querySelector(
+      '#race-history-nav button[data-section="race-history-runs-section"]',
+    ) as HTMLElement;
+    expect(runsNavBtn.classList).toContain("active");
+  });
 });

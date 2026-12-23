@@ -235,13 +235,16 @@
 
 /* CdkDrag styling */
 .cdk-drag-preview {
-  box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2);
-  background: rgba(15, 23, 42, 0.9);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+  background: rgba(15, 23, 42, 0.95);
   border: 1px solid #38bdf8;
   border-radius: 4px;
   display: flex;
   align-items: center;
+  gap: 10px;
   padding: 10px;
+  color: #e2e8f0;
+  box-sizing: border-box;
 }
 
 .cdk-drag-placeholder {
@@ -423,6 +426,10 @@
 
 .team-members-grid .driver-grid {
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.assigned-list {
+  min-height: 76px;
 }
 
 .empty-list-hint {

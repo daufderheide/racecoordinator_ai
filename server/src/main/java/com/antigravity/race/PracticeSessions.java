@@ -85,6 +85,20 @@ public final class PracticeSessions {
         && model.getHeatScoring().getFinishMethod() == FinishMethod.Timed;
   }
 
+  /**
+   * Free practice: one timed session without an end ({@code finishValue <= 0}) or on fixed lanes
+   * ({@code heatTimesThrough == 1 && staysOnLane}). Lanes start as "Lane N" placeholders even if
+   * drivers or teams are picked in setup.
+   */
+  static boolean isFreePractice(
+      com.antigravity.models.Race model, List<CustomRotation> rotations) { // fqn-collision
+    if (model == null || !model.isPractice() || !isTimed(model)) {
+      return false;
+    }
+    return model.getHeatScoring().getFinishValue() <= 0
+        || (model.getHeatTimesThrough() == 1 && staysOnLane(model, rotations));
+  }
+
   /** True for a "Lane N" placeholder driver. */
   public static boolean isLanePlaceholder(Driver driver) {
     return driver != null
@@ -147,6 +161,8 @@ public final class PracticeSessions {
    * Sets up the participants of a lane practice before the heats are built:
    *
    * <ul>
+   *   <li>Free practice: always starts with one "Lane N" placeholder per lane, ignoring picked
+   *       drivers or teams from setup.
    *   <li>No drivers picked: one "Lane N" placeholder per lane.
    *   <li>Sessions in which drivers stay on their lane: lanes left over get a placeholder.
    * </ul>
@@ -158,7 +174,17 @@ public final class PracticeSessions {
       List<RaceParticipant> participants,
       int numLanes,
       List<CustomRotation> rotations) {
-    if (model == null || !model.isPractice() || hasTeam(participants)) {
+    if (model == null || !model.isPractice()) {
+      return;
+    }
+    if (isFreePractice(model, rotations)) {
+      participants.clear();
+      for (int lane = 0; lane < numLanes; lane++) {
+        participants.add(lanePlaceholder(lane));
+      }
+      return;
+    }
+    if (hasTeam(participants)) {
       return;
     }
     List<RaceParticipant> real = new ArrayList<>();

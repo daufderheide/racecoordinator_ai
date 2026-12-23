@@ -142,10 +142,22 @@ export function getParticipantLabels(
   return driverLabels.filter((l) => ids.has(l.entity_id));
 }
 
+function getParticipantSortKey(participant: Participant): string {
+  if (isDriver(participant) && participant.nickname?.trim()) {
+    return participant.nickname.trim();
+  }
+  return participant.name || "";
+}
+
 export function naturalSortParticipants(
   a: Participant,
   b: Participant,
 ): number {
+  const primary = naturalSortCompare(
+    getParticipantSortKey(a),
+    getParticipantSortKey(b),
+  );
+  if (primary !== 0) return primary;
   return naturalSortCompare(a.name || "", b.name || "");
 }
 

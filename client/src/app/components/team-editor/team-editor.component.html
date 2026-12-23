@@ -120,6 +120,7 @@
           <div
             class="sections-wrapper team-sections-wrapper"
             (scroll)="nav.onScroll($event)"
+            [appEditorSectionClick]="nav"
           >
             <div class="group-band" id="team-group-band">
               <h2>{{ "TEM_GROUP_TEAM" | translate }}</h2>
@@ -230,8 +231,10 @@
                   </h2>
                   <div
                     id="assigned-drivers-list"
+                    #assignedDriversList="cdkDropList"
                     class="driver-list assigned-list"
                     cdkDropList
+                    [cdkDropListData]="assignedDrivers"
                     [cdkDropListDisabled]="!isEditMode"
                     (cdkDropListDropped)="onDriverDrop($any($event))"
                   >
@@ -240,12 +243,13 @@
                         {{ "TEM_MEMBERS_EMPTY_HINT" | translate }}
                       </div>
                     }
-                    @for (driver of assignedDrivers; track driver) {
+                    @for (driver of assignedDrivers; track driver.entity_id) {
                       <div
                         class="driver-item"
                         [class.draggable]="isEditMode"
                         [class.disabled]="!isEditMode"
                         cdkDrag
+                        [cdkDragData]="driver"
                         [cdkDragDisabled]="!isEditMode"
                       >
                         @if (isEditMode) {
@@ -327,12 +331,26 @@
                   <h2 class="config-header">
                     {{ "TEM_HELP_AVAILABLE_TITLE" | translate }}
                   </h2>
-                  <div id="available-drivers-list" class="driver-grid">
-                    @for (driver of availableDrivers; track driver) {
+                  <div
+                    id="available-drivers-list"
+                    class="driver-grid"
+                    cdkDropList
+                    cdkDropListOrientation="mixed"
+                    [cdkDropListData]="availableDrivers"
+                    [cdkDropListConnectedTo]="[assignedDriversList]"
+                    [cdkDropListSortingDisabled]="true"
+                    [cdkDropListEnterPredicate]="rejectAvailableDrop"
+                    [cdkDropListDisabled]="!isEditMode"
+                  >
+                    @for (driver of availableDrivers; track driver.entity_id) {
                       <div
                         class="driver-item"
                         [class.click-assign]="isEditMode"
+                        [class.draggable]="isEditMode"
                         [class.disabled]="!isEditMode"
+                        cdkDrag
+                        [cdkDragData]="driver"
+                        [cdkDragDisabled]="!isEditMode"
                         (click)="isEditMode && addDriver(driver)"
                       >
                         <div class="driver-avatar-mini">

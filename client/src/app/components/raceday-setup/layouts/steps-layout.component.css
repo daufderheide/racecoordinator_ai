@@ -246,11 +246,21 @@
   flex: none;
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 5px;
+  min-width: var(--rdl-first-width, auto);
   font: 600 12px var(--app-font-family);
+  font-variant-numeric: tabular-nums;
   color: #94a3b8;
   white-space: nowrap;
   cursor: help;
+}
+
+.rdl-first-spacer {
+  flex: none;
+  width: var(--rdl-first-width, 0px);
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .rdl-first-short {
@@ -274,8 +284,9 @@
 }
 
 .rdl-first-lane {
-  min-width: 18px;
-  padding: 1px 0;
+  min-width: var(--rdl-first-lane-width, 18px);
+  padding: 1px 2px;
+  box-sizing: border-box;
   border-radius: 4px;
   text-align: center;
   font-weight: 800;

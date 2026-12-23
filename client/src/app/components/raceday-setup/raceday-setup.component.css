@@ -347,13 +347,10 @@
   transition: all 0.3s ease;
 }
 
-/* On the setup page the banner sits in the title row, right of the page title,
-   so it never covers the menu bar. */
-.update-banner.beside-title {
+/* On the setup page the banner sits centered below the menu bar so it never
+   covers the navigation items. */
+.update-banner.below-menu {
   top: 52px;
-  left: auto;
-  right: 110px;
-  transform: none;
 }
 
 .update-banner.is-updating {

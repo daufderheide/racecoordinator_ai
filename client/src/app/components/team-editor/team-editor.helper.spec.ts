@@ -14,6 +14,8 @@ import {
   getAvailableTeamDrivers,
   getTeamEditorHelpSteps,
   getTeamUnsavedReasons,
+  mapRawTeams,
+  resolveInitialTeam,
   resolveTeamAvatarUrl,
 } from "./team-editor.helper";
 
@@ -303,9 +305,66 @@ describe("team-editor.helper", () => {
       ];
 
       expect(getAssignedTeamDrivers(team, [d1, d2, d3])).toEqual([d1]);
+      expect(getAssignedTeamDrivers(undefined, [d1])).toEqual([]);
       expect(getAvailableTeamDrivers(team, [d1, d2, d3])).toEqual([d2, d3]);
       expect(filterLabelsByIds(team.labelIds, labels)).toEqual([labels[1]]);
       expect(filterLabelsByIds(undefined, labels)).toEqual([]);
+    });
+  });
+
+  describe("mapRawTeams", () => {
+    it("should map raw team objects supporting snake_case and camelCase ids", () => {
+      const mapped = mapRawTeams([
+        {
+          entity_id: "t1",
+          name: "Alpha",
+          avatarUrl: "/a.png",
+          driverIds: ["d1"],
+          labelIds: ["l1"],
+        },
+        { entityId: "t2", name: "Beta" },
+      ]);
+      expect(mapped.length).toBe(2);
+      expect(mapped[0].entity_id).toBe("t1");
+      expect(mapped[0].driverIds).toEqual(["d1"]);
+      expect(mapped[0].labelIds).toEqual(["l1"]);
+      expect(mapped[1].entity_id).toBe("t2");
+      expect(mapped[1].avatarUrl).toBeUndefined();
+      expect(mapped[1].driverIds).toEqual([]);
+    });
+  });
+
+  describe("resolveInitialTeam", () => {
+    const tA = new Team("t1", "Alpha");
+    const tB = new Team("t2", "Beta");
+    const teams = [tB, tA];
+
+    it("should select matching idParam team and store last edited", () => {
+      expect(resolveInitialTeam(teams, "t2", null, null)).toEqual({
+        team: tB,
+        saveLastEditedId: "t2",
+      });
+    });
+
+    it("should fall back to last edited or first alphabetical team when idParam is missing", () => {
+      expect(resolveInitialTeam(teams, "missing", "t1", null)).toEqual({
+        team: tA,
+        saveLastEditedId: "t1",
+      });
+      expect(resolveInitialTeam(teams, "missing", null, null)).toEqual({
+        team: tA,
+        saveLastEditedId: "t1",
+      });
+      expect(resolveInitialTeam([], "missing", null, null)).toEqual({});
+    });
+
+    it("should select current last edited or first alphabetical team without idParam", () => {
+      expect(resolveInitialTeam(teams, null, null, "t2")).toEqual({ team: tB });
+      expect(resolveInitialTeam(teams, null, null, null)).toEqual({
+        team: tA,
+        saveLastEditedId: "t1",
+      });
+      expect(resolveInitialTeam([], null, null, null)).toEqual({});
     });
   });
 });

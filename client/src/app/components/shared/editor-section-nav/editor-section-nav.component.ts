@@ -1,4 +1,5 @@
 import {
+  afterRenderEffect,
   Component,
   computed,
   ElementRef,
@@ -84,6 +85,26 @@ export class EditorSectionNavComponent {
   readonly optionClicked = output<EditorNavOption>();
 
   private readonly hostEl = inject(ElementRef<HTMLElement>);
+
+  constructor() {
+    afterRenderEffect(() => {
+      const activeId = this.activeId();
+      const activeOptionId = this.activeOptionId();
+      const collapsed = this.collapsible() && this.collapsed();
+      this.groups();
+      this.query();
+      if (collapsed || (!activeId && !activeOptionId)) return;
+      const nav = this.hostEl.nativeElement;
+      const target =
+        (activeOptionId
+          ? (nav.querySelector(
+              ".section-nav-child.active, .section-nav-option-item.active",
+            ) as HTMLElement | null)
+          : null) ??
+        (nav.querySelector(".section-nav-item.active") as HTMLElement | null);
+      EditorNavScroll.scrollItemIntoView(target);
+    });
+  }
 
   protected readonly effectiveSearchPlaceholderKey = computed(
     () =>

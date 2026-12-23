@@ -194,7 +194,7 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 
 ## Formato de práctica {: #practice-format }
 
-Visible cuando **Practice** está activada en General. Elige cómo funciona:
+Activa **Practice** con el interruptor en la cabecera de la sección y elige cómo funciona:
 
 - **Práctica libre**: Una sesión. No hacen falta pilotos: cualquiera puede usar cualquier carril.
     - **Seguir hasta que yo pare**: Desactívalo para que la sesión termine tras un tiempo fijo.

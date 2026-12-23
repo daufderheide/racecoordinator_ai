@@ -1230,7 +1230,7 @@ describe("RacedaySetupComponent", () => {
       expect(mockUpdateService.snoozeUpdate).toHaveBeenCalledWith("v1.2.3", 7);
     });
 
-    it("should keep the update banner centred on the splash and move it beside the title on the setup page", fakeAsync(() => {
+    it("should keep the update banner centred on both the splash and setup pages", fakeAsync(() => {
       mockUpdateService.checkForUpdates.and.returnValue(
         of({
           updateAvailable: true,
@@ -1248,13 +1248,26 @@ describe("RacedaySetupComponent", () => {
       component.showSplash = true;
       fixture.detectChanges();
       let banner = fixture.nativeElement.querySelector(".update-banner");
-      expect(banner.classList).not.toContain("beside-title");
+      banner.style.transition = "none";
+      expect(banner.classList).not.toContain("below-menu");
+      expect(window.getComputedStyle(banner).top).toBe("10px");
+      expect(window.getComputedStyle(banner).transform).not.toBe("none");
 
       component.showSplash = false;
       fixture.detectChanges();
       banner = fixture.nativeElement.querySelector(".update-banner");
-      expect(banner.classList).toContain("beside-title");
-      expect(window.getComputedStyle(banner).transform).toBe("none");
+      banner.style.transition = "none";
+      expect(banner.classList).toContain("below-menu");
+      expect(window.getComputedStyle(banner).top).toBe("52px");
+      expect(window.getComputedStyle(banner).transform).not.toBe("none");
+
+      const containerRect = fixture.nativeElement
+        .querySelector(".shell-container")
+        .getBoundingClientRect();
+      const bannerRect = banner.getBoundingClientRect();
+      const containerCenter = containerRect.left + containerRect.width / 2;
+      const bannerCenter = bannerRect.left + bannerRect.width / 2;
+      expect(Math.abs(bannerCenter - containerCenter)).toBeLessThanOrEqual(1);
     }));
 
     it("should render update banner as a single line with nowrap", fakeAsync(() => {

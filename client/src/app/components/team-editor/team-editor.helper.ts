@@ -6,6 +6,7 @@ import { Team } from "@app/models/team";
 import { GuideStep } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 import { isEntityNameUnique } from "@app/utils/editor-utils";
+import { firstByName } from "@app/utils/editor-utils";
 import { naturalSortCompare } from "@app/utils/sorting.utils";
 
 export function cloneTeam(team: Team): Team {
@@ -187,4 +188,53 @@ export function getTeamEditorHelpSteps(
       onEnter: openCard("team-members-card"),
     },
   ];
+}
+
+/** Maps raw server team payloads into `Team` model instances. */
+export function mapRawTeams(teams: any[]): Team[] {
+  return teams.map(
+    (t: any) =>
+      new Team(
+        t.entity_id || t.entityId || "",
+        t.name || "",
+        t.avatarUrl || undefined,
+        t.driverIds || [],
+        t.labelIds || [],
+      ),
+  );
+}
+
+/** Resolves which team should be selected on load (if any) and whether to store it as last edited. */
+export function resolveInitialTeam(
+  allTeams: Team[],
+  idParam: string | null,
+  initialLastEditedId: string | null,
+  currentLastEditedId: string | null,
+): { team?: Team; saveLastEditedId?: string } {
+  if (idParam) {
+    const found = allTeams.find((t) => t.entity_id === idParam);
+    if (found) return { team: found, saveLastEditedId: found.entity_id };
+
+    const lastEdited =
+      initialLastEditedId && initialLastEditedId !== idParam
+        ? initialLastEditedId
+        : currentLastEditedId !== idParam
+          ? currentLastEditedId
+          : null;
+    const foundLast = lastEdited
+      ? allTeams.find((t) => t.entity_id === lastEdited)
+      : undefined;
+    const fallback = foundLast ?? firstByName(allTeams) ?? undefined;
+    return fallback
+      ? { team: fallback, saveLastEditedId: fallback.entity_id }
+      : {};
+  }
+
+  const found = currentLastEditedId
+    ? allTeams.find((t) => t.entity_id === currentLastEditedId)
+    : undefined;
+  if (found) return { team: found };
+
+  const first = firstByName(allTeams) ?? undefined;
+  return first ? { team: first, saveLastEditedId: first.entity_id } : {};
 }

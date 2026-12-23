@@ -35,6 +35,7 @@
           <div
             class="sections-wrapper content-area ue-sections"
             (scroll)="nav.onScroll($event)"
+            [appEditorSectionClick]="nav"
           >
             <app-editor-diff-banner
               [controller]="diffReview"

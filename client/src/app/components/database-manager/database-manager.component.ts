@@ -27,6 +27,7 @@ import {
   buildEditorNavOptions,
   EditorOptionDef,
 } from "@app/components/shared/editor-section-nav/editor-nav-options";
+import { EditorSectionClickDirective } from "@app/components/shared/editor-section-nav/editor-section-click.directive";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { ManagerHeaderComponent } from "@app/components/shared/manager-header/manager-header.component";
 import { ConverterCache } from "@app/converters/converter_cache";
@@ -139,6 +140,7 @@ const DATABASE_OPTION_DEFS: EditorOptionDef[] = [
     EditorSavedListComponent,
     EditorSectionComponent,
     EditorSectionNavComponent,
+    EditorSectionClickDirective,
     FormsModule,
     DecimalPipe,
     TranslatePipe,

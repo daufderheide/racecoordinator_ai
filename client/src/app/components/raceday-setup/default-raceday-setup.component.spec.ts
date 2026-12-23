@@ -767,11 +767,12 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(component.selectedParticipants[0].name).toBe("Alice");
 
     // Clear search and verify remaining unselected drivers were not added
+    // Sorted by nickname: Drift King (Bob), Noob (Dave), Speedy (Charlie)
     component.availableSearchQuery = "";
     const remainingDriverNames = component.unselectedParticipants
       .filter((p) => component.isDriver(p))
       .map((p) => p.name);
-    expect(remainingDriverNames).toEqual(["Bob", "Charlie", "Dave"]);
+    expect(remainingDriverNames).toEqual(["Bob", "Dave", "Charlie"]);
   }));
 
   it("should respect selectedAvailableLabelIds when addAllParticipants is called, adding only matching visible drivers", fakeAsync(() => {
@@ -792,11 +793,12 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(component.selectedParticipants[0].name).toBe("Alice");
 
     // Clear label filter and verify other drivers remain in available list
+    // Sorted by nickname: Drift King (Bob), Noob (Dave), Speedy (Charlie)
     component.clearAvailableLabelFilter();
     const remainingDriverNames = component.unselectedParticipants
       .filter((p) => component.isDriver(p))
       .map((p) => p.name);
-    expect(remainingDriverNames).toEqual(["Bob", "Charlie", "Dave"]);
+    expect(remainingDriverNames).toEqual(["Bob", "Dave", "Charlie"]);
   }));
 
   it("should respect both search filter and label filter when addAllParticipants is called", fakeAsync(() => {
@@ -1004,8 +1006,8 @@ describe("DefaultRacedaySetupComponent", () => {
 
     expect(component.selectedParticipants.length).toBe(0);
     expect(component.unselectedParticipants.length).toBe(6);
-    // Should be sorted alphabetically
-    expect(component.unselectedParticipants[0].name).toBe("Alice");
+    // Should be sorted alphabetically by nickname (Drift King -> Bob first)
+    expect(component.unselectedParticipants[0].name).toBe("Bob");
     expect(mockSettingsService.saveSettings).toHaveBeenCalled();
   }));
 
@@ -1496,16 +1498,23 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(component.demoConfig).toEqual(customConfig);
   });
 
-  it("shows the demo settings before a demo race and starts it on Start Demo", () => {
+  it("starts a demo race at once, without showing the demo settings", () => {
     const demo = TestBed.inject(DemoConfigService);
     const start = spyOn(component, "startRace");
     component.startDemo();
-    expect(demo.isOpen()).toBeTrue();
-    expect(demo.startMode()).toBeTrue();
-    expect(start).not.toHaveBeenCalled();
-
-    demo.save({ minLapTimeMs: 3000 });
     expect(start).toHaveBeenCalledOnceWith(true);
+    expect(demo.isOpen()).toBeFalse();
+  });
+
+  it("opens the demo settings from the gear without starting a race", () => {
+    const demo = TestBed.inject(DemoConfigService);
+    const start = spyOn(component, "startRace");
+    component.openDemoSettings();
+    expect(demo.isOpen()).toBeTrue();
+    expect(start).not.toHaveBeenCalled();
+    demo.save({ minLapTimeMs: 3000 });
+    expect(demo.isOpen()).toBeFalse();
+    expect(start).not.toHaveBeenCalled();
   });
 
   it("should save demo configuration to settings when confirmed", () => {
@@ -1991,6 +2000,34 @@ describe("DefaultRacedaySetupComponent", () => {
         "Driver v1.10.1",
       ]);
     });
+
+    it("should sort available drivers naturally by nickname and fall back to name", fakeAsync(() => {
+      const mockDrivers = [
+        { entity_id: "d1", name: "Alice", nickname: "Driver 10" },
+        { entity_id: "d2", name: "Zack", nickname: "Driver 2" },
+        { entity_id: "d3", name: "Bob", nickname: "Driver 1" },
+        { entity_id: "d4", name: "Charlie", nickname: "" },
+        { entity_id: "d5", name: "Dan", nickname: "Alpha" },
+        { entity_id: "d6", name: "Eve", nickname: "Driver 2" },
+      ];
+
+      mockDataService.getDrivers.and.returnValue(of(mockDrivers));
+      mockDataService.getTeams.and.returnValue(of([]));
+      mockDataService.getRaces.and.returnValue(of([]));
+
+      component.ngOnInit();
+      flush();
+      fixture.detectChanges();
+
+      expect(component.unselectedParticipants.map((p) => p.entity_id)).toEqual([
+        "d5",
+        "d4",
+        "d3",
+        "d6",
+        "d2",
+        "d1",
+      ]);
+    }));
   });
 
   describe("Unified Race and Event Selection", () => {

@@ -22,10 +22,13 @@
     </div>
     <div class="rdl-label">{{ "RDL_TAP_TO_ADD" | translate }}</div>
     <div
+      #driverPool
       id="rdl-driver-pool"
       class="rdl-pool rdl-scroll"
       [class.empty]="available().length === 0"
       [class.rdl-list-drop]="drag.overPool"
+      [style.grid-template-columns]="poolGridColumns()"
+      [style.grid-template-rows]="poolGridRows()"
       (dragover)="drag.overList($event)"
       (dragleave)="drag.leaveList()"
       (drop)="drag.dropOnList($event)"
@@ -82,17 +85,24 @@
     <h2 class="rdl-h">
       <span class="rdl-step">2</span>{{ "RDL_STEP_DRIVERS" | translate }}
       <span class="rdl-sub">{{
-        "RDL_LANES_FILLED"
+        (host().selectedParticipants.length === 1
+          ? "RDL_DRIVER_COUNT_ONE"
+          : "RDL_DRIVER_COUNT"
+        )
           | translate
             : {
                 count: host().selectedParticipants.length,
-                lanes: lanes(),
               }
       }}</span>
       <app-rdl-lineup-tools [host]="host()"></app-rdl-lineup-tools>
     </h2>
     <!-- In seed order: down the first column, then the second -->
-    <div class="rdl-lanes-fit" #racingBox>
+    <div
+      class="rdl-lanes-fit"
+      #racingBox
+      (dragover)="drag.autoScroll($event)"
+      (dragleave)="drag.leaveScroll($event)"
+    >
       <div
         #racingList
         class="rdl-lanes"
@@ -100,18 +110,34 @@
         [class.empty]="host().selectedParticipants.length === 0"
         [class.two]="columns() === 2"
         [class.rdl-drop-over]="
-          drag.overSlot === host().selectedParticipants.length
+          host().selectedParticipants.length === 0 && drag.overSlot === 0
         "
+        [style.--rdl-first-width.px]="firstHeatWidth() || null"
+        [style.--rdl-first-lane-width.px]="firstLaneWidth() || null"
         [style.grid-template-rows]="gridRows()"
         (dragover)="drag.over($event, host().selectedParticipants.length)"
-        (dragleave)="drag.leave(host().selectedParticipants.length)"
+        (dragleave)="
+          drag.leave(
+            host().selectedParticipants.length > 0
+              ? host().selectedParticipants.length - 1
+              : 0
+          )
+        "
         (drop)="drag.drop($event, host().selectedParticipants.length)"
       >
         @for (p of host().selectedParticipants; track idOf(p); let i = $index) {
           <div
             class="rdl-lane rdl-draggable"
             [class.has-labels]="labelsOf(host(), p).length > 0"
-            [class.rdl-drop-over]="drag.overSlot === i"
+            [class.rdl-drop-over]="
+              drag.overSlot === i && drag.dropEdge === 'swap'
+            "
+            [class.rdl-drop-before]="
+              drag.overSlot === i && drag.dropEdge === 'before'
+            "
+            [class.rdl-drop-after]="
+              drag.overSlot === i && drag.dropEdge === 'after'
+            "
             tabindex="0"
             [attr.data-rdl-lane]="i"
             [attr.aria-label]="racingLabel(p)"
@@ -187,6 +213,8 @@
                   >{{ first.lane }}</span
                 >
               </span>
+            } @else if (firstHeatWidth() > 0) {
+              <span class="rdl-first-spacer" aria-hidden="true"></span>
             }
             <button
               type="button"

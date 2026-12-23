@@ -19,6 +19,7 @@ import { EditorDiffFieldControlComponent } from "@app/components/shared/editor-d
 import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorSectionClickDirective } from "@app/components/shared/editor-section-nav/editor-section-click.directive";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
@@ -92,6 +93,7 @@ import { SeasonEditorHelpHelper } from "./season-editor-help.helper";
     EditorPanelToggleComponent,
     EditorSectionComponent,
     EditorSectionNavComponent,
+    EditorSectionClickDirective,
     TranslatePipe,
     LocalDatePipe,
     FormsModule,

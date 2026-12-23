@@ -1,3 +1,4 @@
+import { Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { EditorNavScroll } from "@app/components/shared/editor-section-nav/editor-nav-scroll";
 import { TranslationService } from "@app/services/translation.service";
@@ -527,5 +528,132 @@ describe("EditorSectionNavComponent parts under a section", () => {
       "Pin Layout",
       "Digital Pins",
     ]);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [EditorSectionNavComponent],
+  template: `
+    <div
+      class="scroll-host"
+      style="height: 160px; overflow-y: auto; position: relative;"
+    >
+      <app-editor-section-nav
+        [groups]="groups"
+        [activeId]="activeId"
+        [activeOptionId]="activeOptionId"
+        [collapsible]="collapsible"
+        [(collapsed)]="collapsed"
+      ></app-editor-section-nav>
+    </div>
+  `,
+})
+class ScrollHostComponent {
+  groups: EditorNavGroup[] = [
+    {
+      id: "g1",
+      label: "Group 1",
+      items: Array.from({ length: 8 }, (_, i) => ({
+        id: `sec-${i}`,
+        label: `Section ${i}`,
+        ...(i === 7
+          ? {
+              children: [
+                { id: "child-7a", label: "Child 7a" },
+                { id: "child-7b", label: "Child 7b" },
+              ],
+            }
+          : {}),
+      })),
+    },
+  ];
+  activeId: string | null = "sec-0";
+  activeOptionId: string | null = null;
+  collapsible = false;
+  collapsed = false;
+}
+
+describe("EditorSectionNavComponent scrolling active item into view", () => {
+  let fixture: ComponentFixture<ScrollHostComponent>;
+  let host: ScrollHostComponent;
+  let scrollHost: HTMLElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ScrollHostComponent],
+      providers: [
+        {
+          provide: TranslationService,
+          useValue: {
+            translate: (k: string) => k,
+            getCurrentLanguage: () => ({ subscribe: () => ({}) }),
+          },
+        },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(ScrollHostComponent);
+    host = fixture.componentInstance;
+    fixture.detectChanges();
+    scrollHost = fixture.nativeElement.querySelector(".scroll-host");
+  });
+
+  it("scrolls an off-screen active section into view and keeps visible ones still", () => {
+    const scrollSpy = spyOn(scrollHost, "scrollTo").and.callFake(((
+      opts: ScrollToOptions,
+    ) => {
+      if (typeof opts?.top === "number") scrollHost.scrollTop = opts.top;
+    }) as any);
+
+    // Selecting an already-visible section near the top does not scroll.
+    host.activeId = "sec-1";
+    fixture.detectChanges();
+    expect(scrollSpy).not.toHaveBeenCalled();
+
+    // Selecting a section off-screen below scrolls it into view.
+    host.activeId = "sec-7";
+    host.activeOptionId = "child-7b";
+    fixture.detectChanges();
+    expect(scrollSpy).toHaveBeenCalledTimes(1);
+    const childBtn = fixture.nativeElement.querySelector(
+      '[data-child="child-7b"]',
+    ) as HTMLElement;
+    const hostRect = scrollHost.getBoundingClientRect();
+    const childRect = childBtn.getBoundingClientRect();
+    expect(childRect.bottom).toBeLessThanOrEqual(hostRect.bottom);
+    expect(childRect.top).toBeGreaterThanOrEqual(hostRect.top);
+
+    // Selecting the first section (now off-screen above) scrolls back up.
+    scrollSpy.calls.reset();
+    host.activeId = "sec-0";
+    host.activeOptionId = null;
+    fixture.detectChanges();
+    expect(scrollSpy).toHaveBeenCalledTimes(1);
+    const firstBtn = fixture.nativeElement.querySelector(
+      '[data-section="sec-0"]',
+    ) as HTMLElement;
+    expect(firstBtn.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      scrollHost.getBoundingClientRect().top,
+    );
+  });
+
+  it("does not scroll while collapsed and scrolls active item into view when expanded", () => {
+    host.collapsible = true;
+    host.collapsed = true;
+    fixture.detectChanges();
+
+    const scrollSpy = spyOn(scrollHost, "scrollTo").and.callFake(((
+      opts: ScrollToOptions,
+    ) => {
+      if (typeof opts?.top === "number") scrollHost.scrollTop = opts.top;
+    }) as any);
+
+    host.activeId = "sec-7";
+    fixture.detectChanges();
+    expect(scrollSpy).not.toHaveBeenCalled();
+
+    host.collapsed = false;
+    fixture.detectChanges();
+    expect(scrollSpy).toHaveBeenCalledTimes(1);
   });
 });

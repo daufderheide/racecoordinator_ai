@@ -58,6 +58,52 @@ describe("RacedayActiveLayoutHelper", () => {
     return host;
   }
 
+  describe("lane colours", () => {
+    const lanes = [
+      { background_color: "#ff0000", foreground_color: "#ffffff" },
+      { background_color: "#0000ff", foreground_color: "#ffff00" },
+    ];
+
+    it("previews lane 1's colours in the layout editor", () => {
+      const host = createHost({
+        isUIEditorMode: () => true,
+        activeLane: undefined,
+        track: { lanes },
+      });
+      expect(RacedayActiveLayoutHelper.getActiveLaneBackgroundColor(host)).toBe(
+        "#ff0000",
+      );
+      expect(RacedayActiveLayoutHelper.getActiveLaneForegroundColor(host)).toBe(
+        "#ffffff",
+      );
+    });
+
+    it("uses the driver station's own lane outside the editor", () => {
+      const host = createHost({ activeLane: lanes[1], track: { lanes } });
+      expect(RacedayActiveLayoutHelper.getActiveLaneBackgroundColor(host)).toBe(
+        "#0000ff",
+      );
+      expect(RacedayActiveLayoutHelper.getActiveLaneForegroundColor(host)).toBe(
+        "#ffff00",
+      );
+    });
+
+    it("falls back to white and black without a lane", () => {
+      const host = createHost({ activeLane: undefined, track: { lanes: [] } });
+      expect(RacedayActiveLayoutHelper.getColourLane(host)).toBeUndefined();
+      expect(RacedayActiveLayoutHelper.getActiveLaneBackgroundColor(host)).toBe(
+        "#ffffff",
+      );
+      expect(RacedayActiveLayoutHelper.getActiveLaneForegroundColor(host)).toBe(
+        "#000000",
+      );
+      host.isUIEditorMode = () => true;
+      expect(RacedayActiveLayoutHelper.getActiveLaneBackgroundColor(host)).toBe(
+        "#ffffff",
+      );
+    });
+  });
+
   it("invalidates memoized fallback layout when CustomUiService finishes loading CustomUI", () => {
     let loadedUi: CustomUI | undefined = undefined;
     const host = createHost({
