@@ -8,7 +8,7 @@
 #define MyAppExeName "RaceCoordinator.jar"
 
 [Setup]
-AppId={{C6F6F6F6-E6E6-4E4E-A7A7-9D9D9D9D9D9D}
+AppId={{D8E7F6A5-4B3C-4D2E-9F1A-0B2C3D4E5F67}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
@@ -65,6 +65,14 @@ Type: files; Name: "{app}\install_dependencies.ps1"
 Type: files; Name: "{app}\setup_windows.bat"
 ; Remove previous hashed web client bundles before installing updated web assets
 Type: filesandordirs; Name: "{app}\server\web"
+; Remove legacy Race Coordinator AI shortcuts left over from v1.x
+Type: files; Name: "{autodesktop}\Race Coordinator AI.lnk"
+Type: files; Name: "{userdesktop}\Race Coordinator AI.lnk"
+Type: files; Name: "{commondesktop}\Race Coordinator AI.lnk"
+Type: files; Name: "{userprograms}\Race Coordinator AI.lnk"
+Type: files; Name: "{commonprograms}\Race Coordinator AI.lnk"
+Type: filesandordirs; Name: "{userprograms}\Race Coordinator AI"
+Type: filesandordirs; Name: "{commonprograms}\Race Coordinator AI"
 
 [UninstallDelete]
 Type: files; Name: "{app}\install_java.log"
@@ -88,31 +96,46 @@ Filename: "{sys}\wscript.exe"; Parameters: "{code:GetShortcutParameters} --headl
 
 [Code]
 var
-  PreservedShortcutParams: String;
+  PreservedTrailingArgs: String;
+  PreservedShortcutChecked: Boolean;
+  PreservedCustomPort: String;
 
-function GetShortcutParameters(Param: String): String;
+procedure PreserveExistingShortcutArgs;
 var
   ResultCode: Integer;
   TempFile: String;
   ParamsFromFile: String;
   AnsiParamsFromFile: AnsiString;
-  AppVbsPath: String;
   VbsPos: Integer;
   TrailingArgs: String;
+  PortPos: Integer;
+  PortRest: String;
+  SpacePos: Integer;
 begin
-  if PreservedShortcutParams <> '' then
-  begin
-    Result := PreservedShortcutParams;
+  if PreservedShortcutChecked then
     Exit;
-  end;
 
-  AppVbsPath := '"' + ExpandConstant('{app}\start_win.vbs') + '"';
+  PreservedShortcutChecked := True;
+  PreservedTrailingArgs := '';
+  PreservedCustomPort := '';
   TempFile := ExpandConstant('{tmp}\existing_shortcut_args.txt');
-  ParamsFromFile := '';
 
-  // Use PowerShell to check existing shortcuts for user-customized port arguments
+  // Check RC 2 shortcuts first, then fall back to legacy RC AI shortcuts for custom --port args
   Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -Command "' +
-    '$paths = @(''' + ExpandConstant('{autodesktop}\{#MyAppName}.lnk') + ''', ''' + ExpandConstant('{userdesktop}\{#MyAppName}.lnk') + ''', ''' + ExpandConstant('{commondesktop}\{#MyAppName}.lnk') + ''', ''' + ExpandConstant('{userprograms}\{#MyAppName}.lnk') + '''); ' +
+    '$paths = @(' +
+      '''' + ExpandConstant('{autodesktop}\{#MyAppName}.lnk') + ''', ' +
+      '''' + ExpandConstant('{userdesktop}\{#MyAppName}.lnk') + ''', ' +
+      '''' + ExpandConstant('{commondesktop}\{#MyAppName}.lnk') + ''', ' +
+      '''' + ExpandConstant('{commonprograms}\{#MyAppName}\{#MyAppName}.lnk') + ''', ' +
+      '''' + ExpandConstant('{userprograms}\{#MyAppName}\{#MyAppName}.lnk') + ''', ' +
+      '''' + ExpandConstant('{userprograms}\{#MyAppName}.lnk') + ''', ' +
+      '''' + ExpandConstant('{autodesktop}\Race Coordinator AI.lnk') + ''', ' +
+      '''' + ExpandConstant('{userdesktop}\Race Coordinator AI.lnk') + ''', ' +
+      '''' + ExpandConstant('{commondesktop}\Race Coordinator AI.lnk') + ''', ' +
+      '''' + ExpandConstant('{commonprograms}\Race Coordinator AI\Race Coordinator AI.lnk') + ''', ' +
+      '''' + ExpandConstant('{userprograms}\Race Coordinator AI\Race Coordinator AI.lnk') + ''', ' +
+      '''' + ExpandConstant('{userprograms}\Race Coordinator AI.lnk') + '''' +
+    '); ' +
     '$shell = New-Object -ComObject WScript.Shell; ' +
     'foreach ($p in $paths) { if (Test-Path $p) { $sc = $shell.CreateShortcut($p); if ($sc.Arguments -and ($sc.Arguments -like ''*--port*'')) { Out-File -FilePath ''' + TempFile + ''' -InputObject $sc.Arguments -Encoding ascii; break; } } }' +
     '"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
@@ -136,37 +159,210 @@ begin
     StringChangeEx(TrailingArgs, '"', '', True);
     TrailingArgs := Trim(TrailingArgs);
 
-    ParamsFromFile := AppVbsPath;
-    if TrailingArgs <> '' then
-      ParamsFromFile := ParamsFromFile + ' ' + TrailingArgs;
+    if Pos('--port', TrailingArgs) > 0 then
+    begin
+      PreservedTrailingArgs := TrailingArgs;
+      PortPos := Pos('--port', TrailingArgs);
+      PortRest := Trim(Copy(TrailingArgs, PortPos + 6, Length(TrailingArgs)));
+      if Pos('=', PortRest) = 1 then
+        PortRest := Trim(Copy(PortRest, 2, Length(PortRest)));
+      SpacePos := Pos(' ', PortRest);
+      if SpacePos > 0 then
+        PortRest := Copy(PortRest, 1, SpacePos - 1);
+      if StrToIntDef(PortRest, 0) > 0 then
+        PreservedCustomPort := PortRest;
+    end;
+  end;
 
-    if Pos('--port', ParamsFromFile) = 0 then
-      ParamsFromFile := ParamsFromFile + ' --port 7070';
-
-    Log('Preserving existing user shortcut parameters: ' + ParamsFromFile);
-    PreservedShortcutParams := ParamsFromFile;
+  if PreservedTrailingArgs = '' then
+  begin
+    Log('Using default shortcut parameters: --port 7070');
+    PreservedTrailingArgs := '--port 7070';
   end
   else
   begin
-    Log('Using default shortcut parameters: --port 7070');
-    PreservedShortcutParams := AppVbsPath + ' --port 7070';
+    Log('Preserving existing user shortcut parameters: ' + PreservedTrailingArgs);
   end;
 
-  Result := PreservedShortcutParams;
+  if PreservedCustomPort = '' then
+    PreservedCustomPort := '7070';
 end;
+
+function GetShortcutParameters(Param: String): String;
+begin
+  PreserveExistingShortcutArgs;
+  Result := '"' + ExpandConstant('{app}\start_win.vbs') + '" ' + PreservedTrailingArgs;
+end;
+
 function KillProcesses: Boolean;
 var
   ResultCode: Integer;
+  PortList: String;
+  PortCmd: String;
+  WmiCmd: String;
 begin
   Result := True;
-  // Kill java processes that might be using our ports or files.
+  // Kill java/javaw processes that might be using our ports or files.
   Log('Attempting to kill existing Race Coordinator 2 processes...');
-  
-  // 1. Kill by port (most reliable for clearing locks)
-  Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -Command "Get-NetTCPConnection -LocalPort 7070 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-  
-  // 2. Kill by name/command line (fallback)
-  Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -Command "Get-Process -Name java -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like ''*RaceCoordinator*'' } | Stop-Process -Force -ErrorAction SilentlyContinue"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+
+  if (PreservedCustomPort <> '') and (PreservedCustomPort <> '7070') then
+    PortList := '7070, ' + PreservedCustomPort
+  else
+    PortList := '7070';
+
+  PortCmd :=
+    '$ports = @(' + PortList + '); ' +
+    'foreach ($p in $ports) { ' +
+    '  Get-NetTCPConnection -LocalPort $p -ErrorAction SilentlyContinue | ForEach-Object { ' +
+    '    $procId = $_.OwningProcess; ' +
+    '    if ($procId -gt 4) { Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue; Wait-Process -Id $procId -Timeout 5 -ErrorAction SilentlyContinue } ' +
+    '  } ' +
+    '}';
+  Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -Command "' + PortCmd + '"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+
+  // Fallback by process name + command line (covers javaw.exe as well as java.exe across PS 2.0-7+)
+  WmiCmd :=
+    '$procs = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue; ' +
+    'if (-not $procs) { $procs = Get-WmiObject Win32_Process -ErrorAction SilentlyContinue }; ' +
+    '$procs | Where-Object { ($_.Name -ieq ''java.exe'' -or $_.Name -ieq ''javaw.exe'') -and $_.CommandLine -like ''*RaceCoordinator*'' } | ForEach-Object { ' +
+    '  Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; ' +
+    '  Wait-Process -Id $_.ProcessId -Timeout 5 -ErrorAction SilentlyContinue ' +
+    '}';
+  Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -Command "' + WmiCmd + '"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;
+
+function TryGetLegacyUninstallInfo(var UninstallStr, InstallLoc: String): Boolean;
+var
+  SubKey: String;
+begin
+  SubKey := 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{C6F6F6F6-E6E6-4E4E-A7A7-9D9D9D9D9D9D}_is1';
+  InstallLoc := '';
+  Result := RegQueryStringValue(HKLM, SubKey, 'UninstallString', UninstallStr);
+  if Result then
+    RegQueryStringValue(HKLM, SubKey, 'InstallLocation', InstallLoc);
+
+  if (not Result) and IsWin64 then
+  begin
+    Result := RegQueryStringValue(HKLM64, SubKey, 'UninstallString', UninstallStr);
+    if Result then
+      RegQueryStringValue(HKLM64, SubKey, 'InstallLocation', InstallLoc);
+  end;
+  if not Result then
+  begin
+    Result := RegQueryStringValue(HKCU, SubKey, 'UninstallString', UninstallStr);
+    if Result then
+      RegQueryStringValue(HKCU, SubKey, 'InstallLocation', InstallLoc);
+  end;
+  if (not Result) and IsWin64 then
+  begin
+    Result := RegQueryStringValue(HKCU64, SubKey, 'UninstallString', UninstallStr);
+    if Result then
+      RegQueryStringValue(HKCU64, SubKey, 'InstallLocation', InstallLoc);
+  end;
+end;
+
+procedure CleanupLegacyDirIfSafe(const DirPath: String);
+var
+  CleanDir: String;
+  CleanAppDir: String;
+begin
+  CleanDir := RemoveBackslashUnlessRoot(Trim(DirPath));
+  CleanAppDir := RemoveBackslashUnlessRoot(Trim(ExpandConstant('{app}')));
+  if (CleanDir <> '') and (CompareText(CleanDir, CleanAppDir) <> 0) and DirExists(CleanDir) then
+  begin
+    Log('Removing remaining legacy Race Coordinator AI directory: ' + CleanDir);
+    DelTree(CleanDir, True, True, True);
+  end;
+end;
+
+procedure UninstallLegacyRcAi;
+var
+  UninstallExe: String;
+  LegacyInstallDir: String;
+  ResultCode: Integer;
+begin
+  if TryGetLegacyUninstallInfo(UninstallExe, LegacyInstallDir) then
+  begin
+    StringChangeEx(UninstallExe, '"', '', True);
+    UninstallExe := Trim(UninstallExe);
+    if (UninstallExe <> '') and FileExists(UninstallExe) then
+    begin
+      if LegacyInstallDir = '' then
+        LegacyInstallDir := ExtractFileDir(UninstallExe);
+      Log('Uninstalling legacy Race Coordinator AI installation: ' + UninstallExe);
+      Exec(UninstallExe, '/SILENT /NORESTART /SUPPRESSMSGBOXES', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+      Log('Legacy uninstall completed with code: ' + IntToStr(ResultCode));
+      CleanupLegacyDirIfSafe(LegacyInstallDir);
+    end;
+  end;
+  CleanupLegacyDirIfSafe(ExpandConstant('{autopf}\Race Coordinator AI'));
+end;
+
+function TryGetLegacyUninstallInfo(var UninstallStr, InstallLoc: String): Boolean;
+var
+  SubKey: String;
+begin
+  SubKey := 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{C6F6F6F6-E6E6-4E4E-A7A7-9D9D9D9D9D9D}_is1';
+  InstallLoc := '';
+  Result := RegQueryStringValue(HKLM, SubKey, 'UninstallString', UninstallStr);
+  if Result then
+    RegQueryStringValue(HKLM, SubKey, 'InstallLocation', InstallLoc);
+
+  if (not Result) and IsWin64 then
+  begin
+    Result := RegQueryStringValue(HKLM64, SubKey, 'UninstallString', UninstallStr);
+    if Result then
+      RegQueryStringValue(HKLM64, SubKey, 'InstallLocation', InstallLoc);
+  end;
+  if not Result then
+  begin
+    Result := RegQueryStringValue(HKCU, SubKey, 'UninstallString', UninstallStr);
+    if Result then
+      RegQueryStringValue(HKCU, SubKey, 'InstallLocation', InstallLoc);
+  end;
+  if (not Result) and IsWin64 then
+  begin
+    Result := RegQueryStringValue(HKCU64, SubKey, 'UninstallString', UninstallStr);
+    if Result then
+      RegQueryStringValue(HKCU64, SubKey, 'InstallLocation', InstallLoc);
+  end;
+end;
+
+procedure CleanupLegacyDirIfSafe(const DirPath: String);
+var
+  CleanDir: String;
+  CleanAppDir: String;
+begin
+  CleanDir := RemoveBackslashUnlessRoot(Trim(DirPath));
+  CleanAppDir := RemoveBackslashUnlessRoot(Trim(ExpandConstant('{app}')));
+  if (CleanDir <> '') and (CompareText(CleanDir, CleanAppDir) <> 0) and DirExists(CleanDir) then
+  begin
+    Log('Removing remaining legacy Race Coordinator AI directory: ' + CleanDir);
+    DelTree(CleanDir, True, True, True);
+  end;
+end;
+
+procedure UninstallLegacyRcAi;
+var
+  UninstallExe: String;
+  LegacyInstallDir: String;
+  ResultCode: Integer;
+begin
+  if TryGetLegacyUninstallInfo(UninstallExe, LegacyInstallDir) then
+  begin
+    StringChangeEx(UninstallExe, '"', '', True);
+    UninstallExe := Trim(UninstallExe);
+    if (UninstallExe <> '') and FileExists(UninstallExe) then
+    begin
+      if LegacyInstallDir = '' then
+        LegacyInstallDir := ExtractFileDir(UninstallExe);
+      Log('Uninstalling legacy Race Coordinator AI installation: ' + UninstallExe);
+      Exec(UninstallExe, '/SILENT /NORESTART /SUPPRESSMSGBOXES', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+      Log('Legacy uninstall completed with code: ' + IntToStr(ResultCode));
+      CleanupLegacyDirIfSafe(LegacyInstallDir);
+    end;
+  end;
+  CleanupLegacyDirIfSafe(ExpandConstant('{autopf}\Race Coordinator AI'));
 end;
 
 function IsWindows10OrNewer: Boolean;
@@ -225,8 +421,17 @@ end;
 
 function InitializeSetup: Boolean;
 begin
+  PreserveExistingShortcutArgs;
   KillProcesses;
   Result := True;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  PreserveExistingShortcutArgs;
+  KillProcesses;
+  UninstallLegacyRcAi;
+  Result := '';
 end;
 
 function InitializeUninstall: Boolean;
