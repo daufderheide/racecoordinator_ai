@@ -650,6 +650,9 @@ public class RacingTest {
     realEm.initialize(2);
     when(race.getHeatExecutionManager()).thenReturn(realEm);
     racing.enter(race);
+    // Stop the background RacingTicker thread so it doesn't race with Mockito stubbing or manual
+    // ticks
+    racing.exit(race);
 
     // Driver 0 completed 1 lap before time ran out; driver 1 has been stuck for 1.0s
     drivers.get(0).addLap(5.0, false, true);
