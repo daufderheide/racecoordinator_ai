@@ -451,29 +451,25 @@ jobs:
 
   build-mac:
     needs: [check-changes, build-artifacts]
-    if: ${{ needs.check-changes.outputs.should_run == 'true' }}
+    if: ${{ needs.check-changes.outputs.should_run == 'true' && !contains(needs.check-changes.outputs.tag, 'alpha') }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           ref: ${{ needs.check-changes.outputs.commit_sha }}
-      - name: Fetch all tags
-        run: git fetch --tags --force
-      - name: Download Artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: release-artifacts
-          path: release/
+      - uses: ./.github/actions/build-mac-dmg
 
-      - name: Build DMG
-        run: ./create_mac_dmg.sh
-
-      - name: Upload Mac DMG
-        uses: actions/upload-artifact@v4
+  build-mac-alpha:
+    needs: [check-changes, build-artifacts]
+    if: ${{ needs.check-changes.outputs.should_run == 'true' && contains(needs.check-changes.outputs.tag, 'alpha') }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
         with:
-          name: mac-dmg
-          path: release/RaceCoordinator2_Mac.dmg
+          fetch-depth: 0
+          ref: ${{ needs.check-changes.outputs.commit_sha }}
+      - uses: ./.github/actions/build-mac-dmg
 
   build-linux:
     needs: [check-changes, build-artifacts]
@@ -518,7 +514,20 @@ jobs:
 
   publish-release:
     needs: [check-changes, run-tests, eval-assistant, build-windows, build-mac, build-linux, build-artifacts]
-    if: ${{ !failure() && !cancelled() && needs.check-changes.outputs.should_run == 'true' && github.event.inputs.skip_release != 'true' }}
+    if: >-
+      ${{
+        !failure() &&
+        !cancelled() &&
+        needs.check-changes.outputs.should_run == 'true' &&
+        github.event.inputs.skip_release != 'true' &&
+        needs.check-changes.result == 'success' &&
+        needs.run-tests.result == 'success' &&
+        (needs.eval-assistant.result == 'success' || needs.eval-assistant.result == 'skipped') &&
+        needs.build-artifacts.result == 'success' &&
+        needs.build-windows.result == 'success' &&
+        needs.build-linux.result == 'success' &&
+        (contains(needs.check-changes.outputs.tag, 'alpha') || needs.build-mac.result == 'success')
+      }}
     runs-on: ubuntu-latest
     outputs:
       docs_updated_on_main: ${{ steps.push_docs.outputs.docs_updated_on_main }}
@@ -538,6 +547,7 @@ jobs:
           path: final-release/
           
       - name: Download Mac DMG
+        if: ${{ needs.build-mac.result == 'success' }}
         uses: actions/download-artifact@v4
         with:
           name: mac-dmg
@@ -605,6 +615,12 @@ jobs:
             CHANGELOG_CONTENT=$(cat changelog_snippet.md)
           fi
 
+          if [[ "$TAG" == *"alpha"* ]]; then
+            MAC_NOTES="Disk Image for macOS (Intel & Apple Silicon). Drag to \`Applications\`. *(Built separately for alpha releases — if the macOS build failed, the DMG is omitted from Assets.)*"
+          else
+            MAC_NOTES="Disk Image for macOS (Intel & Apple Silicon). Drag to \`Applications\`."
+          fi
+
           cat << EOF > release_body.md
           ## 🏎️ ${TITLE}
 
@@ -618,7 +634,7 @@ jobs:
           | :--- | :--- | :--- |
           | **🪟 Windows (10 / 11)** | \`RaceCoordinator2_Online_Setup_${TAG}.exe\` | **Recommended** — Fast online setup that automatically downloads required components. |
           | **🪟 Windows (8, 7, XP / Offline)** | \`RaceCoordinator2_Offline_Setup_${TAG}.exe\` | **Standalone** — Full installer with bundled runtime. *Required for first-time installation on Win 8 and older.* |
-          | **🍏 macOS** | \`RaceCoordinator2_Mac_${TAG}.dmg\` | Disk Image for macOS (Intel & Apple Silicon). Drag to \`Applications\`. |
+          | **🍏 macOS** | \`RaceCoordinator2_Mac_${TAG}.dmg\` | ${MAC_NOTES} |
           | **🐧 Linux / Raspberry Pi / Arduino Uno Q (ARM64)** | \`RaceCoordinator2-Linux-ARM64_${TAG}.tar.gz\` | Compressed archive for ARM64 Linux / Raspberry Pi OS / Arduino Uno Q. |
 
           > **💡 Tip for Non-Technical Users**: You do **not** need to download the source code zip or test coverage files to run Race Coordinator 2.
@@ -711,6 +727,40 @@ jobs:
           body: "Automated PR to update the README and changelog with the latest release information for ${{ env.TAG }}."
           branch: "docs/update-readme-${{ env.TAG }}"
           base: "main"
+
+  publish-mac-alpha:
+    needs: [check-changes, build-mac-alpha, publish-release]
+    if: ${{ needs.check-changes.outputs.should_run == 'true' && contains(needs.check-changes.outputs.tag, 'alpha') && github.event.inputs.skip_release != 'true' && needs.build-mac-alpha.result == 'success' && needs.publish-release.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Mac DMG
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: mac-dmg
+          path: final-release/
+
+      - name: Verify and Rename Mac DMG
+        id: dmg_check
+        run: |
+          TAG="${{ needs.check-changes.outputs.tag }}"
+          if [ ! -f "final-release/RaceCoordinator2_Mac.dmg" ]; then
+            echo "::warning::Mac DMG was not produced by build-mac-alpha; skipping alpha upload."
+            echo "has_dmg=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          mv "final-release/RaceCoordinator2_Mac.dmg" "final-release/RaceCoordinator2_Mac_${TAG}.dmg"
+          echo "has_dmg=true" >> $GITHUB_OUTPUT
+
+      - name: Attach Mac DMG to Alpha Release
+        if: ${{ steps.dmg_check.outputs.has_dmg == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ needs.check-changes.outputs.tag }}"
+          gh release upload "$TAG" "final-release/RaceCoordinator2_Mac_${TAG}.dmg" --clobber --repo "${{ github.repository }}"
 
   deploy-docs:
     needs: [check-changes, publish-release]

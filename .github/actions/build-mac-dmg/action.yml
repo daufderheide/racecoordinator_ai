@@ -1,0 +1,24 @@
+name: 'Build Mac DMG'
+description: 'Downloads release artifacts, builds RaceCoordinator2_Mac.dmg, and uploads the mac-dmg artifact'
+runs:
+  using: 'composite'
+  steps:
+    - name: Fetch all tags
+      shell: bash
+      run: git fetch --tags --force
+
+    - name: Download Artifacts
+      uses: actions/download-artifact@v4
+      with:
+        name: release-artifacts
+        path: release/
+
+    - name: Build DMG
+      shell: bash
+      run: chmod +x create_mac_dmg.sh && ./create_mac_dmg.sh
+
+    - name: Upload Mac DMG
+      uses: actions/upload-artifact@v4
+      with:
+        name: mac-dmg
+        path: release/RaceCoordinator2_Mac.dmg
