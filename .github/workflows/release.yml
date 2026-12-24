@@ -616,8 +616,10 @@ jobs:
           fi
 
           if [[ "$TAG" == *"alpha"* ]]; then
-            MAC_NOTES="Disk Image for macOS (Intel & Apple Silicon). Drag to \`Applications\`. *(Built separately for alpha releases — if the macOS build failed, the DMG is omitted from Assets.)*"
+            MAC_FILE="*Pending / unavailable*"
+            MAC_NOTES="macOS DMG is building independently — if it succeeds it will be attached below; if the macOS runner fails it will be omitted."
           else
+            MAC_FILE="\`RaceCoordinator2_Mac_${TAG}.dmg\`"
             MAC_NOTES="Disk Image for macOS (Intel & Apple Silicon). Drag to \`Applications\`."
           fi
 
@@ -634,7 +636,7 @@ jobs:
           | :--- | :--- | :--- |
           | **🪟 Windows (10 / 11)** | \`RaceCoordinator2_Online_Setup_${TAG}.exe\` | **Recommended** — Fast online setup that automatically downloads required components. |
           | **🪟 Windows (8, 7, XP / Offline)** | \`RaceCoordinator2_Offline_Setup_${TAG}.exe\` | **Standalone** — Full installer with bundled runtime. *Required for first-time installation on Win 8 and older.* |
-          | **🍏 macOS** | \`RaceCoordinator2_Mac_${TAG}.dmg\` | ${MAC_NOTES} |
+          | **🍏 macOS** | ${MAC_FILE} | ${MAC_NOTES} |
           | **🐧 Linux / Raspberry Pi / Arduino Uno Q (ARM64)** | \`RaceCoordinator2-Linux-ARM64_${TAG}.tar.gz\` | Compressed archive for ARM64 Linux / Raspberry Pi OS / Arduino Uno Q. |
 
           > **💡 Tip for Non-Technical Users**: You do **not** need to download the source code zip or test coverage files to run Race Coordinator 2.
@@ -730,12 +732,13 @@ jobs:
 
   publish-mac-alpha:
     needs: [check-changes, build-mac-alpha, publish-release]
-    if: ${{ needs.check-changes.outputs.should_run == 'true' && contains(needs.check-changes.outputs.tag, 'alpha') && github.event.inputs.skip_release != 'true' && needs.build-mac-alpha.result == 'success' && needs.publish-release.result == 'success' }}
+    if: ${{ always() && needs.check-changes.outputs.should_run == 'true' && contains(needs.check-changes.outputs.tag, 'alpha') && github.event.inputs.skip_release != 'true' && needs.publish-release.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - name: Download Mac DMG
+        if: ${{ needs.build-mac-alpha.result == 'success' }}
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
@@ -746,8 +749,8 @@ jobs:
         id: dmg_check
         run: |
           TAG="${{ needs.check-changes.outputs.tag }}"
-          if [ ! -f "final-release/RaceCoordinator2_Mac.dmg" ]; then
-            echo "::warning::Mac DMG was not produced by build-mac-alpha; skipping alpha upload."
+          if [ "${{ needs.build-mac-alpha.result }}" != "success" ] || [ ! -f "final-release/RaceCoordinator2_Mac.dmg" ]; then
+            echo "::warning::Mac DMG unavailable (build-mac-alpha result: ${{ needs.build-mac-alpha.result }})."
             echo "has_dmg=false" >> $GITHUB_OUTPUT
             exit 0
           fi
@@ -761,6 +764,29 @@ jobs:
         run: |
           TAG="${{ needs.check-changes.outputs.tag }}"
           gh release upload "$TAG" "final-release/RaceCoordinator2_Mac_${TAG}.dmg" --clobber --repo "${{ github.repository }}"
+
+      - name: Update Alpha Release Body with macOS Build Status
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.check-changes.outputs.tag }}
+          HAS_DMG: ${{ steps.dmg_check.outputs.has_dmg }}
+          MAC_RESULT: ${{ needs.build-mac-alpha.result }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release view "$TAG" --repo "$REPO" --json body --jq .body > release_body.md
+          node -e '
+            const fs = require("fs");
+            const body = fs.readFileSync("release_body.md", "utf8");
+            const tag = process.env.TAG;
+            const hasDmg = process.env.HAS_DMG === "true";
+            const macResult = process.env.MAC_RESULT;
+            const pendingRow = "| **🍏 macOS** | *Pending / unavailable* | macOS DMG is building independently — if it succeeds it will be attached below; if the macOS runner fails it will be omitted. |";
+            const replacement = hasDmg
+              ? `| **🍏 macOS** | \`RaceCoordinator2_Mac_${tag}.dmg\` | Disk Image for macOS (Intel & Apple Silicon). Drag to \`Applications\`. |`
+              : `| **🍏 macOS** | *Not available in this build* | ⚠️ macOS build did not succeed (\`${macResult}\`); DMG omitted from this alpha release. |`;
+            fs.writeFileSync("release_body.md", body.replace(pendingRow, replacement));
+          '
+          gh release edit "$TAG" --repo "$REPO" --notes-file release_body.md
 
   deploy-docs:
     needs: [check-changes, publish-release]
