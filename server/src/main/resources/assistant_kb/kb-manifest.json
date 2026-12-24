@@ -1,47 +1,47 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T02:04:08.858Z",
-  "appVersion": "1.2.0",
+  "generatedAt": "2026-12-24T04:05:09.965Z",
+  "appVersion": "2.0.0",
   "locales": {
     "en": {
       "file": "kb-en.json",
-      "sha256": "ba24388b1923f3b7150f197a806de239dffa0a38ed297f76b988141b4831bb4d",
+      "sha256": "d0c1deb3f46bc37e0d91460d206c57702b21e7279fce0098837e59afd65de630",
       "chunkCount": 676,
       "recipeCount": 9
     },
     "de": {
       "file": "kb-de.json",
-      "sha256": "0b62b82ff7a39817fe8b1b05c36b95861bc4a327cf0e51456aaea65cec2d2316",
+      "sha256": "be9d681caeb305cfb4f7bfcc014bb500a855906a5e208772ef28f1dd46faaca2",
       "chunkCount": 613,
       "recipeCount": 9
     },
     "es": {
       "file": "kb-es.json",
-      "sha256": "dffa9ab10646f269f6dd3e90acbeb90e4cac4a8cf2902458f23c54e03149d819",
+      "sha256": "25b4c990e98bd53a694a278e548c9e728a7e8e74771f94d9ecd7a73fadacf2f6",
       "chunkCount": 614,
       "recipeCount": 9
     },
     "fr": {
       "file": "kb-fr.json",
-      "sha256": "0e6726c37bf172fdc665c9fbb4d2afa7a65ce1b9e907cf78d2e61f6a460f8652",
+      "sha256": "695c92a8a0eb031fbef8b47dbb6608688c16032db92f18c0fb223913d5d8d194",
       "chunkCount": 613,
       "recipeCount": 9
     },
     "it": {
       "file": "kb-it.json",
-      "sha256": "ed1d0b10e26456039ee58ae870e9eb4aced17e26bca9fa18efc8b439564c4e4f",
+      "sha256": "b79c6549dd4133301e377a6428091c709dcc1092d1ab0ac8cd8f90b1c9c8c609",
       "chunkCount": 613,
       "recipeCount": 9
     },
     "nl": {
       "file": "kb-nl.json",
-      "sha256": "02fdbd488151d5658d297c7a5e9442e65526fe0893c443adee431bc62330ad71",
+      "sha256": "c51bfac1b18ace37f5a04c109dc06613df834899396a0124567302428f0b3343",
       "chunkCount": 613,
       "recipeCount": 9
     },
     "pt": {
       "file": "kb-pt.json",
-      "sha256": "6f24b32728fbf6a09c196df26ae5e023d6995e1ed15b19ea09b8b85d5828290d",
+      "sha256": "26cd502a2f5caa4a034de256b0f657671b5ff1e786acd4a9c235961cb27b3db1",
       "chunkCount": 614,
       "recipeCount": 9
     }
