@@ -3,6 +3,7 @@ package com.antigravity.race.states;
 import com.antigravity.converters.HeatConverter;
 import com.antigravity.proto.RaceData;
 import com.antigravity.proto.RaceFlag;
+import com.antigravity.proto.RaceState;
 import com.antigravity.protocols.CarData;
 import com.antigravity.race.ClientSubscriptionManager;
 import com.antigravity.race.DriverHeatData;
@@ -120,6 +121,80 @@ public class Common {
       }
     }
     return -1;
+  }
+
+  public static boolean isAutoAdvanceWarmupActive(Race race) {
+    if (race == null || race.getRaceModel() == null) {
+      return false;
+    }
+    if (race.isAutoAdvanceFired()) {
+      return false;
+    }
+    double warmupTime = race.getRaceModel().getAutoAdvanceWarmupTime();
+    if (warmupTime <= 0) {
+      return false;
+    }
+    double remaining = race.getAutoAdvanceRemaining();
+    return remaining > 0 && remaining <= warmupTime;
+  }
+
+  public static Runnable createAutoAdvanceTicker(
+      final Race race,
+      final IRaceState state,
+      final RaceState protoState,
+      final java.util.function.Predicate<Race> warmupCheck,
+      final Runnable onExpire) {
+    return new Runnable() {
+      long lastTime = 0;
+      RaceFlag lastFlag = state.getFlagType(race);
+      boolean lastWarmup = warmupCheck.test(race);
+
+      @Override
+      public void run() {
+        try {
+          if (race == null || race.isStopped() || race.isStateTransitionInProgress()) {
+            return;
+          }
+          long now = System.nanoTime();
+          if (lastTime == 0) {
+            lastTime = now;
+            return;
+          }
+
+          double delta = (now - lastTime) / 1_000_000_000.0;
+          lastTime = now;
+
+          double remaining = race.getAutoAdvanceRemaining() - delta;
+          if (remaining <= 0) {
+            onExpire.run();
+          } else {
+            race.setAutoAdvanceRemaining(remaining);
+
+            boolean currentWarmup = warmupCheck.test(race);
+            RaceFlag currentFlag = state.getFlagType(race);
+            if (currentWarmup != lastWarmup || currentFlag != lastFlag) {
+              if (currentWarmup != lastWarmup) {
+                logger.info("Auto-advance warmup/cooldown changed to: {}", currentWarmup);
+              }
+              if (currentFlag != lastFlag) {
+                logger.info("Auto-advance flag changed to: {}", currentFlag);
+              }
+              lastWarmup = currentWarmup;
+              lastFlag = currentFlag;
+              state.syncDriverFlags(race);
+              race.broadcastFlag(currentFlag);
+              race.updatePower();
+              race.broadcast(race.createSnapshot());
+            }
+
+            race.syncRaceState(protoState, currentFlag, remaining);
+            race.broadcastTime();
+          }
+        } catch (Exception e) {
+          logger.error("Error in auto-advance ticker", e);
+        }
+      }
+    };
   }
 
   public static void resetAndEnterNotStarted(Race race) {

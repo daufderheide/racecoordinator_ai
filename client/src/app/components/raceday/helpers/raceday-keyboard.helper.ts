@@ -1,17 +1,23 @@
 import { getEditableCanvasHeight } from "@app/components/ui-editor/ui-editor-resolution.helper";
 import { Role } from "@app/models/role";
 import { RaceState } from "@app/proto/antigravity";
+import { supportsRaceOverCooldown } from "@app/utils/race-state.utils";
 
 export class RacedayKeyboardHelper {
   public static handleSpacebarAction(host: any): void {
     const s = host.raceState;
     const RS = RaceState;
 
-    if (
+    const canAbortAutoStart =
       !host.raceHasEnded &&
       host.raceState !== RaceState.RACE_OVER &&
-      (host.autoStartRemaining > 0 || host.autoAdvanceRemaining > 0)
-    ) {
+      host.autoStartRemaining > 0;
+    const canAbortAutoAdvance =
+      host.autoAdvanceRemaining > 0 &&
+      (host.raceState !== RaceState.RACE_OVER ||
+        supportsRaceOverCooldown(host.race || host.raceService?.getRace?.()));
+
+    if (canAbortAutoStart || canAbortAutoAdvance) {
       if (!host.isPauseDisabled) {
         host.onMenuSelect("ABORT_TIMERS");
         return;

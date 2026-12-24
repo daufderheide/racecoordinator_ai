@@ -5921,5 +5921,101 @@ public class RaceTest {
         race.stop();
       }
     }
+
+    @Test
+    public void testRaceOverCooldownRunsOnLastHeatAndIgnoresLapsRegardlessOfSettings()
+        throws Exception {
+      Track track =
+          new Track.Builder()
+              .name("T")
+              .lanes(Arrays.asList(new Lane("r", "w", 100), new Lane("b", "w", 101)))
+              .build();
+      Race model =
+          new Race.Builder()
+              .withName("Cooldown End Race")
+              .withTrackEntityId("t1")
+              .withAutoAdvanceTime(0.35)
+              .withAutoAdvanceWarmupTime(0.35)
+              .withDriftTime(10.0)
+              .withAllowWarmupLapCounting(true)
+              .withHeatScoring(
+                  new HeatScoring(
+                      HeatScoring.FinishMethod.Lap,
+                      1,
+                      HeatScoring.HeatRanking.LAP_COUNT,
+                      HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+                      HeatScoring.AllowFinish.None))
+              .withOverallScoring(new OverallScoring())
+              .build();
+      RaceParticipant p1 = new RaceParticipant(new Driver("Alice", "A", "d1", "1"));
+      RaceParticipant p2 = new RaceParticipant(new Driver("Bob", "B", "d2", "2"));
+      com.antigravity.race.Race race =
+          new com.antigravity.race.Race.Builder()
+              .model(model)
+              .drivers(Arrays.asList(p1, p2))
+              .track(track)
+              .isDemoMode(true)
+              .build();
+      try {
+        // Enter RaceOver on the last heat
+        race.changeState(new RaceOver());
+        assertTrue(race.getState() instanceof RaceOver);
+        assertTrue(race.getAutoAdvanceRemaining() > 0);
+        assertTrue(race.isPowerWarmupActive());
+        assertEquals(RaceFlag.GREEN_YELLOW, race.getState().getFlagType(race));
+
+        // Laps must NOT be counted in RaceOver regardless of driftTime / allowWarmupLapCounting
+        race.onLap(0, 2.5, 1, 0);
+        assertEquals(0, race.getCurrentHeat().getDrivers().get(0).getLapCount());
+
+        // Wait for the cooldown auto-advance timer to expire naturally
+        long deadline = System.currentTimeMillis() + 2000;
+        while (race.getAutoAdvanceRemaining() > 0 && System.currentTimeMillis() < deadline) {
+          Thread.sleep(25);
+        }
+
+        assertTrue(race.getState() instanceof RaceOver);
+        assertTrue(race.isAutoAdvanceFired());
+        assertEquals(0.0, race.getAutoAdvanceRemaining(), 0.001);
+        assertFalse(race.isPowerWarmupActive());
+        assertEquals(RaceFlag.CHECKERED, race.getState().getFlagType(race));
+      } finally {
+        race.stop();
+      }
+    }
+
+    @Test
+    public void testSkipRaceDoesNotTriggerRaceOverCooldown() {
+      Track track =
+          new Track.Builder()
+              .name("T")
+              .lanes(Collections.singletonList(new Lane("r", "w", 100)))
+              .build();
+      Race model =
+          new Race.Builder()
+              .withName("Skip Cooldown Race")
+              .withAutoAdvanceTime(10.0)
+              .withAutoAdvanceWarmupTime(5.0)
+              .withHeatScoring(new HeatScoring())
+              .withOverallScoring(new OverallScoring())
+              .build();
+      RaceParticipant p1 = new RaceParticipant(new Driver("Alice", "A", "d1", "1"));
+      com.antigravity.race.Race race =
+          new com.antigravity.race.Race.Builder()
+              .model(model)
+              .drivers(Collections.singletonList(p1))
+              .track(track)
+              .isDemoMode(true)
+              .build();
+      try {
+        race.skipRace();
+        assertTrue(race.getState() instanceof RaceOver);
+        assertTrue(race.isAutoAdvanceFired());
+        assertEquals(0.0, race.getAutoAdvanceRemaining(), 0.001);
+        assertEquals(RaceFlag.CHECKERED, race.getState().getFlagType(race));
+      } finally {
+        race.stop();
+      }
+    }
   }
 }

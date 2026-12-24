@@ -196,6 +196,9 @@ export class RaceFlagService implements OnDestroy {
     }
 
     if (this.currentState === RaceState.RACE_OVER) {
+      if (this.raceTimeService?.isCooldown) {
+        return RACE_SLOT_KEYS.FLAG_WARMUP;
+      }
       return RACE_SLOT_KEYS.FLAG_RACE_OVER;
     }
 

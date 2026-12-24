@@ -443,6 +443,19 @@ describe("RaceFlagService", () => {
       expect(serviceWithTime.getFlagColor()).toBe("red");
     });
 
+    it("should return flag.warmup when in RACE_OVER during cooldown and flag.race_over after cooldown", () => {
+      raceStateSubject.next(RaceState.RACE_OVER);
+      raceFlagSubject.next(RaceFlag.GREEN_YELLOW);
+      mockRaceTimeService.isCooldown = true;
+      expect(serviceWithTime.getFlagType()).toBe("flag.warmup");
+      expect(serviceWithTime.getFlagColor()).toBe("green");
+
+      raceFlagSubject.next(RaceFlag.CHECKERED);
+      mockRaceTimeService.isCooldown = false;
+      expect(serviceWithTime.getFlagType()).toBe("flag.race_over");
+      expect(serviceWithTime.getFlagColor()).toBe("checkered");
+    });
+
     it("should return flag.warmup when in NOT_STARTED during warmup", () => {
       raceStateSubject.next(RaceState.NOT_STARTED);
       raceFlagSubject.next(RaceFlag.RED);

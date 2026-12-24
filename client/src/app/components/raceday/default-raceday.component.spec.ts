@@ -1131,6 +1131,20 @@ describe("DefaultRacedayComponent", () => {
       expect(component.onMenuSelect).toHaveBeenCalledWith("ABORT_TIMERS");
     });
 
+    it("should trigger ABORT_TIMERS when state is RACE_OVER and autoAdvanceRemaining > 0 with cooldown configured", () => {
+      component["race"] = {
+        auto_advance_time: 10,
+        auto_advance_warmup_time: 5,
+      } as any;
+      component["raceState"] = RaceState.RACE_OVER;
+      component["raceHasEnded"] = true;
+      component["autoAdvanceRemaining"] = 4.0;
+
+      component.handleKeyboardEvent(mockEvent);
+
+      expect(component.onMenuSelect).toHaveBeenCalledWith("ABORT_TIMERS");
+    });
+
     it("should not trigger ABORT_TIMERS when race has ended or raceState is RACE_OVER", () => {
       component["raceState"] = RaceState.RACE_OVER;
       component["raceHasEnded"] = true;
@@ -13271,7 +13285,7 @@ describe("DefaultRacedayComponent", () => {
       expect((component as any).autoStatusLabel).toBe("");
     });
 
-    it("should evaluate isWarmup, isCooldown, and autoStatusLabel as false/empty when raceHasEnded or raceState is RACE_OVER", () => {
+    it("should evaluate autoStatusLabel and isCooldown in RACE_OVER when both auto-advance and cooldown are configured, and keep isWarmup false", () => {
       (component as any).race = {
         auto_start_warmup_time: 5,
         auto_start_time: 10,
@@ -13280,9 +13294,25 @@ describe("DefaultRacedayComponent", () => {
       };
 
       (component as any).autoStartRemaining = 8;
-      (component as any).autoAdvanceRemaining = 3;
+      (component as any).autoAdvanceRemaining = 8;
       (component as any).raceState = RaceState.RACE_OVER;
       expect((component as any).isWarmup).toBeFalse();
+      expect((component as any).isCooldown).toBeFalse();
+      expect((component as any).autoStatusLabel).toBe("RD_AUTO_ADVANCING");
+
+      (component as any).autoAdvanceRemaining = 3;
+      expect((component as any).isCooldown).toBeTrue();
+      expect((component as any).autoStatusLabel).toBe("RD_AUTO_ADVANCING");
+
+      (component as any).autoAdvanceRemaining = 0;
+      expect((component as any).isCooldown).toBeFalse();
+      expect((component as any).autoStatusLabel).toBe("");
+
+      (component as any).race = {
+        auto_advance_warmup_time: 0,
+        auto_advance_time: 12,
+      };
+      (component as any).autoAdvanceRemaining = 3;
       expect((component as any).isCooldown).toBeFalse();
       expect((component as any).autoStatusLabel).toBe("");
 
@@ -13291,6 +13321,166 @@ describe("DefaultRacedayComponent", () => {
       expect((component as any).isWarmup).toBeFalse();
       expect((component as any).isCooldown).toBeFalse();
       expect((component as any).autoStatusLabel).toBe("");
+    });
+
+    it("should preserve autoAdvanceRemaining, autoStatusLabel, timer, and isCooldown in RACE_OVER when auto-advance and cooldown are configured, then zero when expired", () => {
+      fixture.detectChanges();
+      (component as any).race = {
+        entity_id: "cooldown_race_1",
+        auto_advance_time: 10,
+        auto_advance_warmup_time: 5,
+        track: { lanes: [] },
+      };
+      mockRaceService.getRace.and.returnValue((component as any).race);
+
+      (component as any).handleRaceStateChange(RaceState.RACE_OVER);
+      expect((component as any).raceState).toBe(RaceState.RACE_OVER);
+      expect((component as any).autoAdvanceRemaining).toBe(10);
+      expect((component as any).time).toBe(10);
+      expect((component as any).autoStatusLabel).toBe("RD_AUTO_ADVANCING");
+      expect((component as any).isCooldown).toBeFalse();
+
+      raceTimeSubject.next({
+        time: 0,
+        autoStartRemaining: 0,
+        autoAdvanceRemaining: 4.0,
+      });
+      expect((component as any).autoAdvanceRemaining).toBe(4.0);
+      expect((component as any).time).toBe(4.0);
+      expect((component as any).autoStatusLabel).toBe("RD_AUTO_ADVANCING");
+      expect((component as any).isCooldown).toBeTrue();
+      expect(component["formattedTime"]).toBe("4.00");
+
+      // Subsequent loadRaceData during cooldown must preserve active cooldown timer
+      (component as any).loadRaceData();
+      expect((component as any).autoAdvanceRemaining).toBe(4.0);
+      expect((component as any).time).toBe(4.0);
+      expect((component as any).autoStatusLabel).toBe("RD_AUTO_ADVANCING");
+      expect((component as any).isCooldown).toBeTrue();
+
+      // Timer expires -> resets back to 0 and clears labels
+      raceTimeSubject.next({
+        time: 0,
+        autoStartRemaining: 0,
+        autoAdvanceRemaining: 0,
+      });
+      expect((component as any).autoAdvanceRemaining).toBe(0);
+      expect((component as any).time).toBe(0);
+      expect((component as any).autoStatusLabel).toBe("");
+      expect((component as any).isCooldown).toBeFalse();
+      expect(component["formattedTime"]).toBe("0");
+    });
+
+    it("should not run auto-advance in RACE_OVER when only auto-advance time is set without cooldown", () => {
+      fixture.detectChanges();
+      (component as any).race = {
+        entity_id: "no_cooldown_race_1",
+        auto_advance_time: 10,
+        auto_advance_warmup_time: 0,
+        track: { lanes: [] },
+      };
+      mockRaceService.getRace.and.returnValue((component as any).race);
+
+      (component as any).handleRaceStateChange(RaceState.RACE_OVER);
+      expect((component as any).autoAdvanceRemaining).toBe(0);
+      expect((component as any).time).toBe(0);
+      expect((component as any).autoStatusLabel).toBe("");
+      expect((component as any).isCooldown).toBeFalse();
+
+      raceTimeSubject.next({
+        time: 0,
+        autoStartRemaining: 0,
+        autoAdvanceRemaining: 4.0,
+      });
+      expect((component as any).autoAdvanceRemaining).toBe(0);
+      expect((component as any).time).toBe(0);
+      expect((component as any).autoStatusLabel).toBe("");
+      expect((component as any).isCooldown).toBeFalse();
+    });
+
+    it("should render RD_AUTO_ADVANCING and transition the timer widget into RD_COOLDOWN during RACE_OVER", () => {
+      (component as any)._explicitRacedayLayout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: [
+          {
+            id: "widget-timer",
+            widgetType: "timer",
+            x: 0,
+            y: 0,
+            width: 400,
+            height: 200,
+            zIndex: 1,
+          },
+        ],
+      };
+      (component as any).layout = JSON.parse(
+        JSON.stringify((component as any)._explicitRacedayLayout),
+      );
+      fixture.detectChanges();
+
+      (component as any).race = {
+        entity_id: "cooldown_dom_race",
+        autoAdvanceTime: 10,
+        autoAdvanceWarmupTime: 5,
+        track: { lanes: [] },
+      };
+      mockRaceService.getRace.and.returnValue((component as any).race);
+
+      (component as any).handleRaceStateChange(RaceState.RACE_OVER);
+      fixture.detectChanges();
+
+      const timerEl = fixture.nativeElement.querySelector(
+        "app-raceday-timer",
+      ) as HTMLElement;
+      expect(timerEl).toBeTruthy();
+      expect(
+        timerEl.querySelector(".top-label .status-label")?.textContent?.trim(),
+      ).toBe("RD_AUTO_ADVANCING");
+      expect(timerEl.querySelector(".bottom-label .cooldown-label")).toBeNull();
+      expect(
+        timerEl
+          .querySelector(".timer-text")
+          ?.classList.contains("timer-warmup"),
+      ).toBeFalse();
+
+      // Transition into cooldown window (<= 5s)
+      raceTimeSubject.next({
+        time: 0,
+        autoStartRemaining: 0,
+        autoAdvanceRemaining: 4.5,
+      });
+      fixture.detectChanges();
+
+      expect(
+        timerEl.querySelector(".top-label .status-label")?.textContent?.trim(),
+      ).toBe("RD_AUTO_ADVANCING");
+      expect(
+        timerEl
+          .querySelector(".bottom-label .cooldown-label")
+          ?.textContent?.trim(),
+      ).toBe("RD_COOLDOWN");
+      expect(
+        timerEl
+          .querySelector(".timer-text")
+          ?.classList.contains("timer-warmup"),
+      ).toBeTrue();
+
+      // Expire back to normal RACE_OVER state
+      raceTimeSubject.next({
+        time: 0,
+        autoStartRemaining: 0,
+        autoAdvanceRemaining: 0,
+      });
+      fixture.detectChanges();
+
+      expect(timerEl.querySelector(".top-label .status-label")).toBeNull();
+      expect(timerEl.querySelector(".bottom-label .cooldown-label")).toBeNull();
+      expect(
+        timerEl
+          .querySelector(".timer-text")
+          ?.classList.contains("timer-warmup"),
+      ).toBeFalse();
     });
 
     it("should not reset timer to auto-start when loading an autosaved paused race in loadRaceData", () => {

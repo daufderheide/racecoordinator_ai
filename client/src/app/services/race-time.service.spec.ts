@@ -394,15 +394,56 @@ describe("RaceTimeService", () => {
       sub2.unsubscribe();
     });
 
-    it("should not evaluate isCooldown or isWarmup as true during auto-advance if raceState is RACE_OVER", () => {
+    it("should evaluate autoStatusLabel and isCooldown as active during RACE_OVER when auto-advance and cooldown are configured, and false when expired or unconfigured", () => {
       selectedRaceSubject.next({
         auto_advance_warmup_time: 4,
+        auto_advance_time: 12,
+      });
+      service.raceState = RaceState.RACE_OVER;
+      expect(service.autoAdvanceRemaining).toBe(12);
+      expect(service.autoStatusLabel).toBe("RD_AUTO_ADVANCING");
+      expect(service.isCooldown).toBeFalse();
+      expect(service.isWarmup).toBeFalse();
+
+      raceTimeSubject.next({
+        time: 0,
+        autoAdvanceRemaining: 3,
+      });
+      expect(service.autoAdvanceRemaining).toBe(3);
+      expect(service.isCooldown).toBeTrue();
+      expect(service.isWarmup).toBeFalse();
+      expect(service.autoStatusLabel).toBe("RD_AUTO_ADVANCING");
+      expect(service.formattedTime).toBe("3");
+
+      raceTimeSubject.next({
+        time: 0,
+        autoAdvanceRemaining: 0,
+      });
+      expect(service.autoAdvanceRemaining).toBe(0);
+      expect(service.isCooldown).toBeFalse();
+      expect(service.autoStatusLabel).toBe("");
+      expect(service.formattedTime).toBe("0");
+    });
+
+    it("should not run auto-advance or evaluate isCooldown/isWarmup/autoStatusLabel as active during RACE_OVER if cooldown is not configured", () => {
+      selectedRaceSubject.next({
+        auto_advance_warmup_time: 0,
         auto_advance_time: 12,
       });
       service.autoAdvanceRemaining = 3;
       service.raceState = RaceState.RACE_OVER;
       expect(service.isCooldown).toBeFalse();
       expect(service.isWarmup).toBeFalse();
+      expect(service.autoAdvanceRemaining).toBe(0);
+      expect(service.autoStatusLabel).toBe("");
+
+      raceTimeSubject.next({
+        time: 0,
+        autoAdvanceRemaining: 5,
+      });
+      expect(service.autoAdvanceRemaining).toBe(0);
+      expect(service.isCooldown).toBeFalse();
+      expect(service.autoStatusLabel).toBe("");
     });
 
     it("should not evaluate isWarmup, isCooldown, or autoStatusLabel as active if raceState is RACE_OVER during auto-start", () => {

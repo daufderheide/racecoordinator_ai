@@ -864,4 +864,25 @@ public class HeatBuilder {
     }
     return result;
   }
+
+  /**
+   * Links each heat driver's participant reference to the master participant instance so overall
+   * standings updates propagate to heat driver objects after deserialization.
+   */
+  public static void linkDriverReferences(List<RaceParticipant> drivers, List<Heat> heats) {
+    java.util.Map<String, RaceParticipant> masterDrivers = new java.util.HashMap<>();
+    for (RaceParticipant rp : drivers) {
+      masterDrivers.put(rp.getStableId(), rp);
+    }
+    for (Heat heat : heats) {
+      for (DriverHeatData dhd : heat.getDrivers()) {
+        if (dhd.getDriver() != null) {
+          RaceParticipant master = masterDrivers.get(dhd.getDriver().getStableId());
+          if (master != null) {
+            dhd.setDriver(master);
+          }
+        }
+      }
+    }
+  }
 }

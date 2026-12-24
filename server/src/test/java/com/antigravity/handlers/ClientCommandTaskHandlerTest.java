@@ -448,6 +448,19 @@ public class ClientCommandTaskHandlerTest {
   }
 
   @Test
+  public void testAbortTimers_InRaceOverWithActiveCooldown_CallsPauseRace() throws Exception {
+    com.antigravity.race.Race mockRace = mock(com.antigravity.race.Race.class);
+    when(mockRace.getState()).thenReturn(mock(com.antigravity.race.states.RaceOver.class));
+    when(mockRace.getAutoAdvanceRemaining()).thenReturn(4.0);
+    ClientSubscriptionManager.getInstance().setRace(mockRace);
+
+    handler.abortTimers(ctx);
+
+    verify(mockRace).pauseRace();
+    verify(res).setStatus(200);
+  }
+
+  @Test
   public void testSetMainPower_Success() throws Exception {
     org.mockito.ArgumentCaptor<io.javalin.http.Handler> handlerCaptor =
         org.mockito.ArgumentCaptor.forClass(io.javalin.http.Handler.class);

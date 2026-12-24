@@ -77,7 +77,7 @@ export abstract class DefaultRacedayAudioEventsBase extends DefaultRacedayLayout
   }
 
   protected handleLapEvent(lap: any, driverData: DriverHeatData): void {
-    RacedaySubscriptionsHelper.handleLapEvent(this, lap, driverData);
+    RacedayLapAudioHelper.handleLapEvent(this, lap, driverData);
   }
 
   protected handleSpecialLapAudio(
@@ -240,11 +240,11 @@ export abstract class DefaultRacedayAudioEventsBase extends DefaultRacedayLayout
   }
 
   protected handleLapHighlight(lap: any, driverData?: DriverHeatData): void {
-    RacedaySubscriptionsHelper.handleLapHighlight(this, lap, driverData);
+    RacedayLapAudioHelper.handleLapHighlight(this, lap, driverData);
   }
 
   get highlightLapStyle(): HighlightLapStyle {
-    return RacedaySubscriptionsHelper.getHighlightLapStyle(this);
+    return RacedayLapAudioHelper.getHighlightLapStyle(this);
   }
 
   isLaneColorLight(hd: any): boolean {

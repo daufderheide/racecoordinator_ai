@@ -12,6 +12,7 @@ import com.antigravity.protocols.demo.Demo;
 import com.antigravity.race.states.HeatOver;
 import com.antigravity.race.states.IRaceState;
 import com.antigravity.race.states.NotStarted;
+import com.antigravity.race.states.RaceOver;
 import com.antigravity.race.states.Racing;
 import com.antigravity.race.states.Starting;
 import java.util.ArrayList;
@@ -132,6 +133,9 @@ public class RaceHardwareManager {
     }
     if (state instanceof HeatOver) {
       return ((HeatOver) state).isWarmupActive(race);
+    }
+    if (state instanceof RaceOver) {
+      return ((RaceOver) state).isWarmupActive(race);
     }
     if (state instanceof Starting) {
       return false;
