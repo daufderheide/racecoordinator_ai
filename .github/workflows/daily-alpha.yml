@@ -1,0 +1,20 @@
+name: Daily Alpha Build
+run-name: '🕒 Daily Alpha Build (develop)'
+
+on:
+  schedule:
+    - cron: '15 6 * * *' # 2:15 AM EDT (6:15 AM UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  pages: write
+  id-token: write
+
+jobs:
+  daily-alpha:
+    uses: daufderheide/racecoordinator2/.github/workflows/release.yml@develop
+    with:
+      force_daily_alpha: true
+    secrets: inherit
