@@ -33,7 +33,7 @@ Die obere Symbolleiste bietet standardisierte Verwaltungsaktionen:
 - **Widget-Bibliothek (<span class="material-icons">widgets</span>)**: Schaltet die Sichtbarkeit des frei schwebenden Widget-Bibliotheks-Werkzeugkastens um.
 - **Widget-Konfiguration (<span class="material-icons">tune</span>)**: Schaltet die Sichtbarkeit des Widget-Konfigurationspanels um.
 - **Startampel-Vorschau (<span class="material-icons">visibility</span>)**: Schaltet eine Live-Vorschau der Startampel-Sequenz auf dem Canvas um, ohne ein echtes Rennen zu starten.
-- **Layout hinzufügen (<span class="material-icons">add</span>)**: Öffnet einen Vorlagenauswahldialog, mit dem Sie ein neues Layout aus einem beliebigen Standard-Race-Coordinator-2-Layout (*RC2*, *Training*, *Kraftstoff*, *Fahrerstand*) oder mit einem vollständig leeren Layout erstellen können.
+- **Layout hinzufügen (<span class="material-icons">add</span>)**: Öffnet einen Vorlagenauswahldialog, mit dem Sie ein neues Layout aus einem beliebigen Standard-Race-Coordinator-2-Layout (*Renntag (RC2)*, *Training (RC2)*, *Kraftstoff (RC2)*, *Fahrerstand (RC2)*) oder mit einem vollständig leeren Layout erstellen können.
 - **Layout kopieren (<span class="material-icons">content_copy</span>)**: Dupliziert das aktuell ausgewählte Layout unter einem eindeutigen Namen (z. B. *Layout-Name (Kopie)*).
 - **Layout löschen (<span class="material-icons">delete</span>)**: Löscht das aktuelle benutzerdefinierte Layout nach Bestätigung. Standard-Systemlayouts sind geschützt und können nicht gelöscht werden.
 - **Geführte Tour (<span class="material-icons">help_outline</span>)**: Startet eine interaktive geführte Tour zur Erklärung der Layoutauswahl, Symbolleiste, Arbeitsfläche, Widget-Bibliothek und des Widget-Inspectors.

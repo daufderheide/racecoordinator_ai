@@ -20,12 +20,12 @@ describe("NewLayoutModalComponent", () => {
   let fixture: ComponentFixture<NewLayoutModalComponent>;
 
   const mockOptions = [
-    { id: "default_ui_layout_rc2", name: "RC2" },
-    { id: "practice_ui_layout_rc2", name: "RC2 (Practice)" },
-    { id: "default_fuel_ui_layout_rc2", name: "RC2 (Fuel)" },
+    { id: "default_ui_layout_rc2", name: "Race Day (RC2)" },
+    { id: "practice_ui_layout_rc2", name: "Practice (RC2)" },
+    { id: "default_fuel_ui_layout_rc2", name: "Fuel (RC2)" },
     {
       id: "driver_station_ui_layout_rc2",
-      name: "RC2 (Driver Station)",
+      name: "Driver Station (RC2)",
     },
     { id: "empty", name: "Empty Layout" },
   ];

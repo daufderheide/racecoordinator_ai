@@ -505,7 +505,7 @@ describe("ui-editor-io.helper", () => {
     it("should restore from Settings.DEFAULT_LAYOUT for default UI when backup entity is absent", () => {
       const ui: CustomUI = {
         entity_id: "default_ui_layout_rc2",
-        name: "RC2",
+        name: "Race Day (RC2)",
         is_default: true,
         layoutJson: '{"widgets":[{"widgetType":"lane-column"}]}',
       };

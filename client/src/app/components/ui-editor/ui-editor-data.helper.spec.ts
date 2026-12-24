@@ -47,7 +47,7 @@ describe("ui-editor-data.helper", () => {
     ];
     normalizeLoadedCustomUis(uis);
     expect(uis.length).toBe(1);
-    expect(uis[0].name).toBe("RC2");
+    expect(uis[0].name).toBe("Race Day (RC2)");
     expect(
       uis.some((u) => u.entity_id === "practice_ui_layout_rc2"),
     ).toBeFalse();
@@ -83,14 +83,14 @@ describe("ui-editor-data.helper", () => {
 
     ensureDefaultCustomUis(uis, settings);
     expect(uis.find((u) => u.entity_id === "default_ui_layout_rc2")?.name).toBe(
-      "RC2",
+      "Race Day (RC2)",
     );
     expect(
       uis.find((u) => u.entity_id === "practice_ui_layout_rc2")?.name,
-    ).toBe("RC2 (Practice)");
+    ).toBe("Practice (RC2)");
     expect(
       uis.find((u) => u.entity_id === "default_fuel_ui_layout_rc2")?.name,
-    ).toBe("RC2 (Fuel)");
+    ).toBe("Fuel (RC2)");
     expect(uis.find((u) => u.entity_id === "custom_ui_1")?.name).toBe(
       "My Custom Layout",
     );
@@ -100,7 +100,7 @@ describe("ui-editor-data.helper", () => {
     const uis: CustomUI[] = [
       {
         entity_id: "driver_station_ui_layout_rc2",
-        name: "RC2 (Driver Station)",
+        name: "Driver Station (RC2)",
         is_default: true,
         layoutJson: JSON.stringify({
           widgets: [
@@ -151,7 +151,7 @@ describe("ui-editor-data.helper", () => {
       (u) => u.entity_id === "default_fuel_ui_layout_rc2",
     );
     expect(fuelUi).toBeDefined();
-    expect(fuelUi?.name).toBe("RC2 (Fuel)");
+    expect(fuelUi?.name).toBe("Fuel (RC2)");
     expect(uis.some((u) => u.entity_id === "2")).toBeFalse();
   });
 
@@ -177,7 +177,7 @@ describe("ui-editor-data.helper", () => {
       (u) => u.entity_id === "default_fuel_ui_layout_rc2",
     );
     expect(fuelUi).toBeDefined();
-    expect(fuelUi?.name).toBe("RC2 (Fuel)");
+    expect(fuelUi?.name).toBe("Fuel (RC2)");
   });
 
   it("should process loaded editor data and ensure default custom UIs", () => {
@@ -214,7 +214,7 @@ describe("ui-editor-data.helper", () => {
       customUIs: [
         {
           entity_id: "default_ui_layout_rc2",
-          name: "RC2",
+          name: "Race Day (RC2)",
           is_default: true,
         },
       ],

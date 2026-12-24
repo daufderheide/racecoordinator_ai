@@ -33,7 +33,7 @@ A barra de ferramentas superior oferece ações de gerenciamento padronizadas:
 - **Biblioteca de Widgets (<span class="material-icons">widgets</span>)**: Alterna a visibilidade da caixa de ferramentas flutuante.
 - **Configuração de Widgets (<span class="material-icons">tune</span>)**: Alterna a visibilidade do painel lateral Configuração de Widgets.
 - **Pré-visualização da Contagem Regressiva (<span class="material-icons">visibility</span>)**: Alterna uma prévia ao vivo das luzes de largada na tela sem iniciar uma corrida real.
-- **Adicionar Layout (<span class="material-icons">add</span>)**: Abre uma caixa de diálogo de seleção de modelo que permite criar um novo layout a partir de qualquer layout padrão do Race Coordinator 2 (*RC2*, *Treino*, *Combustível*, *Posto do Piloto*) ou começar com um layout totalmente vazio.
+- **Adicionar Layout (<span class="material-icons">add</span>)**: Abre uma caixa de diálogo de seleção de modelo que permite criar um novo layout a partir de qualquer layout padrão do Race Coordinator 2 (*Dia de Corrida (RC2)*, *Treino (RC2)*, *Combustível (RC2)*, *Posto de Piloto (RC2)*) ou começar com um layout totalmente vazio.
 - **Copiar Layout (<span class="material-icons">content_copy</span>)**: Duplica o layout atualmente selecionado com um nome exclusivo (por exemplo, *Nome do Layout (Cópia)*).
 - **Excluir Layout (<span class="material-icons">delete</span>)**: Exclui o layout personalizado atual após confirmação. Layouts padrão do sistema são protegidos e não podem ser excluídos.
 - **Tour Guiado (<span class="material-icons">help_outline</span>)**: Inicia um tour guiado interativo destacando o seletor de layout, ações do cabeçalho, a tela, a biblioteca de widgets e o inspetor de widgets.

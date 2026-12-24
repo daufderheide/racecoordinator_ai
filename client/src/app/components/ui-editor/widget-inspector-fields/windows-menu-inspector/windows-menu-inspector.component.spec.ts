@@ -17,42 +17,42 @@ describe("WindowsMenuInspectorComponent", () => {
       getCustomUIs: jasmine.createSpy("getCustomUIs").and.returnValue([
         {
           entity_id: "default_ui_layout_rc2",
-          name: "RC2",
+          name: "Race Day (RC2)",
           is_default: true,
         },
         {
           entity_id: "driver_station_ui_layout_rc2",
-          name: "RC2 (Driver Station)",
+          name: "Driver Station (RC2)",
           is_default: true,
         },
         {
           entity_id: "heat_results_ui_layout_rc2",
-          name: "RC2 (Heat Results)",
+          name: "Heat Results (RC2)",
           is_default: true,
         },
         {
           entity_id: "race_results_ui_layout_rc2",
-          name: "RC2 (Race Results)",
+          name: "Race Results (RC2)",
           is_default: true,
         },
         {
           entity_id: "season_results_ui_layout_rc2",
-          name: "RC2 (Season Results)",
+          name: "Season Results (RC2)",
           is_default: true,
         },
         {
           entity_id: "prediction_results_ui_layout_rc2",
-          name: "RC2 (Prediction Results)",
+          name: "Prediction Results (RC2)",
           is_default: true,
         },
         {
           entity_id: "elo_rankings_ui_layout_rc2",
-          name: "RC2 (ELO Rankings)",
+          name: "ELO Rankings (RC2)",
           is_default: true,
         },
         {
           entity_id: "driver_results_ui_layout_rc2",
-          name: "RC2 (Driver Results)",
+          name: "Driver Results (RC2)",
           is_default: true,
         },
         {

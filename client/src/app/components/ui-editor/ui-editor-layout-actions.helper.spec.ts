@@ -110,7 +110,7 @@ describe("ui-editor-layout-actions.helper", () => {
     it("should reset race results factory layout back to factory defaults", () => {
       const raceResultsUi: CustomUI = {
         entity_id: "race_results_ui_layout_rc2",
-        name: "RC2 (Race Results)",
+        name: "Race Results (RC2)",
         is_default: true,
         layoutJson: JSON.stringify({
           baseWidth: 1920,

@@ -33,7 +33,7 @@ De bovenste werkbalk biedt gestandaardiseerde beheeracties:
 - **Widgetbibliotheek (<span class="material-icons">widgets</span>)**: Schakelt de weergave van de zwevende gereedschapskist in of uit.
 - **Widget-configuratie (<span class="material-icons">tune</span>)**: Schakelt de weergave van het zijpaneel Widget-configuratie in of uit.
 - **Startlichten Voorvertoning (<span class="material-icons">visibility</span>)**: Schakelt een live voorvertoning van de startlichtenvolgorde op het canvas in of uit zonder een race te starten.
-- **Lay-out Toevoegen (<span class="material-icons">add</span>)**: Opent een sjabloonselectievenster waarmee u een nieuwe lay-out kunt maken op basis van een standaard Race Coordinator 2-lay-out (*RC2*, *Training*, *Brandstof*, *Rijderspost*) of met een volledig lege lay-out kunt beginnen.
+- **Lay-out Toevoegen (<span class="material-icons">add</span>)**: Opent een sjabloonselectievenster waarmee u een nieuwe lay-out kunt maken op basis van een standaard Race Coordinator 2-lay-out (*Racedag (RC2)*, *Oefening (RC2)*, *Brandstof (RC2)*, *Rijdersstation (RC2)*) of met een volledig lege lay-out kunt beginnen.
 - **Lay-out Kopiëren (<span class="material-icons">content_copy</span>)**: Dupliceert de momenteel geselecteerde lay-out onder een unieke naam (bijv. *Lay-out Naam (Kopie)*).
 - **Lay-out Verwijderen (<span class="material-icons">delete</span>)**: Verwijdert de huidige aangepaste lay-out na bevestiging. Standaardsysteemlay-outs zijn beveiligd en kunnen niet worden verwijderd.
 - **Rondleiding (<span class="material-icons">help_outline</span>)**: Start een interactieve rondleiding die de lay-outkiezer, acties in de header, het canvas, de widgetbibliotheek en de widget-inspector toelicht.

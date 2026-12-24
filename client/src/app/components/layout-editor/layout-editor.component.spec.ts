@@ -3120,7 +3120,7 @@ describe("LayoutEditorComponent", () => {
         const fuelUi = {
           _id: "fuel_ui_layout_rc2",
           entity_id: "fuel_ui_layout_rc2",
-          name: "RC2 (Fuel)",
+          name: "Fuel (RC2)",
           is_default: true,
           layoutJson: JSON.stringify({
             widgets: [
@@ -3361,7 +3361,7 @@ describe("LayoutEditorComponent", () => {
         component.isLoading = false;
         component.editingLayout = {
           entity_id: "layout-1",
-          name: "RC2",
+          name: "Race Day (RC2)",
           layoutJson: "{}",
         } as any;
         fixture.detectChanges();

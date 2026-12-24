@@ -12801,20 +12801,20 @@ describe("DefaultRacedayComponent", () => {
       const customUiSvc = TestBed.inject(CustomUiService);
       (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
         entity_id: PRACTICE_CUSTOM_UI_ID,
-        name: "RC2 (Practice)",
+        name: "Practice (RC2)",
       });
       const translationService = TestBed.inject(TranslationService);
       (translationService.translate as jasmine.Spy).and.callFake(
         (key: string) => {
           if (key === "UE_LABEL_DEFAULT_PRACTICE_UI") {
-            return "RC2 (Training)";
+            return "Training (RC2)";
           }
           return key;
         },
       );
 
       component.updateTabTitle(PRACTICE_CUSTOM_UI_ID);
-      expect(setTitleSpy).toHaveBeenCalledWith("RC2 (Training)");
+      expect(setTitleSpy).toHaveBeenCalledWith("Training (RC2)");
     });
 
     it("should update tab title for fuel layout using localized display name", () => {
@@ -12823,20 +12823,20 @@ describe("DefaultRacedayComponent", () => {
       const customUiSvc = TestBed.inject(CustomUiService);
       (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
         entity_id: FUEL_CUSTOM_UI_ID,
-        name: "RC2 (Fuel)",
+        name: "Fuel (RC2)",
       });
       const translationService = TestBed.inject(TranslationService);
       (translationService.translate as jasmine.Spy).and.callFake(
         (key: string) => {
           if (key === "UE_LABEL_DEFAULT_FUEL_UI") {
-            return "RC2 (Kraftstoff)";
+            return "Kraftstoff (RC2)";
           }
           return key;
         },
       );
 
       component.updateTabTitle(FUEL_CUSTOM_UI_ID);
-      expect(setTitleSpy).toHaveBeenCalledWith("RC2 (Kraftstoff)");
+      expect(setTitleSpy).toHaveBeenCalledWith("Kraftstoff (RC2)");
     });
 
     it("should update tab title for default classic layout using localized display name", () => {
@@ -12845,20 +12845,20 @@ describe("DefaultRacedayComponent", () => {
       const customUiSvc = TestBed.inject(CustomUiService);
       (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
         entity_id: DEFAULT_CUSTOM_UI_ID,
-        name: "RC2",
+        name: "Race Day (RC2)",
       });
       const translationService = TestBed.inject(TranslationService);
       (translationService.translate as jasmine.Spy).and.callFake(
         (key: string) => {
           if (key === "UE_LABEL_DEFAULT_RACEDAY_UI") {
-            return "RC2";
+            return "Race Day (RC2)";
           }
           return key;
         },
       );
 
       component.updateTabTitle(DEFAULT_CUSTOM_UI_ID);
-      expect(setTitleSpy).toHaveBeenCalledWith("RC2");
+      expect(setTitleSpy).toHaveBeenCalledWith("Race Day (RC2)");
     });
 
     it("should not update tab title when layoutId and windowRole are absent", () => {

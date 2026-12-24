@@ -37,32 +37,32 @@ export interface ResultsFactoryLayoutEntry {
 export const RESULTS_FACTORY_LAYOUTS: readonly ResultsFactoryLayoutEntry[] = [
   {
     entityId: "heat_results_ui_layout_rc2",
-    name: "RC2 (Heat Results)",
+    name: "Heat Results (RC2)",
     layout: heatResultsLayoutJson as unknown as LayoutConfig,
   },
   {
     entityId: "race_results_ui_layout_rc2",
-    name: "RC2 (Race Results)",
+    name: "Race Results (RC2)",
     layout: raceResultsLayoutJson as unknown as LayoutConfig,
   },
   {
     entityId: "season_results_ui_layout_rc2",
-    name: "RC2 (Season Results)",
+    name: "Season Results (RC2)",
     layout: seasonResultsLayoutJson as unknown as LayoutConfig,
   },
   {
     entityId: "prediction_results_ui_layout_rc2",
-    name: "RC2 (Prediction Results)",
+    name: "Prediction Results (RC2)",
     layout: predictionResultsLayoutJson as unknown as LayoutConfig,
   },
   {
     entityId: "elo_rankings_ui_layout_rc2",
-    name: "RC2 (ELO Rankings)",
+    name: "ELO Rankings (RC2)",
     layout: eloRankingsLayoutJson as unknown as LayoutConfig,
   },
   {
     entityId: "driver_results_ui_layout_rc2",
-    name: "RC2 (Driver Results)",
+    name: "Driver Results (RC2)",
     layout: driverResultsLayoutJson as unknown as LayoutConfig,
   },
 ];

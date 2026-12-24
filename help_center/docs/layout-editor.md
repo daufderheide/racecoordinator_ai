@@ -33,7 +33,7 @@ The top toolbar provides standardized management actions:
 - **Widget Library (<span class="material-icons">widgets</span>)**: Toggles visibility of the floating Widget Library toolbox.
 - **Widget Configuration (<span class="material-icons">tune</span>)**: Toggles visibility of the Widget Configuration sidebar panel.
 - **Countdown Preview (<span class="material-icons">visibility</span>)**: Toggles a live countdown light sequence preview on the canvas without starting an actual race.
-- **Add Layout (<span class="material-icons">add</span>)**: Opens a template selection dialog allowing you to create a new layout from any default Race Coordinator 2 layout (*RC2*, *Practice*, *Fuel*, *Driver Station*) or start from a completely empty layout.
+- **Add Layout (<span class="material-icons">add</span>)**: Opens a template selection dialog allowing you to create a new layout from any default Race Coordinator 2 layout (*Race Day (RC2)*, *Practice (RC2)*, *Fuel (RC2)*, *Driver Station (RC2)*) or start from a completely empty layout.
 - **Copy Layout (<span class="material-icons">content_copy</span>)**: Duplicates the currently selected layout under a unique name (e.g. *Layout Name (Copy)*).
 - **Delete Layout (<span class="material-icons">delete</span>)**: Deletes the current custom layout after confirmation. System default layouts are protected and cannot be deleted.
 - **Help Tour (<span class="material-icons">help_outline</span>)**: Launches an interactive guided tour highlighting the layout selector, header actions, raceday canvas, widget library, and widget inspector.

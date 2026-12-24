@@ -773,7 +773,8 @@ export function restorePreMigrationLayout(
       (ui.name && ui.name.trim().toLowerCase() === "racecoordinator ai") ||
       (ui.name && ui.name.trim().toLowerCase() === "race coordinator 2") ||
       (ui.name && ui.name.trim().toLowerCase() === "rc ai") ||
-      (ui.name && ui.name.trim().toLowerCase() === "rc2")
+      (ui.name && ui.name.trim().toLowerCase() === "rc2") ||
+      (ui.name && ui.name.trim().toLowerCase() === "race day (rc2)")
     ) {
       layoutToRestore = JSON.parse(
         JSON.stringify(Settings.LEGACY_DEFAULT_LAYOUT),

@@ -2139,9 +2139,9 @@ describe("DefaultRacedaySetupComponent", () => {
 
     it("should correctly return layout display name in getLayoutDisplay", () => {
       component.customUIs = [
-        { entity_id: DEFAULT_CUSTOM_UI_ID, name: "RC2" } as any,
-        { entity_id: PRACTICE_CUSTOM_UI_ID, name: "RC2 (Practice)" } as any,
-        { entity_id: FUEL_CUSTOM_UI_ID, name: "RC2 (Fuel)" } as any,
+        { entity_id: DEFAULT_CUSTOM_UI_ID, name: "Race Day (RC2)" } as any,
+        { entity_id: PRACTICE_CUSTOM_UI_ID, name: "Practice (RC2)" } as any,
+        { entity_id: FUEL_CUSTOM_UI_ID, name: "Fuel (RC2)" } as any,
         { entity_id: "custom_layout", name: "Custom Layout" } as any,
       ];
 
@@ -2161,7 +2161,7 @@ describe("DefaultRacedaySetupComponent", () => {
         "UE_LABEL_DEFAULT_RACEDAY_UI",
       );
 
-      // Verify renamed default layouts (e.g. renamed "RC2" to "Fixed Distance")
+      // Verify renamed default layouts (e.g. renamed "Race Day (RC2)" to "Fixed Distance")
       component.customUIs = [
         {
           entity_id: DEFAULT_CUSTOM_UI_ID,

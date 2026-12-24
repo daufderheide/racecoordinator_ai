@@ -3990,7 +3990,7 @@ describe("RaceEditorComponent", () => {
       expect(
         component.getLayoutDisplayNameKey({
           entity_id: DEFAULT_CUSTOM_UI_ID,
-          name: "RC2",
+          name: "Race Day (RC2)",
         } as any),
       ).toBe("UE_LABEL_DEFAULT_RACEDAY_UI");
 
@@ -4037,9 +4037,9 @@ describe("RaceEditorComponent", () => {
     it("should alphabetize layouts on loadLayouts and preserve default layout selection", fakeAsync(() => {
       mockTranslationService.translate.and.callFake((key: string) => {
         const dict: Record<string, string> = {
-          UE_LABEL_DEFAULT_RACEDAY_UI: "RC2",
-          UE_LABEL_DEFAULT_FUEL_UI: "RC2 (Fuel)",
-          UE_LABEL_DEFAULT_PRACTICE_UI: "RC2 (Practice)",
+          UE_LABEL_DEFAULT_RACEDAY_UI: "Race Day (RC2)",
+          UE_LABEL_DEFAULT_FUEL_UI: "Fuel (RC2)",
+          UE_LABEL_DEFAULT_PRACTICE_UI: "Practice (RC2)",
         };
         return dict[key] || key;
       });
@@ -4047,17 +4047,17 @@ describe("RaceEditorComponent", () => {
       const mockLayouts: any[] = [
         {
           entity_id: PRACTICE_CUSTOM_UI_ID,
-          name: "RC2 (Practice)",
+          name: "Practice (RC2)",
         },
         { entity_id: "layout_z", name: "Zebra Custom" },
         {
           entity_id: DEFAULT_CUSTOM_UI_ID,
-          name: "RC2",
+          name: "Race Day (RC2)",
         },
         { entity_id: "layout_a", name: "Alpha Custom" },
         {
           entity_id: FUEL_CUSTOM_UI_ID,
-          name: "RC2 (Fuel)",
+          name: "Fuel (RC2)",
         },
       ];
       dataService.getCustomUIs.and.returnValue(of(mockLayouts));
@@ -4067,9 +4067,9 @@ describe("RaceEditorComponent", () => {
 
       expect(component.layouts.map((l) => l.entity_id)).toEqual([
         "layout_a",
-        DEFAULT_CUSTOM_UI_ID,
         FUEL_CUSTOM_UI_ID,
         PRACTICE_CUSTOM_UI_ID,
+        DEFAULT_CUSTOM_UI_ID,
         "layout_z",
       ]);
     }));
@@ -4082,7 +4082,7 @@ describe("RaceEditorComponent", () => {
         } as any,
         {
           entity_id: DEFAULT_CUSTOM_UI_ID,
-          name: "RC2",
+          name: "Race Day (RC2)",
         } as any,
         {
           entity_id: "layout_z",

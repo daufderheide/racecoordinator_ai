@@ -124,23 +124,26 @@ export function getLayoutDisplay(
     return translationService.translate(key) || layout.name || layoutId;
   }
   if (layoutId === DEFAULT_CUSTOM_UI_ID) {
-    return translationService.translate("UE_LABEL_DEFAULT_RACEDAY_UI") || "RC2";
+    return (
+      translationService.translate("UE_LABEL_DEFAULT_RACEDAY_UI") ||
+      "Race Day (RC2)"
+    );
   }
   if (layoutId === PRACTICE_CUSTOM_UI_ID) {
     return (
       translationService.translate("UE_LABEL_DEFAULT_PRACTICE_UI") ||
-      "RC2 (Practice)"
+      "Practice (RC2)"
     );
   }
   if (layoutId === FUEL_CUSTOM_UI_ID) {
     return (
-      translationService.translate("UE_LABEL_DEFAULT_FUEL_UI") || "RC2 (Fuel)"
+      translationService.translate("UE_LABEL_DEFAULT_FUEL_UI") || "Fuel (RC2)"
     );
   }
   if (layoutId === DRIVER_STATION_CUSTOM_UI_ID) {
     return (
       translationService.translate("UE_LABEL_DEFAULT_DRIVER_STATION_UI") ||
-      "RC2 (Driver Station)"
+      "Driver Station (RC2)"
     );
   }
   return layoutId;

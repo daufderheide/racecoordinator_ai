@@ -266,6 +266,7 @@ public class CustomUITest {
     assertTrue(CustomUI.isLegacyDefaultName("RC AI (Default)"));
     assertTrue(CustomUI.isLegacyDefaultName("RC2"));
     assertTrue(CustomUI.isLegacyDefaultName("RC2 (Default)"));
+    assertTrue(CustomUI.isLegacyDefaultName("Race Day (RC2)"));
     assertFalse(CustomUI.isLegacyDefaultName("Custom Leaderboard"));
 
     assertTrue(CustomUI.isLegacyPracticeName(null));
@@ -278,6 +279,7 @@ public class CustomUITest {
     assertTrue(CustomUI.isLegacyPracticeName("Race Coordinator 2 (Practice)"));
     assertTrue(CustomUI.isLegacyPracticeName("RC AI (Practice)"));
     assertTrue(CustomUI.isLegacyPracticeName("RC2 (Practice)"));
+    assertTrue(CustomUI.isLegacyPracticeName("Practice (RC2)"));
     assertFalse(CustomUI.isLegacyPracticeName("Custom Leaderboard"));
 
     assertTrue(CustomUI.isLegacyFuelName(null));
@@ -290,6 +292,7 @@ public class CustomUITest {
     assertTrue(CustomUI.isLegacyFuelName("Race Coordinator 2 (Fuel)"));
     assertTrue(CustomUI.isLegacyFuelName("RC AI (Fuel)"));
     assertTrue(CustomUI.isLegacyFuelName("RC2 (Fuel)"));
+    assertTrue(CustomUI.isLegacyFuelName("Fuel (RC2)"));
     assertFalse(CustomUI.isLegacyFuelName("Custom Leaderboard"));
 
     assertTrue(CustomUI.isLegacyDriverStationName(null));
@@ -302,6 +305,7 @@ public class CustomUITest {
     assertTrue(CustomUI.isLegacyDriverStationName("Race Coordinator 2 (Driver Station)"));
     assertTrue(CustomUI.isLegacyDriverStationName("RC AI (Driver Station)"));
     assertTrue(CustomUI.isLegacyDriverStationName("RC2 (Driver Station)"));
+    assertTrue(CustomUI.isLegacyDriverStationName("Driver Station (RC2)"));
     assertFalse(CustomUI.isLegacyDriverStationName("Custom Leaderboard"));
   }
 

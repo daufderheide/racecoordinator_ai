@@ -190,7 +190,7 @@ describe("raceday-layout helpers", () => {
         getHeatRankingDisplay: () => "Lap Count",
         getOverallRankingDisplay: () => "Total Time",
         getHeatRotationTypeDisplay: () => "Round Robin",
-        getLayoutDisplay: () => "RC2",
+        getLayoutDisplay: () => "Race Day (RC2)",
       };
       expect(
         raceDetails(makeHost(opts), t).map((entry) => entry.labelKey),
@@ -208,7 +208,7 @@ describe("raceday-layout helpers", () => {
       ]);
       expect(detailsOf(opts)).toEqual({
         RM_LABEL_TRACK: "RDL_FACT_TRACK lanes=2 track=Track a",
-        RM_LABEL_LAYOUT: "RC2",
+        RM_LABEL_LAYOUT: "Race Day (RC2)",
         RM_LABEL_HEAT_RANKING: "Lap Count",
         RM_LABEL_OVERALL_RANKING: "Total Time",
         RM_LABEL_HEAT_ROTATION: "Round Robin",

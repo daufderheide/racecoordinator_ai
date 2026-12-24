@@ -239,17 +239,17 @@ describe("layout-editor.helper", () => {
       const allLayouts: CustomUI[] = [
         {
           entity_id: "default_ui_layout_rc2",
-          name: "RC2",
+          name: "Race Day (RC2)",
           is_default: true,
         },
         {
           entity_id: "practice_ui_layout_rc2",
-          name: "RC2 (Practice)",
+          name: "Practice (RC2)",
           is_default: true,
         },
         {
           entity_id: "default_fuel_ui_layout_rc2",
-          name: "RC2 (Fuel)",
+          name: "Fuel (RC2)",
           is_default: true,
         },
         {
@@ -284,7 +284,7 @@ describe("layout-editor.helper", () => {
     it("resolves all built-in results layouts from factory defaults even when stale in allLayouts", () => {
       const staleRaceResults: CustomUI = {
         entity_id: "race_results_ui_layout_rc2",
-        name: "RC2 (Race Results)",
+        name: "Race Results (RC2)",
         is_default: true,
         layoutJson: JSON.stringify({
           baseWidth: 1920,
@@ -312,7 +312,7 @@ describe("layout-editor.helper", () => {
       const allLayouts: CustomUI[] = [
         {
           entity_id: "default_ui_layout_rc2",
-          name: "RC2 (Modified)",
+          name: "Modified (RC2)",
           is_default: true,
           layoutJson: JSON.stringify({ widgets: [{ id: "modified_w" }] }),
         },
