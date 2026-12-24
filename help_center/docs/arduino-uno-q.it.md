@@ -261,7 +261,7 @@ Se il tuo Arduino Uno Q viene utilizzato completamente offline sulla pista senza
 #### Passaggio 1: Trasferire il pacchetto di aggiornamento sulla scheda tramite USB
 
 1. **Scaricare il pacchetto di rilascio su un computer connesso**:
-   Da un computer con accesso a Internet (Mac, Windows o Linux), apri il portale [Download e versioni](downloads.it.md) o la pagina [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) e scarica il pacchetto Linux ARM64:
+   Da un computer con accesso a Internet (Mac, Windows o Linux), apri il portale [Download e versioni](downloads.it.md) o la pagina [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases) e scarica il pacchetto Linux ARM64:
    - Formato file: `RaceCoordinator2-Linux-ARM64.tar.gz` (o con versione: `RaceCoordinator2-Linux-ARM64_v*.tar.gz`).
 2. **Copiare su una chiavetta USB**:
    Copia il file `.tar.gz` scaricato su una normale chiavetta USB formattata in FAT32 o exFAT.

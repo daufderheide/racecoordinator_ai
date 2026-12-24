@@ -243,7 +243,7 @@ export function buildKnowledgeBase({
         sourceName: relDoc,
         sourceScope: "rc2_docs",
         page: null,
-        slug: `https://github.com/${sources.github?.repo || "daufderheide/racecoordinator_ai"}/blob/main/${relDoc}`,
+        slug: `https://github.com/${sources.github?.repo || "daufderheide/racecoordinator2"}/blob/main/${relDoc}`,
         priority: 0.85,
         minVersion: "1.0.0",
       }),
@@ -388,7 +388,7 @@ export function quantizeVectorToInt8Base64(vector) {
 export async function embedTextBatches(
   texts,
   {
-    embedUrl = "https://rcai-assistant-hub.daufderh.workers.dev/api/assistant/embed",
+    embedUrl = "https://rc2-assistant-hub.daufderh.workers.dev/api/assistant/embed",
     adminToken = process.env.EMBED_ADMIN_TOKEN || "",
     fetchImpl = globalThis.fetch,
     batchSize = 64,
@@ -412,7 +412,7 @@ export async function embedTextBatches(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-RCAI-Embed-Token": adminToken,
+        "X-RC2-Embed-Token": adminToken,
       },
       body: JSON.stringify({ texts: slice }),
     });
@@ -443,7 +443,7 @@ export async function buildKnowledgeBaseWithVectors({
     path.join(ROOT_DIR, "server", "src", "main", "resources", "assistant_kb"),
   ],
   vectorOutDirs = [path.join(ROOT_DIR, "assistant_kb", "dist")],
-  embedUrl = process.env.EMBED_HUB_URL || "https://rcai-assistant-hub.daufderh.workers.dev",
+  embedUrl = process.env.EMBED_HUB_URL || "https://rc2-assistant-hub.daufderh.workers.dev",
   adminToken = process.env.EMBED_ADMIN_TOKEN || "",
   fetchImpl = globalThis.fetch,
   write = true,

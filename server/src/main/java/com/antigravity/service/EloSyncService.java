@@ -67,7 +67,7 @@ public class EloSyncService {
    * The official default Cloud Hub (a Cloudflare Worker, see cloud/elo-sync-hub). Override via
    * {@code -Drc2.eloCommunityHub=} or {@code RC2_ELO_COMMUNITY_HUB} for local testing.
    */
-  public static final String DEFAULT_HUB_URL = "https://rcai-elo-sync-hub.daufderh.workers.dev";
+  public static final String DEFAULT_HUB_URL = "https://rc2-elo-sync-hub.daufderh.workers.dev";
 
   static final long STARTUP_DELAY_MS = 15_000L;
 

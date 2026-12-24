@@ -307,7 +307,7 @@ test.describe("Raceday Menu Bar Visuals", () => {
     await expect(page).toHaveScreenshot("raceday-menu-bar-file-open.png");
   });
 
-  // https://github.com/daufderheide/racecoordinator_ai/issues/679
+  // https://github.com/daufderheide/racecoordinator2/issues/679
   test("should display menu bar with File dropdown open and Race Again enabled when the race is over", async ({
     page,
   }) => {
@@ -341,7 +341,7 @@ test.describe("Raceday Menu Bar Visuals", () => {
     );
   });
 
-  // https://github.com/daufderheide/racecoordinator_ai/issues/679
+  // https://github.com/daufderheide/racecoordinator2/issues/679
   test("should display menu bar with File dropdown open and Race Again disabled before the last race of an event", async ({
     page,
   }) => {

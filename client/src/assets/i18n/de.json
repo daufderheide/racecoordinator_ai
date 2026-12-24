@@ -5511,7 +5511,7 @@
   "BUG_REPORT_TITLE": "Fehler melden",
   "BUG_REPORT_CLOSE": "Schließen",
   "BUG_REPORT_CANCEL": "Abbrechen",
-  "BUG_REPORT_PUBLIC_NOTICE": "Beim Absenden wird ein öffentliches GitHub-Issue in daufderheide/racecoordinator_ai erstellt. Diagnoseprotokolle werden um persönliche Pfade, IP-Adressen, E-Mails und Token bereinigt und standardmäßig angehängt, sofern unten nicht abgewählt.",
+  "BUG_REPORT_PUBLIC_NOTICE": "Beim Absenden wird ein öffentliches GitHub-Issue in daufderheide/racecoordinator2 erstellt. Diagnoseprotokolle werden um persönliche Pfade, IP-Adressen, E-Mails und Token bereinigt und standardmäßig angehängt, sofern unten nicht abgewählt.",
   "BUG_REPORT_SUBJECT_LABEL": "Betreff",
   "BUG_REPORT_SUBJECT_PLACEHOLDER": "Kurze Zusammenfassung des Problems",
   "BUG_REPORT_DESCRIPTION_LABEL": "Beschreibung",

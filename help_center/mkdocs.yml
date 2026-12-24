@@ -1,7 +1,7 @@
 site_name: Race Coordinator 2 Help Center
-site_url: https://daufderheide.github.io/racecoordinator_ai/
-repo_url: https://github.com/daufderheide/racecoordinator_ai
-repo_name: daufderheide/racecoordinator_ai
+site_url: https://daufderheide.github.io/racecoordinator2/
+repo_url: https://github.com/daufderheide/racecoordinator2
+repo_name: daufderheide/racecoordinator2
 docs_dir: docs
 
 theme:

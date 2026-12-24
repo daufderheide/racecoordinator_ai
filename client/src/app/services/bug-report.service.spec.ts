@@ -128,7 +128,7 @@ describe("BugReportService", () => {
     submitReq.flush({
       ok: true,
       issueNumber: 101,
-      issueUrl: "https://github.com/daufderheide/racecoordinator_ai/issues/101",
+      issueUrl: "https://github.com/daufderheide/racecoordinator2/issues/101",
     });
   });
 

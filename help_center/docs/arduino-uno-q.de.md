@@ -261,7 +261,7 @@ Wenn Ihr Arduino Uno Q an der Rennbahn komplett offline ohne Internetverbindung 
 #### Schritt 1: Update-Paket per USB-Stick auf das Board übertragen
 
 1. **Release-Paket auf einem verbundenen PC herunterladen**:
-   Laden Sie auf einem Computer mit Internetzugang (Mac, Windows oder Linux) über das [Download- & Release-Portal](downloads.de.md) oder die [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) das Linux-ARM64-Paket herunter:
+   Laden Sie auf einem Computer mit Internetzugang (Mac, Windows oder Linux) über das [Download- & Release-Portal](downloads.de.md) oder die [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases) das Linux-ARM64-Paket herunter:
    - Dateiformat: `RaceCoordinator2-Linux-ARM64.tar.gz` (oder versioniert als `RaceCoordinator2-Linux-ARM64_v*.tar.gz`).
 2. **Auf einen USB-Stick kopieren**:
    Kopieren Sie die heruntergeladene `.tar.gz`-Datei auf einen Standard-FAT32- oder exFAT-formatierten USB-Stick.

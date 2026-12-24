@@ -66,7 +66,7 @@ public class EventExecutionManager {
   /**
    * True while an event is active and its current race is the last one. Race Again is only allowed
    * for an event once its last race is over, and then restarts the whole event.
-   * https://github.com/daufderheide/racecoordinator_ai/issues/679
+   * https://github.com/daufderheide/racecoordinator2/issues/679
    */
   public synchronized boolean isOnLastRace() {
     return isEventActive() && currentRaceIndex == activeEvent.getRaces().size() - 1;

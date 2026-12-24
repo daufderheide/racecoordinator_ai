@@ -5511,7 +5511,7 @@
   "BUG_REPORT_TITLE": "Report a Bug",
   "BUG_REPORT_CLOSE": "Close",
   "BUG_REPORT_CANCEL": "Cancel",
-  "BUG_REPORT_PUBLIC_NOTICE": "Submitting creates a public GitHub issue in daufderheide/racecoordinator_ai. Diagnostic logs are scrubbed to remove personal paths, IP addresses, emails, and tokens, and are attached by default unless unchecked below.",
+  "BUG_REPORT_PUBLIC_NOTICE": "Submitting creates a public GitHub issue in daufderheide/racecoordinator2. Diagnostic logs are scrubbed to remove personal paths, IP addresses, emails, and tokens, and are attached by default unless unchecked below.",
   "BUG_REPORT_SUBJECT_LABEL": "Subject",
   "BUG_REPORT_SUBJECT_PLACEHOLDER": "Brief summary of the problem",
   "BUG_REPORT_DESCRIPTION_LABEL": "Description",

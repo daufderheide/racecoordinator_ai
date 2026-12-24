@@ -213,7 +213,7 @@ export class RacedaySetupComponent implements OnInit, OnDestroy {
         "troubleshooting",
         this.updateErrorHelpSection,
       ) ||
-      `https://daufderheide.github.io/racecoordinator_ai/troubleshooting/#${this.updateErrorHelpSection}`
+      `https://daufderheide.github.io/racecoordinator2/troubleshooting/#${this.updateErrorHelpSection}`
     );
   }
 

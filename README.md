@@ -11,21 +11,21 @@
 
 > **Recommended for all general users and race events.** These releases are thoroughly tested and production-ready.
 
-#### Release `v1.0.3` *(Official Stable Release)* · [📋 Release Notes](https://github.com/daufderheide/racecoordinator_ai/releases/tag/v1.0.3)
+#### Release `v1.0.3` *(Official Stable Release)* · [📋 Release Notes](https://github.com/daufderheide/racecoordinator2/releases/tag/v1.0.3)
 
 | Operating System | ⬇️ Direct Download Link | Version | Package Type |
 | :--- | :--- | :--- | :--- |
-| **🪟 Windows (10 / 11)** | [**⬇️ Download Windows Setup**](https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.3/RaceCoordinator2_Online_Setup_v1.0.3.exe) | `v1.0.3` | Online Setup *(Fast, requires internet)* |
-| **🪟 Windows (8, 7, XP / Offline)** | [**⬇️ Download Offline Setup**](https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.3/RaceCoordinator2_Offline_Setup_v1.0.3.exe) | `v1.0.3` | Full Offline Standalone *(Required for Win 8 & older)* |
-| **🍏 macOS (Intel & Apple Silicon)** | [**⬇️ Download macOS DMG**](https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.3/RaceCoordinator2_Mac_v1.0.3.dmg) | `v1.0.3` | Disk Image (`.dmg`) |
-| **🐧 Linux / Raspberry Pi / Arduino Uno Q (ARM64)** | [**⬇️ Download Linux Package**](https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.3/RaceCoordinator2-Linux-ARM64_v1.0.3.tar.gz) | `v1.0.3` | Tarball (`.tar.gz`) |
+| **🪟 Windows (10 / 11)** | [**⬇️ Download Windows Setup**](https://github.com/daufderheide/racecoordinator2/releases/download/v1.0.3/RaceCoordinator2_Online_Setup_v1.0.3.exe) | `v1.0.3` | Online Setup *(Fast, requires internet)* |
+| **🪟 Windows (8, 7, XP / Offline)** | [**⬇️ Download Offline Setup**](https://github.com/daufderheide/racecoordinator2/releases/download/v1.0.3/RaceCoordinator2_Offline_Setup_v1.0.3.exe) | `v1.0.3` | Full Offline Standalone *(Required for Win 8 & older)* |
+| **🍏 macOS (Intel & Apple Silicon)** | [**⬇️ Download macOS DMG**](https://github.com/daufderheide/racecoordinator2/releases/download/v1.0.3/RaceCoordinator2_Mac_v1.0.3.dmg) | `v1.0.3` | Disk Image (`.dmg`) |
+| **🐧 Linux / Raspberry Pi / Arduino Uno Q (ARM64)** | [**⬇️ Download Linux Package**](https://github.com/daufderheide/racecoordinator2/releases/download/v1.0.3/RaceCoordinator2-Linux-ARM64_v1.0.3.tar.gz) | `v1.0.3` | Tarball (`.tar.gz`) |
 
 ---
 
 ### 🌐 Downloads & Documentation
-* 📋 **[Release Notes & Changelog](https://daufderheide.github.io/racecoordinator_ai/changelog/)** — Detailed list of features, bug fixes, and release history.
-* 📦 **[Help Center Downloads & Release Portal](https://daufderheide.github.io/racecoordinator_ai/downloads/)** — Explore all releases (Official, Beta, Alpha) and downloads.
-* 📖 **[Installation Guide & System Requirements](https://daufderheide.github.io/racecoordinator_ai/installation/)** — Detailed step-by-step setup guides for each platform.
+* 📋 **[Release Notes & Changelog](https://daufderheide.github.io/racecoordinator2/changelog/)** — Detailed list of features, bug fixes, and release history.
+* 📦 **[Help Center Downloads & Release Portal](https://daufderheide.github.io/racecoordinator2/downloads/)** — Explore all releases (Official, Beta, Alpha) and downloads.
+* 📖 **[Installation Guide & System Requirements](https://daufderheide.github.io/racecoordinator2/installation/)** — Detailed step-by-step setup guides for each platform.
 <!-- DOWNLOAD_SECTION_END -->
 
 ### 💡 Which file should I download?
@@ -58,7 +58,7 @@ When opening the release page, choose the installer that matches your computer:
 
 Comprehensive guides, hardware wiring diagrams, and race configuration walkthroughs are available in our Help Center:
 
-- 🌐 **Online Help Center**: [https://daufderheide.github.io/racecoordinator_ai/](https://daufderheide.github.io/racecoordinator_ai/)
+- 🌐 **Online Help Center**: [https://daufderheide.github.io/racecoordinator2/](https://daufderheide.github.io/racecoordinator2/)
 - 🔌 **Hardware Timing Setup**: Learn how to configure Arduino, Phidget, and other timing interfaces in the Help Center.
 
 ---
@@ -67,11 +67,11 @@ Comprehensive guides, hardware wiring diagrams, and race configuration walkthrou
 
 Encountered a bug or have a feature idea? We welcome feedback and issue reports!
 
-👉 **[Submit an Issue or Feature Request](https://github.com/daufderheide/racecoordinator_ai/issues)**
+👉 **[Submit an Issue or Feature Request](https://github.com/daufderheide/racecoordinator2/issues)**
 
 ### Best Practices for Reporting Issues
 To help us resolve issues quickly, please include:
-1. **Search First**: Check [open and closed issues](https://github.com/daufderheide/racecoordinator_ai/issues) to see if someone already reported the same problem.
+1. **Search First**: Check [open and closed issues](https://github.com/daufderheide/racecoordinator2/issues) to see if someone already reported the same problem.
 2. **Operating System**: Specify your exact OS (e.g. Windows 11 64-bit, macOS 14 Sonoma Apple Silicon, Raspberry Pi OS 64-bit).
 3. **App Version**: State the version of Race Coordinator 2 you are using (e.g. `v1.0.0` or `v1.0.0-beta.1`).
 4. **Clear Steps to Reproduce**: Provide step-by-step instructions detailing what you did before the issue occurred.

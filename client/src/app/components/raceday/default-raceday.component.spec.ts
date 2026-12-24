@@ -2071,7 +2071,7 @@ describe("DefaultRacedayComponent", () => {
       ).toBeTrue();
     });
 
-    // https://github.com/daufderheide/racecoordinator_ai/issues/471
+    // https://github.com/daufderheide/racecoordinator2/issues/471
     it("should let the lane number pick the driver in a practice only", () => {
       const laneNumber = { propertyName: "laneNumber" } as any;
       expect(component.isTeamDriverSwapActive(mockHd, laneNumber)).toBeFalse();

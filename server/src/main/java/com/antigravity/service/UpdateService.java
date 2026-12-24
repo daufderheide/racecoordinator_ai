@@ -20,7 +20,7 @@ import org.slf4j.LoggerFactory;
 public class UpdateService {
   private static final Logger logger = LoggerFactory.getLogger(UpdateService.class);
   private static final String RELEASES_API_URL =
-      "https://api.github.com/repos/daufderheide/racecoordinator_ai/releases?per_page=100";
+      "https://api.github.com/repos/daufderheide/racecoordinator2/releases?per_page=100";
 
   private final ObjectMapper mapper = new ObjectMapper();
   private final String currentVersion;

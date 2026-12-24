@@ -1,8 +1,8 @@
 /**
- * Race Coordinator AI — Community Assistant Relay (Cloudflare Worker)
+ * Race Coordinator 2 — Community Assistant Relay (Cloudflare Worker)
  *
  * Uses Cloudflare Workers AI free tier with per-installation daily rate limiting
- * so RC AI users get zero-setup conversational help and config suggestions.
+ * so RC2 users get zero-setup conversational help and config suggestions.
  */
 
 const WORKER_VERSION = "2026-12-16.2";
@@ -35,7 +35,7 @@ function jsonResponse(body, status = 200, extraHeaders = {}) {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers":
-        "Content-Type, X-RCAI-Installation-Id, X-RCAI-Dev-Token, X-RCAI-Embed-Token",
+        "Content-Type, X-RC2-Installation-Id, X-RC2-Dev-Token, X-RC2-Embed-Token",
       ...extraHeaders,
     },
   });
@@ -186,14 +186,14 @@ export function hasDevBypassAccess(request, env) {
   const rawList = [env?.DEV_BYPASS_TOKENS, env?.DEV_BYPASS_TOKEN]
     .filter((v) => typeof v === "string" && v.trim())
     .join(",");
-  return matchHeaderTokenList(request?.headers?.get("X-RCAI-Dev-Token"), rawList);
+  return matchHeaderTokenList(request?.headers?.get("X-RC2-Dev-Token"), rawList);
 }
 
 export function hasEmbedAdminAccess(request, env) {
   return (
     hasDevBypassAccess(request, env) ||
     matchHeaderTokenList(
-      request?.headers?.get("X-RCAI-Embed-Token"),
+      request?.headers?.get("X-RC2-Embed-Token"),
       env?.EMBED_ADMIN_TOKEN,
     )
   );
@@ -272,9 +272,9 @@ export function buildSystemPrompt(payload) {
   const page = payload.page || "unknown";
   const locale = payload.locale || "en";
   return [
-    "You are the embedded AI Assistant for Race Coordinator AI (slot car race management).",
+    "You are the embedded AI Assistant for Race Coordinator 2 (slot car race management).",
     `User app version: ${version}. Current UI page: ${page}. Preferred response language: ${locale}.`,
-    "Rely primarily on the provided RC AI Help Center & KB snippets. Community or issue snippets have lower priority if they conflict with RC AI docs.",
+    "Rely primarily on the provided RC2 Help Center & KB snippets. Community or issue snippets have lower priority if they conflict with RC2 docs.",
     "Never invent settings, menu paths, or features that are not in the provided context or current editor schema.",
     `Valid app routes for navigateTo: ${VALID_ROUTES.join(", ")}.`,
     "Return ONLY valid JSON with this exact shape:",
@@ -290,7 +290,7 @@ export function buildSystemPrompt(payload) {
     "- Set 'createNew': true ONLY when the user explicitly asks to create a brand new entity (in any language, e.g., new race, track, driver, team, car, event, or season); otherwise false. Keep field 'path' values and enum string constants exact (do not translate schema identifiers or enums; translate only 'answer' and 'reason').",
     "- Only emit proposedChanges when allowedFields is non-empty for the current page (race-editor, track-editor, driver-editor, team-editor, car-editor, event-editor, season-editor, or ui-editor) and the user asks you to configure, create, or change settings, using ONLY allowed schema paths.",
     "- Only include { \"path\": \"name\", ... } when the user gives an explicit name (e.g. a race named \"Assistant\") or asks to rename. Words that describe the kind of race, like \"practice session\", are not a name.",
-    "- Use the \"RC AI page map\" snippet to know which page does what. If the request belongs to a different page than the current one, emit NO proposedChanges, say which page to open, and set navigateTo to that page.",
+    "- Use the \"RC2 page map\" snippet to know which page does what. If the request belongs to a different page than the current one, emit NO proposedChanges, say which page to open, and set navigateTo to that page.",
     "- When the user mentions driver groups (e.g. \"maximum of two groups\"), set BOTH \"group_options.enabled\": true AND \"group_options.max_groups\" to the requested number, plus any requested flags (group_options.balance, group_options.allow_empty_lanes, group_options.min_advancing).",
     "- Never set practice to true unless the user explicitly asks for a practice or qualifying session.",
     "- Average lap scoring belongs on overall_scoring.ranking_method ('AVERAGE_LAP'), not heat_scoring.heat_ranking.",
@@ -315,7 +315,7 @@ export async function handleRequest(request, env) {
   ) {
     return jsonResponse({
       status: "ok",
-      service: "rcai-assistant-hub",
+      service: "rc2-assistant-hub",
       version: WORKER_VERSION,
       model: env.AI_MODEL || DEFAULT_MODEL,
       embedModel: env.EMBED_MODEL || DEFAULT_EMBED_MODEL,
@@ -324,7 +324,7 @@ export async function handleRequest(request, env) {
 
   if (request.method === "GET" && url.pathname === "/api/assistant/quota") {
     const installId =
-      request.headers.get("X-RCAI-Installation-Id") ||
+      request.headers.get("X-RC2-Installation-Id") ||
       request.headers.get("CF-Connecting-IP") ||
       "anonymous";
     const status = await readQuotaStatus(request, env, installId);
@@ -359,7 +359,7 @@ export async function handleRequest(request, env) {
   }
 
   const installId =
-    request.headers.get("X-RCAI-Installation-Id") ||
+    request.headers.get("X-RC2-Installation-Id") ||
     payload.installationId ||
     request.headers.get("CF-Connecting-IP") ||
     "anonymous";
@@ -490,7 +490,7 @@ async function handleEmbedRequest(request, env) {
   }
 
   const installId =
-    request.headers.get("X-RCAI-Installation-Id") ||
+    request.headers.get("X-RC2-Installation-Id") ||
     payload?.installationId ||
     request.headers.get("CF-Connecting-IP") ||
     "anonymous";

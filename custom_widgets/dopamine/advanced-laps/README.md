@@ -6,8 +6,8 @@ A smart lap counter widget supporting both **Heat Laps** and **Overall Race Laps
 
 GitHub does not have a native button to download a single subfolder, but you can download this widget folder as a ZIP archive using either of the direct links below:
 
-- [📥 **Download `advanced-laps.zip`** (Direct)](https://download-directory.github.io/?url=https://github.com/daufderheide/racecoordinator_ai/tree/develop/custom_widgets/dopamine/advanced-laps)
-- [Alternative Mirror (DownGit)](https://minhaskamal.github.io/DownGit/#/home?url=https://github.com/daufderheide/racecoordinator_ai/tree/develop/custom_widgets/dopamine/advanced-laps)
+- [📥 **Download `advanced-laps.zip`** (Direct)](https://download-directory.github.io/?url=https://github.com/daufderheide/racecoordinator2/tree/develop/custom_widgets/dopamine/advanced-laps)
+- [Alternative Mirror (DownGit)](https://minhaskamal.github.io/DownGit/#/home?url=https://github.com/daufderheide/racecoordinator2/tree/develop/custom_widgets/dopamine/advanced-laps)
 
 ## Features
 

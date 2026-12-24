@@ -41,7 +41,7 @@ public class KnowledgeBaseService {
   private static final Logger logger = LoggerFactory.getLogger(KnowledgeBaseService.class);
 
   public static final String DEFAULT_KB_BASE_URL =
-      "https://daufderheide.github.io/racecoordinator_ai/assistant-kb/";
+      "https://daufderheide.github.io/racecoordinator2/assistant-kb/";
   private static final Set<String> SUPPORTED_LOCALES =
       new HashSet<>(Arrays.asList("en", "de", "es", "fr", "it", "nl", "pt"));
   private static final Set<String> STOP_WORDS =

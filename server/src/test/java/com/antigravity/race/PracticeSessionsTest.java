@@ -31,7 +31,7 @@ import java.util.Set;
 import org.junit.Before;
 import org.junit.Test;
 
-/** Practice in sessions: https://github.com/daufderheide/racecoordinator_ai/issues/471 */
+/** Practice in sessions: https://github.com/daufderheide/racecoordinator2/issues/471 */
 public class PracticeSessionsTest {
 
   @Before

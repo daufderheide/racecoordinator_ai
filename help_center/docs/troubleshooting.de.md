@@ -143,7 +143,7 @@ Wenn ein Mikrocontroller während des Rennbetriebs unerwartet zurückgesetzt wir
 
 ## Probleme mit automatischen Updates {: #update-failures }
 
-Wenn die Suche nach Updates oder die Installation über GitHub fehlschlägt, zeigt Race Coordinator 2 ein Fehlerbanner mit dem konkreten Grund an. Sie können die neueste Version jederzeit manuell über die [GitHub-Releases-Seite](https://github.com/daufderheide/racecoordinator_ai/releases) herunterladen.
+Wenn die Suche nach Updates oder die Installation über GitHub fehlschlägt, zeigt Race Coordinator 2 ein Fehlerbanner mit dem konkreten Grund an. Sie können die neueste Version jederzeit manuell über die [GitHub-Releases-Seite](https://github.com/daufderheide/racecoordinator2/releases) herunterladen.
 
 ### DNS-Auflösungsfehler (`Could not resolve host`) {: #update-dns-resolution }
 - **Symptom**: Die Update-Prüfung oder Installation schlägt mit *"Could not resolve host: api.github.com"* (oder `github.com`) fehl, und das Serverprotokoll enthält `Failed to check for updates from GitHub: api.github.com`.
@@ -152,17 +152,17 @@ Wenn die Suche nach Updates oder die Installation über GitHub fehlschlägt, zei
   1. **System-DNS & Verbindung prüfen**: Führen Sie unter Windows `Resolve-DnsName api.github.com` und `Test-NetConnection api.github.com -Port 443` in PowerShell aus. Schlagen diese fehl, prüfen Sie Internetverbindung, Gateway oder DNS-Einstellungen (z. B. `1.1.1.1` oder `8.8.8.8`).
   2. **Java in der Windows-Firewall / Antivirensoftware zulassen**: Wenn Browser oder PowerShell GitHub erreichen, Race Coordinator 2 jedoch nicht, stellen Sie sicher, dass `javaw.exe` (typischerweise `C:\Program Files\Race Coordinator 2\jre\bin\javaw.exe`) unter **Windows-Sicherheit → Firewall & Netzwerkschutz** ausgehend zugelassen ist.
   3. **Proxy-Einstellungen prüfen**: Prüfen Sie `netsh winhttp show proxy` sowie Umgebungsvariablen wie `HTTP_PROXY`, `HTTPS_PROXY`, `_JAVA_OPTIONS` oder `JAVA_TOOL_OPTIONS`.
-  4. **Manuelles Update**: Laden Sie den neuesten Installer direkt über [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) herunter.
+  4. **Manuelles Update**: Laden Sie den neuesten Installer direkt über [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases) herunter.
 
 ### GitHub-API-Ratenlimit (`HTTP 403` / `HTTP 429`) {: #update-rate-limit }
 - **Symptom**: Die Update-Prüfung schlägt mit *"GitHub API returned HTTP 403"* oder *"HTTP 429"* fehl.
 - **Ursache**: GitHub begrenzt nicht authentifizierte API-Anfragen auf 60 Anfragen pro Stunde und öffentlicher IP-Adresse. Häufige manuelle Prüfungen oder mehrere Geräte hinter derselben IP können dieses Kontingent vorübergehend erschöpfen.
-- **Lösung**: Warten Sie bis zu einer Stunde, bis das Limit zurückgesetzt wird, und klicken Sie auf **Update wiederholen**, oder laden Sie das Release manuell über [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) herunter.
+- **Lösung**: Warten Sie bis zu einer Stunde, bis das Limit zurückgesetzt wird, und klicken Sie auf **Update wiederholen**, oder laden Sie das Release manuell über [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases) herunter.
 
 ### Netzwerk-, Proxy-, Firewall- oder Downloadfehler {: #update-network-connection }
 - **Symptom**: Die Update-Prüfung oder Installation schlägt mit einer Zeitüberschreitung, einem TLS/SSL-Fehler, einem Verbindungsabbruch oder einem HTTP-Fehler (z. B. `HTTP 404` oder `HTTP 5xx`) fehl.
 - **Ursache**: Instabile Internetverbindung, Blockierung durch Firewall/Proxy, vorübergehender GitHub-Ausfall oder fehlende Schreibrechte im temporären Verzeichnis.
 - **Lösung**:
-  1. Prüfen Sie die Internetverbindung und ob [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) im Browser erreichbar ist.
+  1. Prüfen Sie die Internetverbindung und ob [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases) im Browser erreichbar ist.
   2. Stellen Sie sicher, dass ausgehendes HTTPS (Port 443) für Java erlaubt und das System-Temp-Verzeichnis beschreibbar ist.
-  3. Klicken Sie auf **Update wiederholen** oder laden Sie den Installer manuell über [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) herunter.
+  3. Klicken Sie auf **Update wiederholen** oder laden Sie den Installer manuell über [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases) herunter.

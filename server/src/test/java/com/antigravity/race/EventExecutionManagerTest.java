@@ -455,7 +455,7 @@ public class EventExecutionManagerTest {
     assertTrue("EventExecutionManager scheduler thread must be daemon", isDaemon.get());
   }
 
-  // https://github.com/daufderheide/racecoordinator_ai/issues/679
+  // https://github.com/daufderheide/racecoordinator2/issues/679
   @Test
   public void testIsOnLastRace_OnlyTrueForTheLastRaceOfAnActiveEvent() throws Exception {
     EventExecutionManager manager = EventExecutionManager.getInstance();

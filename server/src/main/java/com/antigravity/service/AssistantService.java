@@ -50,7 +50,7 @@ public class AssistantService {
   private static final Logger logger = LoggerFactory.getLogger(AssistantService.class);
 
   public static final String DEFAULT_COMMUNITY_HUB_URL =
-      "https://rcai-assistant-hub.daufderh.workers.dev";
+      "https://rc2-assistant-hub.daufderh.workers.dev";
   private static final Set<String> EDITABLE_PAGES =
       Collections.unmodifiableSet(
           new HashSet<>(
@@ -680,11 +680,11 @@ public class AssistantService {
   private Map<String, String> buildCommunityHubHeaders() {
     Map<String, String> headers = new HashMap<>();
     if (serverConfigService != null) {
-      headers.put("X-RCAI-Installation-Id", serverConfigService.getInstallationId());
+      headers.put("X-RC2-Installation-Id", serverConfigService.getInstallationId());
     }
     String devBypassToken = resolveDevBypassToken();
     if (devBypassToken != null) {
-      headers.put("X-RCAI-Dev-Token", devBypassToken);
+      headers.put("X-RC2-Dev-Token", devBypassToken);
     }
     return headers;
   }

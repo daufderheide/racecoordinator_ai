@@ -122,8 +122,8 @@ export function renderUnsupportedBrowserBanner(
   const normLang = (effectiveLang || "en").substring(0, 2).toLowerCase();
   const helpUrl =
     normLang === "en"
-      ? "https://daufderheide.github.io/racecoordinator_ai/troubleshooting/#browser-compatibility"
-      : "https://daufderheide.github.io/racecoordinator_ai/" +
+      ? "https://daufderheide.github.io/racecoordinator2/troubleshooting/#browser-compatibility"
+      : "https://daufderheide.github.io/racecoordinator2/" +
         normLang +
         "/troubleshooting/#browser-compatibility";
 

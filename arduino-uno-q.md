@@ -273,7 +273,7 @@ If your Arduino Uno Q is operated completely offline at the track without an int
 #### Step 1: Transfer the Update Package onto the Board via USB
 
 1. **Download the Release Package on a Connected PC**:
-   From a computer with internet access (Mac, Windows, or Linux), open the [Downloads & Releases](downloads.md) portal or the [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) page and download the Linux ARM64 package:
+   From a computer with internet access (Mac, Windows, or Linux), open the [Downloads & Releases](downloads.md) portal or the [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases) page and download the Linux ARM64 package:
    - File format: `RaceCoordinator2-Linux-ARM64.tar.gz` (or versioned as `RaceCoordinator2-Linux-ARM64_v*.tar.gz`).
 2. **Copy to a USB Flash Drive**:
    Copy the downloaded `.tar.gz` file onto a standard FAT32 or exFAT-formatted USB flash drive.

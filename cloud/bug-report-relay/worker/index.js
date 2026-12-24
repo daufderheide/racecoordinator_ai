@@ -1,9 +1,9 @@
 /**
- * Race Coordinator AI - Bug Report Relay (Cloudflare Worker + R2)
+ * Race Coordinator 2 - Bug Report Relay (Cloudflare Worker + R2)
  *
  * Accepts sanitized bug reports (title, description, scrubbed logs, and screenshots) from
- * Race Coordinator AI installations, stores binary screenshots and full scrubbed logs in R2,
- * and creates a public GitHub issue in `daufderheide/racecoordinator_ai` without requiring
+ * Race Coordinator 2 installations, stores binary screenshots and full scrubbed logs in R2,
+ * and creates a public GitHub issue in `daufderheide/racecoordinator2` without requiring
  * track computers or users to have GitHub credentials.
  */
 
@@ -263,7 +263,7 @@ async function handleSubmitReport(request, env, origin) {
   });
 
   const owner = env.GITHUB_OWNER || "daufderheide";
-  const repo = env.GITHUB_REPO || "racecoordinator_ai";
+  const repo = env.GITHUB_REPO || "racecoordinator2";
   const issuePayload = {
     title,
     body: issueBody,
@@ -278,7 +278,7 @@ async function handleSubmitReport(request, env, origin) {
       Authorization: `Bearer ${env.GITHUB_TOKEN}`,
       Accept: "application/vnd.github+json",
       "Content-Type": "application/json",
-      "User-Agent": "RaceCoordinatorAI-BugReporter",
+      "User-Agent": "RaceCoordinator2-BugReporter",
       "X-GitHub-Api-Version": "2022-11-28",
     },
     body: JSON.stringify(issuePayload),
@@ -314,7 +314,7 @@ async function handleLookupGithubUser(env, usernameInput) {
 
   const headers = {
     Accept: "application/vnd.github+json",
-    "User-Agent": "RaceCoordinatorAI-BugReporter",
+    "User-Agent": "RaceCoordinator2-BugReporter",
     "X-GitHub-Api-Version": "2022-11-28",
   };
   if (env.GITHUB_TOKEN) {

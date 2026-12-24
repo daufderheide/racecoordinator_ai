@@ -102,7 +102,7 @@ describe("TeammateUtils", () => {
     });
   });
 
-  // https://github.com/daufderheide/racecoordinator_ai/issues/471
+  // https://github.com/daufderheide/racecoordinator2/issues/471
   describe("getTeammates in a practice without drivers", () => {
     const participants = [
       { driver: { entity_id: "practice_lane_1", name: "Lane 1" } },

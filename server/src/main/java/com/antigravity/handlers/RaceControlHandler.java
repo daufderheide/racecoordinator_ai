@@ -184,7 +184,7 @@ public class RaceControlHandler {
 
   /**
    * File → Race Again restarts the race that just finished, so it is only allowed while the current
-   * race is in the race over state. https://github.com/daufderheide/racecoordinator_ai/issues/679
+   * race is in the race over state. https://github.com/daufderheide/racecoordinator2/issues/679
    */
   private static boolean isCurrentRaceOver() {
     com.antigravity.race.Race current = // fqn-collision
@@ -194,7 +194,7 @@ public class RaceControlHandler {
 
   /**
    * In an event, Race Again restarts the whole event, so it is refused until the last race of the
-   * event is over. https://github.com/daufderheide/racecoordinator_ai/issues/679
+   * event is over. https://github.com/daufderheide/racecoordinator2/issues/679
    */
   private static boolean isEventBetweenRaces() {
     com.antigravity.race.EventExecutionManager mgr = // fqn-collision

@@ -1,6 +1,6 @@
-# Race Coordinator AI — Community Assistant Relay (Cloudflare Worker)
+# Race Coordinator 2 — Community Assistant Relay (Cloudflare Worker)
 
-This directory contains the free-tier **Cloudflare Worker** relay used by Race Coordinator AI's built-in AI Assistant when users don't provide a personal API key. It runs on Cloudflare **Workers AI** (free daily neuron tier) and uses a KV namespace to enforce per-installation daily rate limits.
+This directory contains the free-tier **Cloudflare Worker** relay used by Race Coordinator 2's built-in AI Assistant when users don't provide a personal API key. It runs on Cloudflare **Workers AI** (free daily neuron tier) and uses a KV namespace to enforce per-installation daily rate limits.
 
 Static Knowledge Base bundles (`kb-manifest.json`, `kb-*.json`) are hosted on **GitHub Pages** alongside the Help Center (`/assistant-kb/`) at zero Cloudflare bandwidth cost.
 
@@ -23,7 +23,7 @@ binding = "ASSISTANT_LIMITS"
 id = "<your-kv-namespace-id>"
 ```
 
-*(Or in the Cloudflare Dashboard: **Workers & Pages → KV → Create a namespace** named `rcai-assistant-limits`, then bind it to the Worker as `ASSISTANT_LIMITS` under **Settings → Bindings**.)*
+*(Or in the Cloudflare Dashboard: **Workers & Pages → KV → Create a namespace** named `rc2-assistant-limits`, then bind it to the Worker as `ASSISTANT_LIMITS` under **Settings → Bindings**.)*
 
 ### 2. Deploy the Worker
 ```bash
@@ -31,10 +31,10 @@ cd cloud/assistant-hub
 npx wrangler deploy
 ```
 
-Note the deployed URL (e.g. `https://rcai-assistant-hub.<your-subdomain>.workers.dev`).
+Note the deployed URL (e.g. `https://rc2-assistant-hub.<your-subdomain>.workers.dev`).
 
-### 3. Point Race Coordinator AI at Your Worker
-- Update `AssistantService.DEFAULT_COMMUNITY_HUB_URL` in `server/src/main/java/com/antigravity/service/AssistantService.java` (or override at runtime via `-Drcai.assistantHubUrl=...` / `RCAI_ASSISTANT_HUB_URL`).
+### 3. Point Race Coordinator 2 at Your Worker
+- Update `AssistantService.DEFAULT_COMMUNITY_HUB_URL` in `server/src/main/java/com/antigravity/service/AssistantService.java` (or override at runtime via `-Drc2.assistantHubUrl=...` / `RC2_ASSISTANT_HUB_URL`).
 - Users can also override the Worker URL or switch to their own free Gemini / Groq API key or local Ollama server directly inside the Assistant Settings panel.
 
 ### 4. Tuning Free-Tier Limits & Embeddings

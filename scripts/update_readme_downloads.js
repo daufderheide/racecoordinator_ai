@@ -88,7 +88,7 @@ function getLatestBetaRelease(tags, officialTags) {
 }
 
 function renderDownloadTable(tag) {
-  const baseUrl = `https://github.com/daufderheide/racecoordinator_ai/releases/download/${tag}`;
+  const baseUrl = `https://github.com/daufderheide/racecoordinator2/releases/download/${tag}`;
   const winOnline = `${baseUrl}/RaceCoordinator2_Online_Setup_${tag}.exe`;
   const winOffline = `${baseUrl}/RaceCoordinator2_Offline_Setup_${tag}.exe`;
   const macDmg = `${baseUrl}/RaceCoordinator2_Mac_${tag}.dmg`;
@@ -116,12 +116,12 @@ function generateDownloadSection(tag, isPrerelease, options = {}) {
   let officialContent = '';
   if (officialReleases.length === 0) {
     const fallbackTag = (!tag || tag.includes('beta')) ? 'v1.0.0' : tag;
-    const notesUrl = `https://github.com/daufderheide/racecoordinator_ai/releases/tag/${fallbackTag}`;
+    const notesUrl = `https://github.com/daufderheide/racecoordinator2/releases/tag/${fallbackTag}`;
     officialContent = `#### Release \`${fallbackTag}\` *(Official Stable Release)* · [📋 Release Notes](${notesUrl})\n\n${renderDownloadTable(fallbackTag)}`;
   } else {
     const sections = officialReleases.map((ver, idx) => {
       const isLatest = idx === 0 ? ' *(Official Stable Release)*' : '';
-      const notesUrl = `https://github.com/daufderheide/racecoordinator_ai/releases/tag/${ver}`;
+      const notesUrl = `https://github.com/daufderheide/racecoordinator2/releases/tag/${ver}`;
       return `#### Release \`${ver}\`${isLatest} · [📋 Release Notes](${notesUrl})\n\n${renderDownloadTable(ver)}`;
     });
     officialContent = sections.join('\n\n');
@@ -131,7 +131,7 @@ function generateDownloadSection(tag, isPrerelease, options = {}) {
   const isPre = isPrerelease === 'true' || isPrerelease === true || (tag && tag.includes('beta'));
   const betaToDisplay = (isPre && tag && tag.includes('beta')) ? tag : latestBeta;
   if (betaToDisplay) {
-    const notesUrl = `https://github.com/daufderheide/racecoordinator_ai/releases/tag/${betaToDisplay}`;
+    const notesUrl = `https://github.com/daufderheide/racecoordinator2/releases/tag/${betaToDisplay}`;
     betaSection = `---
 
 ### 🧪 Beta Preview Releases
@@ -157,9 +157,9 @@ ${officialContent}
 ${betaSection}---
 
 ### 🌐 Downloads & Documentation
-* 📋 **[Release Notes & Changelog](https://daufderheide.github.io/racecoordinator_ai/changelog/)** — Detailed list of features, bug fixes, and release history.
-* 📦 **[Help Center Downloads & Release Portal](https://daufderheide.github.io/racecoordinator_ai/downloads/)** — Explore all releases (Official, Beta, Alpha) and downloads.
-* 📖 **[Installation Guide & System Requirements](https://daufderheide.github.io/racecoordinator_ai/installation/)** — Detailed step-by-step setup guides for each platform.
+* 📋 **[Release Notes & Changelog](https://daufderheide.github.io/racecoordinator2/changelog/)** — Detailed list of features, bug fixes, and release history.
+* 📦 **[Help Center Downloads & Release Portal](https://daufderheide.github.io/racecoordinator2/downloads/)** — Explore all releases (Official, Beta, Alpha) and downloads.
+* 📖 **[Installation Guide & System Requirements](https://daufderheide.github.io/racecoordinator2/installation/)** — Detailed step-by-step setup guides for each platform.
 <!-- DOWNLOAD_SECTION_END -->`;
 }
 

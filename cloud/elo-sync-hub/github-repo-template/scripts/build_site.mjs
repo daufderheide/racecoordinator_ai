@@ -1,6 +1,6 @@
 // Builds the community rankings website's data from the snapshots clubs send (#1252).
 //
-// Each club's Race Coordinator AI sends clubs/<id>/ratings.json: its ratings exactly as the app
+// Each club's Race Coordinator 2 sends clubs/<id>/ratings.json: its ratings exactly as the app
 // shows them. This script only reshapes them for the website (docs/data); it never recalculates.
 //
 // Usage: node scripts/build_site.mjs [repo root]
@@ -54,7 +54,7 @@ export function clubDetail(id, ratings, meta) {
 }
 
 // ---------- race data (#1328) ----------
-// Clubs on RC AI 1.x+ send race files with totals, format, track and cars (stats_version 1), and
+// Clubs on RC2 1.x+ send race files with totals, format, track and cars (stats_version 1), and
 // every lap time when the club switched it on (stats_version 2). This works out the club's and each
 // driver's numbers from them. Drivers are matched to the website's drivers by their global ids
 // (the ratings snapshot lists each driver's ids), or by nickname for older snapshots.

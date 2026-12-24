@@ -790,7 +790,7 @@ export class RacedayActionsMenuHelper {
    * RacedaySetupLaunchHelper.raceAgain). Reusing the setup launch path keeps all
    * its validation and error handling; the server refuses the restart unless
    * the race is over.
-   * https://github.com/daufderheide/racecoordinator_ai/issues/679
+   * https://github.com/daufderheide/racecoordinator2/issues/679
    */
   static onRaceAgainConfirm(host: any): void {
     host.showRaceAgainConfirmation = false;

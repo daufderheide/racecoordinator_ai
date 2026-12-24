@@ -174,7 +174,7 @@ describe("RacedaySetupComponent", () => {
     ]);
     mockHelpLinkService.buildHelpUrl.and.callFake(
       (article: string, section?: string) =>
-        `https://daufderheide.github.io/racecoordinator_ai/${article}/${section ? "#" + section : ""}`,
+        `https://daufderheide.github.io/racecoordinator2/${article}/${section ? "#" + section : ""}`,
     );
 
     connectionStateSubject = new BehaviorSubject<ConnectionState>(
@@ -1490,7 +1490,7 @@ describe("RacedaySetupComponent", () => {
         "Could not resolve host: api.github.com",
       );
       expect(link.getAttribute("href")).toBe(
-        "https://daufderheide.github.io/racecoordinator_ai/troubleshooting/#update-dns-resolution",
+        "https://daufderheide.github.io/racecoordinator2/troubleshooting/#update-dns-resolution",
       );
 
       link.click();

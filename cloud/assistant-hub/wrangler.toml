@@ -1,4 +1,4 @@
-name = "rcai-assistant-hub"
+name = "rc2-assistant-hub"
 main = "index.js"
 compatibility_date = "2026-12-01"
 

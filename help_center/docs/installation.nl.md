@@ -120,7 +120,7 @@ Het bijwerken naar een nieuwere versie van Race Coordinator 2 verloopt zonder ge
 
 Als u problemen ondervindt tijdens de installatie of suggesties heeft:
 
-1. Bezoek ons **[GitHub Issues Portaal](https://github.com/daufderheide/racecoordinator_ai/issues)**.
+1. Bezoek ons **[GitHub Issues Portaal](https://github.com/daufderheide/racecoordinator2/issues)**.
 2. Doorzoek bestaande meldingen om te zien of er al een oplossing beschikbaar is.
 3. Klik op **New Issue** en vermeld:
    * Uw besturingssysteem en versie.

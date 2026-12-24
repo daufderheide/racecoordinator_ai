@@ -641,7 +641,7 @@ describe("RacedayActionButtonComponent", () => {
       );
     });
   });
-  // https://github.com/daufderheide/racecoordinator_ai/issues/679
+  // https://github.com/daufderheide/racecoordinator2/issues/679
   describe("action-race-again button widget", () => {
     const raceAgainWidget: AbsoluteWidgetNode = {
       ...mockWidget,

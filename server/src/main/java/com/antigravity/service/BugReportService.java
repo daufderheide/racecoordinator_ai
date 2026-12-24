@@ -36,7 +36,7 @@ public class BugReportService {
   private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
   public static final String DEFAULT_RELAY_URL =
-      "https://rcai-bug-report-relay.daufderh.workers.dev";
+      "https://rc2-bug-report-relay.daufderh.workers.dev";
   public static final int MAX_LOG_LINES = 1500;
   public static final int MAX_LOG_CHARS = 250 * 1024;
 

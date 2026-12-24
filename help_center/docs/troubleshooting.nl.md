@@ -143,7 +143,7 @@ Wanneer een microcontroller tijdens de race onverwacht reset:
 
 ## Problemen met automatische updates {: #update-failures }
 
-Wanneer het controleren op of installeren van updates via GitHub mislukt, toont Race Coordinator 2 een foutbanner met de specifieke oorzaak. U kunt de nieuwste versie altijd handmatig installeren vanaf de [GitHub Releases-pagina](https://github.com/daufderheide/racecoordinator_ai/releases).
+Wanneer het controleren op of installeren van updates via GitHub mislukt, toont Race Coordinator 2 een foutbanner met de specifieke oorzaak. U kunt de nieuwste versie altijd handmatig installeren vanaf de [GitHub Releases-pagina](https://github.com/daufderheide/racecoordinator2/releases).
 
 ### DNS-omzettingsfout (`Could not resolve host`) {: #update-dns-resolution }
 - **Symptoom**: Controleren op of installeren van een update mislukt met *"Could not resolve host: api.github.com"* (of `github.com`), en het serverlogboek vermeldt `Failed to check for updates from GitHub: api.github.com`.
@@ -152,17 +152,17 @@ Wanneer het controleren op of installeren van updates via GitHub mislukt, toont 
   1. **Systeem-DNS en verbinding controleren**: Voer op Windows `Resolve-DnsName api.github.com` en `Test-NetConnection api.github.com -Port 443` uit in PowerShell. Als die mislukken, controleer dan de internetverbinding, gateway of DNS-servers (bijv. `1.1.1.1` of `8.8.8.8`).
   2. **Java toestaan in Windows Firewall / Antivirus**: Als uw browser of PowerShell GitHub wel bereikt maar Race Coordinator 2 niet, zorg dan dat `javaw.exe` (meestal `C:\Program Files\Race Coordinator 2\jre\bin\javaw.exe`) is toegestaan voor uitgaand verkeer in **Windows-beveiliging → Firewall en netwerkbeveiliging** en in uw antivirussoftware.
   3. **Proxy-instellingen controleren**: Voer `netsh winhttp show proxy` uit en controleer omgevingsvariabelen zoals `HTTP_PROXY`, `HTTPS_PROXY`, `_JAVA_OPTIONS` of `JAVA_TOOL_OPTIONS`.
-  4. **Handmatig bijwerken**: Download en start het nieuwste installatieprogramma rechtstreeks via [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+  4. **Handmatig bijwerken**: Download en start het nieuwste installatieprogramma rechtstreeks via [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases).
 
 ### GitHub API-snelheidslimiet (`HTTP 403` / `HTTP 429`) {: #update-rate-limit }
 - **Symptoom**: Updatecontrole mislukt met *"GitHub API returned HTTP 403"* of *"HTTP 429"*.
 - **Oorzaak**: GitHub beperkt niet-geverifieerde API-verzoeken tot 60 verzoeken per uur per openbaar IP-adres. Herhaalde handmatige controles of meerdere apparaten op hetzelfde IP-adres kunnen dit quotum tijdelijk uitputten.
-- **Oplossing**: Wacht tot een uur totdat het limietvenster wordt gereset en klik op **Update opnieuw proberen**, of download de release handmatig via [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+- **Oplossing**: Wacht tot een uur totdat het limietvenster wordt gereset en klik op **Update opnieuw proberen**, of download de release handmatig via [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases).
 
 ### Netwerk-, proxy-, firewall- of downloadfouten {: #update-network-connection }
 - **Symptoom**: Controleren op of installeren van een update mislukt door een time-out, TLS/SSL-fout, verbroken verbinding of HTTP-fout (zoals `HTTP 404` of `HTTP 5xx`).
 - **Oorzaak**: Onstabiele internetverbinding, blokkade door firewall/proxy, tijdelijke storing bij GitHub of onvoldoende rechten/schijfruimte in de tijdelijke map.
 - **Oplossing**:
-  1. Controleer of u internet heeft en [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) in uw browser kunt openen.
+  1. Controleer of u internet heeft en [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases) in uw browser kunt openen.
   2. Zorg dat uitgaand HTTPS-verkeer (poort 443) is toegestaan voor Java en dat de tijdelijke systeemmap beschrijfbaar is.
-  3. Klik op **Update opnieuw proberen** of download het installatieprogramma handmatig via [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+  3. Klik op **Update opnieuw proberen** of download het installatieprogramma handmatig via [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases).

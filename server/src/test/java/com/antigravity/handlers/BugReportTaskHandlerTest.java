@@ -79,7 +79,7 @@ public class BugReportTaskHandlerTest {
 
     SubmitOutcome outcome =
         SubmitOutcome.success(
-            201, 99, "https://github.com/daufderheide/racecoordinator_ai/issues/99", "id");
+            201, 99, "https://github.com/daufderheide/racecoordinator2/issues/99", "id");
     when(service.submitBugReport(req)).thenReturn(outcome);
 
     handler.submitBugReport(ctx);

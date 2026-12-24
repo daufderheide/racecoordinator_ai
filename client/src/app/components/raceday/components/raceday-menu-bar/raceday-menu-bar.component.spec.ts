@@ -156,7 +156,7 @@ describe("RacedayMenuBarComponent", () => {
     expect(component.fileMenuSelect.emit).toHaveBeenCalledWith("RACE_HISTORY");
   });
 
-  // https://github.com/daufderheide/racecoordinator_ai/issues/679
+  // https://github.com/daufderheide/racecoordinator2/issues/679
   it("should grey out Race Again and ignore clicks while it is disabled", async () => {
     roleSubject.next(Role.DIRECTOR);
     spyOn(component.fileMenuSelect, "emit");

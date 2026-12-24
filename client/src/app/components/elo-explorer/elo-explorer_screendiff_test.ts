@@ -146,7 +146,7 @@ test.describe("ELO Explorer Visuals", () => {
           body: JSON.stringify({
             enabled: true,
             cloud_enabled: true,
-            hub_url: "https://rcai-elo-sync-hub.workers.dev",
+            hub_url: "https://rc2-elo-sync-hub.workers.dev",
             default_hub_available: true,
             using_default_hub: false,
             club_id: "austin-slot-club",

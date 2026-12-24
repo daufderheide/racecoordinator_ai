@@ -261,7 +261,7 @@ Si votre Arduino Uno Q fonctionne entièrement hors ligne sur le circuit sans co
 #### Étape 1 : Transférer l'archive de mise à jour sur la carte via USB
 
 1. **Télécharger le package de mise à jour sur un ordinateur connecté** :
-   Depuis un ordinateur avec accès Internet (Mac, Windows ou Linux), ouvrez le portail [Téléchargements et versions](downloads.fr.md) ou la page [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) et téléchargez le package Linux ARM64 :
+   Depuis un ordinateur avec accès Internet (Mac, Windows ou Linux), ouvrez le portail [Téléchargements et versions](downloads.fr.md) ou la page [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases) et téléchargez le package Linux ARM64 :
    - Format de fichier : `RaceCoordinator2-Linux-ARM64.tar.gz` (ou avec numéro de version : `RaceCoordinator2-Linux-ARM64_v*.tar.gz`).
 2. **Copier sur une clé USB** :
    Copiez le fichier `.tar.gz` téléchargé sur une clé USB standard formatée en FAT32 ou exFAT.

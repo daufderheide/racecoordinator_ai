@@ -140,7 +140,7 @@ public class RaceControlHandlerTest {
         .build();
   }
 
-  // https://github.com/daufderheide/racecoordinator_ai/issues/679
+  // https://github.com/daufderheide/racecoordinator2/issues/679
   @Test
   public void testHandleInitializeRace_RaceAgainWithoutRace_Returns409() throws Exception {
     InitializeRaceRequest request = insertRaceAgainFixture();
@@ -208,7 +208,7 @@ public class RaceControlHandlerTest {
     idx.set(mgr, index);
   }
 
-  // https://github.com/daufderheide/racecoordinator_ai/issues/679
+  // https://github.com/daufderheide/racecoordinator2/issues/679
   @Test
   public void testHandleInitializeRace_RaceAgainBetweenEventRaces_Returns409() throws Exception {
     InitializeRaceRequest request = insertRaceAgainFixture();

@@ -1,12 +1,12 @@
 /**
- * Race Coordinator AI - Club ELO Sync Hub (Cloudflare Worker)
+ * Race Coordinator 2 - Club ELO Sync Hub (Cloudflare Worker)
  *
  * Acts as an authenticated multi-club write/read relay in front of a GitHub repository.
  * Track computers never hold GitHub credentials or run git CLI; they authenticate with
  * per-club/track keys (`CLUB_KEYS_JSON` secret) and exchange lightweight `.rcelo.json` bundles.
  *
  * Community rankings: clubs register themselves (POST /api/register) and send their ratings as
- * Race Coordinator AI shows them (POST /api/clubs/<id>/ratings). Needs the CLUBS KV namespace.
+ * Race Coordinator 2 shows them (POST /api/clubs/<id>/ratings). Needs the CLUBS KV namespace.
  */
 
 function jsonResponse(body, status = 200, extraHeaders = {}) {
@@ -151,7 +151,7 @@ async function githubRequest(env, method, apiPath, bodyObj = null) {
   const headers = {
     Authorization: `Bearer ${env.GITHUB_TOKEN}`,
     Accept: "application/vnd.github+json",
-    "User-Agent": "rcai-elo-sync-worker",
+    "User-Agent": "rc2-elo-sync-worker",
     "X-GitHub-Api-Version": "2022-11-28",
   };
   if (bodyObj !== null) {

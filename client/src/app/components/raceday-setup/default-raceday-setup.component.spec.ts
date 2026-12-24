@@ -627,7 +627,7 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(mockRouter.navigate).toHaveBeenCalledWith(["/raceday"]);
   }));
 
-  // https://github.com/daufderheide/racecoordinator_ai/issues/471
+  // https://github.com/daufderheide/racecoordinator2/issues/471
   it("should start a practice without drivers", fakeAsync(() => {
     component.selectedRace = { ...component.races[0], practice: true } as any;
     component.selectedParticipants = [];

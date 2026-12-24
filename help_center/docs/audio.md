@@ -80,7 +80,7 @@ When a driver completes a lap that triggers one or more milestones (such as trac
 
 Global audio parameters can be adjusted in the **UI Editor** under the **Audio Settings** accordion section.
 
-![Audio Settings in UI Editor](https://daufderheide.github.io/racecoordinator_ai/images/audio_settings.png){: style="max-width: 600px; display: block; margin: 1em 0;" }
+![Audio Settings in UI Editor](https://daufderheide.github.io/racecoordinator2/images/audio_settings.png){: style="max-width: 600px; display: block; margin: 1em 0;" }
 
 ### Master Volume
 - **Range:** 0% to 100% (Default: `100%`)

@@ -120,7 +120,7 @@ Upgrading to a newer version of Race Coordinator 2 is seamless:
 
 If you encounter an issue during installation or have a feature request:
 
-1. Visit our **[GitHub Issues Portal](https://github.com/daufderheide/racecoordinator_ai/issues)**.
+1. Visit our **[GitHub Issues Portal](https://github.com/daufderheide/racecoordinator2/issues)**.
 2. Search existing issues to see if a solution or workaround is already posted.
 3. Click **New Issue** and provide:
    * Your Operating System and version.

@@ -4,12 +4,12 @@ description: Migrating RC2 from MongoDB to SQLite for low memory usage and cross
 
 # Migrate Database from MongoDB to SQLite
 
-Refer to the detailed design and implementation roadmap in [docs/sqlite_migration_proposal.md](file:///Users/dave/dev/racecoordinator_ai/docs/sqlite_migration_proposal.md).
+Refer to the detailed design and implementation roadmap in [docs/sqlite_migration_proposal.md](../../docs/sqlite_migration_proposal.md).
 
 ## Step-by-Step Implementation Guide
 
 1. **Review Proposal & Requirements**:
-   * Read [docs/sqlite_migration_proposal.md](file:///Users/dave/dev/racecoordinator_ai/docs/sqlite_migration_proposal.md) to understand the SQLite JSON Document Store design.
+   * Read [docs/sqlite_migration_proposal.md](../../docs/sqlite_migration_proposal.md) to understand the SQLite JSON Document Store design.
 
 2. **Update Dependencies (`server/pom.xml`)**:
    * Remove `mongodb-driver-sync` and `de.flapdoodle.embed.mongo`.

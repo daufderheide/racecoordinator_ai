@@ -160,7 +160,7 @@ public class App {
    * Without this, macOS shows the process name "java" in the Dock tooltip and app menu, because the
    * server runs via "java -jar" rather than from an .app bundle. Must be set before AWT starts. The
    * macOS launch script also passes -Xdock:name, which is what the Dock reliably honours.
-   * https://github.com/daufderheide/racecoordinator_ai/issues/1162
+   * https://github.com/daufderheide/racecoordinator2/issues/1162
    */
   static void applyApplicationName() {
     if (System.getProperty("apple.awt.application.name") == null) {

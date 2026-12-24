@@ -1,4 +1,4 @@
-// Writes made-up clubs as Race Coordinator AI sends them, for trying the rankings website locally:
+// Writes made-up clubs as Race Coordinator 2 sends them, for trying the rankings website locally:
 //   clubs/<id>/club.json, clubs/<id>/ratings.json (the ratings snapshot) and
 //   clubs/<id>/races/<ts>_<fp>.json (synced races with the race data from #1328: format, track,
 //   per-driver totals, cars and, for clubs that switched it on, every lap time).

@@ -5511,7 +5511,7 @@
   "BUG_REPORT_TITLE": "Meld een bug",
   "BUG_REPORT_CLOSE": "Sluiten",
   "BUG_REPORT_CANCEL": "Annuleren",
-  "BUG_REPORT_PUBLIC_NOTICE": "Verzenden maakt een openbaar GitHub-issue aan in daufderheide/racecoordinator_ai. Diagnoselogs worden opgeschoond (persoonlijke paden, IP-adressen, e-mails en tokens) en standaard bijgevoegd tenzij hieronder uitgevinkt.",
+  "BUG_REPORT_PUBLIC_NOTICE": "Verzenden maakt een openbaar GitHub-issue aan in daufderheide/racecoordinator2. Diagnoselogs worden opgeschoond (persoonlijke paden, IP-adressen, e-mails en tokens) en standaard bijgevoegd tenzij hieronder uitgevinkt.",
   "BUG_REPORT_SUBJECT_LABEL": "Onderwerp",
   "BUG_REPORT_SUBJECT_PLACEHOLDER": "Korte samenvatting van het probleem",
   "BUG_REPORT_DESCRIPTION_LABEL": "Beschrijving",

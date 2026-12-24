@@ -19,8 +19,8 @@ Once you have accepted your invitation and have Write access, please follow this
 ### 1. Clone the Repository
 Do not fork the repository. Clone it directly to your machine:
 ```bash
-git clone https://github.com/daufderheide/racecoordinator_ai.git
-cd racecoordinator_ai
+git clone https://github.com/daufderheide/racecoordinator2.git
+cd racecoordinator2
 ```
 
 ### 2. Create a Branch

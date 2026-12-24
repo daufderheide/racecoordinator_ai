@@ -536,12 +536,12 @@ public class AssistantServiceTest {
     req.question = "How does drift time work?";
     req.page = "race-editor";
     service.ask(req);
-    assertFalse(capturedHeaders.containsKey("X-RCAI-Dev-Token"));
+    assertFalse(capturedHeaders.containsKey("X-RC2-Dev-Token"));
 
     System.setProperty("rc2.assistantDevToken", "test-secret-token");
     try {
       service.ask(req);
-      assertEquals("test-secret-token", capturedHeaders.get("X-RCAI-Dev-Token"));
+      assertEquals("test-secret-token", capturedHeaders.get("X-RC2-Dev-Token"));
     } finally {
       System.clearProperty("rc2.assistantDevToken");
     }

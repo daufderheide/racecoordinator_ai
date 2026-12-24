@@ -143,7 +143,7 @@ Lorsqu'un microcontrôleur se réinitialise de manière inattendue pendant la co
 
 ## Problèmes de mise à jour automatique {: #update-failures }
 
-Lorsque la recherche ou l'installation d'une mise à jour depuis GitHub échoue, Race Coordinator 2 affiche une bannière d'erreur indiquant la raison précise. Vous pouvez toujours installer la dernière version manuellement depuis la [page des versions GitHub](https://github.com/daufderheide/racecoordinator_ai/releases).
+Lorsque la recherche ou l'installation d'une mise à jour depuis GitHub échoue, Race Coordinator 2 affiche une bannière d'erreur indiquant la raison précise. Vous pouvez toujours installer la dernière version manuellement depuis la [page des versions GitHub](https://github.com/daufderheide/racecoordinator2/releases).
 
 ### Échec de résolution DNS (`Could not resolve host`) {: #update-dns-resolution }
 - **Symptôme** : La vérification ou l'installation échoue avec *"Could not resolve host: api.github.com"* (ou `github.com`), et le journal serveur indique `Failed to check for updates from GitHub: api.github.com`.
@@ -152,17 +152,17 @@ Lorsque la recherche ou l'installation d'une mise à jour depuis GitHub échoue,
   1. **Vérifier le DNS et la connectivité système** : Sous Windows, exécutez `Resolve-DnsName api.github.com` et `Test-NetConnection api.github.com -Port 443` dans PowerShell. En cas d'échec, vérifiez votre connexion Internet, la passerelle ou les serveurs DNS (par exemple `1.1.1.1` ou `8.8.8.8`).
   2. **Autoriser Java dans le pare-feu Windows / l'antivirus** : Si votre navigateur ou PowerShell atteint GitHub mais pas Race Coordinator 2, autorisez `javaw.exe` (généralement `C:\Program Files\Race Coordinator 2\jre\bin\javaw.exe`) dans **Sécurité Windows → Pare-feu et protection réseau** ainsi que dans votre antivirus.
   3. **Vérifier les paramètres proxy** : Exécutez `netsh winhttp show proxy` et vérifiez les variables d'environnement `HTTP_PROXY`, `HTTPS_PROXY`, `_JAVA_OPTIONS` ou `JAVA_TOOL_OPTIONS`.
-  4. **Mise à jour manuelle** : Téléchargez et exécutez le dernier installateur depuis [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+  4. **Mise à jour manuelle** : Téléchargez et exécutez le dernier installateur depuis [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases).
 
 ### Limite de débit de l'API GitHub (`HTTP 403` / `HTTP 429`) {: #update-rate-limit }
 - **Symptôme** : La recherche de mises à jour échoue avec *"GitHub API returned HTTP 403"* ou *"HTTP 429"*.
 - **Cause** : GitHub limite les requêtes API non authentifiées à 60 requêtes par heure et par adresse IP publique. Des vérifications répétées ou plusieurs appareils partageant la même IP peuvent épuiser ce quota.
-- **Résolution** : Attendez jusqu'à une heure que la limite soit réinitialisée puis cliquez sur **Réessayer la mise à jour**, ou téléchargez la version manuellement depuis [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+- **Résolution** : Attendez jusqu'à une heure que la limite soit réinitialisée puis cliquez sur **Réessayer la mise à jour**, ou téléchargez la version manuellement depuis [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases).
 
 ### Erreurs réseau, proxy, pare-feu ou de téléchargement {: #update-network-connection }
 - **Symptôme** : La vérification ou l'installation échoue avec un dépassement de délai, une erreur TLS/SSL, une réinitialisation de connexion ou une erreur HTTP (`HTTP 404`, `HTTP 5xx`, etc.).
 - **Cause** : Connexion Internet instable, blocage par pare-feu/proxy, panne temporaire de GitHub ou permissions/espace insuffisants dans le dossier temporaire.
 - **Résolution** :
-  1. Vérifiez votre connexion Internet et l'accès à [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) dans votre navigateur.
+  1. Vérifiez votre connexion Internet et l'accès à [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases) dans votre navigateur.
   2. Assurez-vous que le trafic HTTPS sortant (port 443) est autorisé pour Java et que le dossier temporaire système est accessible en écriture.
-  3. Cliquez sur **Réessayer la mise à jour** ou téléchargez l'installateur manuellement depuis [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+  3. Cliquez sur **Réessayer la mise à jour** ou téléchargez l'installateur manuellement depuis [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases).

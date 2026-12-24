@@ -59,8 +59,7 @@ describe("BugReportModalComponent", () => {
       of({
         ok: true,
         issueNumber: 321,
-        issueUrl:
-          "https://github.com/daufderheide/racecoordinator_ai/issues/321",
+        issueUrl: "https://github.com/daufderheide/racecoordinator2/issues/321",
       }),
     );
     bugReportServiceSpy = spy as any;
@@ -143,7 +142,7 @@ describe("BugReportModalComponent", () => {
     );
     expect(component.createdIssueNumber).toBe(321);
     expect(component.createdIssueUrl).toBe(
-      "https://github.com/daufderheide/racecoordinator_ai/issues/321",
+      "https://github.com/daufderheide/racecoordinator2/issues/321",
     );
   }));
 

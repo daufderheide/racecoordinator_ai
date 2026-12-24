@@ -85,7 +85,7 @@ test("POST /api/assistant/ask returns structured response and enforces daily quo
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-RCAI-Installation-Id": "inst-1",
+      "X-RC2-Installation-Id": "inst-1",
     },
     body: JSON.stringify({
       question: "Make heats 3 minutes",
@@ -108,7 +108,7 @@ test("POST /api/assistant/ask returns structured response and enforces daily quo
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-RCAI-Installation-Id": "inst-1",
+      "X-RC2-Installation-Id": "inst-1",
     },
     body: JSON.stringify({ question: "Another question" }),
   });
@@ -136,7 +136,7 @@ test("ELEVATED_INSTALLATIONS applies ELEVATED_DAILY_LIMIT only to matching insta
     const res = await handleRequest(
       new Request("https://worker.test/api/assistant/ask", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-RCAI-Installation-Id": "dev-mac-1" },
+        headers: { "Content-Type": "application/json", "X-RC2-Installation-Id": "dev-mac-1" },
         body: JSON.stringify({ question: `Q${i}` }),
       }),
       env,
@@ -164,7 +164,7 @@ test("DEV_BYPASS_TOKENS grants unrestricted quota for any listed token only", as
   const first = await handleRequest(
     new Request("https://worker.test/api/assistant/ask", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-RCAI-Installation-Id": "dev-mac-2" },
+      headers: { "Content-Type": "application/json", "X-RC2-Installation-Id": "dev-mac-2" },
       body: JSON.stringify({ question: "Q1" }),
     }),
     env,
@@ -177,8 +177,8 @@ test("DEV_BYPASS_TOKENS grants unrestricted quota for any listed token only", as
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-RCAI-Installation-Id": "dev-mac-2",
-        "X-RCAI-Dev-Token": "wrong-token",
+        "X-RC2-Installation-Id": "dev-mac-2",
+        "X-RC2-Dev-Token": "wrong-token",
       },
       body: JSON.stringify({ question: "Q2" }),
     }),
@@ -193,8 +193,8 @@ test("DEV_BYPASS_TOKENS grants unrestricted quota for any listed token only", as
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "X-RCAI-Installation-Id": "dev-mac-2",
-          "X-RCAI-Dev-Token": token,
+          "X-RC2-Installation-Id": "dev-mac-2",
+          "X-RC2-Dev-Token": token,
         },
         body: JSON.stringify({ question: `Bypass ${token}` }),
       }),
@@ -225,7 +225,7 @@ test("GET /api/assistant/quota reports remaining and unlimited status without in
   const before = await handleRequest(
     new Request("https://worker.test/api/assistant/quota", {
       method: "GET",
-      headers: { "X-RCAI-Installation-Id": "user-1" },
+      headers: { "X-RC2-Installation-Id": "user-1" },
     }),
     env,
   );
@@ -242,7 +242,7 @@ test("GET /api/assistant/quota reports remaining and unlimited status without in
   const second = await handleRequest(
     new Request("https://worker.test/api/assistant/quota", {
       method: "GET",
-      headers: { "X-RCAI-Installation-Id": "user-1" },
+      headers: { "X-RC2-Installation-Id": "user-1" },
     }),
     env,
   );
@@ -253,8 +253,8 @@ test("GET /api/assistant/quota reports remaining and unlimited status without in
     new Request("https://worker.test/api/assistant/quota", {
       method: "GET",
       headers: {
-        "X-RCAI-Installation-Id": "user-1",
-        "X-RCAI-Dev-Token": "dev-secret-1",
+        "X-RC2-Installation-Id": "user-1",
+        "X-RC2-Dev-Token": "dev-secret-1",
       },
     }),
     env,
@@ -309,7 +309,7 @@ test("Gemma 4 disables default thinking overhead via chat_template_kwargs while 
   await handleRequest(
     new Request("https://worker.test/api/assistant/ask", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-RCAI-Installation-Id": "u1" },
+      headers: { "Content-Type": "application/json", "X-RC2-Installation-Id": "u1" },
       body: JSON.stringify({ question: "What is drift time?", page: "race-editor" }),
     }),
     { ...baseEnv, AI_MODEL: "@cf/google/gemma-4-26b-a4b-it" },
@@ -317,7 +317,7 @@ test("Gemma 4 disables default thinking overhead via chat_template_kwargs while 
   await handleRequest(
     new Request("https://worker.test/api/assistant/ask", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-RCAI-Installation-Id": "u2" },
+      headers: { "Content-Type": "application/json", "X-RC2-Installation-Id": "u2" },
       body: JSON.stringify({ question: "What is drift time?", page: "race-editor" }),
     }),
     { ...baseEnv, AI_MODEL: "@cf/meta/llama-3.1-8b-instruct-fast" },
@@ -356,7 +356,7 @@ test("POST /api/assistant/ask propagates createNew boolean and captures explicit
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-RCAI-Installation-Id": "de-user",
+        "X-RC2-Installation-Id": "de-user",
       },
       body: JSON.stringify({
         question: "Erstelle ein neues Rennen mit 20 Runden",
@@ -398,7 +398,7 @@ test("POST /api/assistant/embed handles single query quota without consuming /as
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-RCAI-Installation-Id": "inst-embed-1",
+        "X-RC2-Installation-Id": "inst-embed-1",
       },
       body: JSON.stringify({ text: "practice session" }),
     }),
@@ -415,7 +415,7 @@ test("POST /api/assistant/embed handles single query quota without consuming /as
   const quotaRes = await handleRequest(
     new Request("https://worker.test/api/assistant/quota", {
       method: "GET",
-      headers: { "X-RCAI-Installation-Id": "inst-embed-1" },
+      headers: { "X-RC2-Installation-Id": "inst-embed-1" },
     }),
     env,
   );
@@ -427,7 +427,7 @@ test("POST /api/assistant/embed handles single query quota without consuming /as
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-RCAI-Installation-Id": "inst-embed-1",
+        "X-RC2-Installation-Id": "inst-embed-1",
       },
       body: JSON.stringify({ text: "second query" }),
     }),
@@ -452,7 +452,7 @@ test("POST /api/assistant/embed handles single query quota without consuming /as
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-RCAI-Embed-Token": "ci-embed-secret",
+        "X-RC2-Embed-Token": "ci-embed-secret",
       },
       body: JSON.stringify({ texts: ["chunk 1", "chunk 2"] }),
     }),

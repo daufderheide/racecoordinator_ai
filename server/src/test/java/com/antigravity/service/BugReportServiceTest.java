@@ -122,7 +122,7 @@ public class BugReportServiceTest {
             capturedBody[0] = jsonBody;
             return new HttpResponse(
                 201,
-                "{\"ok\":true,\"issueNumber\":77,\"issueUrl\":\"https://github.com/daufderheide/racecoordinator_ai/issues/77\",\"reportId\":\"abc\"}");
+                "{\"ok\":true,\"issueNumber\":77,\"issueUrl\":\"https://github.com/daufderheide/racecoordinator2/issues/77\",\"reportId\":\"abc\"}");
           }
 
           @Override
@@ -150,7 +150,7 @@ public class BugReportServiceTest {
     assertTrue(outcome.ok);
     assertEquals(201, outcome.statusCode);
     assertEquals(77, outcome.issueNumber);
-    assertEquals("https://github.com/daufderheide/racecoordinator_ai/issues/77", outcome.issueUrl);
+    assertEquals("https://github.com/daufderheide/racecoordinator2/issues/77", outcome.issueUrl);
     assertEquals("https://custom.relay.dev/api/report", capturedUrl[0]);
     assertTrue(capturedBody[0].contains("/Users/<redacted>/file.db"));
     assertFalse(capturedBody[0].contains("/Users/tester"));

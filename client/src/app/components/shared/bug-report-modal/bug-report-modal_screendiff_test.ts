@@ -47,7 +47,7 @@ test.describe("Bug Report Modal", () => {
           statusCode: 201,
           issueNumber: 142,
           issueUrl:
-            "https://github.com/daufderheide/racecoordinator_ai/issues/142",
+            "https://github.com/daufderheide/racecoordinator2/issues/142",
           reportId: "test-report-id",
         }),
       });

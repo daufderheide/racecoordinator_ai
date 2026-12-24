@@ -261,7 +261,7 @@ Si su Arduino Uno Q funciona completamente fuera de línea en la pista sin conex
 #### Paso 1: Transferir el paquete de actualización a la placa mediante USB
 
 1. **Descargar el paquete de versión en un equipo conectado**:
-   Desde un ordenador con acceso a Internet (Mac, Windows o Linux), abra el portal de [Descargas y versiones](downloads.es.md) o la página de [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) y descargue el paquete Linux ARM64:
+   Desde un ordenador con acceso a Internet (Mac, Windows o Linux), abra el portal de [Descargas y versiones](downloads.es.md) o la página de [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases) y descargue el paquete Linux ARM64:
    - Formato de archivo: `RaceCoordinator2-Linux-ARM64.tar.gz` (o con versión: `RaceCoordinator2-Linux-ARM64_v*.tar.gz`).
 2. **Copiar a una memoria USB**:
    Copie el archivo `.tar.gz` descargado en una memoria USB estándar formateada en FAT32 o exFAT.

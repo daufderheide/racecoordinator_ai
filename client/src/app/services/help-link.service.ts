@@ -17,7 +17,7 @@ import { TranslationService } from "./translation.service";
 })
 export class HelpLinkService {
   private readonly ONLINE_BASE =
-    "https://daufderheide.github.io/racecoordinator_ai";
+    "https://daufderheide.github.io/racecoordinator2";
   private readonly OFFLINE_PATH = "/help";
   private onlineReachable = true;
 

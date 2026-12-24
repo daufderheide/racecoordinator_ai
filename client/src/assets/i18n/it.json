@@ -5511,7 +5511,7 @@
   "BUG_REPORT_TITLE": "Segnala un bug",
   "BUG_REPORT_CLOSE": "Chiudi",
   "BUG_REPORT_CANCEL": "Annulla",
-  "BUG_REPORT_PUBLIC_NOTICE": "L'invio crea una issue GitHub pubblica in daufderheide/racecoordinator_ai. I log diagnostici vengono ripuliti da percorsi personali, indirizzi IP, email e token e allegati per impostazione predefinita, salvo deselezione.",
+  "BUG_REPORT_PUBLIC_NOTICE": "L'invio crea una issue GitHub pubblica in daufderheide/racecoordinator2. I log diagnostici vengono ripuliti da percorsi personali, indirizzi IP, email e token e allegati per impostazione predefinita, salvo deselezione.",
   "BUG_REPORT_SUBJECT_LABEL": "Oggetto",
   "BUG_REPORT_SUBJECT_PLACEHOLDER": "Breve riepilogo del problema",
   "BUG_REPORT_DESCRIPTION_LABEL": "Descrizione",

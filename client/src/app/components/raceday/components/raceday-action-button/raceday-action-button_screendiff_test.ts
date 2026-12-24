@@ -299,7 +299,7 @@ test.describe("Raceday Action Button Visuals", () => {
   });
 });
 
-// https://github.com/daufderheide/racecoordinator_ai/issues/679
+// https://github.com/daufderheide/racecoordinator2/issues/679
 test.describe("Raceday Race Again Action Button Visuals", () => {
   const raceAgainLayout = {
     racedayLayout: {

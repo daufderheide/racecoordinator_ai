@@ -1,7 +1,7 @@
 {
   "version": 1,
   "github": {
-    "repo": "daufderheide/racecoordinator_ai",
+    "repo": "daufderheide/racecoordinator2",
     "includeDocs": [
       "README.md",
       "arduino-uno-q.md",

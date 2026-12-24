@@ -120,7 +120,7 @@ L'aggiornamento a una versione più recente di Race Coordinator 2 è privo di ri
 
 Se si riscontrano problemi durante l'installazione o si desidera proporre un miglioramento:
 
-1. Visitare il nostro **[Portale Problemi su GitHub](https://github.com/daufderheide/racecoordinator_ai/issues)**.
+1. Visitare il nostro **[Portale Problemi su GitHub](https://github.com/daufderheide/racecoordinator2/issues)**.
 2. Cercare tra i problemi esistenti per verificare se è già disponibile una soluzione.
 3. Fare clic su **New Issue** e specificare:
    * Sistema operativo e versione.
