@@ -76,4 +76,48 @@ describe("RacedayRaceStatusHelper", () => {
       }
     });
   });
+
+  describe("isDriverFinished", () => {
+    const scoring: any = { finishMethod: "Lap", finishValue: 20 };
+
+    it("should return false in NOT_STARTED or STARTING even if adjusted lapCount meets finishValue", () => {
+      const hd: any = { isFinished: false, lapCount: 20 };
+      host.raceState = RaceState.NOT_STARTED;
+      expect(
+        RacedayRaceStatusHelper.isDriverFinished(host, hd, scoring),
+      ).toBeFalse();
+
+      host.raceState = RaceState.STARTING;
+      expect(
+        RacedayRaceStatusHelper.isDriverFinished(host, hd, scoring),
+      ).toBeFalse();
+    });
+
+    it("should check scored laps (excluding autoCalculatedLaps while racing) against finishValue", () => {
+      host.raceState = RaceState.RACING;
+      expect(
+        RacedayRaceStatusHelper.isDriverFinished(
+          host,
+          { isFinished: false, lapCount: 15, autoCalculatedLaps: 0 } as any,
+          scoring,
+        ),
+      ).toBeFalse();
+
+      expect(
+        RacedayRaceStatusHelper.isDriverFinished(
+          host,
+          { isFinished: false, lapCount: 20, autoCalculatedLaps: 0.5 } as any,
+          scoring,
+        ),
+      ).toBeFalse();
+
+      expect(
+        RacedayRaceStatusHelper.isDriverFinished(
+          host,
+          { isFinished: false, lapCount: 20, autoCalculatedLaps: 0 } as any,
+          scoring,
+        ),
+      ).toBeTrue();
+    });
+  });
 });

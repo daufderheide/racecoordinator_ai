@@ -124,4 +124,51 @@ describe("RacedayFlagFormatUtils", () => {
     );
     expect(result).toBe("url-for-flag.disqualified");
   });
+
+  it("should return one_lap_to_go flag for integer and fractional scored laps", () => {
+    ctx.getRace = () =>
+      ({
+        heat_scoring: { finishMethod: "Lap", finishValue: 20 },
+      }) as any;
+
+    // 19 scored laps -> 1 lap to go
+    expect(
+      RacedayFlagFormatUtils.formatFlagValue(
+        RaceFlag.GREEN,
+        { lapCount: 19, autoCalculatedLaps: 0 } as any,
+        undefined,
+        ctx,
+      ),
+    ).toBe("url-for-flag.one_lap_to_go");
+
+    // 19.5 scored laps (e.g. +0.5 userLaps) -> still < 20 and >= 19 -> 1 lap to go
+    expect(
+      RacedayFlagFormatUtils.formatFlagValue(
+        RaceFlag.GREEN,
+        { lapCount: 19.5, autoCalculatedLaps: 0 } as any,
+        undefined,
+        ctx,
+      ),
+    ).toBe("url-for-flag.one_lap_to_go");
+
+    // 19.5 with 0.5 autoCalculatedLaps (19 scored) -> 1 lap to go
+    expect(
+      RacedayFlagFormatUtils.formatFlagValue(
+        RaceFlag.GREEN,
+        { lapCount: 19.5, autoCalculatedLaps: 0.5 } as any,
+        undefined,
+        ctx,
+      ),
+    ).toBe("url-for-flag.one_lap_to_go");
+
+    // 20 scored laps -> no longer one_lap_to_go
+    expect(
+      RacedayFlagFormatUtils.formatFlagValue(
+        RaceFlag.GREEN,
+        { lapCount: 20, autoCalculatedLaps: 0 } as any,
+        undefined,
+        ctx,
+      ),
+    ).toBe(`url-for-${RaceFlag.GREEN}`);
+  });
 });

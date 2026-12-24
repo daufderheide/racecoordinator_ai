@@ -144,6 +144,13 @@ describe("RaceFlagService", () => {
     currentHeatSubject.next({ started: false, heatDrivers: [] });
     expect(service.getFlagType()).toBe("flag.starting");
 
+    // Pre-heat userLaps adjustment (physicalLapCount === 0, lapCount > 0) must still be initial start
+    currentHeatSubject.next({
+      started: false,
+      heatDrivers: [{ physicalLapCount: 0, lapCount: 5 }],
+    });
+    expect(service.getFlagType()).toBe("flag.starting");
+
     currentHeatSubject.next({ started: true, heatDrivers: [] });
     expect(service.getFlagType()).toBe("flag.restarting");
   });

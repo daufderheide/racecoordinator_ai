@@ -3,6 +3,7 @@ package com.antigravity.handlers;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.Car;
 import com.antigravity.models.Driver;
+import com.antigravity.models.HeatScoring;
 import com.antigravity.models.RaceHistoryRecord;
 import com.antigravity.models.SeasonRaceRecord.SeasonDriverResult;
 import com.antigravity.models.TeamOptions;
@@ -583,6 +584,7 @@ public class DriverLaneHeatHandler {
       }
 
       for (Heat heat : heatsToRecalculate) {
+        checkCurrentHeatFinishConditions(race, heat);
         heat.initializeStandings(
             race.getRaceModel().getHeatScoring(),
             race.getRaceModel().getOverallScoring(),
@@ -623,7 +625,38 @@ public class DriverLaneHeatHandler {
     return updated;
   }
 
+  private void checkCurrentHeatFinishConditions(Race race, Heat heat) {
+    if (race == null
+        || heat == null
+        || heat != race.getCurrentHeat()
+        || !(race.getState() instanceof Racing)
+        || race.getHeatExecutionManager() == null
+        || race.getRaceModel() == null
+        || race.getRaceModel().getHeatScoring() == null
+        || race.getRaceModel().getHeatScoring().getFinishMethod() != HeatScoring.FinishMethod.Lap) {
+      return;
+    }
+    HeatExecutionManager execMgr = race.getHeatExecutionManager();
+    List<DriverHeatData> drivers = heat.getDrivers();
+    if (drivers == null) {
+      return;
+    }
+    for (int i = 0; i < drivers.size(); i++) {
+      if (!(race.getState() instanceof Racing)) {
+        break;
+      }
+      DriverHeatData dhd = drivers.get(i);
+      if (dhd != null
+          && !dhd.isEmptyParticipant()
+          && !dhd.isDisqualified()
+          && !execMgr.getFinishedLanes().contains(i)) {
+        execMgr.checkFinishCondition(dhd, i);
+      }
+    }
+  }
+
   private void recalculateAndBroadcast(Race race, Heat heat) {
+    checkCurrentHeatFinishConditions(race, heat);
     heat.initializeStandings(
         race.getRaceModel().getHeatScoring(),
         race.getRaceModel().getOverallScoring(),

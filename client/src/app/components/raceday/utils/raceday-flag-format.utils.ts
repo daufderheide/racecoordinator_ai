@@ -125,6 +125,11 @@ export class RacedayFlagFormatUtils {
     const scoring: any = race?.heat_scoring ?? (race as any)?.heatScoring;
     const finishMethod = scoring?.finishMethod ?? scoring?.finish_method;
     const finishValue = scoring?.finishValue ?? scoring?.finish_value;
+    const scoredLaps =
+      (hd?.lapCount ?? 0) -
+      (!RacedayFormatUtils.isHeatOrRaceOver(ctx, hd)
+        ? (hd?.autoCalculatedLaps ?? 0)
+        : 0);
     const isOneLapToGo =
       value === RaceFlag.WHITE ||
       hd?.flag === RaceFlag.WHITE ||
@@ -134,11 +139,8 @@ export class RacedayFlagFormatUtils {
           finishMethod === FinishMethod.Lap) &&
         finishValue !== undefined &&
         finishValue > 0 &&
-        (hd?.lapCount ?? 0) -
-          (!RacedayFormatUtils.isHeatOrRaceOver(ctx, hd)
-            ? (hd?.autoCalculatedLaps ?? 0)
-            : 0) ===
-          finishValue - 1,
+        scoredLaps + 1e-9 >= finishValue - 1 &&
+        scoredLaps + 1e-9 < finishValue,
       );
 
     return isOneLapToGo ? ctx.getFlagUrl("flag.one_lap_to_go") : null;

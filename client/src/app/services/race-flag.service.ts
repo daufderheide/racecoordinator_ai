@@ -107,7 +107,10 @@ export class RaceFlagService implements OnDestroy {
           if (heat) {
             this.hasRacedInCurrentHeat =
               !!heat.started ||
-              (heat.heatDrivers?.some((hd) => hd.lapCount > 0) ?? false);
+              (heat.heatDrivers?.some(
+                (hd) => (hd.physicalLapCount ?? hd.lapCount) > 0,
+              ) ??
+                false);
           } else {
             this.hasRacedInCurrentHeat = false;
           }

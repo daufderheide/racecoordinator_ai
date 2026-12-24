@@ -13,6 +13,12 @@ export class RacedayRaceStatusHelper {
   ): boolean {
     if (!hd) return false;
     if (hd.isFinished) return true;
+    if (
+      host.raceState === RaceState.NOT_STARTED ||
+      host.raceState === RaceState.STARTING
+    ) {
+      return false;
+    }
     const sc: any =
       scoring || host.race?.heat_scoring || (host.race as any)?.heatScoring;
     const finishMethod = sc?.finishMethod ?? sc?.finish_method;
@@ -24,7 +30,13 @@ export class RacedayRaceStatusHelper {
       finishValue !== undefined &&
       finishValue > 0
     ) {
-      return (hd.lapCount ?? 0) >= finishValue;
+      const scoredLaps =
+        (hd.lapCount ?? 0) -
+        (host.raceState !== RaceState.HEAT_OVER &&
+        host.raceState !== RaceState.RACE_OVER
+          ? (hd.autoCalculatedLaps ?? 0)
+          : 0);
+      return scoredLaps + 1e-9 >= finishValue;
     }
     return false;
   }

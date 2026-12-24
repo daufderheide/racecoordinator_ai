@@ -4308,13 +4308,16 @@ public class RaceTest {
       when(heatScoring.getFinishValue()).thenReturn(10L);
       when(heatScoring.getAllowFinish()).thenReturn(HeatScoring.AllowFinish.None);
       when(d.getLapCount()).thenReturn(5);
+      when(d.getScoredLapCount()).thenReturn(5.0);
       assertEquals(RaceFlag.GREEN, state.getFlagType(race));
 
       when(d.getLapCount()).thenReturn(9);
+      when(d.getScoredLapCount()).thenReturn(9.0);
       assertEquals(RaceFlag.WHITE, state.getFlagType(race));
 
       when(heatScoring.getAllowFinish()).thenReturn(HeatScoring.AllowFinish.Allow);
       when(d.getLapCount()).thenReturn(10);
+      when(d.getScoredLapCount()).thenReturn(10.0);
       assertEquals(RaceFlag.CHECKERED, state.getFlagType(race));
     }
 
@@ -4339,7 +4342,9 @@ public class RaceTest {
       when(heatScoring.getAllowFinish()).thenReturn(HeatScoring.AllowFinish.Allow);
 
       when(d0.getLapCount()).thenReturn(10);
+      when(d0.getScoredLapCount()).thenReturn(10.0);
       when(d1.getLapCount()).thenReturn(5);
+      when(d1.getScoredLapCount()).thenReturn(5.0);
 
       assertEquals(RaceFlag.CHECKERED, state.getFlagType(race));
       assertEquals(RaceFlag.RED, state.getLaneFlagType(race, 0));

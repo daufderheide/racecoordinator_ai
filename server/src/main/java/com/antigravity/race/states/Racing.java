@@ -90,7 +90,10 @@ public class Racing implements IRaceState {
       long lapsToFinish = scoring.getFinishValue();
       boolean anyDriverOneLapToGo = false;
       for (DriverHeatData hd : heatDrivers) {
-        if (hd.getLapCount() == lapsToFinish - 1) {
+        if (hd != null
+            && !hd.isEmptyParticipant()
+            && !hd.isDisqualified()
+            && DriverHeatData.isOneLapToGo(hd, lapsToFinish)) {
           anyDriverOneLapToGo = true;
           break;
         }
@@ -331,7 +334,7 @@ public class Racing implements IRaceState {
             if (!driver.isDisqualified()) {
               allDq = false;
             }
-            if (driver.getLapCount() >= limit) {
+            if (DriverHeatData.hasReachedLapTarget(driver, limit)) {
               return true;
             }
           }
@@ -341,6 +344,19 @@ public class Racing implements IRaceState {
         }
       }
       return false;
+    }
+    if (!isTimed && limit > 0 && race.getCurrentHeat().getDrivers() != null) {
+      List<DriverHeatData> heatDrivers = race.getCurrentHeat().getDrivers();
+      for (int i = 0; i < heatDrivers.size(); i++) {
+        DriverHeatData driver = heatDrivers.get(i);
+        if (driver != null
+            && !driver.isEmptyParticipant()
+            && !driver.isDisqualified()
+            && !finishedLanes.contains(i)
+            && DriverHeatData.hasReachedLapTarget(driver, limit)) {
+          executionManager.checkAndMarkDriverFinished(driver, i);
+        }
+      }
     }
     return finishedLanes.size() >= race.getCurrentHeat().getActiveDriverCount();
   }
@@ -355,13 +371,15 @@ public class Racing implements IRaceState {
       if (scoring.getFinishMethod() == FinishMethod.Timed) {
         currentProgress = Math.min(1.0, (limitValue - race.getRaceTime()) / (double) limitValue);
       } else {
-        int maxLaps = 0;
+        double maxLaps = 0.0;
         if (race.getCurrentHeat().getDrivers() != null) {
           for (DriverHeatData driver : race.getCurrentHeat().getDrivers()) {
-            maxLaps = Math.max(maxLaps, driver.getLapCount());
+            if (driver != null && !driver.isEmptyParticipant() && !driver.isDisqualified()) {
+              maxLaps = Math.max(maxLaps, driver.getScoredLapCount());
+            }
           }
         }
-        currentProgress = Math.min(1.0, (double) maxLaps / limitValue);
+        currentProgress = Math.max(0.0, Math.min(1.0, maxLaps / limitValue));
       }
     } else if (isInfiniteTimed) {
       currentProgress = 0.0;

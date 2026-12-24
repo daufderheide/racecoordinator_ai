@@ -334,10 +334,19 @@ public class HeatExecutionManager {
     return false;
   }
 
-  private void checkFinishCondition(DriverHeatData driverData, int lane) {
+  public void checkFinishCondition(DriverHeatData driverData, int lane) {
+    checkFinishCondition(driverData, lane, true);
+  }
+
+  public boolean checkAndMarkDriverFinished(DriverHeatData driverData, int lane) {
+    return checkFinishCondition(driverData, lane, false);
+  }
+
+  private boolean checkFinishCondition(
+      DriverHeatData driverData, int lane, boolean allowHeatTransition) {
     HeatScoring scoring = race.getRaceModel().getHeatScoring();
     if (scoring == null) {
-      return;
+      return false;
     }
     AllowFinish allowFinish = scoring.getAllowFinish();
     boolean isTimed = scoring.getFinishMethod() == FinishMethod.Timed;
@@ -348,7 +357,7 @@ public class HeatExecutionManager {
         driverFinished = true;
       }
     } else {
-      if (driverData.getLapCount() >= scoring.getFinishValue()) {
+      if (DriverHeatData.hasReachedLapTarget(driverData, scoring.getFinishValue())) {
         driverFinished = true;
       } else if (scoring.getAllowFinish() == AllowFinish.SingleLap && !finishedLanes.isEmpty()) {
         driverFinished = true;
@@ -360,20 +369,23 @@ public class HeatExecutionManager {
       driverData.setFinished(true);
       driverData.setFlag(race.getState().getLaneFlagType(race, lane));
       logger.info(
-          "Driver {} finished on lane {} ({} laps)",
+          "Driver {} finished on lane {} ({} physical laps, {} scored laps)",
           driverData.getDriver().getDriver().getName(),
           lane,
-          driverData.getLapCount());
+          driverData.getLapCount(),
+          driverData.getScoredLapCount());
 
       if (allowFinish == AllowFinish.SingleLapAutoSegments) {
         capturePartialLapTimes();
       }
 
-      if (allowFinish == AllowFinish.None
-          || allowFinish == AllowFinish.NoneAutoSegments
-          || finishedLanes.size() >= race.getCurrentHeat().getActiveDriverCount()) {
-        // Heat ends
-        if (race.getState() != null
+      boolean heatShouldEnd =
+          allowFinish == AllowFinish.None
+              || allowFinish == AllowFinish.NoneAutoSegments
+              || finishedLanes.size() >= race.getCurrentHeat().getActiveDriverCount();
+      if (heatShouldEnd) {
+        if (allowHeatTransition
+            && race.getState() != null
             && !(race.getState() instanceof HeatOver)
             && !(race.getState() instanceof RaceOver)) {
           if (allowFinish == AllowFinish.NoneAutoSegments) {
@@ -396,6 +408,7 @@ public class HeatExecutionManager {
         }
       }
     }
+    return driverFinished;
   }
 
   public boolean onLap(
@@ -1479,15 +1492,15 @@ public class HeatExecutionManager {
               ? dhd.getDriver().getDriver().getName()
               : "Lane " + (i + 1);
 
-      if (isLapBased && dhd.getLapCount() >= limit) {
+      if (isLapBased && DriverHeatData.hasReachedLapTarget(dhd, limit)) {
         dhd.setAutoCalculatedLaps(0.0);
         logger.info(
-            "AutoSegments (NoneAutoSegments) Heat {} Lane {} ({}): reached lap limit {} (laps={}), autoCalculatedLaps=0.0",
+            "AutoSegments (NoneAutoSegments) Heat {} Lane {} ({}): reached lap limit {} (scoredLaps={}), autoCalculatedLaps=0.0",
             heatNum,
             i,
             driverName,
             limit,
-            dhd.getLapCount());
+            dhd.getScoredLapCount());
       } else {
         double median = dhd.getMedianLapTime();
         if (median <= 0) {

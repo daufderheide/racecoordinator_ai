@@ -294,6 +294,23 @@ public class DriverHeatData extends ServerToClientObject
     return base;
   }
 
+  public static final double LAP_COMPARISON_EPSILON = 1e-9;
+
+  public static boolean hasReachedLapTarget(DriverHeatData dhd, long targetLaps) {
+    return dhd != null
+        && targetLaps > 0
+        && dhd.getScoredLapCount() + LAP_COMPARISON_EPSILON >= targetLaps;
+  }
+
+  public static boolean isOneLapToGo(DriverHeatData dhd, long targetLaps) {
+    if (dhd == null || targetLaps <= 0) {
+      return false;
+    }
+    double scoredLaps = dhd.getScoredLapCount();
+    return scoredLaps + LAP_COMPARISON_EPSILON >= targetLaps - 1
+        && scoredLaps + LAP_COMPARISON_EPSILON < targetLaps;
+  }
+
   public double getScoredLapCount() {
     if (isFinished) {
       return getAdjustedLapCount();

@@ -85,7 +85,7 @@ public interface IRaceState {
       HeatScoring scoring =
           race.getRaceModel() != null ? race.getRaceModel().getHeatScoring() : null;
       if (scoring != null && scoring.getFinishMethod() == FinishMethod.Lap) {
-        if (dhd.getLapCount() == scoring.getFinishValue() - 1) {
+        if (DriverHeatData.isOneLapToGo(dhd, scoring.getFinishValue())) {
           return resolveRaceFlag(race, "flag.one_lap_to_go", RaceFlag.WHITE);
         }
       }
@@ -173,7 +173,7 @@ public interface IRaceState {
     }
 
     if (scoring.getFinishMethod() == FinishMethod.Lap) {
-      return scoring.getFinishValue() > 0 && hd.getLapCount() >= scoring.getFinishValue();
+      return DriverHeatData.hasReachedLapTarget(hd, scoring.getFinishValue());
     } else if (scoring.getFinishMethod() == FinishMethod.Timed) {
       if (scoring.getAllowFinish() == AllowFinish.None
           || scoring.getAllowFinish() == AllowFinish.NoneAutoSegments) {

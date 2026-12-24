@@ -10,19 +10,26 @@ import static org.mockito.Mockito.when;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.Car;
 import com.antigravity.models.Driver;
+import com.antigravity.models.HeatRotationType;
+import com.antigravity.models.HeatScoring;
 import com.antigravity.models.Lane;
+import com.antigravity.models.OverallScoring;
 import com.antigravity.models.Team;
 import com.antigravity.models.Track;
+import com.antigravity.protocols.arduino.ArduinoConfig;
 import com.antigravity.race.ClientSubscriptionManager;
 import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.Race;
 import com.antigravity.race.RaceParticipant;
+import com.antigravity.race.states.Racing;
 import com.antigravity.repository.SqliteRepository;
 import io.javalin.http.Context;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.After;
 import org.junit.Before;
@@ -1077,5 +1084,73 @@ public class DriverLaneHeatHandlerTest {
     com.antigravity.race.states.Common.advanceToNextHeat(race);
     org.junit.Assert.assertSame(next, race.getCurrentHeat());
     org.junit.Assert.assertEquals(2, race.getHeats().size());
+  }
+
+  @Test
+  public void testUpdateUserLaps_DuringRacing_FinishesDriverWhenTargetReached() {
+    Driver d1 = new Driver("Ben", "Ben", "d1", "1");
+    Driver d2 = new Driver("Chris", "Chris", "d2", "1");
+    List<RaceParticipant> participants =
+        Arrays.asList(new RaceParticipant(d1, "p1"), new RaceParticipant(d2, "p2"));
+    List<Lane> lanes = Arrays.asList(new Lane("red", "black", 100), new Lane("blue", "black", 100));
+    Track track =
+        new Track.Builder()
+            .name("Track")
+            .lanes(lanes)
+            .arduinoConfigs(Collections.singletonList(mock(ArduinoConfig.class)))
+            .entityId("t1")
+            .id("1")
+            .build();
+    HeatScoring scoring =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Lap,
+            20L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+            HeatScoring.AllowFinish.Allow);
+    com.antigravity.models.Race raceModel = // fqn-collision
+        new com.antigravity.models.Race.Builder() // fqn-collision
+            .withName("Active User Laps Race")
+            .withTrackEntityId("t1")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(scoring)
+            .withOverallScoring(new OverallScoring())
+            .withEntityId("r_user_laps")
+            .build();
+    Race race =
+        new Race.Builder()
+            .model(raceModel)
+            .drivers(participants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    race.getHeatExecutionManager().initialize(2);
+    race.changeState(new Racing());
+
+    try {
+      DriverHeatData dhd0 = race.getCurrentHeat().getDrivers().get(0);
+      for (int i = 0; i < 19; i++) {
+        dhd0.addLap(5.0, false, true);
+      }
+
+      ClientSubscriptionManager mockSubMgr = mock(ClientSubscriptionManager.class);
+      when(mockSubMgr.getRace()).thenReturn(race);
+      ClientSubscriptionManager.setInstance(mockSubMgr);
+
+      Map<String, String> pathParams = new HashMap<>();
+      pathParams.put("lane", "0");
+      Map<String, Object> body = new HashMap<>();
+      body.put("userLaps", 1.0);
+
+      handler.updateUserLaps(ctx, pathParams, body);
+
+      verify(ctx).status(200);
+      org.junit.Assert.assertTrue(
+          "Driver 0 should be marked finished when userLaps brings scored laps to 20",
+          dhd0.isFinished());
+      org.junit.Assert.assertTrue(race.getHeatExecutionManager().getFinishedLanes().contains(0));
+    } finally {
+      race.stop();
+    }
   }
 }

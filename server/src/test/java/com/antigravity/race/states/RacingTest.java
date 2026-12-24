@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -558,5 +559,73 @@ public class RacingTest {
     org.mockito.Mockito.doReturn(0.0f).when(race).getRaceTime();
 
     assertEquals(RaceFlag.GREEN, racing.getFlagType(race));
+  }
+
+  @Test
+  public void testCheckFinishConditions_LapBased_None_RespectsUserLaps() throws Exception {
+    racing.exit(race);
+    com.antigravity.models.Race lapRace =
+        new com.antigravity.models.Race.Builder()
+            .withHeatScoring(
+                new HeatScoring(
+                    FinishMethod.Lap,
+                    20,
+                    HeatRanking.LAP_COUNT,
+                    HeatRankingTiebreaker.FASTEST_LAP_TIME,
+                    AllowFinish.None))
+            .build();
+    when(race.getRaceModel()).thenReturn(lapRace);
+    when(race.isLastHeat()).thenReturn(false);
+
+    DriverHeatData ben = drivers.get(0);
+    ben.setUserLaps(-5.0);
+    for (int i = 0; i < 20; i++) {
+      ben.addLap(5.0, false, true);
+    }
+
+    DriverHeatData chris = drivers.get(1);
+    chris.setUserLaps(5.0);
+    for (int i = 0; i < 14; i++) {
+      chris.addLap(5.0, false, true);
+    }
+
+    // Ben has 15 scored, Chris has 19 scored -> white flag, heat continues
+    assertEquals(RaceFlag.WHITE, racing.getFlagType(race));
+    clearInvocations(race);
+    tickAt(System.nanoTime());
+    verify(race, never()).changeState(any(HeatOver.class));
+    verify(race, atLeastOnce()).setHeatProgress(0.95);
+
+    // Chris reaches 15 physical + 5 user = 20 scored -> heat finishes
+    chris.addLap(5.0, false, true);
+    tickAt(System.nanoTime());
+    verify(race).changeState(any(HeatOver.class));
+  }
+
+  @Test
+  public void testCheckFinishConditions_LapBased_AllowFinish_MarksUserLapsTargetFinished()
+      throws Exception {
+    racing.exit(race);
+    com.antigravity.models.Race lapRace =
+        new com.antigravity.models.Race.Builder()
+            .withHeatScoring(
+                new HeatScoring(
+                    FinishMethod.Lap,
+                    20,
+                    HeatRanking.LAP_COUNT,
+                    HeatRankingTiebreaker.FASTEST_LAP_TIME,
+                    AllowFinish.Allow))
+            .build();
+    when(race.getRaceModel()).thenReturn(lapRace);
+    when(heat.getActiveDriverCount()).thenReturn(2);
+
+    Set<Integer> finished = new HashSet<>();
+    when(executionManager.getFinishedLanes()).thenReturn(finished);
+
+    DriverHeatData d0 = drivers.get(0);
+    d0.setUserLaps(20.0); // Reached 20 laps before crossing sensor
+
+    tickAt(System.nanoTime());
+    verify(executionManager).checkAndMarkDriverFinished(d0, 0);
   }
 }
