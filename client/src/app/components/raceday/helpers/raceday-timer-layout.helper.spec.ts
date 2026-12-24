@@ -12,6 +12,7 @@ describe("RacedayTimerLayoutHelper", () => {
     raceState: RaceState.NOT_STARTED,
     autoStartRemaining: 0,
     autoAdvanceRemaining: 0,
+    allowFinishDnfRemaining: 0,
     isRestarting: false,
     raceHasEnded: false,
     time: 0,
@@ -42,5 +43,23 @@ describe("RacedayTimerLayoutHelper", () => {
       time: 42,
     });
     expect(RacedayTimerLayoutHelper.getFormattedTime(host)).toBe("42");
+  });
+
+  it("reports isAllowFinish only during racing when allowFinishDnfRemaining > 0", () => {
+    const host = createHost({
+      raceState: RaceState.RACING,
+      allowFinishDnfRemaining: 12,
+    });
+    expect(RacedayTimerLayoutHelper.isAllowFinish(host)).toBeTrue();
+
+    host.allowFinishDnfRemaining = 0;
+    expect(RacedayTimerLayoutHelper.isAllowFinish(host)).toBeFalse();
+
+    host.allowFinishDnfRemaining = 12;
+    host.raceState = RaceState.PAUSED;
+    expect(RacedayTimerLayoutHelper.isAllowFinish(host)).toBeFalse();
+
+    host.raceState = RaceState.HEAT_OVER;
+    expect(RacedayTimerLayoutHelper.isAllowFinish(host)).toBeFalse();
   });
 });

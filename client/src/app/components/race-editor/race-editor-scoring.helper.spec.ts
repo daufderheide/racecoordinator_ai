@@ -49,6 +49,7 @@ describe("RaceEditorScoringHelper", () => {
     it("should sync heat scoring properties between snake and camel", () => {
       RaceEditorScoringHelper.syncHeatScoringProperties(mockEditingRace);
       expect(mockEditingRace.heat_scoring.allowFinish).toBe("None");
+      expect(mockEditingRace.heat_scoring.allowFinishDnfTime).toBe(0);
       expect(mockEditingRace.heat_scoring.finishMethod).toBe("Lap");
       expect(mockEditingRace.heat_scoring.heatRanking).toBe("LAP_COUNT");
     });

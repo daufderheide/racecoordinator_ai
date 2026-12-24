@@ -156,11 +156,13 @@ export class RaceEditorNormalizationHelper {
         heat_ranking: "LAP_COUNT",
         heat_ranking_tiebreaker: "FIRST_TO_SET_TIME",
         allow_finish: "None",
+        allow_finish_dnf_time: 0,
         finishMethod: "Lap",
         finishValue: 10,
         heatRanking: "LAP_COUNT",
         heatRankingTiebreaker: "FIRST_TO_SET_TIME",
         allowFinish: "None",
+        allowFinishDnfTime: 0,
       };
     }
     const finishMethod =
@@ -184,6 +186,11 @@ export class RaceEditorNormalizationHelper {
     }
     const allowFinish =
       heatScoring.allow_finish ?? heatScoring.allowFinish ?? "None";
+    const rawDnfTime = Number(
+      heatScoring.allow_finish_dnf_time ?? heatScoring.allowFinishDnfTime ?? 0,
+    );
+    const allowFinishDnfTime =
+      Number.isFinite(rawDnfTime) && rawDnfTime >= 0 ? rawDnfTime : 0;
 
     return {
       ...deepCopy(heatScoring),
@@ -192,11 +199,13 @@ export class RaceEditorNormalizationHelper {
       heat_ranking: heatRanking,
       heat_ranking_tiebreaker: heatRankingTiebreaker,
       allow_finish: allowFinish,
+      allow_finish_dnf_time: allowFinishDnfTime,
       finishMethod: finishMethod,
       finishValue: finishValue,
       heatRanking: heatRanking,
       heatRankingTiebreaker: heatRankingTiebreaker,
       allowFinish: allowFinish,
+      allowFinishDnfTime: allowFinishDnfTime,
     };
   }
 

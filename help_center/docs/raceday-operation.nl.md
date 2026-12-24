@@ -29,6 +29,7 @@ Wanneer een heat het geplande einde bereikt (timer op nul of vereiste ronden ger
 - **Directe stroomuitschakeling (`None` of `NoneAutoSegments`)**: De baanstroom valt direct uit. In de modus `NoneAutoSegments` berekent de server direct het deeltegoed ($\text{deeltijd} / \text{mediaanrondetijd}$, max. 0,99) voor alle achteropkomende auto's en werkt de stand bij.
 - **Finish-rondes (`Allow` of `SingleLap`)**: De stroom blijft aan voor de banen in de race. Coureurs rijden hun doelafstand of huidige ronde uit. Bij doorkomst schakelt de baan uit en toont de vlag **Coureur gefinisht** (Rood).
 - **Finishronde met automatische segmenten (`SingleLapAutoSegments`)**: De stroom blijft aan terwijl de server de deeltijden bevriest. Coureurs voltooien een uitloopronde. Bij doorkomst wordt het segmenttegoed toegekend, schakelt de baan uit en rolt de auto veilig uit. Als iedereen over de streep is, valt de hoofdstroom uit.
+- **Finish Toestaan DNF-aftelling (`allow_finish_dnf_time`)**: Indien groter dan `0`, toont de racetimer de DNF-aftelling met **Finish Toestaan** onder de timer tijdens de finishfase. Als de DNF-timer afloopt voordat een uitgevallen auto finisht, eindigt de heat alsnog, ontvangen DNF-coureurs geen automatische segmenten en wordt hun totale tijd verhoogd met de tijd sinds hun laatste ronde.
 
 Voor volledige wiskundige formules en configuratiedetails, zie [Race-editor: Finish-opties en automatische segmentberekeningen](race-editor.nl.md#allow-finish-options).
 

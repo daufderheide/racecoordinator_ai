@@ -262,11 +262,19 @@ describe("DriverHeatData", () => {
     it("should reset userTime and cached totalTime on reset()", () => {
       heatData.addLapTime(1, 10.0, 10.0, 10.0, 10.0, 1);
       heatData.userTime = 5.0;
-      heatData.totalTime = 15.0;
+      heatData.dnfTime = 7.5;
+      heatData.totalTime = 22.5;
 
       heatData.reset();
       expect(heatData.userTime).toBe(0);
+      expect(heatData.dnfTime).toBe(0);
       expect(heatData.totalTime).toBe(0);
+    });
+
+    it("should include dnfTime in fallback totalTime calculation", () => {
+      heatData.addLapTime(1, 10.0, 10.0, 10.0, 10.0, 1);
+      heatData.dnfTime = 6.5;
+      expect(heatData.totalTime).toBe(16.5);
     });
 
     it("should get and set stepUpStatus with fallback to participant and reset", () => {

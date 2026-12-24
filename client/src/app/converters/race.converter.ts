@@ -320,6 +320,9 @@ export class RaceConverter {
       heatRanking as unknown as HeatRanking,
       heatRankingTiebreaker as unknown as HeatRankingTiebreaker,
       allowFinish as unknown as AllowFinish,
+      Number(
+        rawScoring.allowFinishDnfTime ?? rawScoring.allow_finish_dnf_time ?? 0,
+      ) || 0,
     );
   }
 

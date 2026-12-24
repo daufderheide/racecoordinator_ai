@@ -396,6 +396,28 @@
         [ngModel]="settings().cooldownText || ''"
         (ngModelChange)="settings().cooldownText = $event; onSettingsChange()"
       />
+    </div>
+    <div class="inspector-section">
+      <label class="inspector-label" for="timer-allow-finish-text">{{
+        "UE_INSPECTOR_TIMER_ALLOW_FINISH_TEXT" | translate
+      }}</label>
+      <input
+        type="text"
+        class="inspector-input"
+        id="timer-allow-finish-text"
+        maxlength="40"
+        autocomplete="off"
+        data-dashlane-ignore="true"
+        data-1p-ignore="true"
+        data-lpignore="true"
+        data-bwignore="true"
+        data-form-type="other"
+        [placeholder]="'RD_ALLOW_FINISH' | translate"
+        [ngModel]="settings().allowFinishText || ''"
+        (ngModelChange)="
+          settings().allowFinishText = $event; onSettingsChange()
+        "
+      />
       <small class="inspector-hint">{{
         "UE_INSPECTOR_TIMER_STATUS_HINT" | translate
       }}</small>

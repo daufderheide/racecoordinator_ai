@@ -1218,6 +1218,45 @@ public class RaceHeatTaskHandlerTest {
       Race copied = new Race.Builder().from(createdInfinite).build();
       assertTrue(copied.isInfiniteTimesThrough());
       assertEquals(3, copied.getHeatTimesThrough());
+
+      // Verify allowFinishDnfTime persists through create, SQLite round-trip, update, and
+      // Builder.from
+      Race dnfRace =
+          new Race.Builder()
+              .withName("DNF Timer Race")
+              .withTrackEntityId("t_prev")
+              .withHeatRotationType(HeatRotationType.RoundRobin)
+              .withHeatScoring(
+                  new com.antigravity.models.HeatScoring(
+                      com.antigravity.models.HeatScoring.FinishMethod.Lap,
+                      10,
+                      com.antigravity.models.HeatScoring.HeatRanking.LAP_COUNT,
+                      com.antigravity.models.HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME,
+                      com.antigravity.models.HeatScoring.AllowFinish.SingleLap,
+                      15.5))
+              .build();
+      Race createdDnf = realHandler.createRace(dnfRace);
+      assertEquals(15.5, createdDnf.getHeatScoring().getAllowFinishDnfTime(), 0.001);
+      Race reloadedDnf = raceRepo.findByEntityId(createdDnf.getEntityId());
+      assertNotNull(reloadedDnf);
+      assertEquals(15.5, reloadedDnf.getHeatScoring().getAllowFinishDnfTime(), 0.001);
+
+      Race updatedPayload =
+          new Race.Builder()
+              .from(reloadedDnf)
+              .withHeatScoring(
+                  new com.antigravity.models.HeatScoring(
+                      com.antigravity.models.HeatScoring.FinishMethod.Timed,
+                      120,
+                      com.antigravity.models.HeatScoring.HeatRanking.LAP_COUNT,
+                      com.antigravity.models.HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME,
+                      com.antigravity.models.HeatScoring.AllowFinish.Allow,
+                      22.0))
+              .build();
+      Race updatedDnf = realHandler.updateRace(createdDnf.getEntityId(), updatedPayload);
+      assertEquals(22.0, updatedDnf.getHeatScoring().getAllowFinishDnfTime(), 0.001);
+      Race reloadedUpdated = raceRepo.findByEntityId(createdDnf.getEntityId());
+      assertEquals(22.0, reloadedUpdated.getHeatScoring().getAllowFinishDnfTime(), 0.001);
     } finally {
       com.antigravity.race.ClientSubscriptionManager.setInstance(originalMgr);
       sleepService.releaseSleepLock();

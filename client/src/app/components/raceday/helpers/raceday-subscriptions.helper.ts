@@ -229,8 +229,10 @@ export class RacedaySubscriptionsHelper {
     if (host.raceHasEnded || host.raceState === RaceState.RACE_OVER) {
       host.autoStartRemaining = 0;
       host.autoAdvanceRemaining = 0;
+      host.allowFinishDnfRemaining = 0;
       host.time = 0;
       host.previousTime = 0;
+      host.previousActualRaceTime = 0;
       host.timeFormat = "1.0-0";
       if (!host.isDestroyed) {
         host.cdr.markForCheck();
@@ -240,8 +242,10 @@ export class RacedaySubscriptionsHelper {
 
     const prevAutoStart = host.previousAutoStartRemaining;
     const prevAutoAdvance = host.previousAutoAdvanceRemaining;
+    const prevAllowFinish = host.allowFinishDnfRemaining ?? 0;
     const prevRacingYellowRestart = host.racingYellowRestartRemaining ?? 0;
-    const prevTime = host.previousTime;
+    const prevActualTime =
+      host.previousActualRaceTime ?? host.previousTime ?? 0;
     const prevCountdownOnCount = host.previousCountdownOnCount;
     const prevCountdownText = host.countdownText;
 
@@ -255,12 +259,18 @@ export class RacedaySubscriptionsHelper {
     );
     RacedaySubscriptionsHelper.updateRaceTimeFormat(host, time);
 
-    if (isRacingState(host.raceState)) {
-      host.checkAudioCallouts(time, prevTime);
+    const actualRaceTime = raceTime.time || 0;
+    if (
+      isRacingState(host.raceState) &&
+      (!(host.allowFinishDnfRemaining > 0) ||
+        (actualRaceTime <= 0 && prevActualTime > 0))
+    ) {
+      host.checkAudioCallouts(actualRaceTime, prevActualTime);
     }
 
     host.time = time;
     host.previousTime = time;
+    host.previousActualRaceTime = actualRaceTime;
 
     const autoStartChanged =
       host.autoStartRemaining > 0 !== (prevAutoStart ?? 0) > 0 ||
@@ -270,6 +280,8 @@ export class RacedaySubscriptionsHelper {
       host.autoAdvanceRemaining > 0 !== (prevAutoAdvance ?? 0) > 0 ||
       Math.floor(host.autoAdvanceRemaining) !==
         Math.floor(prevAutoAdvance ?? host.autoAdvanceRemaining);
+    const allowFinishChanged =
+      host.allowFinishDnfRemaining > 0 !== prevAllowFinish > 0;
     const racingYellowRestartChanged =
       Math.ceil(host.racingYellowRestartRemaining ?? 0) !==
       Math.ceil(prevRacingYellowRestart);
@@ -277,12 +289,13 @@ export class RacedaySubscriptionsHelper {
       host.showCountdownOverlay &&
       (host.previousCountdownOnCount !== prevCountdownOnCount ||
         host.countdownText !== prevCountdownText);
-    const timeFinished = time <= 0 && prevTime > 0;
+    const timeFinished = time <= 0 && prevActualTime > 0;
 
     const shouldMarkCheck =
       countdownChanged ||
       autoStartChanged ||
       autoAdvanceChanged ||
+      allowFinishChanged ||
       racingYellowRestartChanged ||
       timeFinished;
 
@@ -356,6 +369,12 @@ export class RacedaySubscriptionsHelper {
       host.playedAutoAdvanceElapsed.clear();
     }
     host.previousAutoAdvanceRemaining = host.autoAdvanceRemaining;
+
+    if (isRacingState(host.raceState) || host.raceState === RaceState.PAUSED) {
+      host.allowFinishDnfRemaining = raceTime.allowFinishDnfRemaining ?? 0;
+    } else {
+      host.allowFinishDnfRemaining = 0;
+    }
   }
 
   public static computeDisplayRaceTime(host: any, raceTime: any): number {
@@ -374,6 +393,11 @@ export class RacedaySubscriptionsHelper {
       host.autoAdvanceRemaining > 0
     ) {
       time = host.autoAdvanceRemaining;
+    } else if (
+      (isRacingState(host.raceState) || host.raceState === RaceState.PAUSED) &&
+      host.allowFinishDnfRemaining > 0
+    ) {
+      time = host.allowFinishDnfRemaining;
     }
 
     if (host.showCountdownOverlay) {
@@ -410,9 +434,10 @@ export class RacedaySubscriptionsHelper {
       host.timeFormat = `1.${decimals}-${decimals}`;
     } else if (timerOpts.subsecondMode === "never") {
       host.timeFormat = "1.0-0";
-    } else if (time > host.previousTime) {
-      host.timeFormat = "1.0-0";
-    } else if (time < host.previousTime) {
+    } else if (
+      time < host.previousTime ||
+      (isRacingState(host.raceState) && host.allowFinishDnfRemaining > 0)
+    ) {
       if (host.raceState === RaceState.STARTING) {
         host.timeFormat = "1.0-0";
       } else {
@@ -424,6 +449,8 @@ export class RacedaySubscriptionsHelper {
           host.timeFormat = "1.0-0";
         }
       }
+    } else if (time > host.previousTime) {
+      host.timeFormat = "1.0-0";
     } else {
       if (time === 0) host.timeFormat = "1.0-0";
     }

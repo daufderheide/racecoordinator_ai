@@ -89,6 +89,7 @@ export class HeatConverter {
       dProto.dqScorePercentage ?? (dProto as any).dq_score_percentage ?? 100.0;
     hd.userLaps = dProto.userLaps || 0;
     hd.userTime = dProto.userTime ?? (dProto as any).user_time ?? 0;
+    hd.dnfTime = dProto.dnfTime ?? (dProto as any).dnf_time ?? 0;
     hd.autoCalculatedLaps = dProto.autoCalculatedLaps || 0;
     const rawTotalTime = dProto.totalTime ?? (dProto as any).total_time;
     if (

@@ -610,4 +610,27 @@ describe("HeatConverter", () => {
     expect(hd.penaltyTime).toBe(8.5);
     expect(hd.dqScorePercentage).toBe(50.0);
   });
+
+  it("should map dnfTime from proto and include it in fallback totalTime", () => {
+    const proto: IHeat = {
+      objectId: "heat_dnf",
+      heatNumber: 1,
+      heatDrivers: [
+        {
+          objectId: "hd_dnf",
+          driver: {
+            objectId: "p1",
+            driver: { name: "Driver 1" },
+          },
+          laps: [{ lapTime: 5.0 } as any],
+          dnfTime: 12.5,
+        } as any,
+      ],
+    };
+
+    const heat = HeatConverter.fromProto(proto);
+    const hd = heat.heatDrivers[0]!;
+    expect(hd.dnfTime).toBe(12.5);
+    expect(hd.totalTime).toBe(17.5);
+  });
 });

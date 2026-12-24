@@ -232,6 +232,7 @@ export class DefaultRacedayComponent
   /** Seconds left in the Racing Yellow countdown to green (#1260). */
   protected racingYellowRestartRemaining: number = 0;
   protected autoAdvanceRemaining: number = 0;
+  protected allowFinishDnfRemaining: number = 0;
   protected readonly LAP_ADJUSTMENT_AMOUNT = 0.25;
   protected sortedHeatDrivers: DriverHeatData[] = [];
   protected driverVisualPositions = new Map<number, number>();

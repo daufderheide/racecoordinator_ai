@@ -502,7 +502,10 @@ export class AddLapSectionsDialogComponent {
     if (baseTime === 0 && (hd.totalTime ?? 0) > 0) {
       baseTime = Math.max(
         0,
-        (hd.totalTime ?? 0) - (hd.userTime || 0) - (hd.penaltyTime || 0),
+        (hd.totalTime ?? 0) -
+          (hd.userTime || 0) -
+          (hd.penaltyTime || 0) -
+          (hd.dnfTime || 0),
       );
     }
     const penaltyTime = this.isCnlEnabled()
@@ -510,7 +513,10 @@ export class AddLapSectionsDialogComponent {
       : hd.penaltyTime || 0;
     return Math.max(
       0,
-      baseTime + (this.timeAdjustmentInput() || 0) + penaltyTime,
+      baseTime +
+        (this.timeAdjustmentInput() || 0) +
+        penaltyTime +
+        (hd.dnfTime || 0),
     );
   });
 

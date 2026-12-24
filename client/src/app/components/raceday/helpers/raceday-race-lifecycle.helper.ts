@@ -32,6 +32,7 @@ export class RacedayRaceLifecycleHelper {
     host.raceState = RaceState.RACE_OVER;
     host.autoStartRemaining = 0;
     host.autoAdvanceRemaining = 0;
+    host.allowFinishDnfRemaining = 0;
     host.time = 0;
     host.previousTime = 0;
     host.timeFormat = "1.0-0";
@@ -56,6 +57,7 @@ export class RacedayRaceLifecycleHelper {
         race.auto_start_time ||
         0;
       host.autoAdvanceRemaining = 0;
+      host.allowFinishDnfRemaining = 0;
       host.time = host.autoStartRemaining > 0 ? host.autoStartRemaining : 0;
     } else if (isHeatOver) {
       host.autoStartRemaining = 0;
@@ -63,10 +65,12 @@ export class RacedayRaceLifecycleHelper {
         (race as any)?.auto_advance_remaining_seconds ||
         (race as any)?.auto_advance_remaining ||
         0;
+      host.allowFinishDnfRemaining = 0;
       host.time = host.autoAdvanceRemaining > 0 ? host.autoAdvanceRemaining : 0;
     } else {
       host.autoStartRemaining = 0;
       host.autoAdvanceRemaining = 0;
+      host.allowFinishDnfRemaining = 0;
       if (typeof (race as any)?.accumulated_race_time === "number") {
         host.time = (race as any).accumulated_race_time;
       }
@@ -268,6 +272,7 @@ export class RacedayRaceLifecycleHelper {
       host.raceHasEnded = true;
       host.autoStartRemaining = 0;
       host.autoAdvanceRemaining = 0;
+      host.allowFinishDnfRemaining = 0;
       host.time = 0;
       host.previousTime = 0;
       host.timeFormat = "1.0-0";
@@ -284,6 +289,9 @@ export class RacedayRaceLifecycleHelper {
     }
     if (state !== RaceState.HEAT_OVER) {
       host.autoAdvanceRemaining = 0;
+    }
+    if (!isRacingState(state) && state !== RaceState.PAUSED) {
+      host.allowFinishDnfRemaining = 0;
     }
 
     // Reset overlay if we enter a state that shouldn't show it

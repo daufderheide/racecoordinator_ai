@@ -965,6 +965,13 @@ public class Race implements ProtocolListener {
   }
 
   public RaceTime buildRaceTime() {
+    double allowFinishDnfRemaining =
+        (executionManager != null
+                && executionManager.isAllowFinishDnfActive()
+                && !(state instanceof HeatOver)
+                && !(state instanceof RaceOver))
+            ? executionManager.getAllowFinishDnfRemaining()
+            : 0.0;
     return RaceTime.newBuilder()
         .setTime(getRaceTime())
         .setAutoStartRemaining(getAutoStartRemaining())
@@ -974,6 +981,7 @@ public class Race implements ProtocolListener {
         .setCountdownEndEpochMs(getCountdownEndEpochMs())
         .setGoAtEpochMs(getGoAtEpochMs())
         .setServerNowMs(System.currentTimeMillis())
+        .setAllowFinishDnfRemaining(allowFinishDnfRemaining)
         .build();
   }
 
@@ -1913,16 +1921,7 @@ public class Race implements ProtocolListener {
     RaceData.Builder builder =
         RaceData.newBuilder()
             .setRace(RaceConverter.toProto(this, sentIds))
-            .setRaceTime(
-                com.antigravity.proto.RaceTime.newBuilder() // fqn-collision
-                    .setTime(accumulatedRaceTime)
-                    .setAutoStartRemaining(getAutoStartRemaining())
-                    .setAutoAdvanceRemaining(getAutoAdvanceRemaining())
-                    .setStartingRemainingSeconds(getStartingRemainingSeconds())
-                    .setCountdownEndEpochMs(getCountdownEndEpochMs())
-                    .setGoAtEpochMs(getGoAtEpochMs())
-                    .setServerNowMs(System.currentTimeMillis())
-                    .build())
+            .setRaceTime(buildRaceTime())
             .setRecordData(getRecordData());
 
     if (state != null) {

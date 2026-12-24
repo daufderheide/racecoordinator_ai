@@ -25,6 +25,10 @@ export class RacedayTimerHarnessE2e implements RacedayTimerHarnessBase {
     return this.locator.locator(this.base.selectors.cooldownLabel).first();
   }
 
+  private get allowFinishLabel() {
+    return this.locator.locator(this.base.selectors.allowFinishLabel).first();
+  }
+
   async getTimeText(): Promise<string> {
     return await this.timerText.innerText();
   }
@@ -46,6 +50,13 @@ export class RacedayTimerHarnessE2e implements RacedayTimerHarnessBase {
   async getCooldownLabel(): Promise<string | null> {
     if (await this.cooldownLabel.isVisible()) {
       return await this.cooldownLabel.innerText();
+    }
+    return null;
+  }
+
+  async getAllowFinishLabel(): Promise<string | null> {
+    if (await this.allowFinishLabel.isVisible()) {
+      return await this.allowFinishLabel.innerText();
     }
     return null;
   }

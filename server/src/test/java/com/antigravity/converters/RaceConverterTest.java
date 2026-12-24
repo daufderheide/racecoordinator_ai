@@ -1126,6 +1126,35 @@ public class RaceConverterTest {
     assertEquals("Fastest lap", proto.getDriverAudioOverridesMap().get("bestLap").getText());
   }
 
+  @Test
+  public void testToProto_AllowFinishDnfTime() {
+    HeatScoring heatScoring =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Lap,
+            15,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME,
+            HeatScoring.AllowFinish.SingleLapAutoSegments,
+            18.5);
+    Race race =
+        new Race.Builder()
+            .withName("DNF Race")
+            .withTrackEntityId("track-id")
+            .withHeatScoring(heatScoring)
+            .build();
+    Track track =
+        new Track.Builder()
+            .name("Test Track")
+            .lanes(new ArrayList<>())
+            .arduinoConfigs(null)
+            .entityId("track-id")
+            .id(null)
+            .build();
+
+    RaceModel proto = RaceConverter.toProto(race, track, new HashSet<>());
+    assertEquals(18.5, proto.getHeatScoring().getAllowFinishDnfTime(), 0.001);
+  }
+
   private void assertNotNull(Object obj) {
     org.junit.Assert.assertNotNull(obj);
   }

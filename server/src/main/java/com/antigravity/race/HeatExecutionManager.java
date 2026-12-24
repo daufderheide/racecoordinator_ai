@@ -66,6 +66,7 @@ public class HeatExecutionManager {
   private double[] stutterAccumulatedTime;
   private double[] partialLapTimes;
   private boolean partialLapTimesCaptured = false;
+  private final AllowFinishDnfTracker allowFinishDnfTracker = new AllowFinishDnfTracker();
 
   public HeatExecutionManager(Race race) {
     this.race = race;
@@ -76,15 +77,43 @@ public class HeatExecutionManager {
   }
 
   public boolean isAllowFinishEnabled() {
-    if (race == null
-        || race.getRaceModel() == null
-        || race.getRaceModel().getHeatScoring() == null) {
-      return false;
-    }
-    AllowFinish allowFinish = race.getRaceModel().getHeatScoring().getAllowFinish();
-    return allowFinish == AllowFinish.Allow
-        || allowFinish == AllowFinish.SingleLap
-        || allowFinish == AllowFinish.SingleLapAutoSegments;
+    return AllowFinishDnfTracker.isAllowFinishEnabled(race);
+  }
+
+  public boolean isAllowFinishDnfEnabled() {
+    return AllowFinishDnfTracker.isDnfEnabled(race);
+  }
+
+  public boolean isAllowFinishDnfActive() {
+    return allowFinishDnfTracker.isActive();
+  }
+
+  public double getAllowFinishDnfRemaining() {
+    return allowFinishDnfTracker.getRemaining();
+  }
+
+  public void clearAllowFinishDnf() {
+    allowFinishDnfTracker.clear();
+  }
+
+  public boolean hasAnyNonDqFinishedDriver() {
+    return AllowFinishDnfTracker.hasAnyNonDqFinishedDriver(race, finishedLanes);
+  }
+
+  public boolean hasUnfinishedActiveDrivers() {
+    return AllowFinishDnfTracker.hasUnfinishedActiveDrivers(race, finishedLanes);
+  }
+
+  public void startAllowFinishDnfTimerIfNeeded() {
+    allowFinishDnfTracker.startIfNeeded(race, finishedLanes);
+  }
+
+  public boolean tickAllowFinishDnf(float delta) {
+    return allowFinishDnfTracker.tick(race, delta, finishedLanes, timeSinceLastLap);
+  }
+
+  public void expireAllowFinishDnf() {
+    allowFinishDnfTracker.expire(race, finishedLanes, timeSinceLastLap);
   }
 
   public void initialize(int laneCount) {
@@ -101,6 +130,7 @@ public class HeatExecutionManager {
     this.stutterAccumulatedTime = new double[laneCount];
     this.partialLapTimes = new double[laneCount];
     this.partialLapTimesCaptured = false;
+    this.allowFinishDnfTracker.clear();
     for (int i = 0; i < laneCount; i++) {
       this.refuelDelayRemaining[i] = -1.0;
       this.isRefueling[i] = false;
@@ -400,12 +430,14 @@ public class HeatExecutionManager {
       } else {
         // Other drivers still racing so turn off power to this lane
         race.setLanePower(false, lane);
+        startAllowFinishDnfTimerIfNeeded();
         if (race.getCurrentHeat() != null) {
           race.broadcast(
               RaceData.newBuilder()
                   .setHeat(HeatConverter.toProto(race.getCurrentHeat(), new HashSet<>()))
                   .build());
         }
+        race.broadcastTime();
       }
     }
     return driverFinished;
@@ -764,6 +796,7 @@ public class HeatExecutionManager {
   }
 
   public void resetAllLanes() {
+    clearAllowFinishDnf();
     if (timeSinceLastLap != null) {
       for (int i = 0; i < timeSinceLastLap.length; i++) {
         resetLane(i);

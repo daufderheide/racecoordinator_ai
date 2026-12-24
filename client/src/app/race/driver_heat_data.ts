@@ -48,6 +48,7 @@ export class DriverHeatData {
   public dqScorePercentage: number = 100.0;
   public userLaps: number = 0;
   public userTime: number = 0;
+  public dnfTime: number = 0;
   public autoCalculatedLaps: number = 0;
   private _adjustedLapCount: number | null = null;
   private _totalTime: number | null = null;
@@ -130,6 +131,7 @@ export class DriverHeatData {
     this.dqScorePercentage = 100.0;
     this.userLaps = 0;
     this.userTime = 0;
+    this.dnfTime = 0;
     this.autoCalculatedLaps = 0;
     this._stepUpStatus = undefined;
     this._adjustedLapCount = null;
@@ -311,7 +313,8 @@ export class DriverHeatData {
     return (
       this.getPhysicalTotalTime() +
       (this.userTime || 0) +
-      (this.penaltyTime || 0)
+      (this.penaltyTime || 0) +
+      (this.dnfTime || 0)
     );
   }
 

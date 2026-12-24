@@ -53,12 +53,17 @@ public class HeatScoring {
   @JsonAlias("allowFinish")
   private final AllowFinish allowFinish;
 
+  @JsonProperty("allow_finish_dnf_time")
+  @JsonAlias("allowFinishDnfTime")
+  private final double allowFinishDnfTime;
+
   public HeatScoring() {
     this.finishMethod = FinishMethod.Lap;
     this.finishValue = 15;
     this.heatRanking = HeatRanking.LAP_COUNT;
     this.heatRankingTiebreaker = HeatRankingTiebreaker.AVERAGE_LAP_TIME;
     this.allowFinish = AllowFinish.None;
+    this.allowFinishDnfTime = 0.0;
   }
 
   public HeatScoring(
@@ -67,7 +72,17 @@ public class HeatScoring {
       @JsonProperty("heat_ranking") @JsonAlias("heatRanking") HeatRanking heatRanking,
       @JsonProperty("heat_ranking_tiebreaker") @JsonAlias("heatRankingTiebreaker")
           HeatRankingTiebreaker heatRankingTiebreaker) {
-    this(finishMethod, finishValue, heatRanking, heatRankingTiebreaker, AllowFinish.None);
+    this(finishMethod, finishValue, heatRanking, heatRankingTiebreaker, AllowFinish.None, 0.0);
+  }
+
+  public HeatScoring(
+      @JsonProperty("finish_method") @JsonAlias("finishMethod") FinishMethod finishMethod,
+      @JsonProperty("finish_value") @JsonAlias("finishValue") long finishValue,
+      @JsonProperty("heat_ranking") @JsonAlias("heatRanking") HeatRanking heatRanking,
+      @JsonProperty("heat_ranking_tiebreaker") @JsonAlias("heatRankingTiebreaker")
+          HeatRankingTiebreaker heatRankingTiebreaker,
+      @JsonProperty("allow_finish") @JsonAlias("allowFinish") AllowFinish allowFinish) {
+    this(finishMethod, finishValue, heatRanking, heatRankingTiebreaker, allowFinish, 0.0);
   }
 
   @JsonCreator
@@ -77,12 +92,15 @@ public class HeatScoring {
       @JsonProperty("heat_ranking") @JsonAlias("heatRanking") HeatRanking heatRanking,
       @JsonProperty("heat_ranking_tiebreaker") @JsonAlias("heatRankingTiebreaker")
           HeatRankingTiebreaker heatRankingTiebreaker,
-      @JsonProperty("allow_finish") @JsonAlias("allowFinish") AllowFinish allowFinish) {
+      @JsonProperty("allow_finish") @JsonAlias("allowFinish") AllowFinish allowFinish,
+      @JsonProperty("allow_finish_dnf_time") @JsonAlias("allowFinishDnfTime")
+          Double allowFinishDnfTime) {
     this.finishMethod = finishMethod != null ? finishMethod : FinishMethod.Lap;
     this.finishValue = finishValue;
     this.heatRanking = heatRanking;
     this.heatRankingTiebreaker = heatRankingTiebreaker;
     this.allowFinish = allowFinish != null ? allowFinish : AllowFinish.None;
+    this.allowFinishDnfTime = allowFinishDnfTime != null ? Math.max(0.0, allowFinishDnfTime) : 0.0;
   }
 
   public FinishMethod getFinishMethod() {
@@ -103,6 +121,10 @@ public class HeatScoring {
 
   public AllowFinish getAllowFinish() {
     return allowFinish;
+  }
+
+  public double getAllowFinishDnfTime() {
+    return allowFinishDnfTime;
   }
 
   public RankingMethod toRankingMethod() {

@@ -243,6 +243,7 @@ public class Racing implements IRaceState {
     long limit = scoring != null ? scoring.getFinishValue() : 0;
     boolean isTimed = scoring != null && scoring.getFinishMethod() == FinishMethod.Timed;
     boolean isInfiniteTimed = isTimed && limit <= 0;
+    boolean dnfWasActive = executionManager != null && executionManager.isAllowFinishDnfActive();
 
     updateRaceTime(delta, isTimed, isInfiniteTimed);
     processRestartCountdown(delta);
@@ -263,6 +264,16 @@ public class Racing implements IRaceState {
     boolean allFinished =
         checkFinishConditions(scoring, isTimed, isInfiniteTimed, allowFinish, limit);
 
+    if (!allFinished && executionManager != null) {
+      if (dnfWasActive) {
+        if (executionManager.tickAllowFinishDnf(delta)) {
+          allFinished = true;
+        }
+      } else if (isAllowFinishPhaseActive(scoring, isTimed, isInfiniteTimed, allowFinish)) {
+        executionManager.startAllowFinishDnfTimerIfNeeded();
+      }
+    }
+
     updateHeatProgress(scoring, isInfiniteTimed);
     if (!allFinished) {
       updateFlagAndBroadcast();
@@ -276,6 +287,20 @@ public class Racing implements IRaceState {
     if (allFinished) {
       handleHeatFinish(allowFinish);
     }
+  }
+
+  private boolean isAllowFinishPhaseActive(
+      HeatScoring scoring, boolean isTimed, boolean isInfiniteTimed, AllowFinish allowFinish) {
+    if (scoring == null
+        || allowFinish == null
+        || allowFinish == AllowFinish.None
+        || allowFinish == AllowFinish.NoneAutoSegments) {
+      return false;
+    }
+    if (isTimed) {
+      return !isInfiniteTimed && race.getRaceTime() <= 0;
+    }
+    return executionManager != null && executionManager.hasAnyNonDqFinishedDriver();
   }
 
   private void updateRaceTime(float delta, boolean isTimed, boolean isInfiniteTimed) {
@@ -405,6 +430,9 @@ public class Racing implements IRaceState {
   }
 
   private void handleHeatFinish(AllowFinish allowFinish) {
+    if (executionManager != null) {
+      executionManager.clearAllowFinishDnf();
+    }
     if (allowFinish == AllowFinish.NoneAutoSegments && executionManager != null) {
       executionManager.applyEndHeatAutoSegments();
     }

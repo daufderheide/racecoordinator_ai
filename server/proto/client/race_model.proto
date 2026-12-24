@@ -54,6 +54,7 @@ message HeatScoring {
   HeatRanking heat_ranking = 3;
   HeatRankingTiebreaker heat_ranking_tiebreaker = 4;
   AllowFinish allow_finish = 5;
+  double allow_finish_dnf_time = 6;
 }
 
 message OverallScoring {

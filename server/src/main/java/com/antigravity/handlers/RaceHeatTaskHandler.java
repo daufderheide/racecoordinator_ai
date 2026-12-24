@@ -668,6 +668,9 @@ public class RaceHeatTaskHandler {
     if (race == null) {
       return;
     }
+    if (race.getHeatScoring() != null && race.getHeatScoring().getAllowFinishDnfTime() < 0) {
+      throw new IllegalArgumentException("Allow finish DNF time cannot be negative");
+    }
     validateStepUp(race);
     if (race.getHeatRotationType() == HeatRotationType.CustomRoundRobin) {
       validateCustomRoundRobin(race);

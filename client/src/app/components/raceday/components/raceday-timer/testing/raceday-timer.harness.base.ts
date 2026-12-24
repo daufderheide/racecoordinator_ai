@@ -6,10 +6,12 @@ export abstract class RacedayTimerHarnessBase {
     statusLabel: ".status-label",
     warmupLabel: ".warmup-label",
     cooldownLabel: ".cooldown-label",
+    allowFinishLabel: ".allow-finish-label",
   };
 
   abstract getTimeText(): Promise<string>;
   abstract getStatusLabel(): Promise<string | null>;
   abstract getWarmupLabel(): Promise<string | null>;
   abstract getCooldownLabel(): Promise<string | null>;
+  abstract getAllowFinishLabel(): Promise<string | null>;
 }

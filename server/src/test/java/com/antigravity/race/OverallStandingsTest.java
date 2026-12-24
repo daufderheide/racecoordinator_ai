@@ -1373,4 +1373,50 @@ public class OverallStandingsTest {
     assertEquals(0.0, p2.getPreviousLapTime(), 1e-6);
     assertEquals(0.0, p2.getPreviousBestLapTime(), 1e-6);
   }
+
+  @Test
+  public void testAverageLapRanking_IncludesDnfTime() {
+    HeatScoring heatScoring =
+        new HeatScoring(
+            FinishMethod.Lap,
+            5,
+            HeatRanking.LAP_COUNT,
+            HeatRankingTiebreaker.AVERAGE_LAP_TIME,
+            HeatScoring.AllowFinish.Allow,
+            10.0);
+    OverallScoring overallScoring =
+        new OverallScoring(0, OverallRanking.AVERAGE_LAP, OverallRankingTiebreaker.LAP_COUNT);
+    OverallStandings os =
+        new OverallStandings(heatScoring, overallScoring, new GroupOptions(), false);
+
+    RaceParticipant p1 = createDriver("DNF Driver", "id1");
+    RaceParticipant p2 = createDriver("Finisher", "id2");
+    List<RaceParticipant> drivers = new ArrayList<>(Arrays.asList(p1, p2));
+
+    // P1 ran 4 fast laps (4.0s each = 16.0s), then DNF'd after 12.0s -> total 28.0s, avg 7.0s
+    DriverHeatData h1d1 = new DriverHeatData(p1);
+    for (int i = 0; i < 4; i++) {
+      h1d1.addLap(4.0, false, true);
+    }
+    h1d1.setDnfTime(12.0);
+    h1d1.setFinished(true);
+
+    // P2 ran 5 slower laps (5.0s each = 25.0s) and finished -> avg 5.0s
+    DriverHeatData h1d2 = new DriverHeatData(p2);
+    for (int i = 0; i < 5; i++) {
+      h1d2.addLap(5.0, false, true);
+    }
+    h1d2.setFinished(true);
+
+    Heat heat1 = new Heat(1, Arrays.asList(h1d1, h1d2), heatScoring, false);
+    os.recalculate(drivers, java.util.Collections.singletonList(heat1));
+
+    assertEquals(p2.getParticipantId(), drivers.get(0).getParticipantId());
+    assertEquals(1, p2.getRank());
+    assertEquals(2, p1.getRank());
+    assertEquals(28.0, p1.getTotalTime(), 0.001);
+    assertEquals(7.0, p1.getAverageLapTime(), 0.001);
+    assertEquals(25.0, p2.getTotalTime(), 0.001);
+    assertEquals(5.0, p2.getAverageLapTime(), 0.001);
+  }
 }

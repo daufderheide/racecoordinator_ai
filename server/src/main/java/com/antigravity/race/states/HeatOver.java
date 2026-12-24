@@ -58,6 +58,9 @@ public class HeatOver implements IRaceState {
     this.heatOverStartTimeMillis = System.currentTimeMillis();
 
     HeatScoring scoring = race.getRaceModel() != null ? race.getRaceModel().getHeatScoring() : null;
+    if (race.getHeatExecutionManager() != null) {
+      race.getHeatExecutionManager().clearAllowFinishDnf();
+    }
     if (scoring != null && scoring.getAllowFinish() == AllowFinish.NoneAutoSegments) {
       if (race.getHeatExecutionManager() != null) {
         race.getHeatExecutionManager().applyEndHeatAutoSegments();

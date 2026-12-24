@@ -1714,6 +1714,56 @@ describe("RaceEditorComponent", () => {
     expect(tiebreakerSelect).not.toBeNull();
   });
 
+  it("should show allow finish DNF time only for allow finish modes and include it in updateRace payload", fakeAsync(() => {
+    component.isEditMode = true;
+    component.sectionsExpanded.scoring = true;
+    component.editingRace.heat_scoring = {
+      finish_method: "Lap",
+      finish_value: 10,
+      heat_ranking: "LAP_COUNT",
+      heat_ranking_tiebreaker: "FIRST_TO_SET_TIME",
+      allow_finish: "None",
+      allow_finish_dnf_time: 0,
+    };
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector("#allow-finish-dnf-time-input"),
+    ).toBeNull();
+
+    component.editingRace.heat_scoring.allow_finish = "NoneAutoSegments";
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector("#allow-finish-dnf-time-input"),
+    ).toBeNull();
+
+    component.editingRace.heat_scoring.allow_finish = "Allow";
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector("#allow-finish-dnf-time-input"),
+    ).not.toBeNull();
+
+    component.editingRace.heat_scoring.allow_finish = "SingleLap";
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector("#allow-finish-dnf-time-input"),
+    ).not.toBeNull();
+
+    component.editingRace.heat_scoring.allow_finish = "SingleLapAutoSegments";
+    component.editingRace.heat_scoring.allow_finish_dnf_time = 15;
+    component.captureState();
+    fixture.detectChanges();
+    tick();
+
+    expect(
+      fixture.nativeElement.querySelector("#allow-finish-dnf-time-input"),
+    ).not.toBeNull();
+    expect(dataService.updateRace).toHaveBeenCalled();
+    const [, payload] = dataService.updateRace.calls.mostRecent().args;
+    expect(payload.heat_scoring.allow_finish_dnf_time).toBe(15);
+    expect(payload.heat_scoring.allowFinishDnfTime).toBe(15);
+  }));
+
   describe("Expander State Save/Load", () => {
     beforeEach(() => {
       localStorage.clear();

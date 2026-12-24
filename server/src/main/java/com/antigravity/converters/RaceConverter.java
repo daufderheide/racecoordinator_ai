@@ -210,6 +210,7 @@ public class RaceConverter {
         .setAllowFinish(
             com.antigravity.proto.HeatScoring.AllowFinish // fqn-collision
                 .valueOf("AF_" + af.name().replaceAll("([a-z])([A-Z])", "$1_$2").toUpperCase()))
+        .setAllowFinishDnfTime(scoring.getAllowFinishDnfTime())
         .build();
   }
 

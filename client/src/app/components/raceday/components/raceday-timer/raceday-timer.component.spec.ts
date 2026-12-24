@@ -1357,5 +1357,55 @@ describe("RacedayTimerComponent", () => {
         "1.25",
       );
     });
+
+    it("renders RD_ALLOW_FINISH under the timer by default and supports full configuration", async () => {
+      fixture.componentRef.setInput("widget", { customSettings: {} });
+      fixture.componentRef.setInput("formattedTime", "00:12");
+      fixture.componentRef.setInput("isAllowFinish", true);
+      fixture.detectChanges();
+
+      expect(await harness.getAllowFinishLabel()).toBe("RD_ALLOW_FINISH");
+      const bottomContainer = fixture.nativeElement.querySelector(
+        ".bottom-label",
+      ) as HTMLElement;
+      expect(
+        bottomContainer
+          .querySelector(".allow-finish-label")
+          ?.textContent?.trim(),
+      ).toBe("RD_ALLOW_FINISH");
+      expect(
+        fixture.nativeElement.querySelector(".timer-text.timer-allow-finish"),
+      ).not.toBeNull();
+
+      // Custom text, top position, disabled glow/pulse, uppercase off
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          allowFinishText: "Finish Up",
+          allowFinishPosition: "top",
+          allowFinishGlow: false,
+          allowFinishPulse: false,
+          statusUppercase: false,
+        },
+      });
+      fixture.detectChanges();
+
+      const topContainer = fixture.nativeElement.querySelector(
+        ".top-label",
+      ) as HTMLElement;
+      const labelEl = topContainer.querySelector(
+        ".allow-finish-label",
+      ) as HTMLElement;
+      expect(labelEl?.textContent?.trim()).toBe("Finish Up");
+      expect(labelEl.classList).toContain("no-glow");
+      expect(labelEl.classList).toContain("status-label-as-typed");
+      expect(labelEl.classList).not.toContain("status-label-pulse");
+
+      // Hidden when showAllowFinishText is false
+      fixture.componentRef.setInput("widget", {
+        customSettings: { showAllowFinishText: false },
+      });
+      fixture.detectChanges();
+      expect(await harness.getAllowFinishLabel()).toBeNull();
+    });
   });
 });

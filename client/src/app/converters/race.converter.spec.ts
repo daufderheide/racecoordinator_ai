@@ -761,4 +761,27 @@ describe("RaceConverter", () => {
       bestLapAudio: { type: "preset", url: "best.wav", text: undefined },
     });
   });
+
+  it("should map heat_scoring allowFinishDnfTime from proto and default to 0", () => {
+    const defaultResult = RaceConverter.fromProto({
+      model: { entityId: "r-dnf-1" },
+      name: "Default",
+      track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+      heatScoring: { finishMethod: 0, finishValue: 10, allowFinish: 1 },
+    } as IRaceModel);
+    expect(defaultResult.heat_scoring.allowFinishDnfTime).toBe(0);
+
+    const configuredResult = RaceConverter.fromProto({
+      model: { entityId: "r-dnf-2" },
+      name: "With DNF",
+      track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+      heatScoring: {
+        finishMethod: 1,
+        finishValue: 120,
+        allowFinish: 4,
+        allowFinishDnfTime: 18.5,
+      },
+    } as IRaceModel);
+    expect(configuredResult.heat_scoring.allowFinishDnfTime).toBe(18.5);
+  });
 });

@@ -20,11 +20,15 @@
       class="timer-text"
       [class.no-glow]="!digitGlow()"
       [class.timer-warmup]="displayIsWarmup() || displayIsCooldown()"
+      [class.timer-allow-finish]="
+        displayIsAllowFinish() && !displayIsWarmup() && !displayIsCooldown()
+      "
       [class.timer-auto]="
         displayAutoStatusLabel() &&
         !showCountdownOverlay() &&
         !displayIsWarmup() &&
-        !displayIsCooldown()
+        !displayIsCooldown() &&
+        !displayIsAllowFinish()
       "
       [style.font-family]="widget()?.customSettings?.['timeFontFamily'] || null"
       [appPartTextStyle]="widget()?.customSettings"

@@ -237,4 +237,20 @@ export class RacedayTimerLayoutHelper {
     }
     return false;
   }
+
+  static isAllowFinish(host: any): boolean {
+    if (
+      host.raceHasEnded ||
+      host.raceState === RaceState.RACE_OVER ||
+      host.raceState === RaceState.PAUSED ||
+      host.raceState === RaceState.HEAT_OVER ||
+      host.raceState === RaceState.NOT_STARTED ||
+      host.raceState === RaceState.STARTING
+    ) {
+      return false;
+    }
+    return (
+      isRacingState(host.raceState) && (host.allowFinishDnfRemaining || 0) > 0
+    );
+  }
 }

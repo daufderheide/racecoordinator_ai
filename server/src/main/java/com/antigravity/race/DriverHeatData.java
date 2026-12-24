@@ -126,6 +126,7 @@ public class DriverHeatData extends ServerToClientObject
   private double dqScorePercentage = 100.0;
   private double userLaps = 0;
   private double userTime = 0.0;
+  private double dnfTime = 0.0;
   private double autoCalculatedLaps = 0;
   private int falseStarts = 0;
   private boolean isRefueling = false;
@@ -399,7 +400,7 @@ public class DriverHeatData extends ServerToClientObject
   }
 
   public double getTotalTime() {
-    return getPhysicalTotalTime() + userTime + penaltyTime;
+    return getPhysicalTotalTime() + userTime + penaltyTime + dnfTime;
   }
 
   public List<Double> getValidLapTimes() {
@@ -507,6 +508,7 @@ public class DriverHeatData extends ServerToClientObject
     dqScorePercentage = 100.0;
     userLaps = 0.0;
     userTime = 0.0;
+    dnfTime = 0.0;
     hasDriftTime = false;
     isFinished = false;
     trackCalls = 0;
@@ -855,6 +857,14 @@ public class DriverHeatData extends ServerToClientObject
 
   public void setPenaltyTime(double penaltyTime) {
     this.penaltyTime = Math.max(0.0, penaltyTime);
+  }
+
+  public double getDnfTime() {
+    return dnfTime;
+  }
+
+  public void setDnfTime(double dnfTime) {
+    this.dnfTime = Math.max(0.0, dnfTime);
   }
 
   public double getDqScorePercentage() {

@@ -20,4 +20,6 @@ message RaceTime {
   double go_at_epoch_ms = 7;
   // Server wall-clock time (epoch ms) when this RaceTime was built (clock offset).
   double server_now_ms = 8;
+  // Seconds remaining in the Allow Finish DNF countdown, or 0 when inactive.
+  double allow_finish_dnf_remaining = 9;
 }

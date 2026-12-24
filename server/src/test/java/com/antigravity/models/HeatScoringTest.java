@@ -88,5 +88,33 @@ public class HeatScoringTest {
     assertEquals(45L, scoring.getFinishValue());
     assertEquals(HeatRanking.FASTEST_LAP, scoring.getHeatRanking());
     assertEquals(HeatRankingTiebreaker.MEDIAN_LAP_TIME, scoring.getHeatRankingTiebreaker());
+    assertEquals(0.0, scoring.getAllowFinishDnfTime(), 0.001);
+  }
+
+  @Test
+  public void testAllowFinishDnfTimeDeserializationAndClamping() throws Exception {
+    com.fasterxml.jackson.databind.ObjectMapper mapper =
+        new com.fasterxml.jackson.databind.ObjectMapper();
+    HeatScoring snake =
+        mapper.readValue(
+            "{\"finish_method\":\"Lap\",\"finish_value\":10,\"allow_finish\":\"Allow\",\"allow_finish_dnf_time\":12.5}",
+            HeatScoring.class);
+    assertEquals(12.5, snake.getAllowFinishDnfTime(), 0.001);
+
+    HeatScoring camel =
+        mapper.readValue(
+            "{\"finishMethod\":\"Timed\",\"finishValue\":60,\"allowFinish\":\"SingleLap\",\"allowFinishDnfTime\":7.5}",
+            HeatScoring.class);
+    assertEquals(7.5, camel.getAllowFinishDnfTime(), 0.001);
+
+    HeatScoring negative =
+        new HeatScoring(
+            FinishMethod.Lap,
+            10,
+            HeatRanking.LAP_COUNT,
+            HeatRankingTiebreaker.AVERAGE_LAP_TIME,
+            HeatScoring.AllowFinish.Allow,
+            -5.0);
+    assertEquals(0.0, negative.getAllowFinishDnfTime(), 0.001);
   }
 }

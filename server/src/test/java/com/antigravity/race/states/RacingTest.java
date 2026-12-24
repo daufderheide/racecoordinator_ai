@@ -628,4 +628,56 @@ public class RacingTest {
     tickAt(System.nanoTime());
     verify(executionManager).checkAndMarkDriverFinished(d0, 0);
   }
+
+  @Test
+  public void testAllowFinishDnf_TimedRace_StartsAndExpires() throws Exception {
+    racing.exit(race);
+    com.antigravity.models.Race timedRace =
+        new com.antigravity.models.Race.Builder()
+            .withHeatScoring(
+                new HeatScoring(
+                    FinishMethod.Timed,
+                    1,
+                    HeatScoring.HeatRanking.LAP_COUNT,
+                    HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME,
+                    AllowFinish.Allow,
+                    0.5))
+            .build();
+    when(race.getRaceModel()).thenReturn(timedRace);
+    when(heat.getActiveDriverCount()).thenReturn(2);
+
+    HeatExecutionManager realEm = new HeatExecutionManager(race);
+    realEm.initialize(2);
+    when(race.getHeatExecutionManager()).thenReturn(realEm);
+    racing.enter(race);
+
+    // Driver 0 completed 1 lap before time ran out; driver 1 has been stuck for 1.0s
+    drivers.get(0).addLap(5.0, false, true);
+    drivers.get(1).addLap(5.0, false, true);
+    realEm.processTicker(1.0f);
+
+    // Race time reaches 0 -> starts DNF countdown
+    when(race.getRaceTime()).thenReturn(0.0f);
+    long now = System.nanoTime();
+    tickAt(now);
+    assertTrue(realEm.isAllowFinishDnfActive());
+    assertEquals(0.5, realEm.getAllowFinishDnfRemaining(), 0.001);
+    verify(race, never()).changeState(any(HeatOver.class));
+
+    // Tick 0.5s -> DNF countdown expires -> heat ends and drivers get dnfTime
+    for (int i = 1; i <= 5; i++) {
+      tickAt(now + i * 100_000_000L);
+    }
+    assertFalse(realEm.isAllowFinishDnfActive());
+    verify(race).changeState(any(HeatOver.class));
+    assertTrue(drivers.get(0).isFinished());
+    assertTrue(drivers.get(1).isFinished());
+    assertEquals(0.0, drivers.get(0).getAutoCalculatedLaps(), 0.001);
+    assertEquals(0.0, drivers.get(1).getAutoCalculatedLaps(), 0.001);
+    // 1.0s before + 0.6s across the 6 ticks (tickAt + 5 loop ticks) = 1.6s
+    assertEquals(1.6, drivers.get(0).getDnfTime(), 0.01);
+    assertEquals(1.6, drivers.get(1).getDnfTime(), 0.01);
+    assertEquals(6.6, drivers.get(0).getTotalTime(), 0.01);
+    assertEquals(6.6, drivers.get(1).getTotalTime(), 0.01);
+  }
 }

@@ -392,6 +392,11 @@ public class DriverHeatDataTest {
     assertEquals(3.5, dhd.getPenaltyTime(), 0.001);
     assertEquals(53.5, dhd.getTotalTime(), 0.001);
 
+    dhd.setDnfTime(10.0);
+    assertEquals(10.0, dhd.getDnfTime(), 0.001);
+    assertEquals(63.5, dhd.getTotalTime(), 0.001);
+    assertEquals(6.35, dhd.getAverageLapTime(), 0.001);
+
     // Disqualification with 50% score
     dhd.setDisqualified(true);
     dhd.setDqScorePercentage(50.0);
@@ -405,12 +410,13 @@ public class DriverHeatDataTest {
     assertEquals(0.0, dhd.getAdjustedLapCount(), 0.001);
     assertEquals(0.0, dhd.getScoredLapCount(), 0.001);
 
-    // Reset clears DQ and crashes
+    // Reset clears DQ, crashes, and dnfTime
     dhd.reset();
     assertEquals(0, dhd.getCrashes());
     org.junit.Assert.assertFalse(dhd.isDisqualified());
     assertEquals(100.0, dhd.getDqScorePercentage(), 0.001);
     assertEquals(0.0, dhd.getPenaltyTime(), 0.001);
+    assertEquals(0.0, dhd.getDnfTime(), 0.001);
   }
 
   @Test

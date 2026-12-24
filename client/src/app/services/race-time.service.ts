@@ -18,6 +18,7 @@ export class RaceTimeService implements OnDestroy {
   private _time: number = 0;
   private _autoStartRemaining: number = 0;
   private _autoAdvanceRemaining: number = 0;
+  private _allowFinishDnfRemaining: number = 0;
   private _raceState: RaceState = RaceState.UNKNOWN_STATE;
   private _isRestarting: boolean = false;
   private _showCountdownOverlay: boolean = false;
@@ -59,6 +60,10 @@ export class RaceTimeService implements OnDestroy {
   private isCooldownSubject = new BehaviorSubject<boolean>(false);
   public isCooldown$: Observable<boolean> =
     this.isCooldownSubject.asObservable();
+
+  private isAllowFinishSubject = new BehaviorSubject<boolean>(false);
+  public isAllowFinish$: Observable<boolean> =
+    this.isAllowFinishSubject.asObservable();
 
   private raceStateSubject = new BehaviorSubject<RaceState>(
     RaceState.UNKNOWN_STATE,
@@ -148,6 +153,15 @@ export class RaceTimeService implements OnDestroy {
     this.notifySubscribers();
   }
 
+  get allowFinishDnfRemaining(): number {
+    return this._allowFinishDnfRemaining;
+  }
+
+  set allowFinishDnfRemaining(val: number) {
+    this._allowFinishDnfRemaining = val;
+    this.notifySubscribers();
+  }
+
   get raceState(): RaceState {
     return this._raceState;
   }
@@ -220,6 +234,7 @@ export class RaceTimeService implements OnDestroy {
     if (this._raceState === RaceState.RACE_OVER) {
       this._autoStartRemaining = 0;
       this._autoAdvanceRemaining = 0;
+      this._allowFinishDnfRemaining = 0;
       this._time = 0;
       this.previousTime = 0;
       this._timeFormat = "1.0-0";
@@ -227,74 +242,13 @@ export class RaceTimeService implements OnDestroy {
       return;
     }
 
-    if (
-      this._raceState === RaceState.NOT_STARTED ||
-      this._raceState === RaceState.UNKNOWN_STATE ||
-      this._raceState === RaceState.STARTING
-    ) {
-      this._autoStartRemaining = raceTime.autoStartRemaining ?? 0;
-    } else {
-      this._autoStartRemaining = 0;
-    }
-
-    const race = this.raceService?.getRace();
-    if (
-      this._raceState === RaceState.HEAT_OVER ||
-      this._raceState === RaceState.UNKNOWN_STATE
-    ) {
-      this._autoAdvanceRemaining =
-        raceTime.autoAdvanceRemaining != null
-          ? raceTime.autoAdvanceRemaining
-          : ((race as any)?.auto_advance_remaining_seconds ?? 0);
-    } else {
-      this._autoAdvanceRemaining = 0;
-    }
-
-    const actualRaceTime = raceTime.time || 0;
-    let time = actualRaceTime;
-    if (
-      (this._raceState === RaceState.NOT_STARTED ||
-        this._raceState === RaceState.UNKNOWN_STATE) &&
-      this._autoStartRemaining > 0 &&
-      !this._isRestarting
-    ) {
-      time = this._autoStartRemaining;
-    } else if (
-      (this._raceState === RaceState.HEAT_OVER ||
-        this._raceState === RaceState.UNKNOWN_STATE) &&
-      this._autoAdvanceRemaining > 0
-    ) {
-      time = this._autoAdvanceRemaining;
-    }
+    this.updatePhaseRemainingTimes(raceTime);
 
     const now = performance.now();
-    if (this.animFrameId !== null && this.lastServerTimestamp > 0 && time > 0) {
-      const elapsedSec = Math.max(0, (now - this.lastServerTimestamp) / 1000);
-      const expectedCurrent = this.isCountDown
-        ? Math.max(0, this.lastServerTime - elapsedSec)
-        : this.lastServerTime + elapsedSec;
-      const drift = time - expectedCurrent;
-      const isBackwardsJitter =
-        (this.isCountDown && drift > 0 && drift < 0.5) ||
-        (!this.isCountDown && drift < 0 && drift > -0.5);
-      if (isBackwardsJitter) {
-        time = expectedCurrent;
-        if (
-          (this._raceState === RaceState.NOT_STARTED ||
-            this._raceState === RaceState.UNKNOWN_STATE) &&
-          this._autoStartRemaining > 0 &&
-          !this._isRestarting
-        ) {
-          this._autoStartRemaining = expectedCurrent;
-        } else if (
-          (this._raceState === RaceState.HEAT_OVER ||
-            this._raceState === RaceState.UNKNOWN_STATE) &&
-          this._autoAdvanceRemaining > 0
-        ) {
-          this._autoAdvanceRemaining = expectedCurrent;
-        }
-      }
-    }
+    let time = this.applyBackwardsJitterGuard(
+      this.resolveActiveDisplayTime(raceTime.time || 0),
+      now,
+    );
 
     this.lastServerTime = time;
     this.lastServerTimestamp = now;
@@ -323,6 +277,104 @@ export class RaceTimeService implements OnDestroy {
     this.notifySubscribers();
   }
 
+  private updatePhaseRemainingTimes(raceTime: IRaceTime): void {
+    if (
+      this._raceState === RaceState.NOT_STARTED ||
+      this._raceState === RaceState.UNKNOWN_STATE ||
+      this._raceState === RaceState.STARTING
+    ) {
+      this._autoStartRemaining = raceTime.autoStartRemaining ?? 0;
+    } else {
+      this._autoStartRemaining = 0;
+    }
+
+    const race = this.raceService?.getRace();
+    if (
+      this._raceState === RaceState.HEAT_OVER ||
+      this._raceState === RaceState.UNKNOWN_STATE
+    ) {
+      this._autoAdvanceRemaining =
+        raceTime.autoAdvanceRemaining != null
+          ? raceTime.autoAdvanceRemaining
+          : ((race as any)?.auto_advance_remaining_seconds ?? 0);
+    } else {
+      this._autoAdvanceRemaining = 0;
+    }
+
+    if (
+      isRacingState(this._raceState) ||
+      this._raceState === RaceState.PAUSED
+    ) {
+      this._allowFinishDnfRemaining = raceTime.allowFinishDnfRemaining ?? 0;
+    } else {
+      this._allowFinishDnfRemaining = 0;
+    }
+  }
+
+  private isAutoStartDisplayActive(): boolean {
+    return (
+      (this._raceState === RaceState.NOT_STARTED ||
+        this._raceState === RaceState.UNKNOWN_STATE) &&
+      this._autoStartRemaining > 0 &&
+      !this._isRestarting
+    );
+  }
+
+  private isAutoAdvanceDisplayActive(): boolean {
+    return (
+      (this._raceState === RaceState.HEAT_OVER ||
+        this._raceState === RaceState.UNKNOWN_STATE) &&
+      this._autoAdvanceRemaining > 0
+    );
+  }
+
+  private isAllowFinishDisplayActive(): boolean {
+    return (
+      (isRacingState(this._raceState) ||
+        this._raceState === RaceState.PAUSED) &&
+      this._allowFinishDnfRemaining > 0
+    );
+  }
+
+  private resolveActiveDisplayTime(actualRaceTime: number): number {
+    if (this.isAutoStartDisplayActive()) return this._autoStartRemaining;
+    if (this.isAutoAdvanceDisplayActive()) return this._autoAdvanceRemaining;
+    if (this.isAllowFinishDisplayActive()) return this._allowFinishDnfRemaining;
+    return actualRaceTime;
+  }
+
+  private applyBackwardsJitterGuard(time: number, now: number): number {
+    if (
+      this.animFrameId === null ||
+      this.lastServerTimestamp <= 0 ||
+      time <= 0
+    ) {
+      return time;
+    }
+    const elapsedSec = Math.max(0, (now - this.lastServerTimestamp) / 1000);
+    const expectedCurrent = this.isCountDown
+      ? Math.max(0, this.lastServerTime - elapsedSec)
+      : this.lastServerTime + elapsedSec;
+    const drift = time - expectedCurrent;
+    const isBackwardsJitter =
+      (this.isCountDown && drift > 0 && drift < 0.5) ||
+      (!this.isCountDown && drift < 0 && drift > -0.5);
+    if (!isBackwardsJitter) {
+      return time;
+    }
+    if (this.isAutoStartDisplayActive()) {
+      this._autoStartRemaining = expectedCurrent;
+    } else if (this.isAutoAdvanceDisplayActive()) {
+      this._autoAdvanceRemaining = expectedCurrent;
+    } else if (
+      isRacingState(this._raceState) &&
+      this._allowFinishDnfRemaining > 0
+    ) {
+      this._allowFinishDnfRemaining = expectedCurrent;
+    }
+    return expectedCurrent;
+  }
+
   handleRaceStateChange(state: RaceState): void {
     if (state === this._raceState) {
       return;
@@ -339,6 +391,7 @@ export class RaceTimeService implements OnDestroy {
     if (state === RaceState.RACE_OVER) {
       this._autoStartRemaining = 0;
       this._autoAdvanceRemaining = 0;
+      this._allowFinishDnfRemaining = 0;
       this._time = 0;
       this.previousTime = 0;
       this._timeFormat = "1.0-0";
@@ -353,6 +406,9 @@ export class RaceTimeService implements OnDestroy {
     }
     if (state !== RaceState.HEAT_OVER && state !== RaceState.UNKNOWN_STATE) {
       this._autoAdvanceRemaining = 0;
+    }
+    if (!isRacingState(state) && state !== RaceState.PAUSED) {
+      this._allowFinishDnfRemaining = 0;
     }
 
     if (
@@ -458,6 +514,13 @@ export class RaceTimeService implements OnDestroy {
     ) {
       return true;
     }
+    if (
+      (isRacingState(this._raceState) ||
+        this._raceState === RaceState.PAUSED) &&
+      this._allowFinishDnfRemaining > 0
+    ) {
+      return true;
+    }
     return false;
   }
 
@@ -474,6 +537,13 @@ export class RaceTimeService implements OnDestroy {
       (this._raceState === RaceState.HEAT_OVER ||
         this._raceState === RaceState.UNKNOWN_STATE) &&
       this._autoAdvanceRemaining > 0
+    ) {
+      return true;
+    }
+    if (
+      (isRacingState(this._raceState) ||
+        this._raceState === RaceState.PAUSED) &&
+      this._allowFinishDnfRemaining > 0
     ) {
       return true;
     }
@@ -578,6 +648,11 @@ export class RaceTimeService implements OnDestroy {
       this._autoAdvanceRemaining > 0
     ) {
       this._autoAdvanceRemaining = currentTime;
+    } else if (
+      isRacingState(this._raceState) &&
+      this._allowFinishDnfRemaining > 0
+    ) {
+      this._allowFinishDnfRemaining = currentTime;
     }
 
     this.updateTimeFormat(currentTime);
@@ -591,16 +666,27 @@ export class RaceTimeService implements OnDestroy {
     const warmupChanged = newIsWarmup !== this.isWarmupSubject.value;
     const newIsCooldown = this.isCooldown;
     const cooldownChanged = newIsCooldown !== this.isCooldownSubject.value;
+    const newIsAllowFinish = this.isAllowFinish;
+    const allowFinishChanged =
+      newIsAllowFinish !== this.isAllowFinishSubject.value;
     const newStatusLabel = this.autoStatusLabel;
     const statusChanged = newStatusLabel !== this.autoStatusLabelSubject.value;
 
-    if (warmupChanged || cooldownChanged || statusChanged) {
+    if (
+      warmupChanged ||
+      cooldownChanged ||
+      allowFinishChanged ||
+      statusChanged
+    ) {
       const emitFlags = () => {
         if (warmupChanged) {
           this.isWarmupSubject.next(newIsWarmup);
         }
         if (cooldownChanged) {
           this.isCooldownSubject.next(newIsCooldown);
+        }
+        if (allowFinishChanged) {
+          this.isAllowFinishSubject.next(newIsAllowFinish);
         }
         if (statusChanged) {
           this.autoStatusLabelSubject.next(newStatusLabel);
@@ -688,6 +774,10 @@ export class RaceTimeService implements OnDestroy {
     return false;
   }
 
+  get isAllowFinish(): boolean {
+    return isRacingState(this._raceState) && this._allowFinishDnfRemaining > 0;
+  }
+
   get formattedTime(): string {
     const s = this._raceState;
     const race = this.raceService?.getRace();
@@ -762,6 +852,7 @@ export class RaceTimeService implements OnDestroy {
     this.previousTime = 0;
     this._autoStartRemaining = 0;
     this._autoAdvanceRemaining = 0;
+    this._allowFinishDnfRemaining = 0;
     this._timeFormat = "1.0-0";
     this._showCountdownOverlay = false;
     this._isRestarting = false;
@@ -784,6 +875,9 @@ export class RaceTimeService implements OnDestroy {
     const warmupChanged = nextWarmup !== this.isWarmupSubject.value;
     const nextCooldown = this.isCooldown;
     const cooldownChanged = nextCooldown !== this.isCooldownSubject.value;
+    const nextAllowFinish = this.isAllowFinish;
+    const allowFinishChanged =
+      nextAllowFinish !== this.isAllowFinishSubject.value;
 
     const emitUpdates = () => {
       if (timeChanged) {
@@ -804,6 +898,9 @@ export class RaceTimeService implements OnDestroy {
       if (cooldownChanged) {
         this.isCooldownSubject.next(nextCooldown);
       }
+      if (allowFinishChanged) {
+        this.isAllowFinishSubject.next(nextAllowFinish);
+      }
     };
 
     const needsAngularNotification =
@@ -811,6 +908,7 @@ export class RaceTimeService implements OnDestroy {
       statusChanged ||
       warmupChanged ||
       cooldownChanged ||
+      allowFinishChanged ||
       (formattedChanged && !isRacingState(this._raceState));
 
     if (needsAngularNotification && this.ngZone && !NgZone.isInAngularZone()) {

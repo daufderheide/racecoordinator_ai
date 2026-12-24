@@ -31,6 +31,7 @@ export class HeatScoring {
   readonly heatRanking: HeatRanking;
   readonly heatRankingTiebreaker: HeatRankingTiebreaker;
   readonly allowFinish: AllowFinish;
+  readonly allowFinishDnfTime: number;
 
   constructor(
     finishMethod: FinishMethod = FinishMethod.Lap,
@@ -38,11 +39,13 @@ export class HeatScoring {
     heatRanking: HeatRanking = HeatRanking.HR_LAP_COUNT,
     heatRankingTiebreaker: HeatRankingTiebreaker = HeatRankingTiebreaker.HRT_FIRST_TO_SET_TIME,
     allowFinish: AllowFinish = AllowFinish.AF_NONE,
+    allowFinishDnfTime: number = 0,
   ) {
     this.finishMethod = finishMethod;
     this.finishValue = finishValue;
     this.heatRanking = heatRanking;
     this.heatRankingTiebreaker = heatRankingTiebreaker;
     this.allowFinish = allowFinish;
+    this.allowFinishDnfTime = allowFinishDnfTime;
   }
 }

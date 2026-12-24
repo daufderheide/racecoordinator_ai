@@ -130,6 +130,7 @@ public class HeatConverter {
         .setPoints(data.getPoints())
         .setIsMinLapTime(data.isMinLapTime())
         .setIsFalseStart(data.isFalseStart())
+        .setDnfTime(data.getDnfTime())
         .build();
   }
 }

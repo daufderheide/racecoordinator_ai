@@ -142,6 +142,7 @@ describe("RaceEditorNormalizationHelper", () => {
       expect(result.heat_ranking).toBe("LAP_COUNT");
       expect(result.heat_ranking_tiebreaker).toBe("FIRST_TO_SET_TIME");
       expect(result.allow_finish).toBe("None");
+      expect(result.allow_finish_dnf_time).toBe(0);
       expect(result.finishMethod).toBe("Lap");
     });
 
@@ -152,12 +153,15 @@ describe("RaceEditorNormalizationHelper", () => {
         heatRanking: "FASTEST_LAP",
         heatRankingTiebreaker: "LAP_COUNT",
         allowFinish: "LeadLap",
+        allowFinishDnfTime: 15.5,
       };
       const result = RaceEditorNormalizationHelper.normalizeHeatScoring(hs);
       expect(result.finish_method).toBe("Timed");
       expect(result.finish_value).toBe(60);
       expect(result.heat_ranking).toBe("FASTEST_LAP");
       expect(result.allow_finish).toBe("LeadLap");
+      expect(result.allow_finish_dnf_time).toBe(15.5);
+      expect(result.allowFinishDnfTime).toBe(15.5);
     });
   });
 

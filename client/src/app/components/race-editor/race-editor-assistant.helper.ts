@@ -168,6 +168,13 @@ export const RACE_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
     ],
   },
   {
+    path: "heat_scoring.allow_finish_dnf_time",
+    type: "number",
+    label:
+      "Allow Finish DNF Time (s) (seconds to wait before ending heat for disabled/DNF cars; 0 = disabled)",
+    min: 0,
+  },
+  {
     path: "overall_scoring.ranking_method",
     type: "string",
     label:
@@ -354,6 +361,10 @@ export const RACE_DIFF_DESCRIPTORS: Record<string, DiffFieldDescriptor> = {
     label: "Allow Finish",
     sectionId: "scoring-section",
   },
+  "heat_scoring.allow_finish_dnf_time": {
+    label: "Allow Finish DNF Time",
+    sectionId: "scoring-section",
+  },
   "overall_scoring.ranking_method": {
     label: "Overall Ranking",
     sectionId: "scoring-section",
@@ -473,6 +484,7 @@ export const RACE_FIELD_TO_OPTION_ID: Record<string, string> = {
   "heat_scoring.heat_ranking": "heat-ranking-select",
   "heat_scoring.heat_ranking_tiebreaker": "heat-tiebreaker-select",
   "heat_scoring.allow_finish": "allow-finish-select",
+  "heat_scoring.allow_finish_dnf_time": "allow-finish-dnf-time-input",
   "overall_scoring.ranking_method": "overall-ranking-select",
   "overall_scoring.tiebreaker": "overall-tiebreaker-select",
   "overall_scoring.dropped_heats": "dropped-heats-input",

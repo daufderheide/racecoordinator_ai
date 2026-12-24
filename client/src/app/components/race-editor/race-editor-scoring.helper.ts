@@ -10,6 +10,15 @@ export class RaceEditorScoringHelper {
     const allowFinish = hs.allow_finish ?? hs.allowFinish ?? "None";
     hs.allow_finish = allowFinish;
     hs.allowFinish = allowFinish;
+    const allowFinishDnfTime = Number(
+      hs.allow_finish_dnf_time ?? hs.allowFinishDnfTime ?? 0,
+    );
+    const safeAllowFinishDnfTime =
+      Number.isFinite(allowFinishDnfTime) && allowFinishDnfTime >= 0
+        ? allowFinishDnfTime
+        : 0;
+    hs.allow_finish_dnf_time = safeAllowFinishDnfTime;
+    hs.allowFinishDnfTime = safeAllowFinishDnfTime;
     const finishMethod = hs.finish_method ?? hs.finishMethod ?? "Lap";
     hs.finish_method = finishMethod;
     hs.finishMethod = finishMethod;

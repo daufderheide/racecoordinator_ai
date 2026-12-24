@@ -36,7 +36,8 @@ export type TimerStatusEntryKey =
   | "autoStarting"
   | "autoAdvancing"
   | "warmup"
-  | "cooldown";
+  | "cooldown"
+  | "allowFinish";
 
 export type TimerStatusPosition = "top" | "bottom";
 
@@ -185,6 +186,28 @@ const TIMER_STATUS_ENTRIES: Record<
     cssClass: "warmup-label cooldown-label",
     translationKey: "RD_COOLDOWN",
   },
+  allowFinish: {
+    key: "allowFinish",
+    showKey: "showAllowFinishText",
+    textKey: "allowFinishText",
+    positionKey: "allowFinishPosition",
+    glowKey: "allowFinishGlow",
+    glowColorKey: "allowFinishGlowColor",
+    glowSizeKey: "allowFinishGlowSize",
+    glowIntensityKey: "allowFinishGlowIntensity",
+    pulseKey: "allowFinishPulse",
+    pulseDurationKey: "allowFinishPulseDuration",
+    pulseMinOpacityKey: "allowFinishPulseMinOpacity",
+    pulseScaleKey: "allowFinishPulseScale",
+    defaultPosition: "bottom",
+    defaultColor: "#ffaa00",
+    defaultGlowSize: 12,
+    defaultGlowIntensity: 60,
+    defaultPulse: true,
+    fallbackPrefix: null,
+    cssClass: "allow-finish-label",
+    translationKey: "RD_ALLOW_FINISH",
+  },
 };
 
 const STATUS_STYLE_SUFFIXES = [
@@ -236,11 +259,16 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
     this.raceTimeService?.isCooldown$ ?? of(false),
     { initialValue: this.raceTimeService?.isCooldown ?? false },
   );
+  private serviceIsAllowFinish = toSignal(
+    this.raceTimeService?.isAllowFinish$ ?? of(false),
+    { initialValue: this.raceTimeService?.isAllowFinish ?? false },
+  );
 
   formattedTime = input<string>("");
   autoStatusLabel = input<string>("");
   isWarmup = input<boolean | undefined>(undefined);
   isCooldown = input<boolean | undefined>(undefined);
+  isAllowFinish = input<boolean | undefined>(undefined);
 
   protected displayFormattedTime = computed(() => {
     const custom = this.formattedTime();
@@ -523,6 +551,21 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
       }
     }
 
+    if (this.displayIsAllowFinish()) {
+      if (
+        this.isEntryEnabled("allowFinish") &&
+        this.entryPosition("allowFinish") === slot
+      ) {
+        labels.push(
+          this.buildRenderedLabel(
+            "allowFinish",
+            "RD_ALLOW_FINISH",
+            "allow-finish-label",
+          ),
+        );
+      }
+    }
+
     return labels;
   }
 
@@ -563,7 +606,7 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
     }
 
     let phaseHeight = 0;
-    for (const key of ["warmup", "cooldown"] as const) {
+    for (const key of ["warmup", "cooldown", "allowFinish"] as const) {
       if (this.isEntryEnabled(key) && this.entryPosition(key) === slot) {
         phaseHeight = Math.max(phaseHeight, this.entryLineHeight(key, null));
       }
@@ -592,6 +635,9 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
       case "RD_COOLDOWN":
         custom = settings?.["cooldownText"];
         break;
+      case "RD_ALLOW_FINISH":
+        custom = settings?.["allowFinishText"];
+        break;
       default:
         custom = "";
     }
@@ -608,6 +654,12 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
     const custom = this.isCooldown();
     if (custom !== undefined) return custom;
     return this.serviceIsCooldown() ?? false;
+  });
+
+  protected displayIsAllowFinish = computed(() => {
+    const custom = this.isAllowFinish();
+    if (custom !== undefined) return custom;
+    return this.serviceIsAllowFinish() ?? false;
   });
 
   protected effectiveBackgroundColor = computed(() =>
@@ -635,6 +687,7 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
       this.displayAutoStatusLabel();
       this.displayIsWarmup();
       this.displayIsCooldown();
+      this.displayIsAllowFinish();
       this.widget();
 
       // Schedule layout and font fitting outside Angular zone without Zone.js macrotasks.

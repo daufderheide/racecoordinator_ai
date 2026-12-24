@@ -62,6 +62,28 @@ describe("Racing Yellow on Race Day (#1260)", () => {
     expect(host.racingYellowRestartRemaining).toBe(0);
   });
 
+  it("tracks allowFinishDnfRemaining during racing and clears it outside racing/paused", () => {
+    const host: any = {
+      raceState: RaceState.RACING,
+      previousAutoStartRemaining: 0,
+      previousAutoAdvanceRemaining: 0,
+      playedAutoStart: new Set(),
+      playedAutoStartElapsed: new Set(),
+      playedAutoAdvance: new Set(),
+      playedAutoAdvanceElapsed: new Set(),
+    };
+    RacedaySubscriptionsHelper.updateAutoStartAndAdvance(host, {
+      allowFinishDnfRemaining: 14.2,
+    });
+    expect(host.allowFinishDnfRemaining).toBe(14.2);
+
+    host.raceState = RaceState.HEAT_OVER;
+    RacedaySubscriptionsHelper.updateAutoStartAndAdvance(host, {
+      allowFinishDnfRemaining: 14.2,
+    });
+    expect(host.allowFinishDnfRemaining).toBe(0);
+  });
+
   it("properly sets autoAdvanceRemaining to 0 when raceTime.autoAdvanceRemaining is 0 even if host.race has auto_advance_remaining_seconds", () => {
     const host: any = {
       raceState: RaceState.HEAT_OVER,

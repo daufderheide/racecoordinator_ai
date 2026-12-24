@@ -895,6 +895,10 @@ export abstract class DefaultRacedayLayoutBase {
     return RacedayTimerLayoutHelper.isCooldown(this);
   }
 
+  public get isAllowFinish(): boolean {
+    return RacedayTimerLayoutHelper.isAllowFinish(this);
+  }
+
   protected getLayoutEntries(
     column: ColumnDefinition,
   ): { anchor: string; property: string }[] {

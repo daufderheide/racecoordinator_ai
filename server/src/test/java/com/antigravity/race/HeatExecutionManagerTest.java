@@ -3177,4 +3177,129 @@ public class HeatExecutionManagerTest {
       r.stop();
     }
   }
+
+  @Test
+  public void testAllowFinishDnf_LapRace_SingleLapAutoSegments_NoAutoSegmentsOnDnf()
+      throws Exception {
+    HeatScoring scoring =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Lap,
+            2L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME,
+            HeatScoring.AllowFinish.SingleLapAutoSegments,
+            5.0);
+    Race raceModel =
+        new Race.Builder()
+            .withName("DNF SingleLapAutoSegments Race")
+            .withTrackEntityId("track1")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(scoring)
+            .withOverallScoring(
+                new OverallScoring(
+                    0,
+                    OverallScoring.OverallRanking.AVERAGE_LAP,
+                    OverallScoring.OverallRankingTiebreaker.LAP_COUNT))
+            .withStartBehindSensor(false)
+            .withEntityId("race_dnf_slas")
+            .build();
+    com.antigravity.race.Race r =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(participants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    HeatExecutionManager em = r.getHeatExecutionManager();
+    em.initialize(track.getLanes().size());
+    r.changeState(new Racing());
+    try {
+      DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
+      DriverHeatData d1 = r.getCurrentHeat().getDrivers().get(1);
+
+      // d1 completes 1 lap at 4.0s, then breaks down
+      em.onLap(1, 4.0, 1, false, true, false);
+      // 3.0s elapses for d1 while d0 runs 2 laps of 6.0s
+      em.processTicker(3.0f);
+      em.onLap(0, 6.0, 1, false, true, false);
+      em.onLap(0, 6.0, 1, false, true, false);
+
+      assertTrue("d0 should be finished", d0.isFinished());
+      assertFalse("d1 should not be finished yet", d1.isFinished());
+      assertTrue("DNF timer should be active", em.isAllowFinishDnfActive());
+      assertEquals(5.0, em.getAllowFinishDnfRemaining(), 0.001);
+
+      // Advance 5.0s -> DNF timer expires
+      em.processTicker(5.0f);
+      boolean expired = em.tickAllowFinishDnf(5.0f);
+      assertTrue("DNF timer should expire", expired);
+      assertTrue("d1 should be marked finished on DNF", d1.isFinished());
+      assertEquals(
+          "DNF driver must NOT receive auto segments", 0.0, d1.getAutoCalculatedLaps(), 0.001);
+      // d1 had 3.0s + 5.0s = 8.0s since last lap
+      assertEquals(8.0, d1.getDnfTime(), 0.001);
+      // d1 total time = 4.0 + 8.0 = 12.0s; avg = 12.0s (slower than d0's 6.0s avg)
+      assertEquals(12.0, d1.getTotalTime(), 0.001);
+      assertEquals(12.0, d1.getAverageLapTime(), 0.001);
+      assertEquals(0.0, d0.getDnfTime(), 0.001);
+      assertEquals(6.0, d0.getAverageLapTime(), 0.001);
+      // Overall standings by AVERAGE_LAP: d0 (6.0s) ranks ahead of d1 (12.0s)
+      assertEquals(1, d0.getDriver().getRank());
+      assertEquals(2, d1.getDriver().getRank());
+    } finally {
+      r.stop();
+    }
+  }
+
+  @Test
+  public void testAllowFinishDnf_AllFinishBeforeExpiry_NoDnfPenalty() {
+    HeatScoring scoring =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Lap,
+            2L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME,
+            HeatScoring.AllowFinish.Allow,
+            10.0);
+    Race raceModel =
+        new Race.Builder()
+            .withName("DNF All Finish Race")
+            .withTrackEntityId("track1")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(scoring)
+            .withOverallScoring(new OverallScoring())
+            .withStartBehindSensor(false)
+            .withEntityId("race_dnf_finish")
+            .build();
+    com.antigravity.race.Race r =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(participants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    HeatExecutionManager em = r.getHeatExecutionManager();
+    em.initialize(track.getLanes().size());
+    r.changeState(new Racing());
+    try {
+      DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
+      DriverHeatData d1 = r.getCurrentHeat().getDrivers().get(1);
+
+      em.onLap(0, 5.0, 1, false, true, false);
+      em.onLap(0, 5.0, 1, false, true, false);
+      assertTrue(em.isAllowFinishDnfActive());
+
+      em.processTicker(2.0f);
+      em.onLap(1, 6.0, 1, false, true, false);
+      em.onLap(1, 6.0, 1, false, true, false);
+
+      assertTrue(r.getState() instanceof HeatOver);
+      assertFalse(em.isAllowFinishDnfActive());
+      assertEquals(0.0, d0.getDnfTime(), 0.001);
+      assertEquals(0.0, d1.getDnfTime(), 0.001);
+      assertEquals(12.0, d1.getTotalTime(), 0.001);
+    } finally {
+      r.stop();
+    }
+  }
 }

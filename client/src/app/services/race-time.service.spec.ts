@@ -979,5 +979,37 @@ describe("RaceTimeService", () => {
       service.handleRaceTimeUpdate({ time: 135 });
       expect(service.formattedTime).toBe("2:15");
     });
+
+    it("should display allowFinishDnfRemaining and set isAllowFinish during RACING in lap and timed races", () => {
+      let perfNow = 1000;
+      spyOn(performance, "now").and.callFake(() => perfNow);
+
+      mockRaceService.getRace.and.returnValue({
+        heat_scoring: { finishMethod: FinishMethod.Lap, finishValue: 10 },
+      } as any);
+      service.raceState = RaceState.RACING;
+
+      // Normal lap race counting up
+      service.handleRaceTimeUpdate({ time: 30, allowFinishDnfRemaining: 0 });
+      expect(service.isAllowFinish).toBeFalse();
+      expect(service.formattedTime).toBe("30");
+
+      // Enter allow finish phase with 15s DNF countdown
+      service.handleRaceTimeUpdate({ time: 31, allowFinishDnfRemaining: 15 });
+      expect(service.isAllowFinish).toBeTrue();
+      expect(service.allowFinishDnfRemaining).toBe(15);
+      expect(service.formattedTime).toBe("15");
+
+      // Interpolation counts DOWN even though finishMethod is Lap
+      perfNow = 6500;
+      (service as any).tickInterpolation();
+      expect(service.allowFinishDnfRemaining).toBeCloseTo(9.5, 2);
+      expect(service.formattedTime).toBe("9.50");
+
+      // Transition to HEAT_OVER clears allow finish flag
+      service.raceState = RaceState.HEAT_OVER;
+      expect(service.isAllowFinish).toBeFalse();
+      expect(service.allowFinishDnfRemaining).toBe(0);
+    });
   });
 });

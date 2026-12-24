@@ -20,6 +20,9 @@ export class RacedayTimerHarness
   protected getCooldownLabelEl = this.locatorForOptional(
     RacedayTimerHarnessBase.selectors.cooldownLabel,
   );
+  protected getAllowFinishLabelEl = this.locatorForOptional(
+    RacedayTimerHarnessBase.selectors.allowFinishLabel,
+  );
 
   async getTimeText(): Promise<string> {
     return await (await this.getTimerTextEl()).text();
@@ -37,6 +40,11 @@ export class RacedayTimerHarness
 
   async getCooldownLabel(): Promise<string | null> {
     const el = await this.getCooldownLabelEl();
+    return el ? await el.text() : null;
+  }
+
+  async getAllowFinishLabel(): Promise<string | null> {
+    const el = await this.getAllowFinishLabelEl();
     return el ? await el.text() : null;
   }
 }

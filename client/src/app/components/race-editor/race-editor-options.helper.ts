@@ -430,6 +430,13 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
     hintKey: "RE_HEAT_SCORING_HEADER",
   },
   {
+    id: "allow-finish-dnf-time-input",
+    sectionId: "scoring-section",
+    labelKey: "RE_ALLOW_FINISH_DNF_TIME",
+    hintKey: "RE_HEAT_SCORING_HEADER",
+    keywordKeys: ["RE_ALLOW_FINISH"],
+  },
+  {
     id: "overall-ranking-select",
     sectionId: "scoring-section",
     labelKey: "RE_OVERALL_RANKING",

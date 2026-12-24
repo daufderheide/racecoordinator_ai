@@ -67,7 +67,8 @@
   text-shadow: 0 0 24px rgba(0, 255, 255, 0.6);
 }
 
-.timer-text.timer-auto {
+.timer-text.timer-auto,
+.timer-text.timer-allow-finish {
   color: #ffaa00;
   text-shadow: 0 0 24px rgba(255, 170, 0, 0.5);
 }
@@ -76,7 +77,8 @@
 .timer-panel .timer-text.no-glow,
 .timer-panel .status-label.no-glow,
 .timer-panel .warmup-label.no-glow,
-.timer-panel .cooldown-label.no-glow {
+.timer-panel .cooldown-label.no-glow,
+.timer-panel .allow-finish-label.no-glow {
   text-shadow: none;
 }
 
@@ -102,7 +104,8 @@
 /* "Uppercase" switched off in the Timer settings: show the text as typed. */
 .status-label.status-label-as-typed,
 .warmup-label.status-label-as-typed,
-.cooldown-label.status-label-as-typed {
+.cooldown-label.status-label-as-typed,
+.allow-finish-label.status-label-as-typed {
   text-transform: none;
   letter-spacing: 0.5px;
 }
@@ -123,9 +126,25 @@
   white-space: nowrap;
 }
 
+.allow-finish-label {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--app-font-family);
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffaa00;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  text-shadow: 0 0 12px rgba(255, 170, 0, 0.6);
+  white-space: nowrap;
+}
+
 .status-label.status-label-pulse,
 .warmup-label.status-label-pulse,
-.cooldown-label.status-label-pulse {
+.cooldown-label.status-label-pulse,
+.allow-finish-label.status-label-pulse {
   animation: pulse-glow 1.5s infinite ease-in-out;
 }
 
@@ -156,7 +175,8 @@
 
   :host-context(body.print-no-background) .status-label,
   :host-context(body.print-no-background) .warmup-label,
-  :host-context(body.print-no-background) .cooldown-label {
+  :host-context(body.print-no-background) .cooldown-label,
+  :host-context(body.print-no-background) .allow-finish-label {
     color: #0284c7 !important;
     text-shadow: none !important;
   }

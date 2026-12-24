@@ -80,6 +80,18 @@ describe("timer schema", () => {
       60,
       true,
     ],
+    [
+      "allowFinish",
+      "showAllowFinishText",
+      "allowFinishText",
+      "allowFinishPosition",
+      "RD_ALLOW_FINISH",
+      "bottom",
+      "#ffaa00",
+      12,
+      60,
+      true,
+    ],
   ] as const) {
     it(`configures ${prefix} with toggle, text, position, glow, pulse, and textPart`, () => {
       const fields = allFields(WIDGET_SCHEMAS["timer"]);
