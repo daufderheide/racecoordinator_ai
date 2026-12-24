@@ -2069,4 +2069,28 @@ public class AssistantServiceTest {
             .ask(req);
     assertEquals("/elo-explorer", modelResp.navigateTo);
   }
+
+  @Test
+  public void testSanitizeNavigateToNormalizesMissingLeadingSlash() throws Exception {
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "How do I configure my track?";
+    req.page = "race-editor";
+    req.locale = "en";
+
+    AssistantAskResponse resp =
+        serviceReplying(
+                "{\"answer\":\"Open Track Editor via Manage > Tracks.\",\"navigateTo\":\"track-editor\",\"proposedChanges\":[]}",
+                null)
+            .ask(req);
+    assertEquals("/track-editor", resp.navigateTo);
+
+    assertNull(
+        AssistantService.sanitizeNavigateTo(
+            "/",
+            "race-editor",
+            new ArrayList<>(),
+            new ArrayList<>(),
+            new ArrayList<>(),
+            req.question));
+  }
 }

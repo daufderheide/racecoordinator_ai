@@ -850,7 +850,7 @@ public class AssistantService {
         + "Omit proposedChanges whose values already match editorState (unless creating a new item). "
         + "Never tell users to use 'Report a Bug' to reset data or restore defaults; factory resets belong in Database Manager ('/database-manager'), and recreating default layouts uses Add Layout (+) in Layout Editor ('/layout-editor'). "
         + "Do NOT set navigateTo when the feature is on the top toolbar (such as Report a Bug, Edit, Help) or not backed by snippets on another page. "
-        + "Return ONLY JSON with keys: answer (string), createNew (boolean), proposedChanges (array of {path,value,reason} ONLY when allowedFields is non-empty and using ONLY allowedFields paths), helpStepIds (up to 3 matching uiTargets id values, preferring specific controls over broad sections), navigateTo (string|null).\nContext:\n"
+        + "Return ONLY JSON with keys: answer (string), createNew (boolean), proposedChanges (array of {path,value,reason} ONLY when allowedFields is non-empty and using ONLY allowedFields paths), helpStepIds (up to 3 matching uiTargets id values, preferring specific controls over broad sections), navigateTo (string|null, route starting with '/' such as '/track-editor').\nContext:\n"
         + mapper.writeValueAsString(ctx)
         + "\n\nQuestion:\n"
         + req.question;
@@ -1588,30 +1588,32 @@ public class AssistantService {
           currentPage, snippets, helpStepIds, proposedChanges, qLower, route);
     }
     String targetSlug = clean.startsWith("/") ? clean.substring(1) : clean;
+    if (targetSlug.isEmpty()) {
+      return null;
+    }
+    String normalizedRoute = "/" + targetSlug;
     if (currentPage != null && targetSlug.equals(currentPage)) {
       return null;
     }
     if (route != null && route.crossPage && targetSlug.equals(route.targetPage)) {
-      return clean;
+      return normalizedRoute;
     }
     String slugTopic = targetSlug.replace("-", " ");
     if (!slugTopic.isEmpty() && qLower.contains(slugTopic)) {
-      return clean;
+      return normalizedRoute;
     }
     if ("track-editor".equals(targetSlug)
         && AssistantUiTargetMatcher.isCrossPageTrackQuestion(currentPage, question)) {
-      return clean;
+      return normalizedRoute;
     }
     if (snippets != null) {
       for (ScoredChunk sc : snippets) {
         if (sc == null || sc.chunk == null) {
           continue;
         }
-        if (targetSlug.equals(sc.chunk.page)) {
-          return clean;
-        }
-        if (sc.chunk.url != null && sc.chunk.url.contains(targetSlug)) {
-          return clean;
+        if (targetSlug.equals(sc.chunk.page)
+            || (sc.chunk.url != null && sc.chunk.url.contains(targetSlug))) {
+          return normalizedRoute;
         }
       }
     }
