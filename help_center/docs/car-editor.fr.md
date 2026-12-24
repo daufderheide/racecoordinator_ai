@@ -72,7 +72,7 @@ Chaque voiture a les mêmes champs et garde ses propres valeurs. Un champ laiss�
 
 ## Voitures slot en course {: #car-in-race }
 
-- **Race Day Setup** : dans la liste des pilotes qui courent, cliquez sur l'icône de voiture d'une ligne pour choisir une voiture slot. Une équipe choisit **Une voiture pour l'équipe** ou **Une voiture par pilote**. Une voiture court pour un seul pilote : une voiture qu'un autre pilote a déjà est grisée, et une ligne affiche un avertissement si un choix retenu entre en conflit. RC AI retient votre choix pour la course suivante.
+- **Race Day Setup** : dans la liste des pilotes qui courent, cliquez sur l'icône de voiture d'une ligne pour choisir une voiture slot. Une équipe choisit **Une voiture pour l'équipe** ou **Une voiture par pilote**. Une voiture court pour un seul pilote : une voiture qu'un autre pilote a déjà est grisée, et une ligne affiche un avertissement si un choix retenu entre en conflit. RC2 retient votre choix pour la course suivante.
 - **Échanger entre les séries** : le jour de course, ouvrez **Directeur de Course → Voitures slot**. La série suivante y figure voie par voie ; choisissez une autre voiture et elle est échangée tout de suite. Pendant une série, les listes sont verrouillées.
 - **Modifier les séries** : l'icône de voiture d'un pilote change sa voiture pour toutes les séries pas encore courues.
 - **Résultats** : chaque série garde une copie de la voiture telle qu'elle a couru ; modifier ou supprimer une voiture plus tard ne change pas les anciens résultats.
@@ -84,7 +84,7 @@ L'icône de voiture et l'élément Voitures slot n'apparaissent que lorsqu'il y 
 Dans une course IROC, les voitures restent dans leur voie toute la course et les pilotes tournent sur les voies : chaque pilote court avec chaque voiture.
 
 - **Éditeur de course** : cochez **Les voitures restent dans leur voie (IROC)** dans la section **Manches**.
-- **Configuration du Jour de Course** : un encadré **Voitures par voie** apparaît sous la liste **Pilotes en Course**. Cliquez dessus pour choisir la voiture de chaque voie. RC AI retient les voitures par circuit. Les icônes de voiture des pilotes sont masquées, car la voiture va avec la voie.
+- **Configuration du Jour de Course** : un encadré **Voitures par voie** apparaît sous la liste **Pilotes en Course**. Cliquez dessus pour choisir la voiture de chaque voie. RC2 retient les voitures par circuit. Les icônes de voiture des pilotes sont masquées, car la voiture va avec la voie.
 - **Échanger entre les séries** : **Directeur de Course → Voitures slot** affiche chaque voie avec sa voiture. Une nouvelle voiture compte à partir de la prochaine série pas encore courue.
 - **Résultats** : chaque série enregistre la voiture de chaque voie, vous voyez donc quel pilote a couru avec quelle voiture.
 

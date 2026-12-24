@@ -73,7 +73,7 @@ Todos los coches tienen los mismos campos y guardan sus propios valores. Un camp
 
 ## Coches de slot en una carrera {: #car-in-race }
 
-- **Race Day Setup**: en la lista de pilotos que corren, haz clic en el icono del coche de una fila para elegir un coche de slot. Un equipo elige **Un coche para el equipo** o **Un coche por piloto**. Un coche corre para un solo piloto: un coche que ya tiene otro piloto aparece en gris, y una fila muestra un aviso si una elección recordada choca. RC AI recuerda tu elección para la próxima carrera.
+- **Race Day Setup**: en la lista de pilotos que corren, haz clic en el icono del coche de una fila para elegir un coche de slot. Un equipo elige **Un coche para el equipo** o **Un coche por piloto**. Un coche corre para un solo piloto: un coche que ya tiene otro piloto aparece en gris, y una fila muestra un aviso si una elección recordada choca. RC2 recuerda tu elección para la próxima carrera.
 - **Cambiar entre mangas**: el día de carrera, abre **Director de Carrera → Coches de slot**. Muestra la próxima manga carril por carril; elige otro coche y cambia al instante. Mientras una manga está en curso, las listas están bloqueadas.
 - **Modificar mangas**: el icono del coche de un piloto cambia su coche para todas las mangas que aún no se han corrido.
 - **Resultados**: cada manga guarda una copia del coche tal como corrió, así que editar o borrar un coche después no cambia los resultados anteriores.
@@ -85,7 +85,7 @@ El icono del coche y la opción Coches de slot solo aparecen cuando hay coches d
 En una carrera IROC los coches se quedan en su carril toda la carrera y los pilotos rotan por los carriles, así cada piloto corre con cada coche.
 
 - **Editor de carreras**: marca **Los coches se quedan en su carril (IROC)** en la sección **Mangas**.
-- **Configuración del Día de Carrera**: bajo la lista **Pilotos en Carrera** aparece un cuadro **Coches por carril**. Haz clic para elegir el coche de cada carril. RC AI recuerda los coches por pista. Los iconos de coche de los pilotos se ocultan, porque el coche va con el carril.
+- **Configuración del Día de Carrera**: bajo la lista **Pilotos en Carrera** aparece un cuadro **Coches por carril**. Haz clic para elegir el coche de cada carril. RC2 recuerda los coches por pista. Los iconos de coche de los pilotos se ocultan, porque el coche va con el carril.
 - **Cambiar entre mangas**: **Director de Carrera → Coches de slot** muestra cada carril con su coche. Un coche nuevo cuenta desde la siguiente manga que no se ha corrido.
 - **Resultados**: cada manga guarda el coche de cada carril, así ves qué piloto corrió con qué coche.
 

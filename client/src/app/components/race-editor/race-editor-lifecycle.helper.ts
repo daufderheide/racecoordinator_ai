@@ -1,11 +1,36 @@
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { sortCustomUisForDisplay } from "@app/components/ui-editor/ui-editor-custom-ui.helper";
+import { OutOfFuelAction } from "@app/models/fuel_options";
 import { deepCopy } from "@app/utils/clone.utils";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 
+import { buildRaceEditorContext } from "./race-editor-assistant.helper";
+import { RaceEditorCatalogHelper } from "./race-editor-catalog.helper";
 import { RaceEditorHeatHelper } from "./race-editor-heat.helper";
 import { RaceEditorScoringHelper } from "./race-editor-scoring.helper";
 import { RaceEditorSections } from "./race-editor-ui.helper";
+import { RaceEditorValidationHelper } from "./race-editor-validation.helper";
+
+export const RACE_HEAT_ROTATION_TYPES = [
+  "RoundRobin",
+  "Bracket",
+  "Swiss",
+  "CustomRoundRobin",
+  "Custom",
+];
+
+export const RACE_SCORING_TYPES = ["Points", "Time"];
+
+export const RACE_OUT_OF_FUEL_ACTIONS = [
+  OutOfFuelAction.DO_NOT_COUNT_LAPS,
+  OutOfFuelAction.END_HEAT,
+  OutOfFuelAction.POWER_STUTTER,
+];
+
+export const RACE_DIGITAL_OUT_OF_FUEL_ACTIONS = [
+  OutOfFuelAction.DO_NOT_COUNT_LAPS,
+  OutOfFuelAction.END_HEAT,
+];
 
 /** Returns the initial expanded-section flags for Race Editor. */
 export function createDefaultRaceEditorSections(): RaceEditorSections {
@@ -82,8 +107,9 @@ export function createRaceLifecycleHelper(host: any): EditorLifecycleHelper {
 export function initRaceEditorHost(host: any): void {
   host.updateScale();
   host.loadExpanderState();
-  host.initDriverCount();
-  host.initRouteHandling();
+  host.assistantService?.registerContext(buildRaceEditorContext(host));
+  RaceEditorCatalogHelper.initDriverCount(host);
+  RaceEditorCatalogHelper.initRouteHandling(host);
 
   host.loadTracks();
   host.loadLayouts();
@@ -92,7 +118,8 @@ export function initRaceEditorHost(host: any): void {
   host.loadCustomRotationAssets();
 
   host.connectionMonitor.startMonitoring();
-  host.monitorConnection();
+  host.connectionSubscription =
+    RaceEditorValidationHelper.monitorConnection(host);
   host.raceConnectionService.connect();
 
   host.subscriptions.push(
@@ -124,6 +151,7 @@ export function initRaceEditorHost(host: any): void {
 
 /** Tears down Race Editor connections, subscriptions, and UndoManager on destroy. */
 export function destroyRaceEditorHost(host: any): void {
+  host.assistantService?.unregisterContext("race-editor");
   RaceEditorHeatHelper.cleanup(host);
   host.raceConnectionService.disconnect();
   host.connectionMonitor.stopMonitoring();

@@ -181,11 +181,11 @@
 .preview-panel.read-only input:not([type="button"]):not([type="submit"]),
 .preview-panel.read-only select,
 .preview-panel.read-only app-custom-select,
-.preview-panel.read-only button:not(.section-header):not(.expander-toggle),
+.preview-panel.read-only button:not(.section-header):not(.expander-toggle):not(.diff-icon-btn),
 .editor-panel.read-only input:not([type="button"]):not([type="submit"]),
 .editor-panel.read-only select,
 .editor-panel.read-only app-custom-select,
-.editor-panel.read-only button:not(.section-header):not(.expander-toggle),
+.editor-panel.read-only button:not(.section-header):not(.expander-toggle):not(.diff-icon-btn),
 .editor-panel.read-only label.checkbox-container {
   pointer-events: none !important;
   opacity: 0.75;

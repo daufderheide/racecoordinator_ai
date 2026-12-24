@@ -795,6 +795,28 @@ export class RacedaySetupSelectionHelper {
     }
   }
 
+  static getFilteredAvailableParticipants(host: any): Participant[] {
+    return filterParticipants(
+      host.unselectedParticipants,
+      host.selectedAvailableLabelIds,
+      host.availableLabelMatchMode,
+      host.availableSearchQuery,
+      host.allDrivers,
+      host.translationService,
+    );
+  }
+
+  static getFilteredRacingParticipants(host: any): Participant[] {
+    return filterParticipants(
+      host.selectedParticipants,
+      host.selectedRacingLabelIds,
+      host.racingLabelMatchMode,
+      host.racingSearchQuery,
+      host.allDrivers,
+      host.translationService,
+    );
+  }
+
   static randomizeParticipants(host: any): void {
     host.updateListWithRefresh(() => {
       host.selectedParticipants = randomizeParticipantsList(

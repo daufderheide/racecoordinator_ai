@@ -25,6 +25,7 @@ import {
 } from "@app/utils/editor-utils";
 
 export interface TrackPersistenceHost {
+  _afterNewTrackCreated?: () => void;
   editingTrack?: Track;
   selectedTrack?: Track;
   selectedTrackId?: string;
@@ -439,6 +440,7 @@ export class TrackEditorPersistenceHelper {
           true,
           false,
         );
+        TrackEditorPersistenceHelper.runAfterNewTrackCreated(host);
       },
       error: (err) => {
         host.logger.error("Failed to create track", err);
@@ -449,8 +451,17 @@ export class TrackEditorPersistenceHelper {
           host.cdr.detectChanges();
         }
         host.focusNameInput();
+        TrackEditorPersistenceHelper.runAfterNewTrackCreated(host);
       },
     });
+  }
+
+  /** Runs a one-off follow-up (the assistant's review) once a new track exists. */
+  static runAfterNewTrackCreated(host: TrackPersistenceHost): void {
+    const callback = host._afterNewTrackCreated;
+    if (typeof callback !== "function") return;
+    host._afterNewTrackCreated = undefined;
+    callback();
   }
 
   static deleteTrack(host: TrackPersistenceHost): void {

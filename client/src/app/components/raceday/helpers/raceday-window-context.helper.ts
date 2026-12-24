@@ -29,12 +29,12 @@ export type EloScope = "driver" | "team";
 export type EloRatingScope = "overall" | "race";
 
 export const DEFAULT_WINDOW_LAYOUT_IDS: Record<WindowRole, string> = {
-  "heat-results": "heat_results_ui_layout_rc_ai",
-  "race-results": "race_results_ui_layout_rc_ai",
-  "season-results": "season_results_ui_layout_rc_ai",
-  "prediction-results": "prediction_results_ui_layout_rc_ai",
-  "elo-rankings": "elo_rankings_ui_layout_rc_ai",
-  "driver-results": "driver_results_ui_layout_rc_ai",
+  "heat-results": "heat_results_ui_layout_rc2",
+  "race-results": "race_results_ui_layout_rc2",
+  "season-results": "season_results_ui_layout_rc2",
+  "prediction-results": "prediction_results_ui_layout_rc2",
+  "elo-rankings": "elo_rankings_ui_layout_rc2",
+  "driver-results": "driver_results_ui_layout_rc2",
 };
 
 const WINDOW_ROLE_DEFAULT_TITLES: Record<

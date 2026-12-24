@@ -11,7 +11,7 @@ describe("RaceEditorSummaryHelper", () => {
 
   const ctx = {
     trackName: "The Heights",
-    layoutName: "RC AI",
+    layoutName: "Race Day (RC2)",
     heatCount: 4,
     hasDigitalFuel: false,
   };
@@ -58,7 +58,7 @@ describe("RaceEditorSummaryHelper", () => {
   it("puts the track, layout and lap filters in General", () => {
     const s = RaceEditorSummaryHelper.build(race(), ctx, ts);
     expect(s.general).toBe(
-      "The Heights · RC AI · RE_SUM_MIN_LAP(3) · RE_SUM_DRIFT(0.5)",
+      "The Heights · Race Day (RC2) · RE_SUM_MIN_LAP(3) · RE_SUM_DRIFT(0.5)",
     );
   });
 

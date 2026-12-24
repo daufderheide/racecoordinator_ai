@@ -1,7 +1,7 @@
 import Foundation
 import CoreBluetooth
 
-// CoreBluetooth BLE Helper for Race Coordinator AI
+// CoreBluetooth BLE Helper for Race Coordinator 2
 // Modes:
 //   swift ble_bridge.swift scan [timeoutSec]
 //   swift ble_bridge.swift connect <deviceNameOrUUID>

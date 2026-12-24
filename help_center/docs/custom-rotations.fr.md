@@ -2,7 +2,7 @@
 
 ## Aperçu {: #overview }
 
-L'**Éditeur d'Ensembles de Rotations Personnalisées** vous permet de concevoir, modifier et organiser des schémas de rotation de manches sur mesure pour votre circuit. Alors que Race Coordinator AI propose des rotations algorithmiques standard telles que **Round Robin**, **Round Robin Européen**, **Manche Unique** et **Courses Step Up**, les ensembles de rotations personnalisées offrent aux directeurs de course un contrôle manuel intégral, voie par voie, sur la planification des pilotes, l'ordre des manches et l'attribution des voies.
+L'**Éditeur d'Ensembles de Rotations Personnalisées** vous permet de concevoir, modifier et organiser des schémas de rotation de manches sur mesure pour votre circuit. Alors que Race Coordinator 2 propose des rotations algorithmiques standard telles que **Round Robin**, **Round Robin Européen**, **Manche Unique** et **Courses Step Up**, les ensembles de rotations personnalisées offrent aux directeurs de course un contrôle manuel intégral, voie par voie, sur la planification des pilotes, l'ordre des manches et l'attribution des voies.
 
 Un **Actif d'Ensemble de Rotations Personnalisées** représente une collection (ou un ensemble) de configurations de rotation individuelles spécifiquement adaptées au nombre de voies physiques d'un circuit (par exemple 2, 4, 6 ou 8 voies). Au sein d'un même actif d'ensemble de rotations personnalisées, vous pouvez définir plusieurs modèles de rotation optimisés pour différents nombres de participants.
 
@@ -37,7 +37,7 @@ Par exemple, un actif « Sprint de Club 4 Voies » peut contenir :
 
 ### Algorithme de Sélection de Rotation {: #rotation-selection-algorithm }
 
-Lorsqu'une course configurée avec un format de rotation personnalisée démarre (ou lors de la génération de l'aperçu en direct des manches dans l'éditeur de course), Race Coordinator AI détermine automatiquement quelle rotation de l'actif utiliser.
+Lorsqu'une course configurée avec un format de rotation personnalisée démarre (ou lors de la génération de l'aperçu en direct des manches dans l'éditeur de course), Race Coordinator 2 détermine automatiquement quelle rotation de l'actif utiliser.
 
 Le système compte le nombre de pilotes actifs et participants (`driverCount`) et sélectionne la rotation optimale selon une **stratégie de priorisation stricte à trois niveaux** :
 
@@ -70,7 +70,7 @@ $$\min(\text{driverCount} - \text{numDrivers})$$
 
 ### Exemples Pratiques de Sélection {: #selection-examples }
 
-Supposons que votre actif contienne trois rotations définies : **4 Pilotes**, **6 Pilotes** et **8 Pilotes**. Le tableau ci-dessous illustre la rotation choisie par Race Coordinator AI selon le nombre d'inscrits :
+Supposons que votre actif contienne trois rotations définies : **4 Pilotes**, **6 Pilotes** et **8 Pilotes**. Le tableau ci-dessous illustre la rotation choisie par Race Coordinator 2 selon le nombre d'inscrits :
 
 | Pilotes Inscrits | Disponibles dans l'Ensemble | Rotation Sélectionnée | Règle de Sélection | Comportement en Piste et Voies Vides |
 | :---: | :---: | :---: | :---: | :--- |
@@ -151,7 +151,7 @@ Chaque ligne de manche comporte, à côté de la poignée, un champ numérique p
 
 ### Validation de l'Équité des Voies {: #lane-equality-validation }
 
-L'équité est primordiale en slot racing. Race Coordinator AI vérifie la répartition des voies de chaque rotation pendant que vous la modifiez :
+L'équité est primordiale en slot racing. Race Coordinator 2 vérifie la répartition des voies de chaque rotation pendant que vous la modifiez :
 
 - **Icône d'onglet :** chaque onglet de rotation affiche une coche verte quand chaque pilote court autant de fois sur chaque voie, et un avertissement orange sinon.
 - **Équilibre des pistes :** le panneau en haut à droite indique combien de fois chaque pilote court sur chaque voie. Vert : part égale ; orange : trop peu (souvent 0) ; rouge : trop (2 ou plus). Au-dessus du tableau, un message indique si chaque pilote court autant sur chaque voie, ou combien de pilotes ne le font pas.
@@ -179,7 +179,7 @@ C'est la même règle que l'[Algorithme de Sélection des Rotations](#rotation-s
 
 ## Courses Step Up & Paliers de Progression {: #step-up-races }
 
-Race Coordinator AI prend pleinement en charge les **courses Step Up** (également appelées courses à échelle, progression par finales ou bump-up) au sein des ensembles de rotations personnalisées. Dans un format step up, l'événement est divisé en plusieurs paliers ou tours ascendants—tels que **Finale D $\rightarrow$ Finale C $\rightarrow$ Finale B $\rightarrow$ Finale A**. Les concurrents les moins bien classés s'affrontent lors des premiers paliers, et les meilleurs pilotes sont promus ("Step Up") vers les paliers suivants pour y défier les têtes de série directement qualifiées dans ces niveaux supérieurs.
+Race Coordinator 2 prend pleinement en charge les **courses Step Up** (également appelées courses à échelle, progression par finales ou bump-up) au sein des ensembles de rotations personnalisées. Dans un format step up, l'événement est divisé en plusieurs paliers ou tours ascendants—tels que **Finale D $\rightarrow$ Finale C $\rightarrow$ Finale B $\rightarrow$ Finale A**. Les concurrents les moins bien classés s'affrontent lors des premiers paliers, et les meilleurs pilotes sont promus ("Step Up") vers les paliers suivants pour y défier les têtes de série directement qualifiées dans ces niveaux supérieurs.
 
 ### Réserve de Pilotes de Montée {: #step-up-driver-pool }
 
@@ -238,5 +238,5 @@ Une fois votre actif d'ensemble de rotations personnalisées enregistré :
 4. Ajustez les paramètres de course selon vos besoins :
    - **Tours de Manches Complets :** Répète la séquence complète de rotation personnalisée $N$ fois (désactivé si des montées sont présentes).
    - **Inverser les Manches :** Inverse l'ordre des manches pour courir la séquence à l'envers (désactivé si des montées sont présentes).
-5. **Intégration Step Up :** Si votre rotation personnalisée comporte des frontières et des pilotes de montée, Race Coordinator AI gère automatiquement la promotion des pilotes tout au long de la compétition. Dans l'**Aperçu des Manches en Direct**, les paliers initiaux affichent les pilotes assignés tandis que les paliers supérieurs présentent des jetons d'attente qui se complèteront le jour de la course.
+5. **Intégration Step Up :** Si votre rotation personnalisée comporte des frontières et des pilotes de montée, Race Coordinator 2 gère automatiquement la promotion des pilotes tout au long de la compétition. Dans l'**Aperçu des Manches en Direct**, les paliers initiaux affichent les pilotes assignés tandis que les paliers supérieurs présentent des jetons d'attente qui se complèteront le jour de la course.
 6. Utilisez le curseur d'**Aperçu du Nombre de Pilotes** et examinez l'**Aperçu des Manches en Direct** dans le panneau de droite pour vérifier les affectations avant le jour de course.

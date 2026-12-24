@@ -80,7 +80,7 @@ describe("BrowserCompatibility", () => {
     it("should return English translations by default or when language is undefined", () => {
       const result = getBrowserUnsupportedTranslations(undefined);
       expect(result.title).toBe("Browser Not Supported");
-      expect(result.desc).toContain("Race Coordinator AI requires");
+      expect(result.desc).toContain("Race Coordinator 2 requires");
       expect(result.reqs).toContain("Android 9+");
       expect(result.reqs).toContain("Windows 7+");
       expect(result.learnMore).toBe("Learn more about browser compatibility");
@@ -167,7 +167,7 @@ describe("BrowserCompatibility", () => {
         "Browser Not Supported",
       );
       expect(el?.querySelector(".rc-unsupported-desc")?.textContent).toContain(
-        "Race Coordinator AI requires a modern web browser",
+        "Race Coordinator 2 requires a modern web browser",
       );
       expect(el?.querySelector(".rc-unsupported-reqs")?.textContent).toContain(
         "Android 9+",
@@ -194,7 +194,7 @@ describe("BrowserCompatibility", () => {
         "Browser nicht unterstützt",
       );
       expect(el?.querySelector(".rc-unsupported-desc")?.textContent).toContain(
-        "Race Coordinator AI erfordert einen modernen Webbrowser",
+        "Race Coordinator 2 erfordert einen modernen Webbrowser",
       );
       const link = el?.querySelector(
         ".rc-unsupported-learn-more",

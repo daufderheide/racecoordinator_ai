@@ -1,6 +1,6 @@
 # Werkbalkacties
 
-De **Editor Werkbalk** biedt een gestandaardiseerde bediening over alle beheerschermen in Race Coordinator AI (Coureurs, Teams, Banen, Races, Lay-outs, Thema's en Databases).
+De **Editor Werkbalk** biedt een gestandaardiseerde bediening over alle beheerschermen in Race Coordinator 2 (Coureurs, Teams, Banen, Races, Lay-outs, Thema's en Databases).
 
 ## Overzicht {: #overview }
 
@@ -59,7 +59,7 @@ Hieronder volgt een overzicht van elk actiepictogram op de werkbalk:
 
 ### Fabrieksinstellingen Herstellen {: #reset }
 - **Pictogram**: `restart_alt` (reset-pijl)
-- **Beschrijving**: Zet de database of configuratie terug naar de oorspronkelijke waarden.
+- **Beschrijving**: Staat op de werkbalk van **Databasebeheer** (`Beheren → Databases`), en **niet** onder Meld een bug. Zet de actieve database terug naar de standaardraces, banen, coureurs, lay-outs en assets. Gebruik **Toevoegen** (`+`) in Databasebeheer om een aparte nieuwe database met standaardwaarden aan te maken zonder uw huidige gegevens te wissen.
 
 ### Lay-out Wissen {: #clear }
 - **Pictogram**: `delete_sweep` (bezem)
@@ -89,3 +89,7 @@ Hieronder volgt een overzicht van elk actiepictogram op de werkbalk:
 - **Pictogram**: `lightbulb` (gloeilamp)
 - **Beschrijving**: Start een interactieve stapsgewijze rondleiding op de huidige pagina.
 
+
+### AI-assistent {: #assistant }
+- **Pictogram**: `smart_toy` (robot)
+- **Beschrijving**: Opent het AI-assistent-paneel om vragen te stellen, instellingen te vinden of voorgestelde wijzigingen in de Race- en Baan-editor te bekijken.

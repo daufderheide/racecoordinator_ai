@@ -1,6 +1,6 @@
 # Hardware Interface Addition Guide & Checklist
 
-This guide documents the complete checklist and step-by-step procedure for adding a new hardware interface to **Race Coordinator AI**.
+This guide documents the complete checklist and step-by-step procedure for adding a new hardware interface to **Race Coordinator 2**.
 
 Following this checklist ensures that the new hardware interface:
 1. Persists properly in track configurations (DB <-> Proto <-> Client Models).

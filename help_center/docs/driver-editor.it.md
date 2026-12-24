@@ -54,7 +54,7 @@ Il nome del pilota si trova in cima alla colonna di sinistra; la scheda **Profil
 La scheda **Sincronizzazione club** mostra l'**ID Club Sync** del pilota. Ogni pilota salvato ne ha uno: un ID globale che viaggia con le sue gare quando il tuo club sincronizza le classifiche ELO. Ogni PC dà ai propri piloti un ID proprio, quindi la stessa persona su due PC ha due ID, e Club Sync non li unisce mai solo per nome.
 
 - **Copia**: copia l'ID da incollare su un altro PC del tuo club.
-- **Collega un pilota di un altro PC** (direttori, con Club Sync attivo): incolla l'ID dello stesso pilota dell'altro PC e fai clic su **Verifica**. RC AI mostra a chi appartiene l'ID; fai clic su **Collega** per farne un unico pilota. Il collegamento arriva a tutti i PC del club con la prossima sincronizzazione o file USB.
+- **Collega un pilota di un altro PC** (direttori, con Club Sync attivo): incolla l'ID dello stesso pilota dell'altro PC e fai clic su **Verifica**. RC2 mostra a chi appartiene l'ID; fai clic su **Collega** per farne un unico pilota. Il collegamento arriva a tutti i PC del club con la prossima sincronizzazione o file USB.
 - **Scollega**: separa di nuovo un pilota collegato.
 
 L'ID non è una password: si trova anche nei file delle gare sincronizzate. Solo un direttore può collegare i piloti, e solo per il proprio club.
@@ -62,6 +62,10 @@ L'ID non è una password: si trova anche nei file delle gare sincronizzate. Solo
 ## Annunci Audio e Suoni {: #audio-callouts-sounds }
 
 Configura effetti sonori o annunci vocali (TTS) per questo pilota. Il gruppo **Suoni** ha quattro schede; ogni intestazione conta quanti dei suoi suoni sono attivi. In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti gli slot audio del pilota in una sola volta e usa **Annulla** per ripristinare le impostazioni precedenti in un solo passaggio:
+
+### Cos'è un suono predefinito (Preset Sound)? {: #preset-sound }
+
+**Suono Predefinito (Preset Sound)** riproduce **qualsiasi singolo file audio salvato nella Gestione Risorse** — includendo sia i suoni predefiniti inclusi (come `Beep`, `Driveby` o `Cheer`) **sia** qualsiasi file audio personalizzato (`.wav`, `.mp3`, `.ogg`) caricato nella Gestione Risorse o trascinato direttamente sul selettore audio.
 
 ### Suoni giro personale {: #personal-lap-sounds }
 
@@ -90,7 +94,7 @@ Configura effetti sonori o annunci vocali (TTS) per questo pilota. Il gruppo **S
 
 ## Importazione Piloti
 
-Race Coordinator AI supporta l'importazione in blocco di piloti da file esterni, inclusa la creazione multipla, la risoluzione dei conflitti, la gestione di media personalizzati e l'impostazione predefinita degli slot audio vuoti.
+Race Coordinator 2 supporta l'importazione in blocco di piloti da file esterni, inclusa la creazione multipla, la risoluzione dei conflitti, la gestione di media personalizzati e l'impostazione predefinita degli slot audio vuoti.
 
 ### Formati di File Supportati
 
@@ -125,7 +129,7 @@ Sono riconosciute le seguenti colonne e campi JSON:
 I valori audio possono utilizzare i seguenti formati:
 - **`none`** o **`off`** / **`mute`**: Lo slot è disattivato (nessun audio).
 - **`tts:<testo>`** o **`${nickname} prende il comando`**: Annuncio Text-to-Speech (TTS). Sono supportate le parentesi graffe `{nickname}` e `${driver}`.
-- **`preset:<suono>`**: Suoni di sistema integrati (es. `preset:beep`, `preset:driveby`, `preset:cheer`).
+- **`preset:<suono>`**: Seleziona qualsiasi file audio dalla Gestione Risorse — inclusi suoni predefiniti o file personalizzati caricati (es. `preset:beep`, `preset:driveby`, `preset:cheer`).
 - **Nome file (es. `cheer.wav`, `v8_rev.mp3`)**: File multimediale associato trascinato con l'importazione o all'interno dello ZIP.
 
 ### Direttive di File per Audio Vuoto
@@ -154,7 +158,7 @@ Le risoluzioni possono essere scelte riga per riga, applicate in blocco o risolt
 
 ## Esporta Piloti
 
-Race Coordinator AI ti consente di esportare i tuoi piloti in un archivio ZIP portatile che può essere importato su qualsiasi altro computer su cui sia in esecuzione Race Coordinator AI o utilizzato per la modifica in blocco tramite fogli di calcolo.
+Race Coordinator 2 ti consente di esportare i tuoi piloti in un archivio ZIP portatile che può essere importato su qualsiasi altro computer su cui sia in esecuzione Race Coordinator 2 o utilizzato per la modifica in blocco tramite fogli di calcolo.
 
 ### Scelta del Formato di Esportazione
 

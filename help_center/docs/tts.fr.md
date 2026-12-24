@@ -1,6 +1,6 @@
 # Interpolation de Variables en Synthèse Vocale (TTS)
 
-Race Coordinator AI prend en charge la substitution dynamique de variables dans les textes de synthèse vocale pour créer des annonces personnalisées pour les pilotes, les chronos et les statistiques de course.
+Race Coordinator 2 prend en charge la substitution dynamique de variables dans les textes de synthèse vocale pour créer des annonces personnalisées pour les pilotes, les chronos et les statistiques de course.
 
 ## Syntaxe
 
@@ -44,5 +44,5 @@ Les annonces TTS sont gérées par le [Système Audio](audio.md) centralisé :
 
 Lorsque vous affichez un poste de pilotage ou un affichage de jour de course sur un téléphone mobile ou une tablette (par exemple, en scannant le code QR du poste de pilotage avec un iPhone ou un appareil Android) :
 
-*   **Activation au premier toucher** : Les systèmes d'exploitation mobiles (iOS et Android) nécessitent une interaction physique avec l'écran avant d'autoriser la lecture de l'audio Web ou de la synthèse vocale. Touchez l'écran une fois (ou touchez le message **Touchez l'écran pour activer l'audio**) lors de l'ouverture de la page. Une fois activé, Race Coordinator AI maintient une session audio active afin que vous n'ayez à toucher qu'une seule fois pour bénéficier d'annonces TTS continues tout au long de la course.
+*   **Activation au premier toucher** : Les systèmes d'exploitation mobiles (iOS et Android) nécessitent une interaction physique avec l'écran avant d'autoriser la lecture de l'audio Web ou de la synthèse vocale. Touchez l'écran une fois (ou touchez le message **Touchez l'écran pour activer l'audio**) lors de l'ouverture de la page. Une fois activé, Race Coordinator 2 maintient une session audio active afin que vous n'ayez à toucher qu'une seule fois pour bénéficier d'annonces TTS continues tout au long de la course.
 *   **Bouton Silence Physique (iOS / iPhone)** : Les iPhone acheminent la synthèse vocale Web via le canal audio ambiant de l'appareil. Si votre iPhone dispose d'un interrupteur physique Sonnerie/Silence, assurez-vous qu'il est désactivé (pas en mode silencieux), sinon la sortie vocale sera coupée.

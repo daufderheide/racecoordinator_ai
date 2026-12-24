@@ -15,6 +15,7 @@ import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-mana
 import { Role } from "@app/models/role";
 import { Settings } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
 import { AuthService } from "@app/services/auth.service";
 import { BugReportService } from "@app/services/bug-report.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
@@ -67,6 +68,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   helpRecordName = input<keyof Settings>();
   showHelpCenter = input(false);
   helpCenterTitleKey = input("ELO_BTN_HELP");
+  showAssistant = input(false);
   showImport = input(false);
   showExport = input(false);
   importTitleKey = input("DBM_BTN_IMPORT");
@@ -116,6 +118,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   analyticsModalMessage = "";
 
   public authService = inject(AuthService);
+  private assistantService = inject(AssistantService, { optional: true });
   private bugReportService = inject(BugReportService, { optional: true });
   public Role = Role;
 
@@ -149,9 +152,13 @@ export class ToolbarComponent implements OnInit, OnDestroy {
         }, delay);
       }
     });
+    this.assistantService?.registerToolbarHelp?.(this, () =>
+      this.helpSteps().length > 0 ? this.buildResolvedHelpSteps() : [],
+    );
   }
 
   ngOnDestroy() {
+    this.assistantService?.unregisterToolbarHelp?.(this);
     if (this.helpService?.isVisible) {
       this.helpService.endGuide();
     }
@@ -240,7 +247,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
     return [getEditorToolbarHelpStep(this.translationService, this.showEdit())];
   }
 
-  onHelp() {
+  buildResolvedHelpSteps(): GuideStep[] {
     const hasToolbarStep = this.helpSteps().some(
       (s) =>
         s.targetId === "toolbar-container" ||
@@ -248,10 +255,13 @@ export class ToolbarComponent implements OnInit, OnDestroy {
         s.highlightTargetId === "toolbar-container" ||
         s.selector === ".toolbar-container",
     );
-    const steps = hasToolbarStep
+    return hasToolbarStep
       ? this.helpSteps()
       : [...this.helpSteps(), ...this.getToolbarHelpSteps()];
-    this.helpService.startGuide(steps);
+  }
+
+  onHelp() {
+    this.helpService.startGuide(this.buildResolvedHelpSteps());
     this.help.emit();
   }
 
@@ -322,6 +332,10 @@ export class ToolbarComponent implements OnInit, OnDestroy {
       return false;
     }
     return (this.undoManager()?.redoStackCount ?? 0) > 0;
+  }
+
+  onToggleAssistant(): void {
+    this.assistantService?.toggle("toolbar");
   }
 }
 

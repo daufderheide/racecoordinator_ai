@@ -54,7 +54,7 @@ De naam van de coureur staat bovenaan de linkerkolom; de kaart **Profiel** bevat
 De kaart **Clubsync** toont de **Club Sync-ID** van de coureur. Elke opgeslagen coureur heeft er een: een globale ID die met zijn races meereist als je club zijn ELO-ratings synchroniseert. Elke pc geeft zijn eigen coureurs een eigen ID. Dezelfde persoon op twee pc's heeft dus twee ID's, en Club Sync voegt ze nooit alleen op naam samen.
 
 - **Kopiëren**: kopieert de ID, om op een andere pc van je club te plakken.
-- **Coureur van een andere pc koppelen** (directors, met Club Sync aan): plak de ID van dezelfde coureur van de andere pc en klik **Controleren**. RC AI laat zien van wie die ID is; klik **Koppelen** om er één coureur van te maken. De koppeling gaat met de volgende sync of het volgende USB-bestand naar alle pc's van de club.
+- **Coureur van een andere pc koppelen** (directors, met Club Sync aan): plak de ID van dezelfde coureur van de andere pc en klik **Controleren**. RC2 laat zien van wie die ID is; klik **Koppelen** om er één coureur van te maken. De koppeling gaat met de volgende sync of het volgende USB-bestand naar alle pc's van de club.
 - **Ontkoppelen**: haalt een gekoppelde coureur weer los.
 
 De ID is geen wachtwoord: hij staat ook in de gesynchroniseerde racebestanden. Alleen een director kan coureurs koppelen, en alleen voor zijn eigen club.
@@ -62,6 +62,10 @@ De ID is geen wachtwoord: hij staat ook in de gesynchroniseerde racebestanden. A
 ## Audiomeldingen & Geluiden {: #audio-callouts-sounds }
 
 Configureer aangepaste geluidseffecten of TTS-meldingen voor deze coureur. De groep **Geluiden** heeft vier kaarten; elke kop telt hoeveel van de geluiden aan staan. Kies in de bewerkingsmodus **Alles op Geen zetten** om alle audio-slots van de coureur in één keer te dempen en gebruik **Ongedaan maken** om eerdere instellingen in één stap te herstellen:
+
+### Wat is een vooraf ingesteld geluid (Preset Sound)? {: #preset-sound }
+
+**Vooraf ingesteld geluid (Preset Sound)** speelt **elk willekeurig los geluidsbestand uit Assetbeheer** af — zowel de standaard meegeleverde geluiden (zoals `Beep`, `Driveby` of `Cheer`) **als** eigen geüploade `.wav`-, `.mp3`- of `.ogg`-bestanden in Assetbeheer (of rechtstreeks naar de audiokiezer gesleept).
 
 ### Persoonlijke Ronde Geluiden {: #personal-lap-sounds }
 
@@ -90,7 +94,7 @@ Configureer aangepaste geluidseffecten of TTS-meldingen voor deze coureur. De gr
 
 ## Coureurs importeren
 
-Race Coordinator AI ondersteunt het batchgewijs importeren van coureurs uit externe bestanden, inclusief bulkaanmaak, conflictoplossing, aangepaste media en standaardinstellingen voor lege audioslots.
+Race Coordinator 2 ondersteunt het batchgewijs importeren van coureurs uit externe bestanden, inclusief bulkaanmaak, conflictoplossing, aangepaste media en standaardinstellingen voor lege audioslots.
 
 ### Ondersteunde bestandsindelingen
 
@@ -125,7 +129,7 @@ De volgende kolommen en JSON-velden worden herkend:
 Audiowaarden kunnen in de volgende indelingen worden opgegeven:
 - **`none`** of **`off`** / **`mute`**: Slot is gedempt (geen geluid).
 - **`tts:<tekst>`** of **`${nickname} neemt de leiding`**: Tekst-naar-spraakmelding (TTS). Accolades `{nickname}` en `${driver}` worden ondersteund.
-- **`preset:<geluid>`**: Ingebouwd systeemgeluid (bijv. `preset:beep`, `preset:driveby`, `preset:cheer`).
+- **`preset:<geluid>`**: Kiest een geluidsbestand uit Assetbeheer — zowel standaardgeluiden als eigen geüploade bestanden (bijv. `preset:beep`, `preset:driveby`, `preset:cheer`).
 - **Bestandsnaam (bijv. `cheer.wav`, `v8_rev.mp3`)**: Verwijst naar een meegestuurd mediabestand via upload of ZIP-pakket.
 
 ### Bestandsinstructies voor lege audioslots
@@ -154,7 +158,7 @@ U kunt de actie per rij bepalen, op alle rijen tegelijk toepassen of namen en bi
 
 ## Coureurs exporteren
 
-Race Coordinator AI stelt u in staat om uw coureurs te exporteren naar een draagbaar ZIP-pakket dat kan worden geïmporteerd op elke andere computer met Race Coordinator AI of worden gebruikt voor massale bewerking in spreadsheets.
+Race Coordinator 2 stelt u in staat om uw coureurs te exporteren naar een draagbaar ZIP-pakket dat kan worden geïmporteerd op elke andere computer met Race Coordinator 2 of worden gebruikt voor massale bewerking in spreadsheets.
 
 ### Exportformaat kiezen
 

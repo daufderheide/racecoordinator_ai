@@ -3802,6 +3802,16 @@ describe("ModifyHeatsModalComponent", () => {
         fixture.detectChanges();
         expect(component["laneChoice"].viewMode()).toBe("grid");
       });
+
+      it("provides section-level guided tour steps for Modify Heats", () => {
+        const steps = component.getHelpSteps();
+        expect(steps.length).toBe(3);
+        expect(steps[1].selector).toBe("#mode-grid-btn");
+        expect(steps[2].selector).toBe("#driver-pool");
+        component["laneChoice"].setViewMode("laneChoice");
+        steps[2].onEnter?.();
+        expect(component["laneChoice"].viewMode()).toBe("grid");
+      });
     });
 
     describe("Sit-outs row below heat lanes", () => {

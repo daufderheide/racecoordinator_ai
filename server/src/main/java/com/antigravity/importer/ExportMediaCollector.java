@@ -238,7 +238,7 @@ public class ExportMediaCollector {
     String currentDbName =
         databaseContext != null && databaseContext.getCurrentDatabaseName() != null
             ? databaseContext.getCurrentDatabaseName()
-            : "RaceCoordinator_AI_DB";
+            : DatabaseContext.DEFAULT_DB_NAME;
     File assetsDir =
         databaseContext != null
             ? new File(new File(databaseContext.getDataRoot(), currentDbName), "assets")

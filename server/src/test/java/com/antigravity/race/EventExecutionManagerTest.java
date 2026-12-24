@@ -400,7 +400,7 @@ public class EventExecutionManagerTest {
               .withName("Heat 1")
               .withEntityId("r1")
               .withTrackEntityId("t1")
-              .withLayoutId("default_ui_layout_rc_ai")
+              .withLayoutId("default_ui_layout_rc2")
               .withHeatRotationType(com.antigravity.models.HeatRotationType.RoundRobin)
               .build();
       raceRepo.insert(race1);
@@ -455,7 +455,7 @@ public class EventExecutionManagerTest {
     assertTrue("EventExecutionManager scheduler thread must be daemon", isDaemon.get());
   }
 
-  // https://github.com/daufderheide/racecoordinator_ai/issues/679
+  // https://github.com/daufderheide/racecoordinator2/issues/679
   @Test
   public void testIsOnLastRace_OnlyTrueForTheLastRaceOfAnActiveEvent() throws Exception {
     EventExecutionManager manager = EventExecutionManager.getInstance();

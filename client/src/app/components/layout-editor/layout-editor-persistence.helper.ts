@@ -45,9 +45,9 @@ export async function handleSaveCurrentLayout(
       comp.dataService.updateCustomUI(sentLayout.entity_id, sentLayout),
     );
     if (saved) {
-      if (sentLayout.entity_id === "default_ui_layout_rc_ai") {
+      if (sentLayout.entity_id === "default_ui_layout_rc2") {
         comp.editingSettings.racedayLayout = parseLayoutConfig(sentLayout);
-      } else if (sentLayout.entity_id === "practice_ui_layout_rc_ai") {
+      } else if (sentLayout.entity_id === "practice_ui_layout_rc2") {
         comp.editingSettings.practiceRacedayLayout =
           parseLayoutConfig(sentLayout);
       }

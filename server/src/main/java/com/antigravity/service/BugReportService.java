@@ -36,7 +36,7 @@ public class BugReportService {
   private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
   public static final String DEFAULT_RELAY_URL =
-      "https://rcai-bug-report-relay.daufderh.workers.dev";
+      "https://rc2-bug-report-relay.daufderh.workers.dev";
   public static final int MAX_LOG_LINES = 1500;
   public static final int MAX_LOG_CHARS = 250 * 1024;
 
@@ -93,11 +93,11 @@ public class BugReportService {
   }
 
   public String resolveRelayUrl() {
-    String prop = System.getProperty("rcai.bugReportRelay");
+    String prop = System.getProperty("rc2.bugReportRelay");
     if (prop != null && !prop.trim().isEmpty()) {
       return trimTrailingSlashes(prop.trim());
     }
-    String env = System.getenv("RCAI_BUG_REPORT_RELAY");
+    String env = System.getenv("RC2_BUG_REPORT_RELAY");
     if (env != null && !env.trim().isEmpty()) {
       return trimTrailingSlashes(env.trim());
     }

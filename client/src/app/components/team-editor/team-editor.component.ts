@@ -9,6 +9,7 @@ import {
   ChangeDetectorRef,
   Component,
   HostListener,
+  inject,
   OnDestroy,
   OnInit,
   ViewChild,
@@ -18,6 +19,9 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { forkJoin, Subscription } from "rxjs";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
 import { DriverLabelManagerModalComponent } from "@app/components/shared/driver-label-manager-modal/driver-label-manager-modal.component";
+import { DiffReviewController } from "@app/components/shared/editor-diff-review/diff-review.controller";
+import { EditorDiffBannerComponent } from "@app/components/shared/editor-diff-review/editor-diff-banner.component";
+import { EditorDiffFieldControlComponent } from "@app/components/shared/editor-diff-review/editor-diff-field-control.component";
 import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
@@ -36,6 +40,7 @@ import { Driver } from "@app/models/driver";
 import { DriverLabel } from "@app/models/driver-label";
 import { Team } from "@app/models/team";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
 import {
   ConnectionMonitorService,
   ConnectionState,
@@ -59,16 +64,17 @@ import {
 import {
   areTeamsEqual,
   cloneTeam,
-  filterAssignedDrivers,
-  filterAvailableDrivers,
   filterLabelsByIds,
   generateUniqueTeamName,
+  getAssignedTeamDrivers,
+  getAvailableTeamDrivers,
   getTeamEditorHelpSteps,
   getTeamUnsavedReasons,
   mapRawTeams,
   resolveInitialTeam,
   resolveTeamAvatarUrl,
 } from "./team-editor.helper";
+import { createTeamAssistantHelper } from "./team-editor-assistant.helper";
 import { TeamEditorCards } from "./team-editor-cards.helper";
 
 @Component({
@@ -92,11 +98,18 @@ import { TeamEditorCards } from "./team-editor-cards.helper";
     ConfirmationModalComponent,
     DriverLabelManagerModalComponent,
     DriverLabelsOverflowDirective,
+    EditorDiffBannerComponent,
+    EditorDiffFieldControlComponent,
   ],
 })
 export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   // Discard Changes Confirmation Modal
   lifecycle!: EditorLifecycleHelper;
+  private readonly assistantService = inject(AssistantService, {
+    optional: true,
+  });
+  readonly diffReview = new DiffReviewController();
+  readonly assistantHelper = createTeamAssistantHelper(this);
 
   // Delete Team Confirmation Modal
   showDeleteConfirm = false;
@@ -222,6 +235,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   }
 
   ngOnInit() {
+    this.assistantService?.registerContext(this.assistantHelper.context);
     this.initialLastEditedId = this.navigationService.getLastEditedId("team");
     setTimeout(() => this.updateScale());
     this.connectionMonitor.startMonitoring();
@@ -301,6 +315,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   ngOnDestroy() {
     this.isDestroyed = true;
+    this.assistantService?.unregisterContext("team-editor");
     this.raceConnectionService.disconnect();
     this.connectionMonitor.stopMonitoring();
     if (this.connectionSubscription) {
@@ -923,17 +938,13 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   private handleSaveError(err: any, isAutoSave: boolean) {
     this.logger.error("Failed to save team", err);
     if (!isAutoSave) {
-      if (err.status === 409) {
-        alert(
-          err.error ||
-            this.translationService.translate("TEM_ERROR_NAME_EXISTS"),
-        );
-      } else {
-        alert(
-          this.translationService.translate("TEM_ERROR_SAVE_FAILED") +
-            (err.error || err.message),
-        );
-      }
+      const msg =
+        err.status === 409
+          ? err.error ||
+            this.translationService.translate("TEM_ERROR_NAME_EXISTS")
+          : this.translationService.translate("TEM_ERROR_SAVE_FAILED") +
+            (err.error || err.message);
+      alert(msg);
     }
     this.isSaving = false;
     this.isAutoSaving = false;
@@ -954,16 +965,15 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   // Driver Membership Logic
   get assignedDrivers(): Driver[] {
-    return filterAssignedDrivers(this.editingTeam, this.allDrivers);
+    return getAssignedTeamDrivers(this.editingTeam, this.allDrivers);
   }
 
   get availableDrivers(): Driver[] {
-    return filterAvailableDrivers(this.editingTeam, this.allDrivers);
+    return getAvailableTeamDrivers(this.editingTeam, this.allDrivers);
   }
 
   isDriverInTeam(driver: Driver): boolean {
-    if (!this.editingTeam) return false;
-    return this.editingTeam.driverIds.includes(driver.entity_id);
+    return !!this.editingTeam?.driverIds.includes(driver.entity_id);
   }
 
   readonly rejectAvailableDrop = (): boolean => false;
@@ -1007,7 +1017,6 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   saveAsNew() {
     if (!this.editingTeam || this.isSaving) return;
-
     this.isSaving = true;
     this.editingTeam.name = this.generateUniqueName(
       this.editingTeam.name,
@@ -1021,30 +1030,26 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     this.updateTeam(true);
   }
 
-  generateUniqueName(baseName: string, forceSuffix: boolean = false): string {
-    return generateUniqueTeamName(baseName, this.allTeams, forceSuffix);
-  }
+  generateUniqueName = (b: string, force = false): string =>
+    generateUniqueTeamName(b, this.allTeams, force);
 
   getAvatarUrl = (u?: string): string =>
     resolveTeamAvatarUrl(u, this.dataService);
 
-  openLabelManager() {
+  openLabelManager = (): void => {
     this.isLabelManagerOpen = true;
-  }
-
-  closeLabelManager() {
+  };
+  closeLabelManager = (): void => {
     this.isLabelManagerOpen = false;
-  }
-
-  onLabelsUpdated(labels: DriverLabel[]) {
+  };
+  onLabelsUpdated = (labels: DriverLabel[]): void => {
     this.allLabels = labels || [];
-  }
+  };
 
   onAssignedLabelsChange(assignedIds: string[]) {
-    if (this.editingTeam) {
-      this.editingTeam.labelIds = assignedIds;
-      this.captureState();
-    }
+    if (!this.editingTeam) return;
+    this.editingTeam.labelIds = assignedIds;
+    this.captureState();
   }
 
   unassignLabel(labelId: string) {
@@ -1055,21 +1060,16 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     this.captureState();
   }
 
-  getAssignedLabels(): DriverLabel[] {
-    return filterLabelsByIds(this.editingTeam?.labelIds, this.allLabels);
-  }
+  getAssignedLabels = (): DriverLabel[] =>
+    filterLabelsByIds(this.editingTeam?.labelIds, this.allLabels);
 
   readonly getContrastColor = getContrastColor;
 
-  getDriverLabels(driver: Driver): DriverLabel[] {
-    return filterLabelsByIds(driver?.labelIds, this.allLabels);
-  }
+  getDriverLabels = (driver: Driver): DriverLabel[] =>
+    filterLabelsByIds(driver?.labelIds, this.allLabels);
 
-  getHelpSteps(): GuideStep[] {
-    return getTeamEditorHelpSteps(this.translationService, this.nav);
-  }
+  getHelpSteps = (): GuideStep[] =>
+    getTeamEditorHelpSteps(this.translationService, this.nav);
 
-  startHelp() {
-    this.helpService.startGuide(this.getHelpSteps());
-  }
+  startHelp = (): void => this.helpService.startGuide(this.getHelpSteps());
 }

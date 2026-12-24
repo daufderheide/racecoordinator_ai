@@ -3042,7 +3042,7 @@ describe("RacedayFormatUtils", () => {
     });
   });
 
-  describe("RC AI lap widgets auto-segments on pause", () => {
+  describe("RC2 lap widgets auto-segments on pause", () => {
     it("should exclude on-pause auto-segments in heat lap widgets when race state is PAUSED", () => {
       ctx.raceState = RaceState.PAUSED;
       hd.reactionTime = 1.0;

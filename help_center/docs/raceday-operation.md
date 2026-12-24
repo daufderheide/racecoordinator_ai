@@ -12,7 +12,7 @@
 During race day, track operations transition through automated states managed by the race director controls, hotkeys, or hardware call buttons:
 
 ### Starting Heats
-- **Staging & Countdown**: When a heat is started, Race Coordinator AI initiates an automated countdown (configured via the race editor's Auto Start or Start Delay options). Audio countdown tones and visual starting lights alert drivers.
+- **Staging & Countdown**: When a heat is started, Race Coordinator 2 initiates an automated countdown (configured via the race editor's Auto Start or Start Delay options). Audio countdown tones and visual starting lights alert drivers.
 - **Green Flag**: Once the countdown reaches zero, track power turns on and the race enters the active `Racing` state.
 - **Reaction Time**: If "Start Behind Sensor" is enabled, each car's first sensor hit records their reaction time off the line rather than a lap count.
 
@@ -67,7 +67,7 @@ When clicking on a clickable lap count cell:
 
 ## Crash and Learn Operations {: #crash-and-learn-operations }
 
-When a race is run with **Crash and Learn (CNL)** enabled, Race Coordinator AI actively tracks driver deslots (crashes), enforces crash limits, applies automated penalties, and manages driver disqualifications in real time.
+When a race is run with **Crash and Learn (CNL)** enabled, Race Coordinator 2 actively tracks driver deslots (crashes), enforces crash limits, applies automated penalties, and manages driver disqualifications in real time.
 
 ### Deslot Detection & Call Buttons
 

@@ -43,7 +43,7 @@ public class AssetDefaultsInitializer {
     }
   }
 
-  /** The RC AI flag styles: file and id key, and the name shown in the asset list. */
+  /** The RC2 flag styles: file and id key, and the name shown in the asset list. */
   private static final String[][] FLAG_STYLES = {
     {"neon", "Neon"}, {"crossed", "Crossed"}, {"panel", "Panel"}
   };
@@ -58,7 +58,7 @@ public class AssetDefaultsInitializer {
     {"green_yellow", "Yellow Green"}
   };
 
-  /** The RC AI fuel gauges: each is an image set with one picture per 10%. */
+  /** The RC2 fuel gauges: each is an image set with one picture per 10%. */
   private static final String[][] FUEL_GAUGE_STYLES = {
     {"dial", "Dial"}, {"tank", "Tank"}, {"ring", "Ring"}
   };
@@ -828,7 +828,7 @@ public class AssetDefaultsInitializer {
     }
   }
 
-  /** The RC AI fuel gauges (Dial, Tank, Ring) as image sets, made from their pictures. */
+  /** The RC2 fuel gauges (Dial, Tank, Ring) as image sets, made from their pictures. */
   private void backfillFuelGaugeStyles() {
     for (String[] style : FUEL_GAUGE_STYLES) {
       String setId = fuelStyleSetId(style[0]);

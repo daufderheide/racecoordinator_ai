@@ -1232,8 +1232,8 @@ app-raceday-absolute-widget:has(.custom-select-container.open),
   color: #fff;
 }
 
-/* RaceCoordinator AI Branding */
-.rc-ai-branding {
+/* RaceCoordinator 2 Branding */
+.rc2-branding {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
@@ -1259,9 +1259,9 @@ app-raceday-absolute-widget:has(.custom-select-container.open),
   transition: none;
 }
 
-.rc-ai-branding:hover,
-.rc-ai-branding:focus,
-.rc-ai-branding:active {
+.rc2-branding:hover,
+.rc2-branding:focus,
+.rc2-branding:active {
   cursor: pointer;
   outline: none;
   border: none;

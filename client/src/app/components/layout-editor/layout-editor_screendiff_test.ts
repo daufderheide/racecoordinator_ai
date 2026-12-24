@@ -82,7 +82,7 @@ test.describe("Layout Editor Visuals", () => {
     await TestSetupHelper.waitForLocalization(
       page,
       "en",
-      page.goto("/layout-editor?id=practice_ui_layout_rc_ai"),
+      page.goto("/layout-editor?id=practice_ui_layout_rc2"),
     );
     const container = page.locator(".layout-editor-content");
     await container.waitFor({ state: "visible" });
@@ -108,7 +108,7 @@ test.describe("Layout Editor Visuals", () => {
     await TestSetupHelper.waitForLocalization(
       page,
       "en",
-      page.goto("/layout-editor?id=driver_station_ui_layout_rc_ai"),
+      page.goto("/layout-editor?id=driver_station_ui_layout_rc2"),
     );
     const container = page.locator(".layout-editor-content");
     await container.waitFor({ state: "visible" });

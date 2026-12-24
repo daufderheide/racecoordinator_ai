@@ -33,7 +33,7 @@ export class RacedayUpdateCoordinator {
   public updateErrorType: "check" | "install" | null = null;
   public updateErrorCode: string | null = null;
 
-  public readonly PENDING_UPDATE_KEY = "rcai_pending_update";
+  public readonly PENDING_UPDATE_KEY = "rc2_pending_update";
 
   public reloadApp: () => void = () => {
     if (typeof window !== "undefined" && window.location) {

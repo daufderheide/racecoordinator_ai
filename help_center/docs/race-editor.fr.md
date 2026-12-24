@@ -81,16 +81,16 @@ L'accordéon Paramètres généraux contrôle la présentation, les filtres de t
 
 En slot racing, les voitures sont propulsées par la tension électrique fournie par des rails conducteurs insérés dans la piste. Lorsque l'alimentation de la piste est coupée (lors d'une interruption sous drapeau jaune, à la fin d'une manche ou à la conclusion de la course), les voitures ne s'immobilisent pas instantanément à vitesse zéro. En raison de l'inertie mécanique, de la masse, des aimants du moteur et de la friction, les voitures continuent de rouler vers l'avant sur leur élan résiduel après la coupure de courant.
 
-Dans Race Coordinator AI et dans le jargon du slot racing, ce roulement en roue libre sans alimentation électrique est appelé **« dérive »** ou **« drift »**.
+Dans Race Coordinator 2 et dans le jargon du slot racing, ce roulement en roue libre sans alimentation électrique est appelé **« dérive »** ou **« drift »**.
 
 !!! note "Définition de la Dérive en Slot Racing"
     En slot racing, le terme « drift » ou « dérive » ne désigne **pas** un dérapage latéral, une glissade en virage ou des cascades. Il désigne exclusivement le roulement en roue libre vers l'avant d'une voiture sur son élan résiduel après coupure du courant de piste.
 
-Lorsqu'une voiture s'approche de la ligne de départ/arrivée ou du portique de détection juste au moment où le courant est coupé, son élan peut la faire franchir le capteur avant l'arrêt complet. Race Coordinator AI intègre un chronométrage matériel de haute précision et des règles de course dédiées pour gérer ces situations de façon rigoureusement équitable.
+Lorsqu'une voiture s'approche de la ligne de départ/arrivée ou du portique de détection juste au moment où le courant est coupé, son élan peut la faire franchir le capteur avant l'arrêt complet. Race Coordinator 2 intègre un chronométrage matériel de haute précision et des règles de course dédiées pour gérer ces situations de façon rigoureusement équitable.
 
 #### La Distinction Fondamentale : « Tour de Dérive » vs « Tour avec Dérive »
 
-Une distinction essentielle existe dans Race Coordinator AI entre un **Tour de Dérive** (`isDrift = true`) et un **Tour avec Dérive** (`driftInvolved = true`) :
+Une distinction essentielle existe dans Race Coordinator 2 entre un **Tour de Dérive** (`isDrift = true`) et un **Tour avec Dérive** (`driftInvolved = true`) :
 
 ##### 1. Un « Tour de Dérive » (`isDrift = true`)
 Un **Tour de Dérive** est un tour physiquement enregistré et comptabilisé lorsqu'une voiture franchit la ligne d'arrivée ou le capteur de détection **ALORS QUE l'alimentation de la piste est COUPÉE** (précisément pendant les états `Paused` / drapeau jaune, `HeatOver` ou `RaceOver`), dans la limite de la fenêtre de **Temps de dérive** configurée.
@@ -113,7 +113,7 @@ Un **Tour avec Dérive** est un tour franchi et enregistré dans des **condition
 
 #### Les Deux Options de Configuration de Course
 
-Dans l'accordéon **Paramètres généraux**, Race Coordinator AI propose deux paramètres dédiés au contrôle de la dérive et à l'éligibilité aux records :
+Dans l'accordéon **Paramètres généraux**, Race Coordinator 2 propose deux paramètres dédiés au contrôle de la dérive et à l'éligibilité aux records :
 
 ```
 +---------------------------------------------------------------------------------+
@@ -199,10 +199,10 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 L'accordéon Options de manche configure le rythme automatisé, les cycles et la séquence des manches :
 
 - **Délai d'avancement automatique (s)** : Secondes d'attente après la fin d'une manche avant de passer automatiquement à la suivante.
-- **Délai d'échauffement avant avancement (s)** : Intervalle d'attente avant l'avancement automatique.
+- **Temps de refroidissement d'avancement (s)** (`auto_advance_warmup_time`) : Période sous tension à la **fin de l'avancement automatique**, juste avant de passer à la manche suivante.
 - **Délai de départ automatique (s)** : Compte à rebours avant de démarrer automatiquement la manche suivante.
-- **Délai d'échauffement avant départ (s)** : Durée d'échauffement avant le début du compte à rebours automatique.
-- **Compter les tours pendant l'échauffement/refroidissement** (`allow_warmup_lap_counting`) : Contrôle si les tours sont enregistrés pendant l'échauffement/refroidissement (activé par défaut). Lorsqu'il est activé, les tours mettent uniquement à jour l'affichage de la manche et ne modifient pas le classement général ni les records de la course. Lorsqu'il est désactivé, aucun tour n'est enregistré pendant cette période.
+- **Temps d'échauffement de départ (s)** (`auto_start_warmup_time`) : Période sous tension au **début du départ automatique**, avant que l'alimentation ne se coupe pour le décompte de départ.
+- **Compter les tours pendant l'échauffement/refroidissement** (`allow_warmup_lap_counting`) : Contrôle l'enregistrement des tours (activé par défaut). Lorsqu'il est activé, les tours mettent uniquement à jour l'affichage en direct et ne comptent jamais dans le score de manche, le classement général ou les records. Lorsqu'il est désactivé, aucun tour n'est enregistré pendant cette période.
 - **Passages de manche** : Nombre de fois où chaque pilote effectue la rotation complète des manches (`1` ou plus).
 - **Passages infinis** : Désactivé par défaut pour les courses normales et activé pour la course Practice d'usine. Lorsqu'il est activé, les manches se répètent cycle après cycle pour toute configuration de course jusqu'à ce que vous arrêtiez la course.
 - **Manches inversées** : Inverse l'ordre prévu des manches pour concourir dans l'ordre inverse.
@@ -211,6 +211,15 @@ L'accordéon Options de manche configure le rythme automatisé, les cycles et la
     - **Activé** : Ouvre automatiquement l'écran de modification en mode Choix de voie dès qu'une sélection de voie est requise (au début de la course pour les courses standards et les courses par groupes sans étapes, et au début de chaque étape/groupe pour les courses par étapes). Pour les courses par groupes sans étapes, tous les groupes effectuent leurs choix au début de la course grâce aux onglets de groupe (qui indiquent les groupes terminés ou à choisir), évitant ainsi de rouvrir l'écran avant la première manche des groupes suivants. Les pilotes sélectionnent leur voie de départ (ou position d'attente) selon leur ordre de qualification, et toutes les séries de cette manche sont générées à partir de leurs choix.
     - **Désactivé** (Par défaut) : Les séries se déroulent selon la rotation normale sans ouvrir l'écran de Choix de voie.
     - **Interaction avec le compte à rebours de démarrage automatique** : Lorsqu'activé, le décompte de démarrage automatique continue normalement pendant que l'écran est ouvert. S'il expire pendant que l'écran est ouvert, le départ automatique n'est pas déclenché ; après la fermeture de l'écran, le lancement se fait manuellement.
+
+### Temps d'échauffement et de refroidissement {: #warmup-cooldown-timing }
+
+Pendant l'**échauffement (Warmup)** et le **refroidissement (Cooldown)**, **l'alimentation de la piste reste activée** afin que les pilotes puissent s'entraîner sur la piste sans impacter leur score de manche, le classement ou les records :
+
+- Le **temps de refroidissement** intervient à la **fin de l'avancement automatique** (juste avant le passage à la manche suivante).
+- Le **temps d'échauffement** intervient au **début du départ automatique** (juste après le passage, avant la coupure de courant du décompte de départ).
+- **Séance d'essai continue :** Enchaînés l'un après l'autre, ils forment une **période continue avec piste alimentée** pour permettre aux pilotes de s'entraîner sans affecter les points de la manche.
+
 ---
 
 ## Règles de pointage {: #scoring-rules }
@@ -225,7 +234,7 @@ L'accordéon Options de manche configure le rythme automatisé, les cycles et la
 
 ### Courses en Échelle (Step-Up)
 
-Lorsque l'option **Progression (Step-Up)** est configurée avec un entier positif ($S > 0$), Race Coordinator AI réorganise les manches et les classements en échelle progressive :
+Lorsque l'option **Progression (Step-Up)** est configurée avec un entier positif ($S > 0$), Race Coordinator 2 réorganise les manches et les classements en échelle progressive :
 
 - **Échelons de l'échelle** : Les pilotes sont placés dans des échelons progressifs selon leur tête de série. Les pilotes les moins bien classés courent dans l'Échelon 1 (l'échelon inférieur).
 - **Répartition des pilotes** :
@@ -242,7 +251,7 @@ Lorsque l'option **Progression (Step-Up)** est configurée avec un entier positi
 
 Le paramètre **Autoriser l'arrivée** définit le comportement des véhicules lorsqu'une manche atteint sa condition d'achèvement principale : soit lorsque le leader complète le nombre de tours prévu (dans une course **au nombre de tours**), soit lorsque le chronomètre atteint zéro (dans une course **au temps**).
 
-Dans le monde du slot racing, les règlements et clubs traitent la fin de manche de diverses façons. Certains coupent l'alimentation de piste immédiatement et laissent les voitures sur place. D'autres autorisent les poursuivants à terminer leur tour en cours, ou attribuent des fractions de tour selon des secteurs/segments balisés sur la piste (ex. courses commerciales de segment). Race Coordinator AI prend en charge cinq modes distincts d'**Autoriser l'arrivée**, dont deux modes avancés qui **calculent automatiquement les fractions de segment sans inspection manuelle de la piste** :
+Dans le monde du slot racing, les règlements et clubs traitent la fin de manche de diverses façons. Certains coupent l'alimentation de piste immédiatement et laissent les voitures sur place. D'autres autorisent les poursuivants à terminer leur tour en cours, ou attribuent des fractions de tour selon des secteurs/segments balisés sur la piste (ex. courses commerciales de segment). Race Coordinator 2 prend en charge cinq modes distincts d'**Autoriser l'arrivée**, dont deux modes avancés qui **calculent automatiquement les fractions de segment sans inspection manuelle de la piste** :
 
 ```
 +---------------------------------------------------------------------------------+
@@ -287,7 +296,7 @@ Dans le monde du slot racing, les règlements et clubs traitent la fin de manche
 
 ##### 5. Autoriser l'arrivée (tour unique) (segments automatiques) (`SingleLapAutoSegments`)
 - **Principe fondamental** : La combinaison idéale ! Élimine le besoin de parcourir la piste à pied tout en permettant aux voitures de regagner la ligne d'arrivée sous tension électrique en toute sécurité :
-  1. Dès que la condition de fin intervient (temps écoulé ou victoire du leader), Race Coordinator AI **fige et capture le temps partiel exact** de chaque pilote actif en piste.
+  1. Dès que la condition de fin intervient (temps écoulé ou victoire du leader), Race Coordinator 2 **fige et capture le temps partiel exact** de chaque pilote actif en piste.
   2. L'alimentation générale **demeure ACTIVE (ON)**.
   3. Les pilotes continuent de rouler sous tension pour effectuer **un dernier tour d'arrivée et de décélération** jusqu'à la ligne de départ/arrivée.
   4. Lorsque chaque pilote franchit le capteur d'arrivée :
@@ -310,7 +319,7 @@ Dans les compétitions avec classement au segment, le score d'un pilote comprend
 
 ##### Formule mathématique
 
-Race Coordinator AI effectue le calcul côté serveur :
+Race Coordinator 2 effectue le calcul côté serveur :
 
 $$\text{Auto-Calculated Laps} = \frac{\text{Temps partiel}}{\text{Temps de tour médian}}$$
 
@@ -322,7 +331,7 @@ Avec :
 
 ##### Pourquoi le tour médian ? (Protection contre les anomalies)
 
-Race Coordinator AI privilégie la **médiane** plutôt que la moyenne ou le tour le plus rapide :
+Race Coordinator 2 privilégie la **médiane** plutôt que la moyenne ou le tour le plus rapide :
 - **Insensible aux sorties de piste et arrêts** : Un déraillement de 15 secondes fausserait la moyenne et sous-estimerait la distance parcourue.
 - **Insensible aux tours exceptionnels** : Le *meilleur* tour représente un record ponctuel non représentatif du rythme continu.
 - **Véritable allure de référence** : La médiane reflète fidèlement l'allure habituelle du pilote sur cette voie, offrant une excellente estimation de la position physique de la voiture sur le tracé.
@@ -390,25 +399,26 @@ L'accordéon Attribution des points configure le classement général basé sur 
 
 ---
 
-## Groupes et étapes {: #groups-and-stages }
+## Groupes {: #groups-and-stages }
 
-L'accordéon Groupes et étapes sépare les pilotes en groupes distincts qui ne s'affrontent pas directement sur la piste :
+La section **Groupes** répartit les pilotes en groupes distincts (par exemple par niveau ou en séries A/B). Chaque groupe dispute ses propres manches de manière autonome selon la rotation configurée, sans affronter directement sur la piste les pilotes des autres groupes :
 
-- **Séparation des groupes** : Les pilotes sont organisés en groupes isolés et disputent leurs manches de manière autonome selon la rotation configurée.
+- **Activer les groupes** : Active ou désactive la répartition en groupes pour la course.
 - **Groupes maximaux** : Définit le nombre maximal de groupes autorisés pour la course.
-- **Équilibrer les groupes** : Répartit automatiquement le nombre de pilotes de façon équitable entre tous les groupes.
+- **Min. Avancement** : Place automatiquement les meilleurs pilotes de chaque groupe au sommet du classement général.
+- **Équilibrer les Têtes de Série** : Répartit automatiquement les pilotes classés de façon équitable entre tous les groupes.
 - **Autoriser les voies vides** : Permet aux manches de se dérouler avec des voies libres lorsque les groupes ne correspondent pas exactement au nombre de voies.
 - **Forcer un multiple du maximum** : Assure que le total des manches se déroule en multiples de la capacité maximale du groupe.
-- **Alterner les manches de groupe** : Alterne les manches entre différents groupes au lieu de terminer entièrement un groupe avant d'entamer le suivant.
-- **Qualifiés minimum** : Place automatiquement les meilleurs pilotes de chaque groupe au sommet du classement général.
+- **Entrelacer les Heats de Groupe** : Alterne les manches entre différents groupes au lieu de terminer entièrement un groupe avant d'entamer le suivant.
 - **Noms des groupes** : Attribue des noms personnalisés à chaque groupe (ex. Pro, Semi-Pro, Groupe A/B/C).
+
 ---
 
 ## Méthodes de départ {: #start-methods }
 
 Activez **Neutralisation en piste** pour lancer une neutralisation avec le bouton principal, un bouton de voie, le widget Track Call ou la barre d’espace. Le chronomètre et le comptage des tours continuent. Utilisez le bouton principal, le widget ou la barre d’espace pour revenir au vert. Choisissez **Pause** dans le menu Contrôle de course pour couper l’alimentation. La piste reste alimentée pendant la neutralisation, les pilotes ralentissent d’eux-mêmes.
 
-À la fin de la neutralisation, RC AI fait d'abord un compte à rebours jusqu'au vert. Le bandeau affiche les secondes restantes, les drapeaux jaunes restent et la manche continue. Réglez la durée dans **Compte à rebours avant le vert (s)** ; avec `0`, on repasse directement au vert. Un appel de piste pendant le compte à rebours maintient la neutralisation.
+À la fin de la neutralisation, RC2 fait d'abord un compte à rebours jusqu'au vert. Le bandeau affiche les secondes restantes, les drapeaux jaunes restent et la manche continue. Réglez la durée dans **Compte à rebours avant le vert (s)** ; avec `0`, on repasse directement au vert. Un appel de piste pendant le compte à rebours maintient la neutralisation.
 
 L'accordéon Méthodes de départ configure le début des manches, le positionnement sur la piste et les pénalités de départ :
 
@@ -467,7 +477,7 @@ Le carburant analogique simule la consommation **au tour**. Les pistes analogiqu
 
 #### Arrêts aux stands et temps de course en analogique
 
-Pour éviter que le temps d'arrêt aux stands ne soit assimilé à un tour anormalement lent (ce qui réduirait indûment la consommation calculée), Race Coordinator AI enregistre le **temps de ravitaillement accumulé**. Le temps passé à l'arrêt aux stands est soustrait de la durée totale du tour avant de calculer le carburant consommé :
+Pour éviter que le temps d'arrêt aux stands ne soit assimilé à un tour anormalement lent (ce qui réduirait indûment la consommation calculée), Race Coordinator 2 enregistre le **temps de ravitaillement accumulé**. Le temps passé à l'arrêt aux stands est soustrait de la durée totale du tour avant de calculer le carburant consommé :
 
 $$\text{Temps de course} = \text{Temps au tour} - \text{Temps de ravitaillement accumulé}$$
 

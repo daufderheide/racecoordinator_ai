@@ -1,6 +1,6 @@
 # Acciones de la Barra de Herramientas
 
-La **Barra de Herramientas del Editor** proporciona controles estandarizados y unificados en todas las pantallas de edición de Race Coordinator AI, incluidos los editores de Pilotos, Equipos, Pistas, Carreras, Diseños, Temas y Bases de Datos.
+La **Barra de Herramientas del Editor** proporciona controles estandarizados y unificados en todas las pantallas de edición de Race Coordinator 2, incluidos los editores de Pilotos, Equipos, Pistas, Carreras, Diseños, Temas y Bases de Datos.
 
 ## Resumen {: #overview }
 
@@ -59,7 +59,7 @@ A continuación se detalla cada icono de acción disponible en la barra de herra
 
 ### Restaurar Valores de Fábrica {: #reset }
 - **Icono**: `restart_alt` (flecha de reinicio)
-- **Descripción**: Restaura la base de datos o ajustes a su estado original de fábrica.
+- **Descripción**: Disponible en la barra de herramientas del **Gestor de Bases de Datos** (`Administrar → Bases de datos`), **no** en Informar de un error. Restaura las carreras, pistas, pilotos, diseños y recursos predeterminados de fábrica en la base activa. También puede usar **Añadir** (`+`) en el Gestor de Bases de Datos para crear una base nueva con los valores de fábrica sin borrar sus datos actuales.
 
 ### Limpiar Diseño {: #clear }
 - **Icono**: `delete_sweep` (escoba)
@@ -89,3 +89,7 @@ A continuación se detalla cada icono de acción disponible en la barra de herra
 - **Icono**: `lightbulb` (bombilla)
 - **Descripción**: Inicia un recorrido interactivo paso a paso por las secciones de la página.
 
+
+### Asistente de IA {: #assistant }
+- **Icono**: `smart_toy` (robot)
+- **Descripción**: Abre el panel del Asistente de IA para hacer preguntas, localizar ajustes o revisar cambios propuestos en los editores de Carrera y Pista.

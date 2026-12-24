@@ -43,7 +43,7 @@ test("POST /api/report stores screenshots and logs in R2 and creates a GitHub is
     return new Response(
       JSON.stringify({
         number: 142,
-        html_url: "https://github.com/daufderheide/racecoordinator_ai/issues/142",
+        html_url: "https://github.com/daufderheide/racecoordinator2/issues/142",
       }),
       { status: 201, headers: { "Content-Type": "application/json" } },
     );
@@ -75,7 +75,7 @@ test("POST /api/report stores screenshots and logs in R2 and creates a GitHub is
     const res = await worker.fetch(req, {
       GITHUB_TOKEN: "ghp_test_token",
       GITHUB_OWNER: "daufderheide",
-      GITHUB_REPO: "racecoordinator_ai",
+      GITHUB_REPO: "racecoordinator2",
       ATTACHMENTS: r2,
       RATE_LIMIT: kv,
     });
@@ -86,13 +86,13 @@ test("POST /api/report stores screenshots and logs in R2 and creates a GitHub is
     assert.equal(json.issueNumber, 142);
     assert.equal(
       json.issueUrl,
-      "https://github.com/daufderheide/racecoordinator_ai/issues/142",
+      "https://github.com/daufderheide/racecoordinator2/issues/142",
     );
     assert.ok(json.reportId);
 
     assert.equal(
       capturedFetch.url,
-      "https://api.github.com/repos/daufderheide/racecoordinator_ai/issues",
+      "https://api.github.com/repos/daufderheide/racecoordinator2/issues",
     );
     const sentIssue = JSON.parse(capturedFetch.init.body);
     assert.equal(sentIssue.title, "[Track Editor] -- Cannot save lane colors");
@@ -131,7 +131,7 @@ test("POST /api/report omits logs when user opts out", async () => {
     return new Response(
       JSON.stringify({
         number: 143,
-        html_url: "https://github.com/daufderheide/racecoordinator_ai/issues/143",
+        html_url: "https://github.com/daufderheide/racecoordinator2/issues/143",
       }),
       { status: 201 },
     );
@@ -283,7 +283,7 @@ test("POST /api/report includes Reported by @username when provided", async () =
   globalThis.fetch = async (_url, init) => {
     sentIssue = JSON.parse(init.body);
     return new Response(
-      JSON.stringify({ number: 200, html_url: "https://github.com/daufderheide/racecoordinator_ai/issues/200" }),
+      JSON.stringify({ number: 200, html_url: "https://github.com/daufderheide/racecoordinator2/issues/200" }),
       { status: 201 },
     );
   };

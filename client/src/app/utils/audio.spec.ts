@@ -1627,9 +1627,9 @@ describe("playSound Utility", () => {
       expect(isGlobalAudioUnlocked()).toBeFalse();
     });
 
-    it("should unlock audio, prime speech synthesis, and dispatch rcai-audio-unlocked event", () => {
+    it("should unlock audio, prime speech synthesis, and dispatch rc2-audio-unlocked event", () => {
       const eventSpy = jasmine.createSpy("audioUnlockedEvent");
-      window.addEventListener("rcai-audio-unlocked", eventSpy);
+      window.addEventListener("rc2-audio-unlocked", eventSpy);
 
       unlockGlobalAudio();
 
@@ -1637,7 +1637,7 @@ describe("playSound Utility", () => {
       expect(mockSpeechSynthesis.speak).toHaveBeenCalled();
       expect(eventSpy).toHaveBeenCalled();
 
-      window.removeEventListener("rcai-audio-unlocked", eventSpy);
+      window.removeEventListener("rc2-audio-unlocked", eventSpy);
     });
 
     it("should configure navigator.audioSession type to playback if supported", () => {

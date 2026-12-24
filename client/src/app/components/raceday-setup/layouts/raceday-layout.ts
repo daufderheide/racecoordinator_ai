@@ -19,7 +19,7 @@ import { LiveDriverRating } from "@app/services/elo-rankings.service";
 import { PredictionSnapshot } from "@app/services/race-prediction.service";
 import { TranslationService } from "@app/services/translation.service";
 
-/** Lane colours when a track has none set (neon, in the RC AI style). */
+/** Lane colours when a track has none set (neon, in the RC2 style). */
 const FALLBACK_LANE_COLORS = [
   "#ff3b5c",
   "#e2e8f0",

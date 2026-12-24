@@ -1,6 +1,6 @@
 # Symbolleisten-Aktionen
 
-Die **Editor-Symbolleiste** bietet eine einheitliche und standardisierte Steuerung für alle Verwaltungsmasken in Race Coordinator AI, einschließlich der Editoren für Fahrer, Teams, Strecken, Rennen, Layouts, Themes und Datenbanken.
+Die **Editor-Symbolleiste** bietet eine einheitliche und standardisierte Steuerung für alle Verwaltungsmasken in Race Coordinator 2, einschließlich der Editoren für Fahrer, Teams, Strecken, Rennen, Layouts, Themes und Datenbanken.
 
 ## Übersicht {: #overview }
 
@@ -59,7 +59,7 @@ Nachfolgend finden Sie eine vollständige Übersicht aller Aktionen der Symbolle
 
 ### Werkseinstellungen wiederherstellen {: #reset }
 - **Symbol**: `restart_alt` (Reset-Pfeil)
-- **Beschreibung**: Setzt die aktuelle Datenbank oder Konfiguration auf die Werkseinstellungen zurück.
+- **Beschreibung**: Befindet sich in der Symbolleiste des **Datenbank-Managers** (`Verwalten → Datenbanken`), **nicht** unter „Fehler melden“. Setzt die aktive Datenbank zurück und stellt die Standardrennen, Strecken, Fahrer, Layouts und Assets wieder her. Um vorhandene Daten zu behalten, erstellen Sie über **Hinzufügen** (`+`) im Datenbank-Manager eine neue Datenbank mit Werkseinstellungen.
 
 ### Layout leeren {: #clear }
 - **Symbol**: `delete_sweep` (Besen)
@@ -89,3 +89,7 @@ Nachfolgend finden Sie eine vollständige Übersicht aller Aktionen der Symbolle
 - **Symbol**: `lightbulb` (Glühbirne)
 - **Beschreibung**: Startet eine interaktive Schritt-für-Schritt-Führung durch die aktuelle Seite.
 
+
+### KI-Assistent {: #assistant }
+- **Symbol**: `smart_toy` (Roboter)
+- **Beschreibung**: Öffnet den integrierten KI-Assistenten, um Fragen zu stellen, Einstellungen zu finden oder Konfigurationsvorschläge im Renn- und Bahn-Editor zu prüfen.

@@ -1,10 +1,10 @@
 # Configurazione Giorno di Gara
 
-La schermata di **Configurazione Giorno di Gara** è il centro di partenza di tutte le competizioni in Race Coordinator AI. Da qui configuri i piloti, scegli formati di gara e stagioni, verifichi le rotazioni e avvii gare ufficiali o dimostrative.
+La schermata **Configurazione Giorno di Gara** è il punto di partenza per ogni competizione in Race Coordinator 2. Da qui gestisci i piloti partecipanti, scegli gare singole o eventi multi-gara e stagioni, carichi o recuperi gare salvate, gestisci aggiornamenti o connessione al server e avvii gare ufficiali o demo.
 
 ## Panoramica {: #overview }
 
-L'interfaccia è suddivisa in due aree di lavoro principali:
+La schermata è divisa in tre zone:
 
 - **Gruppo Piloti (Pannello Sinistro)**: Diviso in **Piloti Disponibili** (i piloti pronti a gareggiare) e **Piloti in Gara** (i partecipanti attivi con il loro ordine di partenza).
 - **Configurazione e Controlli (Pannello Destro)**: Schede Avvio Rapido per gare recenti, selettori di gara e stagione, riepiloghi in tempo reale e pulsanti di avvio.
@@ -12,28 +12,24 @@ L'interfaccia è suddivisa in due aree di lavoro principali:
 
 ## Piloti Disponibili {: #available-drivers }
 
-La sezione **Piloti Disponibili** elenca tutti i piloti e i team del database disponibili per correre:
-
-- **Aggiungere Piloti**: Trascina un pilota nella lista di gara oppure fai doppio clic sul nome per inserirlo in fondo alla lista.
-- **Ricerca e Filtri**: Filtra i piloti in tempo reale per nome o soprannome. Usa le frecce e premi Invio per aggiungere.
-- **Filtri Etichette**: Filtra i partecipanti in base a etichette colorate personalizzate.
-- **Gestione Piloti e Team**: Clicca sui pulsanti **Team** o **Piloti** per aprire i relativi gestori. Puoi anche fare **Cmd/Ctrl+Clic** su un pilota o team (oppure premere **Cmd/Ctrl+E** quando è selezionato) per aprirlo direttamente in modalità modifica.
-- **Convalida Formazione**: I piloti selezionati non possono essere duplicati. Se un team partecipa, i suoi membri individuali vengono nascosti dall'elenco disponibili.
+- **Aggiungere Piloti**: Trascina un pilota o team in **Piloti in Gara**, oppure fai doppio clic per aggiungerlo in fondo alla lista.
+- **Ricerca e Scorciatoie**: Filtra in tempo reale per nome o soprannome. Usa **Freccia Su/Giù** per scorrere, **Invio** per aggiungere il pilota evidenziato, **Maiusc+Invio** (o **Ctrl+Invio**) per aggiungere **tutti** i risultati filtrati, oppure **Esc** per azzerare la ricerca.
+- **Filtri Etichette**: Filtra tramite menu multi-selezione per etichette colorate. Con più etichette selezionate, il pulsante **Tutte / Qualsiasi** commuta la logica di filtro (e il tasto cancella reimposta).
+- **Gestione Piloti e Team**: I pulsanti **Team** e **Piloti** mostrano i conteggi totali del database e aprono i gestori dedicati. Usa **Cmd/Ctrl+Clic** (o **Cmd/Ctrl+E** su un elemento selezionato) per modificarlo subito.
+- **Convalida Formazione**: I piloti non possono essere aggiunti due volte. Se gareggia un **team**, i suoi componenti individuali vengono nascosti tra i disponibili (e viceversa).
 
 ## Piloti in Gara {: #racing-drivers }
 
-La sezione **Piloti in Gara** mostra i partecipanti scelti per la sessione:
-
-- **Ordine di Partenza (Seeding)**: L'ordine nella lista stabilisce le posizioni di partenza nelle rotazioni. Trascina i piloti per riordinarli.
-- **Rimuovere Piloti**: Fai doppio clic su un pilota o trascinalo fuori dalla lista per rimuoverlo dalla gara.
+- **Ordine di Partenza (Seeding)**: L'ordine dall'alto in basso stabilisce la partenza nelle batterie. Trascina le righe per riordinare.
+- **Rimuovere Piloti**: Fai doppio clic su un partecipante o trascinalo verso **Piloti Disponibili**.
 - **Barra delle Azioni**:
-    - **Visualizza Formazione Completa**: Apre l'elenco completo del database.
-    - **Aggiungi Tutti (+)**: Inserisce tutti i piloti disponibili con un solo clic.
-    - **Rimuovi Tutti (-)**: Svuota l'elenco di gara.
-    - **Mescola (Shuffle)**: Assegna casualmente le posizioni di partenza.
-    - **Ordina per classifica**: ordina i piloti per punteggio ELO, dal più alto, così il pilota meglio classificato parte per primo. Piloti e squadre senza punteggio vanno in fondo, nell'ordine attuale. Contano solo le gare reali, mai le gare demo. Il pulsante resta disattivato finché non ci sono punteggi e almeno due partecipanti.
-- **Cerca Piloti in Gara**: Cerca i partecipanti, premi **Invio** per rimuoverli oppure usa **Cmd/Ctrl+Clic** (o **Cmd/Ctrl+E** su un elemento selezionato) per modificarli direttamente.
-- **Slotcar**: quando il [database delle slotcar](car-editor.md) contiene auto, ogni partecipante mostra un'icona auto: cliccala per scegliere la sua auto (una squadra può avere un'auto o una per pilota). La scelta viene ricordata per la volta successiva. Con **Le auto restano nella loro corsia** attivo, scegli invece un'auto per corsia. Vedi [Auto slot in gara](car-editor.md#car-in-race) e [Le auto restano nella loro corsia](car-editor.md#cars-in-lanes).
+    - **Visualizza Formazione Completa (`visibility`)**: Apre il riepilogo della griglia selezionata.
+    - **Aggiungi Tutti (`+`)**: Aggiunge tutti i piloti/team disponibili compatibili.
+    - **Rimuovi Tutti (`-`)**: Svuota la formazione di gara.
+    - **Mescola (`shuffle`)**: Mescola casualmente l'ordine di partenza.
+    - **Ordina per classifica (`leaderboard`)**: Ordina per **punteggio ELO** decrescente (non classificati in fondo). Contano solo gare reali, mai demo; attivo con almeno due partecipanti valutati.
+- **Ricerca ed Etichette in Gara**: Filtra i piloti in gara per nome o etichette (**Tutte / Qualsiasi**). Premi **Invio** per rimuovere l'elemento attivo, **Maiusc+Invio** per rimuovere tutti i filtrati, **Esc** per azzerare, o **Cmd/Ctrl+Clic** / **Cmd/Ctrl+E** per modificare.
+- **Slotcar e Auto per Corsia**: Con il [database slotcar](car-editor.md), ogni iscritto mostra un pulsante auto (`directions_car`) per scegliere la vettura (o una per membro del team). Con **Le auto restano nella loro corsia** attivo, una barra inferiore permette di assegnare un'auto per corsia. Vedi [Auto slot in gara](car-editor.md#car-in-race) e [Le auto restano nella loro corsia](car-editor.md#cars-in-lanes).
 
 ## Selezione Gara e Stagione {: #race-and-season-selection }
 
@@ -48,15 +44,26 @@ Consente di scegliere il formato di gara da disputare:
 
 ## Gare ad Avvio Rapido {: #quick-start-races }
 
-Sopra il selettore gara, due schede ad **Avvio Rapido** mostrano le configurazioni utilizzate più di recente per un accesso istantaneo.
+Sopra il selettore gare, due schede **Avvio Rapido** offrono l'accesso immediato ai due formati utilizzati più di recente.
 
 ## Avviare una Gara {: #starting-a-race }
 
-Quando la formazione e il formato sono pronti, usa i pulsanti in basso a destra:
+- **Avvia Gara**: Avvia la competizione ufficiale con hardware di rilevamento attivo (Arduino, Trackmate, Phidget o DS).
+- **Gara Demo**: Simula una gara senza sensori fisici (configurabile in **Opzioni → Configurazione Demo**).
+- **Rientra / Termina Gara**: Se una gara è già in corso sul server, sostituiscono Avvia e Demo (con conferma per terminare).
 
-- **Avvia Gara**: Inizia l'evento ufficiale con l'hardware di rilevamento attivo (ad es. Arduino, Phidget, Trakmate).
-- **Gara Demo**: Avvia una gara simulata senza sensori per collaudare grafica e suoni.
-- **Rientra / Termina Gara**: Durante una gara in corso, consente di tornare alla schermata di gara o terminare la sessione.
+## Gare Salvate, Salvataggio Automatico e Storico {: #saved-races }
+
+- **Ripristino Automatico**: Dopo un'interruzione imprevista durante una gara, all'avvio viene chiesto se caricare il **salvataggio automatico** (eliminato al termine regolare).
+- **Carica Gara (`File → Carica Gara`)**: Elenca i file salvati con badge **Demo** e **Corrotto**, consentendo **Rinomina** (`edit`), **Elimina** (`delete`) e **Carica**.
+- **Storico Gare (`File → Storico Gare`)**: Consulta i risultati delle gare concluse.
+- **Esporta / Importa Impostazioni (`File`)**: Salva o ripristina le preferenze client in `racecoordinator_settings.json`.
+
+## Aggiornamenti, Connessione Server e Accesso {: #updates-and-connection }
+
+- **Schermata Iniziale e Disconnessione**: Mostra versioni client/server, indirizzo e il pulsante **Server** in attesa o perdita di connessione.
+- **Server e Password Direttore (`Opzioni → Server`)**: Imposta IP/Porta o inserisci la **Password Direttore** quando l'autenticazione server è attiva.
+- **Aggiornamenti e Canali (`Opzioni → Controlla aggiornamenti`)**: Passa tra **Alpha**, **Beta** e **Ufficiale** o verifica manualmente. Il banner in alto offre **Installa ora**, **Più tardi**, **Salta versione**, barra avanzamento con **Riprova/Annulla** e conferma downgrade.
 
 ## Barra dei Menu {: #menu-bar }
 
@@ -64,6 +71,6 @@ La barra dei menu superiore raggruppa tutto in base a ciò che vuoi fare. La sch
 
 - **Home**: Riprendi una gara salvata, apri la Cronologia gare o Esplora ELO, oppure esci dall'applicazione.
 - **Preparazione gara**: Tutto ciò che serve per una gara: Piloti, Squadre, Auto slot, Piste, Gara, Eventi e Stagioni, oltre a Configura gara demo.
-- **Personalizzazione**: L'aspetto di Race Coordinator: l'Editor dei layout, l'Editor dei temi, Personalizza UI e la libreria degli Asset.
+- **Personalizzazione**: L'aspetto di Race Coordinator 2: l'Editor dei layout, l'Editor dei temi, Personalizza UI e la libreria degli Asset.
 - **Impostazioni**: Lingua, Server, Database, aggiornamenti software, Esporta impostazioni e Importa impostazioni (un backup delle impostazioni in JSON) e i Livelli di log di client e server.
 - **Aiuto**: Apri il Centro assistenza o la finestra Informazioni.

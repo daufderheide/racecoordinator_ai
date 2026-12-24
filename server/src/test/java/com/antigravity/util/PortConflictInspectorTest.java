@@ -278,7 +278,7 @@ public class PortConflictInspectorTest {
   }
 
   @Test
-  public void testInspectWindows_RaceCoordinatorAiServerDetected() {
+  public void testInspectWindows_RaceCoordinator2ServerDetected() {
     PortConflictInspector.setCommandRunner(
         (command, timeoutSeconds) -> {
           String cmd = String.join(" ", command);
@@ -301,11 +301,11 @@ public class PortConflictInspectorTest {
     assertEquals("java.exe", report.getProcessName());
     assertEquals("C:\\Program Files\\Java\\jdk-21\\bin\\java.exe", report.getExecutablePath());
     assertEquals(
-        "Race Coordinator AI Server (another instance is already running)",
+        "Race Coordinator 2 Server (another instance is already running)",
         report.getApplicationName());
     assertTrue(report.getCommandLine().contains("com.antigravity.App"));
-    assertTrue(report.toDialogMessage().contains("Race Coordinator AI Server"));
-    assertTrue(report.toDialogMessage().contains("Another instance of Race Coordinator AI"));
+    assertTrue(report.toDialogMessage().contains("Race Coordinator 2 Server"));
+    assertTrue(report.toDialogMessage().contains("Another instance of Race Coordinator 2"));
   }
 
   @Test
@@ -331,7 +331,7 @@ public class PortConflictInspectorTest {
   }
 
   @Test
-  public void testInspectUnix_RaceCoordinatorAiServerDetected() {
+  public void testInspectUnix_RaceCoordinator2ServerDetected() {
     PortConflictInspector.setCommandRunner(
         (command, timeoutSeconds) -> {
           String cmd = String.join(" ", command);
@@ -352,7 +352,7 @@ public class PortConflictInspectorTest {
     assertEquals(Long.valueOf(9876L), report.getPid());
     assertEquals("java", report.getProcessName());
     assertEquals(
-        "Race Coordinator AI Server (another instance is already running)",
+        "Race Coordinator 2 Server (another instance is already running)",
         report.getApplicationName());
     assertEquals(
         "/Library/Java/JavaVirtualMachines/jdk-21/Contents/Home/bin/java",
@@ -363,14 +363,14 @@ public class PortConflictInspectorTest {
   @Test
   public void testResolveApplicationName_VariousScenarios() {
     assertEquals(
-        "Race Coordinator AI Server (another instance is already running)",
+        "Race Coordinator 2 Server (another instance is already running)",
         PortConflictInspector.resolveApplicationName(
             "java.exe", "java -cp target_dist/classes com.antigravity.App"));
 
     assertEquals(
-        "Race Coordinator AI Client (Angular dev server)",
+        "Race Coordinator 2 Client (Angular dev server)",
         PortConflictInspector.resolveApplicationName(
-            "node.exe", "node C:\\racecoordinator_ai\\client\\node_modules\\.bin\\ng.js serve"));
+            "node.exe", "node C:\\racecoordinator2\\client\\node_modules\\.bin\\ng.js serve"));
 
     assertEquals(
         "Angular Dev Server",

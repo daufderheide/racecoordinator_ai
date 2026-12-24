@@ -7,13 +7,13 @@
 
 ## 1. Executive Summary
 
-This document specifies the design and implementation plan for using a smartphone or tablet camera (iOS, iPadOS, and Android) as a wireless virtual track interface for **Race Coordinator AI**.
+This document specifies the design and implementation plan for using a smartphone or tablet camera (iOS, iPadOS, and Android) as a wireless virtual track interface for **Race Coordinator 2**.
 
 Optical motion detection replaces physical IR optical bridges, reed switches, and serial cables by tracking slot cars and RC vehicles across user-defined detection gates on a live video feed. Detection events are transmitted over local Wi-Fi to the Race Coordinator server via high-precision, timestamp-synchronized WebSockets using binary Protocol Buffers.
 
 ### Phased Roadmap
 
-* **Phase 1 (Tier 1 - Core Web PWA)**: Browser-based Progressive Web App served directly by the Race Coordinator AI Javalin server. **Zero install** required; racers scan a QR code on the track screen to launch the camera in Safari (iOS) or Chrome (Android) at **60 FPS**.
+* **Phase 1 (Tier 1 - Core Web PWA)**: Browser-based Progressive Web App served directly by the Race Coordinator 2 Javalin server. **Zero install** required; racers scan a QR code on the track screen to launch the camera in Safari (iOS) or Chrome (Android) at **60 FPS**.
 * **Phase 2 (Tier 2 - High-Speed Native App)**: Standalone native companion app (Kotlin Multiplatform / Flutter) targeting **120–240 FPS** high-speed capture with manual shutter locking for sub-millisecond competition timing. Both tiers share the exact same backend WebSocket protocol and Protobuf schema.
 
 ```mermaid
@@ -25,7 +25,7 @@ flowchart TD
         Sync --> WSClient[WebSocket Client\nBinary Protobuf]
     end
 
-    subgraph RCServer["🖥️ Race Coordinator AI Server"]
+    subgraph RCServer["🖥️ Race Coordinator 2 Server"]
         WSServer["/api/interface-data\nWebSocket Endpoint"] --> Proto["CameraWebSocketProtocol\n(extends DefaultProtocol)"]
         Proto --> Manager["ClientSubscriptionManager\n& HeatExecutionManager"]
         Manager --> Race["Active Race Engine\n(Laps, Splits, Pit Stops)"]
@@ -47,7 +47,7 @@ flowchart TD
 
 | Metric | **Tier 1: Web PWA (Phase 1)** | **Tier 2: Native App (Phase 2)** | **Physical Hardware (Arduino / IR)** |
 | :--- | :--- | :--- | :--- |
-| **Delivery Mechanism** | Served by RC AI Javalin Server (HTML5/Canvas/Wasm) | Standalone Native App (KMP / Flutter) | USB Serial / GPIO Hardware |
+| **Delivery Mechanism** | Served by RC2 Javalin Server (HTML5/Canvas/Wasm) | Standalone Native App (KMP / Flutter) | USB Serial / GPIO Hardware |
 | **Target Platforms** | 100% cross-platform (iOS Safari, Android Chrome) | iOS 15+ (AVFoundation), Android 8+ (Camera2/X) | Windows, macOS, Linux |
 | **Installation** | **Zero install** (Scan QR code) | App Store / Play Store / APK | Drivers & USB cables |
 | **Frame Rate** | **60 FPS** ($16.67\text{ ms}$ interval) | **120–240 FPS** ($4.17\text{ ms}$ interval) | Continuous polling ($< 0.1\text{ ms}$) |

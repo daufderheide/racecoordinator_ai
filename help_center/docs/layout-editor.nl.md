@@ -1,6 +1,6 @@
 # Lay-out Editor
 
-De **Lay-out Editor** biedt een speciale canvas-interface op volledig scherm voor het aanpassen, organiseren en ontwerpen van visuele schermlay-outs voor Race Coordinator AI. Deze deelt dezelfde uniforme werkbalk, objectselectie, alleen-lezen beveiliging en bewerkingsmodus-levenscyclus als de Coureur-, Baan- en Race-editors.
+De **Lay-out Editor** biedt een speciale canvas-interface op volledig scherm voor het aanpassen, organiseren en ontwerpen van visuele schermlay-outs voor Race Coordinator 2. Deze deelt dezelfde uniforme werkbalk, objectselectie, alleen-lezen beveiliging en bewerkingsmodus-levenscyclus als de Coureur-, Baan- en Race-editors.
 
 ---
 
@@ -33,7 +33,7 @@ De bovenste werkbalk biedt gestandaardiseerde beheeracties:
 - **Widgetbibliotheek (<span class="material-icons">widgets</span>)**: Schakelt de weergave van de zwevende gereedschapskist in of uit.
 - **Widget-configuratie (<span class="material-icons">tune</span>)**: Schakelt de weergave van het zijpaneel Widget-configuratie in of uit.
 - **Startlichten Voorvertoning (<span class="material-icons">visibility</span>)**: Schakelt een live voorvertoning van de startlichtenvolgorde op het canvas in of uit zonder een race te starten.
-- **Lay-out Toevoegen (<span class="material-icons">add</span>)**: Opent een sjabloonselectievenster waarmee u een nieuwe lay-out kunt maken op basis van een standaard Race Coordinator AI-lay-out (*RC AI*, *Training*, *Brandstof*, *Rijderspost*) of met een volledig lege lay-out kunt beginnen.
+- **Lay-out Toevoegen (<span class="material-icons">add</span>)**: Opent een sjabloonselectievenster waarmee u een nieuwe lay-out kunt maken op basis van een standaard Race Coordinator 2-lay-out (*Racedag (RC2)*, *Oefening (RC2)*, *Brandstof (RC2)*, *Rijdersstation (RC2)*) of met een volledig lege lay-out kunt beginnen.
 - **Lay-out Kopiëren (<span class="material-icons">content_copy</span>)**: Dupliceert de momenteel geselecteerde lay-out onder een unieke naam (bijv. *Lay-out Naam (Kopie)*).
 - **Lay-out Verwijderen (<span class="material-icons">delete</span>)**: Verwijdert de huidige aangepaste lay-out na bevestiging. Standaardsysteemlay-outs zijn beveiligd en kunnen niet worden verwijderd.
 - **Rondleiding (<span class="material-icons">help_outline</span>)**: Start een interactieve rondleiding die de lay-outkiezer, acties in de header, het canvas, de widgetbibliotheek en de widget-inspector toelicht.
@@ -91,7 +91,7 @@ Het canvas fungeert als een levensechte preview van uw lay-out, precies zoals co
 
 ### Beschikbare Widgets & Configuratieopties
 
-Race Coordinator AI bevat een complete collectie ingebouwde widgets:
+Race Coordinator 2 bevat een complete collectie ingebouwde widgets:
 
 1. **Scorebord / Grid (Leaderboard)**:
    - **Doel**: Toont een realtime tabelklassement van coureurs, posities, ronden, telemetrische gegevens en tijdsverschillen.

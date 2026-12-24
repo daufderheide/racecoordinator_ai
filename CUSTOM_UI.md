@@ -1,12 +1,12 @@
 # Custom UI Guide
 
-Race Coordinator AI allows you to completely customize the user interface for the **Raceday** and **Raceday Setup** screens. This is achieved by providing custom HTML, CSS, and TypeScript files that the application loads dynamically.
+Race Coordinator 2 allows you to completely customize the user interface for the **Raceday** and **Raceday Setup** screens. This is achieved by providing custom HTML, CSS, and TypeScript files that the application loads dynamically.
 
 ## Setting the Custom UI Folder
 
 To enable custom UI components, you must first tell the application where to look for your files:
 
-1. Launch the **Race Coordinator AI** client.
+1. Launch the **Race Coordinator 2** client.
 2. From the main setup screen, open the **Options** menu.
 3. Select **Custom UI**.
 4. Scroll down to the **Custom UI** section at the bottom of the editor.

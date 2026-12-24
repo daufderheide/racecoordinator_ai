@@ -80,16 +80,16 @@ O acordeão de Configurações gerais controla a apresentação, filtros de temp
 
 No automobilismo de fenda (autorama / slot car racing), os carros são propulsionados pela voltagem elétrica fornecida através de calhas metálicas na pista. Quando a energia da pista é cortada – como durante uma pausa por bandeira amarela, no encerramento de uma bateria (**Heat Over**) ou ao final da corrida (**Race Over**) –, os carros não param instantaneamente com velocidade zero. Devido à inércia física, massa, atração magnética do motor e atrito, os carros continuam rolando para a frente por inércia residual após a interrupção da corrente.
 
-No Race Coordinator AI e no jargão do slot car, esse movimento por inércia sem tração elétrica é denominado **"drift"** ou **"deriva"**.
+No Race Coordinator 2 e no jargão do slot car, esse movimento por inércia sem tração elétrica é denominado **"drift"** ou **"deriva"**.
 
 !!! note "Definição de Drift no Slot Car"
     No slot car racing, o termo "drift" ou "deriva" **não** se refere a derrapagens laterais de traseira, curvas de lado ou manobras acrobáticas. Refere-se estritamente ao rolamento por inércia para a frente do carro impulsionado pelo seu movimento residual após o desligamento da energia da pista.
 
-Quando um carro se aproxima da linha de chegada ou do sensor de cronometragem no exato instante em que a energia cai, o seu embalo pode fazê-lo cruzar o sensor antes de parar completamente. O Race Coordinator AI oferece cronometragem por hardware de alta precisão e configurações dedicadas para gerenciar essas situações com total justiça e rigor esportivo.
+Quando um carro se aproxima da linha de chegada ou do sensor de cronometragem no exato instante em que a energia cai, o seu embalo pode fazê-lo cruzar o sensor antes de parar completamente. O Race Coordinator 2 oferece cronometragem por hardware de alta precisão e configurações dedicadas para gerenciar essas situações com total justiça e rigor esportivo.
 
 #### A Distinção Fundamental: "Volta de Drift" vs. "Volta com Drift Envolvido"
 
-Existe uma distinção essencial no Race Coordinator AI entre uma **Volta de Drift** (`isDrift = true`) e uma **Volta com Drift Envolvido** (`driftInvolved = true`):
+Existe uma distinção essencial no Race Coordinator 2 entre uma **Volta de Drift** (`isDrift = true`) e uma **Volta com Drift Envolvido** (`driftInvolved = true`):
 
 ##### 1. Uma "Volta de Drift" (`isDrift = true`)
 Uma **Volta de Drift** é uma volta fisicamente registrada e contabilizada quando um carro cruza a linha de chegada ou o sensor **ENQUANTO a energia da pista está DESLIGADA** (especificamente durante os estados `Paused` / bandeira amarela, `HeatOver` ou `RaceOver`), dentro da janela de **Tempo de deriva** configurada.
@@ -112,7 +112,7 @@ Uma **Volta com Drift Envolvido** é uma volta completada e registrada sob **con
 
 #### As Duas Opções de Configuração da Corrida
 
-No acordeão **Configurações gerais**, o Race Coordinator AI fornece duas opções dedicadas para controlar o drift e a validação de recordes:
+No acordeão **Configurações gerais**, o Race Coordinator 2 fornece duas opções dedicadas para controlar o drift e a validação de recordes:
 
 ```
 +---------------------------------------------------------------------------------+
@@ -198,10 +198,10 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 O acordeão de Opções de bateria configura os tempos automatizados, ciclos de corrida e sequência de rotação:
 
 - **Tempo de avanço automático (s)**: Segundos de espera após o término de uma bateria antes de avançar automaticamente para a próxima.
-- **Tempo de aquecimento para avanço (s)**: Intervalo de preparação antes do avanço automático entrar em vigor.
+- **Tempo de resfriamento para avanço (s)** (`auto_advance_warmup_time`): Duração com energia na pista no **final do avanço automático**, logo antes de passar para a próxima bateria.
 - **Tempo de largada automática (s)**: Atraso de contagem regressiva antes de iniciar automaticamente a próxima bateria.
-- **Tempo de aquecimento para largada (s)**: Duração do aquecimento antes de iniciar a contagem da largada automática.
-- **Contar voltas no aquecimento/resfriamento** (`allow_warmup_lap_counting`): Controla se as voltas são registradas durante o aquecimento/resfriamento (ativado por padrão). Quando ativado, as voltas atualizam apenas a exibição da bateria e não alteram a classificação geral nem os recordes da corrida. Quando desativado, nenhuma volta é registrada durante esse período.
+- **Tempo de aquecimento para largada (s)** (`auto_start_warmup_time`): Duração com energia na pista no **início da largada automática**, antes da energia ser desligada para a contagem de largada.
+- **Contar voltas no aquecimento/resfriamento** (`allow_warmup_lap_counting`): Controla se voltas são registradas (ativado por padrão). Quando ativado, as voltas atualizam apenas a tela da bateria e nunca contam para a pontuação da bateria, classificação geral ou recordes. Quando desativado, nenhuma volta é registrada durante esse período.
 - **Passagens por bateria**: Especifica quantas vezes cada piloto completa o ciclo inteiro de baterias (`1` ou mais).
 - **Vezes infinitas**: Desativado por padrão em corridas normais e ativado na corrida Practice de fábrica. Quando ativado, as baterias se repetem ciclo após ciclo em qualquer configuração até você encerrar a corrida.
 - **Baterias invertidas**: Inverte a sequência programada das baterias para correr em ordem contrária.
@@ -210,6 +210,15 @@ O acordeão de Opções de bateria configura os tempos automatizados, ciclos de 
     - **Ativado**: Abre automaticamente a tela de modificação no modo Escolha de Pista sempre que escolhas de pista forem necessárias (no início da corrida para corridas padrão e corridas apenas por grupos, e no início de cada etapa ou grupo em corridas escalonadas). Em corridas apenas por grupos sem etapas, todos os grupos concluem suas escolhas de pista no início da corrida usando as abas de grupo (que mostram quais grupos estão concluídos ou ainda precisam escolher), evitando reabrir a tela na primeira bateria dos grupos seguintes. Os pilotos selecionam sua pista de largada (ou posição de espera) na ordem de qualificação/chaveamento, e todas as baterias daquele conjunto são geradas a partir de suas escolhas.
     - **Desativado** (Padrão): As baterias ocorrem na rotação padrão sem abrir a tela de Escolha de Pista.
     - **Interação com temporizador de início automático**: Quando a seleção de pista está ativa, o temporizador de início automático continua a contagem regressiva normalmente com a tela aberta. Se o temporizador expirar enquanto a tela estiver aberta, o início automático não dispara; após fechar a tela, o usuário inicia a bateria manualmente.
+
+### Tempos de aquecimento e resfriamento {: #warmup-cooldown-timing }
+
+Durante o **aquecimento (Warmup)** e o **resfriamento (Cooldown)**, a **energia da pista permanece ligada** para que os pilotos possam treinar sem que as voltas contem para a pontuação da bateria, classificação geral ou recordes:
+
+- O **tempo de resfriamento** ocorre no **final do avanço automático** (logo antes de avançar para a bateria seguinte).
+- O **tempo de aquecimento** ocorre no **início da largada automática** (logo após avançar, antes da contagem de largada).
+- **Período contínuo de treino:** Usados em conjunto, criam um **período contínuo com energia na pista** entre baterias para os pilotos praticarem sem afetar a pontuação.
+
 ---
 
 ## Regras de pontuação {: #scoring-rules }
@@ -224,7 +233,7 @@ O acordeão de Opções de bateria configura os tempos automatizados, ciclos de 
 
 ### Corridas em Escada (Step-Up)
 
-Quando o **Avanço por degraus (Step-Up)** é configurado com um valor inteiro positivo ($S > 0$), o Race Coordinator AI reorganiza as baterias e classificações em uma escada progressiva:
+Quando o **Avanço por degraus (Step-Up)** é configurado com um valor inteiro positivo ($S > 0$), o Race Coordinator 2 reorganiza as baterias e classificações em uma escada progressiva:
 
 - **Degraus da escada**: Os pilotos são distribuídos em degraus de acordo com sua colocação inicial. Os pilotos de menor colocação competem no Degrau 1 (o degrau inferior).
 - **Distribuição dos pilotos**:
@@ -241,7 +250,7 @@ Quando o **Avanço por degraus (Step-Up)** é configurado com um valor inteiro p
 
 A opção **Permitir chegada** define o comportamento dos carros quando uma bateria atinge a sua condição primária de encerramento: quando o piloto líder atinge o número de voltas estipulado (em corridas **por voltas**) ou quando o temporizador regressivo atinge zero (em corridas **por tempo**).
 
-Nas diversas modalidades de slot car, os regulamentos e clubes tratam o final de bateria de maneiras diferentes. Alguns cortam a energia da pista instantaneamente, deixando os carros onde pararem. Outros permitem que os retardatários completem sua volta atual, ou atribuem frações de volta com base em segmentos físicos demarcados na pista (como em corridas comerciais por segmentos). O Race Coordinator AI oferece suporte a cinco modos distintos de **Permitir chegada**, incluindo dois modos avançados que **calculam segmentos fracionários automaticamente sem exigir inspeções manuais na pista**:
+Nas diversas modalidades de slot car, os regulamentos e clubes tratam o final de bateria de maneiras diferentes. Alguns cortam a energia da pista instantaneamente, deixando os carros onde pararem. Outros permitem que os retardatários completem sua volta atual, ou atribuem frações de volta com base em segmentos físicos demarcados na pista (como em corridas comerciais por segmentos). O Race Coordinator 2 oferece suporte a cinco modos distintos de **Permitir chegada**, incluindo dois modos avançados que **calculam segmentos fracionários automaticamente sem exigir inspeções manuais na pista**:
 
 ```
 +---------------------------------------------------------------------------------+
@@ -286,7 +295,7 @@ Nas diversas modalidades de slot car, os regulamentos e clubes tratam o final de
 
 ##### 5. Permitir chegada (volta única) (segmentos automáticos) (`SingleLapAutoSegments`)
 - **Conceito principal**: A combinação perfeita! Elimina a necessidade de caminhar pela pista para conferir posições e permite que os carros voltem em segurança com tração até a linha de chegada:
-  1. No instante exato em que a condição de chegada ocorre (tempo esgotado ou vitória do líder), o Race Coordinator AI **congela e captura o tempo parcial exato** de cada piloto ativo na pista.
+  1. No instante exato em que a condição de chegada ocorre (tempo esgotado ou vitória do líder), o Race Coordinator 2 **congela e captura o tempo parcial exato** de cada piloto ativo na pista.
   2. A energia principal da pista **permanece LIGADA (ON)**.
   3. Os pilotos continuam correndo sob tração por **uma volta final de desaceleração e chegada** de volta à linha de chegada.
   4. Quando cada piloto passa pelo sensor de chegada:
@@ -309,7 +318,7 @@ Nas competições com pontuação por segmentos, a pontuação final de um pilot
 
 ##### Fórmula matemática
 
-O Race Coordinator AI calcula a pontuação fracionária no servidor:
+O Race Coordinator 2 calcula a pontuação fracionária no servidor:
 
 $$\text{Auto-Calculated Laps} = \frac{\text{Tempo Parcial}}{\text{Tempo da Volta Mediana}}$$
 
@@ -321,7 +330,7 @@ Onde:
 
 ##### Por que a volta mediana? (Proteção contra anomalias)
 
-O Race Coordinator AI adota a **mediana** em vez da média ou da volta mais rápida:
+O Race Coordinator 2 adota a **mediana** em vez da média ou da volta mais rápida:
 - **Imune a batidas e interrupções**: Uma saída de pista de 15 segundos aumentaria artificialmente a média, subestimando a distância percorrida.
 - **Imune a voltas excepcionais isoladas**: A volta *mais rápida* representa um pico momentâneo que não reflete o ritmo de corrida sustentado.
 - **Ritmo de referência genuíno**: A mediana expressa com exatidão o ritmo habitual do piloto naquela fenda, fornecendo uma estimativa precisa da posição real do carro no traçado.
@@ -397,25 +406,26 @@ O expansor de Pontuação por pontos configura a pontuação geral da corrida ba
 
 ---
 
-## Grupos e etapas {: #groups-and-stages }
+## Grupos {: #groups-and-stages }
 
-O acordeão de Grupos e etapas separa os pilotos em grupos distintos que não competem diretamente na pista entre si:
+A secção **Grupos** divide os pilotos em grupos de corrida independentes (por exemplo, classes ou séries A/B). Os pilotos de cada grupo disputam as suas próprias baterias segundo a rotação configurada, sem competir diretamente na pista contra pilotos de outros grupos:
 
-- **Separação de grupos**: Os pilotos são organizados em grupos isolados e disputam suas baterias de maneira independente segundo a rotação configurada.
+- **Ativar grupos**: Ativa ou desativa a divisão em grupos para a corrida.
 - **Máximo de grupos**: Define o número máximo de grupos permitidos para a corrida.
-- **Equilibrar grupos**: Distribui automaticamente os pilotos de forma equilibrada entre todos os grupos.
+- **Mín. Avanço**: Coloca automaticamente os melhores pilotos de cada grupo no topo da classificação geral.
+- **Equilibrar Sementes**: Distribui automaticamente os pilotos classificados de forma equilibrada entre todos os grupos.
 - **Permitir frestas vazias**: Permite baterias com frestas/pistas desocupadas quando os grupos não preenchem todas as frestas da pista.
 - **Forçar múltiplo do máximo**: Garante que o total de baterias seja disputado em múltiplos da capacidade máxima do grupo.
-- **Alternar baterias de grupo**: Alterna as baterias entre diferentes grupos em vez de concluir um grupo inteiro antes de iniciar o próximo.
-- **Mínimo de classificados**: Coloca automaticamente os melhores pilotos de cada grupo no topo da classificação geral.
+- **Intercalar Mangas de Grupo**: Alterna as baterias entre diferentes grupos em vez de concluir um grupo inteiro antes de iniciar o próximo.
 - **Nomes dos grupos**: Atribui nomes personalizados a cada grupo (ex.: Pro, Semi-Pro, Grupo A/B/C).
+
 ---
 
 ## Métodos de largada {: #start-methods }
 
 Ative **Bandeira amarela em movimento** para iniciar uma neutralização com o botão principal, qualquer botão de pista, o widget Track Call ou a barra de espaço. O cronômetro e a contagem de voltas continuam. Use o botão principal, o widget ou a barra de espaço para voltar à bandeira verde. Use **Pausar** no menu Controle da corrida para cortar a alimentação. A pista continua energizada durante a neutralização e os pilotos reduzem a velocidade por conta própria.
 
-Ao encerrar a bandeira amarela, o RC AI faz primeiro uma contagem regressiva até o verde. O banner mostra os segundos restantes, as bandeiras amarelas continuam e a bateria segue. Ajuste a duração em **Contagem regressiva até o verde (s)**; com `0` volta direto ao verde. Uma chamada de pista durante a contagem mantém a amarela.
+Ao encerrar a bandeira amarela, o RC2 faz primeiro uma contagem regressiva até o verde. O banner mostra os segundos restantes, as bandeiras amarelas continuam e a bateria segue. Ajuste a duração em **Contagem regressiva até o verde (s)**; com `0` volta direto ao verde. Uma chamada de pista durante a contagem mantém a amarela.
 
 O acordeão de Métodos de largada configura o início das baterias, posicionamento dos carros na pista e penalidades:
 
@@ -474,7 +484,7 @@ O combustível analógico simula o consumo **por volta**. Como as pistas analóg
 
 #### Paragens nas boxes e tempo de corrida no combustível analógico
 
-Para evitar que o tempo parado nas boxes seja interpretado como uma volta anormalmente lenta (o que reduziria erradamente o consumo calculado), o Race Coordinator AI contabiliza o **tempo acumulado de reabastecimento**. O tempo passado parado na linha de boxes é subtraído da duração total da volta antes de calcular o consumo:
+Para evitar que o tempo parado nas boxes seja interpretado como uma volta anormalmente lenta (o que reduziria erradamente o consumo calculado), o Race Coordinator 2 contabiliza o **tempo acumulado de reabastecimento**. O tempo passado parado na linha de boxes é subtraído da duração total da volta antes de calcular o consumo:
 
 $$\text{Tempo de corrida} = \text{Tempo de volta} - \text{Tempo acumulado de reabastecimento}$$
 

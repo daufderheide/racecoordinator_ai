@@ -5,6 +5,7 @@ import com.antigravity.auth.AuthUtil;
 import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.handlers.AssetTaskHandler;
+import com.antigravity.handlers.AssistantTaskHandler;
 import com.antigravity.handlers.AuthTaskHandler;
 import com.antigravity.handlers.BugReportTaskHandler;
 import com.antigravity.handlers.ClientCommandTaskHandler;
@@ -14,11 +15,14 @@ import com.antigravity.handlers.DatabaseTaskHandler;
 import com.antigravity.handlers.SettingsTaskHandler;
 import com.antigravity.proto.RaceSubscriptionRequest;
 import com.antigravity.race.ClientSubscriptionManager;
+import com.antigravity.service.AssistantService;
 import com.antigravity.service.DatabaseService;
 import com.antigravity.service.EloSyncService;
+import com.antigravity.service.KnowledgeBaseService;
 import com.antigravity.service.ServerConfigService;
 import com.antigravity.service.UpdateService;
 import com.antigravity.util.AppInstanceCoordinator;
+import com.antigravity.util.LegacyRc2Migrator;
 import com.antigravity.util.NetworkUtils;
 import com.antigravity.util.PortConflictInspector;
 import com.antigravity.util.PortConflictReport;
@@ -55,6 +59,9 @@ import org.slf4j.LoggerFactory;
 
 public class App {
 
+  /** Application name shown by the OS (system tray tooltip, macOS Dock tooltip and app menu). */
+  static final String APP_DISPLAY_NAME = "Race Coordinator 2";
+
   private static int serverPort = 7070;
   private static Javalin app;
   private static TrayIcon currentTrayIcon = null;
@@ -65,9 +72,20 @@ public class App {
     if (os.contains("win")) {
       String programData = System.getenv("ProgramData");
       if (programData != null && !programData.isEmpty()) {
-        defaultDataDir = Paths.get(programData, "Race Coordinator AI").toString();
+        Path legacyDir = Paths.get(programData, LegacyRc2Migrator.LEGACY_DATA_DIR_NAME);
+        Path targetDir = Paths.get(programData, APP_DISPLAY_NAME);
+        if (System.getProperty("app.data.dir") == null) {
+          LegacyRc2Migrator.migrateDataDirectoryIfNeeded(legacyDir, targetDir);
+        }
+        defaultDataDir = targetDir.toString();
       } else {
-        defaultDataDir = Paths.get(System.getProperty("user.home"), ".racecoordinator").toString();
+        Path legacyHome =
+            Paths.get(System.getProperty("user.home"), LegacyRc2Migrator.LEGACY_HOME_DIR_NAME);
+        Path targetHome = Paths.get(System.getProperty("user.home"), ".racecoordinator2");
+        if (System.getProperty("app.data.dir") == null) {
+          LegacyRc2Migrator.migrateDataDirectoryIfNeeded(legacyHome, targetHome);
+        }
+        defaultDataDir = targetHome.toString();
       }
     } else {
       defaultDataDir = Paths.get(System.getProperty("user.dir"), "app_data").toString();
@@ -134,18 +152,15 @@ public class App {
     PortConflictReport report = PortConflictInspector.inspect(port);
     logger.error("Port conflict diagnostic analysis:\n{}", report.toDiagnosticString());
     showPortConflictDialog(
-        "Race Coordinator AI - Web Server Port Conflict", report.toDialogMessage(), headless);
+        "Race Coordinator 2 - Web Server Port Conflict", report.toDialogMessage(), headless);
     System.exit(1);
   }
-
-  /** Application name shown by the OS (system tray tooltip, macOS Dock tooltip and app menu). */
-  static final String APP_DISPLAY_NAME = "Race Coordinator AI";
 
   /**
    * Without this, macOS shows the process name "java" in the Dock tooltip and app menu, because the
    * server runs via "java -jar" rather than from an .app bundle. Must be set before AWT starts. The
    * macOS launch script also passes -Xdock:name, which is what the Dock reliably honours.
-   * https://github.com/daufderheide/racecoordinator_ai/issues/1162
+   * https://github.com/daufderheide/racecoordinator2/issues/1162
    */
   static void applyApplicationName() {
     if (System.getProperty("apple.awt.application.name") == null) {
@@ -157,7 +172,7 @@ public class App {
     applyApplicationName();
     triggerLogRollover();
     try {
-      logger.info("Race Coordinator AI Server {}", SERVER_VERSION);
+      logger.info("Race Coordinator 2 Server {}", SERVER_VERSION);
       serverPort = parseServerPort(args);
       logger.info("Configured Server Port: {}", serverPort);
 
@@ -190,7 +205,10 @@ public class App {
       configureJavalinMiddleware(app, staticFilePath);
 
       configureWebSockets(app);
-      registerCoreTaskHandlers(databaseContext, app, configService);
+      AssistantService assistantService =
+          new AssistantService(
+              new KnowledgeBaseService(KnowledgeBaseService.defaultCacheDir()), configService);
+      registerCoreTaskHandlers(databaseContext, app, configService, assistantService);
 
       UpdateService updateService = new UpdateService(SERVER_VERSION, configService);
 
@@ -200,6 +218,7 @@ public class App {
       startJavalinServer(headless);
       // Sync Club ELO ratings on startup when Cloud Hub + Auto Sync are enabled.
       EloSyncService.getInstance().onStartup(databaseContext);
+      assistantService.refreshKbAsyncIfEnabled("en");
 
       if (!headless) {
         openBrowser("http://localhost:" + serverPort);
@@ -279,7 +298,7 @@ public class App {
       trayIcon.setImageAutoSize(true);
 
       PopupMenu popup = new PopupMenu();
-      MenuItem openItem = new MenuItem("Open RaceCoordinator AI");
+      MenuItem openItem = new MenuItem("Open Race Coordinator 2");
       openItem.addActionListener(e -> openBrowser("http://localhost:" + port));
 
       MenuItem exitItem = new MenuItem("Quit Server");
@@ -797,7 +816,10 @@ public class App {
   }
 
   private static void registerCoreTaskHandlers(
-      DatabaseContext databaseContext, Javalin app, ServerConfigService configService) {
+      DatabaseContext databaseContext,
+      Javalin app,
+      ServerConfigService configService,
+      AssistantService assistantService) {
     new AuthTaskHandler(app, configService);
     new ClientCommandTaskHandler(databaseContext, app);
     new DatabaseTaskHandler(databaseContext, app);
@@ -806,6 +828,7 @@ public class App {
     new SettingsTaskHandler(app, configService);
     new BugReportTaskHandler(app);
     new CustomDirectoryTaskHandler(app, configService);
+    new AssistantTaskHandler(app, assistantService);
   }
 
   private static void configureJavalinMiddleware(Javalin app, String staticFilePath) {
@@ -1026,14 +1049,16 @@ public class App {
 
   static DatabaseContext initializeDatabaseContext(
       String appDataDir, ServerConfigService configService) {
+    LegacyRc2Migrator.migrateDatabaseNameIfNeeded(appDataDir, configService);
     List<String> existingDatabases = DatabaseContext.listDatabases(appDataDir);
     String activeDb;
     DatabaseContext databaseContext;
-    if (!existingDatabases.contains("RaceCoordinator_AI_DB")) {
+    if (!existingDatabases.contains(DatabaseContext.DEFAULT_DB_NAME)) {
       logger.info(
-          "Default database 'RaceCoordinator_AI_DB' not found. "
-              + "Creating 'RaceCoordinator_AI_DB' with factory defaults.");
-      activeDb = "RaceCoordinator_AI_DB";
+          "Default database '{}' not found. Creating '{}' with factory defaults.",
+          DatabaseContext.DEFAULT_DB_NAME,
+          DatabaseContext.DEFAULT_DB_NAME);
+      activeDb = DatabaseContext.DEFAULT_DB_NAME;
       databaseContext = new DatabaseContext(activeDb, configService, appDataDir);
       ClientSubscriptionManager.getInstance().setDatabaseContext(databaseContext);
       databaseContext.createDatabase(activeDb);
@@ -1043,7 +1068,7 @@ public class App {
       if (lastActiveDb != null && existingDatabases.contains(lastActiveDb)) {
         activeDb = lastActiveDb;
       } else {
-        activeDb = "RaceCoordinator_AI_DB";
+        activeDb = DatabaseContext.DEFAULT_DB_NAME;
       }
       databaseContext = new DatabaseContext(activeDb, configService, appDataDir);
       ClientSubscriptionManager.getInstance().setDatabaseContext(databaseContext);

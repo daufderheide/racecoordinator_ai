@@ -1,6 +1,6 @@
 # Layout Editor
 
-The **Layout Editor** provides a dedicated, full-screen canvas interface for customizing, organizing, and designing visual screen layouts for Race Coordinator AI. It shares the same unified toolbar, object selection, read-only protection, and edit mode lifecycle used across the Driver, Track, and Race editors.
+The **Layout Editor** provides a dedicated, full-screen canvas interface for customizing, organizing, and designing visual screen layouts for Race Coordinator 2. It shares the same unified toolbar, object selection, read-only protection, and edit mode lifecycle used across the Driver, Track, and Race editors.
 
 ---
 
@@ -33,7 +33,7 @@ The top toolbar provides standardized management actions:
 - **Widget Library (<span class="material-icons">widgets</span>)**: Toggles visibility of the floating Widget Library toolbox.
 - **Widget Configuration (<span class="material-icons">tune</span>)**: Toggles visibility of the Widget Configuration sidebar panel.
 - **Countdown Preview (<span class="material-icons">visibility</span>)**: Toggles a live countdown light sequence preview on the canvas without starting an actual race.
-- **Add Layout (<span class="material-icons">add</span>)**: Opens a template selection dialog allowing you to create a new layout from any default Race Coordinator AI layout (*RC AI*, *Practice*, *Fuel*, *Driver Station*) or start from a completely empty layout.
+- **Add Layout (<span class="material-icons">add</span>)**: Opens a template selection dialog allowing you to create a new layout from any default Race Coordinator 2 layout (*Race Day (RC2)*, *Practice (RC2)*, *Fuel (RC2)*, *Driver Station (RC2)*) or start from a completely empty layout.
 - **Copy Layout (<span class="material-icons">content_copy</span>)**: Duplicates the currently selected layout under a unique name (e.g. *Layout Name (Copy)*).
 - **Delete Layout (<span class="material-icons">delete</span>)**: Deletes the current custom layout after confirmation. System default layouts are protected and cannot be deleted.
 - **Help Tour (<span class="material-icons">help_outline</span>)**: Launches an interactive guided tour highlighting the layout selector, header actions, raceday canvas, widget library, and widget inspector.
@@ -91,7 +91,7 @@ The canvas serves as an authentic live preview of your layout exactly as drivers
 
 ### Available Widgets & Configuration Options
 
-Race Coordinator AI includes a comprehensive collection of built-in widgets:
+Race Coordinator 2 includes a comprehensive collection of built-in widgets:
 
 1. **Leaderboard / Grid**:
    - **Purpose**: Displays a live tabular leaderboard of drivers, positions, lap counts, telemetry metrics, and gaps.

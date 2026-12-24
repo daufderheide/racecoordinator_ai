@@ -129,8 +129,9 @@ null/
 en_orig.json
 pw-result.json
 
-# MkDocs help center build output
+# MkDocs help center & Assistant KB build output
 help_center/site/
+assistant_kb/dist/
 
 # Build and Quality Reports
 client/lint_report.txt

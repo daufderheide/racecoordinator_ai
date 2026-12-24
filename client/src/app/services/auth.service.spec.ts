@@ -110,12 +110,12 @@ describe("AuthService", () => {
   describe("getDirectorPassword", () => {
     it("should fetch password from the backend", () => {
       service.getDirectorPassword().subscribe((password) => {
-        expect(password).toBe("rc-ai-pass");
+        expect(password).toBe("rc2-pass");
       });
 
       const req = httpMock.expectOne("http://localhost:7070/api/auth/password");
       expect(req.request.method).toBe("GET");
-      req.flush({ password: "rc-ai-pass" });
+      req.flush({ password: "rc2-pass" });
     });
 
     it("should return empty string on error", () => {

@@ -20,12 +20,12 @@ describe("NewLayoutModalComponent", () => {
   let fixture: ComponentFixture<NewLayoutModalComponent>;
 
   const mockOptions = [
-    { id: "default_ui_layout_rc_ai", name: "RC AI" },
-    { id: "practice_ui_layout_rc_ai", name: "RC AI (Practice)" },
-    { id: "default_fuel_ui_layout_rc_ai", name: "RC AI (Fuel)" },
+    { id: "default_ui_layout_rc2", name: "Race Day (RC2)" },
+    { id: "practice_ui_layout_rc2", name: "Practice (RC2)" },
+    { id: "default_fuel_ui_layout_rc2", name: "Fuel (RC2)" },
     {
-      id: "driver_station_ui_layout_rc_ai",
-      name: "RC AI (Driver Station)",
+      id: "driver_station_ui_layout_rc2",
+      name: "Driver Station (RC2)",
     },
     { id: "empty", name: "Empty Layout" },
   ];
@@ -102,14 +102,12 @@ describe("NewLayoutModalComponent", () => {
     fixture.detectChanges();
 
     const practiceOption = fixture.debugElement.query(
-      By.css(
-        '.template-option-btn[data-template-id="practice_ui_layout_rc_ai"]',
-      ),
+      By.css('.template-option-btn[data-template-id="practice_ui_layout_rc2"]'),
     );
     practiceOption.nativeElement.click();
 
     expect(component.confirm.emit).toHaveBeenCalledWith(
-      "practice_ui_layout_rc_ai",
+      "practice_ui_layout_rc2",
     );
   });
 
@@ -192,14 +190,14 @@ describe("NewLayoutModalComponent", () => {
     fixture.componentRef.setInput("visible", true);
     fixture.componentRef.setInput(
       "selectedTemplateId",
-      "driver_station_ui_layout_rc_ai",
+      "driver_station_ui_layout_rc2",
     );
     fixture.detectChanges();
 
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
 
     expect(component.confirm.emit).toHaveBeenCalledWith(
-      "driver_station_ui_layout_rc_ai",
+      "driver_station_ui_layout_rc2",
     );
   });
 });

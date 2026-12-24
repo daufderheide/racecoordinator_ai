@@ -5,7 +5,7 @@ set -e
 # Java compiler racing with Maven (the IDE watches target_dist from pom.xml).
 RELEASE_BUILD_DIR="target_release"
 
-echo "Building Race Coordinator Release..."
+echo "Building Race Coordinator 2 Release..."
 
 # 0. Check for Analytics Credentials
 ANALYTICS_FILE="server/src/main/resources/analytics.properties"
@@ -172,7 +172,7 @@ cd "$DIR"
 
 # Check if running from read-only volume (e.g. DMG mount)
 if [ ! -w . ]; then
-    osascript -e 'display alert "Read-Only Volume" message "Please drag or copy the Race Coordinator folder to your Applications or Desktop folder before running it." as critical' > /dev/null 2>&1
+    osascript -e 'display alert "Read-Only Volume" message "Please drag or copy the Race Coordinator 2 folder to your Applications or Desktop folder before running it." as critical' > /dev/null 2>&1
     exit 1
 fi
 
@@ -187,7 +187,7 @@ elif type -p java > /dev/null; then
     JAVA_CMD="java"
 else
     echo "Java not found."
-    osascript -e 'display dialog "Java is not installed. Do you want to download dependencies now?" buttons {"Yes", "No"} default button "Yes" with title "Race Coordinator Setup"' > /dev/null 2>&1
+    osascript -e 'display dialog "Java is not installed. Do you want to download dependencies now?" buttons {"Yes", "No"} default button "Yes" with title "Race Coordinator 2 Setup"' > /dev/null 2>&1
     if [ $? -eq 0 ]; then
         if [ -f "install_dependencies_mac.sh" ]; then
             chmod +x install_dependencies_mac.sh
@@ -201,11 +201,11 @@ else
     exit 1
 fi
 
-echo "Starting Race Coordinator..."
+echo "Starting Race Coordinator 2..."
 BIN_DIR="$DIR/bin"
 mkdir -p "$BIN_DIR"
-ln -sf "$JAVA_CMD" "$BIN_DIR/Race Coordinator AI"
-"$BIN_DIR/Race Coordinator AI" -Xdock:name="Race Coordinator AI" -Dapple.awt.application.name="Race Coordinator AI" -jar RaceCoordinator.jar "$@"
+ln -sf "$JAVA_CMD" "$BIN_DIR/Race Coordinator 2"
+"$BIN_DIR/Race Coordinator 2" -Xdock:name="Race Coordinator 2" -Dapple.awt.application.name="Race Coordinator 2" -jar RaceCoordinator.jar "$@"
 EOF
     chmod +x "$DEST_DIR/start_mac.command"
 
@@ -215,7 +215,7 @@ EOF
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$DIR"
 if type -p java > /dev/null; then
-    echo "Starting Race Coordinator..."
+    echo "Starting Race Coordinator 2..."
     java -jar RaceCoordinator.jar "$@"
 else
     echo "Java is not installed. Please install Java 17 (openjdk-17-jre)."
@@ -272,7 +272,7 @@ EOF
     cat > "$DEST_DIR/setup_windows.bat" << 'EOF'
 @echo off
 pushd "%~dp0"
-echo Running Race Coordinator Setup...
+echo Running Race Coordinator 2 Setup...
 PowerShell -NoProfile -ExecutionPolicy Bypass -Command "& '%~dp0install_dependencies.ps1'"
 pause
 popd
@@ -415,8 +415,8 @@ EOF
 
     # Create README
     cat > "$DEST_DIR/README.txt" << 'EOF'
-Race Coordinator
-================
+Race Coordinator 2
+==================
 
 Prerequisites:
 - Java Runtime Environment (JRE) 8 or newer.

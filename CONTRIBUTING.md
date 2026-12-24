@@ -1,6 +1,6 @@
-# Contributing to Race Coordinator AI
+# Contributing to Race Coordinator 2
 
-Welcome! Thank you for your interest in contributing to Race Coordinator AI. We use a **Shared Repository Model** for our development workflow. This means that approved contributors push their branches directly to this repository rather than using forks.
+Welcome! Thank you for your interest in contributing to Race Coordinator 2. We use a **Shared Repository Model** for our development workflow. This means that approved contributors push their branches directly to this repository rather than using forks.
 
 ## How to Get Access
 
@@ -19,8 +19,8 @@ Once you have accepted your invitation and have Write access, please follow this
 ### 1. Clone the Repository
 Do not fork the repository. Clone it directly to your machine:
 ```bash
-git clone https://github.com/daufderheide/racecoordinator_ai.git
-cd racecoordinator_ai
+git clone https://github.com/daufderheide/racecoordinator2.git
+cd racecoordinator2
 ```
 
 ### 2. Create a Branch

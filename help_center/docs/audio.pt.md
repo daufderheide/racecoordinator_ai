@@ -1,6 +1,6 @@
 # Sistema de Áudio
 
-O Race Coordinator AI integra um motor de áudio inteligente de dois canais concebido para proporcionar efeitos sonoros envolventes, comentários de voz dinâmicos e anúncios cruciais de controlo de corrida, sem sobreposições caóticas nem sinais perdidos.
+O Race Coordinator 2 integra um motor de áudio inteligente de dois canais concebido para proporcionar efeitos sonoros envolventes, comentários de voz dinâmicos e anúncios cruciais de controlo de corrida, sem sobreposições caóticas nem sinais perdidos.
 
 ---
 
@@ -42,7 +42,7 @@ O motor de áudio divide os sons em dois canais independentes:
 
 ## O Sistema de Prioridades
 
-Para lidar com eventos simultâneos, o Race Coordinator AI utiliza uma hierarquia com 5 níveis de prioridade:
+Para lidar com eventos simultâneos, o Race Coordinator 2 utiliza uma hierarquia com 5 níveis de prioridade:
 
 ### Níveis de Prioridade
 
@@ -96,7 +96,7 @@ Ajuste estas definições no **Editor de Interface**, na secção **Definições
 
 ## Configuração de Texto para Voz (TTS)
 
-O Race Coordinator AI tira partido da Web Speech API nativa do navegador para sintetizar fala em tempo real sem latência, sem nuvem e sem necessidade de ligação à internet.
+O Race Coordinator 2 tira partido da Web Speech API nativa do navegador para sintetizar fala em tempo real sem latência, sem nuvem e sem necessidade de ligação à internet.
 
 ### Parâmetros de Voz TTS
 
@@ -143,7 +143,7 @@ No ecrã de um posto de piloto (`/driver-station/:lane`):
 - Apenas são emitidos os sons, recordes e avisos de combustível do **piloto dessa calha**.
 - Os sons dos concorrentes são filtrados para não desconcentrar o piloto.
 - Os avisos globais (partida, bandeira amarela, fim de manga) continuam audíveis.
-- **Ativação de áudio em dispositivos móveis**: Em celulares e tablets (como ao escanear o código QR da estação de piloto com um iPhone ou Android), a segurança do navegador móvel exige um toque inicial na tela para ativar áudio e voz. Uma mensagem flutuante (**Toque na tela para ativar o áudio**) é exibida até ser tocada. Depois disso, o Race Coordinator AI mantém uma sessão de áudio ativa para que todos os anúncios de voltas subsequentes sejam reproduzidos sem toques adicionais. Em iPhones, certifique-se de que o interruptor de silêncio físico esteja desativado.
+- **Ativação de áudio em dispositivos móveis**: Em celulares e tablets (como ao escanear o código QR da estação de piloto com um iPhone ou Android), a segurança do navegador móvel exige um toque inicial na tela para ativar áudio e voz. Uma mensagem flutuante (**Toque na tela para ativar o áudio**) é exibida até ser tocada. Depois disso, o Race Coordinator 2 mantém uma sessão de áudio ativa para que todos os anúncios de voltas subsequentes sejam reproduzidos sem toques adicionais. Em iPhones, certifique-se de que o interruptor de silêncio físico esteja desativado.
 
 ### 4. Motores de Áudio Isolados por Janela
 Cada separador ou janela executa uma instância própria de `AudioService` (`providers: [AudioService]`). Os sons num posto de piloto nunca interferem com o ecrã da direção de prova.
@@ -154,7 +154,7 @@ Cada separador ou janela executa uma instância própria de `AudioService` (`pro
 
 ## Catálogo Completo de Recursos de Áudio
 
-As seguintes tabelas detalham todos os eventos de áudio no Race Coordinator AI, a classificação do som (SFX não verbal vs. aviso de voz verbal), o nível de prioridade e o âmbito de relevância no ecrã.
+As seguintes tabelas detalham todos os eventos de áudio no Race Coordinator 2, a classificação do som (SFX não verbal vs. aviso de voz verbal), o nível de prioridade e o âmbito de relevância no ecrã.
 
 ### Eventos de Áudio do Piloto (Configurados no Editor de Pilotos)
 
@@ -210,7 +210,7 @@ Cada entrada num Conjunto de Áudio define um **Modo de Ativação**:
 *   **Decorrido (Contagem Progressiva):** É ativado à medida que a corrida avança a partir do início (ex.: 10 voltas concluídas, 30 segundos decorridos desde o início da manga).
 
 ### Avisos Duplos com Valores Numéricos Idênticos
-O Race Coordinator AI suporta a configuração de duas entradas no mesmo Conjunto de Áudio com exatamente o mesmo valor numérico (ex.: valor `10`):
+O Race Coordinator 2 suporta a configuração de duas entradas no mesmo Conjunto de Áudio com exatamente o mesmo valor numérico (ex.: valor `10`):
 - Uma entrada configurada como **Decorrido** será reproduzida à medida que a manga avança além desse marco (ex.: ao completar 10 voltas).
 - Uma entrada configurada como **Restante** será reproduzida à medida que a corrida se aproxima do final (ex.: quando faltarem 10 voltas).
 

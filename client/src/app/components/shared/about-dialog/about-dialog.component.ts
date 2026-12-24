@@ -814,9 +814,9 @@ export class AboutDialogComponent {
 
   qrCodeUrl = signal<string>("");
   readonly bannerImage = GRIEVING_FAMILIES_BANNER_BASE64;
-  readonly githubRepoUrl = "https://github.com/daufderheide/racecoordinator_ai";
+  readonly githubRepoUrl = "https://github.com/daufderheide/racecoordinator2";
   readonly githubIssuesUrl =
-    "https://github.com/daufderheide/racecoordinator_ai/issues";
+    "https://github.com/daufderheide/racecoordinator2/issues";
   readonly donateUrl =
     "https://www.paypal.com/donate/?business=daufderh@hotmail.com&currency_code=USD";
   donateQrCodeUrl = signal<string>("");

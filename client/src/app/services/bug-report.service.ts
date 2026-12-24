@@ -45,6 +45,13 @@ export interface BugReportSubmitResponse {
   error?: string;
 }
 
+export interface BugReportPrefill {
+  title?: string;
+  body?: string;
+  pageName?: string;
+  includeLogs?: boolean;
+}
+
 const GITHUB_USERNAME_STORAGE_KEY = "rc_bug_report_github_user";
 
 const ROUTE_PAGE_NAMES: { prefix: string; name: string }[] = [
@@ -87,16 +94,21 @@ export class BugReportService {
 
   readonly isOpen = signal(false);
   readonly activePageName = signal("Raceday Setup");
+  readonly prefillData = signal<BugReportPrefill | null>(null);
 
-  open(explicitPageName?: string): void {
+  open(explicitPageName?: string, prefill?: BugReportPrefill): void {
     const pageName =
-      explicitPageName || this.resolveShortPageName(this.router?.url || "");
+      prefill?.pageName ||
+      explicitPageName ||
+      this.resolveShortPageName(this.router?.url || "");
+    this.prefillData.set(prefill || null);
     this.activePageName.set(pageName);
     this.isOpen.set(true);
   }
 
   close(): void {
     this.isOpen.set(false);
+    this.prefillData.set(null);
   }
 
   resolveShortPageName(url: string): string {
@@ -147,7 +159,7 @@ export class BugReportService {
   }
 
   buildDefaultTitle(pageName: string): string {
-    return `[${pageName || "Race Coordinator AI"}] -- `;
+    return `[${pageName || "Race Coordinator 2"}] -- `;
   }
 
   buildDefaultBody(pageName: string, serverVersion: string): string {

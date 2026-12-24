@@ -292,6 +292,30 @@ public class AnalyticsService {
     return true;
   }
 
+  public void trackAssistantKbRefreshed(
+      String locale, boolean updated, String kbSource, int chunkCount, int recipeCount) {
+    if (!enabled || !userEnabled) {
+      return;
+    }
+    sendPayload(
+        createPayload(
+            "assistant_kb_refreshed",
+            buildAssistantKbParams(locale, updated, kbSource, chunkCount, recipeCount)));
+  }
+
+  /* package */ Map<String, Object> buildAssistantKbParams(
+      String locale, boolean updated, String kbSource, int chunkCount, int recipeCount) {
+    Map<String, Object> params = new HashMap<>();
+    params.put("locale", locale != null ? locale : "en");
+    params.put("updated", Boolean.valueOf(updated));
+    params.put("kb_source", kbSource != null ? kbSource : "unknown");
+    params.put("chunk_count", chunkCount);
+    params.put("recipe_count", recipeCount);
+    params.put("engagement_time_msec", 1L);
+    params.put("session_id", System.currentTimeMillis());
+    return params;
+  }
+
   /* package */ Map<String, Object> buildCnlParams(Race race) {
     Map<String, Object> params = new HashMap<>();
     CrashAndLearnOptions cnl =

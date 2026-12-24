@@ -931,7 +931,7 @@
       <section class="card hero">
         <div>
           <h1>Slot car <em>driver rankings</em></h1>
-          <p>ELO ratings from clubs that share them through Race Coordinator AI. They're the same ratings the club sees in the app, and this page updates on its own after every race.</p>
+          <p>ELO ratings from clubs that share them through Race Coordinator 2. They're the same ratings the club sees in the app, and this page updates on its own after every race.</p>
         </div>
         <div class="stats">${stat(t.clubs, "Clubs")}${stat(t.drivers, "Drivers")}${stat(t.races.toLocaleString(), "Races", t.races_30d != null ? `${t.races_30d} in the last 30 days` : "")}</div>
       </section>
@@ -1381,7 +1381,7 @@
     return `
       ${band("How it works", "Ratings from clubs that choose to share")}
       <div class="steps">
-        <section class="card step"><b>1</b><h3>A club switches on sharing</h3><p>In Race Coordinator AI, open the ELO Explorer and switch on Club Sync. The club registers itself; no account or setup needed.</p></section>
+        <section class="card step"><b>1</b><h3>A club switches on sharing</h3><p>In Race Coordinator 2, open the ELO Explorer and switch on Club Sync. The club registers itself; no account or setup needed.</p></section>
         <section class="card step"><b>2</b><h3>Ratings are sent</h3><p>When the app starts and after each race, it sends the club's current ratings, exactly as they are in the app.</p></section>
         <section class="card step"><b>3</b><h3>This page updates</h3><p>Within a few minutes the new ratings are on this page. Nothing is recalculated here.</p></section>
       </div>
@@ -1390,7 +1390,7 @@
         <li>Drivers are shown by their nickname.</li>
         <li>Ratings compare drivers within a club. The All drivers list puts clubs side by side, but ratings from different clubs aren't directly comparable.</li>
         <li>A new driver's rating moves faster for their first 5 races, marked <span class="tag">New</span>.</li>
-        <li>A club can stop sharing at any time in Race Coordinator AI.</li>
+        <li>A club can stop sharing at any time in Race Coordinator 2.</li>
       </ul></section>`;
   }
 
@@ -1431,7 +1431,7 @@
     const next = theme() === "race" ? "classic" : "race";
     document.documentElement.dataset.theme = next;
     try {
-      localStorage.setItem("rcai-rankings-theme", next);
+      localStorage.setItem("rc2-rankings-theme", next);
     } catch (e) {}
     render();
   });

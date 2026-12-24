@@ -1,7 +1,7 @@
-site_name: Race Coordinator AI Help Center
-site_url: https://daufderheide.github.io/racecoordinator_ai/
-repo_url: https://github.com/daufderheide/racecoordinator_ai
-repo_name: daufderheide/racecoordinator_ai
+site_name: Race Coordinator 2 Help Center
+site_url: https://daufderheide.github.io/racecoordinator2/
+repo_url: https://github.com/daufderheide/racecoordinator2
+repo_name: daufderheide/racecoordinator2
 docs_dir: docs
 
 theme:
@@ -91,6 +91,7 @@ nav:
     - Saving & Loading Races: saving-loading.md
     - Exporting Data: exporting-data.md
   - Reference:
+    - AI Assistant: ai-assistant.md
     - Toolbar Actions: toolbar.md
     - Race Formats: race-formats.md
     - Keyboard Shortcuts: keyboard-shortcuts.md

@@ -16,43 +16,43 @@ describe("WindowsMenuInspectorComponent", () => {
     mockCustomUiService = {
       getCustomUIs: jasmine.createSpy("getCustomUIs").and.returnValue([
         {
-          entity_id: "default_ui_layout_rc_ai",
-          name: "RC AI",
+          entity_id: "default_ui_layout_rc2",
+          name: "Race Day (RC2)",
           is_default: true,
         },
         {
-          entity_id: "driver_station_ui_layout_rc_ai",
-          name: "RC AI (Driver Station)",
+          entity_id: "driver_station_ui_layout_rc2",
+          name: "Driver Station (RC2)",
           is_default: true,
         },
         {
-          entity_id: "heat_results_ui_layout_rc_ai",
-          name: "RC AI (Heat Results)",
+          entity_id: "heat_results_ui_layout_rc2",
+          name: "Heat Results (RC2)",
           is_default: true,
         },
         {
-          entity_id: "race_results_ui_layout_rc_ai",
-          name: "RC AI (Race Results)",
+          entity_id: "race_results_ui_layout_rc2",
+          name: "Race Results (RC2)",
           is_default: true,
         },
         {
-          entity_id: "season_results_ui_layout_rc_ai",
-          name: "RC AI (Season Results)",
+          entity_id: "season_results_ui_layout_rc2",
+          name: "Season Results (RC2)",
           is_default: true,
         },
         {
-          entity_id: "prediction_results_ui_layout_rc_ai",
-          name: "RC AI (Prediction Results)",
+          entity_id: "prediction_results_ui_layout_rc2",
+          name: "Prediction Results (RC2)",
           is_default: true,
         },
         {
-          entity_id: "elo_rankings_ui_layout_rc_ai",
-          name: "RC AI (ELO Rankings)",
+          entity_id: "elo_rankings_ui_layout_rc2",
+          name: "ELO Rankings (RC2)",
           is_default: true,
         },
         {
-          entity_id: "driver_results_ui_layout_rc_ai",
-          name: "RC AI (Driver Results)",
+          entity_id: "driver_results_ui_layout_rc2",
+          name: "Driver Results (RC2)",
           is_default: true,
         },
         {
@@ -170,7 +170,7 @@ describe("WindowsMenuInspectorComponent", () => {
 
     expect(component.availableLayouts.map((ui) => ui.entity_id)).toEqual([
       "custom_pit_wall_layout",
-      "default_ui_layout_rc_ai",
+      "default_ui_layout_rc2",
     ]);
 
     const optionsText = Array.from(

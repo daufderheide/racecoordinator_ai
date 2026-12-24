@@ -32,7 +32,7 @@ message InitializeRaceRequest {
   string season_id = 6;
   reserved 7;
   // File → Race Again: only allowed while the current race is over.
-  // https://github.com/daufderheide/racecoordinator_ai/issues/679
+  // https://github.com/daufderheide/racecoordinator2/issues/679
   bool race_again = 8;
   repeated ParticipantCarChoice car_choices = 9;
   // Cars stay in their lanes (#1210): the car id per lane, by lane index; "" = no car.

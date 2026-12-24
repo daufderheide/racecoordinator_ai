@@ -1,6 +1,6 @@
-# 📥 Download Race Coordinator AI
+# 📥 Download Race Coordinator 2
 
-Welcome to the **Race Coordinator AI** download and release portal. Download the latest installer for your operating system or explore available releases below.
+Welcome to the **Race Coordinator 2** download and release portal. Download the latest installer for your operating system or explore available releases below.
 
 ---
 
@@ -12,10 +12,10 @@ Welcome to the **Race Coordinator AI** download and release portal. Download the
 
 | Operating System | ⬇️ Direct Download Link | Version | Package Type | System Requirements |
 | :--- | :--- | :--- | :--- | :--- |
-| **🪟 Windows (10 / 11)** | <a id="dl-win-online" href="https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0/RaceCoordinatorAI_Online_Setup_v1.0.0.exe" class="md-button md-button--primary"><strong>⬇️ Download Windows Setup</strong></a> | <code class="latest-version-str">v1.0.0</code> | Online Setup *(Fast, automatic component downloader)* | Windows 10 or 11 (64-bit or 32-bit), Internet connection during install |
-| **🪟 Windows (8, 7, XP / Offline)** | <a id="dl-win-offline" href="https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0/RaceCoordinatorAI_Offline_Setup_v1.0.0.exe" class="md-button"><strong>⬇️ Download Offline Standalone</strong></a> | <code class="latest-version-str">v1.0.0</code> | Full Offline Installer *(Bundled runtime)* | Windows XP SP3, 7, 8, 10, or 11; No internet required |
-| **🍏 macOS (Intel & Apple Silicon)** | <a id="dl-mac" href="https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0/RaceCoordinator_Mac_v1.0.0.dmg" class="md-button"><strong>⬇️ Download macOS DMG</strong></a> | <code class="latest-version-str">v1.0.0</code> | Universal Disk Image (`.dmg`) | macOS 10.15 (Catalina) through macOS 15+ (Intel & Apple Silicon) |
-| **🐧 Linux / Raspberry Pi / Arduino Uno Q (ARM64)** | <a id="dl-linux" href="https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0/RaceCoordinatorAI-Linux-ARM64_v1.0.0.tar.gz" class="md-button"><strong>⬇️ Download Linux Package</strong></a> | <code class="latest-version-str">v1.0.0</code> | Compressed Archive (`.tar.gz`) | Raspberry Pi OS 64-bit, Arduino Linux OS, Debian, Ubuntu ARM64 |
+| **🪟 Windows (10 / 11)** | <a id="dl-win-online" href="https://github.com/daufderheide/racecoordinator2/releases/download/v1.0.0/RaceCoordinator2_Online_Setup_v1.0.0.exe" class="md-button md-button--primary"><strong>⬇️ Download Windows Setup</strong></a> | <code class="latest-version-str">v1.0.0</code> | Online Setup *(Fast, automatic component downloader)* | Windows 10 or 11 (64-bit or 32-bit), Internet connection during install |
+| **🪟 Windows (8, 7, XP / Offline)** | <a id="dl-win-offline" href="https://github.com/daufderheide/racecoordinator2/releases/download/v1.0.0/RaceCoordinator2_Offline_Setup_v1.0.0.exe" class="md-button"><strong>⬇️ Download Offline Standalone</strong></a> | <code class="latest-version-str">v1.0.0</code> | Full Offline Installer *(Bundled runtime)* | Windows XP SP3, 7, 8, 10, or 11; No internet required |
+| **🍏 macOS (Intel & Apple Silicon)** | <a id="dl-mac" href="https://github.com/daufderheide/racecoordinator2/releases/download/v1.0.0/RaceCoordinator2_Mac_v1.0.0.dmg" class="md-button"><strong>⬇️ Download macOS DMG</strong></a> | <code class="latest-version-str">v1.0.0</code> | Universal Disk Image (`.dmg`) | macOS 10.15 (Catalina) through macOS 15+ (Intel & Apple Silicon) |
+| **🐧 Linux / Raspberry Pi / Arduino Uno Q (ARM64)** | <a id="dl-linux" href="https://github.com/daufderheide/racecoordinator2/releases/download/v1.0.0/RaceCoordinator2-Linux-ARM64_v1.0.0.tar.gz" class="md-button"><strong>⬇️ Download Linux Package</strong></a> | <code class="latest-version-str">v1.0.0</code> | Compressed Archive (`.tar.gz`) | Raspberry Pi OS 64-bit, Arduino Linux OS, Debian, Ubuntu ARM64 |
 
 > 💡 **Need help installing?** Check out the [Installation & Setup Guide](installation.md) for step-by-step installation instructions for each operating system.
 
@@ -23,7 +23,7 @@ Welcome to the **Race Coordinator AI** download and release portal. Download the
 
 ## Release Channels & Auto-Updates { #release-channels }
 
-Race Coordinator AI offers multiple update channels so race directors can choose the release stream that best fits their needs. You can configure your channel at any time from **Settings → Automatic Updates** on the Race Day Setup screen.
+Race Coordinator 2 offers multiple update channels so race directors can choose the release stream that best fits their needs. You can configure your channel at any time from **Settings → Automatic Updates** on the Race Day Setup screen.
 
 ### 🟢 Production Releases
 Official, production-ready releases that have undergone extensive verification and are fully validated for all club, tournament, and general racing operations. Recommended when maximum operational stability is your primary priority.
@@ -67,7 +67,7 @@ Explore all currently available releases, sorted from most recent to oldest:
 <noscript>
 <div class="admonition note">
 <p class="admonition-title">JavaScript Required for Live Catalog</p>
-<p>JavaScript is disabled in your browser. You can browse all available releases directly on the <a href="https://github.com/daufderheide/racecoordinator_ai/releases">GitHub Releases Page</a>.</p>
+<p>JavaScript is disabled in your browser. You can browse all available releases directly on the <a href="https://github.com/daufderheide/racecoordinator2/releases">GitHub Releases Page</a>.</p>
 </div>
 </noscript>
 
@@ -77,13 +77,13 @@ Explore all currently available releases, sorted from most recent to oldest:
 
 Looking for older legacy releases, alpha snapshot builds, or complete source code archives?
 
-👉 **[Browse Full Release Archive on GitHub](https://github.com/daufderheide/racecoordinator_ai/releases)**
+👉 **[Browse Full Release Archive on GitHub](https://github.com/daufderheide/racecoordinator2/releases)**
 
 ---
 
 <script>
 (function() {
-  const apiUrl = 'https://api.github.com/repos/daufderheide/racecoordinator_ai/releases?per_page=100';
+  const apiUrl = 'https://api.github.com/repos/daufderheide/racecoordinator2/releases?per_page=100';
 
   function formatBytes(bytes) {
     if (!bytes || bytes === 0) return '0 B';
@@ -288,7 +288,7 @@ Looking for older legacy releases, alpha snapshot builds, or complete source cod
         loadingEl.innerHTML = `
           <div class="admonition note">
             <p class="admonition-title">Release Catalog</p>
-            <p>Direct download links for the current release are available in the table above. You can also browse all past releases on the <a href="https://github.com/daufderheide/racecoordinator_ai/releases" target="_blank" rel="noopener">GitHub Releases Page</a>.</p>
+            <p>Direct download links for the current release are available in the table above. You can also browse all past releases on the <a href="https://github.com/daufderheide/racecoordinator2/releases" target="_blank" rel="noopener">GitHub Releases Page</a>.</p>
           </div>
         `;
       }

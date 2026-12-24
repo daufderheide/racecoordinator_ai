@@ -18,6 +18,7 @@ import { slideInAnimation } from "@app/utils/animations";
 
 import { AnalyticsService } from "./analytics.service";
 import { LockOverlayComponent } from "./components/lock-overlay/lock-overlay.component";
+import { AssistantDrawerComponent } from "./components/shared/assistant-drawer/assistant-drawer.component";
 import { AudioUnlockPromptComponent } from "./components/shared/audio-unlock-prompt/audio-unlock-prompt.component";
 import { BugReportModalComponent } from "./components/shared/bug-report-modal/bug-report-modal.component";
 import { DemoConfigModalComponent } from "./components/shared/demo-config-modal/demo-config-modal.component";
@@ -42,6 +43,7 @@ import { SettingsService } from "./services/settings.service";
       <router-outlet></router-outlet>
     </div>
     <app-help-overlay></app-help-overlay>
+    <app-assistant-drawer></app-assistant-drawer>
     <app-lock-overlay></app-lock-overlay>
     <app-replay-status></app-replay-status>
     <app-audio-unlock-prompt></app-audio-unlock-prompt>
@@ -71,6 +73,7 @@ import { SettingsService } from "./services/settings.service";
   imports: [
     RouterOutlet,
     HelpOverlayComponent,
+    AssistantDrawerComponent,
     LockOverlayComponent,
     ReplayStatusComponent,
     AudioUnlockPromptComponent,

@@ -1,10 +1,10 @@
 # Renntag-Einrichtung
 
-Die **Renntag-Einrichtung** ist die zentrale Startseite für alle Rennveranstaltungen in Race Coordinator AI. Hier konfigurieren Sie die teilnehmenden Fahrer, wählen Rennformate und Saisons aus, prüfen Heat-Rotationen und starten offizielle oder Demo-Rennen.
+Die **Renntag-Einrichtung** ist die zentrale Startseite für alle Rennveranstaltungen in Race Coordinator 2. Hier stellen Sie das Teilnehmerfeld zusammen, wählen Einzelrennen oder Mehretappen-Events und Meisterschaftssaisons aus, laden gespeicherte Rennen, verwalten Updates oder Serververbindungen und starten offizielle oder Demo-Rennen.
 
 ## Übersicht {: #overview }
 
-Die Renntag-Einrichtung ist in zwei Hauptbereiche unterteilt:
+Die Renntag-Einrichtung gliedert sich in drei Bereiche:
 
 - **Fahrer-Pool (Linker Bereich)**: Aufgeteilt in **Verfügbare Fahrer** (alle Fahrer Ihrer Datenbank, die startbereit sind) und **Teilnehmende Fahrer** (die für das Rennen ausgewählten Fahrer samt ihrer Startreihenfolge).
 - **Rennkonfiguration & Steuerung (Rechter Bereich)**: Beinhaltet Schnellstart-Karten für zuletzt gefahrene Rennen, Renn- und Saison-Auswahl, Konfigurationsübersichten und Schaltflächen zum Starten offizieller oder simulierter Rennen.
@@ -12,32 +12,32 @@ Die Renntag-Einrichtung ist in zwei Hauptbereiche unterteilt:
 
 ## Verfügbare Fahrer {: #available-drivers }
 
-Der Bereich **Verfügbare Fahrer** listet alle Fahrer und Teams Ihrer Datenbank auf, die für das Rennen verfügbar sind:
+Der Bereich **Verfügbare Fahrer** listet alle Fahrer und Teams Ihrer Datenbank auf, die für das Rennen bereitstehen:
 
-- **Fahrer hinzufügen**: Ziehen Sie einen Fahrer per Drag-and-Drop in die Liste der teilnehmenden Fahrer oder doppelklicken Sie auf seinen Namen, um ihn am Ende der Startliste hinzuzufügen.
-- **Suche & Filter**: Nutzen Sie das Suchfeld, um Fahrer in Echtzeit nach Name oder Spitzname zu filtern. Verwenden Sie die Pfeiltasten und drücken Sie Enter zum Hinzufügen.
-- **Label-Filter**: Filtern Sie Fahrer anhand farbiger Labels (z. B. "Pro", "Rookie").
-- **Fahrer- & Team-Verwaltung**: Klicken Sie auf **Teams** oder **Fahrer**, um den jeweiligen Manager zu öffnen. Sie können auch mit **Cmd/Strg+Klick** auf einen Fahrer oder ein Team klicken (oder bei ausgewähltem Eintrag **Cmd/Strg+E** drücken), um direkt in den Bearbeitungsmodus zu wechseln.
-- **Kader-Validierung**: Fahrer im Rennkader können nicht doppelt hinzugefügt werden. Ist ein Team im Rennen, werden dessen Mitglieder aus der Liste der verfügbaren Fahrer ausgeblendet.
+- **Fahrer hinzufügen**: Ziehen Sie einen Fahrer oder ein Team per Drag-and-Drop in die Liste **Teilnehmende Fahrer** oder doppelklicken Sie auf den Eintrag.
+- **Suche & Tastenkürzel**: Filtern Sie in Echtzeit nach Name oder Spitzname. Nutzen Sie **Pfeil Auf/Ab** zur Auswahl, **Enter** für den markierten Fahrer, **Umschalt+Enter** (oder **Strg+Enter**) für **alle** gefilterten Treffer oder **Esc** zum Zurücksetzen der Suche.
+- **Label-Filter**: Filtern Sie über das Mehrfachauswahl-Menü nach farbigen Labels. Bei mehr als einem Label erscheint die Umschalt-Schaltfläche **Alle / Beliebige** (sowie eine Schaltfläche zum Zurücksetzen).
+- **Fahrer- & Team-Verwaltung**: Die Pill-Schaltflächen **Teams** und **Fahrer** zeigen die Gesamtanzahl in der Datenbank und öffnen den Team- bzw. Fahrermanager. Per **Cmd/Strg+Klick** (oder **Cmd/Strg+E** bei ausgewähltem Eintrag) springen Sie direkt in den Editor.
+- **Kader-Validierung**: Bereits teilnehmende Fahrer können nicht doppelt hinzugefügt werden. Wird ein **Team** hinzugefügt, werden dessen Mitglieder in den verfügbaren Fahrern ausgeblendet (und umgekehrt).
 
 ## Teilnehmende Fahrer {: #racing-drivers }
 
-Der Bereich **Teilnehmende Fahrer** zeigt die für den aktuellen Lauf ausgewählten Starter an:
+Der Bereich **Teilnehmende Fahrer** zeigt die gewählten Starter in ihrer Startreihenfolge:
 
-- **Startreihenfolge (Seeding)**: Die Reihenfolge in dieser Liste bestimmt die Startplätze der Heat-Rotation. Ziehen Sie Fahrer mit der Maus, um die Startplätze anzupassen.
-- **Fahrer entfernen**: Doppelklicken Sie auf einen Fahrer oder ziehen Sie ihn aus der Liste, um ihn aus dem Rennen zu entfernen.
+- **Startreihenfolge (Seeding)**: Die Reihenfolge von oben nach unten legt das Seeding für die Heat-Rotation fest. Ziehen Sie Einträge innerhalb der Liste per Drag-and-Drop.
+- **Fahrer entfernen**: Doppelklicken Sie auf einen Eintrag oder ziehen Sie ihn zurück zu **Verfügbare Fahrer**.
 - **Aktionsleiste**:
-    - **Gesamtkader anzeigen**: Öffnet die Übersicht aller Fahrer und Teams.
-    - **Alle hinzufügen (+)**: Fügt alle verfügbaren Fahrer mit einem Klick hinzu.
-    - **Alle entfernen (-)**: Leert die gesamte Rennliste.
-    - **Mischen (Shuffle)**: Mischt die Startreihenfolge der Fahrer per Zufall.
-    - **Nach Wertung sortieren**: Sortiert die Fahrer nach ihrer ELO-Wertung, die höchste zuerst, sodass der bestbewertete Fahrer den ersten Startplatz bekommt. Fahrer und Teams ohne Wertung kommen in ihrer bisherigen Reihenfolge ans Ende. Es zählen nur echte Rennen, nie Demo-Rennen. Die Schaltfläche ist aus, solange es keine Wertungen und keine zwei Starter gibt.
-- **Fahrer durchsuchen**: Suchen Sie in der aktiven Rennliste, entfernen Sie Fahrer mit der Eingabetaste oder bearbeiten Sie einen Eintrag direkt per **Cmd/Strg+Klick** bzw. **Cmd/Strg+E**.
-- **Slotcars**: Wenn die [Slotcar-Datenbank](car-editor.md) Autos enthält, zeigt jeder Starter ein Auto-Symbol: Klicken Sie darauf, um sein Auto zu wählen (ein Team fährt ein Auto oder eines pro Fahrer). Die Wahl wird für das nächste Mal gespeichert. Mit **Autos bleiben auf ihrer Spur** wählen Sie stattdessen ein Auto pro Spur. Siehe [Slotcars im Rennen](car-editor.md#car-in-race) und [Autos bleiben auf ihrer Spur](car-editor.md#cars-in-lanes).
+    - **Gesamtkader anzeigen (`visibility`)**: Zeigt eine Gesamtübersicht des aktiven Teilnehmerfelds.
+    - **Alle hinzufügen (`+`)**: Fügt alle derzeit verfügbaren und zulässigen Fahrer/Teams hinzu.
+    - **Alle entfernen (`-`)**: Leert die komplette Rennliste.
+    - **Mischen (`shuffle`)**: Mischt die Startreihenfolge zufällig.
+    - **Nach Wertung sortieren (`leaderboard`)**: Sortiert das Feld nach aktueller **ELO-Wertung** (höchste Wertung zuerst; unbewertete Starter folgen am Ende). Es zählen nur echte Rennen, nie Demo-Rennen; aktiv ab zwei bewerteten Startern.
+- **Suche & Label-Filter**: Filtern Sie auch **Teilnehmende Fahrer** nach Name oder Labels (**Alle / Beliebige**). Drücken Sie **Enter** zum Entfernen eines Treffers, **Umschalt+Enter** (oder **Strg+Enter**) zum Entfernen aller Treffer, **Esc** zum Löschen der Suche oder **Cmd/Strg+Klick** / **Cmd/Strg+E** zum Bearbeiten.
+- **Slotcars & Fahrzeuge pro Spur**: Enthält die [Slotcar-Datenbank](car-editor.md) Fahrzeuge, erscheint bei jedem Starter ein Auto-Symbol (`directions_car`) zur Fahrzeugwahl (oder pro Teammitglied). Bei aktiviertem **Autos bleiben auf ihrer Spur** erscheint unterhalb der Liste eine Leiste zur Auswahl je eines Fahrzeugs pro Spur. Siehe [Slotcars im Rennen](car-editor.md#car-in-race) und [Autos bleiben auf ihrer Spur](car-editor.md#cars-in-lanes).
 
 ## Renn- und Saison-Auswahl {: #race-and-season-selection }
 
-In diesem Bereich legen Sie fest, welcher Wettbewerb ausgetragen werden soll:
+Wählen Sie das Wettbewerbsformat und prüfen Sie die Live-Übersicht rechts:
 
 - **Renn-Auswahl**: Wählen Sie aus Einzelrennen oder Mehretappen-Events. Klicken Sie in das Feld, um die Liste zu öffnen, und tippen Sie sofort los, um Rennen und Events nach Namen zu filtern. Navigieren Sie mit den Pfeiltasten Auf/Ab, bestätigen Sie mit der Eingabetaste oder schließen Sie die Liste mit Esc. Jedes Format definiert Rotationspläne, Wertungen (Runden oder Zeit) und Rennabschlüsse.
 - **Saison-Auswahl**: Verknüpfen Sie das Rennen mit einer Meisterschaftssaison, oder wählen Sie **Keine** für einen Einzellauf.
@@ -48,15 +48,26 @@ In diesem Bereich legen Sie fest, welcher Wettbewerb ausgetragen werden soll:
 
 ## Schnellstart-Rennen {: #quick-start-races }
 
-Über der Rennauswahl zeigen zwei große **Schnellstart-Karten** Ihre zuletzt gefahrenen Rennen an. Ein Klick wählt das Rennen sofort aus.
+Über der Rennauswahl zeigen zwei **Schnellstart-Karten** Ihre beiden zuletzt genutzten Rennformate für die Direktauswahl per Klick.
 
 ## Rennen starten {: #starting-a-race }
 
-Sobald Starterfeld und Rennformat bereitstehen, nutzen Sie die Aktionsschaltflächen unten rechts:
+- **Rennen starten**: Beginnt das offizielle Rennen mit Ihrer aktiven Streckenhardware (Arduino, Trackmate, Phidget oder DS).
+- **Demo-Rennen**: Simuliert ein Rennen ohne Hardware-Sensoren (konfigurierbar unter **Optionen → Demo-Konfiguration**).
+- **Rennen beitreten / beenden**: Läuft bereits ein Rennen auf dem Server, ersetzen **Rennen beitreten** und **Rennen beenden** (mit Sicherheitsabfrage) die Start-Schaltflächen.
 
-- **Rennen starten**: Beginnt das offizielle Rennen mit aktiver Streckenhardware (z. B. Arduino, Phidget, Trakmate).
-- **Demo-Rennen**: Startet ein simuliertes Rennen ohne Streckensensoren zum Testen von Audio und Bildschirmlayouts.
-- **Rennen beitreten / beenden**: Bei laufendem Rennen können Sie der Sitzung wieder beitreten oder sie beenden.
+## Gespeicherte Rennen, Auto-Speicherung & Verlauf {: #saved-races }
+
+- **Auto-Speicherung (Wiederherstellung)**: Wurde ein laufendes Rennen unerwartet unterbrochen, fragt Race Day Setup beim Start automatisch nach dem Laden des **automatisch gespeicherten Rennens** (wird nach normalem Rennende gelöscht).
+- **Rennen laden (`Datei → Rennen laden`)**: Listet gespeicherte Dateien inklusive **Demo**- und **Beschädigt**-Abzeichen auf; unterstützt direktes **Umbenennen** (`edit`), **Löschen** (`delete`) und **Laden**.
+- **Rennverlauf (`Datei → Rennverlauf`)**: Öffnet gespeicherte Ergebnisse abgeschlossener Rennen.
+- **Einstellungen ex-/importieren (`Datei`)**: Sichert oder lädt Client-Einstellungen als `racecoordinator_settings.json`.
+
+## Updates, Serververbindung & Zugriffssteuerung {: #updates-and-connection }
+
+- **Startbildschirm & Verbindungsverlust**: Zeigt während der Verbindung (oder bei Verbindungsabbruch) Client-/Server-Version, Adresse und die Schaltfläche **Server** an.
+- **Server-Einstellungen & Rennleiter-Passwort (`Optionen → Server`)**: Ändern Sie IP/Port oder melden Sie sich mit dem **Rennleiter-Passwort** an, um Editoren und Rennsteuerung bei aktiver Authentifizierung freizuschalten.
+- **Software-Updates & Kanäle (`Optionen → Nach Updates suchen`)**: Wechseln Sie zwischen **Alpha**, **Beta** und **Offiziell** bzw. prüfen Sie manuell auf Updates. Bei verfügbaren Updates bietet das Banner **Jetzt installieren**, **Später installieren**, **Version überspringen** sowie Fortschritt, **Wiederholen**, **Abbrechen** und eine Bestätigung bei Kanalwechsel/Downgrade.
 
 ## Menüleiste {: #menu-bar }
 
@@ -64,6 +75,6 @@ Die obere Menüleiste ordnet alles danach, was Sie tun möchten. Der Rennbildsch
 
 - **Start**: Ein gespeichertes Rennen fortsetzen, die Rennhistorie oder den ELO-Explorer öffnen oder das Programm beenden.
 - **Rennvorbereitung**: Alles, was zu einem Rennen gehört: Fahrer, Teams, Slotcars, Strecken, Rennen, Events und Saisons sowie Demo-Rennen einrichten.
-- **Anpassen**: Wie Race Coordinator aussieht: der Layout-Editor, der Theme-Editor, UI anpassen und die Asset-Bibliothek.
+- **Anpassen**: Wie Race Coordinator 2 aussieht: der Layout-Editor, der Theme-Editor, UI anpassen und die Asset-Bibliothek.
 - **Einstellungen**: Sprache, Server, Datenbanken, Software-Updates, Einstellungen exportieren und Einstellungen importieren (eine Sicherung Ihrer Einstellungen als JSON) sowie die Protokollebenen von Client und Server.
 - **Hilfe**: Das Hilfezentrum oder den Über-Dialog öffnen.

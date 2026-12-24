@@ -2,7 +2,7 @@
 
 ## Descripción General {: #overview }
 
-El **Editor de Conjuntos de Rotaciones Personalizadas** le permite diseñar, editar y organizar esquemas de rotación de heats a medida para su pista. Mientras que Race Coordinator AI proporciona rotaciones algorítmicas estándar como **Round Robin**, **Round Robin Europeo**, **Heat Individual** y **Carreras Step Up**, los conjuntos de rotaciones personalizadas ofrecen a los directores de carrera un control manual total, carril por carril, sobre la programación de pilotos, el orden de los heats y las asignaciones de carriles.
+El **Editor de Conjuntos de Rotaciones Personalizadas** le permite diseñar, editar y organizar esquemas de rotación de heats a medida para su pista. Mientras que Race Coordinator 2 proporciona rotaciones algorítmicas estándar como **Round Robin**, **Round Robin Europeo**, **Heat Individual** y **Carreras Step Up**, los conjuntos de rotaciones personalizadas ofrecen a los directores de carrera un control manual total, carril por carril, sobre la programación de pilotos, el orden de los heats y las asignaciones de carriles.
 
 Un **Activo de Conjunto de Rotaciones Personalizadas** representa una colección (o conjunto) de configuraciones de rotación individuales adaptadas específicamente al número de carriles físicos de una pista (como 2, 4, 6 u 8 carriles). Dentro de un único activo de conjunto de rotaciones personalizadas, puede definir múltiples patrones de rotación optimizados para diferentes cantidades de participantes.
 
@@ -37,7 +37,7 @@ Por ejemplo, un activo "Sprint de Club de 4 Carriles" puede contener:
 
 ### Algoritmo de Selección de Rotación {: #rotation-selection-algorithm }
 
-Cuando comienza una carrera configurada con un formato de rotación personalizada (o cuando el editor de carreras genera la vista previa en vivo de los heats), Race Coordinator AI determina automáticamente qué rotación del conjunto del activo debe utilizarse.
+Cuando comienza una carrera configurada con un formato de rotación personalizada (o cuando el editor de carreras genera la vista previa en vivo de los heats), Race Coordinator 2 determina automáticamente qué rotación del conjunto del activo debe utilizarse.
 
 El sistema cuenta el número de pilotos activos participantes (`driverCount`) y selecciona la rotación óptima mediante una estricta **estrategia de priorización de tres niveles**:
 
@@ -70,7 +70,7 @@ $$\min(\text{driverCount} - \text{numDrivers})$$
 
 ### Ejemplos Prácticos de Selección {: #selection-examples }
 
-Suponga que tiene un activo de conjunto de rotaciones personalizadas con tres rotaciones definidas: **4 Pilotos**, **6 Pilotos** y **8 Pilotos**. La tabla siguiente muestra qué rotación selecciona Race Coordinator AI según la cantidad de participantes:
+Suponga que tiene un activo de conjunto de rotaciones personalizadas con tres rotaciones definidas: **4 Pilotos**, **6 Pilotos** y **8 Pilotos**. La tabla siguiente muestra qué rotación selecciona Race Coordinator 2 según la cantidad de participantes:
 
 | Pilotos Registrados | Disponibles en Conjunto | Rotación Seleccionada | Regla de Selección | Comportamiento en Pista y Carriles Vacíos |
 | :---: | :---: | :---: | :---: | :--- |
@@ -151,7 +151,7 @@ Cada fila de manga tiene, junto al asa, una casilla numérica para el **Grupo**:
 
 ### Validación de la Igualdad de Carriles {: #lane-equality-validation }
 
-La equidad es fundamental en el slot car racing. Race Coordinator AI comprueba el reparto de carriles de cada rotación mientras la edita:
+La equidad es fundamental en el slot car racing. Race Coordinator 2 comprueba el reparto de carriles de cada rotación mientras la edita:
 
 - **Icono de pestaña:** cada pestaña de rotación muestra una marca verde cuando todos los pilotos corren cada carril las mismas veces, y una advertencia naranja si no.
 - **Equilibrio de carriles:** el panel de arriba a la derecha muestra cuántas veces corre cada piloto en cada carril. Verde es un reparto igual, naranja demasiado poco (a menudo 0), rojo demasiado (2 o más). Encima de la tabla se indica si todos los pilotos corren cada carril por igual o cuántos no.
@@ -179,7 +179,7 @@ Es la misma regla que el [Algoritmo de Selección de Rotación](#rotation-select
 
 ## Carreras Step Up y Escalones de Progresión {: #step-up-races }
 
-Race Coordinator AI es totalmente compatible con **carreras Step Up** (también conocidas como carreras de escalera, progresión por mangas principales o bump-up) dentro de conjuntos de rotaciones personalizadas. En un formato step up, la competición se organiza en niveles o rondas ascendentes—como **Final D $\rightarrow$ Final C $\rightarrow$ Final B $\rightarrow$ Final A**. Los participantes con posiciones más bajas compiten en las fases iniciales, y los mejores clasificados ascienden ("step up") a las rondas siguientes para medirse con los pilotos cabezas de serie situados en niveles superiores.
+Race Coordinator 2 es totalmente compatible con **carreras Step Up** (también conocidas como carreras de escalera, progresión por mangas principales o bump-up) dentro de conjuntos de rotaciones personalizadas. En un formato step up, la competición se organiza en niveles o rondas ascendentes—como **Final D $\rightarrow$ Final C $\rightarrow$ Final B $\rightarrow$ Final A**. Los participantes con posiciones más bajas compiten en las fases iniciales, y los mejores clasificados ascienden ("step up") a las rondas siguientes para medirse con los pilotos cabezas de serie situados en niveles superiores.
 
 ### Grupo de Pilotos de Ascenso {: #step-up-driver-pool }
 
@@ -238,5 +238,5 @@ Una vez guardado su activo de conjunto de rotaciones personalizadas:
 4. Ajuste la configuración según lo deseado:
    - **Veces a Través de Heats:** Repite la secuencia completa de rotación personalizada $N$ veces (desactivado si hay ascensos).
    - **Invertir Heats:** Invierte el orden de los heats para correr la secuencia al revés (desactivado si hay ascensos).
-5. **Integración con Step Up:** Si su rotación personalizada contiene límites de ascenso y pilotos de ascenso, Race Coordinator AI gestionará la promoción de pilotos entre fases de manera totalmente automática. En la **Vista Previa de Heats en Vivo**, los escalones iniciales muestran los pilotos asignados mientras que los escalones superiores muestran insignias provisionales de ascenso que se completarán el día de la carrera.
+5. **Integración con Step Up:** Si su rotación personalizada contiene límites de ascenso y pilotos de ascenso, Race Coordinator 2 gestionará la promoción de pilotos entre fases de manera totalmente automática. En la **Vista Previa de Heats en Vivo**, los escalones iniciales muestran los pilotos asignados mientras que los escalones superiores muestran insignias provisionales de ascenso que se completarán el día de la carrera.
 6. Utilice el control deslizante de **Vista Previa de Pilotos** y examine la **Vista Previa de Heats en Vivo** en el panel derecho para comprobar las asignaciones antes del día de la carrera.

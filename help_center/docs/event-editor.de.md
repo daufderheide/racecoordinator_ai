@@ -1,6 +1,6 @@
 # Veranstaltungs-Editor
 
-Mit dem **Veranstaltungs-Editor** können Sie Events mit mehreren Rennen entwerfen, konfigurieren und verwalten. In Race Coordinator AI verknüpft eine Veranstaltung mehrere einzelne Rennkonfigurationen zu einer aufeinanderfolgenden Abfolge – wie Qualifikationsläufe, die in Halbfinals und Meisterschaftsfinals übergehen, oder mehrstufige Turniere.
+Mit dem **Veranstaltungs-Editor** können Sie Events mit mehreren Rennen entwerfen, konfigurieren und verwalten. In Race Coordinator 2 verknüpft eine Veranstaltung mehrere einzelne Rennkonfigurationen zu einer aufeinanderfolgenden Abfolge – wie Qualifikationsläufe, die in Halbfinals und Meisterschaftsfinals übergehen, oder mehrstufige Turniere.
 
 ## Übersicht
 

@@ -2,7 +2,7 @@
 
 ## Canali di rilascio e aggiornamenti automatici { #release-channels }
 
-Race Coordinator AI offre molteplici canali di aggiornamento in modo che i direttori di gara possano scegliere il flusso di versioni più adatto alle loro esigenze. È possibile configurare il canale in qualsiasi momento da **Impostazioni → Aggiornamenti automatici** nella schermata Configurazione giorno di gara.
+Race Coordinator 2 offre molteplici canali di aggiornamento in modo che i direttori di gara possano scegliere il flusso di versioni più adatto alle loro esigenze. È possibile configurare il canale in qualsiasi momento da **Impostazioni → Aggiornamenti automatici** nella schermata Configurazione giorno di gara.
 
 ### 🟢 Versioni di produzione
 Versioni ufficiali pronte per la produzione che sono state sottoposte a verifiche approfondite e sono completamente validate per tutte le gare di club, tornei e operazioni generali. Consigliato quando la massima stabilità operativa è la priorità principale.

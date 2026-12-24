@@ -199,7 +199,7 @@ public class DatabaseManagementTaskHandlerTest {
     ServletOutputStream outStream = mock(ServletOutputStream.class);
     when(res.getOutputStream()).thenReturn(outStream);
     Context ctx = org.mockito.Mockito.spy(new Context(req, res, new HashMap<>()));
-    org.mockito.Mockito.doReturn("RaceCoordinator_AI_DB").when(ctx).pathParam("name");
+    org.mockito.Mockito.doReturn("RaceCoordinator_2_DB").when(ctx).pathParam("name");
 
     handler.exportDatabase(ctx);
 
@@ -210,8 +210,8 @@ public class DatabaseManagementTaskHandlerTest {
         headerValCaptor
             .getValue()
             .matches(
-                "attachment; filename=\"RaceCoordinator_AI_DB--\\d{4}-\\d{2}-\\d{2}--\\d{2}-\\d{2}-\\d{2}_(AM|PM)\\.zip\""));
-    verify(mockDbCtx).exportDatabase(eq("RaceCoordinator_AI_DB"), eq(outStream));
+                "attachment; filename=\"RaceCoordinator_2_DB--\\d{4}-\\d{2}-\\d{2}--\\d{2}-\\d{2}-\\d{2}_(AM|PM)\\.zip\""));
+    verify(mockDbCtx).exportDatabase(eq("RaceCoordinator_2_DB"), eq(outStream));
   }
 
   @Test

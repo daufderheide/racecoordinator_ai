@@ -54,7 +54,7 @@ Der Name des Fahrers steht oben in der linken Spalte; die Karte **Profil** enth�
 Die Karte **Club-Sync** zeigt die **Club-Sync-ID** des Fahrers. Jeder gespeicherte Fahrer hat eine: eine globale ID, die mit seinen Rennen mitreist, wenn dein Club seine ELO-Wertungen synchronisiert. Jeder PC gibt seinen Fahrern eine eigene ID. Dieselbe Person auf zwei PCs hat also zwei IDs, und Club Sync legt sie nie allein über den Namen zusammen.
 
 - **Kopieren**: kopiert die ID, um sie auf einem anderen PC deines Clubs einzufügen.
-- **Fahrer von einem anderen PC verknüpfen** (Directors, mit eingeschaltetem Club Sync): Füge die ID desselben Fahrers vom anderen PC ein und klicke **Prüfen**. RC AI zeigt, zu wem die ID gehört; klicke **Verknüpfen**, damit es ein Fahrer wird. Die Verknüpfung geht mit dem nächsten Sync oder der nächsten USB-Datei an alle PCs des Clubs.
+- **Fahrer von einem anderen PC verknüpfen** (Directors, mit eingeschaltetem Club Sync): Füge die ID desselben Fahrers vom anderen PC ein und klicke **Prüfen**. RC2 zeigt, zu wem die ID gehört; klicke **Verknüpfen**, damit es ein Fahrer wird. Die Verknüpfung geht mit dem nächsten Sync oder der nächsten USB-Datei an alle PCs des Clubs.
 - **Trennen**: trennt einen verknüpften Fahrer wieder.
 
 Die ID ist kein Passwort: Sie steht auch in den synchronisierten Renndateien. Nur ein Director kann Fahrer verknüpfen, und nur für seinen eigenen Club.
@@ -62,6 +62,10 @@ Die ID ist kein Passwort: Sie steht auch in den synchronisierten Renndateien. Nu
 ## Audioansagen & Sounds {: #audio-callouts-sounds }
 
 Konfigurieren Sie individuelle Soundeffekte oder Text-to-Speech (TTS)-Ansagen für diesen Fahrer. Die Gruppe **Sounds** hat vier Karten; jede Kopfzeile zählt, wie viele ihrer Sounds eingeschaltet sind. Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Fahrer-Audio-Slots auf einmal stummzuschalten, und nutzen Sie **Rückgängig**, um vorherige Einstellungen in einem Schritt wiederherzustellen:
+
+### Was ist ein voreingestellter Ton (Preset Sound)? {: #preset-sound }
+
+**Voreingestellter Ton (Preset Sound)** spielt **jede beliebige einzelne Audiodatei aus dem Asset Manager** ab – sowohl die mitgelieferten Standard-Presets (z. B. `Beep`, `Driveby`, `Cheer`) **als auch** alle benutzerdefinierten `.wav`-, `.mp3`- oder `.ogg`-Sounddateien, die Sie im Asset Manager hochgeladen oder direkt auf den Audio-Wähler gezogen haben.
 
 ### Persönliche Runden-Sounds {: #personal-lap-sounds }
 
@@ -90,7 +94,7 @@ Konfigurieren Sie individuelle Soundeffekte oder Text-to-Speech (TTS)-Ansagen f�
 
 ## Fahrer importieren
 
-Race Coordinator AI unterstützt das stapelweise Importieren von Fahrern aus externen Dateien, einschließlich Massenerstellung, Konfliktbehebung, benutzerdefinierter Audio- und Bildmedien sowie Standardeinstellungen für leere Audioslots.
+Race Coordinator 2 unterstützt das stapelweise Importieren von Fahrern aus externen Dateien, einschließlich Massenerstellung, Konfliktbehebung, benutzerdefinierter Audio- und Bildmedien sowie Standardeinstellungen für leere Audioslots.
 
 ### Unterstützte Dateiformate
 
@@ -125,7 +129,7 @@ Die folgenden Spalten und JSON-Felder werden erkannt:
 Audiowerte können in folgenden Formaten angegeben werden:
 - **`none`** oder **`off`** / **`mute`**: Slot ist stummgeschaltet (kein Ton).
 - **`tts:<text>`** oder **`${nickname} übernimmt die Führung`**: Text-to-Speech-Ansage. Einfache Klammern `{nickname}` und `${driver}` werden unterstützt.
-- **`preset:<sound>`**: Verwendet integrierte Systemsounds (z. B. `preset:beep`, `preset:driveby`, `preset:cheer`).
+- **`preset:<sound>`**: Wählt eine beliebige Audiodatei aus dem Asset Manager aus – sowohl Standard-Presets als auch eigene hochgeladene Sounds (z. B. `preset:beep`, `preset:driveby`, `preset:cheer`).
 - **Dateiname (z. B. `cheer.wav`, `v8_rev.mp3`)**: Verweist auf eine Begleitmediendatei, die mit dem Import hochgeladen oder in einer ZIP-Datei gebündelt wurde.
 
 ### Dateianweisungen für leere Audio-Slots
@@ -154,7 +158,7 @@ Sie können Lösungen zeilenweise festlegen, eine Lösung auf alle Konflikte gle
 
 ## Fahrer exportieren
 
-Race Coordinator AI ermöglicht das Exportieren Ihrer Fahrer in ein portables ZIP-Paket, das auf jeden anderen Computer mit Race Coordinator AI übertragen oder für die Massenbearbeitung in Tabellenkalkulationen verwendet werden kann.
+Race Coordinator 2 ermöglicht das Exportieren Ihrer Fahrer in ein portables ZIP-Paket, das auf jeden anderen Computer mit Race Coordinator 2 übertragen oder für die Massenbearbeitung in Tabellenkalkulationen verwendet werden kann.
 
 ### Exportformat auswählen
 

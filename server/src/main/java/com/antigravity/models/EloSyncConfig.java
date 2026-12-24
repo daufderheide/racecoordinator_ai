@@ -12,7 +12,7 @@ import java.util.UUID;
 
 /**
  * Per-database configuration and outbox state for opt-in Club ELO Synchronization (supporting
- * offline USB bundles, the default RC AI Cloud Hub, and custom Cloud/GitHub Hubs).
+ * offline USB bundles, the default RC2 Cloud Hub, and custom Cloud/GitHub Hubs).
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class EloSyncConfig extends Model {

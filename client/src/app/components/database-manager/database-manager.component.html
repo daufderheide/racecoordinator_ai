@@ -103,6 +103,7 @@
                 @if (selectedDatabase.name !== currentDatabaseName) {
                   <button
                     type="button"
+                    id="activate-db-btn"
                     class="activate-btn"
                     (click)="useDatabase()"
                     [title]="'DBM_BTN_USE' | translate"

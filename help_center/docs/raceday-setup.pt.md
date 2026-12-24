@@ -1,10 +1,10 @@
 # Configuração do Dia de Corrida
 
-A tela de **Configuração do Dia de Corrida** é o ponto de partida de todas as provas no Race Coordinator AI. A partir dela, você configura os pilotos participantes, seleciona formatos de corrida e temporadas, verifica as rotações de baterias e inicia corridas oficiais ou de demonstração.
+A tela **Configuração do Dia de Corrida** é o ponto de partida de todas as provas no Race Coordinator 2. Nela você monta o grid de pilotos, escolhe corridas individuais ou eventos multi-etapas e temporadas, carrega ou recupera corridas salvas, gerencia atualizações ou conexão com o servidor e inicia provas oficiais ou demo.
 
 ## Visão Geral {: #overview }
 
-A tela é organizada em dois espaços principais:
+A tela é organizada em três regiões:
 
 - **Painel de Pilotos (Esquerda)**: Dividido em **Pilotos Disponíveis** (todos os pilotos disponíveis para correr) e **Pilotos na Corrida** (os participantes ativos e sua ordem de largada).
 - **Configuração e Controles (Direita)**: Cartões de Início Rápido para corridas recentes, seletores de corrida e temporada, resumos de configuração em tempo real e botões de largada.
@@ -12,28 +12,24 @@ A tela é organizada em dois espaços principais:
 
 ## Pilotos Disponíveis {: #available-drivers }
 
-A seção **Pilotos Disponíveis** lista todos os pilotos e equipes elegíveis no seu banco de dados:
-
-- **Adicionar Pilotos**: Arraste e solte um piloto para a lista da corrida ou dê um clique duplo para adicioná-lo ao final da lista.
-- **Busca & Filtros**: Filtre em tempo real por nome ou apelido. Navegue com as setas e pressione Enter para adicionar.
-- **Filtros por Etiquetas**: Filtre participantes através de etiquetas coloridas.
-- **Gerenciamento de Pilotos e Equipes**: Clique nos botões **Equipes** ou **Pilotos** para abrir os gerenciadores correspondentes. Você também pode usar **Cmd/Ctrl+Clique** em qualquer piloto ou equipe (ou pressionar **Cmd/Ctrl+E** com um item selecionado) para abri-lo diretamente no modo de edição.
-- **Validação de Escalação**: Pilotos selecionados não podem ser adicionados duas vezes. Se uma equipe participa, seus membros individuais são ocultados da lista de disponíveis.
+- **Adicionar Pilotos**: Arraste um piloto ou equipe para **Pilotos na Corrida**, ou dê duplo clique para adicioná-lo ao fim da lista.
+- **Busca e Atalhos de Teclado**: Filtre em tempo real por nome ou apelido. Use **Cima/Baixo** para navegar, **Enter** para adicionar o destacado, **Shift+Enter** (ou **Ctrl+Enter**) para adicionar **todos** os filtrados, ou **Esc** para limpar a busca.
+- **Filtros por Etiqueta**: Filtre por etiquetas coloridas em seleção múltipla. Com mais de uma selecionada, clique em **Todas / Qualquer** para alternar a regra (ou limpe o filtro).
+- **Gerenciamento de Pilotos e Equipes**: Os botões **Equipes** e **Pilotos** exibem os totais no banco e abrem os gerenciadores. Use **Cmd/Ctrl+Clique** (ou **Cmd/Ctrl+E** no item selecionado) para editar direto.
+- **Validação de Escalação**: Pilotos não podem ser duplicados. Ao adicionar uma **equipe**, seus integrantes ficam ocultos em disponíveis (e vice-versa).
 
 ## Pilotos na Corrida {: #racing-drivers }
 
-A seção **Pilotos na Corrida** reúne os competidores da prova atual:
-
-- **Ordem de Largada (Seeding)**: A ordem nesta lista define as posições de largada nas baterias. Arraste os pilotos para ajustar as posições.
-- **Remover Pilotos**: Dê um clique duplo em um piloto ou arraste-o para fora da lista para removê-lo da corrida.
+- **Ordem de Largada (Seeding)**: A ordem de cima para baixo define o grid nas baterias. Arraste para reordenar.
+- **Remover Pilotos**: Dê duplo clique no participante ou arraste-o de volta para **Pilotos Disponíveis**.
 - **Barra de Ações**:
-    - **Ver Lista Completa**: Abre a listagem com todos os pilotos e equipes.
-    - **Adicionar Todos (+)**: Adiciona todos os pilotos disponíveis com um clique.
-    - **Remover Todos (-)**: Limpa toda a lista da corrida.
-    - **Embaralhar (Shuffle)**: Sorteia aleatoriamente as posições de largada.
-    - **Ordenar por classificação**: ordena os pilotos pela pontuação ELO, a mais alta primeiro, para que o piloto mais bem classificado largue primeiro. Pilotos e equipes sem pontuação ficam por último, na ordem atual. Só contam corridas reais, nunca corridas de demonstração. O botão fica desativado enquanto não houver pontuações e pelo menos dois participantes.
-- **Buscar Pilotos na Corrida**: Pesquise na lista de participantes, pressione **Enter** para removê-los ou use **Cmd/Ctrl+Clique** (ou **Cmd/Ctrl+E** no item selecionado) para editá-los diretamente.
-- **Slotcars**: quando a [base de dados de slotcars](car-editor.md) tem carros, cada participante mostra um ícone de carro: clique nele para escolher o carro com que corre (uma equipe pode ter um carro, ou um por piloto). A escolha é lembrada para a próxima vez. Com **Os carros ficam na sua pista** ligado, você escolhe um carro por pista. Veja [Carros slot numa corrida](car-editor.md#car-in-race) e [Os carros ficam na sua pista](car-editor.md#cars-in-lanes).
+    - **Ver Lista Completa (`visibility`)**: Exibe um resumo completo do grid selecionado.
+    - **Adicionar Todos (`+`)**: Move todos os pilotos/equipes elegíveis disponíveis para a corrida.
+    - **Remover Todos (`-`)**: Limpa a escalação atual.
+    - **Embaralhar (`shuffle`)**: Sorteia a ordem de largada.
+    - **Ordenar por Classificação (`leaderboard`)**: Ordena pelo **ranking ELO** (maior primeiro; sem pontuação ao final). Só contam corridas reais, nunca demo; ativo com pelo menos dois competidores avaliados.
+- **Busca e Etiquetas na Corrida**: Filtre participantes em tempo real por nome ou etiquetas (**Todas / Qualquer**). **Enter** remove o item ativo, **Shift+Enter** remove todos os filtrados, **Esc** limpa, e **Cmd/Ctrl+Clique** / **Cmd/Ctrl+E** edita.
+- **Slotcars e Carros por Fenda**: Se a [base de dados de slotcars](car-editor.md) tiver carros, cada participante mostra o ícone de carro (`directions_car`) para escolher o veículo (ou um por membro da equipe). Com **Os carros ficam na sua pista** ativado, uma barra inferior permite escolher um carro por fenda. Veja [Carros slot numa corrida](car-editor.md#car-in-race) e [Os carros ficam na sua pista](car-editor.md#cars-in-lanes).
 
 ## Seleção de Corrida e Temporada {: #race-and-season-selection }
 
@@ -48,15 +44,26 @@ Permite escolher o formato da prova a ser disputada:
 
 ## Corridas de Início Rápido {: #quick-start-races }
 
-Acima do seletor de corridas, dois cartões de **Início Rápido** mostram as configurações utilizadas mais recentemente para seleção imediata.
+Acima do seletor de corridas, dois cartões de **Início Rápido** exibem as duas configurações rodadas por último para seleção imediata.
 
 ## Iniciar uma Corrida {: #starting-a-race }
 
-Quando a escalação e a configuração estiverem prontas, use os botões no canto inferior direito:
+- **Iniciar Corrida**: Começa a prova oficial com o hardware ativo (Arduino, Trackmate, Phidget ou DS).
+- **Corrida Demo**: Simula uma prova sem sensores físicos (configure em **Opções → Configuração Demo**).
+- **Retornar / Encerrar Corrida**: Se já houver corrida em andamento no servidor, substituem Iniciar e Demo (com confirmação ao encerrar).
 
-- **Iniciar Corrida**: Começa a prova oficial com o hardware de sensores ativo (ex: Arduino, Phidget, Trakmate).
-- **Corrida Demo**: Simula uma corrida sem sensores físicos para testar telas e áudio.
-- **Retornar / Encerrar Corrida**: Durante uma corrida ativa, retorne à transmissão ou encerre a prova.
+## Corridas Salvas, Salvamento Automático e Histórico {: #saved-races }
+
+- **Recuperação Automática**: Após encerramento inesperado com corrida ativa, a tela pergunta ao iniciar se deseja retomar o **auto-salvamento** (removido ao concluir normalmente).
+- **Carregar Corrida (`Arquivo → Carregar Corrida`)**: Lista arquivos salvos com selos **Demo** e **Corrompido**; permite **Renomear** (`edit`), **Excluir** (`delete`) e **Carregar**.
+- **Histórico de Corridas (`Arquivo → Histórico`)**: Exibe resultados salvos de corridas finalizadas.
+- **Exportar / Importar Ajustes (`Arquivo`)**: Salva ou restaura preferências do cliente em `racecoordinator_settings.json`.
+
+## Atualizações, Servidor e Acesso {: #updates-and-connection }
+
+- **Tela Inicial e Perda de Conexão**: Exibe versões cliente/servidor, endereço e botão **Servidor** ao conectar ou perder conexão.
+- **Servidor e Senha do Diretor (`Opções → Servidor`)**: Altere IP/Porta ou informe a **Senha do Diretor** para liberar edição e controle quando a autenticação estiver ativa.
+- **Atualizações e Canais (`Opções → Verificar Atualizações`)**: Alterne entre **Alpha**, **Beta** e **Oficial** ou verifique manualmente. O banner permite **Instalar agora**, **Mais tarde**, **Pular versão**, progresso com **Tentar novamente/Cancelar** e confirmação de downgrade.
 
 ## Barra de Menus {: #menu-bar }
 
@@ -64,6 +71,6 @@ A barra de menus superior agrupa tudo pelo que você quer fazer. A tela de corri
 
 - **Início**: Retomar uma corrida salva, abrir o Histórico de corridas ou o Explorador ELO, ou sair do aplicativo.
 - **Preparação da corrida**: Tudo o que faz parte de uma corrida: Pilotos, Equipas, Carros slot, Pistas, Corrida, Eventos e Temporadas, além de Configurar corrida demo.
-- **Personalização**: A aparência do Race Coordinator: o Editor de layouts, o Editor de temas, Personalizar UI e a biblioteca de Ativos.
+- **Personalização**: A aparência do Race Coordinator 2: o Editor de layouts, o Editor de temas, Personalizar UI e a biblioteca de Ativos.
 - **Configurações**: Idioma, Servidor, Bancos de dados, atualizações de software, Exportar configurações e Importar configurações (um backup das suas configurações em JSON), e os Níveis de log do cliente e do servidor.
 - **Ajuda**: Abrir a Central de ajuda ou a janela Sobre.

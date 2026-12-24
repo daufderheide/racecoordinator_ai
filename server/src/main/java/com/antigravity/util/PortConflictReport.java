@@ -184,9 +184,8 @@ public class PortConflictReport {
       } else {
         sb.append("1. Close or terminate the conflicting application.\n");
       }
-      if (applicationName != null
-          && applicationName.toLowerCase().contains("race coordinator ai")) {
-        sb.append("   Another instance of Race Coordinator AI appears to already be running.\n");
+      if (applicationName != null && applicationName.toLowerCase().contains("race coordinator 2")) {
+        sb.append("   Another instance of Race Coordinator 2 appears to already be running.\n");
       }
       sb.append(
           "2. Or start with '--port <port>' (or set SERVER_PORT / PORT environment variable).");

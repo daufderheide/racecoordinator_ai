@@ -5,7 +5,7 @@
 Durante el día de carrera, las operaciones en pista transitan por estados automatizados gestionados por el director de carrera mediante teclas de acceso rápido, la barra de herramientas o pulsadores de pista:
 
 ### Inicio de Mangas
-- **Parrilla y Cuenta Regresiva**: Al iniciar una manga, Race Coordinator AI activa una cuenta atrás automatizada (configurada en las opciones de Auto Inicio o Retardo de Inicio del editor). Tonos acústicos y semáforos visuales preparan a los pilotos.
+- **Parrilla y Cuenta Regresiva**: Al iniciar una manga, Race Coordinator 2 activa una cuenta atrás automatizada (configurada en las opciones de Auto Inicio o Retardo de Inicio del editor). Tonos acústicos y semáforos visuales preparan a los pilotos.
 - **Bandera Verde**: Al llegar a cero, se enciende la corriente en la pista y la carrera entra en estado `Racing`.
 - **Tiempo de Reacción**: Si "Iniciar detrás del sensor" está activado, el primer paso por el sensor registra el tiempo de reacción en la salida en vez de una vuelta completa.
 
@@ -60,7 +60,7 @@ Al hacer clic sobre una celda interactiva de vueltas:
 
 ## Operaciones de Crash and Learn {: #crash-and-learn-operations }
 
-Cuando una carrera se disputa con **Crash and Learn (CNL)** habilitado, Race Coordinator AI rastrea las salidas de pista (accidentes), aplica límites de accidentes, asigna penalizaciones automáticas y gestiona descalificaciones en tiempo real.
+Cuando una carrera se disputa con **Crash and Learn (CNL)** habilitado, Race Coordinator 2 rastrea las salidas de pista (accidentes), aplica límites de accidentes, asigna penalizaciones automáticas y gestiona descalificaciones en tiempo real.
 
 ### Detección de Accidentes y Botones de Pausa
 - **Detección Automática de Accidentes**: Si está configurado y el tiempo de vuelta supera el umbral de **Tiempo de Accidente Automático**, el sistema detecta una salida de pista y anota un accidente al piloto.

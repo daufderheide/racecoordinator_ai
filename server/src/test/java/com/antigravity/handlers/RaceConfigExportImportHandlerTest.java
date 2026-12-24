@@ -302,7 +302,7 @@ public class RaceConfigExportImportHandlerTest {
   public void testImportConfig_LegacyJsonWithThemeId_MapsToFactoryLayoutId() throws Exception {
     Context ctx = mock(Context.class);
     String legacyJson =
-        "{\"@id\":1,\"entity_id\":\"legacy-r1\",\"name\":\"Legacy Fuel\",\"theme_id\":\"default_fuel_theme_rc_ai\"}";
+        "{\"@id\":1,\"entity_id\":\"legacy-r1\",\"name\":\"Legacy Fuel\",\"theme_id\":\"default_fuel_theme_rc2\"}";
     when(ctx.body()).thenReturn(legacyJson);
     when(mockRaceRepo.findAll()).thenReturn(new ArrayList<>());
     when(ctx.status(201)).thenReturn(ctx);

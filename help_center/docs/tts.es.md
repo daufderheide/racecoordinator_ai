@@ -1,6 +1,6 @@
 # Interpolación de Variables en Texto a Voz (TTS)
 
-Race Coordinator AI permite la sustitución dinámica de variables en cadenas de texto a voz para generar avisos auditivos personalizados sobre pilotos, tiempos y estadísticas.
+Race Coordinator 2 permite la sustitución dinámica de variables en cadenas de texto a voz para generar avisos auditivos personalizados sobre pilotos, tiempos y estadísticas.
 
 ## Sintaxis
 
@@ -44,5 +44,5 @@ Las locuciones TTS se gestionan mediante el [Sistema de Audio](audio.md) central
 
 Al visualizar una estación de piloto o pantalla de día de carrera en un teléfono móvil o tableta (por ejemplo, escaneando el código QR de la estación de piloto con un iPhone o dispositivo Android):
 
-*   **Activación con el primer toque**: Los sistemas operativos móviles (iOS y Android) requieren una interacción física con la pantalla antes de permitir la reproducción de audio web o texto a voz. Toca la pantalla una vez (o toca el mensaje **Toca la pantalla para activar el audio**) al abrir la página. Una vez activado, Race Coordinator AI mantiene una sesión de audio activa para que solo tengas que tocar una vez y recibir anuncios continuos de TTS durante toda la carrera.
+*   **Activación con el primer toque**: Los sistemas operativos móviles (iOS y Android) requieren una interacción física con la pantalla antes de permitir la reproducción de audio web o texto a voz. Toca la pantalla una vez (o toca el mensaje **Toca la pantalla para activar el audio**) al abrir la página. Una vez activado, Race Coordinator 2 mantiene una sesión de audio activa para que solo tengas que tocar una vez y recibir anuncios continuos de TTS durante toda la carrera.
 *   **Interruptor de silencio físico (iOS / iPhone)**: Los iPhone enrutan Web Speech a través del canal de audio ambiental del dispositivo. Si tu iPhone tiene un interruptor físico de Timbre/Silencio, asegúrate de que esté desactivado (no en modo silencio), o la salida de voz se silenciará.

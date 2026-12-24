@@ -11,12 +11,12 @@
 
 ### Arduino Connection & Firmware Compatibility
 - **Status Badge Grey (Disconnected)**: Ensure the Arduino is plugged in via USB, the proper COM / serial port is selected in Track Editor, and an approved sketch is loaded.
-- **Supported Sketch Versions**: Race Coordinator AI works with both the **Race Coordinator AI sketch (`v2.1.0.x`)** and original **Race Coordinator 1.0 sketches (`v1.0.0.x`)**. If you already have an Arduino configured for Race Coordinator 1.0, you do not need to re-flash your board to use it with Race Coordinator AI.
-- **RGB LEDs Disabled**: If you are using a Race Coordinator 1.0 sketch, all timing, relay, and sensor functions will work, but RGB LED strip options will be disabled. To enable addressable FastLED RGB lighting, upload the updated `racecoordinatorai_sketch.ino` (`v2.1.0.x`) to your Arduino.
+- **Supported Sketch Versions**: Race Coordinator 2 works with both the **Race Coordinator 2 sketch (`v2.1.0.x`)** and original **Race Coordinator 1.0 sketches (`v1.0.0.x`)**. If you already have an Arduino configured for Race Coordinator 1.0, you do not need to re-flash your board to use it with Race Coordinator 2.
+- **RGB LEDs Disabled**: If you are using a Race Coordinator 1.0 sketch, all timing, relay, and sensor functions will work, but RGB LED strip options will be disabled. To enable addressable FastLED RGB lighting, upload the updated `racecoordinator2_sketch.ino` (`v2.1.0.x`) to your Arduino.
 
 ### USB Interface Sleep & Disconnections Between Heats (Selective Suspend & Power Saving) {: #usb-sleep-prevention }
 - **Symptom**: During pauses between heats, during lane rotation changes, or after the track has been idle for several minutes, the interface (Phidget, Arduino, Trackmate, or USB-to-serial bridge) drops its connection. When the next heat starts or cars trigger sensors, the interface reconnects and a notification banner appears: *"Interface Connected: Connection to the interface has been restored."*
-- **Cause**: Modern operating systems (Windows, macOS, and Linux) use aggressive hardware power-saving policies for USB controllers and Human Interface Devices (HID). Even though Race Coordinator AI prevents system-level sleep, the operating system can independently cut power to idle USB ports, USB Root Hubs, and HID controllers (USB Selective Suspend) when no sensor events or data packets are transmitted for a short period.
+- **Cause**: Modern operating systems (Windows, macOS, and Linux) use aggressive hardware power-saving policies for USB controllers and Human Interface Devices (HID). Even though Race Coordinator 2 prevents system-level sleep, the operating system can independently cut power to idle USB ports, USB Root Hubs, and HID controllers (USB Selective Suspend) when no sensor events or data packets are transmitted for a short period.
 - **Why This Cannot Be Fully Disabled Automatically by Software**: Device-level power management is enforced directly by the operating system kernel and hardware drivers. On Windows, modifying hardware device power properties requires elevated Administrator privileges (UAC) and altering protected system registry entries (`HKLM`), which standard applications cannot and should not do automatically without risking system stability or unexpected side effects on non-racing peripherals (such as wireless mice, keyboards, or Bluetooth adapters).
 - **Resolution by Operating System**:
 
@@ -77,15 +77,15 @@ You can also prevent autosuspend for all USB devices by creating a udev rule:
 ### Microcontroller Resets & Brownouts {: #microcontroller-brownout-resets }
 
 - **Symptom**: During a race or practice session, an alert banner appears on Raceday: *"Microcontroller Reset Detected: The interface microcontroller unexpectedly reset during operation."* Clicking **Details** opens an alert dialog displaying the interface name, reset count, and timestamp of the most recent reset. If multiple resets occur in the same session, an alert note flags that frequent resets are occurring.
-- **What Is Being Reported**: The microcontroller timing interface (such as an Arduino Uno, Nano, Mega, or compatible USB microcontroller) suffered an unexpected hardware reset or brownout while connected to Race Coordinator AI. This indicates that the onboard microcontroller processor experienced a momentary power dip or electrical noise transient that triggered its internal hardware reset line or Brown-Out Detection (BOD) circuit.
+- **What Is Being Reported**: The microcontroller timing interface (such as an Arduino Uno, Nano, Mega, or compatible USB microcontroller) suffered an unexpected hardware reset or brownout while connected to Race Coordinator 2. This indicates that the onboard microcontroller processor experienced a momentary power dip or electrical noise transient that triggered its internal hardware reset line or Brown-Out Detection (BOD) circuit.
 
-#### What Happens in Race Coordinator AI (RMS)
+#### What Happens in Race Coordinator 2 (RMS)
 When a microcontroller resets unexpectedly during racing:
-1. **Bootloader & Handshake**: The microcontroller restarts and sends a startup identification handshake and status ping to Race Coordinator AI.
-2. **Automatic State Recovery**: Race Coordinator AI detects that the board was already connected and running. Instead of terminating the race, the RMS immediately reconfigures the microcontroller: re-applying input pin assignments, setting active-high/active-low polarity, applying debounce intervals, and restoring relay states to match the current heat status (e.g., track power ON).
-3. **Protection Shield Window (250 ms)**: When an Arduino boots up, digital input pins can momentarily float or report default pull-up states before stabilizing. Race Coordinator AI activates a 250ms protection shield window immediately following an unexpected reset. During this window, static pin broadcasts are filtered out to prevent false lap counts, phantom lap times, or accidental track calls from being triggered by startup electrical noise.
+1. **Bootloader & Handshake**: The microcontroller restarts and sends a startup identification handshake and status ping to Race Coordinator 2.
+2. **Automatic State Recovery**: Race Coordinator 2 detects that the board was already connected and running. Instead of terminating the race, the RMS immediately reconfigures the microcontroller: re-applying input pin assignments, setting active-high/active-low polarity, applying debounce intervals, and restoring relay states to match the current heat status (e.g., track power ON).
+3. **Protection Shield Window (250 ms)**: When an Arduino boots up, digital input pins can momentarily float or report default pull-up states before stabilizing. Race Coordinator 2 activates a 250ms protection shield window immediately following an unexpected reset. During this window, static pin broadcasts are filtered out to prevent false lap counts, phantom lap times, or accidental track calls from being triggered by startup electrical noise.
 4. **Impact on Racing — Possibility of Missed Laps**:
-    - While Race Coordinator AI automatically recovers the connection and restores track power without aborting the heat, the microcontroller is **physically blind to sensor inputs** during its hardware reboot, bootloader sequence, and handshake negotiation (typically 200–500 milliseconds).
+    - While Race Coordinator 2 automatically recovers the connection and restores track power without aborting the heat, the microcontroller is **physically blind to sensor inputs** during its hardware reboot, bootloader sequence, and handshake negotiation (typically 200–500 milliseconds).
     - **Any slot car crossing a dead strip, optical sensor, or reed switch during this reset window will NOT be registered, resulting in missed laps.**
     - If resets happen repeatedly, lap counting and heat standings will become inaccurate, and drivers may notice brief power interruptions.
 
@@ -139,15 +139,15 @@ When a microcontroller resets unexpectedly during racing:
 ## Display Issues
 
 ### Browser Compatibility & Blank Screen on Older Devices (Android < 9, Legacy Windows & Tablets) {: #browser-compatibility }
-- **Symptom**: When opening Race Coordinator AI on an older tablet (such as Android 4.4 KitKat through Android 8 Oreo), legacy PC, or outdated browser, the screen remains completely blank, or displays the **Browser Not Supported** warning banner.
-- **Cause**: Race Coordinator AI is built with modern Angular and ECMAScript (ES2020+), utilizing CSS Grid, CSS Custom Properties (`var(--...)`), ES modules, and modern JavaScript APIs (including `BigInt`, `globalThis`, `queueMicrotask`, optional chaining `?.`, nullish coalescing `??`, and private class fields `#x`). Browsers lacking these features cannot compile or run the web client.
+- **Symptom**: When opening Race Coordinator 2 on an older tablet (such as Android 4.4 KitKat through Android 8 Oreo), legacy PC, or outdated browser, the screen remains completely blank, or displays the **Browser Not Supported** warning banner.
+- **Cause**: Race Coordinator 2 is built with modern Angular and ECMAScript (ES2020+), utilizing CSS Grid, CSS Custom Properties (`var(--...)`), ES modules, and modern JavaScript APIs (including `BigInt`, `globalThis`, `queueMicrotask`, optional chaining `?.`, nullish coalescing `??`, and private class fields `#x`). Browsers lacking these features cannot compile or run the web client.
 - **Operating System & Browser Support**:
 
 | Platform | Supported Versions & Minimum Browsers | Status | Notes |
 | :--- | :--- | :---: | :--- |
 | **Windows 10 / 11** | Current Google Chrome, Microsoft Edge, Mozilla Firefox | **Fully Supported** | Supported out-of-the-box with automatic browser updates. |
 | **Windows 7 (SP1), 8, 8.1** | Google Chrome 109, Microsoft Edge 109, or Mozilla Firefox 115 ESR | **Supported** | Must use the final supported browser releases (Chrome 109 / Firefox 115 ESR). Internet Explorer is not supported. |
-| **Windows XP / Vista** | Stock official browsers (Chrome 49, Firefox 52 ESR) | **Server Only** | Stock browsers lack ES2020+ and cannot run the client UI locally. However, the Race Coordinator AI Java server (JRE 8) runs in headless mode on XP/Vista to host races for remote tablets or modern PCs. |
+| **Windows XP / Vista** | Stock official browsers (Chrome 49, Firefox 52 ESR) | **Server Only** | Stock browsers lack ES2020+ and cannot run the client UI locally. However, the Race Coordinator 2 Java server (JRE 8) runs in headless mode on XP/Vista to host races for remote tablets or modern PCs. |
 | **Android** | Android 9.0+ with modern Google Chrome or System WebView | **Supported** | Google permanently discontinued Chrome/WebView updates on Android 8 and older. |
 | **Apple iOS / iPadOS** | iOS 14.0+ (Safari / WebKit) | **Supported** | Apple WebKit engine with modern ECMAScript support. |
 | **macOS** | macOS 10.15 (Catalina) through macOS 15+ (Safari 14+, Chrome, Firefox, Edge) | **Supported** | Fully compatible across Intel and Apple Silicon Macs. |
@@ -157,33 +157,33 @@ When a microcontroller resets unexpectedly during racing:
   - **Use a Supported Modern Browser**: Connect using Google Chrome, Microsoft Edge, Mozilla Firefox, or Apple Safari on a supported operating system (Android 9.0+, iOS 14+, Windows 7+, macOS, or Linux).
   - **Legacy Windows Setup (Win 7 / 8 / 8.1)**: If running on Windows 7 or 8, ensure you install **Google Chrome 109** or **Mozilla Firefox 115 ESR** rather than the retired Internet Explorer.
   - **Inexpensive Modern Tablets**: Budget modern tablets (e.g. Amazon Fire HD 8/10 or Walmart Onn 7"/8" tablets running Android 11–14) support modern Chrome and provide full performance at low cost.
-  - **Remote Display / Screen Mirroring**: For older tablets or legacy terminals, you can run the Race Coordinator AI server on the host machine and mirror the screen using lightweight VNC or remote desktop tools (such as bVNC or AnyDesk).
+  - **Remote Display / Screen Mirroring**: For older tablets or legacy terminals, you can run the Race Coordinator 2 server on the host machine and mirror the screen using lightweight VNC or remote desktop tools (such as bVNC or AnyDesk).
 
 ## Automatic Update Issues {: #update-failures }
 
-When checking for or installing updates from GitHub fails, Race Coordinator AI displays an error banner with the specific reason. You can always install the latest version manually from the [GitHub Releases Page](https://github.com/daufderheide/racecoordinator_ai/releases).
+When checking for or installing updates from GitHub fails, Race Coordinator 2 displays an error banner with the specific reason. You can always install the latest version manually from the [GitHub Releases Page](https://github.com/daufderheide/racecoordinator2/releases).
 
 ### DNS Resolution Failure (`Could not resolve host`) {: #update-dns-resolution }
 - **Symptom**: Checking for or installing an update fails with *"Could not resolve host: api.github.com"* (or `github.com`), and the server log records `Failed to check for updates from GitHub: api.github.com`.
-- **Cause**: The Race Coordinator AI server process (`javaw.exe` / `java`) cannot resolve the GitHub hostname via DNS. This happens when the track computer is offline, connected to an isolated track-only router, using a broken DNS/VPN/proxy configuration, or when Windows Firewall / antivirus blocks outbound DNS or HTTPS access for Java specifically (even when a browser or PowerShell works).
+- **Cause**: The Race Coordinator 2 server process (`javaw.exe` / `java`) cannot resolve the GitHub hostname via DNS. This happens when the track computer is offline, connected to an isolated track-only router, using a broken DNS/VPN/proxy configuration, or when Windows Firewall / antivirus blocks outbound DNS or HTTPS access for Java specifically (even when a browser or PowerShell works).
 - **Resolution**:
   1. **Verify System DNS & Connectivity**: On Windows, run `Resolve-DnsName api.github.com` and `Test-NetConnection api.github.com -Port 443` in PowerShell. If those fail, check your internet connection, Wi-Fi/Ethernet gateway, or configure DNS (for example `1.1.1.1` or `8.8.8.8`).
-  2. **Allow Java Through Windows Firewall / Antivirus**: If PowerShell or your browser can reach GitHub but Race Coordinator AI cannot, ensure `javaw.exe` (typically `C:\Program Files\Race Coordinator AI\jre\bin\javaw.exe`) is allowed for outbound connections in **Windows Security → Firewall & network protection** and any third-party security software, and verify your network profile is not blocking Java on a Public network.
+  2. **Allow Java Through Windows Firewall / Antivirus**: If PowerShell or your browser can reach GitHub but Race Coordinator 2 cannot, ensure `javaw.exe` (typically `C:\Program Files\Race Coordinator 2\jre\bin\javaw.exe`) is allowed for outbound connections in **Windows Security → Firewall & network protection** and any third-party security software, and verify your network profile is not blocking Java on a Public network.
   3. **Check Proxy Settings**: Run `netsh winhttp show proxy` and check for `HTTP_PROXY`, `HTTPS_PROXY`, `_JAVA_OPTIONS`, or `JAVA_TOOL_OPTIONS` environment variables pointing to an unreachable proxy.
-  4. **Manual Update Fallback**: Download and run the latest installer directly from [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+  4. **Manual Update Fallback**: Download and run the latest installer directly from [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases).
 
 ### GitHub API Rate Limit (`HTTP 403` / `HTTP 429`) {: #update-rate-limit }
 - **Symptom**: Update checks fail with *"GitHub API returned HTTP 403"* or *"HTTP 429"*.
 - **Cause**: GitHub limits unauthenticated API requests to 60 requests per hour per public IP address. Repeated manual update checks or multiple devices sharing the same public IP (or VPN exit node) can temporarily exhaust this quota.
-- **Resolution**: Wait up to an hour for the GitHub rate limit window to reset and click **Retry Update**, or download the latest release directly from [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+- **Resolution**: Wait up to an hour for the GitHub rate limit window to reset and click **Retry Update**, or download the latest release directly from [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases).
 
 ### Network, Proxy, Firewall, or Download Errors {: #update-network-connection }
 - **Symptom**: Checking for or installing an update fails with a connection timeout, TLS/SSL error, connection reset, or HTTP error (such as `HTTP 404` or `HTTP 5xx`).
 - **Cause**: An unstable internet connection, firewall/proxy interference, temporary GitHub outage, or insufficient permissions/disk space when saving or launching the installer.
 - **Resolution**:
-  1. Confirm you have an active internet connection and can open [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) in your browser.
-  2. Ensure outbound HTTPS (port 443) is permitted for Race Coordinator AI (`javaw.exe` / `java`) and that the system temporary folder is writable.
-  3. Click **Retry Update**, or download and run the installer manually from [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+  1. Confirm you have an active internet connection and can open [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases) in your browser.
+  2. Ensure outbound HTTPS (port 443) is permitted for Race Coordinator 2 (`javaw.exe` / `java`) and that the system temporary folder is writable.
+  3. Click **Retry Update**, or download and run the installer manually from [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases).
 
 ## Database Issues
 

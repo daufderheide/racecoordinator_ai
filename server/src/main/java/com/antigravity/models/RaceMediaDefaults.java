@@ -12,10 +12,10 @@ import java.util.Map;
 /** Shared defaults and flag resolution helpers for Race image and audio slots. */
 public final class RaceMediaDefaults {
 
-  public static final String LEGACY_DEFAULT_THEME_ID = "default_classic_rc_ai";
-  public static final String LEGACY_PRACTICE_THEME_ID = "practice_theme_rc_ai";
-  public static final String LEGACY_FUEL_THEME_ID = "default_fuel_theme_rc_ai";
-  public static final String LEGACY_DRIVER_STATION_THEME_ID = "driver_station_theme_rc_ai";
+  public static final String LEGACY_DEFAULT_THEME_ID = "default_classic_rc2";
+  public static final String LEGACY_PRACTICE_THEME_ID = "practice_theme_rc2";
+  public static final String LEGACY_FUEL_THEME_ID = "default_fuel_theme_rc2";
+  public static final String LEGACY_DRIVER_STATION_THEME_ID = "driver_station_theme_rc2";
 
   private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 

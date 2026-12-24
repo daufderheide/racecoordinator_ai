@@ -51,7 +51,7 @@ public class AssetTaskHandler {
   protected AssetService getAssetService() {
     String currentDbName = databaseContext.getCurrentDatabaseName();
     if (currentDbName == null || currentDbName.trim().isEmpty()) {
-      currentDbName = "RaceCoordinator_AI_DB";
+      currentDbName = DatabaseContext.DEFAULT_DB_NAME;
     }
     File assetsDir = new File(new File(databaseContext.getDataRoot(), currentDbName), "assets");
     return new AssetService(databaseContext, assetsDir.getAbsolutePath());
@@ -212,7 +212,7 @@ public class AssetTaskHandler {
   private String buildAssetEtag(String identifier, long length, long lastModified) {
     String dbName = databaseContext.getCurrentDatabaseName();
     if (dbName == null || dbName.trim().isEmpty()) {
-      dbName = "RaceCoordinator_AI_DB";
+      dbName = DatabaseContext.DEFAULT_DB_NAME;
     }
     long generation = databaseContext.getDatabaseGeneration();
     String safeDb = dbName.replaceAll("[^a-zA-Z0-9._-]", "_");
@@ -341,7 +341,7 @@ public class AssetTaskHandler {
 
     String currentDbName = databaseContext.getCurrentDatabaseName();
     if (currentDbName == null || currentDbName.trim().isEmpty()) {
-      currentDbName = "RaceCoordinator_AI_DB";
+      currentDbName = DatabaseContext.DEFAULT_DB_NAME;
     }
     File assetsDir = new File(new File(databaseContext.getDataRoot(), currentDbName), "assets");
     File file = new File(assetsDir, filename);

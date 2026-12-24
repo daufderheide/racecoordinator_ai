@@ -1,11 +1,11 @@
-; Race Coordinator AI Offline Installer Script
+; Race Coordinator 2 Offline Installer Script
 ; Bundles modern and legacy JRE dependencies (JRE 8/17)
 ; Only installs the version appropriate for the current OS
 
 #include "installer_base.iss"
 
 [Setup]
-OutputBaseFilename=RaceCoordinatorAI_Offline_Setup
+OutputBaseFilename=RaceCoordinator2_Offline_Setup
 
 [Files]
 ; Modern OS (Win10+)
@@ -21,6 +21,6 @@ begin
   if CurStep = ssPostInstall then
   begin
     if DirExists(ExpandConstant('{app}\jre')) then
-      SaveStringToFile(ExpandConstant('{app}\jre\.rcai_version'), GetRequiredJavaVersion(IsWindows10OrNewer()), False);
+      SaveStringToFile(ExpandConstant('{app}\jre\.rc2_version'), GetRequiredJavaVersion(IsWindows10OrNewer()), False);
   end;
 end;

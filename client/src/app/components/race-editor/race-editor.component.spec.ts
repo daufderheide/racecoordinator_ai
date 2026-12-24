@@ -57,6 +57,7 @@ import {
   interpolateFuelCurveClient,
   RaceEditorComponent,
 } from "./race-editor.component";
+import { buildRaceEditorContext } from "./race-editor-assistant.helper";
 import { RaceEditorExportHelper } from "./race-editor-export.helper";
 import { RaceEditorNavHelper } from "./race-editor-nav.helper";
 import { RaceEditorUiHelper } from "./race-editor-ui.helper";
@@ -3990,7 +3991,7 @@ describe("RaceEditorComponent", () => {
       expect(
         component.getLayoutDisplayNameKey({
           entity_id: DEFAULT_CUSTOM_UI_ID,
-          name: "RC AI",
+          name: "Race Day (RC2)",
         } as any),
       ).toBe("UE_LABEL_DEFAULT_RACEDAY_UI");
 
@@ -4037,9 +4038,9 @@ describe("RaceEditorComponent", () => {
     it("should alphabetize layouts on loadLayouts and preserve default layout selection", fakeAsync(() => {
       mockTranslationService.translate.and.callFake((key: string) => {
         const dict: Record<string, string> = {
-          UE_LABEL_DEFAULT_RACEDAY_UI: "RC AI",
-          UE_LABEL_DEFAULT_FUEL_UI: "RC AI (Fuel)",
-          UE_LABEL_DEFAULT_PRACTICE_UI: "RC AI (Practice)",
+          UE_LABEL_DEFAULT_RACEDAY_UI: "Race Day (RC2)",
+          UE_LABEL_DEFAULT_FUEL_UI: "Fuel (RC2)",
+          UE_LABEL_DEFAULT_PRACTICE_UI: "Practice (RC2)",
         };
         return dict[key] || key;
       });
@@ -4047,17 +4048,17 @@ describe("RaceEditorComponent", () => {
       const mockLayouts: any[] = [
         {
           entity_id: PRACTICE_CUSTOM_UI_ID,
-          name: "RC AI (Practice)",
+          name: "Practice (RC2)",
         },
         { entity_id: "layout_z", name: "Zebra Custom" },
         {
           entity_id: DEFAULT_CUSTOM_UI_ID,
-          name: "RC AI",
+          name: "Race Day (RC2)",
         },
         { entity_id: "layout_a", name: "Alpha Custom" },
         {
           entity_id: FUEL_CUSTOM_UI_ID,
-          name: "RC AI (Fuel)",
+          name: "Fuel (RC2)",
         },
       ];
       dataService.getCustomUIs.and.returnValue(of(mockLayouts));
@@ -4067,9 +4068,9 @@ describe("RaceEditorComponent", () => {
 
       expect(component.layouts.map((l) => l.entity_id)).toEqual([
         "layout_a",
-        DEFAULT_CUSTOM_UI_ID,
         FUEL_CUSTOM_UI_ID,
         PRACTICE_CUSTOM_UI_ID,
+        DEFAULT_CUSTOM_UI_ID,
         "layout_z",
       ]);
     }));
@@ -4082,7 +4083,7 @@ describe("RaceEditorComponent", () => {
         } as any,
         {
           entity_id: DEFAULT_CUSTOM_UI_ID,
-          name: "RC AI",
+          name: "Race Day (RC2)",
         } as any,
         {
           entity_id: "layout_z",
@@ -4601,6 +4602,89 @@ describe("RaceEditorComponent", () => {
         expect(driftLabel.textContent.trim()).toBe("RE_ADJUST_DRIFT_LAPS");
         expect(reverseCb).toBeTruthy();
         expect(reverseCb.disabled).toBeFalse();
+      }));
+
+      it("renders group diff controls in diff review when groups start disabled and applies name and group changes on finish", fakeAsync(() => {
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+
+        component.isEditMode = false;
+        component.selectedRace = {
+          entity_id: "r-ro",
+          name: "Read Only Sample",
+          compatibility: { is_read_only: true },
+        };
+        const ctx = buildRaceEditorContext(component);
+        const changes = [
+          { path: "name", value: "Assistant" },
+          { path: "group_options.enabled", value: true },
+          { path: "group_options.max_groups", value: 3 },
+          { path: "group_options.allow_empty_lanes", value: true },
+          { path: "group_options.min_advancing", value: 1 },
+          { path: "heat_scoring.finish_value", value: 20 },
+          { path: "overall_scoring.ranking_method", value: "AVERAGE_LAP" },
+          { path: "min_lap_time", value: 3.5 },
+        ];
+
+        expect(ctx.startReview!(changes, { createNew: true })).toBeTrue();
+        tick();
+        fixture.detectChanges();
+
+        const root: HTMLElement = fixture.nativeElement;
+        const nameInput = root.querySelector(
+          "#race-name-input",
+        ) as HTMLInputElement;
+        expect(nameInput.placeholder).toBe("Assistant");
+
+        const nameAcceptBtn = root.querySelector(
+          '[data-diff-path="name"] button.diff-icon-btn.accept',
+        ) as HTMLButtonElement;
+        expect(nameAcceptBtn)
+          .withContext("Name diff accept button rendered")
+          .toBeTruthy();
+        expect(getComputedStyle(nameAcceptBtn).pointerEvents)
+          .withContext("Diff accept button clickable even in read-only panel")
+          .not.toBe("none");
+        nameAcceptBtn.click();
+        fixture.detectChanges();
+        expect(component.diffReview.getItem("name")?.status).toBe("accepted");
+
+        expect(root.querySelector('[data-diff-path="group_options.enabled"]'))
+          .withContext("Groups enabled diff chip must render in card body")
+          .toBeTruthy();
+        expect(
+          root.querySelector('[data-diff-path="group_options.max_groups"]'),
+        ).toBeTruthy();
+        expect(
+          root.querySelector(
+            '[data-diff-path="group_options.allow_empty_lanes"]',
+          ),
+        ).toBeTruthy();
+        expect(
+          root.querySelector('[data-diff-path="group_options.min_advancing"]'),
+        ).toBeTruthy();
+
+        component.diffReview.acceptAll();
+        component.onFinishDiffReview();
+        tick();
+        fixture.detectChanges();
+
+        expect(component.isEditMode).toBeTrue();
+        expect(component.editingRace.name).toBe("Assistant");
+        expect(nameInput.value).toBe("Assistant");
+        expect((component as any).cards.featureEnabled.groups).toBeTrue();
+        expect(component.editingRace.group_options.enabled).toBeTrue();
+        expect(component.editingRace.group_options.max_groups).toBe(3);
+        expect(
+          component.editingRace.group_options.allow_empty_lanes,
+        ).toBeTrue();
+        expect(component.editingRace.group_options.min_advancing).toBe(1);
+        expect(component.editingRace.heat_scoring.finish_value).toBe(20);
+        expect(component.editingRace.overall_scoring.ranking_method).toBe(
+          "AVERAGE_LAP",
+        );
+        expect(component.editingRace.min_lap_time).toBe(3.5);
       }));
 
       it("counts the race toward the driver rankings unless switched off (#1252)", fakeAsync(() => {

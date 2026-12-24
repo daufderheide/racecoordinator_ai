@@ -133,7 +133,7 @@ export function processLoadedEditorData(
 
 function ensureFuelCustomUiCanonical(customUIs: CustomUI[]): void {
   const hasFuelUi = customUIs.some(
-    (u: any) => u.entity_id === "default_fuel_ui_layout_rc_ai",
+    (u: any) => u.entity_id === "default_fuel_ui_layout_rc2",
   );
   if (!hasFuelUi) {
     const legacyFuelUi = customUIs.find(
@@ -141,10 +141,10 @@ function ensureFuelCustomUiCanonical(customUIs: CustomUI[]): void {
         u.entity_id === "2" && (u.is_default || isLegacyFuelUiName(u.name)),
     );
     if (legacyFuelUi) {
-      legacyFuelUi.entity_id = "default_fuel_ui_layout_rc_ai";
-      (legacyFuelUi as any)._id = "default_fuel_ui_layout_rc_ai";
+      legacyFuelUi.entity_id = "default_fuel_ui_layout_rc2";
+      (legacyFuelUi as any)._id = "default_fuel_ui_layout_rc2";
       if (isLegacyFuelUiName(legacyFuelUi.name)) {
-        legacyFuelUi.name = "RC AI (Fuel)";
+        legacyFuelUi.name = "Fuel (RC2)";
       }
     }
   }
@@ -152,25 +152,25 @@ function ensureFuelCustomUiCanonical(customUIs: CustomUI[]): void {
 
 function normalizeCustomUiNames(ui: CustomUI): void {
   if (
-    ui.entity_id === "default_ui_layout_rc_ai" &&
+    ui.entity_id === "default_ui_layout_rc2" &&
     isLegacyRacedayUiName(ui.name)
   ) {
-    ui.name = "RC AI";
+    ui.name = "Race Day (RC2)";
   } else if (
-    ui.entity_id === "practice_ui_layout_rc_ai" &&
+    ui.entity_id === "practice_ui_layout_rc2" &&
     isLegacyPracticeUiName(ui.name)
   ) {
-    ui.name = "RC AI (Practice)";
+    ui.name = "Practice (RC2)";
   } else if (
-    ui.entity_id === "default_fuel_ui_layout_rc_ai" &&
+    ui.entity_id === "default_fuel_ui_layout_rc2" &&
     isLegacyFuelUiName(ui.name)
   ) {
-    ui.name = "RC AI (Fuel)";
+    ui.name = "Fuel (RC2)";
   } else if (
-    ui.entity_id === "driver_station_ui_layout_rc_ai" &&
+    ui.entity_id === "driver_station_ui_layout_rc2" &&
     isLegacyDriverStationUiName(ui.name)
   ) {
-    ui.name = "RC AI (Driver Station)";
+    ui.name = "Driver Station (RC2)";
   }
 }
 
@@ -183,7 +183,7 @@ function migrateCustomUiLayout(
 
   if (LaneViewMigrationHelper.hasLegacyLaneView(layout, ui.name)) {
     const isPractice =
-      ui.entity_id === "practice_ui_layout_rc_ai" ||
+      ui.entity_id === "practice_ui_layout_rc2" ||
       ui.name?.toLowerCase().includes("practice");
     let columns: string[] | undefined;
     let columnLayouts: any;
@@ -236,9 +236,9 @@ function syncSettingsLayout(
   editingSettings?: Settings,
 ): void {
   if (!editingSettings) return;
-  if (entityId === "default_ui_layout_rc_ai") {
+  if (entityId === "default_ui_layout_rc2") {
     editingSettings.racedayLayout = layout;
-  } else if (entityId === "practice_ui_layout_rc_ai") {
+  } else if (entityId === "practice_ui_layout_rc2") {
     editingSettings.practiceRacedayLayout = layout;
   }
 }
@@ -334,7 +334,7 @@ export function ensureDefaultCustomUis(
   s: Settings,
 ): void {
   const hasFuelUi = customUIs.some(
-    (u: any) => u.entity_id === "default_fuel_ui_layout_rc_ai",
+    (u: any) => u.entity_id === "default_fuel_ui_layout_rc2",
   );
   if (!hasFuelUi) {
     const legacyFuelUi = customUIs.find(
@@ -342,10 +342,10 @@ export function ensureDefaultCustomUis(
         u.entity_id === "2" && (u.is_default || isLegacyFuelUiName(u.name)),
     );
     if (legacyFuelUi) {
-      legacyFuelUi.entity_id = "default_fuel_ui_layout_rc_ai";
-      (legacyFuelUi as any)._id = "default_fuel_ui_layout_rc_ai";
+      legacyFuelUi.entity_id = "default_fuel_ui_layout_rc2";
+      (legacyFuelUi as any)._id = "default_fuel_ui_layout_rc2";
       if (isLegacyFuelUiName(legacyFuelUi.name)) {
-        legacyFuelUi.name = "RC AI (Fuel)";
+        legacyFuelUi.name = "Fuel (RC2)";
       }
     }
   }
@@ -375,11 +375,11 @@ function ensureResultsCustomUis(customUIs: CustomUI[]): void {
 
 function ensureRacedayCustomUi(customUIs: CustomUI[], s: Settings): void {
   const defaultUi = customUIs.find(
-    (u: any) => u.entity_id === "default_ui_layout_rc_ai",
+    (u: any) => u.entity_id === "default_ui_layout_rc2",
   );
   if (!defaultUi) {
     customUIs.push({
-      name: "RC AI",
+      name: "Race Day (RC2)",
       is_default: true,
       layoutJson: JSON.stringify(s.racedayLayout || Settings.DEFAULT_LAYOUT),
       columnsJson: JSON.stringify(s.racedayColumns || Settings.DEFAULT_COLUMNS),
@@ -393,21 +393,21 @@ function ensureRacedayCustomUi(customUIs: CustomUI[], s: Settings): void {
         s.columnWidths || new Settings().columnWidths,
       ),
       columnAnchorsJson: JSON.stringify(s.columnAnchors || {}),
-      entity_id: "default_ui_layout_rc_ai",
-      _id: "default_ui_layout_rc_ai",
+      entity_id: "default_ui_layout_rc2",
+      _id: "default_ui_layout_rc2",
     });
   } else if (isLegacyRacedayUiName(defaultUi.name)) {
-    defaultUi.name = "RC AI";
+    defaultUi.name = "Race Day (RC2)";
   }
 }
 
 function ensurePracticeCustomUi(customUIs: CustomUI[], s: Settings): void {
   const practiceUi = customUIs.find(
-    (u: any) => u.entity_id === "practice_ui_layout_rc_ai",
+    (u: any) => u.entity_id === "practice_ui_layout_rc2",
   );
   if (!practiceUi) {
     customUIs.push({
-      name: "RC AI (Practice)",
+      name: "Practice (RC2)",
       is_default: true,
       layoutJson: JSON.stringify(
         s.practiceRacedayLayout || Settings.DEFAULT_PRACTICE_LAYOUT,
@@ -423,21 +423,21 @@ function ensurePracticeCustomUi(customUIs: CustomUI[], s: Settings): void {
       ),
       columnWidthsJson: JSON.stringify(s.practiceColumnWidths || {}),
       columnAnchorsJson: JSON.stringify(s.practiceColumnAnchors || {}),
-      entity_id: "practice_ui_layout_rc_ai",
-      _id: "practice_ui_layout_rc_ai",
+      entity_id: "practice_ui_layout_rc2",
+      _id: "practice_ui_layout_rc2",
     });
   } else if (isLegacyPracticeUiName(practiceUi.name)) {
-    practiceUi.name = "RC AI (Practice)";
+    practiceUi.name = "Practice (RC2)";
   }
 }
 
 function ensureFuelCustomUi(customUIs: CustomUI[], _s: Settings): void {
   const fuelUi = customUIs.find(
-    (u: any) => u.entity_id === "default_fuel_ui_layout_rc_ai",
+    (u: any) => u.entity_id === "default_fuel_ui_layout_rc2",
   );
   if (!fuelUi) {
     customUIs.push({
-      name: "RC AI (Fuel)",
+      name: "Fuel (RC2)",
       is_default: true,
       layoutJson: JSON.stringify(Settings.DEFAULT_FUEL_LAYOUT),
       columnsJson: JSON.stringify(Settings.DEFAULT_FUEL_COLUMNS),
@@ -475,21 +475,21 @@ function ensureFuelCustomUi(customUIs: CustomUI[], _s: Settings): void {
         gap: 310,
       }),
       columnAnchorsJson: JSON.stringify({}),
-      entity_id: "default_fuel_ui_layout_rc_ai",
-      _id: "default_fuel_ui_layout_rc_ai",
+      entity_id: "default_fuel_ui_layout_rc2",
+      _id: "default_fuel_ui_layout_rc2",
     });
   } else if (isLegacyFuelUiName(fuelUi.name)) {
-    fuelUi.name = "RC AI (Fuel)";
+    fuelUi.name = "Fuel (RC2)";
   }
 }
 
 function ensureDriverStationCustomUi(customUIs: CustomUI[]): void {
   const dsUi = customUIs.find(
-    (u: any) => u.entity_id === "driver_station_ui_layout_rc_ai",
+    (u: any) => u.entity_id === "driver_station_ui_layout_rc2",
   );
   if (!dsUi) {
     customUIs.push({
-      name: "RC AI (Driver Station)",
+      name: "Driver Station (RC2)",
       is_default: true,
       layoutJson: JSON.stringify(Settings.DEFAULT_DRIVER_STATION_LAYOUT),
       columnsJson: "[]",
@@ -497,12 +497,12 @@ function ensureDriverStationCustomUi(customUIs: CustomUI[]): void {
       columnVisibilityJson: "{}",
       columnWidthsJson: "{}",
       columnAnchorsJson: "{}",
-      entity_id: "driver_station_ui_layout_rc_ai",
-      _id: "driver_station_ui_layout_rc_ai",
+      entity_id: "driver_station_ui_layout_rc2",
+      _id: "driver_station_ui_layout_rc2",
     });
   } else {
     if (isLegacyDriverStationUiName(dsUi.name)) {
-      dsUi.name = "RC AI (Driver Station)";
+      dsUi.name = "Driver Station (RC2)";
     }
   }
 }

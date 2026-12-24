@@ -1,6 +1,6 @@
 import { WidgetType } from "@app/models/settings";
 
-export const RC_AI_TOOLBOX_SUBGROUPS: {
+export const RC2_TOOLBOX_SUBGROUPS: {
   id: string;
   nameKey: string;
   icon: string;

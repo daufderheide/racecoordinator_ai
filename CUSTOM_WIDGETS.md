@@ -1,6 +1,6 @@
 # Custom Widgets Guide
 
-Race Coordinator AI allows you to build, import, and arrange **Custom Widgets** within your raceday layouts and multi-screen displays without needing to rewrite entire pages from scratch.
+Race Coordinator 2 allows you to build, import, and arrange **Custom Widgets** within your raceday layouts and multi-screen displays without needing to rewrite entire pages from scratch.
 
 ---
 
@@ -19,7 +19,7 @@ Race Coordinator AI allows you to build, import, and arrange **Custom Widgets** 
 
 To enable custom widgets:
 
-1. Launch **Race Coordinator AI**.
+1. Launch **Race Coordinator 2**.
 2. Open the **Options** menu from the main screen.
 3. Select **Custom UI** (UI Editor).
 4. Scroll down to the **Custom UI** section.
@@ -27,7 +27,7 @@ To enable custom widgets:
 6. The app will immediately scan all subdirectories, compile the widgets, and register them into the widget palette.
 
 > [!TIP]
-> **Starter Widget Examples**: If your folder is empty or you want reference examples, click the **Update Sample Widgets** button in the UI Editor. Race Coordinator AI will automatically generate ready-to-use sample widgets in a dedicated `sample/` folder within your selected custom directory:
+> **Starter Widget Examples**: If your folder is empty or you want reference examples, click the **Update Sample Widgets** button in the UI Editor. Race Coordinator 2 will automatically generate ready-to-use sample widgets in a dedicated `sample/` folder within your selected custom directory:
 > - `sample/sample-telemetry-gauge/`: Live speedometer and telemetry gauge with configurable colors and thresholds.
 > - `sample/sample-lap-delta/`: Real-time lap time deltas and intervals between race leaders.
 > - `sample/sample-sponsor-banner/`: Animated sponsor ticker and announcement marquee.
@@ -37,7 +37,7 @@ To enable custom widgets:
 
 ## Widget Structure & Groups
 
-Race Coordinator AI automatically organizes your custom widgets into groups and sub-groups within the Widget Library based on your folder structure:
+Race Coordinator 2 automatically organizes your custom widgets into groups and sub-groups within the Widget Library based on your folder structure:
 
 - **Root Folder**: You select a top-level folder for custom widgets.
 - **Groups**: Each folder directly under the root folder becomes a high-level **Group** in the Widget Library (e.g. `sample/`, `my-club-pack/`).
@@ -68,7 +68,7 @@ MyCustomWidgetsRoot/
 
 The manifest defines widget metadata, default dimensions, and custom property schemas displayed in the UI Editor Inspector.
 
-The `name` field is the display name and fallback. Bundled samples also set an optional `nameKey` from RCAI's translation catalogs so their names follow the selected language. Use **Update Sample Widgets** in the UI Editor to refresh older copies of the bundled samples.
+The `name` field is the display name and fallback. Bundled samples also set an optional `nameKey` from RC2's translation catalogs so their names follow the selected language. Use **Update Sample Widgets** in the UI Editor to refresh older copies of the bundled samples.
 
 ```json
 {

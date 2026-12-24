@@ -10,7 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * How a practice runs (https://github.com/daufderheide/racecoordinator_ai/issues/471).
+ * How a practice runs (https://github.com/daufderheide/racecoordinator2/issues/471).
  *
  * <ul>
  *   <li><b>Open practice:</b> one heat without an end. Anyone can drive: every lane starts as a

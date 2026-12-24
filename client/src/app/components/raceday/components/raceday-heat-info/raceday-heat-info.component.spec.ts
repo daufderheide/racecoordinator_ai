@@ -77,7 +77,7 @@ describe("RacedayHeatInfoComponent", () => {
     expect((await harness.getHeatStatus()).trim()).toBe("5 of ∞");
   });
 
-  // https://github.com/daufderheide/racecoordinator_ai/issues/471
+  // https://github.com/daufderheide/racecoordinator2/issues/471
   it("should show an infinite total for an unlimited practice", async () => {
     fixture.componentRef.setInput("heat", { heatNumber: 5, group: 0 } as Heat);
     fixture.componentRef.setInput("totalHeats", 6);

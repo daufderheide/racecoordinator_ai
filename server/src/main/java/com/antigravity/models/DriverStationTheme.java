@@ -5,8 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
- * The built-in driver station in the RC AI look: dark navy panels with light blue headings instead
- * of boxes filled with the lane colour.
+ * The built-in driver station in the RC2 look: dark navy panels with light blue headings instead of
+ * boxes filled with the lane colour.
  *
  * <p>Only boxes and gauges that still have the old built-in colours are changed, so a driver
  * station someone restyled themselves keeps its own colours.

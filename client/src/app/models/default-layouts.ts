@@ -36,33 +36,33 @@ export interface ResultsFactoryLayoutEntry {
 
 export const RESULTS_FACTORY_LAYOUTS: readonly ResultsFactoryLayoutEntry[] = [
   {
-    entityId: "heat_results_ui_layout_rc_ai",
-    name: "RC AI (Heat Results)",
+    entityId: "heat_results_ui_layout_rc2",
+    name: "Heat Results (RC2)",
     layout: heatResultsLayoutJson as unknown as LayoutConfig,
   },
   {
-    entityId: "race_results_ui_layout_rc_ai",
-    name: "RC AI (Race Results)",
+    entityId: "race_results_ui_layout_rc2",
+    name: "Race Results (RC2)",
     layout: raceResultsLayoutJson as unknown as LayoutConfig,
   },
   {
-    entityId: "season_results_ui_layout_rc_ai",
-    name: "RC AI (Season Results)",
+    entityId: "season_results_ui_layout_rc2",
+    name: "Season Results (RC2)",
     layout: seasonResultsLayoutJson as unknown as LayoutConfig,
   },
   {
-    entityId: "prediction_results_ui_layout_rc_ai",
-    name: "RC AI (Prediction Results)",
+    entityId: "prediction_results_ui_layout_rc2",
+    name: "Prediction Results (RC2)",
     layout: predictionResultsLayoutJson as unknown as LayoutConfig,
   },
   {
-    entityId: "elo_rankings_ui_layout_rc_ai",
-    name: "RC AI (ELO Rankings)",
+    entityId: "elo_rankings_ui_layout_rc2",
+    name: "ELO Rankings (RC2)",
     layout: eloRankingsLayoutJson as unknown as LayoutConfig,
   },
   {
-    entityId: "driver_results_ui_layout_rc_ai",
-    name: "RC AI (Driver Results)",
+    entityId: "driver_results_ui_layout_rc2",
+    name: "Driver Results (RC2)",
     layout: driverResultsLayoutJson as unknown as LayoutConfig,
   },
 ];
@@ -71,7 +71,7 @@ const RESULTS_FACTORY_BY_ID = new Map<string, ResultsFactoryLayoutEntry>(
   RESULTS_FACTORY_LAYOUTS.map((entry) => [entry.entityId, entry]),
 );
 
-/** Returns true if entityId corresponds to one of the 6 built-in RC AI results layouts. */
+/** Returns true if entityId corresponds to one of the 6 built-in RC2 results layouts. */
 export function isResultsFactoryUiId(
   entityId: string | undefined | null,
 ): boolean {

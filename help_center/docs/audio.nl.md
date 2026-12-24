@@ -1,6 +1,6 @@
 # Audiosysteem
 
-Race Coordinator AI beschikt over een intelligente tweekanaals audio-engine die rijke geluidseffecten, dynamisch gesproken commentaar en cruciale raceleidingsmeldingen levert zonder storende overlap of gemiste signalen.
+Race Coordinator 2 beschikt over een intelligente tweekanaals audio-engine die rijke geluidseffecten, dynamisch gesproken commentaar en cruciale raceleidingsmeldingen levert zonder storende overlap of gemiste signalen.
 
 ---
 
@@ -42,7 +42,7 @@ De audio-engine scheidt geluid in twee afzonderlijke kanalen:
 
 ## Het Prioriteitssysteem
 
-Tijdens een race gebeuren er veel dingen gelijktijdig. Race Coordinator AI hanteert een hiërarchie met 5 prioriteitsniveaus:
+Tijdens een race gebeuren er veel dingen gelijktijdig. Race Coordinator 2 hanteert een hiërarchie met 5 prioriteitsniveaus:
 
 ### Prioriteitsniveaus
 
@@ -96,7 +96,7 @@ Globale instellingen vindt u in de **UI Editor** onder het gedeelte **Audio-inst
 
 ## Tekst-naar-Spraak (TTS) Configuratie
 
-Race Coordinator AI maakt gebruik van de ingebouwde Web Speech API van de browser, waardoor spraak zonder vertraging en zonder internetverbinding lokaal wordt gegenereerd.
+Race Coordinator 2 maakt gebruik van de ingebouwde Web Speech API van de browser, waardoor spraak zonder vertraging en zonder internetverbinding lokaal wordt gegenereerd.
 
 ### TTS-Spraakparameters
 
@@ -143,7 +143,7 @@ Op een rijdersstation (`/driver-station/:lane`):
 - Klinken alleen de signalen, records en brandstofmeldingen van de **toegewezen rijder**.
 - Geluiden van concurrenten worden gefilterd om de rijder niet af te leiden.
 - Algemene racegebeurtenissen (startsignaal, gele vlag, einde heat) blijven hoorbaar.
-- **Audio-activering op mobiele apparaten**: Op mobiele telefoons en tablets (zoals bij het scannen van de QR-code van het rijdersstation met een iPhone of Android-apparaat) vereist de browserbeveiliging een eerste tik op het scherm om audio en spraak in te schakelen. Er verschijnt een melding (**Tik op het scherm om audio in te schakelen**) totdat erop wordt getikt. Daarna houdt Race Coordinator AI een actieve audiosessie in stand zodat alle volgende ronde-aankondigingen zonder extra tikken worden afgespeeld. Zorg er bij iPhones voor dat de fysieke stilschakelaar is uitgeschakeld.
+- **Audio-activering op mobiele apparaten**: Op mobiele telefoons en tablets (zoals bij het scannen van de QR-code van het rijdersstation met een iPhone of Android-apparaat) vereist de browserbeveiliging een eerste tik op het scherm om audio en spraak in te schakelen. Er verschijnt een melding (**Tik op het scherm om audio in te schakelen**) totdat erop wordt getikt. Daarna houdt Race Coordinator 2 een actieve audiosessie in stand zodat alle volgende ronde-aankondigingen zonder extra tikken worden afgespeeld. Zorg er bij iPhones voor dat de fysieke stilschakelaar is uitgeschakeld.
 
 ### 4. Gescheiden Audio-engines per Tabblad
 Elk venster gebruikt een eigen `AudioService`-instantie (`providers: [AudioService]`). Geluid op een rijdersstation interfereert nooit met de wedstrijdleiding.
@@ -154,7 +154,7 @@ Elk venster gebruikt een eigen `AudioService`-instantie (`providers: [AudioServi
 
 ## Volledige Audio-resourcecatalogus
 
-De onderstaande tabellen geven een gedetailleerd overzicht van alle audiogebeurtenissen in Race Coordinator AI, inclusief geluidstype (niet-verbaal geluidseffect vs. gesproken spraakbericht), prioriteitsniveau en schermbereik.
+De onderstaande tabellen geven een gedetailleerd overzicht van alle audiogebeurtenissen in Race Coordinator 2, inclusief geluidstype (niet-verbaal geluidseffect vs. gesproken spraakbericht), prioriteitsniveau en schermbereik.
 
 ### Rijdersaudiogebeurtenissen (Geconfigureerd in de Rijders Editor)
 
@@ -210,7 +210,7 @@ Elke vermelding in een Audioset definieert een **Triggermodus**:
 *   **Verstreken (Optellen):** Wordt geactiveerd naarmate de race vordert vanaf de start (bijv. 10 voltooide ronden, 30 verstreken seconden).
 
 ### Dubbele triggers met identieke numerieke waarden
-Race Coordinator AI ondersteunt het configureren van twee vermeldingen in dezelfde Audioset met exact dezelfde numerieke waarde (bijv. waarde `10`):
+Race Coordinator 2 ondersteunt het configureren van twee vermeldingen in dezelfde Audioset met exact dezelfde numerieke waarde (bijv. waarde `10`):
 - Een vermelding geconfigureerd als **Verstreken** klinkt wanneer de leider 10 ronden of seconden vanaf de start bereikt.
 - Een vermelding geconfigureerd als **Resterend** klinkt wanneer de leider nog 10 ronden of seconden te gaan heeft tot de finish.
 

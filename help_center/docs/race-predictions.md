@@ -1,13 +1,13 @@
 # Race Predictions System
 
-The Race Coordinator AI Prediction System uses Empirical Bayesian Prior Blending and Monte Carlo simulations to forecast race outcomes, win probabilities, and projected lap totals. It adapts dynamically before, during, and after every race based on driver historical performance and live lap timing data.
+The Race Coordinator 2 Prediction System uses Empirical Bayesian Prior Blending and Monte Carlo simulations to forecast race outcomes, win probabilities, and projected lap totals. It adapts dynamically before, during, and after every race based on driver historical performance and live lap timing data.
 
 ---
 
 ## High-Level Overview (For Racers & Event Directors)
 
 ### What Are Race Predictions?
-Race predictions estimate each driver's final finishing rank, expected lap total, and probability of winning the overall race. Instead of relying on simple averages or static lap times, Race Coordinator AI simulates thousands of complete races in milliseconds, taking into account lane rotations, heat structures, pit stops, and live lap pace.
+Race predictions estimate each driver's final finishing rank, expected lap total, and probability of winning the overall race. Instead of relying on simple averages or static lap times, Race Coordinator 2 simulates thousands of complete races in milliseconds, taking into account lane rotations, heat structures, pit stops, and live lap pace.
 
 ---
 

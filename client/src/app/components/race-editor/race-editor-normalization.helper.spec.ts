@@ -250,7 +250,7 @@ describe("RaceEditorNormalizationHelper", () => {
     it("is off with the default thresholds for a race without them", () => {
       const result = RaceEditorNormalizationHelper.normalizeRace(
         { name: "Old race" },
-        [{ entity_id: "default_classic_rc_ai", is_default: true } as any],
+        [{ entity_id: "default_classic_rc2", is_default: true } as any],
       );
       expect(result.tech_flag_options.enabled).toBeFalse();
       expect(result.tech_flag_options.lap_ahead_percent).toBe(4.0);

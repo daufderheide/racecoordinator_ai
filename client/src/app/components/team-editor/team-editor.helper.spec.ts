@@ -8,10 +8,10 @@ import enJson from "../../../assets/i18n/en.json";
 import {
   areTeamsEqual,
   cloneTeam,
-  filterAssignedDrivers,
-  filterAvailableDrivers,
   filterLabelsByIds,
   generateUniqueTeamName,
+  getAssignedTeamDrivers,
+  getAvailableTeamDrivers,
   getTeamEditorHelpSteps,
   getTeamUnsavedReasons,
   mapRawTeams,
@@ -293,6 +293,25 @@ describe("team-editor.helper", () => {
     });
   });
 
+  describe("team driver and label helpers", () => {
+    it("resolves assigned and available drivers and filters labels", () => {
+      const d1 = new Driver("d1", "Zed", "");
+      const d2 = new Driver("d2", "Amy", "");
+      const d3 = new Driver("d3", "Bob", "");
+      const team = new Team("t1", "Team 1", undefined, ["d1"], ["l2"]);
+      const labels: DriverLabel[] = [
+        { entity_id: "l1", name: "Pro", color: "#111111" },
+        { entity_id: "l2", name: "Rookie", color: "#222222" },
+      ];
+
+      expect(getAssignedTeamDrivers(team, [d1, d2, d3])).toEqual([d1]);
+      expect(getAssignedTeamDrivers(undefined, [d1])).toEqual([]);
+      expect(getAvailableTeamDrivers(team, [d1, d2, d3])).toEqual([d2, d3]);
+      expect(filterLabelsByIds(team.labelIds, labels)).toEqual([labels[1]]);
+      expect(filterLabelsByIds(undefined, labels)).toEqual([]);
+    });
+  });
+
   describe("mapRawTeams", () => {
     it("should map raw team objects supporting snake_case and camelCase ids", () => {
       const mapped = mapRawTeams([
@@ -346,28 +365,6 @@ describe("team-editor.helper", () => {
         saveLastEditedId: "t1",
       });
       expect(resolveInitialTeam([], null, null, null)).toEqual({});
-    });
-  });
-
-  describe("driver and label filtering helpers", () => {
-    const d1 = { entity_id: "d1", name: "Zed" } as Driver;
-    const d2 = { entity_id: "d2", name: "Amy" } as Driver;
-    const d3 = { entity_id: "d3", name: "Bob" } as Driver;
-    const team = new Team("t1", "Alpha", undefined, ["d1"], ["l2"]);
-    const labels = [
-      { entity_id: "l1", name: "Pro" } as DriverLabel,
-      { entity_id: "l2", name: "Rookie" } as DriverLabel,
-    ];
-
-    it("should return assigned drivers in team order and sorted available drivers", () => {
-      expect(filterAssignedDrivers(team, [d1, d2, d3])).toEqual([d1]);
-      expect(filterAssignedDrivers(undefined, [d1])).toEqual([]);
-      expect(filterAvailableDrivers(team, [d1, d2, d3])).toEqual([d2, d3]);
-    });
-
-    it("should filter labels by id list", () => {
-      expect(filterLabelsByIds(team.labelIds, labels)).toEqual([labels[1]]);
-      expect(filterLabelsByIds(undefined, labels)).toEqual([]);
     });
   });
 });

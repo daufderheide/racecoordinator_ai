@@ -1,6 +1,6 @@
 # Ações da Barra de Ferramentas
 
-A **Barra de Ferramentas do Editor** oferece controles unificados e padronizados em todas as telas de gerenciamento do Race Coordinator AI (Pilotos, Equipes, Pistas, Corridas, Layouts, Temas e Bancos de Dados).
+A **Barra de Ferramentas do Editor** oferece controles unificados e padronizados em todas as telas de gerenciamento do Race Coordinator 2 (Pilotos, Equipes, Pistas, Corridas, Layouts, Temas e Bancos de Dados).
 
 ## Visão Geral {: #overview }
 
@@ -59,7 +59,7 @@ Abaixo segue a descrição de cada ícone de ação da barra de ferramentas:
 
 ### Restaurar Padrões de Fábrica {: #reset }
 - **Ícone**: `restart_alt` (seta de reinício)
-- **Descrição**: Restaura o banco de dados ou configurações aos padrões originais de fábrica.
+- **Descrição**: Disponível na barra de ferramentas do **Gerenciador de Bancos de Dados** (`Gerenciar → Bancos de dados`), e **não** em Reportar um bug. Restaura no banco ativo as corridas, pistas, pilotos, layouts e recursos padrão de fábrica. Use **Adicionar** (`+`) no Gerenciador de Bancos de Dados para criar um novo banco limpo sem apagar seus dados atuais.
 
 ### Limpar Layout {: #clear }
 - **Ícone**: `delete_sweep` (vassoura)
@@ -89,3 +89,7 @@ Abaixo segue a descrição de cada ícone de ação da barra de ferramentas:
 - **Ícone**: `lightbulb` (lâmpada)
 - **Descrição**: Inicia um passo a passo interativo explicando as seções da página.
 
+
+### Assistente de IA {: #assistant }
+- **Ícone**: `smart_toy` (robô)
+- **Descrição**: Abre o painel do Assistente de IA para fazer perguntas, localizar opções ou revisar alterações propostas nos editores de Corrida e Pista.

@@ -198,4 +198,12 @@ describe("CarStatsComponent (#1210)", () => {
     expect(cells[4]).toBe("--.---");
     expect(cells[5]).toBe("—");
   });
+
+  it("provides section-level guided tour steps for Car Stats", async () => {
+    await setUp();
+    const steps = component.getHelpSteps();
+    expect(steps.length).toBe(3);
+    expect(steps[1].selector).toBe("#car-stats-filters");
+    expect(steps[2].selector).toBe("#car-stats-results");
+  });
 });

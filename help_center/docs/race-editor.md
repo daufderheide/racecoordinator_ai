@@ -78,16 +78,16 @@ The General Settings expander controls presentation, timing filters, and race ma
 
 In slot car racing, cars are propelled by electric voltage delivered through rails embedded in the track surface. When track power is interrupted—such as during a yellow flag pause, at the conclusion of a heat (**Heat Over**), or when the race ends (**Race Over**)—the cars do not stop instantly at zero velocity. Because of physical inertia, mass, motor magnets, and track friction, moving cars continue to roll forward or coast down the track after power has been cut.
 
-In Race Coordinator AI and slot car terminology, this unpowered coasting motion is referred to as **"drifting"**.
+In Race Coordinator 2 and slot car terminology, this unpowered coasting motion is referred to as **"drifting"**.
 
 !!! note "Drifting Defined"
     In slot car racing, "drifting" does **not** refer to lateral sliding, power-sliding around corners, or driving stunts. It refers strictly to a car's forward coasting motion under residual momentum after track power has been shut off.
 
-When a car approaches the start/finish line or sensor gantry right as power drops, its forward momentum may carry it across the sensor before coming to a complete stop. Race Coordinator AI provides precision hardware timing and rule controls to manage these situations fairly.
+When a car approaches the start/finish line or sensor gantry right as power drops, its forward momentum may carry it across the sensor before coming to a complete stop. Race Coordinator 2 provides precision hardware timing and rule controls to manage these situations fairly.
 
 #### The Distinction: "Drift Lap" vs. "Lap With Drift in It"
 
-A critical distinction exists in Race Coordinator AI between a **Drift Lap** and a **Lap With Drift in It**. Understanding this difference is essential for race directors configuring timing rules and interpreting race telemetry:
+A critical distinction exists in Race Coordinator 2 between a **Drift Lap** and a **Lap With Drift in It**. Understanding this difference is essential for race directors configuring timing rules and interpreting race telemetry:
 
 ##### 1. A "Drift Lap" (`isDrift = true`)
 A **Drift Lap** is a lap that is physically registered and counted when a car crosses the start/finish line or detection sensor **while track power is turned OFF** (specifically during a `Paused` / yellow flag, `HeatOver`, or `RaceOver` state), within the configured **Drift Time** window.
@@ -110,7 +110,7 @@ A **Lap With Drift in It** is a lap that was completed and registered under **no
 
 #### Race Configuration Options
 
-Race Coordinator AI provides two dedicated race configuration options in the **General Settings** expander to control drift timing and record eligibility:
+Race Coordinator 2 provides two dedicated race configuration options in the **General Settings** expander to control drift timing and record eligibility:
 
 ```
 +---------------------------------------------------------------------------------+
@@ -151,7 +151,7 @@ $$\begin{aligned}
 - **Default Value**: Disabled (`false`).
 - **Description**: Determines whether laps involving any form of drifting are permitted to count toward personal, heat, race, or track lap records.
 
-When a lap is completed, Race Coordinator AI evaluates whether drift was involved:
+When a lap is completed, Race Coordinator 2 evaluates whether drift was involved:
 
 $$\text{driftInvolved} = \text{isDrift} \lor \text{hasDriftTime}$$
 
@@ -196,10 +196,10 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 The Heat Options expander configures automated pacing, heat cycle counts, and rotation sequencing:
 
 - **Auto Advance Time (s)**: Seconds to wait after a heat concludes before automatically moving to the next heat in the schedule.
-- **Auto Advance Warmup / Cooldown Time (s)**: Warmup lead-in interval before auto advance takes effect.
+- **Auto Advance Cooldown Time (s)** (`auto_advance_warmup_time`): Powered cooldown duration at the **end of the Auto-Advance period**, right before automatically advancing to the next heat.
 - **Auto Start Time (s)**: Automated countdown delay before initiating the next heat once drivers are staged.
-- **Auto Start Warmup Time (s)**: Staging warmup duration before the auto start countdown begins.
-- **Count Warmup/Cooldown Laps** (`allow_warmup_lap_counting`): Controls whether laps register during warmup/cooldown (defaults to enabled). When enabled, laps update the heat data display only and do not change the overall standings or race records. When disabled, laps do not register during this period.
+- **Auto Start Warmup Time (s)** (`auto_start_warmup_time`): Powered warmup duration at the **beginning of the Auto-Start period**, before track power drops for the start countdown.
+- **Count Warmup/Cooldown Laps** (`allow_warmup_lap_counting`): Controls whether laps register during warmup/cooldown (defaults to enabled). When enabled, laps update the live heat display only and never count toward heat score, overall standings, or race records. When disabled, laps do not register during this period.
 - **Heat Times Through**: Specifies how many times each driver cycles through the entire heat rotation schedule (`1` or more).
 - **Infinite Times Through**: Off by default for regular races and on for the factory Practice race. When enabled, heats repeat pass after pass for any race configuration until you end the race.
 - **Reverse Heats**: Inverts the scheduled heat sequence so drivers run heats in reverse order.
@@ -208,6 +208,15 @@ The Heat Options expander configures automated pacing, heat cycle counts, and ro
     - **Enabled**: Automatically opens the Modify Heats screen in Lane Choice mode whenever lane choices are needed (at the start of the race for standard races and group-only races, and at the start of each step/group set in step-up races). For group-only races without step-ups, all groups complete their lane assignments at the start of the race using the group tabs (which indicate which groups are done or still need picks), so Lane Choice does not reopen before subsequent groups' first heats. Drivers select their starting lane (or sit-out position) in seed order, and all heats for that set are derived from their picks.
     - **Disabled** (Default): Heats run in standard rotation without opening the Lane Choice screen.
     - **Auto-Start Timer Interaction**: When driver lane selection is enabled, any configured auto-start countdown timer continues ticking down normally while Modify Heats is open. If the timer expires while the Modify Heats screen is open, the auto-start does not fire; once the director closes the Modify Heats screen, the heat awaits manual start by the user.
+
+### Warmup & Cooldown Timing {: #warmup-cooldown-timing }
+
+During both **Cooldown Time** and **Warmup Time**, **track power remains ON** so drivers can test cars, warm tires, and practice on the track without laps counting toward their official heat score, overall standings, or records:
+
+- **Auto-Advance Cooldown Time** happens at the **end of Auto-Advance** (after lane changes, immediately before advancing to the next heat).
+- **Auto-Start Warmup Time** happens at the **beginning of Auto-Start** (right after advancing, before track power shuts off for the start countdown).
+- **Continuous Powered Practice Window:** Because Cooldown ends right as Auto-Start Warmup begins, configuring both creates one **continuous period with track power ON** across heat transitions for drivers to practice on the track without affecting their heat score.
+
 ---
 
 ## Scoring Rules {: #scoring-rules }
@@ -222,7 +231,7 @@ The Scoring Rules expander defines how drivers are ranked in heats and across th
 
 ### Step-Up Ladder Racing
 
-When **Step-Up** is configured to a positive integer ($S > 0$), Race Coordinator AI reorganizes heats and standings into a progressive ladder:
+When **Step-Up** is configured to a positive integer ($S > 0$), Race Coordinator 2 reorganizes heats and standings into a progressive ladder:
 
 - **Ladder Steps**: Drivers are seeded into progressive steps based on qualifying or seeded ranking. The lowest-seeded drivers race in Step 1 (the bottom step).
 - **Driver Distribution**:
@@ -239,7 +248,7 @@ When **Step-Up** is configured to a positive integer ($S > 0$), Race Coordinator
 
 The **Allow Finish** setting defines how cars finish a heat when the primary finishing trigger occurs—either when the leading driver completes the scheduled lap distance (in a **Lap-based** race) or when the countdown timer reaches zero (in a **Timed** race).
 
-Different slot car racing disciplines, clubs, and sanctioning bodies handle heat finishes differently. Some cut power immediately and leave cars where they stop. Others allow trailing cars to complete their current lap, or award fractional lap credit based on physical track segments (e.g., European and commercial segment racing). Race Coordinator AI supports five distinct **Allow Finish** modes, including two advanced options that **automatically calculate fractional segments without requiring manual track inspections**:
+Different slot car racing disciplines, clubs, and sanctioning bodies handle heat finishes differently. Some cut power immediately and leave cars where they stop. Others allow trailing cars to complete their current lap, or award fractional lap credit based on physical track segments (e.g., European and commercial segment racing). Race Coordinator 2 supports five distinct **Allow Finish** modes, including two advanced options that **automatically calculate fractional segments without requiring manual track inspections**:
 
 ```
 +---------------------------------------------------------------------------------+
@@ -284,7 +293,7 @@ Different slot car racing disciplines, clubs, and sanctioning bodies handle heat
 
 ##### 5. Allow Finish (Single Lap) (Auto Segments) (`SingleLapAutoSegments`)
 - **Core Concept**: The best of both worlds! Eliminates manual track-walking while keeping cars moving safely back to the start/finish line under power:
-  1. The instant the finish condition occurs (time expires in timed race or leader finishes in lap race), Race Coordinator AI **freezes and captures the exact elapsed partial lap time** for every active driver on the track.
+  1. The instant the finish condition occurs (time expires in timed race or leader finishes in lap race), Race Coordinator 2 **freezes and captures the exact elapsed partial lap time** for every active driver on the track.
   2. Master track power **remains ON**.
   3. Drivers continue circulating under power for **one final cooldown/finishing lap** back to the start/finish line.
   4. When each driver crosses the start/finish line sensor:
@@ -307,7 +316,7 @@ In competitions that use segment scoring (such as commercial 1/24 or European sl
 
 ##### The Mathematical Formula
 
-Race Coordinator AI calculates automatic segment credit mathematically on the server:
+Race Coordinator 2 calculates automatic segment credit mathematically on the server:
 
 $$\text{Auto-Calculated Laps} = \frac{\text{Partial Lap Time}}{\text{Median Lap Time}}$$
 
@@ -319,7 +328,7 @@ Where:
 
 ##### Why Median Lap Time? (Resilience Against Outliers)
 
-Race Coordinator AI uses the driver's **median lap time** rather than average lap time or best lap time:
+Race Coordinator 2 uses the driver's **median lap time** rather than average lap time or best lap time:
 
 - **Immune to Crashes and Track Calls**: If a driver had a 15-second deslot or an interrupted lap during the heat, an *average* lap time would be artificially inflated, causing the partial lap calculation to underestimate how far the car had traveled.
 - **Immune to Peak Laps**: The *fastest* (best) lap time represents an exceptional, peak lap that does not reflect continuous racing pace.
@@ -375,7 +384,7 @@ When the heat ranking method is **Most Laps**, the adjusted lap count determines
 
 ### Lap and Time Adjustments (Impact on Rankings and Metrics)
 
-Race Coordinator AI allows race directors to manually adjust a driver's lap count and total heat time during or after a heat (via cell click on lap/time columns, keyboard shortcuts, or the Race Control menu). Because the server acts as the authoritative source of truth for all calculations, manual adjustments flow deterministically into heat standings, overall rankings, and telemetry statistics:
+Race Coordinator 2 allows race directors to manually adjust a driver's lap count and total heat time during or after a heat (via cell click on lap/time columns, keyboard shortcuts, or the Race Control menu). Because the server acts as the authoritative source of truth for all calculations, manual adjustments flow deterministically into heat standings, overall rankings, and telemetry statistics:
 
 - **Adjusted Laps (`userLaps`)**:
   - **Formula**: $\text{Adjusted Lap Count} = \text{Physical Laps} + \text{Penalty Laps} + \text{User Laps} + \text{Auto Segments}$.
@@ -426,27 +435,28 @@ The Points Scoring expander configures points-based overall race scoring. When t
 
 ---
 
-## Groups & Stages {: #groups-and-stages }
+## Groups {: #groups-and-stages }
 
-The Groups & Stages expander separates drivers into distinct groups that do not compete directly on the track against each other:
+The **Groups** section divides drivers into separate racing groups (such as skill classes or A/B heat pools). Drivers in each group run their own heats independently according to the rotation setup and never race on the track against drivers from other groups:
 
-- **Group Separation**: Drivers are organized into isolated groups, running their own heats according to the rotation setup independently.
-- **Max Groups**: Set the maximum number of distinct groups permitted for the race.
-- **Balance Groups**: Automatically balances driver counts evenly across all groups.
+- **Enable Groups**: Turns group division on or off for the race.
+- **Max Groups**: Sets the maximum number of distinct groups permitted for the race.
+- **Min Advancing**: Automatically places top finishers from each group at the top of the overall standings leaderboard.
+- **Balance Seeds**: Automatically balances seeded driver counts evenly across all groups.
 - **Allow Empty Lanes**: Permits heats to run with unoccupied lanes when groups do not divide evenly across track lanes.
 - **Force Multiple of Max**: Ensures total heats run in multiples of the maximum group capacity.
-- **Rotate Group Heats**: Alternates heats across different groups rather than completing one group's heats entirely before starting the next.
-- **Minimum Advancing**: Automatically advances top finishers from each group to the top of the overall standings leaderboard.
-- **Group Names**: Assign custom names to each group (e.g., Pro, Semi-Pro, Amateur, or Group A/B/C).
+- **Interleave Group Heats**: Alternates heats across different groups rather than completing one group's heats entirely before starting the next.
+- **Group Names**: Assigns custom names to each group (e.g., Pro, Semi-Pro, Amateur, or Group A/B/C).
+
 ---
 
 ## Start Methods {: #start-methods }
 
 Enable **Racing Yellow** to start a rolling caution from the main or any individual lane call button, the Race Day Track Call widget, or Spacebar. The heat clock and laps continue. Use the main Track Call, its Race Day widget, or Spacebar again to return to green. Lane buttons can still report an incident while the caution is active. Use **Pause Heat** in the Race Control menu for a full power-cut pause.
 
-Track power stays on during the caution, so drivers slow down themselves. Racing Yellow is its own race state: RC AI keeps timing the heat and shows a caution flag.
+Track power stays on during the caution, so drivers slow down themselves. Racing Yellow is its own race state: RC2 keeps timing the heat and shows a caution flag.
 
-When you end the caution, RC AI first counts down to green. The banner shows the seconds left, and the yellow flags stay up while the heat keeps running. Set the length under **Countdown to green (s)**; `0` goes straight to green. A main or lane call during the countdown keeps the caution.
+When you end the caution, RC2 first counts down to green. The banner shows the seconds left, and the yellow flags stay up while the heat keeps running. Set the length under **Countdown to green (s)**; `0` goes straight to green. A main or lane call during the countdown keeps the caution.
 
 The Arduino extended race-state message reports Racing Yellow as state `9`. Returning to green sends the regular racing state `4`.
 
@@ -507,7 +517,7 @@ Analog fuel simulates fuel consumption on a **per-lap basis**. Because analog tr
 
 ### Pit Stops and Racing Time in Analog Fuel
 
-To prevent pit stop time from being misinterpreted as an unusually slow lap (which would incorrectly reduce fuel consumption), Race Coordinator AI tracks **accumulated refuel time**. Any time spent stationary in the pit lane is subtracted from the total lap duration before computing fuel consumption:
+To prevent pit stop time from being misinterpreted as an unusually slow lap (which would incorrectly reduce fuel consumption), Race Coordinator 2 tracks **accumulated refuel time**. Any time spent stationary in the pit lane is subtracted from the total lap duration before computing fuel consumption:
 
 $$\text{Racing Time} = \text{Lap Time} - \text{Accumulated Refuel Time}$$
 

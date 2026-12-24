@@ -47,7 +47,7 @@ interface MainMenuItem {
 
 /**
  * The main menu bar (Home, Race Setup, Customization, Settings, Help) and the
- * RaceCoordinator AI logo. It sits in the title row of every page.
+ * RaceCoordinator 2 logo. It sits in the title row of every page.
  */
 @Component({
   standalone: true,
@@ -182,7 +182,7 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     if (!title || !nav) return;
     const titleCut = title.scrollWidth > title.clientWidth + 1;
     if (!this.compact()) {
-      const logo = host.querySelector(".rc-ai-branding") as HTMLElement | null;
+      const logo = host.querySelector(".rc2-branding") as HTMLElement | null;
       const navOverflow = nav.scrollWidth > nav.clientWidth + 1;
       if (titleCut || navOverflow) {
         this.logoSpace = (logo?.offsetWidth ?? 0) + 32;

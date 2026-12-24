@@ -425,13 +425,10 @@ export class RacedayActiveLayoutHelper {
     if (host.isUIEditorMode() && host.activeCustomUi()) {
       const ui = host.activeCustomUi()!;
       ui.layoutJson = layout ? JSON.stringify(layout) : "";
-      if (
-        ui.entity_id === "default_ui_layout_rc_ai" &&
-        host.editingSettings()
-      ) {
+      if (ui.entity_id === "default_ui_layout_rc2" && host.editingSettings()) {
         host.editingSettings()!.racedayLayout = layout;
       } else if (
-        ui.entity_id === "practice_ui_layout_rc_ai" &&
+        ui.entity_id === "practice_ui_layout_rc2" &&
         host.editingSettings()
       ) {
         host.editingSettings()!.practiceRacedayLayout = layout;
@@ -485,13 +482,10 @@ export class RacedayActiveLayoutHelper {
     if (host.isUIEditorMode() && host.activeCustomUi()) {
       const ui = host.activeCustomUi()!;
       ui.columnsJson = JSON.stringify(cols);
-      if (
-        ui.entity_id === "default_ui_layout_rc_ai" &&
-        host.editingSettings()
-      ) {
+      if (ui.entity_id === "default_ui_layout_rc2" && host.editingSettings()) {
         host.editingSettings()!.racedayColumns = cols;
       } else if (
-        ui.entity_id === "practice_ui_layout_rc_ai" &&
+        ui.entity_id === "practice_ui_layout_rc2" &&
         host.editingSettings()
       ) {
         host.editingSettings()!.practiceRacedayColumns = cols;
@@ -548,13 +542,10 @@ export class RacedayActiveLayoutHelper {
     if (host.isUIEditorMode() && host.activeCustomUi()) {
       const ui = host.activeCustomUi()!;
       ui.columnAnchorsJson = JSON.stringify(anchors);
-      if (
-        ui.entity_id === "default_ui_layout_rc_ai" &&
-        host.editingSettings()
-      ) {
+      if (ui.entity_id === "default_ui_layout_rc2" && host.editingSettings()) {
         host.editingSettings()!.columnAnchors = anchors;
       } else if (
-        ui.entity_id === "practice_ui_layout_rc_ai" &&
+        ui.entity_id === "practice_ui_layout_rc2" &&
         host.editingSettings()
       ) {
         host.editingSettings()!.practiceColumnAnchors = anchors;
@@ -613,13 +604,10 @@ export class RacedayActiveLayoutHelper {
     if (host.isUIEditorMode() && host.activeCustomUi()) {
       const ui = host.activeCustomUi()!;
       ui.columnLayoutsJson = JSON.stringify(layouts);
-      if (
-        ui.entity_id === "default_ui_layout_rc_ai" &&
-        host.editingSettings()
-      ) {
+      if (ui.entity_id === "default_ui_layout_rc2" && host.editingSettings()) {
         host.editingSettings()!.columnLayouts = layouts;
       } else if (
-        ui.entity_id === "practice_ui_layout_rc_ai" &&
+        ui.entity_id === "practice_ui_layout_rc2" &&
         host.editingSettings()
       ) {
         host.editingSettings()!.practiceColumnLayouts = layouts;
@@ -676,13 +664,10 @@ export class RacedayActiveLayoutHelper {
     if (host.isUIEditorMode() && host.activeCustomUi()) {
       const ui = host.activeCustomUi()!;
       ui.columnWidthsJson = JSON.stringify(widths);
-      if (
-        ui.entity_id === "default_ui_layout_rc_ai" &&
-        host.editingSettings()
-      ) {
+      if (ui.entity_id === "default_ui_layout_rc2" && host.editingSettings()) {
         host.editingSettings()!.columnWidths = widths;
       } else if (
-        ui.entity_id === "practice_ui_layout_rc_ai" &&
+        ui.entity_id === "practice_ui_layout_rc2" &&
         host.editingSettings()
       ) {
         host.editingSettings()!.practiceColumnWidths = widths;

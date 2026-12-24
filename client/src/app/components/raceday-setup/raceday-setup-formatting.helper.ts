@@ -125,24 +125,25 @@ export function getLayoutDisplay(
   }
   if (layoutId === DEFAULT_CUSTOM_UI_ID) {
     return (
-      translationService.translate("UE_LABEL_DEFAULT_RACEDAY_UI") || "RC AI"
+      translationService.translate("UE_LABEL_DEFAULT_RACEDAY_UI") ||
+      "Race Day (RC2)"
     );
   }
   if (layoutId === PRACTICE_CUSTOM_UI_ID) {
     return (
       translationService.translate("UE_LABEL_DEFAULT_PRACTICE_UI") ||
-      "RC AI (Practice)"
+      "Practice (RC2)"
     );
   }
   if (layoutId === FUEL_CUSTOM_UI_ID) {
     return (
-      translationService.translate("UE_LABEL_DEFAULT_FUEL_UI") || "RC AI (Fuel)"
+      translationService.translate("UE_LABEL_DEFAULT_FUEL_UI") || "Fuel (RC2)"
     );
   }
   if (layoutId === DRIVER_STATION_CUSTOM_UI_ID) {
     return (
       translationService.translate("UE_LABEL_DEFAULT_DRIVER_STATION_UI") ||
-      "RC AI (Driver Station)"
+      "Driver Station (RC2)"
     );
   }
   return layoutId;
@@ -260,4 +261,26 @@ export function getTrackName(
   }
   const track = tracks.find((t: any) => t.entity_id === race.track_entity_id);
   return track?.name || race.track_entity_id;
+}
+
+/**
+ * Splits the localized application title into main text and trailing accent token
+ * for splash screen rendering, falling back cleanly before translations load.
+ */
+export function getSplashTitleParts(
+  translationsLoaded: boolean,
+  translationService: TranslationService,
+): { prefix: string; accent: string } {
+  const raw = translationsLoaded
+    ? translationService.translate("APP_TITLE")
+    : "";
+  const title = !raw || raw === "APP_TITLE" ? "Race Coordinator 2" : raw.trim();
+  const lastSpace = title.lastIndexOf(" ");
+  if (lastSpace > 0) {
+    return {
+      prefix: title.slice(0, lastSpace),
+      accent: title.slice(lastSpace + 1),
+    };
+  }
+  return { prefix: title, accent: "" };
 }

@@ -19,6 +19,9 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { DiffReviewController } from "@app/components/shared/editor-diff-review/diff-review.controller";
+import { EditorDiffBannerComponent } from "@app/components/shared/editor-diff-review/editor-diff-banner.component";
+import { EditorDiffFieldControlComponent } from "@app/components/shared/editor-diff-review/editor-diff-field-control.component";
 import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
@@ -37,6 +40,7 @@ import { DirtyComponent } from "@app/interfaces/dirty-component";
 import { Event, EventRaceItem } from "@app/models/event";
 import { Race } from "@app/models/race";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
 import { GuideStep } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
@@ -50,6 +54,7 @@ import {
   showEmptyEditor,
 } from "@app/utils/editor-utils";
 
+import { createEventAssistantHelper } from "./event-editor-assistant.helper";
 import { EventEditorHelpHelper } from "./event-editor-help.helper";
 
 const EVENT_OPTION_DEFS: EditorOptionDef[] = [
@@ -98,6 +103,8 @@ const EVENT_OPTION_DEFS: EditorOptionDef[] = [
     ConfirmationModalComponent,
     CustomSelectComponent,
     CustomOptionComponent,
+    EditorDiffBannerComponent,
+    EditorDiffFieldControlComponent,
   ],
 })
 export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
@@ -173,6 +180,9 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   private navigationService = inject(NavigationService);
   private settingsService = inject(SettingsService);
   private translationService = inject(TranslationService);
+  private assistantService = inject(AssistantService, { optional: true });
+  readonly diffReview = new DiffReviewController();
+  readonly assistantHelper = createEventAssistantHelper(this);
 
   /** The left column folded into a rail. */
   sidePanelCollapsed = false;
@@ -261,6 +271,7 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   }
 
   ngOnInit(): void {
+    this.assistantService?.registerContext(this.assistantHelper.context);
     this.updateScale();
 
     if (this.route.queryParamMap) {
@@ -321,6 +332,7 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   }
 
   ngOnDestroy(): void {
+    this.assistantService?.unregisterContext("event-editor");
     this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
 
@@ -769,7 +781,7 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     return this.lifecycle.scheduleAutoSave(() => this.performSaveEvent());
   }
 
-  private performSaveEvent(): Promise<any> {
+  performSaveEvent(): Promise<any> {
     if (this.isSaving) return Promise.resolve();
     this.isSaving = true;
 

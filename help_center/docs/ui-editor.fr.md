@@ -55,7 +55,7 @@ Définit un dossier local utilisé pour remplacer les modèles intégrés de l'a
 
 ### Dossier de widgets personnalisés
 
-Configure le répertoire racine dans lequel Race Coordinator AI recherche les [widgets personnalisés](custom-widgets.fr.md) modulaires :
+Configure le répertoire racine dans lequel Race Coordinator 2 recherche les [widgets personnalisés](custom-widgets.fr.md) modulaires :
 
 - **Chemin du dossier** : Affiche le nom et le chemin du dossier de widgets personnalisés.
 - **Sélectionner un dossier** : Ouvre un sélecteur de dossier pour choisir un répertoire local contenant des packages de widgets.
@@ -77,7 +77,7 @@ Gère le modèle Microsoft Excel personnalisé (`.xlsx`) utilisé lors de l'expo
 - **Rétablir par défaut** : Rétablit le modèle d'exportation Excel standard intégré.
 
 > [!TIP]
-> Si vous modifiez votre fichier modèle dans Microsoft Excel ou un autre tableur, téléversez-le à nouveau via **Sélectionner un modèle** pour enregistrer le classeur mis à jour dans Race Coordinator AI. Pour plus de détails, consultez le [Guide d'exportation XLS personnalisée](custom-xls-export.fr.md).
+> Si vous modifiez votre fichier modèle dans Microsoft Excel ou un autre tableur, téléversez-le à nouveau via **Sélectionner un modèle** pour enregistrer le classeur mis à jour dans Race Coordinator 2. Pour plus de détails, consultez le [Guide d'exportation XLS personnalisée](custom-xls-export.fr.md).
 
 ### Transitions de page
 
@@ -97,7 +97,7 @@ La carte **Audio** gère le niveau du volume principal, les comportements de fil
 
 ### Volume principal
 
-Contrôle le volume sonore global (0 % à 100 %) de toutes les sorties audio dans Race Coordinator AI. Ce curseur ajuste proportionnellement tous les effets sonores, signaux de compte à rebours, avertisseurs sonores et annonces vocales en même temps.
+Contrôle le volume sonore global (0 % à 100 %) de toutes les sorties audio dans Race Coordinator 2. Ce curseur ajuste proportionnellement tous les effets sonores, signaux de compte à rebours, avertisseurs sonores et annonces vocales en même temps.
 
 ### Délai d'expiration de la file d'attente urgente
 

@@ -30,8 +30,8 @@ export function buildLayoutExport(
   layoutExport: any;
   fileName: string;
 } {
-  const isPractice = ui.entity_id === "practice_ui_layout_rc_ai";
-  const isDriverStation = ui.entity_id === "driver_station_ui_layout_rc_ai";
+  const isPractice = ui.entity_id === "practice_ui_layout_rc2";
+  const isDriverStation = ui.entity_id === "driver_station_ui_layout_rc2";
   let layout: any = undefined;
   if (ui.layoutJson) {
     try {
@@ -91,11 +91,11 @@ export function buildLayoutExport(
   };
 
   const fileName =
-    ui.entity_id === "driver_station_ui_layout_rc_ai"
+    ui.entity_id === "driver_station_ui_layout_rc2"
       ? "driver-station-layout.json"
-      : ui.entity_id === "practice_ui_layout_rc_ai"
+      : ui.entity_id === "practice_ui_layout_rc2"
         ? "practice-raceday-layout.json"
-        : ui.entity_id === "default_ui_layout_rc_ai"
+        : ui.entity_id === "default_ui_layout_rc2"
           ? "raceday-layout.json"
           : `${(ui.name || "layout").toLowerCase().replace(/[^a-z0-9_-]+/g, "-")}-layout.json`;
 
@@ -470,7 +470,7 @@ function getStandardDefaultColumnConfig(
   };
 }
 
-/** Returns factory layout reset data for any of the 10 built-in RC AI layouts. */
+/** Returns factory layout reset data for any of the 10 built-in RC2 layouts. */
 export function getFactoryLayoutResetData(
   entityId: string,
   windowInnerWidth?: number,
@@ -494,9 +494,9 @@ export function getFactoryLayoutResetData(
       columnAnchors: {},
     };
   }
-  const isPractice = entityId === "practice_ui_layout_rc_ai";
-  const isDriverStation = entityId === "driver_station_ui_layout_rc_ai";
-  const isFuel = entityId === "default_fuel_ui_layout_rc_ai";
+  const isPractice = entityId === "practice_ui_layout_rc2";
+  const isDriverStation = entityId === "driver_station_ui_layout_rc2";
+  const isFuel = entityId === "default_fuel_ui_layout_rc2";
   return getDefaultLayoutResetData(
     isPractice,
     windowInnerWidth,
@@ -769,15 +769,18 @@ export function restorePreMigrationLayout(
 
   if (!layoutToRestore) {
     if (
-      ui.entity_id === "default_ui_layout_rc_ai" ||
+      ui.entity_id === "default_ui_layout_rc2" ||
       (ui.name && ui.name.trim().toLowerCase() === "racecoordinator ai") ||
-      (ui.name && ui.name.trim().toLowerCase() === "rc ai")
+      (ui.name && ui.name.trim().toLowerCase() === "race coordinator 2") ||
+      (ui.name && ui.name.trim().toLowerCase() === "rc ai") ||
+      (ui.name && ui.name.trim().toLowerCase() === "rc2") ||
+      (ui.name && ui.name.trim().toLowerCase() === "race day (rc2)")
     ) {
       layoutToRestore = JSON.parse(
         JSON.stringify(Settings.LEGACY_DEFAULT_LAYOUT),
       );
     } else if (
-      ui.entity_id === "practice_ui_layout_rc_ai" ||
+      ui.entity_id === "practice_ui_layout_rc2" ||
       (ui.name && ui.name.trim().toLowerCase().includes("practice"))
     ) {
       layoutToRestore = JSON.parse(

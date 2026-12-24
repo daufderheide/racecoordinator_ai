@@ -18,9 +18,9 @@ describe("app.routes and racedayTitleResolver", () => {
 
     mockTranslationService = {
       translate: jasmine.createSpy("translate").and.callFake((key: string) => {
-        if (key === "UE_LABEL_DEFAULT_RACEDAY_UI") return "RC AI";
-        if (key === "UE_LABEL_DEFAULT_PRACTICE_UI") return "RC AI (Practice)";
-        if (key === "UE_LABEL_DEFAULT_FUEL_UI") return "RC AI (Fuel)";
+        if (key === "UE_LABEL_DEFAULT_RACEDAY_UI") return "Race Day (RC2)";
+        if (key === "UE_LABEL_DEFAULT_PRACTICE_UI") return "Practice (RC2)";
+        if (key === "UE_LABEL_DEFAULT_FUEL_UI") return "Fuel (RC2)";
         return key;
       }),
     };
@@ -43,11 +43,11 @@ describe("app.routes and racedayTitleResolver", () => {
     expect(defaultRacedayRoute?.title).toBe(racedayTitleResolver);
   });
 
-  it("guards the Slotcar editor like the other editors", () => {
+  it("guards the Slotcar editor like the other editors", async () => {
     const carRoute = routes.find((r) => r.path === "car-editor");
     const teamRoute = routes.find((r) => r.path === "team-editor");
 
-    expect(carRoute?.component).toBe(CarEditorComponent);
+    expect(await carRoute?.loadComponent?.()).toBe(CarEditorComponent);
     expect(carRoute?.canActivate).toEqual(teamRoute?.canActivate);
     expect(carRoute?.canDeactivate).toEqual(teamRoute?.canDeactivate);
     expect(carRoute?.runGuardsAndResolvers).toBe("always");
@@ -118,10 +118,10 @@ describe("app.routes and racedayTitleResolver", () => {
     expect(layoutManagerRoute?.redirectTo).toBe("layout-editor");
   });
 
-  it("should configure ui-editor route correctly", () => {
+  it("should configure ui-editor route correctly", async () => {
     const uiEditorRoute = routes.find((r) => r.path === "ui-editor");
     expect(uiEditorRoute).toBeDefined();
-    expect(uiEditorRoute?.component).toBe(UIEditorComponent);
+    expect(await uiEditorRoute?.loadComponent?.()).toBe(UIEditorComponent);
     expect(uiEditorRoute?.title).toBe("UI Editor");
     expect(uiEditorRoute?.data?.["animation"]).toBe("UIEditorPage");
     expect(uiEditorRoute?.runGuardsAndResolvers).toBe("always");

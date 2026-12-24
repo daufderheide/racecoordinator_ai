@@ -55,7 +55,7 @@ Specifica una cartella locale utilizzata per ignorare i modelli predefiniti dell
 
 ### Directory dei widget personalizzati
 
-Configura la directory principale in cui Race Coordinator AI cerca i [widget personalizzati](custom-widgets.it.md) modulari:
+Configura la directory principale in cui Race Coordinator 2 cerca i [widget personalizzati](custom-widgets.it.md) modulari:
 
 - **Percorso directory**: Mostra il nome e il percorso della cartella dei widget personalizzati selezionata.
 - **Seleziona directory**: Apre un selettore di cartelle per scegliere una directory locale contenente i pacchetti di widget.
@@ -77,7 +77,7 @@ Gestisce il modello Microsoft Excel personalizzato (`.xlsx`) utilizzato durante 
 - **Ripristina impostazioni predefinite**: Ripristina il modello di esportazione Excel standard predefinito.
 
 > [!TIP]
-> Se modifichi il file del modello esternamente in Microsoft Excel o in un altro programma, ricordati di caricarlo nuovamente con **Seleziona modello** per salvare la versione aggiornata in Race Coordinator AI. Per tutti i dettagli sui token, consulta la [Guida all'esportazione XLS personalizzata](custom-xls-export.it.md).
+> Se modifichi il file del modello esternamente in Microsoft Excel o in un altro programma, ricordati di caricarlo nuovamente con **Seleziona modello** per salvare la versione aggiornata in Race Coordinator 2. Per tutti i dettagli sui token, consulta la [Guida all'esportazione XLS personalizzata](custom-xls-export.it.md).
 
 ### Transizioni di pagina
 
@@ -97,7 +97,7 @@ La scheda **Audio** gestisce i livelli di volume principale del sistema, i compo
 
 ### Volume principale
 
-Controlla il volume principale complessivo (da 0% a 100%) per tutte le uscite audio in Race Coordinator AI. La regolazione di questo dispositivo di scorrimento ridimensiona contemporaneamente tutti gli effetti sonori, i segnali acustici del conto alla rovescia, gli avvisatori acustici e gli annunci vocali.
+Controlla il volume principale complessivo (da 0% a 100%) per tutte le uscite audio in Race Coordinator 2. La regolazione di questo dispositivo di scorrimento ridimensiona contemporaneamente tutti gli effetti sonori, i segnali acustici del conto alla rovescia, gli avvisatori acustici e gli annunci vocali.
 
 ### Timeout coda urgente
 

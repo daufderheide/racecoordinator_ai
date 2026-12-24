@@ -1,6 +1,6 @@
 # Evenementeneditor
 
-Met de **Evenementeneditor** ontwerpt, configureert en beheert u evenementen die uit meerdere races bestaan. In Race Coordinator AI koppelt een evenement afzonderlijke raceconfiguraties aan elkaar in een opeenvolgende reeks, zoals kwalificatieronden gevolgd door halve finales en finales, of toernooischema's met meerdere fasen.
+Met de **Evenementeneditor** ontwerpt, configureert en beheert u evenementen die uit meerdere races bestaan. In Race Coordinator 2 koppelt een evenement afzonderlijke raceconfiguraties aan elkaar in een opeenvolgende reeks, zoals kwalificatieronden gevolgd door halve finales en finales, of toernooischema's met meerdere fasen.
 
 ## Overzicht
 

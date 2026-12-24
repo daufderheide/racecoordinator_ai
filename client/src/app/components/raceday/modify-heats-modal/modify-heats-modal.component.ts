@@ -57,6 +57,7 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
+import { GuideStep } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
 import { RaceService } from "@app/services/race.service";
@@ -127,6 +128,7 @@ import {
   addHeatToState,
   AvailableGroup,
   AvailableStep,
+  buildModifyHeatsHelpSteps,
   canEnterDriverDropListPredicate,
   canEnterHeatsGridPredicate,
   cloneInitialHeats,
@@ -518,6 +520,13 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
         this.logger.debug("Modify heats finalized successfully on server"),
       error: (err) =>
         this.logger.error("Failed to finalize modify heats on server", err),
+    });
+  }
+
+  getHelpSteps(): GuideStep[] {
+    return buildModifyHeatsHelpSteps(this.translationService, () => {
+      this.laneChoice.setViewMode("grid");
+      this.cdr.detectChanges();
     });
   }
 
@@ -1055,14 +1064,14 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
     );
   }
 
-  getParticipantGroupBadge = (participant: RaceParticipant): string | null =>
-    getParticipantGroupBadge(participant, this.localHeats, this.race());
+  getParticipantGroupBadge = (p: RaceParticipant): string | null =>
+    getParticipantGroupBadge(p, this.localHeats, this.race());
 
-  getParticipantStepBadge = (participant: RaceParticipant): string | null =>
-    getParticipantStepBadge(participant, this.localHeats, this.isStepUpEnabled);
+  getParticipantStepBadge = (p: RaceParticipant): string | null =>
+    getParticipantStepBadge(p, this.localHeats, this.isStepUpEnabled);
 
-  protected onGroupSelectChange = (heat: Heat, newValue: any): void =>
-    this.onGroupChange(heat, Number(newValue) + 1);
+  protected onGroupSelectChange = (heat: Heat, val: any): void =>
+    this.onGroupChange(heat, Number(val) + 1);
 
   protected onGroupChange(heat: Heat, newValue: number) {
     if (!handleGroupChange(heat, newValue)) return;
@@ -1072,13 +1081,11 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   }
 
   private updateSeeds() {
-    this.localParticipants.forEach((p, i) => {
-      p.seed = i + 1;
-    });
+    this.localParticipants.forEach((p, i) => (p.seed = i + 1));
   }
 
   protected onLaneCheck(showModal = true) {
-    const result = executeLaneCheck(
+    const res = executeLaneCheck(
       this.localParticipants,
       this.localHeats,
       this.track(),
@@ -1086,10 +1093,8 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
       this.isStepUpEnabled,
       this.race(),
     );
-    this.isHeatsEqual = result.allEqual;
-    if (showModal) {
-      this.equalityReport = result.reports;
-    }
+    this.isHeatsEqual = res.allEqual;
+    if (showModal) this.equalityReport = res.reports;
   }
 
   protected closeReport = (): void => {

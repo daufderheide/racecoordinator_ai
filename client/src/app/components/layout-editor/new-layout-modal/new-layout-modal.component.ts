@@ -216,7 +216,7 @@ export interface LayoutTemplateOption {
 export class NewLayoutModalComponent {
   visible = input<boolean>(false);
   options = input<LayoutTemplateOption[]>([]);
-  selectedTemplateId = input<string>("default_ui_layout_rc_ai");
+  selectedTemplateId = input<string>("default_ui_layout_rc2");
 
   confirm = output<string>();
   cancel = output<void>();
@@ -244,7 +244,7 @@ export class NewLayoutModalComponent {
     } else if (event.key === "Enter") {
       event.preventDefault();
       this.onSelectTemplate(
-        this.selectedTemplateId() || "default_ui_layout_rc_ai",
+        this.selectedTemplateId() || "default_ui_layout_rc2",
       );
     }
   }

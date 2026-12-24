@@ -14,7 +14,7 @@ describe("CustomUiService", () => {
 
   const mockCustomUIs: CustomUI[] = [
     {
-      entity_id: "default_ui_layout_rc_ai",
+      entity_id: "default_ui_layout_rc2",
       name: "Default UI Layout",
       is_default: true,
       layoutJson: "[]",

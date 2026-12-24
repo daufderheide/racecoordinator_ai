@@ -73,7 +73,7 @@ Jedes Auto bekommt dieselben Felder und behält seine eigenen Werte. Ein leer ge
 
 ## Slotcars im Rennen {: #car-in-race }
 
-- **Race Day Setup**: Klicken Sie in der Liste der startenden Fahrer auf das Auto-Symbol einer Zeile, um ein Slotcar zu wählen. Ein Team wählt **Ein Auto für das Team** oder **Ein Auto pro Fahrer**. Ein Auto fährt für einen Fahrer: Ein Auto, das ein anderer schon hat, ist ausgegraut, und eine Zeile zeigt eine Warnung, wenn eine gemerkte Auswahl kollidiert. RC AI merkt sich Ihre Auswahl für das nächste Rennen.
+- **Race Day Setup**: Klicken Sie in der Liste der startenden Fahrer auf das Auto-Symbol einer Zeile, um ein Slotcar zu wählen. Ein Team wählt **Ein Auto für das Team** oder **Ein Auto pro Fahrer**. Ein Auto fährt für einen Fahrer: Ein Auto, das ein anderer schon hat, ist ausgegraut, und eine Zeile zeigt eine Warnung, wenn eine gemerkte Auswahl kollidiert. RC2 merkt sich Ihre Auswahl für das nächste Rennen.
 - **Tauschen zwischen den Läufen**: Öffnen Sie am Renntag **Rennleiter → Slotcars**. Dort steht der nächste Lauf Spur für Spur; wählen Sie ein anderes Auto, und es wird sofort getauscht. Während ein Lauf läuft, sind die Listen gesperrt.
 - **Läufe ändern**: Das Auto-Symbol bei einem Fahrer ändert sein Auto für alle Läufe, die noch nicht gefahren sind.
 - **Ergebnisse**: Jeder Lauf behält eine Kopie des Autos, wie es gefahren ist. Spätere Änderungen oder das Löschen eines Autos ändern alte Ergebnisse nicht.
@@ -85,7 +85,7 @@ Das Auto-Symbol und der Menüpunkt Slotcars erscheinen erst, wenn es Slotcars in
 In einem IROC-Rennen bleiben die Autos das ganze Rennen auf ihrer Spur und die Fahrer wechseln durch die Spuren, so fährt jeder Fahrer jedes Auto.
 
 - **Rennen-Editor**: Haken Sie im Abschnitt **Heats** **Autos bleiben auf ihrer Spur (IROC)** an.
-- **Renntag-Setup**: Unter der Liste **Fahrer im Rennen** erscheint ein Feld **Autos je Spur**. Klicken Sie darauf, um das Auto für jede Spur zu wählen. RC AI merkt sich die Autos je Strecke. Die Auto-Symbole bei den Fahrern sind ausgeblendet, denn das Auto gehört zur Spur.
+- **Renntag-Setup**: Unter der Liste **Fahrer im Rennen** erscheint ein Feld **Autos je Spur**. Klicken Sie darauf, um das Auto für jede Spur zu wählen. RC2 merkt sich die Autos je Strecke. Die Auto-Symbole bei den Fahrern sind ausgeblendet, denn das Auto gehört zur Spur.
 - **Zwischen den Läufen tauschen**: **Rennleiter → Slotcars** zeigt jede Spur mit ihrem Auto. Ein neues Auto gilt ab dem nächsten Lauf, der noch nicht gefahren ist.
 - **Ergebnisse**: Jeder Lauf speichert das Auto jeder Spur, so sehen Sie, welcher Fahrer welches Auto gefahren ist.
 

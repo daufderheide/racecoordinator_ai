@@ -141,6 +141,26 @@
   @if (showSplash) {
     <div class="splash-screen">
       <div class="splash-content">
+        <div class="splash-backdrop" aria-hidden="true">
+          <div class="splash-wing-title">
+            <span class="splash-title-prefix">{{
+              splashTitleParts.prefix
+            }}</span>
+            @if (splashTitleParts.accent) {
+              <span class="splash-title-accent">{{
+                splashTitleParts.accent
+              }}</span>
+            }
+          </div>
+        </div>
+        <h1 class="splash-title">
+          <span class="splash-title-prefix">{{ splashTitleParts.prefix }}</span>
+          @if (splashTitleParts.accent) {
+            <span class="splash-title-accent">{{
+              splashTitleParts.accent
+            }}</span>
+          }
+        </h1>
         @if (translationsLoaded) {
           <div class="server-btn-container">
             <button class="server-config-btn" (click)="toggleServerConfig()">

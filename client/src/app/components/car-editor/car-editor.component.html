@@ -61,7 +61,7 @@
     </div>
   </app-editor-title>
 
-  @if (isEmpty) {
+  @if (isEmpty && !diffReview.isReviewing) {
     <app-editor-empty
       icon="directions_car"
       textKey="EDITOR_EMPTY_CAR"
@@ -69,6 +69,13 @@
       (create)="startNewCar()"
     ></app-editor-empty>
   } @else if (editingCar) {
+    <app-editor-diff-banner
+      [controller]="diffReview"
+      (acceptAll)="diffReview.acceptAll()"
+      (rejectAll)="diffReview.rejectAll()"
+      (cancel)="onCancelDiffReview()"
+      (finish)="onFinishDiffReview()"
+    ></app-editor-diff-banner>
     <div class="content-split">
       <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
@@ -76,6 +83,9 @@
         class="editor-panel"
         [class.read-only]="!isEditMode"
         [class.panel-collapsed]="sidePanelCollapsed"
+        [style.display]="
+          !diffReview.isReviewing || diffReview.hasField('name') ? null : 'none'
+        "
       >
         <app-editor-panel-toggle
           [(collapsed)]="sidePanelCollapsed"
@@ -84,6 +94,7 @@
           id="car-name-section"
           class="editor-section fixed-header"
           [class.invalid]="isNameInvalid"
+          [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
           <label class="section-label" for="car-name-input">{{
             "CE_PANEL_NAME" | translate
@@ -106,6 +117,11 @@
             data-bwignore="true"
             data-form-type="other"
           />
+          <app-editor-diff-control
+            [item]="diffReview.getItem('name')"
+            (accept)="diffReview.accept($event)"
+            (reject)="diffReview.reject($event)"
+          ></app-editor-diff-control>
         </div>
         <app-editor-section-nav
           id="car-editor-nav"
@@ -115,6 +131,7 @@
           [activeOptionId]="nav.activeOptionId"
           [collapsible]="true"
           [(collapsed)]="nav.navCollapsed"
+          [style.display]="!diffReview.isReviewing ? null : 'none'"
           (itemClicked)="nav.openSection($event)"
           (optionClicked)="nav.openOption($event)"
         ></app-editor-section-nav>
@@ -128,7 +145,11 @@
             (scroll)="nav.onScroll($event)"
             [appEditorSectionClick]="nav"
           >
-            <div class="group-band" id="car-group-band">
+            <div
+              class="group-band"
+              id="car-group-band"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+            >
               <h2>{{ "CE_GROUP_CAR" | translate }}</h2>
               <p>{{ "CE_GROUP_CAR_BLURB" | translate }}</p>
             </div>
@@ -140,10 +161,22 @@
               titleKey="CE_CARD_PROFILE"
               [summary]="profileSummary"
               [expanded]="nav.isOpen('car-profile-panel')"
+              [style.display]="
+                diffReview.hasSection('car-profile-panel') &&
+                (!diffReview.isReviewing ||
+                  diffReview.hasField('brand') ||
+                  diffReview.hasField('carClass') ||
+                  diffReview.hasField('scale'))
+                  ? null
+                  : 'none'
+              "
               (toggle)="nav.setOpen('car-profile-panel', $event)"
             >
               <div class="card-grid car-profile-grid">
-                <div class="card-group">
+                <div
+                  class="card-group"
+                  [style.display]="!diffReview.isReviewing ? null : 'none'"
+                >
                   <div
                     id="car-image-selector"
                     class="avatar-column"
@@ -161,7 +194,12 @@
                 </div>
                 <div class="card-group">
                   <div class="card-fields cols-1">
-                    <div class="editor-section">
+                    <div
+                      class="editor-section"
+                      [style.display]="
+                        diffReview.hasField('brand') ? null : 'none'
+                      "
+                    >
                       <label for="car-brand-input">{{
                         "CE_LABEL_BRAND" | translate
                       }}</label>
@@ -179,9 +217,19 @@
                         "
                         autocomplete="off"
                       />
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('brand')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
 
-                    <div class="editor-section">
+                    <div
+                      class="editor-section"
+                      [style.display]="
+                        diffReview.hasField('carClass') ? null : 'none'
+                      "
+                    >
                       <label for="car-class-input">{{
                         "CE_LABEL_CLASS" | translate
                       }}</label>
@@ -206,9 +254,20 @@
                           <option [value]="cls"></option>
                         }
                       </datalist>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('carClass')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
 
-                    <div class="editor-section" id="car-scale-section">
+                    <div
+                      class="editor-section"
+                      id="car-scale-section"
+                      [style.display]="
+                        diffReview.hasField('scale') ? null : 'none'
+                      "
+                    >
                       <label for="car-scale-select">{{
                         "CE_LABEL_SCALE" | translate
                       }}</label>
@@ -225,6 +284,11 @@
                           }}</app-custom-option>
                         }
                       </app-custom-select>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('scale')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                   </div>
                 </div>
@@ -238,13 +302,21 @@
               titleKey="CE_HEADER_SETUP"
               [summary]="setupSummary"
               [expanded]="nav.isOpen('car-setup-section')"
+              [style.display]="
+                diffReview.hasSection('car-setup-section') ? null : 'none'
+              "
               (toggle)="nav.setOpen('car-setup-section', $event)"
             >
               <div class="card-grid">
                 <div class="card-group wide">
                   <div class="card-fields car-setup-fields">
                     @for (field of setupFields; track field.key) {
-                      <div class="editor-section">
+                      <div
+                        class="editor-section"
+                        [style.display]="
+                          diffReview.hasField(field.key) ? null : 'none'
+                        "
+                      >
                         <label [for]="'car-' + field.key + '-input'">{{
                           field.labelKey | translate
                         }}</label>
@@ -262,10 +334,20 @@
                           "
                           autocomplete="off"
                         />
+                        <app-editor-diff-control
+                          [item]="diffReview.getItem(field.key)"
+                          (accept)="diffReview.accept($event)"
+                          (reject)="diffReview.reject($event)"
+                        ></app-editor-diff-control>
                       </div>
                     }
 
-                    <div class="editor-section modified-section">
+                    <div
+                      class="editor-section modified-section"
+                      [style.display]="
+                        diffReview.hasField('modified') ? null : 'none'
+                      "
+                    >
                       <label
                         id="car-modified-toggle"
                         class="checkbox-container"
@@ -290,6 +372,11 @@
                           ) | translate
                         }}</span>
                       </label>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('modified')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                   </div>
                 </div>
@@ -303,6 +390,7 @@
               titleKey="CE_CARD_CUSTOM"
               [summary]="customSummary"
               [expanded]="nav.isOpen('car-custom-section')"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
               (toggle)="nav.setOpen('car-custom-section', $event)"
             >
               @if (isEditMode) {
@@ -401,9 +489,15 @@
               titleKey="CE_LABEL_NOTES"
               [summary]="notesSummary"
               [expanded]="nav.isOpen('car-notes-section')"
+              [style.display]="
+                diffReview.hasSection('car-notes-section') ? null : 'none'
+              "
               (toggle)="nav.setOpen('car-notes-section', $event)"
             >
-              <div class="editor-section">
+              <div
+                class="editor-section"
+                [style.display]="diffReview.hasField('notes') ? null : 'none'"
+              >
                 <label class="visually-hidden" for="car-notes-input">{{
                   "CE_LABEL_NOTES" | translate
                 }}</label>
@@ -420,6 +514,11 @@
                     isEditMode ? ('CE_PLACEHOLDER_NOTES' | translate) : ''
                   "
                 ></textarea>
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('notes')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
               </div>
             </app-editor-section>
           </div>

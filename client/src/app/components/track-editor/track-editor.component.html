@@ -34,7 +34,7 @@
   >
   </app-editor-title>
 
-  @if (isEmpty) {
+  @if (isEmpty && !diffReview.isReviewing) {
     <app-editor-empty
       icon="route"
       textKey="EDITOR_EMPTY_TRACK"
@@ -42,6 +42,13 @@
       (create)="startNewTrack()"
     ></app-editor-empty>
   } @else if (editingTrack) {
+    <app-editor-diff-banner
+      [controller]="diffReview"
+      (acceptAll)="diffReview.acceptAll()"
+      (rejectAll)="diffReview.rejectAll()"
+      (cancel)="diffActions.cancel()"
+      (finish)="diffActions.finish()"
+    ></app-editor-diff-banner>
     <div class="content-split">
       <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
@@ -49,6 +56,9 @@
         class="editor-panel"
         [class.read-only]="!isEditMode"
         [class.panel-collapsed]="sidePanelCollapsed"
+        [style.display]="
+          !diffReview.isReviewing || diffReview.hasField('name') ? null : 'none'
+        "
       >
         <app-editor-panel-toggle
           [(collapsed)]="sidePanelCollapsed"
@@ -57,6 +67,7 @@
           id="track-name-section"
           class="editor-section fixed-header"
           [class.invalid]="isNameInvalid"
+          [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
           <label class="section-label" for="track-name-input">{{
             "TE_TRACK_NAME" | translate
@@ -71,6 +82,11 @@
             (blur)="onInputBlur()"
             (ngModelChange)="onInputChange()"
           />
+          <app-editor-diff-control
+            [item]="diffReview.getItem('name')"
+            (accept)="diffReview.accept($event)"
+            (reject)="diffReview.reject($event)"
+          ></app-editor-diff-control>
         </div>
         <app-editor-section-nav
           id="track-editor-nav"
@@ -82,20 +98,33 @@
           [searchPlaceholderKey]="'RE_NAV_SEARCH'"
           [noMatchKey]="'RE_NAV_NO_MATCH'"
           [(collapsed)]="nav.navCollapsed"
+          [style.display]="!diffReview.isReviewing ? null : 'none'"
           (itemClicked)="nav.openSection($event)"
           (optionClicked)="nav.openOption($event)"
         ></app-editor-section-nav>
       </div>
 
       <!-- Right: the cards -->
-      <div class="rhs-wrapper rhs-interface-wrapper">
+      <div
+        class="rhs-wrapper rhs-interface-wrapper"
+        [style.display]="
+          !diffReview.isReviewing ||
+          diffReview.hasAnyField(['num_track_sections', 'track_scale', 'lanes'])
+            ? null
+            : 'none'
+        "
+      >
         <div class="preview-panel" [class.read-only]="!isEditMode">
           <div
             class="sections-wrapper track-sections-wrapper"
             (scroll)="nav.onScroll($event)"
             [appEditorSectionClick]="nav"
           >
-            <div class="group-band" id="track-group-band">
+            <div
+              class="group-band"
+              id="track-group-band"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+            >
               <h2>{{ "TE_GROUP_TRACK" | translate }}</h2>
               <p>{{ "TE_GROUP_TRACK_BLURB" | translate }}</p>
             </div>
@@ -115,12 +144,39 @@
                 )
               "
               [expanded]="nav.isOpen('track-general-settings')"
+              [style.display]="
+                !diffReview.isReviewing ||
+                diffReview.hasAnyField([
+                  'num_track_sections',
+                  'track_scale',
+                  'lanes',
+                ])
+                  ? null
+                  : 'none'
+              "
               (toggle)="nav.setOpen('track-general-settings', $event)"
             >
               <div class="track-card">
-                <div class="track-card-settings">
+                <div
+                  class="track-card-settings"
+                  [style.display]="
+                    !diffReview.isReviewing ||
+                    diffReview.hasAnyField([
+                      'num_track_sections',
+                      'track_scale',
+                    ])
+                      ? null
+                      : 'none'
+                  "
+                >
                   <div class="card-fields cols-2">
-                    <div id="track-scale-section" class="editor-section">
+                    <div
+                      id="track-scale-section"
+                      class="editor-section"
+                      [style.display]="
+                        diffReview.hasField('track_scale') ? null : 'none'
+                      "
+                    >
                       <label for="track-scale-select">{{
                         "TE_TRACK_SCALE" | translate
                       }}</label>
@@ -139,8 +195,21 @@
                           }}</app-custom-option>
                         }
                       </app-custom-select>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('track_scale')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    <div id="num-track-sections-section" class="editor-section">
+                    <div
+                      id="num-track-sections-section"
+                      class="editor-section"
+                      [style.display]="
+                        diffReview.hasField('num_track_sections')
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label for="num-track-sections-input">{{
                         "TE_NUM_TRACK_SECTIONS" | translate
                       }}</label>
@@ -154,15 +223,38 @@
                         (ngModelChange)="onInputChange()"
                         min="1"
                       />
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('num_track_sections')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                   </div>
-                  <p class="track-card-note">
+                  <p
+                    class="track-card-note"
+                    [style.display]="!diffReview.isReviewing ? null : 'none'"
+                  >
                     {{ "TE_LANES_NOTE" | translate }}
                   </p>
                 </div>
 
                 <!-- The lanes, drawn like the track: start line, one band per lane -->
-                <div id="lane-editor-section" class="track-lanes">
+                <div
+                  id="lane-editor-section"
+                  class="track-lanes"
+                  [style.display]="
+                    !diffReview.isReviewing || diffReview.hasField('lanes')
+                      ? null
+                      : 'none'
+                  "
+                >
+                  @if (diffReview.hasField("lanes")) {
+                    <app-editor-diff-control
+                      [item]="diffReview.getItem('lanes')"
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
+                  }
                   <div
                     class="lanes-list"
                     cdkDropList
@@ -274,7 +366,11 @@
               </div>
             </app-editor-section>
 
-            <div class="group-band" id="hardware-group-band">
+            <div
+              class="group-band"
+              id="hardware-group-band"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+            >
               <h2>{{ "TE_GROUP_HARDWARE" | translate }}</h2>
               <p>{{ "TE_GROUP_HARDWARE_BLURB" | translate }}</p>
             </div>
@@ -289,6 +385,7 @@
                 cards.trackInterfacesSummary(interfaceLists, translationService)
               "
               [expanded]="nav.isOpen('interface-list-section')"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
               (toggle)="nav.setOpen('interface-list-section', $event)"
             >
               <div class="hw-tiles">
@@ -328,7 +425,7 @@
               </div>
             </app-editor-section>
 
-            @if (!hasInterfaces) {
+            @if (!hasInterfaces && !diffReview.isReviewing) {
               <div class="empty-state">
                 <h3>{{ "TE_NO_INTERFACES_ADDED" | translate }}</h3>
                 <p>{{ "TE_NO_INTERFACES_DESC_CARD" | translate }}</p>
@@ -344,6 +441,7 @@
                 [titleText]="'Arduino ' + (i + 1)"
                 [summary]="cards.arduinoSummary(config, translationService)"
                 [expanded]="nav.isOpen('interface-arduino-' + i)"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
                 (toggle)="nav.setOpen('interface-arduino-' + i, $event)"
               >
                 <button
@@ -386,6 +484,7 @@
                 [titleText]="'Trackmate ' + (i + 1)"
                 [summary]="cards.trackmateSummary(config, translationService)"
                 [expanded]="nav.isOpen('interface-trackmate-' + i)"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
                 (toggle)="nav.setOpen('interface-trackmate-' + i, $event)"
               >
                 <button
@@ -427,6 +526,7 @@
                 [titleText]="'Phidget ' + (i + 1)"
                 [summary]="cards.phidgetSummary(config, translationService)"
                 [expanded]="nav.isOpen('interface-phidget-' + i)"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
                 (toggle)="nav.setOpen('interface-phidget-' + i, $event)"
               >
                 <button
@@ -471,6 +571,7 @@
                 [titleText]="'BART ' + (i + 1)"
                 [summary]="cards.bartSummary(config, translationService)"
                 [expanded]="nav.isOpen('interface-bart-' + i)"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
                 (toggle)="nav.setOpen('interface-bart-' + i, $event)"
               >
                 <span header-badge class="interface-badge alpha-badge"
@@ -518,6 +619,7 @@
                 [titleText]="'DS ' + (i + 1)"
                 [summary]="cards.dsSummary(config, translationService)"
                 [expanded]="nav.isOpen('interface-ds-' + i)"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
                 (toggle)="nav.setOpen('interface-ds-' + i, $event)"
               >
                 <button

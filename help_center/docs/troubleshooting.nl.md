@@ -4,7 +4,7 @@
 
 ### USB-interface Slaapstand & Verbindingsverlies Tussen Heats (Selectief Onderbreken & Energiebesparing) {: #usb-sleep-prevention }
 - **Symptoom**: Tijdens pauzes tussen heats, bij het wisselen van sporen of na enkele minuten inactiviteit valt de verbinding met de interface (Phidget, Arduino, Trackmate of USB-seriële adapter) weg. Zodra de volgende heat start of auto's de sensoren activeren, herstelt de verbinding zich en verschijnt de melding: *"Interface Verbonden: De verbinding met de interface is hersteld."*
-- **Oorzaak**: Moderne besturingssystemen (Windows, macOS en Linux) hanteren een agressief energiebeheer voor USB-controllers en Human Interface Devices (HID). Hoewel Race Coordinator AI voorkomt dat het totale systeem in slaapstand gaat, schakelt het besturingssysteem inactieve USB-poorten, USB-hoofdhubs en HID-apparaten zelfstandig uit (USB Selective Suspend) wanneer er korte tijd geen sensorgegevens worden verzonden.
+- **Oorzaak**: Moderne besturingssystemen (Windows, macOS en Linux) hanteren een agressief energiebeheer voor USB-controllers en Human Interface Devices (HID). Hoewel Race Coordinator 2 voorkomt dat het totale systeem in slaapstand gaat, schakelt het besturingssysteem inactieve USB-poorten, USB-hoofdhubs en HID-apparaten zelfstandig uit (USB Selective Suspend) wanneer er korte tijd geen sensorgegevens worden verzonden.
 - **Waarom dit niet automatisch via software kan worden uitgeschakeld**: Energiebeheer op hardwareniveau wordt rechtstreeks geregeld door de kernel van het besturingssysteem en de stuurprogramma's. In Windows vereist het aanpassen van hardware-energie-instellingen beheerdersrechten (UAC) en wijzigingen in beveiligde registersleutels (`HKLM`). Standaardapplicaties mogen en kunnen dit niet zomaar uitvoeren om te voorkomen dat andere randapparatuur (toetsenborden, muizen of Bluetooth-adapters) instabiel wordt.
 - **Oplossing per Besturingssysteem**:
 
@@ -63,15 +63,15 @@ Standaard schakelt de Linux-kernel inactieve USB-apparaten na 2 seconden uit:
 ### Microcontroller-resets en Onderspanning (Brownouts) {: #microcontroller-brownout-resets }
 
 - **Symptoom**: Tijdens een race of trainingssessie verschijnt een waarschuwingsbanner op het racedagscherm: *"Microcontroller-reset gedetecteerd: De interface-microcontroller is tijdens bedrijf onverwachts gereset."* Als u op **Details** klikt, verschijnt een dialoogvenster met de interfacenaam, het aantal resets en het tijdstip van de laatste reset. Als er tijdens dezelfde sessie meerdere resets plaatsvinden, geeft een waarschuwing aan dat er frequente resets optreden.
-- **Wat wordt gerapporteerd**: De timing-microcontroller (zoals een Arduino Uno, Nano, Mega of compatibele USB-microcontroller) heeft een onverwachte hardware-reset of onderspanning (brownout) ondergaan terwijl deze was verbonden met Race Coordinator AI. Dit betekent dat de processor op het bord een kortstondige spanningsdip of elektrische stoorpuls heeft ervaren die de interne resetlijn of het Brown-Out Detection (BOD)-circuit heeft geactiveerd.
+- **Wat wordt gerapporteerd**: De timing-microcontroller (zoals een Arduino Uno, Nano, Mega of compatibele USB-microcontroller) heeft een onverwachte hardware-reset of onderspanning (brownout) ondergaan terwijl deze was verbonden met Race Coordinator 2. Dit betekent dat de processor op het bord een kortstondige spanningsdip of elektrische stoorpuls heeft ervaren die de interne resetlijn of het Brown-Out Detection (BOD)-circuit heeft geactiveerd.
 
-#### Wat er gebeurt in Race Coordinator AI (RMS)
+#### Wat er gebeurt in Race Coordinator 2 (RMS)
 Wanneer een microcontroller tijdens de race onverwacht reset:
-1. **Bootloader en Handshake**: De microcontroller herstart en stuurt een identificatie-handshake en status-pings naar Race Coordinator AI.
-2. **Automatisch herstel van de status**: Race Coordinator AI detecteert dat het bord al verbonden en actief was. In plaats van de heat af te breken, herconfigureert het RMS de microcontroller onmiddellijk: ingangspinnen worden opnieuw toegewezen, polariteiten (actief-hoog/laag) ingesteld, ontspiegeltijden toegepast en relaisstatussen hersteld naar de huidige heatstatus (bijv. baanstroom AAN).
-3. **Beschermingsschild-venster (250 ms)**: Bij het opstarten van een Arduino kunnen digitale pinnen kortstondig zweven of standaard pull-up-statussen melden voordat ze stabiliseren. Race Coordinator AI activeert direct na een onverwachte reset een beschermend venster van 250 ms. Gedurende dit venster worden statische pin-uitzendingen genegeerd om valse rondetellingen, spooktijden of onbedoelde baanoproepen door inschakelruis te voorkomen.
+1. **Bootloader en Handshake**: De microcontroller herstart en stuurt een identificatie-handshake en status-pings naar Race Coordinator 2.
+2. **Automatisch herstel van de status**: Race Coordinator 2 detecteert dat het bord al verbonden en actief was. In plaats van de heat af te breken, herconfigureert het RMS de microcontroller onmiddellijk: ingangspinnen worden opnieuw toegewezen, polariteiten (actief-hoog/laag) ingesteld, ontspiegeltijden toegepast en relaisstatussen hersteld naar de huidige heatstatus (bijv. baanstroom AAN).
+3. **Beschermingsschild-venster (250 ms)**: Bij het opstarten van een Arduino kunnen digitale pinnen kortstondig zweven of standaard pull-up-statussen melden voordat ze stabiliseren. Race Coordinator 2 activeert direct na een onverwachte reset een beschermend venster van 250 ms. Gedurende dit venster worden statische pin-uitzendingen genegeerd om valse rondetellingen, spooktijden of onbedoelde baanoproepen door inschakelruis te voorkomen.
 4. **Impact op het racen — Mogelijkheid van gemiste ronden**:
-    - Hoewel Race Coordinator AI de verbinding en baanstroom automatisch herstelt zonder de heat af te breken, is de microcontroller tijdens zijn fysieke herstart, bootloader-uitvoering en handshake-onderhandeling (meestal 200–500 milliseconden) **volledig blind voor sensorsignalen**.
+    - Hoewel Race Coordinator 2 de verbinding en baanstroom automatisch herstelt zonder de heat af te breken, is de microcontroller tijdens zijn fysieke herstart, bootloader-uitvoering en handshake-onderhandeling (meestal 200–500 milliseconden) **volledig blind voor sensorsignalen**.
     - **Elke slotcar die tijdens dit resetvenster een optische sensor, dead strip of reed-schakelaar passeert, wordt NIET geregistreerd, wat resulteert in gemiste ronden.**
     - Als er herhaaldelijk resets optreden, worden de rondetelling en heatstanden onnauwkeurig en kunnen coureurs korte stroomonderbrekingen opmerken.
 
@@ -121,15 +121,15 @@ Wanneer een microcontroller tijdens de race onverwacht reset:
 
 
 ### Browsercompatibiliteit & Leeg Scherm op Oudere Apparaten (Android < 9, Oudere Windows-systemen en Tablets) {: #browser-compatibility }
-- **Symptoom**: Bij het openen van Race Coordinator AI op een oudere tablet (zoals Android 4.4 KitKat tot en met Android 8 Oreo), een oudere pc of een verouderde browser blijft het scherm volledig leeg of wordt de waarschuwingsbanner "Browser niet ondersteund" weergegeven.
-- **Oorzaak**: Race Coordinator AI is gebouwd met modern Angular en ECMAScript (ES2020+), waarbij gebruik wordt gemaakt van CSS Grid, aangepaste CSS-eigenschappen (`var(--...)`), ES-modules en moderne JavaScript-API's (waaronder `BigInt`, `globalThis`, `queueMicrotask`, optionele ketenvorming `?.`, nullish coalescing `??` en privé-klassevelden `#x`). Browsers die deze functies missen, kunnen de webclient niet compileren of uitvoeren.
+- **Symptoom**: Bij het openen van Race Coordinator 2 op een oudere tablet (zoals Android 4.4 KitKat tot en met Android 8 Oreo), een oudere pc of een verouderde browser blijft het scherm volledig leeg of wordt de waarschuwingsbanner "Browser niet ondersteund" weergegeven.
+- **Oorzaak**: Race Coordinator 2 is gebouwd met modern Angular en ECMAScript (ES2020+), waarbij gebruik wordt gemaakt van CSS Grid, aangepaste CSS-eigenschappen (`var(--...)`), ES-modules en moderne JavaScript-API's (waaronder `BigInt`, `globalThis`, `queueMicrotask`, optionele ketenvorming `?.`, nullish coalescing `??` en privé-klassevelden `#x`). Browsers die deze functies missen, kunnen de webclient niet compileren of uitvoeren.
 - **Ondersteuning voor Besturingssysteem en Browser**:
 
 | Platform | Ondersteunde versies & minimale browsers | Status | Opmerkingen |
 | :--- | :--- | :---: | :--- |
 | **Windows 10 / 11** | Actuele versies van Google Chrome, Microsoft Edge, Mozilla Firefox | **Volledig ondersteund** | Direct klaar voor gebruik met automatische browserupdates. |
 | **Windows 7 (SP1), 8, 8.1** | Google Chrome 109, Microsoft Edge 109 of Mozilla Firefox 115 ESR | **Ondersteund** | Moet de laatste ondersteunde browserversies gebruiken (Chrome 109 / Firefox 115 ESR). Internet Explorer wordt niet ondersteund. |
-| **Windows XP / Vista** | Officiële standaardbrowsers (Chrome 49, Firefox 52 ESR) | **Alleen Server** | Standaardbrowsers missen ES2020+ en kunnen de gebruikersinterface niet lokaal uitvoeren. De Race Coordinator AI Java-server (JRE 8) draait echter headless op XP/Vista om races te hosten voor externe tablets of moderne pc's. |
+| **Windows XP / Vista** | Officiële standaardbrowsers (Chrome 49, Firefox 52 ESR) | **Alleen Server** | Standaardbrowsers missen ES2020+ en kunnen de gebruikersinterface niet lokaal uitvoeren. De Race Coordinator 2 Java-server (JRE 8) draait echter headless op XP/Vista om races te hosten voor externe tablets of moderne pc's. |
 | **Android** | Android 9.0+ met moderne Google Chrome of System WebView | **Ondersteund** | Google heeft updates voor Chrome/WebView op Android 8 en ouder definitief stopgezet. |
 | **Apple iOS / iPadOS** | iOS 14.0+ (Safari / WebKit) | **Ondersteund** | Apple WebKit-engine met moderne ECMAScript-ondersteuning. |
 | **macOS** | macOS 10.15 (Catalina) tot en met macOS 15+ (Safari 14+, Chrome, Firefox, Edge) | **Ondersteund** | Volledig compatibel op Intel- en Apple Silicon-Macs. |
@@ -139,30 +139,30 @@ Wanneer een microcontroller tijdens de race onverwacht reset:
   - **Gebruik een ondersteunde moderne browser**: Maak verbinding met Google Chrome, Microsoft Edge, Mozilla Firefox of Apple Safari op een ondersteund besturingssysteem (Android 9.0+, iOS 14+, Windows 7+, macOS of Linux).
   - **Oudere Windows-installatie (Win 7 / 8 / 8.1)**: Zorg bij gebruik van Windows 7 of 8 voor de installatie van **Google Chrome 109** of **Mozilla Firefox 115 ESR** in plaats van het verouderde Internet Explorer.
   - **Voordelige moderne tablets**: Betaalbare moderne tablets (bijv. Amazon Fire HD 8/10 of Android-tablets met Android 11–14) ondersteunen modern Chrome en leveren uitstekende prestaties tegen lage kosten.
-  - **Scherm spiegelen / Extern bureaublad**: Voor oudere tablets kunt u de Race Coordinator AI-server op de hostcomputer draaien en het scherm spiegelen met behulp van lichte VNC- of externe bureaubladtoepassingen (zoals bVNC of AnyDesk).
+  - **Scherm spiegelen / Extern bureaublad**: Voor oudere tablets kunt u de Race Coordinator 2-server op de hostcomputer draaien en het scherm spiegelen met behulp van lichte VNC- of externe bureaubladtoepassingen (zoals bVNC of AnyDesk).
 
 ## Problemen met automatische updates {: #update-failures }
 
-Wanneer het controleren op of installeren van updates via GitHub mislukt, toont Race Coordinator AI een foutbanner met de specifieke oorzaak. U kunt de nieuwste versie altijd handmatig installeren vanaf de [GitHub Releases-pagina](https://github.com/daufderheide/racecoordinator_ai/releases).
+Wanneer het controleren op of installeren van updates via GitHub mislukt, toont Race Coordinator 2 een foutbanner met de specifieke oorzaak. U kunt de nieuwste versie altijd handmatig installeren vanaf de [GitHub Releases-pagina](https://github.com/daufderheide/racecoordinator2/releases).
 
 ### DNS-omzettingsfout (`Could not resolve host`) {: #update-dns-resolution }
 - **Symptoom**: Controleren op of installeren van een update mislukt met *"Could not resolve host: api.github.com"* (of `github.com`), en het serverlogboek vermeldt `Failed to check for updates from GitHub: api.github.com`.
-- **Oorzaak**: Het serverproces van Race Coordinator AI (`javaw.exe` / `java`) kan de hostnaam van GitHub niet omzetten via DNS. Dit gebeurt wanneer de baancomputer offline is, op een geïsoleerd baannetwerk zit, een defecte DNS-/VPN-/proxyconfiguratie gebruikt of wanneer Windows Firewall of antivirussoftware uitgaande DNS/HTTPS-verbindingen specifiek voor Java blokkeert (ook al werken de browser of PowerShell wel).
+- **Oorzaak**: Het serverproces van Race Coordinator 2 (`javaw.exe` / `java`) kan de hostnaam van GitHub niet omzetten via DNS. Dit gebeurt wanneer de baancomputer offline is, op een geïsoleerd baannetwerk zit, een defecte DNS-/VPN-/proxyconfiguratie gebruikt of wanneer Windows Firewall of antivirussoftware uitgaande DNS/HTTPS-verbindingen specifiek voor Java blokkeert (ook al werken de browser of PowerShell wel).
 - **Oplossing**:
   1. **Systeem-DNS en verbinding controleren**: Voer op Windows `Resolve-DnsName api.github.com` en `Test-NetConnection api.github.com -Port 443` uit in PowerShell. Als die mislukken, controleer dan de internetverbinding, gateway of DNS-servers (bijv. `1.1.1.1` of `8.8.8.8`).
-  2. **Java toestaan in Windows Firewall / Antivirus**: Als uw browser of PowerShell GitHub wel bereikt maar Race Coordinator AI niet, zorg dan dat `javaw.exe` (meestal `C:\Program Files\Race Coordinator AI\jre\bin\javaw.exe`) is toegestaan voor uitgaand verkeer in **Windows-beveiliging → Firewall en netwerkbeveiliging** en in uw antivirussoftware.
+  2. **Java toestaan in Windows Firewall / Antivirus**: Als uw browser of PowerShell GitHub wel bereikt maar Race Coordinator 2 niet, zorg dan dat `javaw.exe` (meestal `C:\Program Files\Race Coordinator 2\jre\bin\javaw.exe`) is toegestaan voor uitgaand verkeer in **Windows-beveiliging → Firewall en netwerkbeveiliging** en in uw antivirussoftware.
   3. **Proxy-instellingen controleren**: Voer `netsh winhttp show proxy` uit en controleer omgevingsvariabelen zoals `HTTP_PROXY`, `HTTPS_PROXY`, `_JAVA_OPTIONS` of `JAVA_TOOL_OPTIONS`.
-  4. **Handmatig bijwerken**: Download en start het nieuwste installatieprogramma rechtstreeks via [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+  4. **Handmatig bijwerken**: Download en start het nieuwste installatieprogramma rechtstreeks via [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases).
 
 ### GitHub API-snelheidslimiet (`HTTP 403` / `HTTP 429`) {: #update-rate-limit }
 - **Symptoom**: Updatecontrole mislukt met *"GitHub API returned HTTP 403"* of *"HTTP 429"*.
 - **Oorzaak**: GitHub beperkt niet-geverifieerde API-verzoeken tot 60 verzoeken per uur per openbaar IP-adres. Herhaalde handmatige controles of meerdere apparaten op hetzelfde IP-adres kunnen dit quotum tijdelijk uitputten.
-- **Oplossing**: Wacht tot een uur totdat het limietvenster wordt gereset en klik op **Update opnieuw proberen**, of download de release handmatig via [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+- **Oplossing**: Wacht tot een uur totdat het limietvenster wordt gereset en klik op **Update opnieuw proberen**, of download de release handmatig via [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases).
 
 ### Netwerk-, proxy-, firewall- of downloadfouten {: #update-network-connection }
 - **Symptoom**: Controleren op of installeren van een update mislukt door een time-out, TLS/SSL-fout, verbroken verbinding of HTTP-fout (zoals `HTTP 404` of `HTTP 5xx`).
 - **Oorzaak**: Onstabiele internetverbinding, blokkade door firewall/proxy, tijdelijke storing bij GitHub of onvoldoende rechten/schijfruimte in de tijdelijke map.
 - **Oplossing**:
-  1. Controleer of u internet heeft en [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) in uw browser kunt openen.
+  1. Controleer of u internet heeft en [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases) in uw browser kunt openen.
   2. Zorg dat uitgaand HTTPS-verkeer (poort 443) is toegestaan voor Java en dat de tijdelijke systeemmap beschrijfbaar is.
-  3. Klik op **Update opnieuw proberen** of download het installatieprogramma handmatig via [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+  3. Klik op **Update opnieuw proberen** of download het installatieprogramma handmatig via [GitHub Releases](https://github.com/daufderheide/racecoordinator2/releases).

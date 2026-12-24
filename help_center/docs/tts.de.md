@@ -1,6 +1,6 @@
 # Text-to-Speech (TTS) Variablen-Interpolation
 
-Race Coordinator AI unterstützt dynamische Variablenersetzung in Text-to-Speech-Zeichenfolgen für personalisierte Audioansagen zu Fahrern, Rundenzeiten und Rennstatistiken.
+Race Coordinator 2 unterstützt dynamische Variablenersetzung in Text-to-Speech-Zeichenfolgen für personalisierte Audioansagen zu Fahrern, Rundenzeiten und Rennstatistiken.
 
 ## Syntax
 
@@ -46,5 +46,5 @@ Text-to-Speech-Ansagen werden über das zentrale [Audiosystem](audio.md) gesteue
 
 Wenn Sie eine Fahrerstation oder Raceday-Anzeige auf einem Mobiltelefon oder Tablet anzeigen (z. B. durch Scannen des QR-Codes der Fahrerstation mit einem iPhone oder Android-Gerät):
 
-*   **Aktivierung beim ersten Antippen**: Mobile Betriebssysteme (iOS und Android) erfordern eine physische Bildschirminteraktion, bevor Web-Audio oder Text-to-Speech abgespielt werden darf. Tippen Sie beim Öffnen der Seite einmal auf den Bildschirm (oder auf den Hinweis **Tippen Sie auf den Bildschirm, um Audio zu aktivieren**). Sobald Race Coordinator AI aktiviert ist, wird eine aktive Audiositzung aufrechterhalten, sodass Sie nur einmal tippen müssen, um durchgehende TTS-Ansagen während des gesamten Rennens zu hören.
+*   **Aktivierung beim ersten Antippen**: Mobile Betriebssysteme (iOS und Android) erfordern eine physische Bildschirminteraktion, bevor Web-Audio oder Text-to-Speech abgespielt werden darf. Tippen Sie beim Öffnen der Seite einmal auf den Bildschirm (oder auf den Hinweis **Tippen Sie auf den Bildschirm, um Audio zu aktivieren**). Sobald Race Coordinator 2 aktiviert ist, wird eine aktive Audiositzung aufrechterhalten, sodass Sie nur einmal tippen müssen, um durchgehende TTS-Ansagen während des gesamten Rennens zu hören.
 *   **Physischer Stummschalter (iOS / iPhone)**: iPhones leiten Web-Speech über den Umgebungs-Audiokanal des Geräts weiter. Wenn Ihr iPhone über einen physischen Klingeln/Stumm-Schalter verfügt, stellen Sie sicher, dass dieser ausgeschaltet ist (nicht im Stummmodus), da die Sprachausgabe sonst stummgeschaltet wird.

@@ -1,9 +1,9 @@
 import { AudioConfig } from "./driver";
 
-export const DEFAULT_CUSTOM_UI_ID = "default_ui_layout_rc_ai";
-export const PRACTICE_CUSTOM_UI_ID = "practice_ui_layout_rc_ai";
-export const FUEL_CUSTOM_UI_ID = "default_fuel_ui_layout_rc_ai";
-export const DRIVER_STATION_CUSTOM_UI_ID = "driver_station_ui_layout_rc_ai";
+export const DEFAULT_CUSTOM_UI_ID = "default_ui_layout_rc2";
+export const PRACTICE_CUSTOM_UI_ID = "practice_ui_layout_rc2";
+export const FUEL_CUSTOM_UI_ID = "default_fuel_ui_layout_rc2";
+export const DRIVER_STATION_CUSTOM_UI_ID = "driver_station_ui_layout_rc2";
 
 /**
  * Standard slot keys used for race-level images (flags, start lamps, fuel gauge)

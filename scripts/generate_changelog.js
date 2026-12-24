@@ -2,7 +2,7 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const REPO_URL = 'https://github.com/daufderheide/racecoordinator_ai';
+const REPO_URL = 'https://github.com/daufderheide/racecoordinator2';
 
 function getExistingTags() {
   try {
@@ -138,7 +138,7 @@ function linkifyCommitText(text, repoUrl = REPO_URL) {
   // 2. Convert GitHub issue/pull URLs for other repos to [owner/repo#123](url)
   const otherRepoIssueRegex = /https:\/\/github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)\/(issues|pull)\/(\d+)/g;
   result = result.replace(otherRepoIssueRegex, (match, owner, repo, type, num) => {
-    if (owner === 'daufderheide' && repo === 'racecoordinator_ai') return match;
+    if (owner === 'daufderheide' && repo === 'racecoordinator2') return match;
     return protect(`[${owner}/${repo}#${num}](${match})`);
   });
 
@@ -373,7 +373,7 @@ function updateChangelogMarkdown(filePath, tag, releaseNotes, dateStr) {
   };
 
   if (!fs.existsSync(filePath)) {
-    const initialContent = `# Changelog\n\nAll notable changes to Race Coordinator AI are documented in this file.\n\n${newSection.content}\n`;
+    const initialContent = `# Changelog\n\nAll notable changes to Race Coordinator 2 are documented in this file.\n\n${newSection.content}\n`;
     fs.writeFileSync(filePath, initialContent, 'utf8');
     return initialContent;
   }

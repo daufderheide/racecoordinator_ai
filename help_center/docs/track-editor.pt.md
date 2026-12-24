@@ -2,7 +2,7 @@
 
 O **Editor de Pistas** é a interface central de configuração para modelar a sua pista de slot car física, personalizar as dimensões e cores das calhas e estabelecer a comunicação com o hardware de cronometragem, relés de corte de corrente, sensores e sistemas de iluminação visual.
 
-O Race Coordinator AI integra uma avançada arquitetura multi-interface que permite a execução simultânea de múltiplos controladores de cronometragem e gestão (como Arduino, Trackmate, Phidget ou BART) numa única pista.
+O Race Coordinator 2 integra uma avançada arquitetura multi-interface que permite a execução simultânea de múltiplos controladores de cronometragem e gestão (**Arduino**, **Trackmate**, **Phidget** e **DS**) numa única pista.
 
 ---
 
@@ -39,7 +39,7 @@ Todas as alterações efetuadas no Editor de Pistas são **automaticamente valid
 O nome da pista no topo da coluna da esquerda e o cartão **Geral** definem as propriedades fundamentais do seu circuito:
 
 ### Nome da Pista (Track Name)
-O identificador exclusivo da sua pista na base de dados do Race Coordinator AI. Cada pista deve ter um nome distinto.
+O identificador exclusivo da sua pista na base de dados do Race Coordinator 2. Cada pista deve ter um nome distinto.
 
 ### Número de Seções de Pista (Number of Track Sections)
 Define o número de segmentos em que a pista é dividida. Desempenha duas funções essenciais:
@@ -60,7 +60,7 @@ Selecione a escala física da pista no menu pendente:
 - **Escala 1:64 (HO)** (Slot cars escala HO, AFX, Auto World, Tyco)
 
 !!! info "Telemetria de Velocidade à Escala"
-    O Race Coordinator AI utiliza a **Escala da Pista** em conjunto com o **Comprimento de cada Calha** para calcular velocidades à escala autênticas (em km/h ou mph) apresentadas nas tabelas de classificação, ecrãs de posto de piloto e exportações XLS.
+    O Race Coordinator 2 utiliza a **Escala da Pista** em conjunto com o **Comprimento de cada Calha** para calcular velocidades à escala autênticas (em km/h ou mph) apresentadas nas tabelas de classificação, ecrãs de posto de piloto e exportações XLS.
 
 ---
 
@@ -102,12 +102,12 @@ Cada calha possui dois seletores de cor:
 
 ## Arquitetura de Interfaces de Hardware {: #hardware-interfaces }
 
-O Race Coordinator AI permite ligar vários equipamentos de cronometragem em simultâneo.
+O Race Coordinator 2 permite ligar vários equipamentos de cronometragem em simultâneo.
 
 ### Suporte Multi-Interface
 Pode combinar diferentes controladores na mesma pista:
 - Usar uma placa **Trackmate** para deteção ótica de voltas e corte geral de corrente.
-- Ligar em simultâneo um **Arduino** com o sketch do Race Coordinator AI para semáforos de partida FastLED RGB, gráficos de abastecimento nas boxes e avisos de bandeira amarela.
+- Ligar em simultâneo um **Arduino** com o sketch do Race Coordinator 2 para semáforos de partida FastLED RGB, gráficos de abastecimento nas boxes e avisos de bandeira amarela.
 - Adicionar um módulo digital **Phidget** para botões de pausa dos pilotos ou sensores de tempo intermédio.
 
 ### Adicionar Interfaces & Navegação Rápida
@@ -126,66 +126,41 @@ Cada interface apresenta um distintivo visual de estado:
 
 ## Interfaces de Hardware Suportadas
 
+Em **Editor de Pistas → Interfaces**, o Race Coordinator 2 suporta quatro interfaces principais de hardware de pista (de forma isolada ou combinadas na mesma pista):
+
+- **Arduino** (placas DIY Uno/Mega e soluções comerciais como a [Viasue](https://viasue.com/))
+- **Trackmate** (placas de cronometragem série RS-232 ou USB)
+- **Phidget** (módulos USB/VINT digitais/analógicos e placas de relés Phidgets)
+- **DS** (consolas de cronometragem `DS-030`, `DS-200`, `DS-200B`, `DS-300` e `DS-300RC`)
+
+Os periféricos e sensores suportados incluem sensores óticos/IV, interruptores reed, pistas mortas (dead strips), botões de chamada geral e por calha, relés de energia principal e por calha, LEDs analógicos e tiras LED RGB endereçáveis FastLED.
+
 ### 1. Interface Arduino {: #arduino-interface }
 
-A interface **Arduino** é a solução mais flexível e extensível. Com um Arduino Uno, Mega ou compatível, controla voltas, relés, botões de chamada, tempos de setor, telemetria de acelerador e iluminação LED RGB endereçável com FastLED.
+A interface **Arduino** é a solução mais flexível e extensível do Race Coordinator 2 (`115200` bauds). Com um Arduino Uno, Mega ou compatível controla voltas, relés, botões de chamada, setores, telemetria de acelerador e iluminação LED RGB FastLED.
 
-#### Modelos de Placa
-- **Arduino Uno**: Ideal para 2 a 4 calhas (14 pinos digitais 2–13 e 6 entradas analógicas A0–A5).
-- **Arduino Mega 2560**: Recomendado para 6 a 8 calhas, múltiplos setores de cronometragem ou sistemas extensos de iluminação LED (54 pinos digitais 2–53 e 16 entradas analógicas A0–A15).
+- **Compatibilidade com Sketches**: O **Sketch Race Coordinator 2 (`v2.1.0.x`)** ativa FastLED RGB, divisores de tensão e telemetria em tempo real; o **Sketch 1.0 (`v1.0.0.x`)** mantém voltas, relés e botões (opções RGB desativadas).
 
-#### Ligação & Compatibilidade de Firmware
-- **Porta COM Série**: Porta USB atribuída pelo seu sistema operativo.
-- **Velocidade**: `115200` bauds recomendado.
-- **Compatibilidade com Sketches**:
-    - **Sketch Race Coordinator AI (`v2.1.0.x`)**: Compatível com iluminação FastLED RGB, divisores de tensão e telemetria avançada.
-    - **Sketch Legado Race Coordinator 1.0 (`v1.0.0.x`)**: Totalmente retrocompatível para voltas, relés e botões. As opções LED RGB ficam desativadas com um aviso informativo.
+### Arduino — Configuração Principal (Main Configuration) {: #arduino-main-config }
 
-#### Filtro Antirressalto / Debounce ($\mu\text{s}$)
-Define o tempo de filtragem em **microssegundos** ($1\text{ ms} = 1000\,\mu\text{s}$). As flutuações elétricas rápidas são ignoradas.
-- Sensores óticos infravermelhos ou fototransístores: **100 a 500 $\mu\text{s}$**.
-- Pistas de contacto metálico (dead strips) ou ampolas reed: **1000 a 5000 $\mu\text{s}$**.
+A secção **Configuração Principal** do Arduino agrupa placa, porta série, antirressalto, comportamento das boxes e polaridades elétricas:
 
-#### Lógica Invertida (Normalmente Fechado / NC)
-- **Sensores de Calha Normalmente Fechados (NC)**: Ativar se o sensor fornecer nível alto em repouso e baixar para nível baixo ao passar o carro (típico em sensores óticos). Desativar em dead strips ou reed switches.
-- **Relés Normalmente Fechados (NC)**: Ativar se o relé atuar para cortar a corrente e desativar para ligar a corrente. Garante pista alimentada mesmo com o computador desligado.
-- **LEDs Analógicos Ativos Baixos (Active Low Analog LEDs)**: Ativar se os seus LEDs analógicos (como semáforos de partida, bandeiras ou indicadores de líder) acenderem em nível BAIXO (0V) e apagarem em nível ALTO (5V). Isto resolve o comportamento invertido na fiação com ânodo comum nas interfaces Arduino e Phidget.
+- **Tipo de Placa (Board Type)**: **Arduino Uno** (14 pinos digitais 2–13, 6 analógicos A0–A5; 2–4 calhas) ou **Arduino Mega** (54 digitais 2–53, 16 analógicos A0–A15; 6–8 calhas ou montagens avançadas).
+- **Porta COM**: Seleciona a porta série USB atribuída ao Arduino com o indicador de estado ao vivo (verde quando ligado).
+- **Tempo Antirressalto / Debounce ($\mu\text{s}$)**: Filtragem em microssegundos ($1\text{ ms} = 1000\,\mu\text{s}$): **100–500 $\mu\text{s}$** para sensores óticos/IR e **1000–5000 $\mu\text{s}$** para interruptores mecânicos ou dead strips.
+- **Comportamento das Boxes no Pino de Volta**: Permite que os sensores de meta controlem o reabastecimento (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
+- **Sensores Normalmente Fechados**: Ativar se os sensores óticos/IR ficam em nível ALTO em repouso e baixam na passagem; desativar em dead strips ou reed switches.
+- **Relés Normalmente Fechados**: Ativar se o relé atua para cortar a corrente e repousa alimentando a pista.
+- **LEDs Analógicos Ativos Baixos**: Ativar se os LEDs analógicos (ânodo comum) acendem em nível BAIXO (`0V`) em vez de ALTO (`5V`).
 
-#### Comportamento das Boxes no Pino de Volta
-Permite ao sensor de meta atuar em corridas com combustível:
-- **Nenhum (None)**: Apenas contagem de voltas normal.
-- **Entrada nas Boxes (Pit In)**: A passagem inicia o reabastecimento.
-- **Saída das Boxes (Pit Out)**: A passagem conclui o reabastecimento.
-- **Entrada / Saída (Pit In/Out)**: A passagem inicia o reabastecimento; após sair, a passagem seguinte volta a contar como volta normal.
+### Arduino — Pinos Digitais e Analógicos
 
-#### Atribuição de Pinos Digitais e Analógicos
-- **Contagem de Voltas**: Sensor de passagem por calha.
-- **Controlo de Corrente**: Relé principal (Master Relay) e relés individuais por calha (Lane Relays).
-- **Controlo de Prova**: Botão de bandeira amarela geral ou por posto de piloto.
-- **Setores e Boxes**: Sensores de tempo intermédio e sensores de entrada/saída de boxes.
-- **Iluminação RGB**: Linha de dados para tiras LED endereçáveis.
+- **Atribuição de Pinos**: Configure cada pino físico (`Lap Sensor`, `Master Relay`, `Lane Relay`, `Track Call Button`, `Lane Call Button`, `Sector / Split`, `Pit In / Pit Out`, `RGB LED String` ou `Unused`) com indicadores ao vivo e teste manual dos relés ao clicar.
 
-!!! tip "Testes de Hardware Interativos"
-    Junto a cada seletor de pino existe uma **Insígnia de Estado em Tempo Real**:
-    - **Entradas (Sensores/Botões)**: Ao acionar um sensor, a insígnia acende a verde vivo durante 500 ms.
-    - **Saídas (Relés)**: Ao clicar na insígnia comuta diretamente o relé para testar a instalação elétrica.
+### Arduino — Divisores de Tensão e LEDs FastLED RGB
 
-#### Divisores de Tensão e Telemetria de Acelerador
-Monitoriza a voltagem do punho ($0\text{--}5\text{V}$) para corridas com combustível digital:
-- **Indicador em Tempo Real**: Valor analógico bruto lido ($0\text{--}1023$).
-- **Voltagem Máxima**: Calibra o valor correspondente a 100% de aceleração.
-- **«Definir Máximo no Indicador»**: Guarda diretamente o pico registado a fundo.
-- **Ligar Calhas**: Aplica a calibração a todas as calhas de uma só vez.
-
-#### Iluminação LED RGB Endereçável (FastLED)
-1. **Configuração da Tira**: Pino de dados, número de LEDs, brilho ($0\text{--}255$), frequência de intermitência e ordem de cores (`GRB`, `RGB`, etc.).
-2. **Funções por LED**:
-   - **Semáforo de Partida**: Contagem decrescente progressiva, Verde de partida e Vermelho de partida em falso.
-   - **Estado da Bandeira**: Verde (corrida ativa), Amarelo intermitente (precaução), Vermelho/Xadrez (fim de manga).
-   - **Alimentação da Calha**: Ilumina-se na cor da calha enquanto tiver corrente ativa.
-   - **Barra de Reabastecimento**: Barra luminosa que enche progressivamente durante a paragem nas boxes.
-   - **Líder da Manga**: Mostra a cor do piloto que lidera a manga atual.
-   - **Piscar de Volta**: Pisca na cor da calha em cada passagem pela meta.
+- **Divisores de Tensão**: Leitura ao vivo ($0\text{--}1023$) da voltagem, **Max Voltage**, **Definir Máximo no Indicador**, **Repor Máximo** e **Ligar Calhas**.
+- **LEDs RGB (FastLED)**: Configure número de LEDs, brilho ($0\text{--}255$), frequência, tipo (`WS2812B`, `WS2811`, `SK6812`), ordem de cores (`GRB`, `RGB`, `BGR`) e funções (**Semáforo**, **Bandeira**, **Calha**, **Boxes**, **Líder**, **Piscar de Volta**).
 
 ---
 
@@ -193,61 +168,69 @@ Monitoriza a voltagem do punho ($0\text{--}5\text{V}$) para corridas com combust
 
 Suporte nativo para placas comerciais Trackmate ligadas por porta série COM (USB ou RS-232).
 
-- **Filtro Antirressalto (Níveis 1 a 4)**: Filtragem por hardware contra voltas falsas (nível 2 ou 3 recomendado).
-- **Lógica Normalmente Fechada**: Inversão para fotocélulas infravermelhas e relés.
-- **Relés Individuais por Calha**: Ativar se possuir placa com corte independente por calha.
-- **8 Canais de Sensores**: Atribuição dos 8 canais de hardware a calhas ou boxes.
-- **Teste de Relés**: Botões interativos no ecrã para comutar manualmente os relés.
-- **Botão de Chamada**: Canal dedicado com indicador de atividade em tempo real.
+### Trackmate — Configuração Principal (Main Configuration) {: #trackmate-main-config }
+
+- **Porta COM**: Porta série atribuída ao controlador Trackmate com indicador de estado ao vivo.
+- **Filtro Antirressalto (Níveis 1–4)**: Filtragem por hardware contra voltas falsas (nível `2` ou `3` recomendado para 1:32 e 1:24).
+- **Comportamento das Boxes no Pino de Volta**: Configura reabastecimento através do sensor de meta (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
+- **Sensores Normalmente Fechados**: Inverte polaridade de sensores óticos/IR face a dead strips.
+- **Relés Normalmente Fechados**: Inverte a lógica de ativação dos relés de corte.
+- **Relés por Calha (Per-Lane Relays)**: Ativar quando utilizar placa externa de 4 ou 8 relés por calha em vez de um único relé geral.
+
+### Trackmate — Configuração de Leitura / Escrita (Read / Write)
+
+- **8 Canais, Relés e Chamada**: Atribua os 8 canais sensores a calhas ou boxes, teste relés manualmente no ecrã e associe o botão de chamada.
 
 ---
 
 ### 3. Interface Phidget {: #phidget-interface }
 
-Integração de módulos industriais USB e VINT da Phidgets (ex.: InterfaceKit 0/16/16, 8/8/8, 1014 Relays e concentradores VINT).
+Integração de módulos USB e VINT Phidgets (InterfaceKit 0/16/16, 8/8/8, relés 1014). Requer controladores **Phidget22**.
 
-- **Deteção Automática**: Reconhecimento automático por Número de Série e Porta de Hub.
-- **Entradas Digitais**: Canais optoisolados de alta velocidade para voltas, botões e setores.
-- **Saídas Digitais / Relés**: Controlo de corte de corrente geral e individual.
-- **Entradas Analógicas**: Medição de voltagem para acelerador e combustível digital.
-- **Inversão de Polaridade**: Ajuste independente para sensores e relés.
+### Phidget — Configuração Principal (Main Configuration) {: #phidget-main-config }
 
-!!! warning "Controladores Phidget22 Obrigatórios"
-    Requer a instalação prévia dos controladores oficiais **Phidget22** no seu computador.
+- **Dispositivo (Device)**: Seleciona a placa Phidget detetada por nome, número de série e porta de hub VINT (com indicador de ligação).
+- **Comportamento das Boxes no Pino de Volta**: Reabastecimento pelo sensor de volta (`None`, `Pit In`, `Pit Out`, `Pit In/Out`) quando há entradas digitais.
+- **Sensores Normalmente Fechados**: Inverte a lógica das entradas digitais óticas/IR.
+- **Relés Normalmente Fechados**: Inverte a polaridade das saídas digitais e relés.
+- **LEDs Analógicos Ativos Baixos**: Aciona LEDs analógicos de ânodo comum em nível BAIXO (`0V`).
+
+### Phidget — Entradas, Saídas Digitais e Sensores Analógicos
+
+- **Canais Digitais e Analógicos**: Mapeamento de entradas optoisoladas (voltas, chamada, setores), relés/sirenes e sensores analógicos de acelerador.
 
 ---
 
 ### 4. Interface BART (Cronómetro Bluetooth Policar) {: #bart-interface }
 
-Ligação sem fios a pontes de cronometragem e transponders Policar BART Bluetooth Low Energy (BLE).
+Ligação sem fios Bluetooth Low Energy (BLE) a pontes de cronometragem Policar BART.
 
-- **Deteção Sem Fios BLE**: Procura automática de dispositivos Bluetooth LE sem necessidade de portas COM.
-- **Canais de Hardware (até 32)**: Atribuição dinâmica a calhas e boxes.
-- **Filtro de Tempo Mínimo de Volta (ms)**: Limite por hardware para eliminar leituras falsas.
-- **Atividade em Tempo Real**: Confirmação visual imediata de cada deteção na pista.
+### BART — Configuração Principal (Main Configuration) {: #bart-main-config }
+
+- **Nome do Dispositivo (Device Name)**: Seleciona a unidade BART BLE detetada automaticamente sem portas COM (com indicador ao vivo).
+- **Tempo Mínimo de Volta (Min Lap Time ms)**: Limite de hardware reportado pela unidade para filtrar pulsos falsos.
+- **Comportamento das Boxes no Pino de Volta**: Define se o sensor BART controla reabastecimento (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
+
+### BART — Canais de Sensores
+
+- **Até 32 Canais**: Mapeia cada canal detetado do pórtico BART para calhas ou boxes com confirmação luminosa verde ao vivo.
 
 ---
 
 ### 5. Interface DS {: #ds-interface }
 
-A interface **DS** fornece integração nativa para caixas de cronometragem comerciais DS (DS-030, DS-200, DS-200B, DS-300 e DS-300RC) ligadas através de uma porta serial COM ou adaptador USB-serial.
+Integração nativa para caixas de cronometragem comerciais DS (`DS-030`, `DS-200`, `DS-200B`, `DS-300` e `DS-300RC`) por porta série COM.
 
-- **Modelos Suportados**: Valor predefinido definido como **DS-300**.
-  - **DS-030**: Comunica a 4800 baud utilizando eventos de comando compactos de 1 byte e pacotes de tempo de 3 bytes.
-  - **DS-200**: Comunica a 4800 baud através de pacotes telemétricos de 21 bytes com remapeamento automático de calhas por hardware.
-  - **DS-200B**: Comunica a 57600 baud através de pacotes telemétricos de 21 bytes.
-  - **DS-300**: Comunica a 57600 baud com eliminação de pacotes repetidos em rajadas triplas.
-  - **DS-300RC**: Comunica a 57600 baud com filtragem de pacotes.
-- **Gestão de Corrida Controlada por Hardware**: Ao contrário das interfaces controladas por software, as caixas de cronometragem DS controlam o início, a pausa e o reinício das baterias diretamente a partir dos seus botões físicos. Quando uma interface DS está ativa numa pista, o Race Coordinator AI bloqueia os controlos manuais de início, pausa e reinício por software e segue rigorosamente as transições de estado do controlador DS.
-- **Indicadores de Calha em Tempo Real**: Uma grelha para 8 calhas proporciona a verificação instantânea da atividade dos sensores. Ao passar um carro pela meta, o indicador da calha correspondente acende a verde durante 1 segundo antes de voltar a cinzento.
-- **Reconexão Automática por Taxa de Transmissão**: A taxa de transmissão é gerida automaticamente para o modelo DS selecionado. Mudar entre modelos de 4800 baud (DS-030, DS-200) e modelos de 57600 baud (DS-200B, DS-300, DS-300RC) fecha e volta a abrir automaticamente a ligação serial com a velocidade correta.
+### DS — Configuração Principal (Main Configuration) {: #ds-main-config }
 
-#### Configuração de Prova Recomendada com Hardware DS
-Como as caixas de cronometragem DS funcionam como diretores de corrida autónomos, com os seus próprios temporizadores decrescentes, semáforos de partida e buzinas de fim de bateria, a configuração recomendada no Race Coordinator AI é:
+- **Porta COM**: Porta série ligada à consola DS com indicador de estado.
+- **Tipo de Modelo DS**: Escolha `DS-030` (`4800` baud), `DS-200` (`4800` baud), `DS-200B` (`57600` baud), `DS-300` (predefinido, `57600` baud) ou `DS-300RC` (`57600` baud) com reconexão automática.
+- **Controlo por Hardware**: As unidades DS controlam início, pausa, reinício e fim de bateria nos seus botões físicos, bloqueando os controlos manuais de software.
 
-1. **Duração da Bateria Infinita (Infinite Time)**: No Editor de Provas, em **Método de Fim**, configure a bateria como **Por Tempo** com **Tempo Infinito** (ou duração ilimitada / 0). Isto impede que o temporizador por software do Race Coordinator AI finalize a bateria antes do tempo, permitindo que o sinal de fim de bateria do hardware DS (`END_HEAT`) termine a sessão com plena autoridade.
-2. **Avanço de Bateria por Hardware**: Quando a unidade DS conclui a bateria e emite o sinal de bateria terminada, o Race Coordinator AI passa para o estado de bateria concluída. Pressionar o botão físico **START** na consola DS avança então o evento para a bateria seguinte da rotação.
-3. **Pausas e Interrupções por Hardware**: Pressionar o botão físico **STOP** na caixa DS pausa imediatamente a corrida no Race Coordinator AI. Pressionar o botão físico **RESET** reinicia a bateria atual ou cancela uma contagem decrescente de partida em curso.
+### DS — Estado das Calhas e Configuração Recomendada
+
+- **Grelha de 8 Calhas**: Acende a verde por 1 segundo sempre que um carro passa no sensor.
+- **Tempo Infinito**: Configure baterias **Por Tempo** com duração `0` (**Infinito**) para que o sinal `END_HEAT` do DS encerre a bateria e utilize **START**, **STOP** e **RESET** na consola DS.
 
 ---
 

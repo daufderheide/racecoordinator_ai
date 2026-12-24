@@ -1,6 +1,6 @@
 # Audiosystem
 
-Race Coordinator AI verfügt über eine intelligente Zweikanal-Audio-Engine, die reichhaltige Soundeffekte, dynamische Sprachkommentare und wichtige Rennleiter-Durchsagen ohne chaotische Überschneidungen oder verpasste Signale liefert.
+Race Coordinator 2 verfügt über eine intelligente Zweikanal-Audio-Engine, die reichhaltige Soundeffekte, dynamische Sprachkommentare und wichtige Rennleiter-Durchsagen ohne chaotische Überschneidungen oder verpasste Signale liefert.
 
 ---
 
@@ -42,7 +42,7 @@ Die Audio-Engine trennt den Ton in zwei verschiedene Kanäle:
 
 ## Das Prioritätssystem & Wiedergabe-Logik
 
-Da bei Rennen viele Ereignisse gleichzeitig eintreten (mehrere Zieldurchfahrten, Führungswechsel, Gelbphasen, Zeitansagen), nutzt Race Coordinator AI eine fünfstufige Prioritätshierarchie:
+Da bei Rennen viele Ereignisse gleichzeitig eintreten (mehrere Zieldurchfahrten, Führungswechsel, Gelbphasen, Zeitansagen), nutzt Race Coordinator 2 eine fünfstufige Prioritätshierarchie:
 
 ### Prioritätsstufen
 
@@ -96,7 +96,7 @@ Globale Audioparameter können im **UI-Editor** im Bereich **Audio-Einstellungen
 
 ## Text-to-Speech (TTS) Konfiguration
 
-Race Coordinator AI nutzt die native Web Speech API moderner Webbrowser für latenzfreie Sprachsynthese ohne Cloud-Abhängigkeit oder Internetverbindung während des Rennens.
+Race Coordinator 2 nutzt die native Web Speech API moderner Webbrowser für latenzfreie Sprachsynthese ohne Cloud-Abhängigkeit oder Internetverbindung während des Rennens.
 
 ### TTS-Sprachparameter
 
@@ -142,7 +142,7 @@ Auf einer Fahrerstation (`/driver-station/:lane`) spielt die Audio-Engine im **`
 - Nur Rundentöne, Bestzeiten, Boxen- und Tankwarnungen des **zugewiesenen Fahrers** werden abgespielt.
 - Signale konkurrierender Fahrer werden herausgefiltert.
 - Allgemeine Rennereignisse (Start-Countdown, Gelbphasen-Sirenen, Rennende) bleiben hörbar.
-- **Audio-Aktivierung auf Mobilgeräten**: Auf Mobiltelefonen und Tablets (z. B. beim Scannen des QR-Codes der Fahrerstation mit einem iPhone oder Android-Gerät) erfordert die Browsersicherheit ein erstes Antippen des Bildschirms, um Audio und Sprache zu aktivieren. Ein dezenter Hinweis (**Tippen Sie auf den Bildschirm, um Audio zu aktivieren**) wird angezeigt, bis er angetippt wird. Danach hält Race Coordinator AI eine aktive Audiositzung aufrecht, sodass alle nachfolgenden Rundenansagen ohne weiteres Tippen wiedergegeben werden. Stellen Sie bei iPhones sicher, dass der physische Stummschalter ausgeschaltet ist.
+- **Audio-Aktivierung auf Mobilgeräten**: Auf Mobiltelefonen und Tablets (z. B. beim Scannen des QR-Codes der Fahrerstation mit einem iPhone oder Android-Gerät) erfordert die Browsersicherheit ein erstes Antippen des Bildschirms, um Audio und Sprache zu aktivieren. Ein dezenter Hinweis (**Tippen Sie auf den Bildschirm, um Audio zu aktivieren**) wird angezeigt, bis er angetippt wird. Danach hält Race Coordinator 2 eine aktive Audiositzung aufrecht, sodass alle nachfolgenden Rundenansagen ohne weiteres Tippen wiedergegeben werden. Stellen Sie bei iPhones sicher, dass der physische Stummschalter ausgeschaltet ist.
 
 ### 4. Isolierte Audio-Instanzen pro Seite
 Jedes Browser-Fenster führt eine eigene `AudioService`-Instanz aus (`providers: [AudioService]`). Töne auf einer Fahrerstation blockieren oder verdrängen niemals die Töne der Rennleitung.
@@ -153,7 +153,7 @@ Jedes Browser-Fenster führt eine eigene `AudioService`-Instanz aus (`providers:
 
 ## Vollständiger Audio-Ressourcenkatalog
 
-Die folgenden Referenztabellen listen alle Audioereignisse in Race Coordinator AI auf, einschließlich Soundtyp (nicht-verbaler SFX vs. Sprachansage), Prioritätsstufe und Relevanzbereich.
+Die folgenden Referenztabellen listen alle Audioereignisse in Race Coordinator 2 auf, einschließlich Soundtyp (nicht-verbaler SFX vs. Sprachansage), Prioritätsstufe und Relevanzbereich.
 
 ### Fahrer-Audioereignisse (Konfiguration im Fahrer-Editor)
 
@@ -209,7 +209,7 @@ Jeder Eintrag in einem Audio-Set definiert einen **Auslösemodus**:
 *   **Abgelaufen (Vorwärtszählung):** Wird ausgelöst, wenn das Rennen vom Start aus voranschreitet (z. B. 10 absolvierte Runden, 30 abgelaufene Sekunden).
 
 ### Duale Auslöser mit identischen Zahlenwerten
-Race Coordinator AI unterstützt die Konfiguration von zwei Einträgen im selben Audio-Set mit exakt demselben numerischen Wert (z. B. Wert `10`):
+Race Coordinator 2 unterstützt die Konfiguration von zwei Einträgen im selben Audio-Set mit exakt demselben numerischen Wert (z. B. Wert `10`):
 - Ein Eintrag als **Abgelaufen** wird abgespielt, wenn der Führende 10 Runden / Sekunden ab Start erreicht.
 - Ein Eintrag als **Verbleibend** wird abgespielt, wenn der Führende noch 10 Runden / Sekunden vor sich hat.
 

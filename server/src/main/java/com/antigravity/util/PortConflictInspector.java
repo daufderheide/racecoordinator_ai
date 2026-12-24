@@ -188,11 +188,11 @@ public class PortConflictInspector {
           || lowerCmd.contains("com.antigravity.app")
           || lowerCmd.contains("com.antigravity.")) {
         if (lowerCmd.contains("app") || lowerCmd.contains("server")) {
-          return "Race Coordinator AI Server (another instance is already running)";
+          return "Race Coordinator 2 Server (another instance is already running)";
         } else if (lowerCmd.contains("ng") || lowerCmd.contains("client")) {
-          return "Race Coordinator AI Client (Angular dev server)";
+          return "Race Coordinator 2 Client (Angular dev server)";
         }
-        return "Race Coordinator AI (another instance is already running)";
+        return "Race Coordinator 2 (another instance is already running)";
       }
       if (lowerCmd.contains("ng serve")
           || lowerCmd.contains("@angular/cli")

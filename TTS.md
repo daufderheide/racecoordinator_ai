@@ -1,6 +1,6 @@
 # Text-to-Speech (TTS) Variable Interpolation
 
-Race Coordinator AI supports dynamic variable substitution in Text-to-Speech strings. This allows you to create personalized callouts for drivers, lap times, and race statistics.
+Race Coordinator 2 supports dynamic variable substitution in Text-to-Speech strings. This allows you to create personalized callouts for drivers, lap times, and race statistics.
 
 ## Syntax
 

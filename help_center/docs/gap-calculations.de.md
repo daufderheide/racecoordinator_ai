@@ -1,6 +1,6 @@
 # Abstandsberechnungen & Abstands-Widgets (Gaps)
 
-Race Coordinator AI verfügt über eine automatisierte serverseitige Engine zur Abstandsberechnung (`GapCalculator`), die in Echtzeit Zeitabstände und Rundenintervalle zwischen Teilnehmern ermittelt. Alle Berechnungen werden kontinuierlich auf dem Server durchgeführt und mit Client-Anzeigen, benutzerdefinierten UI-Widgets, Audioansagen und Tabellenexporten synchronisiert.
+Race Coordinator 2 verfügt über eine automatisierte serverseitige Engine zur Abstandsberechnung (`GapCalculator`), die in Echtzeit Zeitabstände und Rundenintervalle zwischen Teilnehmern ermittelt. Alle Berechnungen werden kontinuierlich auf dem Server durchgeführt und mit Client-Anzeigen, benutzerdefinierten UI-Widgets, Audioansagen und Tabellenexporten synchronisiert.
 
 ---
 
@@ -13,7 +13,7 @@ Sobald sich die Wertungen während des Rennens aktualisieren, sortiert die Engin
 
 ### Datenbereiche: Durchgangs-Abstände vs. Gesamt-Abstände
 
-Race Coordinator AI unterstützt die Abstandsbewertung über zwei verschiedene Datenbereiche:
+Race Coordinator 2 unterstützt die Abstandsbewertung über zwei verschiedene Datenbereiche:
 
 | Bereich | Spaltenschlüssel | Beschreibung | Anwendungsfall |
 | :--- | :--- | :--- | :--- |
@@ -27,7 +27,7 @@ Race Coordinator AI unterstützt die Abstandsbewertung über zwei verschiedene D
 
 ## Die 2 konfigurierbaren Abstands-Widgets
 
-Race Coordinator AI bietet **2 konfigurierbare Abstands-Widgets** (verfügbar als Rasterspalten, eigenständige Spaltenkarten und benutzerdefinierte Insets):
+Race Coordinator 2 bietet **2 konfigurierbare Abstands-Widgets** (verfügbar als Rasterspalten, eigenständige Spaltenkarten und benutzerdefinierte Insets):
 
 ```
                           ┌──────────────────────────────────────────────┐
@@ -205,7 +205,7 @@ Abstandsmetriken können direkt als Sub-Badges in andere Spaltenkarten eingebett
 
 ## Integration mit Sprachausgabe (TTS), Audio & Export
 
-Abstandsmetriken sind nahtlos in alle Subsysteme von Race Coordinator AI integriert:
+Abstandsmetriken sind nahtlos in alle Subsysteme von Race Coordinator 2 integriert:
 
 - **Text-to-Speech (TTS)**: Ansage von Intervallen über dynamische Variablen:
   - `{driver.gapLeader}`: Gesprochener Zeitabstand zum Führenden in Sekunden.

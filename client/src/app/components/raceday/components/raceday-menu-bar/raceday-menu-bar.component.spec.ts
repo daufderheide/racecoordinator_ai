@@ -156,7 +156,7 @@ describe("RacedayMenuBarComponent", () => {
     expect(component.fileMenuSelect.emit).toHaveBeenCalledWith("RACE_HISTORY");
   });
 
-  // https://github.com/daufderheide/racecoordinator_ai/issues/679
+  // https://github.com/daufderheide/racecoordinator2/issues/679
   it("should grey out Race Again and ignore clicks while it is disabled", async () => {
     roleSubject.next(Role.DIRECTOR);
     spyOn(component.fileMenuSelect, "emit");
@@ -899,17 +899,17 @@ describe("RacedayMenuBarComponent", () => {
     });
   });
 
-  describe("RC AI Branding", () => {
-    it("should render RaceCoordinator AI branding on the menu bar", () => {
+  describe("RC2 Branding", () => {
+    it("should render Race Coordinator 2 branding on the menu bar", () => {
       fixture.detectChanges();
       const brandingEl = fixture.nativeElement.querySelector(
         '[data-testid="raceday-menu-bar-branding"]',
       );
       expect(brandingEl).toBeTruthy();
       expect(brandingEl.textContent.trim()).toMatch(
-        /RaceCoordinator AI|GEN_APP_BRANDING/,
+        /Race Coordinator 2|GEN_APP_BRANDING/,
       );
-      expect(brandingEl.classList.contains("rc-ai-branding")).toBeTrue();
+      expect(brandingEl.classList.contains("rc2-branding")).toBeTrue();
     });
 
     it("should open help center and close open menus when branding is clicked", () => {

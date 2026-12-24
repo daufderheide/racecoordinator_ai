@@ -37,14 +37,14 @@ export function applyResetLayout(
   ui.columnWidthsJson = JSON.stringify(data.columnWidths);
   ui.columnAnchorsJson = JSON.stringify(data.columnAnchors);
 
-  if (ui.entity_id === "default_ui_layout_rc_ai" && editingSettings) {
+  if (ui.entity_id === "default_ui_layout_rc2" && editingSettings) {
     editingSettings.racedayLayout = data.defaultLayout;
     editingSettings.racedayColumns = data.columns;
     editingSettings.columnLayouts = data.columnLayouts;
     editingSettings.columnVisibility = data.columnVisibility;
     editingSettings.columnWidths = data.columnWidths;
     editingSettings.columnAnchors = data.columnAnchors;
-  } else if (ui.entity_id === "practice_ui_layout_rc_ai" && editingSettings) {
+  } else if (ui.entity_id === "practice_ui_layout_rc2" && editingSettings) {
     editingSettings.practiceRacedayLayout = data.defaultLayout;
     editingSettings.practiceRacedayColumns = data.columns;
     editingSettings.practiceColumnLayouts = data.columnLayouts;
@@ -67,7 +67,7 @@ export function applyImportLayoutDetailed(
   ui: CustomUI,
   editingSettings: Settings,
 ): ApplyImportLayoutResult {
-  const isPractice = ui.entity_id === "practice_ui_layout_rc_ai";
+  const isPractice = ui.entity_id === "practice_ui_layout_rc2";
   const result = parseLayoutImportDetailed(rawJson, isPractice);
   if (!result.success || !result.data) {
     return {
@@ -86,14 +86,14 @@ export function applyImportLayoutDetailed(
   ui.columnAnchorsJson = JSON.stringify(parsed.columnAnchors);
   ui.columnWidthsJson = JSON.stringify(parsed.columnWidths);
 
-  if (ui.entity_id === "default_ui_layout_rc_ai" && editingSettings) {
+  if (ui.entity_id === "default_ui_layout_rc2" && editingSettings) {
     editingSettings.racedayLayout = parsed.layout;
     editingSettings.racedayColumns = parsed.columns;
     editingSettings.columnLayouts = parsed.columnLayouts;
     editingSettings.columnVisibility = parsed.columnVisibility;
     editingSettings.columnAnchors = parsed.columnAnchors;
     editingSettings.columnWidths = parsed.columnWidths;
-  } else if (ui.entity_id === "practice_ui_layout_rc_ai" && editingSettings) {
+  } else if (ui.entity_id === "practice_ui_layout_rc2" && editingSettings) {
     editingSettings.practiceRacedayLayout = parsed.layout;
     editingSettings.practiceRacedayColumns = parsed.columns;
     editingSettings.practiceColumnLayouts = parsed.columnLayouts;
@@ -126,8 +126,8 @@ export function applyClearLayout(
   }
   if (!layout) {
     const resultsLayout = getResultsFactoryLayout(ui.entity_id);
-    const isPractice = ui.entity_id === "practice_ui_layout_rc_ai";
-    const isDriverStation = ui.entity_id === "driver_station_ui_layout_rc_ai";
+    const isPractice = ui.entity_id === "practice_ui_layout_rc2";
+    const isDriverStation = ui.entity_id === "driver_station_ui_layout_rc2";
     layout = resultsLayout
       ? resultsLayout
       : isDriverStation
@@ -142,9 +142,9 @@ export function applyClearLayout(
 
   ui.layoutJson = JSON.stringify(layout);
 
-  if (ui.entity_id === "default_ui_layout_rc_ai" && editingSettings) {
+  if (ui.entity_id === "default_ui_layout_rc2" && editingSettings) {
     editingSettings.racedayLayout = layout;
-  } else if (ui.entity_id === "practice_ui_layout_rc_ai" && editingSettings) {
+  } else if (ui.entity_id === "practice_ui_layout_rc2" && editingSettings) {
     editingSettings.practiceRacedayLayout = layout;
   }
   return layout;
@@ -257,15 +257,15 @@ export function resolveTargetCustomUi(
 ): CustomUI | undefined {
   if (kind === "practice" || (kind === "current" && isCurrentLayoutPractice)) {
     return displayCustomUIs.find(
-      (x) => x.entity_id === "practice_ui_layout_rc_ai",
+      (x) => x.entity_id === "practice_ui_layout_rc2",
     );
   }
   if (
     kind === "raceday" ||
-    (kind === "current" && activeCustomUiId === "default_ui_layout_rc_ai")
+    (kind === "current" && activeCustomUiId === "default_ui_layout_rc2")
   ) {
     return displayCustomUIs.find(
-      (x) => x.entity_id === "default_ui_layout_rc_ai",
+      (x) => x.entity_id === "default_ui_layout_rc2",
     );
   }
   return (
@@ -391,7 +391,7 @@ export function handleImportLayout(
 export function handleResetCurrentLayout(comp: any): void {
   if (comp.isCurrentLayoutPractice) {
     comp.resetPracticeRacedayLayout();
-  } else if (comp.activeCustomUiId === "default_ui_layout_rc_ai") {
+  } else if (comp.activeCustomUiId === "default_ui_layout_rc2") {
     comp.resetRacedayLayout();
   } else if (comp.activeCustomUi) {
     comp.resetLayout(comp.activeCustomUi);
@@ -402,7 +402,7 @@ export function handleClearCurrentLayout(comp: any): void {
   if (comp.isCurrentLayoutPractice) {
     const u = comp.getTargetCustomUi("practice");
     if (u) comp.clearLayout(u);
-  } else if (comp.activeCustomUiId === "default_ui_layout_rc_ai") {
+  } else if (comp.activeCustomUiId === "default_ui_layout_rc2") {
     const u = comp.getTargetCustomUi("raceday");
     if (u) comp.clearLayout(u);
   } else if (comp.activeCustomUi) {
@@ -413,7 +413,7 @@ export function handleClearCurrentLayout(comp: any): void {
 export function handleExportCurrentLayout(comp: any): void {
   if (comp.isCurrentLayoutPractice) {
     comp.exportPracticeRacedayLayout();
-  } else if (comp.activeCustomUiId === "default_ui_layout_rc_ai") {
+  } else if (comp.activeCustomUiId === "default_ui_layout_rc2") {
     comp.exportRacedayLayout();
   } else if (comp.activeCustomUi) {
     comp.exportLayout(comp.activeCustomUi);
@@ -423,7 +423,7 @@ export function handleExportCurrentLayout(comp: any): void {
 export function handleImportCurrentLayout(comp: any, event: Event): void {
   if (comp.isCurrentLayoutPractice) {
     comp.onImportPracticeRacedayLayout(event);
-  } else if (comp.activeCustomUiId === "default_ui_layout_rc_ai") {
+  } else if (comp.activeCustomUiId === "default_ui_layout_rc2") {
     comp.onImportRacedayLayout(event);
   } else if (comp.activeCustomUi) {
     comp.onImportLayout(event, comp.activeCustomUi);
@@ -486,7 +486,7 @@ export function handleRestorePreMigrationBackup(comp: any, ui: CustomUI): void {
 
 export function handleUpgradeLegacyHeatView(comp: any, ui: CustomUI): void {
   const isPractice =
-    ui.entity_id === "practice_ui_layout_rc_ai" ||
+    ui.entity_id === "practice_ui_layout_rc2" ||
     ui.name?.toLowerCase().includes("practice");
   const res = upgradePreservedHeatViewLayout(ui, isPractice);
   if (res.upgraded && res.layout) {
@@ -572,8 +572,8 @@ export class MigrationController {
       return true;
     }
     if (
-      ui.entity_id === "default_ui_layout_rc_ai" ||
-      ui.entity_id === "practice_ui_layout_rc_ai" ||
+      ui.entity_id === "default_ui_layout_rc2" ||
+      ui.entity_id === "practice_ui_layout_rc2" ||
       ui.is_default
     ) {
       return true;
@@ -708,14 +708,14 @@ export class LayoutActionsController {
     this.comp.onLayoutChanged(
       newLayout,
       this.comp.displayCustomUIs.find(
-        (u: any) => u.entity_id === "default_ui_layout_rc_ai",
+        (u: any) => u.entity_id === "default_ui_layout_rc2",
       ),
     );
   onPracticeRacedayLayoutChanged = (newLayout: any) =>
     this.comp.onLayoutChanged(
       newLayout,
       this.comp.displayCustomUIs.find(
-        (u: any) => u.entity_id === "practice_ui_layout_rc_ai",
+        (u: any) => u.entity_id === "practice_ui_layout_rc2",
       ),
     );
   getScaledDefaultLayout = (isPractice = false) =>

@@ -1,7 +1,7 @@
 /*
    Arduino slot car lap sensor
 
-   I/O Sketch - V2.1.0.2
+   I/O Sketch - V2.1.0.3
 
    The Race Coordinator Arduino sketch is covered by the Creative Commons -
    Attribution-NonCommercial-ShareAlike 4.0 International license. Copyright
@@ -41,7 +41,7 @@
    http://creativecommons.org/licenses/by-nc-sa/4.0/
 
    Compatibility Note:
-   Race Coordinator AI is fully backward-compatible with original Race Coordinator 1.0
+   Race Coordinator 2 is fully backward-compatible with original Race Coordinator 1.0
    sketches (V1.0.0.x) for all core features (lap timing, sector timing, call buttons,
    track power relays, analog fuel level sensing, etc.). You only need this V2.1.0.0
    sketch if you want to use FastLED addressable RGB LED light strips.
@@ -78,8 +78,8 @@
 const byte term = 0x3B; // ;
 
 // Version is "major"."minor"."patch"."drop"
-// V2.1.0.2
-const byte rcVersion[] = {0x56, 0x02, 0x01, 0x00, 0x02, term};
+// V2.1.0.3
+const byte rcVersion[] = {0x56, 0x02, 0x01, 0x00, 0x03, term};
 
 // Setting for the baud rate RC will run at 115200
 const long iBaudRate = 115200;

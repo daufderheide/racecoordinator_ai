@@ -37,7 +37,7 @@ Elke pc geeft zijn eigen coureurs een eigen **Club Sync-ID**, dus dezelfde perso
 
 ## Een club van de website halen {: #remove }
 
-De officiële hub wordt beheerd door het Race Coordinator AI-team. Om je club van de website te halen, zet je **Cloud Hub inschakelen** uit en vraag je het op de [GitHub-pagina van Race Coordinator AI](https://github.com/daufderheide/racecoordinator_ai/issues).
+De officiële hub wordt beheerd door het Race Coordinator 2-team. Om je club van de website te halen, zet je **Cloud Hub inschakelen** uit en vraag je het op de [GitHub-pagina van Race Coordinator 2](https://github.com/daufderheide/racecoordinator2/issues).
 
 ## Je eigen hub {: #own-hub }
 
@@ -48,4 +48,4 @@ Een club of groep clubs kan ook een eigen hub draaien, gratis, met een **GitHub*
 3. **Worker**: maak in het Cloudflare-dashboard een Worker, plak `cloud/elo-sync-hub/worker/index.js` erin en deploy hem. Voeg de variabelen `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_TOKEN` (geheim) en `CLUB_KEYS_JSON` (geheim: de clubs en hun toegangssleutels) toe.
 4. **Baan-pc's**: vul in Club Sync het adres van de Worker in als **Cloud Hub-URL** en de sleutel van je club uit `CLUB_KEYS_JSON` als **Toegangssleutel**.
 
-Alle stappen staan in de [README van de hub op GitHub](https://github.com/daufderheide/racecoordinator_ai/tree/develop/cloud/elo-sync-hub#readme).
+Alle stappen staan in de [README van de hub op GitHub](https://github.com/daufderheide/racecoordinator2/tree/develop/cloud/elo-sync-hub#readme).

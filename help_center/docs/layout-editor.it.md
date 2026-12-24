@@ -1,6 +1,6 @@
 # Editor di Layout
 
-L'**Editor di Layout** offre un'interfaccia canvas dedicata a schermo intero per personalizzare, organizzare e progettare layout visivi per Race Coordinator AI. Condivide la stessa barra degli strumenti unificata, selezione degli oggetti, protezione in sola lettura e ciclo di vita della modalità di modifica utilizzati negli editor Piloti, Tracciati e Gare.
+L'**Editor di Layout** offre un'interfaccia canvas dedicata a schermo intero per personalizzare, organizzare e progettare layout visivi per Race Coordinator 2. Condivide la stessa barra degli strumenti unificata, selezione degli oggetti, protezione in sola lettura e ciclo di vita della modalità di modifica utilizzati negli editor Piloti, Tracciati e Gare.
 
 ---
 
@@ -37,7 +37,7 @@ La barra degli strumenti superiore fornisce azioni di gestione standardizzate:
 - **Libreria Widget (<span class="material-icons">widgets</span>)**: Attiva/disattiva la visibilità della casella degli strumenti mobile.
 - **Configurazione Widget (<span class="material-icons">tune</span>)**: Attiva/disattiva la visibilità del pannello laterale Configurazione Widget.
 - **Anteprima Conto alla Rovescia (<span class="material-icons">visibility</span>)**: Visualizza in anteprima la sequenza delle luci del conto alla rovescia sul canvas senza avviare una gara reale.
-- **Aggiungi Layout (<span class="material-icons">add</span>)**: Apre una finestra di dialogo per la selezione del modello che consente di creare un nuovo layout partendo da qualsiasi layout predefinito di Race Coordinator AI (*RC AI*, *Prove*, *Carburante*, *Postazione Pilota*) o da un layout completamente vuoto.
+- **Aggiungi Layout (<span class="material-icons">add</span>)**: Apre una finestra di dialogo per la selezione del modello che consente di creare un nuovo layout partendo da qualsiasi layout predefinito di Race Coordinator 2 (*Giorno di Gara (RC2)*, *Allenamento (RC2)*, *Carburante (RC2)*, *Postazione Pilota (RC2)*) o da un layout completamente vuoto.
 - **Copia Layout (<span class="material-icons">content_copy</span>)**: Duplica il layout attualmente selezionato con un nome univoco (ad es. *Nome Layout (Copia)*).
 - **Elimina Layout (<span class="material-icons">delete</span>)**: Elimina il layout personalizzato corrente previa conferma. I layout di sistema predefiniti sono protetti e non possono essere eliminati.
 - **Guida Interattiva (<span class="material-icons">help_outline</span>)**: Avvia un tour guidato interattivo che evidenzia il selettore layout, le azioni di testata, il canvas, la libreria dei widget e l'ispettore dei widget.
@@ -95,7 +95,7 @@ Il canvas funge da anteprima dal vivo autentica del layout, esattamente come pil
 
 ### Widget Disponibili e Opzioni di Configurazione
 
-Race Coordinator AI include una collezione completa di widget integrati:
+Race Coordinator 2 include una collezione completa di widget integrati:
 
 1. **Tabellone / Griglia (Leaderboard)**:
    - **Scopo**: Mostra una classifica tabellare in tempo reale di piloti, posizioni, giri, metriche telemetriche e distacchi.

@@ -250,7 +250,7 @@ public class RaceHeatTaskHandlerTest {
       Context ctxCreate = mock(Context.class);
       when(ctxCreate.body())
           .thenReturn(
-              "{\"name\":\"Formula 1\",\"track_entity_id\":\"t1\",\"heat_rotation_type\":\"RoundRobin\",\"layout_id\":\"practice_ui_layout_rc_ai\",\"entity_id\":\"new\"}");
+              "{\"name\":\"Formula 1\",\"track_entity_id\":\"t1\",\"heat_rotation_type\":\"RoundRobin\",\"layout_id\":\"practice_ui_layout_rc2\",\"entity_id\":\"new\"}");
       when(ctxCreate.status(org.mockito.ArgumentMatchers.anyInt())).thenReturn(ctxCreate);
       realHandler.handleCreateRace(ctxCreate);
       verify(ctxCreate).status(201);
@@ -265,7 +265,7 @@ public class RaceHeatTaskHandlerTest {
       String raceId = createdRace.getEntityId();
       assertTrue(GlobalIds.isValid(raceId));
       org.junit.Assert.assertEquals(
-          "practice_ui_layout_rc_ai", raceRepo.findByEntityId(raceId).getLayoutId());
+          "practice_ui_layout_rc2", raceRepo.findByEntityId(raceId).getLayoutId());
 
       // 3. Get Races
       Context ctxGet = mock(Context.class);
@@ -277,13 +277,13 @@ public class RaceHeatTaskHandlerTest {
       when(ctxUpdate.pathParam("id")).thenReturn(raceId);
       when(ctxUpdate.body())
           .thenReturn(
-              "{\"name\":\"Formula 1 World Championship\",\"track_entity_id\":\"t1\",\"heat_rotation_type\":\"RoundRobin\",\"layout_id\":\"default_ui_layout_rc_ai\",\"entity_id\":\""
+              "{\"name\":\"Formula 1 World Championship\",\"track_entity_id\":\"t1\",\"heat_rotation_type\":\"RoundRobin\",\"layout_id\":\"default_ui_layout_rc2\",\"entity_id\":\""
                   + raceId
                   + "\"}");
       realHandler.handleUpdateRace(ctxUpdate);
       verify(ctxUpdate).json(org.mockito.ArgumentMatchers.any());
       org.junit.Assert.assertEquals(
-          "default_ui_layout_rc_ai", raceRepo.findByEntityId(raceId).getLayoutId());
+          "default_ui_layout_rc2", raceRepo.findByEntityId(raceId).getLayoutId());
 
       // 5. Generate Heats
       Context ctxGen = mock(Context.class);

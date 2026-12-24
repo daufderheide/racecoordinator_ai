@@ -1,6 +1,6 @@
 # Calculs d'Écarts et Widgets d'Écart (Gaps)
 
-Race Coordinator AI intègre un moteur automatisé de calcul d'écarts côté serveur (`GapCalculator`) qui détermine en temps réel les écarts chronométriques et les intervalles en tours entre les concurrents. Tous les calculs s'effectuent en continu sur le serveur et sont synchronisés avec les affichages clients, les widgets personnalisés, les annonces vocales et les exports tableurs.
+Race Coordinator 2 intègre un moteur automatisé de calcul d'écarts côté serveur (`GapCalculator`) qui détermine en temps réel les écarts chronométriques et les intervalles en tours entre les concurrents. Tous les calculs s'effectuent en continu sur le serveur et sont synchronisés avec les affichages clients, les widgets personnalisés, les annonces vocales et les exports tableurs.
 
 ---
 
@@ -13,7 +13,7 @@ Race Coordinator AI intègre un moteur automatisé de calcul d'écarts côté se
 
 ### Portées de Données : Écarts de Manche vs Écarts Généraux
 
-Race Coordinator AI prend en charge l'évaluation des écarts sur deux portées distinctes :
+Race Coordinator 2 prend en charge l'évaluation des écarts sur deux portées distinctes :
 
 | Portée | Clé de Colonne | Description | Cas d'Usage |
 | :--- | :--- | :--- | :--- |
@@ -27,7 +27,7 @@ Race Coordinator AI prend en charge l'évaluation des écarts sur deux portées 
 
 ## Les 2 Widgets d'Écart Configurables
 
-Race Coordinator AI propose **2 widgets d'écart configurables** (disponibles sous forme de colonnes de grille, de cartes de piste individuelles et d'encarts personnalisés) :
+Race Coordinator 2 propose **2 widgets d'écart configurables** (disponibles sous forme de colonnes de grille, de cartes de piste individuelles et d'encarts personnalisés) :
 
 ```
                           ┌──────────────────────────────────────────────┐

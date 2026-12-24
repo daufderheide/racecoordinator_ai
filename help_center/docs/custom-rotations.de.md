@@ -2,7 +2,7 @@
 
 ## Übersicht {: #overview }
 
-Mit dem **Editor für benutzerdefinierte Rotationssets** können Sie maßgeschneiderte Heat-Rotationsschemata für Ihre Rennstrecke entwerfen, bearbeiten und organisieren. Während Race Coordinator AI standardmäßige algorithmische Rotationen wie **Round Robin**, **Europäisches Round Robin**, **Einzellauf** und **Aufstiegsrennen** bereitstellt, bieten benutzerdefinierte Rotationssets Rennleitern die vollständige, spurgenaue manuelle Kontrolle über Fahrerplanung, Heat-Reihenfolge und Spurzuweisungen.
+Mit dem **Editor für benutzerdefinierte Rotationssets** können Sie maßgeschneiderte Heat-Rotationsschemata für Ihre Rennstrecke entwerfen, bearbeiten und organisieren. Während Race Coordinator 2 standardmäßige algorithmische Rotationen wie **Round Robin**, **Europäisches Round Robin**, **Einzellauf** und **Aufstiegsrennen** bereitstellt, bieten benutzerdefinierte Rotationssets Rennleitern die vollständige, spurgenaue manuelle Kontrolle über Fahrerplanung, Heat-Reihenfolge und Spurzuweisungen.
 
 Ein **Asset für ein benutzerdefiniertes Rotationsset** stellt eine Sammlung (oder ein Set) einzelner Rotationskonfigurationen dar, die speziell auf die physische Spuranzahl einer Strecke (z. B. 2, 4, 6 oder 8 Spuren) zugeschnitten sind. Innerhalb eines einzelnen benutzerdefinierten Rotationsset-Assets können Sie mehrere Rotationsmuster definieren, die für unterschiedliche Teilnehmerzahlen optimiert sind.
 
@@ -37,7 +37,7 @@ Beispielsweise kann ein Asset „4-Spur-Club-Sprint“ Folgendes enthalten:
 
 ### Algorithmus zur Rotationsauswahl {: #rotation-selection-algorithm }
 
-Wenn ein Rennen mit einem benutzerdefinierten Rotationsformat startet (oder wenn der Renn-Editor die Live-Heat-Vorschau generiert), bestimmt Race Coordinator AI automatisch, welche Rotation aus dem Set des Assets verwendet werden soll.
+Wenn ein Rennen mit einem benutzerdefinierten Rotationsformat startet (oder wenn der Renn-Editor die Live-Heat-Vorschau generiert), bestimmt Race Coordinator 2 automatisch, welche Rotation aus dem Set des Assets verwendet werden soll.
 
 Das System zählt die Anzahl der aktiven, teilnehmenden Fahrer (`driverCount`) und wählt die optimale Rotation anhand einer strikten **dreistufigen Priorisierungsstrategie** aus:
 
@@ -70,7 +70,7 @@ $$\min(\text{driverCount} - \text{numDrivers})$$
 
 ### Praxisbeispiele zur Auswahl {: #selection-examples }
 
-Angenommen, Ihr Asset definiert drei Rotationen: **4 Fahrer**, **6 Fahrer** und **8 Fahrer**. Die folgende Tabelle zeigt, welche Rotation Race Coordinator AI abhängig von der Teilnehmerzahl auswählt:
+Angenommen, Ihr Asset definiert drei Rotationen: **4 Fahrer**, **6 Fahrer** und **8 Fahrer**. Die folgende Tabelle zeigt, welche Rotation Race Coordinator 2 abhängig von der Teilnehmerzahl auswählt:
 
 | Gemeldete Fahrer | Im Asset vorhanden | Ausgewählte Rotation | Auswahlregel | Verhalten bei Leer-Spuren & Feld |
 | :---: | :---: | :---: | :---: | :--- |
@@ -151,7 +151,7 @@ Jede Laufzeile hat neben dem Ziehgriff ein Zahlenfeld für die **Gruppe**:
 
 ### Prüfung der Spurgleichheit {: #lane-equality-validation }
 
-Chancengleichheit ist beim Slotracing entscheidend. Race Coordinator AI prüft die Spurverteilung jeder Rotation laufend während der Bearbeitung:
+Chancengleichheit ist beim Slotracing entscheidend. Race Coordinator 2 prüft die Spurverteilung jeder Rotation laufend während der Bearbeitung:
 
 - **Reitersymbol:** Jeder Rotationsreiter zeigt ein grünes Häkchen, wenn jeder Fahrer jede Spur gleich oft fährt, sonst eine orange Warnung.
 - **Spurverteilung:** Das Feld oben rechts zeigt, wie oft jeder Fahrer jede Spur fährt. Grün ist ein gleicher Anteil, Orange zu wenig (oft 0), Rot zu viel (2 oder mehr). Über der Tabelle steht, ob jeder Fahrer jede Spur gleich oft fährt oder wie viele Fahrer nicht.
@@ -179,7 +179,7 @@ Das ist dieselbe Regel wie beim [Algorithmus zur Rotationsauswahl](#rotation-sel
 
 ## Step Up Rennen & Aufstiegsstufen {: #step-up-races }
 
-Race Coordinator AI unterstützt **Step Up Rennen** (auch bekannt als Stufenleiter-, Hauptrennen-Progressions- oder Bump-Up-Rennen) in benutzerdefinierten Rotationssets vollständig. In einem Step Up Format ist das Rennen in aufsteigende Stufen oder Runden unterteilt—wie z. B. **D-Hauptlauf $\rightarrow$ C-Hauptlauf $\rightarrow$ B-Hauptlauf $\rightarrow$ A-Hauptlauf**. Niedriger gesetzte Teilnehmer treten in früheren Stufen an, und die bestplatzierten Fahrer steigen auf ("Step Up"), um in höheren Stufen gegen dort gesetzte Fahrer anzutreten.
+Race Coordinator 2 unterstützt **Step Up Rennen** (auch bekannt als Stufenleiter-, Hauptrennen-Progressions- oder Bump-Up-Rennen) in benutzerdefinierten Rotationssets vollständig. In einem Step Up Format ist das Rennen in aufsteigende Stufen oder Runden unterteilt—wie z. B. **D-Hauptlauf $\rightarrow$ C-Hauptlauf $\rightarrow$ B-Hauptlauf $\rightarrow$ A-Hauptlauf**. Niedriger gesetzte Teilnehmer treten in früheren Stufen an, und die bestplatzierten Fahrer steigen auf ("Step Up"), um in höheren Stufen gegen dort gesetzte Fahrer anzutreten.
 
 ### Pool der Aufsteiger {: #step-up-driver-pool }
 
@@ -238,5 +238,5 @@ Sobald Ihr Asset gespeichert ist:
 4. Passen Sie die Renneinstellungen wie gewünscht an:
    - **Heat-Durchläufe:** Wiederholt die gesamte benutzerdefinierte Sequenz $N$-mal (deaktiviert bei Step Up Rennen).
    - **Heats umkehren:** Kehrt die Heat-Reihenfolge um (deaktiviert bei Step Up Rennen).
-5. **Step Up Integration:** Enthält Ihr benutzerdefiniertes Rotationsset Aufstiegsgrenzen und Aufsteiger, verwaltet Race Coordinator AI den Aufstieg der Fahrer während des Rennens vollautomatisch. In der **Live-Heat-Vorschau** zeigen Anfangsstufen die gesetzten Fahrer, während höhere Stufen Aufsteiger-Platzhalter aufweisen, die sich am Renntag dynamisch füllen.
+5. **Step Up Integration:** Enthält Ihr benutzerdefiniertes Rotationsset Aufstiegsgrenzen und Aufsteiger, verwaltet Race Coordinator 2 den Aufstieg der Fahrer während des Rennens vollautomatisch. In der **Live-Heat-Vorschau** zeigen Anfangsstufen die gesetzten Fahrer, während höhere Stufen Aufsteiger-Platzhalter aufweisen, die sich am Renntag dynamisch füllen.
 6. Nutzen Sie den Schieberegler für die **Fahreranzahl-Vorschau** und prüfen Sie die **Live-Heat-Vorschau**, um die Heateinteilung vor dem Renntag zu verifizieren.

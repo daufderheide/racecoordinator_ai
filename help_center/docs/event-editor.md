@@ -1,6 +1,6 @@
 # Event Editor
 
-The **Event Editor** allows you to design, configure, and manage multi-race events. In Race Coordinator AI, an event links multiple distinct race configurations together into a sequential progression—such as qualifying rounds leading into semi-finals and championship finals, or multi-stage tournament brackets.
+The **Event Editor** allows you to design, configure, and manage multi-race events. In Race Coordinator 2, an event links multiple distinct race configurations together into a sequential progression—such as qualifying rounds leading into semi-finals and championship finals, or multi-stage tournament brackets.
 
 ## Overview
 

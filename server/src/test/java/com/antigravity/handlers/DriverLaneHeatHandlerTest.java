@@ -995,7 +995,7 @@ public class DriverLaneHeatHandlerTest {
   }
 
   // Practice without drivers: changing a lane's driver, also during the break.
-  // https://github.com/daufderheide/racecoordinator_ai/issues/471
+  // https://github.com/daufderheide/racecoordinator2/issues/471
 
   private com.antigravity.race.Race startLanePractice() {
     Track track =

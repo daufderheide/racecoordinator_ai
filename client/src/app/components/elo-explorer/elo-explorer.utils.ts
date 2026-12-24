@@ -9,7 +9,7 @@ import { GuideStep } from "@app/services/help.service";
 import type { EloRulesDraft } from "./elo-rules-modal/elo-rules-modal.component";
 import type { SimulatorLineupEntry } from "./elo-simulator/elo-simulator.component";
 
-export const ELO_EXPLORER_CONFIG_STORAGE_KEY = "rcai.eloExplorer.config";
+export const ELO_EXPLORER_CONFIG_STORAGE_KEY = "rc2.eloExplorer.config";
 
 export type ExplorerTab = "leaderboard" | "driver" | "race" | "simulator";
 export type ExplorerSortColumn =

@@ -1,17 +1,17 @@
 # Raspberry Pi Setup (Experimental)
 
-This guide explains how to set up **Race Coordinator AI (RC AI)** on a **Raspberry Pi** single-board computer using a two-board architecture.
+This guide explains how to set up **Race Coordinator 2 (RC2)** on a **Raspberry Pi** single-board computer using a two-board architecture.
 
 ---
 
 > [!NOTE] Experimental Hardware Configuration
-> While the core Race Coordinator AI Linux ARM64 application runs natively and smoothly on 64-bit Raspberry Pi OS, running on a Raspberry Pi is classified as **experimental**. Unlike the unified, dual-core architecture of the Arduino Uno Q (which contains both an application MPU and a dedicated real-time STM32 microcontroller on a single circuit board), a Raspberry Pi setup requires an **external USB microcontroller** (such as an Arduino Uno, Nano, Mega, or RP2040) to handle track sensors and power control.
+> While the core Race Coordinator 2 Linux ARM64 application runs natively and smoothly on 64-bit Raspberry Pi OS, running on a Raspberry Pi is classified as **experimental**. Unlike the unified, dual-core architecture of the Arduino Uno Q (which contains both an application MPU and a dedicated real-time STM32 microcontroller on a single circuit board), a Raspberry Pi setup requires an **external USB microcontroller** (such as an Arduino Uno, Nano, Mega, or RP2040) to handle track sensors and power control.
 
 ---
 
 ## Architecture: Why a Two-Board Setup?
 
-To understand why Race Coordinator AI uses two boards on a Raspberry Pi, it helps to understand the difference between general-purpose computing and real-time hardware timing:
+To understand why Race Coordinator 2 uses two boards on a Raspberry Pi, it helps to understand the difference between general-purpose computing and real-time hardware timing:
 
 ```
 ┌────────────────────────────────────────────────────────┐
@@ -27,7 +27,7 @@ To understand why Race Coordinator AI uses two boards on a Raspberry Pi, it help
 ┌───────────────────────────▼────────────────────────────┐
 │      External Microcontroller (Arduino Uno / Nano)     │
 │                                                        │
-│  - Real-Time Firmware (racecoordinatorai_sketch.ino)   │
+│  - Real-Time Firmware (racecoordinator2_sketch.ino)   │
 │  - Microsecond-Accurate Interrupt Handling             │
 │  - 5V Tolerant Sensor Inputs (Phototransistors / IR)   │
 │  - Track Power Relay Controls & Call Buttons           │
@@ -65,7 +65,7 @@ To understand why Race Coordinator AI uses two boards on a Raspberry Pi, it help
 
 ### 2. External Timing Microcontroller
 
-An external board running the Race Coordinator AI sketch:
+An external board running the Race Coordinator 2 sketch:
 
 * **Recommended Boards**:
   * **Arduino Uno R3 or R4**
@@ -95,7 +95,7 @@ An external board running the Race Coordinator AI sketch:
 
 Before connecting your Arduino to the Raspberry Pi:
 
-1. Download the latest Race Coordinator AI release package on your computer or locate `racecoordinatorai_sketch.ino` in the release archive under the `firmware/` directory.
+1. Download the latest Race Coordinator 2 release package on your computer or locate `racecoordinator2_sketch.ino` in the release archive under the `firmware/` directory.
 2. Open the sketch in the **Arduino IDE** on your computer.
 3. Select your microcontroller board type (e.g. *Arduino Uno* or *Arduino Nano*) and port.
 4. Click **Upload** to compile and flash the firmware to the board.
@@ -125,14 +125,14 @@ sudo apt-get install -y default-jre-headless espeak-ng speech-dispatcher speech-
 1. Transfer the Linux ARM64 release archive to your Raspberry Pi:
    ```bash
    # From your PC / Mac terminal:
-   scp release/RaceCoordinatorAI-Linux-ARM64.tar.gz pi@<hostname>.local:~/
+   scp release/RaceCoordinator2-Linux-ARM64.tar.gz pi@<hostname>.local:~/
    ```
    *(Alternatively, download the `.tar.gz` directly on the Pi using `curl` or `wget` from the [Releases page](downloads.md)).*
 
 2. Extract the archive and enter the installer directory:
    ```bash
-   tar -xzf ~/RaceCoordinatorAI-Linux-ARM64.tar.gz
-   cd RaceCoordinator_Linux_ARM64
+   tar -xzf ~/RaceCoordinator2-Linux-ARM64.tar.gz
+   cd RaceCoordinator2_Linux_ARM64
    ```
 
 3. Run the installer with `sudo`:
@@ -152,7 +152,7 @@ Before any files are copied or services configured, the installer displays the *
 
 ```text
 ==========================================================
- Race Coordinator AI Installation Configuration
+ Race Coordinator 2 Installation Configuration
 ==========================================================
  Hardware Platform: pi
    Resolution:      Auto-detected (/proc/device-tree/model: Raspberry Pi 4 Model B Rev 1.5)
@@ -160,10 +160,10 @@ Before any files are copied or services configured, the installer displays the *
    Resolution:      Detected from sudo invocation ($SUDO_USER)
    Home Directory:  /home/pi
    Account Status:  Account exists (UID: 1000, GID: 1000)
- Target Directory:  /opt/racecoordinatorai
+ Target Directory:  /opt/racecoordinator2
  MCU Firmware:      SKIP (External USB microcontroller used on Raspberry Pi)
- Systemd Services:  racecoordinatorai.service, racecoordinatorai-kiosk.service
- Sudoers Rule:      /etc/sudoers.d/racecoordinatorai (passwordless restart)
+ Systemd Services:  racecoordinator2.service, racecoordinator2-kiosk.service
+ Sudoers Rule:      /etc/sudoers.d/racecoordinator2 (passwordless restart)
  Web UI Port:       7070
 ==========================================================
 ```
@@ -175,7 +175,7 @@ You can customize the installation using command-line arguments:
 | Argument | Description | Default |
 | :--- | :--- | :--- |
 | `--board=<pi\|unoq\|generic>` | Force target hardware board type. | Auto-detected from `/proc/device-tree/model` (`pi`) |
-| `--user=<username>` | Linux user account to own `/opt/racecoordinatorai` and run services. | Auto-detected from `$SUDO_USER` (defaults to `pi` on Raspberry Pi) |
+| `--user=<username>` | Linux user account to own `/opt/racecoordinator2` and run services. | Auto-detected from `$SUDO_USER` (defaults to `pi` on Raspberry Pi) |
 | `--skip-sketch`, `--skip-mcu` | Explicitly skip MCU sketch compilation/upload. | Automatically skipped on `pi` |
 | `-v`, `--verbose` | Enable verbose command logging. | Standard output (`false`) |
 | `-h`, `--help` | Show usage help and exit. | - |
@@ -188,10 +188,10 @@ You can customize the installation using command-line arguments:
 
 By default, the installer enables two systemd background services:
 
-1. `racecoordinatorai.service`: The backend Java server and embedded SQLite database.
-2. `racecoordinatorai-kiosk.service`: A fullscreen Chromium browser session launching on the primary HDMI display at `http://localhost:7070`.
+1. `racecoordinator2.service`: The backend Java server and embedded SQLite database.
+2. `racecoordinator2-kiosk.service`: A fullscreen Chromium browser session launching on the primary HDMI display at `http://localhost:7070`.
 
-If you have a TV or monitor plugged into the Pi's HDMI port, Race Coordinator AI will launch automatically on boot in full-screen kiosk mode.
+If you have a TV or monitor plugged into the Pi's HDMI port, Race Coordinator 2 will launch automatically on boot in full-screen kiosk mode.
 
 ### 2. Headless Appliance Mode (2GB Pi or Dedicated Server)
 
@@ -199,7 +199,7 @@ If you are running on a **2GB Raspberry Pi**, or if your Pi is mounted under the
 
 ```bash
 # Stop and disable the graphical kiosk browser:
-sudo systemctl disable --now racecoordinatorai-kiosk.service
+sudo systemctl disable --now racecoordinator2-kiosk.service
 ```
 
 With the kiosk service disabled:
@@ -213,11 +213,11 @@ With the kiosk service disabled:
 
 ---
 
-## Configuring the Track Interface in Race Coordinator AI
+## Configuring the Track Interface in Race Coordinator 2
 
 Once the server is running, configure the serial connection to your external microcontroller:
 
-1. Open the Race Coordinator AI web interface in your browser (`http://localhost:7070` or `http://<pi-ip>:7070`).
+1. Open the Race Coordinator 2 web interface in your browser (`http://localhost:7070` or `http://<pi-ip>:7070`).
 2. Navigate to **Track Manager** → **Edit Track**.
 3. Under the **Hardware Interfaces** tab:
    * **Interface Type**: Select **Arduino**.
@@ -235,25 +235,25 @@ Control the background services using standard `systemctl` commands:
 
 ```bash
 # Check server status and view live logs:
-sudo systemctl status racecoordinatorai.service
-journalctl -u racecoordinatorai.service -f
+sudo systemctl status racecoordinator2.service
+journalctl -u racecoordinator2.service -f
 
 # Restart the application:
-sudo systemctl restart racecoordinatorai.service
+sudo systemctl restart racecoordinator2.service
 
 # Check kiosk browser status (if enabled):
-sudo systemctl status racecoordinatorai-kiosk.service
+sudo systemctl status racecoordinator2-kiosk.service
 ```
 
 ---
 
 ## Updating an Existing Installation
 
-Upgrading Race Coordinator AI on a Raspberry Pi is completely non-destructive:
+Upgrading Race Coordinator 2 on a Raspberry Pi is completely non-destructive:
 
-* **Data Preservation**: Your database (`racecoordinator.db`), race history, driver profiles, and custom themes are preserved in `/home/<user>/.racecoordinatorai/` and will not be overwritten.
-* **In-App Auto-Updater**: When a new release is available, click **Install Now** in the in-app update notification banner. The updater runs `/opt/racecoordinatorai/scripts/update_app.sh`, which automatically detects the Raspberry Pi and skips sketch uploading.
+* **Data Preservation**: Your database (`racecoordinator.db`), race history, driver profiles, and custom themes are preserved in `/home/<user>/.racecoordinator2/` and will not be overwritten.
+* **In-App Auto-Updater**: When a new release is available, click **Install Now** in the in-app update notification banner. The updater runs `/opt/racecoordinator2/scripts/update_app.sh`, which automatically detects the Raspberry Pi and skips sketch uploading.
 * **Manual Upgrade**: Download the new `.tar.gz` and run:
   ```bash
-  sudo /opt/racecoordinatorai/scripts/update_app.sh ~/RaceCoordinatorAI-Linux-ARM64.tar.gz
+  sudo /opt/racecoordinator2/scripts/update_app.sh ~/RaceCoordinator2-Linux-ARM64.tar.gz
   ```

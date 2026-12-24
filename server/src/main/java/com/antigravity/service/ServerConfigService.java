@@ -73,7 +73,7 @@ public class ServerConfigService {
 
   public String getDirectorPassword() {
     if (config.directorPassword == null || config.directorPassword.isEmpty()) {
-      return "RC AI Director";
+      return "RC2 Director";
     }
     return config.directorPassword;
   }
@@ -245,7 +245,7 @@ public class ServerConfigService {
     @JsonAlias({"restartDelay", "restart_delay"})
     public double restartRandomizer = 0.0;
 
-    public String directorPassword = "RC AI Director";
+    public String directorPassword = "RC2 Director";
     public String skippedUpdateVersion;
     public String updateChannel = "BETA";
     public String snoozedUpdateVersion;

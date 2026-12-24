@@ -1,6 +1,6 @@
 # Datenbankmanager
 
-Der **Datenbankmanager** ermöglicht das Organisieren, Sichern, Wiederherstellen und Wechseln zwischen isolierten SQLite-Datenbanken in Race Coordinator. Jede Datenbank enthält eine eigenständige Sammlung von Fahrern, Teams, Strecken, Rennen, Veranstaltungen, Meisterschaften, benutzerdefinierten UI-Layouts und Multimedia-Assets.
+Der **Datenbankmanager** ermöglicht das Organisieren, Sichern, Wiederherstellen und Wechseln zwischen isolierten SQLite-Datenbanken in Race Coordinator 2. Jede Datenbank enthält eine eigenständige Sammlung von Fahrern, Teams, Strecken, Rennen, Veranstaltungen, Meisterschaften, benutzerdefinierten UI-Layouts und Multimedia-Assets.
 
 ---
 
@@ -38,7 +38,7 @@ Wenn eine Datenbank aus der Liste ausgewählt wird, zeigen die Karten **Inhalt**
 
 ## Datenbanken wechseln {: #switching-databases }
 
-Race Coordinator arbeitet jeweils mit einer aktiven Datenbank. Der Status der ausgewählten Datenbank wird in der Karte **Status** angezeigt:
+Race Coordinator 2 arbeitet jeweils mit einer aktiven Datenbank. Der Status der ausgewählten Datenbank wird in der Karte **Status** angezeigt:
 
 - <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Aktiv**: Die Datenbank, die derzeit vom System für Zeitmessung, Rennbetrieb und Datenspeicherung verwendet wird.
 - <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Datenbank verwenden**: Erscheint bei einer Datenbank, die derzeit nicht aktiv ist.
@@ -60,7 +60,7 @@ So erstellen Sie eine neue Datenbank:
 
 1. Klicken Sie in der oberen Symbolleiste auf die Schaltfläche **Hinzufügen** (<span class="material-icons" style="vertical-align: middle;">add</span>).
 2. Geben Sie im modalen Dialog einen eindeutigen Namen für die neue Datenbank ein.
-3. Klicken Sie auf **OK**. Race Coordinator erstellt eine frische SQLite-Datenbank, die mit dem Standardschema und Standard-Assets initialisiert wird.
+3. Klicken Sie auf **OK**. Race Coordinator 2 erstellt eine frische SQLite-Datenbank, die mit dem Standardschema und Standard-Assets initialisiert wird.
 
 ---
 
@@ -88,13 +88,15 @@ So entfernen Sie eine Datenbank dauerhaft:
 
 ---
 
-## Werkseinstellungen wiederherstellen {: #factory-reset }
+## Werkseinstellungen & gelöschte Standardrennen wiederherstellen {: #factory-reset }
 
-Die Aktion **Zurücksetzen** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) löscht alle benutzerdefinierten Daten aus der aktuell aktiven Datenbank und stellt die Werkseinstellungen wieder her:
+Wenn Sie die Standardrennen (*Lap Based*, *Fuel Race*, *Practice*), Standardstrecken oder Standardfahrer gelöscht haben, können Sie sie im **Datenbank-Manager** (`Verwalten → Datenbanken`) wiederherstellen:
 
-1. Wählen Sie die aktive Datenbank aus und klicken Sie in der Symbolleiste auf die Schaltfläche **Zurücksetzen**.
-2. Überprüfen Sie die Warnhinweise und bestätigen Sie das Zurücksetzen.
-3. Alle benutzerdefinierten Fahrer, Strecken, Rennen und Assets werden durch saubere Werkseinstellungen ersetzt.
+1. **Aktive Datenbank zurücksetzen**: Wählen Sie die aktive Datenbank aus und klicken Sie in der Symbolleiste auf **Zurücksetzen** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>). Nach Bestätigung werden alle benutzerdefinierten Fahrer, Strecken, Rennen und Assets durch die Werkseinstellungen ersetzt (erstellen Sie bei Bedarf vorher ein `.zip`-Backup).
+2. **Neue Datenbank mit Werkseinstellungen erstellen**: Klicken Sie in der Symbolleiste auf **Hinzufügen** (`+`), um eine separate Datenbank mit allen Standardrennen und Werkseinstellungen anzulegen, ohne Ihre bestehende Datenbank zu überschreiben.
+
+> [!TIP]
+> Wenn Sie nur ein Standard-**Layout** (statt eines Rennens) gelöscht haben, öffnen Sie den **Layout-Editor** (`Verwalten → Layouts`) und klicken Sie auf **Layout hinzufügen** (`+` / Neues Layout erstellen), um ein Standardlayout aus einer Vorlage neu zu erstellen.
 
 ---
 
@@ -106,7 +108,7 @@ So erstellen Sie ein tragbares Sicherungsarchiv einer Datenbank:
 
 1. Wählen Sie die zu exportierende Datenbank aus.
 2. Klicken Sie in der Symbolleiste auf die Schaltfläche **Exportieren** (<span class="material-icons" style="vertical-align: middle;">file_download</span>).
-3. Race Coordinator erstellt ein mit einem Zeitstempel versehenes `.zip`-Archiv, das die SQLite-Datenbankdatei und alle gespeicherten Binär-Assets enthält.
+3. Race Coordinator 2 erstellt ein mit einem Zeitstempel versehenes `.zip`-Archiv, das die SQLite-Datenbankdatei und alle gespeicherten Binär-Assets enthält.
 
 ### Importieren (Wiederherstellung)
 
@@ -115,4 +117,4 @@ So importieren Sie ein zuvor exportiertes Datenbankarchiv:
 1. Klicken Sie in der Symbolleiste auf die Schaltfläche **Importieren** (<span class="material-icons" style="vertical-align: middle;">file_upload</span>).
 2. Wählen Sie ein `.zip`-Archiv von Ihrem Computer aus.
 3. Geben Sie einen eindeutigen Namen für die importierte Datenbank ein.
-4. Race Coordinator entpackt und registriert die Datenbank in Ihrer lokalen Installation.
+4. Race Coordinator 2 entpackt und registriert die Datenbank in Ihrer lokalen Installation.

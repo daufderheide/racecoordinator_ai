@@ -37,7 +37,7 @@ Cada PC da a sus pilotos su propio **ID de Club Sync**, así que la misma person
 
 ## Quitar un club del sitio web {: #remove }
 
-El hub oficial lo gestiona el equipo de Race Coordinator AI. Para quitar tu club del sitio web, desactiva **Activar Hub en Nube** y pídelo en la [página de GitHub de Race Coordinator AI](https://github.com/daufderheide/racecoordinator_ai/issues).
+El hub oficial lo gestiona el equipo de Race Coordinator 2. Para quitar tu club del sitio web, desactiva **Activar Hub en Nube** y pídelo en la [página de GitHub de Race Coordinator 2](https://github.com/daufderheide/racecoordinator2/issues).
 
 ## Tu propio hub {: #own-hub }
 
@@ -48,4 +48,4 @@ Un club o un grupo de clubes también puede tener su propio hub, gratis, con un 
 3. **Worker**: en el panel de Cloudflare, crea un Worker, pega `cloud/elo-sync-hub/worker/index.js` y despliégalo. Añade las variables `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_TOKEN` (secreta) y `CLUB_KEYS_JSON` (secreta: los clubes y sus claves de acceso).
 4. **PC de pista**: en Sync Club, introduce la dirección del Worker como **URL del Cloud Hub** y la clave de tu club de `CLUB_KEYS_JSON` como **Clave de acceso**.
 
-Todos los pasos están en el [README del hub en GitHub](https://github.com/daufderheide/racecoordinator_ai/tree/develop/cloud/elo-sync-hub#readme).
+Todos los pasos están en el [README del hub en GitHub](https://github.com/daufderheide/racecoordinator2/tree/develop/cloud/elo-sync-hub#readme).

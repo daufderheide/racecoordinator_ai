@@ -1,10 +1,10 @@
-; Race Coordinator AI Online Installer Script
+; Race Coordinator 2 Online Installer Script
 ; Downloads Java 17 for Win10+ or Java 8 for Legacy OS during installation
 
 #include "installer_base.iss"
 
 [Setup]
-OutputBaseFilename=RaceCoordinatorAI_Online_Setup
+OutputBaseFilename=RaceCoordinator2_Online_Setup
 
 [Code]
 var
@@ -168,7 +168,7 @@ begin
       ExtractZip(JavaZip, ExpandConstant('{app}\jre'), 'Extracting Java Runtime...');
       FlattenDirectory(ExpandConstant('{app}\jre'));
       DeleteFile(JavaZip);
-      SaveStringToFile(ExpandConstant('{app}\jre\.rcai_version'), GetRequiredJavaVersion(IsWindows10OrNewer()), False);
+      SaveStringToFile(ExpandConstant('{app}\jre\.rc2_version'), GetRequiredJavaVersion(IsWindows10OrNewer()), False);
     end;
   end;
 end;

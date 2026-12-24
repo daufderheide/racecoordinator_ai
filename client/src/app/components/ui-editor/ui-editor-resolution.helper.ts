@@ -257,9 +257,9 @@ export function persistLayoutState(
     if (parsedLayoutsCache) {
       parsedLayoutsCache.set(ui.entity_id, layout);
     }
-    if (ui.entity_id === "default_ui_layout_rc_ai" && editingSettings) {
+    if (ui.entity_id === "default_ui_layout_rc2" && editingSettings) {
       editingSettings.racedayLayout = layout;
-    } else if (ui.entity_id === "practice_ui_layout_rc_ai" && editingSettings) {
+    } else if (ui.entity_id === "practice_ui_layout_rc2" && editingSettings) {
       editingSettings.practiceRacedayLayout = layout;
     }
   }

@@ -38,7 +38,7 @@ public class RacePackageTaskHandler {
   private AssetService getAssetService() {
     String currentDbName = databaseContext.getCurrentDatabaseName();
     if (currentDbName == null || currentDbName.trim().isEmpty()) {
-      currentDbName = "RaceCoordinator_AI_DB";
+      currentDbName = DatabaseContext.DEFAULT_DB_NAME;
     }
     File assetsDir = new File(new File(databaseContext.getDataRoot(), currentDbName), "assets");
     return new AssetService(databaseContext, assetsDir.getAbsolutePath());

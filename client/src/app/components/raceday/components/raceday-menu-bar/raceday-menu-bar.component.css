@@ -117,7 +117,7 @@
   opacity: 0.7;
 }
 
-.menu-bar .rc-ai-branding {
+.menu-bar .rc2-branding {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
@@ -150,9 +150,9 @@
   transition: none;
 }
 
-.menu-bar .rc-ai-branding:hover,
-.menu-bar .rc-ai-branding:focus,
-.menu-bar .rc-ai-branding:active {
+.menu-bar .rc2-branding:hover,
+.menu-bar .rc2-branding:focus,
+.menu-bar .rc2-branding:active {
   cursor: pointer;
   outline: none;
   border: none;
@@ -251,6 +251,6 @@
 }
 
 /* The badge already pushes the right-hand group over; keep the brand next to it. */
-.menu-bar .menu-role-badge ~ .rc-ai-branding {
+.menu-bar .menu-role-badge ~ .rc2-branding {
   margin-left: 12px;
 }

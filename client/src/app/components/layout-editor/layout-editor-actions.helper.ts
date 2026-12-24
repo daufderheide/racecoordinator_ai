@@ -913,7 +913,7 @@ export function handleRestorePreMigrationBackup(comp: any): void {
 export function handleUpgradeLegacyHeatView(comp: any): void {
   if (comp.editingLayout) {
     const isPractice =
-      comp.editingLayout.entity_id === "practice_ui_layout_rc_ai" ||
+      comp.editingLayout.entity_id === "practice_ui_layout_rc2" ||
       comp.editingLayout.name?.toLowerCase().includes("practice");
     const res = upgradePreservedHeatViewLayout(comp.editingLayout, isPractice);
     if (res.upgraded && res.layout) {

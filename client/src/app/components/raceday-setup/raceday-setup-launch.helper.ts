@@ -234,7 +234,7 @@ export class RacedaySetupLaunchHelper {
    * official). A leftover auto-save of the previous run is discarded, exactly as
    * if the user had answered "No" to the load-auto-save prompt. The request is
    * flagged as race_again, so the server refuses it unless the race is over.
-   * https://github.com/daufderheide/racecoordinator_ai/issues/679
+   * https://github.com/daufderheide/racecoordinator2/issues/679
    */
   static raceAgain(host: any): void {
     const settings = host.settingsService.getSettings();

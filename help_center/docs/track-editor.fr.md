@@ -2,7 +2,7 @@
 
 L'**Éditeur de Circuits** est l'interface centrale de configuration permettant de modéliser votre piste de slot car physique, de personnaliser les dimensions et couleurs des voies et d'établir la communication avec votre matériel de chronométrage, relais d'alimentation, capteurs et systèmes d'éclairage.
 
-Race Coordinator AI propose une architecture multi-interface avancée permettant d'exploiter simultanément plusieurs contrôleurs de chronométrage et de gestion (tels qu'Arduino, Trackmate, Phidget ou BART) sur un même circuit.
+Race Coordinator 2 propose une architecture multi-interface avancée permettant d'exploiter simultanément plusieurs contrôleurs de chronométrage et de gestion (**Arduino**, **Trackmate**, **Phidget** et **DS**) sur un même circuit.
 
 ---
 
@@ -39,7 +39,7 @@ Toutes les modifications effectuées dans l'Éditeur de Circuits sont **automati
 Le nom du circuit en haut de la colonne de gauche et la carte **Général** définissent les propriétés fondamentales de votre circuit :
 
 ### Nom du Circuit (Track Name)
-L'identifiant unique de votre circuit dans la base de données de Race Coordinator AI. Chaque circuit doit posséder un nom distinct.
+L'identifiant unique de votre circuit dans la base de données de Race Coordinator 2. Chaque circuit doit posséder un nom distinct.
 
 ### Nombre de Sections de Piste (Number of Track Sections)
 Définit le nombre de segments qui découpent votre piste. Ce paramètre remplit deux fonctions essentielles :
@@ -60,7 +60,7 @@ Sélectionnez l'échelle de votre circuit dans le menu déroulant :
 - **Échelle 1:64 (HO)** (Voitures de slot car HO, AFX, Auto World, Tyco)
 
 !!! info "Télémétrie de Vitesse à l'Échelle"
-    Race Coordinator AI combine l'**Échelle du Circuit** et la **Longueur de chaque Voie** pour calculer des vitesses authentiques à l'échelle (en km/h ou mph) affichées sur les écrans de classement, les postes de pilotage et les exports XLS.
+    Race Coordinator 2 combine l'**Échelle du Circuit** et la **Longueur de chaque Voie** pour calculer des vitesses authentiques à l'échelle (en km/h ou mph) affichées sur les écrans de classement, les postes de pilotage et les exports XLS.
 
 ---
 
@@ -102,12 +102,12 @@ Chaque voie dispose de deux sélecteurs de couleur :
 
 ## Architecture des Interfaces Matérielles {: #hardware-interfaces }
 
-Race Coordinator AI permet d'associer plusieurs équipements de chronométrage en parallèle.
+Race Coordinator 2 permet d'associer plusieurs équipements de chronométrage en parallèle.
 
 ### Prise en Charge Multi-Interface
 Vous pouvez combiner différents contrôleurs sur un même circuit :
 - Utiliser une carte **Trackmate** pour le comptage optique des tours et la coupure d'alimentation générale.
-- Raccorder en même temps un **Arduino** avec le sketch Race Coordinator AI pour piloter une rampe de départ FastLED RGB, des barres de ravitaillement et les feux de drapeau jaune.
+- Raccorder en même temps un **Arduino** avec le sketch Race Coordinator 2 pour piloter une rampe de départ FastLED RGB, des barres de ravitaillement et les feux de drapeau jaune.
 - Connecter un boîtier **Phidget** pour les boutons d'interruption (chaos) ou les capteurs de secteurs.
 
 ### Ajout d'Interfaces & Navigation Rapide
@@ -126,66 +126,41 @@ Chaque carte d'interface affiche son statut en temps réel :
 
 ## Interfaces Matérielles Prises en Charge
 
+Dans **Éditeur de Circuits → Interfaces**, Race Coordinator 2 prend en charge quatre interfaces matérielles de piste principales (utilisables seules ou combinées sur un même circuit) :
+
+- **Arduino** (montages DIY sur Uno/Mega ou cartes commerciales via [Viasue](https://viasue.com/))
+- **Trackmate** (cartes de chronométrage série RS-232 ou USB)
+- **Phidget** (modules USB/VINT Phidgets d'entrées/sorties et relais)
+- **DS** (boîtiers de chronométrage `DS-030`, `DS-200`, `DS-200B`, `DS-300` et `DS-300RC`)
+
+Les périphériques et capteurs pris en charge incluent les capteurs IR/optiques, interrupteurs reed, pistes mortes (dead strips), boutons d'arrêt généraux et par voie, relais d'alimentation général et par voie, LED analogiques et bandeaux LED RGB adressables FastLED.
+
 ### 1. Interface Arduino {: #arduino-interface }
 
-L'interface **Arduino** est la solution la plus adaptable. Avec une carte Arduino Uno, Mega ou compatible, vous gérez le comptage des tours, les relais d'alimentation, les boutons de pause, les temps intermédiaires, la télémétrie de poignée et les LED RGB adressables FastLED.
+L'interface **Arduino** est la solution la plus adaptable de Race Coordinator 2 (`115200` bauds). Avec une carte Arduino Uno, Mega ou compatible, vous gérez le comptage des tours, les relais d'alimentation, les boutons de pause, les temps intermédiaires, la télémétrie de poignée et les LED RGB adressables FastLED.
 
-#### Types de Cartes
-- **Arduino Uno** : Idéal pour 2 à 4 voies (14 broches numériques 2–13 et 6 entrées analogiques A0–A5).
-- **Arduino Mega 2560** : Recommandé pour 6 à 8 voies, chronométrage de plusieurs secteurs ou installations d'éclairage LED complexes (54 broches numériques 2–53 et 16 entrées analogiques A0–A15).
+- **Compatibilité des Sketches** : Le **Sketch Race Coordinator 2 (`v2.1.0.x`)** active FastLED RGB, les ponts diviseurs et la télémétrie en direct ; l'ancien **Sketch 1.0 (`v1.0.0.x`)** conserve tours, relais et boutons (options RGB désactivées).
 
-#### Connexion & Compatibilité des Firmware
-- **Port Série COM** : Port USB attribué par votre système d'exploitation.
-- **Vitesse** : `115200` bauds recommandé.
-- **Compatibilité des Sketches** :
-    - **Sketch Race Coordinator AI (`v2.1.0.x`)** : Gère l'ensemble des fonctionnalités modernes (FastLED RGB, ponts diviseurs de tension et télémétrie temps réel).
-    - **Sketch Classique Race Coordinator 1.0 (`v1.0.0.x`)** : Rétrocompatible pour les tours, relais et boutons. Les réglages LED FastLED sont désactivés avec une bulle explicative.
+### Arduino — Configuration Principale (Main Configuration) {: #arduino-main-config }
 
-#### Filtrage Antirebond / Debounce ($\mu\text{s}$)
-Définit la durée d'antirebond en **microsecondes** ($1\text{ ms} = 1000\,\mu\text{s}$). Les micro-oscillations électriques sont ignorées.
-- Capteurs optiques infrarouges ou phototransistors : **100 à 500 $\mu\text{s}$**.
-- Pistes de contact (dead strips) ou ampoules reed : **1000 à 5000 $\mu\text{s}$**.
+La section **Configuration Principale** d'Arduino regroupe la carte, le port série, l'antirebond, le comportement stand et la polarité électrique :
 
-#### Inversion Logique (Normalement Fermé / NC)
-- **Capteurs de Voie Normalement Fermés (NC)** : À activer si le capteur délivre un niveau haut au repos et passe à l'état bas au passage d'une voiture (cas typique des cellules photoélectriques). À désactiver sur dead strips ou reeds.
-- **Relais Normalement Fermés (NC)** : À activer si le relais s'excite pour couper l'alimentation et retombe au repos pour alimenter la piste. Garantit que la piste reste sous tension même si l'ordinateur est éteint.
-- **LEDs Analogiques Actives Basses (Active Low Analog LEDs)** : À activer si vos LEDs analogiques (feux de départ, drapeaux ou témoins de leader) s'allument à l'état BAS (0V) et s'éteignent à l'état HAUT (5V). Cela résout le comportement inversé pour les câblages à anode commune sur Arduino et Phidget.
+- **Type de Carte (Board Type)** : **Arduino Uno** (14 broches numériques 2–13, 6 analogiques A0–A5 ; 2–4 voies) ou **Arduino Mega** (54 numériques 2–53, 16 analogiques A0–A15 ; 6–8 voies ou montages avancés).
+- **Port COM** : Port série USB attribué à l'Arduino, accompagné de son voyant de connexion en direct.
+- **Antirebond / Debounce ($\mu\text{s}$)** : Durée de filtrage en microsecondes ($1\text{ ms} = 1000\,\mu\text{s}$) : **100–500 $\mu\text{s}$** pour capteurs optiques/IR et **1000–5000 $\mu\text{s}$** pour interrupteurs mécaniques ou dead strips.
+- **Comportement Stand sur Broche de Tour** : Permet aux capteurs de ligne de déclencher le ravitaillement (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
+- **Capteurs Normalement Fermés** : Activer lorsque les capteurs optiques/IR restent au niveau HAUT au repos et passent à BAS au passage ; désactiver sur dead strips ou reeds.
+- **Relais Normalement Fermés** : Activer si les relais s'excitent pour couper l'alimentation et reposent en laissant la piste alimentée.
+- **LEDs Analogiques Actives Basses** : Activer si les LEDs analogiques (anode commune) s'allument à l'état BAS (`0V`) au lieu de HAUT (`5V`).
 
-#### Comportement Stand sur Broche de Tour
-Permet au capteur de ligne d'assurer le ravitaillement en course avec essence :
-- **Aucun (None)** : Comptage de tour standard uniquement.
-- **Entrée Stand (Pit In)** : Déclenche le ravitaillement.
-- **Sortie Stand (Pit Out)** : Clôture le ravitaillement.
-- **Entrée/Sortie (Pit In/Out)** : Le passage déclenche le ravitaillement ; à la reprise de course, le passage suivant est compté comme tour normal.
+### Arduino — Broches Numériques & Analogiques
 
-#### Affectation des Broches Numériques & Analogiques
-- **Comptage des Tours** : Détection de passage par voie.
-- **Alimentation** : Relais principal (Master Relay) et relais individuels par voie (Lane Relays).
-- **Contrôle de Course** : Bouton d'arrêt d'urgence global ou par poste de pilotage.
-- **Temps & Stands** : Capteurs de secteurs et d'entrée/sortie de voie des stands.
-- **Éclairage RGB** : Broche de données pour bandeaux LED adressables.
+- **Affectation des Broches** : Assignez chaque broche physique (`Lap Sensor`, `Master Relay`, `Lane Relay`, `Track Call Button`, `Lane Call Button`, `Sector / Split`, `Pit In / Pit Out`, `RGB LED String` ou `Unused`), avec voyants d'activité en direct et test manuel des relais par clic.
 
-!!! tip "Tests Matériels Interactifs"
-    Chaque sélecteur de broche comporte un **Indicateur d'État en Direct** :
-    - **Entrées (Capteurs/Boutons)** : Déclencher un capteur allume l'indicateur en vert vif pendant 500 ms.
-    - **Sorties (Relais)** : Cliquer sur l'indicateur bascule physiquement le relais pour tester le câblage.
+### Arduino — Ponts Diviseurs & LEDs FastLED RGB
 
-#### Ponts Diviseurs & Télémétrie d'Accélération
-Permet de mesurer la tension des poignées ($0\text{--}5\text{V}$) pour les courses avec carburant numérique :
-- **Indicateur en Direct** : Valeur analogique brute ($0\text{--}1023$).
-- **Tension Maximale** : Valeur correspondant à 100% de gaz.
-- **« Régler Max sur Indicateur »** : Enregistre le pic mesuré lors d'une pression à fond sur la gâchette.
-- **Lier les Voies** : Applique le calibrage à l'ensemble des voies en une seule opération.
-
-#### Éclairage LED RGB Adressable (FastLED)
-1. **Paramétrage du Bandeau** : Broche de signal, nombre de LED, luminosité ($0\text{--}255$), fréquence de clignotement et ordre des couleurs (`GRB`, `RGB`, etc.).
-2. **Affectation des Fonctions par LED** :
-   - **Feux de Départ** : Compte à rebours par étapes, Vert de départ et Rouge de faux départ.
-   - **Feux de Drapeau** : Vert (course active), Jaune clignotant (chaos), Rouge/Damier (manche finie).
-   - **Alimentation de Voie** : S'allume de la couleur de la voie tant que la tension est active.
-   - **Jauge de Ravitaillement** : Segment de LED qui se remplit au fur et à mesure du plein en stand.
-   - **Leader de Manche** : Éclairage de la couleur du pilote menant la manche en cours.
-   - **Flash de Tour** : Clignotement de la couleur de la voie à chaque passage de ligne.
+- **Ponts Diviseurs** : Lecture brute en direct ($0\text{--}1023$), calibrage **Max Voltage**, **Régler Max sur Indicateur**, **Réinitialiser Max** et **Lier les Voies**.
+- **Éclairage LED RGB (FastLED)** : Configurez le nombre de LEDs, la luminosité ($0\text{--}255$), le clignotement, le type (`WS2812B`, `WS2811`, `SK6812`), l'ordre des couleurs (`GRB`, `RGB`, `BGR`) et les rôles (**Feux de Départ**, **Drapeau**, **Voie**, **Jauge Stand**, **Leader**, **Flash de Tour**).
 
 ---
 
@@ -193,61 +168,69 @@ Permet de mesurer la tension des poignées ($0\text{--}5\text{V}$) pour les cour
 
 Gestion native des cartes Trackmate branchées via port série COM (USB ou RS-232).
 
-- **Antirebond (Niveaux 1 à 4)** : Filtrage matériel (niveau 2 ou 3 recommandé pour le 1:32 et 1:24).
-- **Logique Normalement Fermée** : Inversion pour cellules infrarouges et relais.
-- **Relais par Voie** : À activer si votre carte comporte des relais indépendants par voie.
-- **8 Canaux de Capteurs** : Attribution des 8 entrées physiques aux voies ou stands.
-- **Test des Relais** : Boutons de commutation manuelle dans l'interface.
-- **Bouton d'Arrêt de Course** : Entrée dédiée avec voyant d'activité en direct.
+### Trackmate — Configuration Principale (Main Configuration) {: #trackmate-main-config }
+
+- **Port COM** : Port série attribué au contrôleur Trackmate avec voyant d'état en direct.
+- **Filtre Antirebond (Niveaux 1–4)** : Filtrage matériel contre les doubles détections (niveau `2` ou `3` recommandé en 1:32 et 1:24).
+- **Comportement Stand sur Broche de Tour** : Active le ravitaillement sur le capteur de ligne (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
+- **Capteurs Normalement Fermés** : Inverse la polarité des capteurs infrarouges par rapport aux dead strips.
+- **Relais Normalement Fermés** : Inverse la logique d'activation des relais de coupure.
+- **Relais par Voie (Per-Lane Relays)** : À activer si vous utilisez une carte relais 4 ou 8 canaux par voie plutôt qu'un unique relais principal.
+
+### Trackmate — Configuration Lecture / Écriture (Read / Write)
+
+- **8 Canaux, Relais & Arrêt** : Associez les 8 canaux capteurs aux voies ou stands, testez manuellement le relais principal et les relais par voie, et affectez le bouton d'arrêt de course.
 
 ---
 
 ### 3. Interface Phidget {: #phidget-interface }
 
-Prise en charge des boîtiers d'E/S USB et VINT de Phidgets (InterfaceKit 0/16/16, 8/8/8, relais 1014 et hubs VINT).
+Prise en charge des boîtiers d'E/S USB et VINT Phidgets (InterfaceKit 0/16/16, 8/8/8, relais 1014). Nécessite les pilotes **Phidget22**.
 
-- **Détection Automatique** : Identification par Numéro de Série et Port de Hub VINT.
-- **Entrées Numériques** : Canaux opto-isolés pour tours, drapeaux et secteurs avec indicateurs en direct.
-- **Sorties Numériques / Relais** : Commande des relais de coupure générale ou par voie.
-- **Entrées Analogiques** : Surveillance de tension pour le carburant numérique.
-- **Inversion des Polarités** : Réglage indépendant pour capteurs et relais.
+### Phidget — Configuration Principale (Main Configuration) {: #phidget-main-config }
 
-!!! warning "Pilotes Phidget22 Indispensables"
-    Nécessite l'installation préalable des bibliothèques **Phidget22** officielles sur votre ordinateur.
+- **Périphérique (Device)** : Sélection du module Phidget détecté par nom, numéro de série et port de hub VINT (avec voyant de connexion).
+- **Comportement Stand sur Broche de Tour** : Paramètre de ravitaillement via le capteur de tour (`None`, `Pit In`, `Pit Out`, `Pit In/Out`) lorsque des entrées numériques existent.
+- **Capteurs Normalement Fermés** : Inverse la logique des entrées numériques optiques/IR.
+- **Relais Normalement Fermés** : Inverse la polarité des sorties numériques et relais.
+- **LEDs Analogiques Actives Basses** : Commande les LEDs analogiques à anode commune à l'état BAS (`0V`).
+
+### Phidget — Entrées, Sorties Numériques & Capteurs Analogiques
+
+- **Canaux Numériques & Analogiques** : Affectation des entrées opto-isolées (tours, chaos, secteurs), des relais/sirènes et des capteurs de tension analogiques.
 
 ---
 
 ### 4. Interface BART (Chronomètre Bluetooth Policar) {: #bart-interface }
 
-Liaison sans fil avec les ponts de détection et transpondeurs Policar BART Bluetooth Low Energy (BLE).
+Liaison sans fil Bluetooth Low Energy (BLE) avec les ponts de chronométrage Policar BART.
 
-- **Recherche BLE Sans Fil** : Détection automatique des boîtiers Bluetooth sans configuration de port COM.
-- **Canaux Matériels (jusqu'à 32)** : Attribution directe aux voies et aux stands.
-- **Filtre de Temps de Tour Minimal (ms)** : Seuil matériel éliminant les déclenchements parasites.
-- **Indicateur d'Activité en Direct** : Confirmation visuelle instantanée lors de chaque passage.
+### BART — Configuration Principale (Main Configuration) {: #bart-main-config }
+
+- **Nom du Périphérique (Device Name)** : Sélection de votre boîtier BART BLE détecté à proximité sans port COM (avec voyant d'état).
+- **Temps de Tour Minimal (Min Lap Time ms)** : Seuil matériel remonté par l'unité pour ignorer les impulsions parasites.
+- **Comportement Stand sur Broche de Tour** : Définit si le passage BART déclenche le ravitaillement (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
+
+### BART — Canaux de Capteurs
+
+- **Jusqu'à 32 Canaux** : Associe chaque canal du pont BART aux voies et aux stands avec indicateur vert en direct.
 
 ---
 
 ### 5. Interface DS {: #ds-interface }
 
-L'interface **DS** assure l'intégration native des boîtiers de chronométrage commerciaux DS (DS-030, DS-200, DS-200B, DS-300 et DS-300RC) connectés via un port série COM ou un adaptateur USB-série.
+Intégration native des boîtiers de chronométrage DS (`DS-030`, `DS-200`, `DS-200B`, `DS-300` et `DS-300RC`) via port série COM.
 
-- **Modèles Pris en Charge** : Défini par défaut sur **DS-300**.
-  - **DS-030** : Communique à 4800 bauds à l'aide d'événements de commande compacts sur 1 octet et de paquets de temps sur 3 octets.
-  - **DS-200** : Communique à 4800 bauds via des paquets de télémétrie de 21 octets avec réattribution matérielle des voies.
-  - **DS-200B** : Communique à 57600 bauds via des paquets de télémétrie de 21 octets.
-  - **DS-300** : Communique à 57600 bauds avec déduplication des rafales triples de paquets.
-  - **DS-300RC** : Communique à 57600 bauds avec filtrage de paquets.
-- **Gestion de Course Contrôlée par le Matériel** : Contrairement aux interfaces pilotées par le logiciel, les boîtiers DS contrôlent le départ, la pause et la réinitialisation des manches directement depuis leurs boutons physiques. Lorsqu'une interface DS est active sur une piste, Race Coordinator AI verrouille les commandes manuelles de démarrage, pause et reprise et applique fidèlement les transitions d'état du boîtier DS.
-- **Indicateurs de Voie en Direct** : Une grille de capteurs à 8 voies offre une vérification en temps réel de l'activité des voies. Lorsqu'une voiture passe un détecteur sur une voie, le voyant d'état correspondant s'allume en vert fixe pendant 1 seconde avant de redevenir gris.
-- **Reconnexion Automatique lors du Changement de Vitesse** : La vitesse en bauds est gérée automatiquement pour le modèle DS sélectionné. Le passage entre les modèles à 4800 bauds (DS-030, DS-200) et les modèles à 57600 bauds (DS-200B, DS-300, DS-300RC) ferme et rouvre automatiquement la connexion série à la bonne vitesse.
+### DS — Configuration Principale (Main Configuration) {: #ds-main-config }
 
-#### Configuration de Course Recommandée avec le Matériel DS
-Étant donné que les boîtiers de chronométrage DS fonctionnent comme des directeurs de course autonomes dotés de leurs propres compteurs à rebours physiques, feux de départ et avertisseurs sonores de fin de manche, la configuration recommandée dans Race Coordinator AI est :
+- **Port COM** : Port série relié à la console DS avec indicateur de connexion.
+- **Type de Modèle DS** : Choix entre `DS-030` (`4800` bauds), `DS-200` (`4800` bauds), `DS-200B` (`57600` bauds), `DS-300` (par défaut, `57600` bauds) et `DS-300RC` (`57600` bauds) avec reconnexion automatique.
+- **Contrôle Matériel Prioritaire** : Les boîtiers DS pilotent départ, pause, réinitialisation et fin de manche depuis leurs boutons physiques et verrouillent les commandes logicielles manuelles.
 
-1. **Durée de Manche Infinie (Infinite Time)** : Dans l'Éditeur de Course, sous **Méthode de Fin**, configurez la manche en mode **Au Temps** avec un **Temps Infini** (ou sans limite de temps / durée 0). Cela évite que l'horloge logicielle de Race Coordinator AI n'arrête prématurément la manche, permettant au signal de fin de manche du boîtier DS (`END_HEAT`) de clôturer la manche de manière souveraine.
-2. **Progression de Manche par le Matériel** : Lorsque le boîtier DS termine une manche et émet le signal de fin de manche, Race Coordinator AI bascule vers l'état manche terminée. Une pression sur le bouton physique **START** de la console DS déclenche ensuite le passage à la manche suivante de la rotation.
-3. **Pauses et Interruptions par le Matériel** : Une pression sur le bouton physique **STOP** du boîtier DS met immédiatement la course en pause dans Race Coordinator AI. Une pression sur le bouton physique **RESET** réinitialise la manche actuelle ou annule une séquence de départ en cours.
+### DS — État des Voies & Configuration de Course Recommandée
+
+- **Grille à 8 Voies** : Le voyant correspondant s'allume 1 seconde en vert à chaque passage.
+- **Temps Infini** : Configurez la manche **Au Temps** avec durée `0` (**Infini**) pour que le signal `END_HEAT` du boîtier DS termine la manche, puis utilisez **START**, **STOP** et **RESET** sur la console DS.
 
 ---
 

@@ -154,7 +154,7 @@ export class RacedayRaceStatusHelper {
    * File → Race Again restarts the same race, so it is only available once the
    * race is over. In an event it restarts the whole event, so it is only
    * available once the last race of the event is over.
-   * https://github.com/daufderheide/racecoordinator_ai/issues/679
+   * https://github.com/daufderheide/racecoordinator2/issues/679
    */
   static isRaceAgainDisabled(host: any): boolean {
     if (host.authService.currentRole === Role.VIEWER) {

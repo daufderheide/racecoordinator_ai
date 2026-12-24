@@ -31,6 +31,7 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
     sectionId: "general-section",
     labelKey: "RE_DRIFT_TIME",
     hintKey: "RE_GRP_LAP_FILTERS",
+    extraKeywords: "drift lap, drift laps, coasting",
   },
   {
     id: "auto-yellow-on-min-lap-time-input",
@@ -59,6 +60,7 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
     labelKey: "RE_ADJUST_DRIFT_LAPS",
     hintKey: "RE_GRP_OPTIONS",
     keywordKeys: ["RE_HINT_DRIFT_LAPS"],
+    extraKeywords: "drift lap records, exclude drift laps",
   },
 
   // Heats
@@ -121,6 +123,7 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
     sectionId: "heats-section",
     labelKey: "RE_AUTO_START_WARMUP_TIME",
     hintKey: "RE_GRP_AUTO",
+    extraKeywords: "warmup time, warmup times, auto start warmup",
   },
   {
     id: "auto-advance-time-input",
@@ -133,6 +136,7 @@ const RACE_OPTION_DEFS: EditorOptionDef[] = [
     sectionId: "heats-section",
     labelKey: "RE_AUTO_ADVANCE_COOLDOWN_TIME",
     hintKey: "RE_GRP_AUTO",
+    extraKeywords: "cooldown time, cooldown times, auto advance cooldown",
   },
   {
     id: "allow-warmup-lap-counting-input",

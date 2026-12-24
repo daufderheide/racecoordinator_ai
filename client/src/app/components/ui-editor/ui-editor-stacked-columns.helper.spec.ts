@@ -23,7 +23,7 @@ describe("StackedColumnsController", () => {
     mockComp = {
       editingSettings: mockSettings,
       activeGridSession: null,
-      activeCustomUi: createMockUi("default_ui_layout_rc_ai"),
+      activeCustomUi: createMockUi("default_ui_layout_rc2"),
       availableColumns: [
         { key: "driver.name", label: "Driver Name" },
         { key: "lapCount", label: "Lap Count" },
@@ -162,7 +162,7 @@ describe("StackedColumnsController", () => {
 
   it("should confirm repair, merge insets, remove duplicates and show success modal", () => {
     const layout = createStackedLayout();
-    const ui = createMockUi("default_ui_layout_rc_ai", JSON.stringify(layout));
+    const ui = createMockUi("default_ui_layout_rc2", JSON.stringify(layout));
     mockComp.activeCustomUi = ui;
 
     controller.openReviewStackedColumnsModal(ui);
@@ -184,7 +184,7 @@ describe("StackedColumnsController", () => {
   it("should handle import prompt when imported layout has stacked columns", () => {
     const layout = createStackedLayout();
     const rawJson = JSON.stringify({ layout });
-    const ui = createMockUi("default_ui_layout_rc_ai");
+    const ui = createMockUi("default_ui_layout_rc2");
     const onSuccess = jasmine.createSpy("onSuccess");
 
     const intercepted = controller.promptRepairImportedLayout(
@@ -208,7 +208,7 @@ describe("StackedColumnsController", () => {
   it("should allow importing as-is when repair is cancelled with importAsIs", () => {
     const layout = createStackedLayout();
     const rawJson = JSON.stringify({ layout });
-    const ui = createMockUi("default_ui_layout_rc_ai");
+    const ui = createMockUi("default_ui_layout_rc2");
     const onSuccess = jasmine.createSpy("onSuccess");
 
     controller.promptRepairImportedLayout(rawJson, ui, onSuccess);

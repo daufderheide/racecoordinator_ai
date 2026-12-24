@@ -5,7 +5,7 @@
 
 ## Systèmes de pointage
 
-Race Coordinator AI propose des règles de score flexibles pour les courses sprint, les manches au temps et les courses au segment :
+Race Coordinator 2 propose des règles de score flexibles pour les courses sprint, les manches au temps et les courses au segment :
 
 - **Méthodes de classement de manche** : Classement par **Plus de tours**, **Meilleur tour** ou **Temps total le plus rapide** avec bris d'égalité configurables.
 - **Méthodes de fin** : Fin de manche par **Nombre de tours** (distance fixe) ou **Temps de compte à rebours** (durée fixe).

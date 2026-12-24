@@ -1,6 +1,6 @@
 # Gerenciador de Bancos de Dados
 
-O **Gerenciador de Bancos de Dados** permite organizar, fazer backup, restaurar e alternar entre bancos de dados SQLite isolados no Race Coordinator. Cada banco de dados mantém uma coleção autônoma de pilotos, equipes, pistas, corridas, eventos, temporadas, layouts de interface e recursos multimídia.
+O **Gerenciador de Bancos de Dados** permite organizar, fazer backup, restaurar e alternar entre bancos de dados SQLite isolados no Race Coordinator 2. Cada banco de dados mantém uma coleção autônoma de pilotos, equipes, pistas, corridas, eventos, temporadas, layouts de interface e recursos multimídia.
 
 ---
 
@@ -38,7 +38,7 @@ Quando um banco de dados é selecionado na lista, os cartões **Conteúdo** e **
 
 ## Alternando entre Bancos de Dados {: #switching-databases }
 
-O Race Coordinator opera com apenas um banco de dados ativo por vez. O status do banco selecionado é exibido no cartão **Estado**:
+O Race Coordinator 2 opera com apenas um banco de dados ativo por vez. O status do banco selecionado é exibido no cartão **Estado**:
 
 - <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Ativo**: O banco de dados utilizado atualmente pelo sistema para cronometragem em tempo real, corridas e armazenamento.
 - <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Usar Banco de Dados**: Aparece para um banco de dados que não está ativo no momento.
@@ -60,7 +60,7 @@ Para criar um novo banco de dados:
 
 1. Clique no botão **Adicionar** (<span class="material-icons" style="vertical-align: middle;">add</span>) na barra de ferramentas superior.
 2. Insira um nome exclusivo para o novo banco de dados na janela modal.
-3. Clique em **OK**. O Race Coordinator criará um banco SQLite limpo inicializado com o esquema padrão e recursos básicos.
+3. Clique em **OK**. O Race Coordinator 2 criará um banco SQLite limpo inicializado com o esquema padrão e recursos básicos.
 
 ---
 
@@ -88,13 +88,15 @@ Para excluir permanentemente um banco de dados:
 
 ---
 
-## Redefinição de Fábrica {: #factory-reset }
+## Redefinição de Fábrica e Recuperação de Corridas Padrão {: #factory-reset }
 
-A ação **Redefinir** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) apaga todos os dados personalizados do banco ativo e restaura os padrões de fábrica:
+Se você excluiu as corridas padrão de fábrica (*Lap Based*, *Fuel Race*, *Practice*), pistas ou pilotos iniciais, pode recuperá-los no **Gerenciador de Bancos de Dados** (`Gerenciar → Bancos de dados`):
 
-1. Selecione o banco ativo e clique no botão **Redefinir** na barra de ferramentas.
-2. Leia com atenção as mensagens de aviso e aprove a redefinição.
-3. Todos os pilotos, pistas, corridas e recursos personalizados serão substituídos pelos valores padrão de fábrica.
+1. **Redefinir o banco ativo**: Selecione o banco ativo, clique no botão **Redefinir** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) na barra de ferramentas e aprove os avisos. Todos os pilotos, pistas, corridas e recursos personalizados serão substituídos pelos padrões de fábrica (exporte um backup `.zip` antes, se desejar).
+2. **Criar um novo banco sem apagar seus dados atuais**: Clique em **Adicionar** (`+`) no Gerenciador de Bancos de Dados para criar um banco separado já inicializado com todas as corridas e padrões de fábrica.
+
+> [!TIP]
+> Se você excluiu apenas um **layout de tela** padrão (em vez de uma corrida), abra o **Editor de Layouts** (`Gerenciar → Layouts`) e clique em **Adicionar Layout** (`+` / Criar novo layout) para recriá-lo a partir dos modelos sem redefinir o banco de dados.
 
 ---
 
@@ -106,7 +108,7 @@ Para criar um arquivo portátil de backup de um banco de dados:
 
 1. Selecione o banco que deseja exportar.
 2. Clique no botão **Exportar** (<span class="material-icons" style="vertical-align: middle;">file_download</span>) na barra de ferramentas.
-3. O Race Coordinator gerará um arquivo `.zip` com registro de data e hora contendo o arquivo SQLite e todos os recursos binários armazenados.
+3. O Race Coordinator 2 gerará um arquivo `.zip` com registro de data e hora contendo o arquivo SQLite e todos os recursos binários armazenados.
 
 ### Importação (Restauração)
 
@@ -115,4 +117,4 @@ Para importar um arquivo de banco de dados exportado anteriormente:
 1. Clique no botão **Importar** (<span class="material-icons" style="vertical-align: middle;">file_upload</span>) na barra de ferramentas.
 2. Selecione um arquivo `.zip` no seu computador.
 3. Insira um nome exclusivo para o banco importado.
-4. O Race Coordinator descompactará e registrará o banco de dados na sua instalação local.
+4. O Race Coordinator 2 descompactará e registrará o banco de dados na sua instalação local.

@@ -968,7 +968,7 @@ app-default-raceday.driver-station-host {
   background: transparent;
 }
 
-/* The driver station in the RC AI look: deep navy behind the panels. */
+/* The driver station in the RC2 look: deep navy behind the panels. */
 app-default-raceday.driver-station-host:not(.has-custom-bg) {
   background: radial-gradient(
     120% 80% at 50% 0%,

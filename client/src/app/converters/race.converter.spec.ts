@@ -411,14 +411,14 @@ describe("RaceConverter", () => {
       model: { entityId: "r16" },
       name: "Themed Race",
       track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
-      layoutId: "practice_ui_layout_rc_ai",
+      layoutId: "practice_ui_layout_rc2",
       slots: { "flag.racing": "custom_flag" },
       audioSlots: {
         "audio.heat_over": { type: "tts", text: "Done" },
       },
     };
     const result = RaceConverter.fromProto(mockProto);
-    expect(result.layout_id).toBe("practice_ui_layout_rc_ai");
+    expect(result.layout_id).toBe("practice_ui_layout_rc2");
     expect(result.slots?.["flag.racing"]).toBe("custom_flag");
     expect(result.audio_slots?.["audio.heat_over"]).toEqual({
       type: "tts",

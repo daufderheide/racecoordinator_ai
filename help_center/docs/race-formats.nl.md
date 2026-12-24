@@ -5,7 +5,7 @@
 
 ## Scoringssystemen
 
-Race Coordinator AI biedt flexibele scoringsregels voor sprintraces, tijdheats en segmentraces:
+Race Coordinator 2 biedt flexibele scoringsregels voor sprintraces, tijdheats en segmentraces:
 
 - **Rangschikkingsmethoden heats**: Rangschik coureurs op **Meeste ronden**, **Snelste ronde** of **Snelste totale tijd** met aanpasbare tiebreakers.
 - **Finishmethoden**: Einde van een heat op basis van **Rondenaantal** (vaste afstand) of **Afteltijd** (vaste duur).

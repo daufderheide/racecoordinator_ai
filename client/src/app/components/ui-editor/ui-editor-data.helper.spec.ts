@@ -22,16 +22,16 @@ describe("ui-editor-data.helper", () => {
     ensureDefaultCustomUis(uis, settings);
     expect(uis.length).toBe(10);
     for (const id of [
-      "default_ui_layout_rc_ai",
-      "practice_ui_layout_rc_ai",
-      "default_fuel_ui_layout_rc_ai",
-      "driver_station_ui_layout_rc_ai",
-      "heat_results_ui_layout_rc_ai",
-      "race_results_ui_layout_rc_ai",
-      "season_results_ui_layout_rc_ai",
-      "prediction_results_ui_layout_rc_ai",
-      "elo_rankings_ui_layout_rc_ai",
-      "driver_results_ui_layout_rc_ai",
+      "default_ui_layout_rc2",
+      "practice_ui_layout_rc2",
+      "default_fuel_ui_layout_rc2",
+      "driver_station_ui_layout_rc2",
+      "heat_results_ui_layout_rc2",
+      "race_results_ui_layout_rc2",
+      "season_results_ui_layout_rc2",
+      "prediction_results_ui_layout_rc2",
+      "elo_rankings_ui_layout_rc2",
+      "driver_results_ui_layout_rc2",
     ]) {
       expect(uis.some((u) => u.entity_id === id)).toBeTrue();
     }
@@ -40,36 +40,36 @@ describe("ui-editor-data.helper", () => {
   it("should normalize loaded custom UIs without adding missing defaults", () => {
     const uis: CustomUI[] = [
       {
-        entity_id: "default_ui_layout_rc_ai",
+        entity_id: "default_ui_layout_rc2",
         name: "Default UI Layout",
         is_default: true,
       },
     ];
     normalizeLoadedCustomUis(uis);
     expect(uis.length).toBe(1);
-    expect(uis[0].name).toBe("RC AI");
+    expect(uis[0].name).toBe("Race Day (RC2)");
     expect(
-      uis.some((u) => u.entity_id === "practice_ui_layout_rc_ai"),
+      uis.some((u) => u.entity_id === "practice_ui_layout_rc2"),
     ).toBeFalse();
     expect(
-      uis.some((u) => u.entity_id === "default_fuel_ui_layout_rc_ai"),
+      uis.some((u) => u.entity_id === "default_fuel_ui_layout_rc2"),
     ).toBeFalse();
   });
 
   it("should rename legacy default custom UI names to canonical names and preserve custom UIs", () => {
     const uis: CustomUI[] = [
       {
-        entity_id: "default_ui_layout_rc_ai",
+        entity_id: "default_ui_layout_rc2",
         name: "Default UI Layout",
         is_default: true,
       },
       {
-        entity_id: "practice_ui_layout_rc_ai",
+        entity_id: "practice_ui_layout_rc2",
         name: "Practice UI Layout",
         is_default: true,
       },
       {
-        entity_id: "default_fuel_ui_layout_rc_ai",
+        entity_id: "default_fuel_ui_layout_rc2",
         name: "Fuel UI",
         is_default: true,
       },
@@ -82,15 +82,15 @@ describe("ui-editor-data.helper", () => {
     const settings = new Settings();
 
     ensureDefaultCustomUis(uis, settings);
+    expect(uis.find((u) => u.entity_id === "default_ui_layout_rc2")?.name).toBe(
+      "Race Day (RC2)",
+    );
     expect(
-      uis.find((u) => u.entity_id === "default_ui_layout_rc_ai")?.name,
-    ).toBe("RC AI");
+      uis.find((u) => u.entity_id === "practice_ui_layout_rc2")?.name,
+    ).toBe("Practice (RC2)");
     expect(
-      uis.find((u) => u.entity_id === "practice_ui_layout_rc_ai")?.name,
-    ).toBe("RC AI (Practice)");
-    expect(
-      uis.find((u) => u.entity_id === "default_fuel_ui_layout_rc_ai")?.name,
-    ).toBe("RC AI (Fuel)");
+      uis.find((u) => u.entity_id === "default_fuel_ui_layout_rc2")?.name,
+    ).toBe("Fuel (RC2)");
     expect(uis.find((u) => u.entity_id === "custom_ui_1")?.name).toBe(
       "My Custom Layout",
     );
@@ -99,8 +99,8 @@ describe("ui-editor-data.helper", () => {
   it("keeps lane colours off on the built-in driver station in ensureDefaultCustomUis and normalizeLoadedCustomUis", () => {
     const uis: CustomUI[] = [
       {
-        entity_id: "driver_station_ui_layout_rc_ai",
-        name: "RC AI (Driver Station)",
+        entity_id: "driver_station_ui_layout_rc2",
+        name: "Driver Station (RC2)",
         is_default: true,
         layoutJson: JSON.stringify({
           widgets: [
@@ -130,7 +130,7 @@ describe("ui-editor-data.helper", () => {
 
     ensureDefaultCustomUis(uis, new Settings());
     const dsUi = uis.find(
-      (u) => u.entity_id === "driver_station_ui_layout_rc_ai",
+      (u) => u.entity_id === "driver_station_ui_layout_rc2",
     );
     expect(dsUi?.layoutJson).toContain('"useLaneColors":false');
     expect(dsUi?.layoutJson).not.toContain('"useLaneColors":true');
@@ -148,10 +148,10 @@ describe("ui-editor-data.helper", () => {
 
     ensureDefaultCustomUis(uis, settings);
     const fuelUi = uis.find(
-      (u) => u.entity_id === "default_fuel_ui_layout_rc_ai",
+      (u) => u.entity_id === "default_fuel_ui_layout_rc2",
     );
     expect(fuelUi).toBeDefined();
-    expect(fuelUi?.name).toBe("RC AI (Fuel)");
+    expect(fuelUi?.name).toBe("Fuel (RC2)");
     expect(uis.some((u) => u.entity_id === "2")).toBeFalse();
   });
 
@@ -174,10 +174,10 @@ describe("ui-editor-data.helper", () => {
 
     // Default fuel UI should be created independently
     const fuelUi = uis.find(
-      (u) => u.entity_id === "default_fuel_ui_layout_rc_ai",
+      (u) => u.entity_id === "default_fuel_ui_layout_rc2",
     );
     expect(fuelUi).toBeDefined();
-    expect(fuelUi?.name).toBe("RC AI (Fuel)");
+    expect(fuelUi?.name).toBe("Fuel (RC2)");
   });
 
   it("should process loaded editor data and ensure default custom UIs", () => {
@@ -213,8 +213,8 @@ describe("ui-editor-data.helper", () => {
       tracks: [],
       customUIs: [
         {
-          entity_id: "default_ui_layout_rc_ai",
-          name: "RC AI",
+          entity_id: "default_ui_layout_rc2",
+          name: "Race Day (RC2)",
           is_default: true,
         },
       ],
@@ -223,7 +223,7 @@ describe("ui-editor-data.helper", () => {
     const result = processLoadedEditorData(rawData as any, currentSettings);
     expect(result.initialState.customUIs?.length).toBe(1);
     expect(result.initialState.customUIs?.[0].entity_id).toBe(
-      "default_ui_layout_rc_ai",
+      "default_ui_layout_rc2",
     );
   });
 

@@ -1,10 +1,10 @@
 # Custom Raceday
 
-Race Coordinator AI (RC AI) allows you to completely customize the raceday experience, including overriding the default raceday pages to suit your needs.
+Race Coordinator 2 (RC2) allows you to completely customize the raceday experience, including overriding the default raceday pages to suit your needs.
 
 ## Overriding Raceday Pages
 
-RC AI provides several built-in pages that govern the raceday workflow, such as the main raceday page, leaderboard, and heat results. You can override these pages to display your own custom UI.
+RC2 provides several built-in pages that govern the raceday workflow, such as the main raceday page, leaderboard, and heat results. You can override these pages to display your own custom UI.
 
 ### Using the UI Editor
 
@@ -17,4 +17,4 @@ The [UI Editor](ui-editor.md) is the primary tool for creating and modifying cus
 
 ## Configuring Custom Pages
 
-Once you have created your custom pages, you can configure RC AI to use them during a race event. This involves mapping your custom UI to the appropriate race states and events within the race configuration.
+Once you have created your custom pages, you can configure RC2 to use them during a race event. This involves mapping your custom UI to the appropriate race states and events within the race configuration.

@@ -1,4 +1,4 @@
-# Race Coordinator AI - Driver Import Test Samples
+# Race Coordinator 2 - Driver Import Test Samples
 
 This directory contains test files designed to test and verify the driver import engine across formats (`.csv`, `.xlsx`, `.json`, `.zip`), directives, collision resolution strategies, and automatic media asset importing.
 
@@ -8,11 +8,11 @@ This directory contains test files designed to test and verify the driver import
 
 | File | Format | Primary Test Focus | Expected Result |
 | :--- | :--- | :--- | :--- |
-| [`01_basic_drivers.csv`](file:///Users/dave/dev/racecoordinator_ai/sample_imports/01_basic_drivers.csv) | CSV | `# default-audio: none` directive, TTS variable interpolation (`${nickname}`), omitted nickname fallback | **5 Valid**, 0 Conflicts, 0 Errors |
-| [`02_conflict_resolution.csv`](file:///Users/dave/dev/racecoordinator_ai/sample_imports/02_conflict_resolution.csv) | CSV | Existing database driver collisions, in-file duplicate detection, missing name error handling | **2 Valid**, **3 Conflicts**, **1 Error** |
-| [`03_full_configuration.json`](file:///Users/dave/dev/racecoordinator_ai/sample_imports/03_full_configuration.json) | JSON | Structured audio objects (`type: tts`), per-driver `defaultAudio` overrides, default helmet paths | **3 Valid**, 0 Conflicts, 0 Errors |
-| [`04_drivers_spreadsheet.xlsx`](file:///Users/dave/dev/racecoordinator_ai/sample_imports/04_drivers_spreadsheet.xlsx) | Excel (`.xlsx`) | Binary spreadsheet parsing, styled header row, mixed audio presets & TTS callouts | **5 Valid**, 0 Conflicts, 0 Errors |
-| [`05_media_bundle.zip`](file:///Users/dave/dev/racecoordinator_ai/sample_imports/05_media_bundle.zip) | ZIP Archive | Automatic extraction of `drivers.csv` + bundled media assets (`.png` avatars and `.wav` sounds) | **2 Valid**, **4 Assets Auto-Imported** |
+| [`01_basic_drivers.csv`](./01_basic_drivers.csv) | CSV | `# default-audio: none` directive, TTS variable interpolation (`${nickname}`), omitted nickname fallback | **5 Valid**, 0 Conflicts, 0 Errors |
+| [`02_conflict_resolution.csv`](./02_conflict_resolution.csv) | CSV | Existing database driver collisions, in-file duplicate detection, missing name error handling | **2 Valid**, **3 Conflicts**, **1 Error** |
+| [`03_full_configuration.json`](./03_full_configuration.json) | JSON | Structured audio objects (`type: tts`), per-driver `defaultAudio` overrides, default helmet paths | **3 Valid**, 0 Conflicts, 0 Errors |
+| [`04_drivers_spreadsheet.xlsx`](./04_drivers_spreadsheet.xlsx) | Excel (`.xlsx`) | Binary spreadsheet parsing, styled header row, mixed audio presets & TTS callouts | **5 Valid**, 0 Conflicts, 0 Errors |
+| [`05_media_bundle.zip`](./05_media_bundle.zip) | ZIP Archive | Automatic extraction of `drivers.csv` + bundled media assets (`.png` avatars and `.wav` sounds) | **2 Valid**, **4 Assets Auto-Imported** |
 
 ---
 
@@ -62,7 +62,7 @@ Contains `drivers.csv` together with 4 companion binary assets:
 
 ## How to Test in the Web UI
 
-1. Open the Race Coordinator AI client in your browser (e.g. `http://localhost:4200`).
+1. Open the Race Coordinator 2 client in your browser (e.g. `http://localhost:4200`).
 2. Navigate to the **Drivers** editor page from the sidebar menu.
 3. In the top action bar, click the **Import** button (or press `Alt+I`).
 4. Drag and drop any of the sample files above directly into the dashed dropzone, or click **Choose File** to browse.

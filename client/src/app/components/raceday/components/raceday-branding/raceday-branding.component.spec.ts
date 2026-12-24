@@ -35,7 +35,7 @@ describe("RacedayBrandingComponent", () => {
   });
 
   it("should display branding text and tagline via harness", async () => {
-    expect(await harness.getLogoText()).toContain("Race Coordinator AI");
+    expect(await harness.getLogoText()).toContain("Race Coordinator 2");
     expect(await harness.getTagline()).toBe("RD_TAGLINE"); // key returned by mockTranslationService
   });
 });

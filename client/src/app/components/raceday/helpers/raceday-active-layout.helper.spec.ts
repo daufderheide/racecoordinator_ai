@@ -190,10 +190,10 @@ describe("RacedayActiveLayoutHelper", () => {
     expect(second?.widgets?.[0]?.id).toBe("v2-w");
   });
 
-  it("uses driver_station_ui_layout_rc_ai for driver station when active theme uses a desktop UI layout", () => {
+  it("uses driver_station_ui_layout_rc2 for driver station when active theme uses a desktop UI layout", () => {
     const desktopUi: CustomUI = {
-      entity_id: "default_ui_layout_rc_ai",
-      name: "RC AI",
+      entity_id: "default_ui_layout_rc2",
+      name: "Race Day (RC2)",
       is_default: true,
       layoutJson: JSON.stringify({
         baseWidth: 1920,
@@ -211,7 +211,7 @@ describe("RacedayActiveLayoutHelper", () => {
       }),
     };
     const driverStationUi: CustomUI = {
-      entity_id: "driver_station_ui_layout_rc_ai",
+      entity_id: "driver_station_ui_layout_rc2",
       name: "Driver Station",
       is_default: true,
       layoutJson: JSON.stringify({
@@ -232,11 +232,11 @@ describe("RacedayActiveLayoutHelper", () => {
     const host = createHost({
       isDriverStation: true,
       race: {
-        layout_id: "default_ui_layout_rc_ai",
+        layout_id: "default_ui_layout_rc2",
       },
       customUiService: {
         getCustomUI: (id: string) =>
-          id === "driver_station_ui_layout_rc_ai" ? driverStationUi : desktopUi,
+          id === "driver_station_ui_layout_rc2" ? driverStationUi : desktopUi,
       },
     });
 
@@ -246,7 +246,7 @@ describe("RacedayActiveLayoutHelper", () => {
 
   it("resolves built-in windowRole layout and explicit layoutId from CustomUiService", () => {
     const heatUi: CustomUI = {
-      entity_id: "heat_results_ui_layout_rc_ai",
+      entity_id: "heat_results_ui_layout_rc2",
       name: "Heat Results",
       is_default: true,
       layoutJson: JSON.stringify({
@@ -286,11 +286,11 @@ describe("RacedayActiveLayoutHelper", () => {
     const host = createHost({
       activeWindowRole: "heat-results",
       race: {
-        layout_id: "default_ui_layout_rc_ai",
+        layout_id: "default_ui_layout_rc2",
       },
       customUiService: {
         getCustomUI: (id: string) =>
-          id === "heat_results_ui_layout_rc_ai"
+          id === "heat_results_ui_layout_rc2"
             ? heatUi
             : id === "custom_layout_2"
               ? explicitUi
@@ -302,7 +302,7 @@ describe("RacedayActiveLayoutHelper", () => {
     expect(roleLayout?.widgets?.[0]?.id).toBe("hr-w");
     expect(
       RacedayActiveLayoutHelper.resolveEffectiveCustomUi(host)?.entity_id,
-    ).toBe("heat_results_ui_layout_rc_ai");
+    ).toBe("heat_results_ui_layout_rc2");
 
     host.route = { snapshot: { queryParams: { layoutId: "custom_layout_2" } } };
     const explicitLayout =
@@ -313,7 +313,7 @@ describe("RacedayActiveLayoutHelper", () => {
   it("merges race and layout driver audio overrides with layout winning per key", () => {
     const host = createHost({
       race: {
-        layout_id: "default_ui_layout_rc_ai",
+        layout_id: "default_ui_layout_rc2",
         driver_audio_overrides: {
           lapAudio: { type: "tts", url: "", text: "Race lap" },
           bestLapAudio: { type: "preset", url: "race_best.wav", text: "" },
@@ -321,7 +321,7 @@ describe("RacedayActiveLayoutHelper", () => {
       },
       customUiService: {
         getCustomUI: () => ({
-          entity_id: "default_ui_layout_rc_ai",
+          entity_id: "default_ui_layout_rc2",
           name: "Default",
           is_default: true,
           driver_audio_overrides: {
@@ -346,7 +346,7 @@ describe("RacedayActiveLayoutHelper", () => {
       customUiService: {
         isInitialized: () => initialized,
         getCustomUI: (id: string) =>
-          id === "elo_rankings_ui_layout_rc_ai" ? eloUi : undefined,
+          id === "elo_rankings_ui_layout_rc2" ? eloUi : undefined,
       },
     });
 
@@ -388,7 +388,7 @@ describe("RacedayActiveLayoutHelper", () => {
     // Once CustomUiService finishes initializing, the target layout resolves cleanly
     initialized = true;
     eloUi = {
-      entity_id: "elo_rankings_ui_layout_rc_ai",
+      entity_id: "elo_rankings_ui_layout_rc2",
       name: "ELO Rankings",
       is_default: true,
       layoutJson: JSON.stringify({

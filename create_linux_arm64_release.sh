@@ -2,10 +2,10 @@
 set -e
 
 RELEASE_BUILD_DIR="target_release"
-DIST_DIR="release/RaceCoordinator_Linux_ARM64"
-TARBALL="release/RaceCoordinatorAI-Linux-ARM64.tar.gz"
+DIST_DIR="release/RaceCoordinator2_Linux_ARM64"
+TARBALL="release/RaceCoordinator2-Linux-ARM64.tar.gz"
 
-echo "Building Race Coordinator AI for Linux ARM64 (Raspberry Pi & Arduino UNO Q)..."
+echo "Building Race Coordinator 2 for Linux ARM64 (Raspberry Pi & Arduino UNO Q)..."
 
 # 0. Check for from-artifacts flag
 FROM_ARTIFACTS=false
@@ -86,7 +86,7 @@ fi
 # 4. Create Kiosk Launcher Script
 cat << 'EOF' > "$DIST_DIR/scripts/start_kiosk.sh"
 #!/bin/bash
-# Wait for Race Coordinator AI backend server to start
+# Wait for Race Coordinator 2 backend server to start
 until curl -s http://localhost:7070 >/dev/null 2>&1; do
   sleep 1
 done
@@ -119,11 +119,11 @@ BROWSER_BIN=$(command -v chromium || command -v chromium-browser || echo "chromi
   http://localhost:7070 &
 BROWSER_PID=$!
 
-# Ensure Race Coordinator AI gains and retains window focus over desktop autostart apps (such as Arduino App Lab)
+# Ensure Race Coordinator 2 gains and retains window focus over desktop autostart apps (such as Arduino App Lab)
 for i in {1..12}; do
   sleep 2
   if command -v wmctrl >/dev/null 2>&1; then
-    wmctrl -a "Race Coordinator" 2>/dev/null || wmctrl -a "Chromium" 2>/dev/null || true
+    wmctrl -a "Race Coordinator 2" 2>/dev/null || wmctrl -a "Race Coordinator" 2>/dev/null || wmctrl -a "Chromium" 2>/dev/null || true
   fi
 done
 
@@ -136,10 +136,10 @@ cat << 'EOF' > "$DIST_DIR/scripts/update_app.sh"
 #!/bin/bash
 set -e
 ARCHIVE_PATH="$1"
-TARGET_DIR="/opt/racecoordinatorai"
+TARGET_DIR="/opt/racecoordinator2"
 
 if [ -z "$ARCHIVE_PATH" ] || [ ! -f "$ARCHIVE_PATH" ]; then
-  echo "Usage: update_app.sh /path/to/RaceCoordinatorAI-Linux-ARM64.tar.gz"
+  echo "Usage: update_app.sh /path/to/RaceCoordinator2-Linux-ARM64.tar.gz"
   exit 1
 fi
 
@@ -181,33 +181,47 @@ if [ "$EUID" -eq 0 ]; then
   fi
 fi
 
-echo "Updating Race Coordinator AI..."
+echo "Updating Race Coordinator 2..."
 mkdir -p /tmp/rc_update_extract
 tar -xzf "$ARCHIVE_PATH" -C /tmp/rc_update_extract/
 
 # Copy updated files over installation (handling root directory in archive if present)
-if [ -d "/tmp/rc_update_extract/RaceCoordinator_Linux_ARM64" ]; then
+mkdir -p "$TARGET_DIR"
+if [ -d "/tmp/rc_update_extract/RaceCoordinator2_Linux_ARM64" ]; then
+  cp -rf --remove-destination /tmp/rc_update_extract/RaceCoordinator2_Linux_ARM64/* "$TARGET_DIR/"
+elif [ -d "/tmp/rc_update_extract/RaceCoordinator_Linux_ARM64" ]; then
   cp -rf --remove-destination /tmp/rc_update_extract/RaceCoordinator_Linux_ARM64/* "$TARGET_DIR/"
 else
   cp -rf --remove-destination /tmp/rc_update_extract/* "$TARGET_DIR/"
 fi
 chmod +x "$TARGET_DIR/scripts/"*.sh "$TARGET_DIR/"*.sh 2>/dev/null || true
 rm -rf /tmp/rc_update_extract
-rm -rf "$TARGET_DIR/RaceCoordinator_Linux_ARM64"
+rm -rf "$TARGET_DIR/RaceCoordinator2_Linux_ARM64" "$TARGET_DIR/RaceCoordinator_Linux_ARM64"
+
+# One-way migration from legacy v1 install directory/services if present
+LEGACY_DIR="/opt/racecoordinator""ai"
+LEGACY_SVC="racecoordinator""ai"
+if [ -d "$LEGACY_DIR/app_data" ] && [ ! -d "$TARGET_DIR/app_data" ]; then
+  mv "$LEGACY_DIR/app_data" "$TARGET_DIR/app_data" 2>/dev/null || cp -r "$LEGACY_DIR/app_data" "$TARGET_DIR/app_data" 2>/dev/null || true
+fi
+(sudo systemctl stop "${LEGACY_SVC}-kiosk" "$LEGACY_SVC" || systemctl stop "${LEGACY_SVC}-kiosk" "$LEGACY_SVC") 2>/dev/null || true
+(sudo systemctl disable "${LEGACY_SVC}-kiosk" "$LEGACY_SVC" || systemctl disable "${LEGACY_SVC}-kiosk" "$LEGACY_SVC") 2>/dev/null || true
+rm -f "/etc/systemd/system/${LEGACY_SVC}.service" "/etc/systemd/system/${LEGACY_SVC}-kiosk.service" "/etc/sudoers.d/${LEGACY_SVC}" 2>/dev/null || true
 
 # Update systemd kiosk service if present
 if [ -d "/etc/systemd/system" ] && [ -n "$APP_USER" ] && [ "$APP_USER" != "root" ]; then
   APP_UID=$(id -u "$APP_USER" 2>/dev/null || echo "1000")
   APP_HOME=$(eval echo "~$APP_USER")
-  sed -i "s|^User=.*|User=$APP_USER|" "$TARGET_DIR/systemd/racecoordinatorai-kiosk.service" 2>/dev/null || true
-  sed -i "s|XAUTHORITY=.*|XAUTHORITY=$APP_HOME/.Xauthority|" "$TARGET_DIR/systemd/racecoordinatorai-kiosk.service" 2>/dev/null || true
-  sed -i "s|/run/user/1000|/run/user/$APP_UID|g" "$TARGET_DIR/systemd/racecoordinatorai-kiosk.service" 2>/dev/null || true
-  (cp "$TARGET_DIR/systemd/racecoordinatorai-kiosk.service" /etc/systemd/system/ && systemctl daemon-reload) 2>/dev/null || true
+  sed -i "s|^User=.*|User=$APP_USER|" "$TARGET_DIR/systemd/racecoordinator2.service" 2>/dev/null || true
+  sed -i "s|^User=.*|User=$APP_USER|" "$TARGET_DIR/systemd/racecoordinator2-kiosk.service" 2>/dev/null || true
+  sed -i "s|XAUTHORITY=.*|XAUTHORITY=$APP_HOME/.Xauthority|" "$TARGET_DIR/systemd/racecoordinator2-kiosk.service" 2>/dev/null || true
+  sed -i "s|/run/user/1000|/run/user/$APP_UID|g" "$TARGET_DIR/systemd/racecoordinator2-kiosk.service" 2>/dev/null || true
+  (cp "$TARGET_DIR/systemd/racecoordinator2.service" /etc/systemd/system/ && cp "$TARGET_DIR/systemd/racecoordinator2-kiosk.service" /etc/systemd/system/ && systemctl daemon-reload && systemctl enable racecoordinator2.service racecoordinator2-kiosk.service) 2>/dev/null || true
 fi
 
 # Stop services early so frontend detects update progress immediately
 echo "Stopping services for firmware compilation and update installation..."
-(sudo systemctl stop racecoordinatorai-kiosk racecoordinatorai || systemctl stop racecoordinatorai-kiosk racecoordinatorai) 2>/dev/null || true
+(sudo systemctl stop racecoordinator2-kiosk racecoordinator2 || systemctl stop racecoordinator2-kiosk racecoordinator2) 2>/dev/null || true
 
 # Detect if running on an Arduino Uno Q
 IS_UNO_Q=false
@@ -254,11 +268,11 @@ if [ "$IS_UNO_Q" = "true" ] && command -v arduino-cli >/dev/null 2>&1; then
     PORT="172.17.0.1"
   fi
 
-  if [ -d "$TARGET_DIR/arduino/racecoordinatorai_sketch" ]; then
+  if [ -d "$TARGET_DIR/arduino/racecoordinator2_sketch" ]; then
     echo "Compiling and uploading sketch to $FQBN on $PORT..."
-    if arduino-cli compile --fqbn "$FQBN" "$TARGET_DIR/arduino/racecoordinatorai_sketch"; then
-      arduino-cli upload -p "$PORT" --fqbn "$FQBN" --upload-field password=arduino "$TARGET_DIR/arduino/racecoordinatorai_sketch" 2>/dev/null || \
-      arduino-cli upload -p "$PORT" --fqbn "$FQBN" "$TARGET_DIR/arduino/racecoordinatorai_sketch" || true
+    if arduino-cli compile --fqbn "$FQBN" "$TARGET_DIR/arduino/racecoordinator2_sketch"; then
+      arduino-cli upload -p "$PORT" --fqbn "$FQBN" --upload-field password=arduino "$TARGET_DIR/arduino/racecoordinator2_sketch" 2>/dev/null || \
+      arduino-cli upload -p "$PORT" --fqbn "$FQBN" "$TARGET_DIR/arduino/racecoordinator2_sketch" || true
     fi
   fi
 else
@@ -266,21 +280,21 @@ else
 fi
 
 echo "Starting updated services..."
-(sleep 1 && (sudo systemctl start racecoordinatorai || systemctl start racecoordinatorai) && (sudo systemctl start racecoordinatorai-kiosk || systemctl start racecoordinatorai-kiosk || true)) >/dev/null 2>&1 &
+(sleep 1 && (sudo systemctl start racecoordinator2 || systemctl start racecoordinator2) && (sudo systemctl start racecoordinator2-kiosk || systemctl start racecoordinator2-kiosk || true)) >/dev/null 2>&1 &
 EOF
 chmod +x "$DIST_DIR/scripts/update_app.sh"
 
 # 6. Create Systemd Service Files
-cat << 'EOF' > "$DIST_DIR/systemd/racecoordinatorai.service"
+cat << 'EOF' > "$DIST_DIR/systemd/racecoordinator2.service"
 [Unit]
-Description=Race Coordinator AI Standalone Daemon
+Description=Race Coordinator 2 Standalone Daemon
 After=network.target
 
 [Service]
 Type=simple
 User=arduino
-WorkingDirectory=/opt/racecoordinatorai
-ExecStart=/usr/bin/java -Djava.awt.headless=true -Dserver.port=7070 -jar /opt/racecoordinatorai/RaceCoordinator.jar --headless --daemon
+WorkingDirectory=/opt/racecoordinator2
+ExecStart=/usr/bin/java -Djava.awt.headless=true -Dserver.port=7070 -jar /opt/racecoordinator2/RaceCoordinator.jar --headless --daemon
 Restart=always
 RestartSec=5
 
@@ -288,11 +302,11 @@ RestartSec=5
 WantedBy=multi-user.target
 EOF
 
-cat << 'EOF' > "$DIST_DIR/systemd/racecoordinatorai-kiosk.service"
+cat << 'EOF' > "$DIST_DIR/systemd/racecoordinator2-kiosk.service"
 [Unit]
-Description=Race Coordinator AI Local Kiosk Display
-After=racecoordinatorai.service graphical.target
-Wants=racecoordinatorai.service
+Description=Race Coordinator 2 Local Kiosk Display
+After=racecoordinator2.service graphical.target
+Wants=racecoordinator2.service
 
 [Service]
 Type=simple
@@ -301,7 +315,7 @@ Environment=DISPLAY=:0
 Environment=XAUTHORITY=/home/arduino/.Xauthority
 Environment=XDG_RUNTIME_DIR=/run/user/1000
 Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
-ExecStart=/bin/bash /opt/racecoordinatorai/scripts/start_kiosk.sh
+ExecStart=/bin/bash /opt/racecoordinator2/scripts/start_kiosk.sh
 Restart=always
 RestartSec=3
 
@@ -515,9 +529,9 @@ elif [ "$BOARD_TYPE" = "generic" ]; then
   MCU_ACTION="SKIP (Generic Linux - External USB Arduino used)"
 fi
 
-INSTALL_DIR="/opt/racecoordinatorai"
+INSTALL_DIR="/opt/racecoordinator2"
 echo "=========================================================="
-echo " Race Coordinator AI Installation Configuration"
+echo " Race Coordinator 2 Installation Configuration"
 echo "=========================================================="
 echo " Hardware Platform: $BOARD_TYPE"
 echo "   Resolution:      $BOARD_REASON"
@@ -527,8 +541,8 @@ echo "   Home Directory:  $TARGET_HOME"
 echo "   Account Status:  $USER_STATUS"
 echo " Target Directory:  $INSTALL_DIR"
 echo " MCU Firmware:      $MCU_ACTION"
-echo " Systemd Services:  racecoordinatorai.service, racecoordinatorai-kiosk.service"
-echo " Sudoers Rule:      /etc/sudoers.d/racecoordinatorai (passwordless restart)"
+echo " Systemd Services:  racecoordinator2.service, racecoordinator2-kiosk.service"
+echo " Sudoers Rule:      /etc/sudoers.d/racecoordinator2 (passwordless restart)"
 echo " Web UI Port:       7070"
 echo "=========================================================="
 echo ""
@@ -556,8 +570,18 @@ if [ "$BOARD_TYPE" = "unoq" ] && ! command -v arduino-cli >/dev/null 2>&1; then
   curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | BINDIR=/usr/local/bin sh || true
 fi
 
-# 2. File deployment
+# 2. File deployment & legacy upgrade migration
+LEGACY_DIR="/opt/racecoordinator""ai"
+LEGACY_SVC="racecoordinator""ai"
+systemctl stop "${LEGACY_SVC}-kiosk" "$LEGACY_SVC" 2>/dev/null || true
+systemctl disable "${LEGACY_SVC}-kiosk" "$LEGACY_SVC" 2>/dev/null || true
+rm -f "/etc/systemd/system/${LEGACY_SVC}.service" "/etc/systemd/system/${LEGACY_SVC}-kiosk.service" "/etc/sudoers.d/${LEGACY_SVC}" 2>/dev/null || true
+
 mkdir -p "$INSTALL_DIR"
+if [ -d "$LEGACY_DIR/app_data" ] && [ ! -d "$INSTALL_DIR/app_data" ]; then
+  echo "Migrating app_data from $LEGACY_DIR to $INSTALL_DIR..."
+  mv "$LEGACY_DIR/app_data" "$INSTALL_DIR/app_data" 2>/dev/null || cp -r "$LEGACY_DIR/app_data" "$INSTALL_DIR/app_data" 2>/dev/null || true
+fi
 CURRENT_DIR="$(pwd -P)"
 TARGET_DIR="$(cd "$INSTALL_DIR" 2>/dev/null && pwd -P || echo "$INSTALL_DIR")"
 if [ "$CURRENT_DIR" != "$TARGET_DIR" ]; then
@@ -582,30 +606,30 @@ if id "$TARGET_USER" &>/dev/null; then
     su - "$TARGET_USER" -c "systemctl --user enable --now speech-dispatcher.socket" 2>/dev/null || true
   fi
 
-  # Allow user to restart racecoordinatorai services without password for in-app auto-updates
+  # Allow user to restart racecoordinator2 services without password for in-app auto-updates
   if [ -d "/etc/sudoers.d" ]; then
     echo "Configuring sudoers permissions for $TARGET_USER auto-update service restart..."
-    cat << SUDO_EOF > /etc/sudoers.d/racecoordinatorai
-$TARGET_USER ALL=(ALL) NOPASSWD: /bin/systemctl restart racecoordinatorai, /bin/systemctl restart racecoordinatorai-kiosk, /usr/bin/systemctl restart racecoordinatorai, /usr/bin/systemctl restart racecoordinatorai-kiosk
+    cat << SUDO_EOF > /etc/sudoers.d/racecoordinator2
+$TARGET_USER ALL=(ALL) NOPASSWD: /bin/systemctl restart racecoordinator2, /bin/systemctl restart racecoordinator2-kiosk, /usr/bin/systemctl restart racecoordinator2, /usr/bin/systemctl restart racecoordinator2-kiosk
 SUDO_EOF
-    chmod 0440 /etc/sudoers.d/racecoordinatorai
+    chmod 0440 /etc/sudoers.d/racecoordinator2
   fi
 fi
 
 # 4. Systemd service registration and boot auto-start
 echo "Registering systemd services for user: $TARGET_USER..."
 TARGET_UID=$(id -u "$TARGET_USER" 2>/dev/null || echo "1000")
-sed -i "s|^User=.*|User=$TARGET_USER|" "$INSTALL_DIR/systemd/racecoordinatorai.service"
-sed -i "s|^User=.*|User=$TARGET_USER|" "$INSTALL_DIR/systemd/racecoordinatorai-kiosk.service"
-sed -i "s|XAUTHORITY=.*|XAUTHORITY=$TARGET_HOME/.Xauthority|" "$INSTALL_DIR/systemd/racecoordinatorai-kiosk.service"
-sed -i "s|/run/user/1000|/run/user/$TARGET_UID|g" "$INSTALL_DIR/systemd/racecoordinatorai-kiosk.service"
+sed -i "s|^User=.*|User=$TARGET_USER|" "$INSTALL_DIR/systemd/racecoordinator2.service"
+sed -i "s|^User=.*|User=$TARGET_USER|" "$INSTALL_DIR/systemd/racecoordinator2-kiosk.service"
+sed -i "s|XAUTHORITY=.*|XAUTHORITY=$TARGET_HOME/.Xauthority|" "$INSTALL_DIR/systemd/racecoordinator2-kiosk.service"
+sed -i "s|/run/user/1000|/run/user/$TARGET_UID|g" "$INSTALL_DIR/systemd/racecoordinator2-kiosk.service"
 
-cp "$INSTALL_DIR/systemd/racecoordinatorai.service" /etc/systemd/system/
-cp "$INSTALL_DIR/systemd/racecoordinatorai-kiosk.service" /etc/systemd/system/
+cp "$INSTALL_DIR/systemd/racecoordinator2.service" /etc/systemd/system/
+cp "$INSTALL_DIR/systemd/racecoordinator2-kiosk.service" /etc/systemd/system/
 
 systemctl daemon-reload
-systemctl enable racecoordinatorai.service
-systemctl enable racecoordinatorai-kiosk.service
+systemctl enable racecoordinator2.service
+systemctl enable racecoordinator2-kiosk.service
 
 # 5. Microcontroller firmware compile and upload
 if [ "$BOARD_TYPE" = "pi" ] || [ "$SKIP_SKETCH" = "true" ]; then
@@ -649,14 +673,14 @@ elif [ "$BOARD_TYPE" = "unoq" ] || (command -v arduino-cli >/dev/null 2>&1 && ar
       PORT="172.17.0.1"
     fi
 
-    if [ -d "$INSTALL_DIR/arduino/racecoordinatorai_sketch" ]; then
+    if [ -d "$INSTALL_DIR/arduino/racecoordinator2_sketch" ]; then
       echo ""
       echo "Compiling and uploading sketch to $FQBN on $PORT..."
       echo "Note: Initial Zephyr compilation builds the RTOS kernel and takes ~1-2 minutes..."
-      if ! arduino-cli compile $VERBOSE_FLAG --fqbn "$FQBN" "$INSTALL_DIR/arduino/racecoordinatorai_sketch"; then
+      if ! arduino-cli compile $VERBOSE_FLAG --fqbn "$FQBN" "$INSTALL_DIR/arduino/racecoordinator2_sketch"; then
         echo "Notice: Sketch compilation encountered a warning/error. Continuing installation..."
-      elif ! (arduino-cli upload -p "$PORT" --fqbn "$FQBN" --upload-field password=arduino "$INSTALL_DIR/arduino/racecoordinatorai_sketch" 2>/dev/null || \
-              arduino-cli upload -p "$PORT" --fqbn "$FQBN" "$INSTALL_DIR/arduino/racecoordinatorai_sketch"); then
+      elif ! (arduino-cli upload -p "$PORT" --fqbn "$FQBN" --upload-field password=arduino "$INSTALL_DIR/arduino/racecoordinator2_sketch" 2>/dev/null || \
+              arduino-cli upload -p "$PORT" --fqbn "$FQBN" "$INSTALL_DIR/arduino/racecoordinator2_sketch"); then
         echo "Notice: MCU upload to $PORT was busy or not ready. Continuing installation..."
       else
         echo "Firmware upload successful!"
@@ -669,15 +693,15 @@ else
 fi
 
 # 6. Service startup
-echo "Starting Race Coordinator AI services..."
-systemctl restart racecoordinatorai.service
-systemctl restart racecoordinatorai-kiosk.service
+echo "Starting Race Coordinator 2 services..."
+systemctl restart racecoordinator2.service
+systemctl restart racecoordinator2-kiosk.service
 
 IP_ADDR=$(hostname -I 2>/dev/null | awk '{print $1}')
 HOST_NAME=$(hostname 2>/dev/null || echo "localhost")
 echo ""
 echo "=========================================================="
-echo " Race Coordinator AI Installation Complete!"
+echo " Race Coordinator 2 Installation Complete!"
 echo " - Kiosk Display: ACTIVE on TV screen"
 echo " - Web UI:        http://${HOST_NAME}:7070 or http://${IP_ADDR}:7070"
 echo " - Boot Launch:   AUTO-START ENABLED on power-on"
@@ -861,9 +885,9 @@ else
   USER_STATUS="Notice: Account does not yet exist; will attempt creation or fallback"
 fi
 
-INSTALL_DIR="/opt/racecoordinatorai"
+INSTALL_DIR="/opt/racecoordinator2"
 echo "=========================================================="
-echo " Race Coordinator AI Manual Installation Configuration"
+echo " Race Coordinator 2 Manual Installation Configuration"
 echo "=========================================================="
 echo " Hardware Platform: $BOARD_TYPE"
 echo "   Resolution:      $BOARD_REASON"
@@ -872,8 +896,8 @@ echo "   Resolution:      $USER_REASON"
 echo "   Home Directory:  $TARGET_HOME"
 echo "   Account Status:  $USER_STATUS"
 echo " Target Directory:  $INSTALL_DIR"
-echo " Systemd Services:  racecoordinatorai.service, racecoordinatorai-kiosk.service"
-echo " Sudoers Rule:      /etc/sudoers.d/racecoordinatorai (passwordless restart)"
+echo " Systemd Services:  racecoordinator2.service, racecoordinator2-kiosk.service"
+echo " Sudoers Rule:      /etc/sudoers.d/racecoordinator2 (passwordless restart)"
 echo " Web UI Port:       7070"
 echo "=========================================================="
 echo ""
@@ -898,29 +922,29 @@ if id "$TARGET_USER" &>/dev/null; then
   fi
 
   if [ -d "/etc/sudoers.d" ]; then
-    cat << SUDO_EOF > /etc/sudoers.d/racecoordinatorai
-$TARGET_USER ALL=(ALL) NOPASSWD: /bin/systemctl restart racecoordinatorai, /bin/systemctl restart racecoordinatorai-kiosk, /usr/bin/systemctl restart racecoordinatorai, /usr/bin/systemctl restart racecoordinatorai-kiosk
+    cat << SUDO_EOF > /etc/sudoers.d/racecoordinator2
+$TARGET_USER ALL=(ALL) NOPASSWD: /bin/systemctl restart racecoordinator2, /bin/systemctl restart racecoordinator2-kiosk, /usr/bin/systemctl restart racecoordinator2, /usr/bin/systemctl restart racecoordinator2-kiosk
 SUDO_EOF
-    chmod 0440 /etc/sudoers.d/racecoordinatorai
+    chmod 0440 /etc/sudoers.d/racecoordinator2
   fi
 fi
 
 TARGET_UID=$(id -u "$TARGET_USER" 2>/dev/null || echo "1000")
-sed -i "s|^User=.*|User=$TARGET_USER|" "$INSTALL_DIR/systemd/racecoordinatorai.service"
-sed -i "s|^User=.*|User=$TARGET_USER|" "$INSTALL_DIR/systemd/racecoordinatorai-kiosk.service"
-sed -i "s|XAUTHORITY=.*|XAUTHORITY=$TARGET_HOME/.Xauthority|" "$INSTALL_DIR/systemd/racecoordinatorai-kiosk.service"
-sed -i "s|/run/user/1000|/run/user/$TARGET_UID|g" "$INSTALL_DIR/systemd/racecoordinatorai-kiosk.service"
+sed -i "s|^User=.*|User=$TARGET_USER|" "$INSTALL_DIR/systemd/racecoordinator2.service"
+sed -i "s|^User=.*|User=$TARGET_USER|" "$INSTALL_DIR/systemd/racecoordinator2-kiosk.service"
+sed -i "s|XAUTHORITY=.*|XAUTHORITY=$TARGET_HOME/.Xauthority|" "$INSTALL_DIR/systemd/racecoordinator2-kiosk.service"
+sed -i "s|/run/user/1000|/run/user/$TARGET_UID|g" "$INSTALL_DIR/systemd/racecoordinator2-kiosk.service"
 
-cp "$INSTALL_DIR/systemd/racecoordinatorai.service" /etc/systemd/system/
-cp "$INSTALL_DIR/systemd/racecoordinatorai-kiosk.service" /etc/systemd/system/
+cp "$INSTALL_DIR/systemd/racecoordinator2.service" /etc/systemd/system/
+cp "$INSTALL_DIR/systemd/racecoordinator2-kiosk.service" /etc/systemd/system/
 
 systemctl daemon-reload
-systemctl enable racecoordinatorai.service
-systemctl enable racecoordinatorai-kiosk.service
+systemctl enable racecoordinator2.service
+systemctl enable racecoordinator2-kiosk.service
 
 echo ""
 echo "Manual installation complete!"
-echo "To start services: sudo systemctl start racecoordinatorai && sudo systemctl start racecoordinatorai-kiosk"
+echo "To start services: sudo systemctl start racecoordinator2 && sudo systemctl start racecoordinator2-kiosk"
 EOF
 chmod +x "$DIST_DIR/manual_install.sh"
 
@@ -938,7 +962,7 @@ fi
 echo "Creating release tarball $TARBALL..."
 mkdir -p release
 cd release
-tar -czf "RaceCoordinatorAI-Linux-ARM64.tar.gz" "RaceCoordinator_Linux_ARM64"
+tar -czf "RaceCoordinator2-Linux-ARM64.tar.gz" "RaceCoordinator2_Linux_ARM64"
 cd ..
 
 echo "Linux ARM64 Release build complete: $TARBALL"

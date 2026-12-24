@@ -29,7 +29,7 @@ import java.util.TreeMap;
  * for, so corrected, deleted and imported races are always taken into account.
  *
  * <p>Every pair of entries in a race is a mini match: the one with the better final place wins it.
- * RC AI always breaks ties, so a draw (the same place) only happens in odd old data; it then counts
+ * RC2 always breaks ties, so a draw (the same place) only happens in odd old data; it then counts
  * as half a win. The K factor is split over the opponents (K / (entries - 1)), so a race weighs the
  * same however many entries it has. All entries of a race are rated from the ratings they had
  * before that race.

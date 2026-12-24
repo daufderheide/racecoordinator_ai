@@ -6,8 +6,13 @@ export const DEFAULT_RACEDAY_UI_NAMES = new Set([
   "default ui",
   "racecoordinator ai",
   "racecoordinator ai (default)",
+  "race coordinator 2",
+  "race coordinator 2 (default)",
   "rc ai",
   "rc ai (default)",
+  "rc2",
+  "rc2 (default)",
+  "race day (rc2)",
   "default ui layout",
   "raceday ui layout",
 ]);
@@ -16,7 +21,10 @@ export const DEFAULT_PRACTICE_UI_NAMES = new Set([
   "practice",
   "practice ui",
   "racecoordinator ai (practice)",
+  "race coordinator 2 (practice)",
   "rc ai (practice)",
+  "rc2 (practice)",
+  "practice (rc2)",
   "default practice ui layout",
   "practice ui layout",
 ]);
@@ -25,7 +33,10 @@ export const DEFAULT_FUEL_UI_NAMES = new Set([
   "fuel",
   "fuel ui",
   "racecoordinator ai (fuel)",
+  "race coordinator 2 (fuel)",
   "rc ai (fuel)",
+  "rc2 (fuel)",
+  "fuel (rc2)",
   "default fuel ui layout",
   "fuel ui layout",
 ]);
@@ -34,7 +45,10 @@ export const DEFAULT_DRIVER_STATION_UI_NAMES = new Set([
   "driver station",
   "driver station ui",
   "racecoordinator ai (driver station)",
+  "race coordinator 2 (driver station)",
   "rc ai (driver station)",
+  "rc2 (driver station)",
+  "driver station (rc2)",
   "default driver station ui layout",
   "driver station ui layout",
 ]);
@@ -63,29 +77,61 @@ const WINDOW_FACTORY_UI_NAME_KEYS: Record<
   string,
   { key: string; names: string[] }
 > = {
-  heat_results_ui_layout_rc_ai: {
+  heat_results_ui_layout_rc2: {
     key: "UE_LABEL_HEAT_RESULTS_UI",
-    names: ["rc ai (heat results)", "heat results"],
+    names: [
+      "rc ai (heat results)",
+      "rc2 (heat results)",
+      "heat results (rc2)",
+      "heat results",
+    ],
   },
-  race_results_ui_layout_rc_ai: {
+  race_results_ui_layout_rc2: {
     key: "UE_LABEL_RACE_RESULTS_UI",
-    names: ["rc ai (race results)", "race results"],
+    names: [
+      "rc ai (race results)",
+      "rc2 (race results)",
+      "race results (rc2)",
+      "race results",
+    ],
   },
-  season_results_ui_layout_rc_ai: {
+  season_results_ui_layout_rc2: {
     key: "UE_LABEL_SEASON_RESULTS_UI",
-    names: ["rc ai (season results)", "season results"],
+    names: [
+      "rc ai (season results)",
+      "rc2 (season results)",
+      "season results (rc2)",
+      "season results",
+    ],
   },
-  prediction_results_ui_layout_rc_ai: {
+  prediction_results_ui_layout_rc2: {
     key: "UE_LABEL_PREDICTION_RESULTS_UI",
-    names: ["rc ai (prediction results)", "prediction results"],
+    names: [
+      "rc ai (prediction results)",
+      "rc2 (prediction results)",
+      "prediction results (rc2)",
+      "predictions & odds (rc2)",
+      "prediction results",
+    ],
   },
-  elo_rankings_ui_layout_rc_ai: {
+  elo_rankings_ui_layout_rc2: {
     key: "UE_LABEL_ELO_RANKINGS_UI",
-    names: ["rc ai (elo rankings)", "elo rankings"],
+    names: [
+      "rc ai (elo rankings)",
+      "rc2 (elo rankings)",
+      "elo rankings (rc2)",
+      "driver rankings (rc2)",
+      "elo rankings",
+    ],
   },
-  driver_results_ui_layout_rc_ai: {
+  driver_results_ui_layout_rc2: {
     key: "UE_LABEL_DRIVER_RESULTS_UI",
-    names: ["rc ai (driver results)", "driver results"],
+    names: [
+      "rc ai (driver results)",
+      "rc2 (driver results)",
+      "driver results (rc2)",
+      "driver results",
+    ],
   },
 };
 
@@ -96,7 +142,7 @@ export function getCustomUiDisplayNameKey(
   if (!ui) return "";
   const nameNorm = (ui.name || "").trim().toLowerCase();
   const entityId = ui.entity_id || (ui as any)?.id || (ui as any)?._id;
-  if (entityId === "default_ui_layout_rc_ai") {
+  if (entityId === "default_ui_layout_rc2") {
     const translated = translationService
       ?.translate("UE_LABEL_DEFAULT_RACEDAY_UI")
       ?.trim()
@@ -109,7 +155,7 @@ export function getCustomUiDisplayNameKey(
     }
     return ui.name || "";
   }
-  if (entityId === "practice_ui_layout_rc_ai") {
+  if (entityId === "practice_ui_layout_rc2") {
     const translated = translationService
       ?.translate("UE_LABEL_DEFAULT_PRACTICE_UI")
       ?.trim()
@@ -122,7 +168,7 @@ export function getCustomUiDisplayNameKey(
     }
     return ui.name || "";
   }
-  if (entityId === "default_fuel_ui_layout_rc_ai") {
+  if (entityId === "default_fuel_ui_layout_rc2") {
     const translated = translationService
       ?.translate("UE_LABEL_DEFAULT_FUEL_UI")
       ?.trim()
@@ -135,7 +181,7 @@ export function getCustomUiDisplayNameKey(
     }
     return ui.name || "";
   }
-  if (entityId === "driver_station_ui_layout_rc_ai") {
+  if (entityId === "driver_station_ui_layout_rc2") {
     const translated = translationService
       ?.translate("UE_LABEL_DEFAULT_DRIVER_STATION_UI")
       ?.trim()
@@ -168,10 +214,10 @@ export function getCustomUiDisplayNameKey(
 export function isCustomUiDefault(ui: CustomUI): boolean {
   return (
     ui.is_default ||
-    ui.entity_id === "default_ui_layout_rc_ai" ||
-    ui.entity_id === "practice_ui_layout_rc_ai" ||
-    ui.entity_id === "default_fuel_ui_layout_rc_ai" ||
-    ui.entity_id === "driver_station_ui_layout_rc_ai" ||
+    ui.entity_id === "default_ui_layout_rc2" ||
+    ui.entity_id === "practice_ui_layout_rc2" ||
+    ui.entity_id === "default_fuel_ui_layout_rc2" ||
+    ui.entity_id === "driver_station_ui_layout_rc2" ||
     Boolean(ui.entity_id && WINDOW_FACTORY_UI_NAME_KEYS[ui.entity_id])
   );
 }

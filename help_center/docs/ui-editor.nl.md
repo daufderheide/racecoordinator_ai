@@ -55,7 +55,7 @@ Bepaalt een lokale map die wordt gebruikt om ingebouwde applicatiesjablonen te o
 
 ### Map voor aangepaste widgets
 
-Configureert de hoofdmap waarin Race Coordinator AI zoekt naar modulaire [aangepaste widgets](custom-widgets.nl.md):
+Configureert de hoofdmap waarin Race Coordinator 2 zoekt naar modulaire [aangepaste widgets](custom-widgets.nl.md):
 
 - **Mappad**: Toont de geselecteerde mapnaam en het pad voor aangepaste widgets.
 - **Map selecteren**: Opent een mapkiezer om een lokale map met widgetpakketten te kiezen.
@@ -77,7 +77,7 @@ Beheert het aangepaste Microsoft Excel-sjabloon (`.xlsx`) dat wordt gebruikt bij
 - **Standaardinstellingen herstellen**: Keert terug naar het ingebouwde standaard Excel-exportsjabloon.
 
 > [!TIP]
-> Als u uw Excel-sjabloonbestand extern bewerkt in Microsoft Excel of een ander spreadsheetprogramma, upload het dan opnieuw via **Sjabloon selecteren** zodat de bijgewerkte werkmap wordt opgeslagen in Race Coordinator AI. Voor details over vervangingstokens, zie de [Gids voor aangepaste XLS-export](custom-xls-export.nl.md).
+> Als u uw Excel-sjabloonbestand extern bewerkt in Microsoft Excel of een ander spreadsheetprogramma, upload het dan opnieuw via **Sjabloon selecteren** zodat de bijgewerkte werkmap wordt opgeslagen in Race Coordinator 2. Voor details over vervangingstokens, zie de [Gids voor aangepaste XLS-export](custom-xls-export.nl.md).
 
 ### Pagina-overgangen
 
@@ -97,7 +97,7 @@ De kaart **Audio** beheert het algehele hoofdvolumeniveau, het gedrag van de aud
 
 ### Hoofdvolume
 
-Bepaalt het algehele hoofdvolume (0% tot 100%) voor alle audioweergave in Race Coordinator AI. Het aanpassen van deze schuifregelaar schaalt alle geluidseffecten, aftelsignalen, waarschuwingssignalen en gesproken aankondigingen gelijktijdig.
+Bepaalt het algehele hoofdvolume (0% tot 100%) voor alle audioweergave in Race Coordinator 2. Het aanpassen van deze schuifregelaar schaalt alle geluidseffecten, aftelsignalen, waarschuwingssignalen en gesproken aankondigingen gelijktijdig.
 
 ### Time-out urgente wachtrij
 

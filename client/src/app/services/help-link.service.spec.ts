@@ -46,7 +46,7 @@ describe("HelpLinkService", () => {
 
       const url = service.buildHelpUrl("race-editor");
       expect(url).toBe(
-        "https://daufderheide.github.io/racecoordinator_ai/race-editor/",
+        "https://daufderheide.github.io/racecoordinator2/race-editor/",
       );
     });
 
@@ -56,7 +56,7 @@ describe("HelpLinkService", () => {
 
       const url = service.buildHelpUrl("race-editor");
       expect(url).toBe(
-        "https://daufderheide.github.io/racecoordinator_ai/es/race-editor/",
+        "https://daufderheide.github.io/racecoordinator2/es/race-editor/",
       );
     });
 
@@ -66,7 +66,7 @@ describe("HelpLinkService", () => {
 
       const url = service.buildHelpUrl("race-editor", "heat-rotation-format");
       expect(url).toBe(
-        "https://daufderheide.github.io/racecoordinator_ai/race-editor/#heat-rotation-format",
+        "https://daufderheide.github.io/racecoordinator2/race-editor/#heat-rotation-format",
       );
     });
 
@@ -76,7 +76,7 @@ describe("HelpLinkService", () => {
 
       const url = service.buildHelpUrl("track-editor", "arduino-setup");
       expect(url).toBe(
-        "https://daufderheide.github.io/racecoordinator_ai/fr/track-editor/#arduino-setup",
+        "https://daufderheide.github.io/racecoordinator2/fr/track-editor/#arduino-setup",
       );
     });
 
@@ -109,7 +109,7 @@ describe("HelpLinkService", () => {
       translationServiceSpy.getCurrentLanguageValue.and.returnValue("en");
 
       const url = service.buildHelpUrl("");
-      expect(url).toBe("https://daufderheide.github.io/racecoordinator_ai/");
+      expect(url).toBe("https://daufderheide.github.io/racecoordinator2/");
     });
 
     it("should build an online root URL without double slashes for non-English", () => {
@@ -117,7 +117,7 @@ describe("HelpLinkService", () => {
       translationServiceSpy.getCurrentLanguageValue.and.returnValue("es");
 
       const url = service.buildHelpUrl("");
-      expect(url).toBe("https://daufderheide.github.io/racecoordinator_ai/es/");
+      expect(url).toBe("https://daufderheide.github.io/racecoordinator2/es/");
     });
 
     it("should build an offline root URL without double slashes for English", () => {
@@ -145,7 +145,7 @@ describe("HelpLinkService", () => {
 
       service.openHelp("race-editor");
       expect(window.open).toHaveBeenCalledWith(
-        "https://daufderheide.github.io/racecoordinator_ai/race-editor/",
+        "https://daufderheide.github.io/racecoordinator2/race-editor/",
         "_blank",
       );
       expect(analyticsServiceSpy.trackClick).toHaveBeenCalledWith(
@@ -153,7 +153,7 @@ describe("HelpLinkService", () => {
         {
           article: "race-editor",
           section: undefined,
-          url: "https://daufderheide.github.io/racecoordinator_ai/race-editor/",
+          url: "https://daufderheide.github.io/racecoordinator2/race-editor/",
         },
       );
     });
@@ -165,7 +165,7 @@ describe("HelpLinkService", () => {
 
       service.openHelp("race-editor", "scoring-options");
       expect(window.open).toHaveBeenCalledWith(
-        "https://daufderheide.github.io/racecoordinator_ai/race-editor/#scoring-options",
+        "https://daufderheide.github.io/racecoordinator2/race-editor/#scoring-options",
         "_blank",
       );
       expect(analyticsServiceSpy.trackClick).toHaveBeenCalledWith(
@@ -173,7 +173,7 @@ describe("HelpLinkService", () => {
         {
           article: "race-editor",
           section: "scoring-options",
-          url: "https://daufderheide.github.io/racecoordinator_ai/race-editor/#scoring-options",
+          url: "https://daufderheide.github.io/racecoordinator2/race-editor/#scoring-options",
         },
       );
     });

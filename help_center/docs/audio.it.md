@@ -1,6 +1,6 @@
 # Sistema Audio
 
-Race Coordinator AI include un motore audio avanzato a doppio canale, progettato per offrire effetti sonori coinvolgenti, commenti vocali dinamici e annunci di direzione gara essenziali, senza sovrapposizioni caotiche né segnali persi.
+Race Coordinator 2 include un motore audio avanzato a doppio canale, progettato per offrire effetti sonori coinvolgenti, commenti vocali dinamici e annunci di direzione gara essenziali, senza sovrapposizioni caotiche né segnali persi.
 
 ---
 
@@ -42,7 +42,7 @@ Il motore audio suddivide i suoni in due canali distinti:
 
 ## Il Sistema di Priorità
 
-Per gestire i numerosi eventi di gara simultanei, Race Coordinator AI adotta una scala di 5 livelli di priorità:
+Per gestire i numerosi eventi di gara simultanei, Race Coordinator 2 adotta una scala di 5 livelli di priorità:
 
 ### Livelli di Priorità
 
@@ -96,7 +96,7 @@ Le opzioni globali sono accessibili nell'**Editor dell'Interfaccia**, sezione **
 
 ## Configurazione Sintesi Vocale (TTS)
 
-Race Coordinator AI si appoggia all'API Web Speech nativa del browser web, garantendo sintesi vocale istantanea senza dipendere da servizi cloud esterni né da una connessione internet attiva.
+Race Coordinator 2 si appoggia all'API Web Speech nativa del browser web, garantendo sintesi vocale istantanea senza dipendere da servizi cloud esterni né da una connessione internet attiva.
 
 ### Parametri Vocali TTS
 
@@ -143,7 +143,7 @@ Sullo schermo di una postazione pilota (`/driver-station/:lane`):
 - Vengono riprodotti solo i suoni, record e allarmi carburante del **pilota di quella specifica corsia**.
 - I suoni degli altri piloti vengono scartati per non deconcentrare chi guida.
 - Gli avvisi globali (partenza, bandiera gialla, fine manche) rimangono regolarmente attivi.
-- **Attivazione audio su dispositivi mobili**: Su smartphone e tablet (ad esempio scansionando il codice QR della postazione pilota con un iPhone o dispositivo Android), la sicurezza del browser mobile richiede un tocco iniziale sullo schermo per abilitare audio e voce. Viene visualizzato un avviso (**Tocca lo schermo per abilitare l'audio**) finché non viene toccato. Successivamente, Race Coordinator AI mantiene attiva una sessione audio in modo che tutti gli annunci successivi dei giri vengano riprodotti senza ulteriori tocchi. Su iPhone, assicurarsi che l'interruttore silenzioso hardware sia disattivato.
+- **Attivazione audio su dispositivi mobili**: Su smartphone e tablet (ad esempio scansionando il codice QR della postazione pilota con un iPhone o dispositivo Android), la sicurezza del browser mobile richiede un tocco iniziale sullo schermo per abilitare audio e voce. Viene visualizzato un avviso (**Tocca lo schermo per abilitare l'audio**) finché non viene toccato. Successivamente, Race Coordinator 2 mantiene attiva una sessione audio in modo che tutti gli annunci successivi dei giri vengano riprodotti senza ulteriori tocchi. Su iPhone, assicurarsi che l'interruttore silenzioso hardware sia disattivato.
 
 ### 4. Motori Audio Indipendenti per Finestra
 Ciascuna schermata esegue un'istanza separata di `AudioService` (`providers: [AudioService]`). I suoni di una postazione pilota non ostacolano mai la postazione del direttore di gara.
@@ -154,7 +154,7 @@ Ciascuna schermata esegue un'istanza separata di `AudioService` (`providers: [Au
 
 ## Catalogo Completo delle Risorse Audio
 
-Le seguenti tabelle descrivono in dettaglio tutti gli eventi audio in Race Coordinator AI, il rispettivo tipo di suono (SFX non verbale vs. annuncio vocale verbale), il livello di priorità e la portata di rilevanza a schermo.
+Le seguenti tabelle descrivono in dettaglio tutti gli eventi audio in Race Coordinator 2, il rispettivo tipo di suono (SFX non verbale vs. annuncio vocale verbale), il livello di priorità e la portata di rilevanza a schermo.
 
 ### Eventi Audio del Pilota (Configurati nell'Editor Piloti)
 
@@ -210,7 +210,7 @@ Ogni voce in un Set Audio definisce una **Modalità di attivazione**:
 *   **Trascorso (Conteggio progressivo):** Si attiva man mano che la gara procede dalla partenza (es. 10 giri completati, 30 secondi trascorsi).
 
 ### Doppi avvisi con valori numerici identici
-Race Coordinator AI consente di configurare due voci nello stesso Set Audio con esattamente lo stesso valore numerico (es. valore `10`):
+Race Coordinator 2 consente di configurare due voci nello stesso Set Audio con esattamente lo stesso valore numerico (es. valore `10`):
 - Una voce configurata come **Trascorso** suonerà quando il leader raggiunge 10 giri o secondi dall'inizio.
 - Un'altra voce configurata come **Rimanente** suonerà quando mancano 10 giri o secondi alla conclusione.
 

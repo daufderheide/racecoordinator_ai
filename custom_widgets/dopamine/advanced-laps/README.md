@@ -6,8 +6,8 @@ A smart lap counter widget supporting both **Heat Laps** and **Overall Race Laps
 
 GitHub does not have a native button to download a single subfolder, but you can download this widget folder as a ZIP archive using either of the direct links below:
 
-- [📥 **Download `advanced-laps.zip`** (Direct)](https://download-directory.github.io/?url=https://github.com/daufderheide/racecoordinator_ai/tree/develop/custom_widgets/dopamine/advanced-laps)
-- [Alternative Mirror (DownGit)](https://minhaskamal.github.io/DownGit/#/home?url=https://github.com/daufderheide/racecoordinator_ai/tree/develop/custom_widgets/dopamine/advanced-laps)
+- [📥 **Download `advanced-laps.zip`** (Direct)](https://download-directory.github.io/?url=https://github.com/daufderheide/racecoordinator2/tree/develop/custom_widgets/dopamine/advanced-laps)
+- [Alternative Mirror (DownGit)](https://minhaskamal.github.io/DownGit/#/home?url=https://github.com/daufderheide/racecoordinator2/tree/develop/custom_widgets/dopamine/advanced-laps)
 
 ## Features
 
@@ -22,5 +22,5 @@ GitHub does not have a native button to download a single subfolder, but you can
 1. Download `advanced-laps.zip` using the link above and extract the `advanced-laps` folder into your custom widgets folder:
    - For library grouping: `[YourCustomWidgetsFolder]/dopamine/advanced-laps/`
    - Or directly at root: `[YourCustomWidgetsFolder]/advanced-laps/`
-2. In Race Coordinator AI, open **Options -> Custom UI (UI Editor)** and make sure your **Custom Widgets Folder** is selected.
+2. In Race Coordinator 2, open **Options -> Custom UI (UI Editor)** and make sure your **Custom Widgets Folder** is selected.
 3. The widget will appear in the Widget Library ready to drag, drop, and configure on your layouts.

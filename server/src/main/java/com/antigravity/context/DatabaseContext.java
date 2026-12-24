@@ -42,6 +42,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class DatabaseContext {
+  public static final String DEFAULT_DB_NAME = "RaceCoordinator_2_DB";
   private static final Logger logger = LoggerFactory.getLogger(DatabaseContext.class);
   private static final ObjectMapper objectMapper = new ObjectMapper();
 

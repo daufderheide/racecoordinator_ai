@@ -133,7 +133,7 @@ describe("build_site", () => {
   });
 
   it("writes the website's data files", () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rcai-site-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rc2-site-"));
     fs.mkdirSync(path.join(root, "clubs", "basement-1"), { recursive: true });
     fs.writeFileSync(path.join(root, "clubs", "basement-1", "ratings.json"), JSON.stringify(ratings()));
     fs.mkdirSync(path.join(root, "clubs", "races-only"), { recursive: true });
@@ -242,7 +242,7 @@ describe("race data", () => {
   });
 
   it("writes a race page only for races with lap times", () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rcai-site-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rc2-site-"));
     const dir = path.join(root, "clubs", "basement-1");
     fs.mkdirSync(path.join(dir, "races"), { recursive: true });
     fs.writeFileSync(path.join(dir, "ratings.json"), JSON.stringify(withIds()));

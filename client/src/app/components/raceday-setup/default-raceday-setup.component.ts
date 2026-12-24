@@ -36,6 +36,7 @@ import { Team } from "@app/models/team";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { IDemoConfig } from "@app/proto/antigravity";
+import { AssistantService } from "@app/services/assistant.service";
 import { BugReportService } from "@app/services/bug-report.service";
 import { DemoConfigService } from "@app/services/demo-config.service";
 import {
@@ -299,6 +300,7 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
 
   // Modals
   public isAboutModalVisible = false;
+  private assistantService = inject(AssistantService, { optional: true });
   private bugReportService = inject(BugReportService, { optional: true });
 
   isConfigDropdownOpen: boolean = false;
@@ -1025,6 +1027,11 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
 
   openHelpCenter() {
     RacedaySetupNavigationHelper.openHelpCenter(this);
+  }
+
+  openAssistant() {
+    this.closeHelpDropdown();
+    this.assistantService?.open("menu");
   }
 
   openBugReport() {

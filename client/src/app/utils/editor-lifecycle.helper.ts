@@ -19,7 +19,7 @@ export interface EditorLifecycleConfig {
 
 /**
  * Encapsulates the lifecycle, deactivation guard handling, discard confirmation dialog,
- * auto-save scheduling, and promise resolution across Race Coordinator AI entity and tool editors.
+ * auto-save scheduling, and promise resolution across Race Coordinator 2 entity and tool editors.
  */
 export class EditorLifecycleHelper {
   showDiscardConfirm = false;

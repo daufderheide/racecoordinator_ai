@@ -5,7 +5,7 @@
 No dia de corrida, as operações na pista passam por estados automatizados controlados pelo diretor de prova por meio de teclas de atalho, botões da barra de ferramentas ou botões de emergência na pista:
 
 ### Início de Baterias
-- **Grid e Contagem Regressiva**: Ao iniciar uma bateria, o Race Coordinator AI ativa uma contagem regressiva automática (configurada no editor de corrida). Sinais sonoros e luzes de largada preparam os competidores.
+- **Grid e Contagem Regressiva**: Ao iniciar uma bateria, o Race Coordinator 2 ativa uma contagem regressiva automática (configurada no editor de corrida). Sinais sonoros e luzes de largada preparam os competidores.
 - **Bandeira Verde**: Ao atingir zero, a energia da pista é ativada e a bateria entra no estado `Racing`.
 - **Tempo de Reação**: Se "Largar atrás do sensor" estiver ativado, o primeiro acionamento do sensor registra o tempo de reação na largada em vez de uma volta completa.
 
@@ -60,7 +60,7 @@ Ao clicar sobre uma célula interativa de voltas:
 
 ## Operações de Crash and Learn {: #crash-and-learn-operations }
 
-Quando uma corrida é disputada com o **Crash and Learn (CNL)** ativado, o Race Coordinator AI monitora as saídas de pista (batidas) em tempo real, aplica limites de batidas, atribui penalidades automáticas e gerencia desqualificações.
+Quando uma corrida é disputada com o **Crash and Learn (CNL)** ativado, o Race Coordinator 2 monitora as saídas de pista (batidas) em tempo real, aplica limites de batidas, atribui penalidades automáticas e gerencia desqualificações.
 
 ### Detecção de Batidas e Botões de Chamada
 - **Detecção Automática de Batidas**: Se configurada e o tempo de volta exceder o limite de **Tempo de Batida Automático**, o sistema detecta uma saída de pista e atribui uma batida ao piloto.

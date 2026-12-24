@@ -12,7 +12,7 @@ import {
 describe("ui-editor-crud.helper", () => {
   it("should identify default and custom UIs correctly and validate names", () => {
     const defaultUi: CustomUI = {
-      entity_id: "default_ui_layout_rc_ai",
+      entity_id: "default_ui_layout_rc2",
       name: "Default UI Layout",
       is_default: true,
     };
@@ -22,7 +22,7 @@ describe("ui-editor-crud.helper", () => {
     );
 
     const practiceUi: CustomUI = {
-      entity_id: "practice_ui_layout_rc_ai",
+      entity_id: "practice_ui_layout_rc2",
       name: "Default Practice UI Layout",
       is_default: true,
     };
@@ -31,7 +31,7 @@ describe("ui-editor-crud.helper", () => {
     );
 
     const fuelUi: CustomUI = {
-      entity_id: "default_fuel_ui_layout_rc_ai",
+      entity_id: "default_fuel_ui_layout_rc2",
       name: "Default Fuel UI Layout",
       is_default: true,
     };
@@ -47,7 +47,7 @@ describe("ui-editor-crud.helper", () => {
     expect(getCustomUiDisplayNameKey(customUi)).toBe("My Layout");
 
     const renamedDefaultUi: CustomUI = {
-      entity_id: "default_ui_layout_rc_ai",
+      entity_id: "default_ui_layout_rc2",
       name: "Renamed Default Layout",
       is_default: true,
     };
@@ -56,7 +56,7 @@ describe("ui-editor-crud.helper", () => {
     );
 
     const renamedPracticeUi: CustomUI = {
-      entity_id: "practice_ui_layout_rc_ai",
+      entity_id: "practice_ui_layout_rc2",
       name: "Renamed Practice Layout",
       is_default: true,
     };
@@ -65,7 +65,7 @@ describe("ui-editor-crud.helper", () => {
     );
 
     const renamedFuelUi: CustomUI = {
-      entity_id: "default_fuel_ui_layout_rc_ai",
+      entity_id: "default_fuel_ui_layout_rc2",
       name: "Renamed Fuel Layout",
       is_default: true,
     };
@@ -112,7 +112,7 @@ describe("ui-editor-crud.helper", () => {
 
     it("should return base name when not taken", () => {
       const existing: CustomUI[] = [
-        { entity_id: "1", name: "RC AI", is_default: true },
+        { entity_id: "1", name: "Race Day (RC2)", is_default: true },
         { entity_id: "2", name: "Practice", is_default: true },
       ];
       expect(generateUniqueCustomUiName("New UI Layout", existing)).toBe(

@@ -37,7 +37,7 @@ Each PC gives its own drivers their own **Club Sync ID**, so the same person ent
 
 ## Taking a Club Off the Website {: #remove }
 
-The official hub is run by the Race Coordinator AI team. To take your club off the website, switch off **Enable Cloud Hub** and ask on the [Race Coordinator AI GitHub page](https://github.com/daufderheide/racecoordinator_ai/issues).
+The official hub is run by the Race Coordinator 2 team. To take your club off the website, switch off **Enable Cloud Hub** and ask on the [Race Coordinator 2 GitHub page](https://github.com/daufderheide/racecoordinator2/issues).
 
 ## Your Own Hub {: #own-hub }
 
@@ -48,4 +48,4 @@ A club or group of clubs can also run its own hub, free of charge, with a **GitH
 3. **Worker**: in the Cloudflare dashboard, create a Worker, paste in `cloud/elo-sync-hub/worker/index.js` and deploy it. Add the variables `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_TOKEN` (secret) and `CLUB_KEYS_JSON` (secret: the clubs and their access keys).
 4. **Track PCs**: in Club Sync, enter the Worker's address as **Cloud Hub URL** and your club's key from `CLUB_KEYS_JSON` as **Access Key**.
 
-The full steps are in the [hub's README on GitHub](https://github.com/daufderheide/racecoordinator_ai/tree/develop/cloud/elo-sync-hub#readme).
+The full steps are in the [hub's README on GitHub](https://github.com/daufderheide/racecoordinator2/tree/develop/cloud/elo-sync-hub#readme).

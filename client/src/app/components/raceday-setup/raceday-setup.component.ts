@@ -40,8 +40,9 @@ import {
 } from "@app/services/update.service";
 import { CLIENT_VERSION, getClientVersion } from "@app/version";
 
-import { CustomUiBaseComponent } from "./custom-ui-base.component";
 import { DefaultRacedaySetupComponent } from "./default-raceday-setup.component";
+import { loadCustomRacedaySetupComponent } from "./raceday-setup-custom-ui.helper";
+import { getSplashTitleParts } from "./raceday-setup-formatting.helper";
 import { RacedayUpdateCoordinator } from "./raceday-update-coordinator";
 
 @Component({
@@ -212,7 +213,7 @@ export class RacedaySetupComponent implements OnInit, OnDestroy {
         "troubleshooting",
         this.updateErrorHelpSection,
       ) ||
-      `https://daufderheide.github.io/racecoordinator_ai/troubleshooting/#${this.updateErrorHelpSection}`
+      `https://daufderheide.github.io/racecoordinator2/troubleshooting/#${this.updateErrorHelpSection}`
     );
   }
 
@@ -312,6 +313,13 @@ export class RacedaySetupComponent implements OnInit, OnDestroy {
     return (
       this.connectionVerified &&
       this.connectionMonitor.currentState === ConnectionState.CONNECTED
+    );
+  }
+
+  get splashTitleParts(): { prefix: string; accent: string } {
+    return getSplashTitleParts(
+      this.translationsLoaded,
+      this.translationService,
     );
   }
 
@@ -1046,74 +1054,16 @@ export class RacedaySetupComponent implements OnInit, OnDestroy {
   }
 
   async loadCustomComponent(subfolder?: string) {
-    try {
-      const html = await this.fileSystem.getCustomFile(
-        "raceday-setup.component.html",
-        subfolder,
-      );
-      let css = "";
-      try {
-        css = await this.fileSystem.getCustomFile(
-          "raceday-setup.component.css",
-          subfolder,
-        );
-      } catch (e) {
-        this.logger.debug(
-          "No custom CSS found or could not be read, fetching default stylesheet...",
-        );
-        try {
-          const response = await fetch(
-            "/assets/default-styles/raceday-setup/default-raceday-setup.component.css",
-          );
-          if (response.ok) {
-            css = await response.text();
-          }
-        } catch (fetchErr) {
-          this.logger.warn(
-            "Failed to fetch default stylesheet for raceday-setup",
-            fetchErr,
-          );
-        }
-      }
-
-      let tsCode = "";
-      try {
-        tsCode = await this.fileSystem.getCustomFile(
-          "raceday-setup.component.ts",
-          subfolder,
-        );
-      } catch (e) {
-        this.logger.debug("No custom TS found");
-      }
-
-      // Create Custom Component Class
-      const baseClass = CustomUiBaseComponent;
-      const componentType =
-        await this.dynamicComponentService.createDynamicComponent(
-          baseClass,
-          html,
-          css,
-          tsCode,
-        );
-      // Create the component directly (no Module required for standalone)
-      const componentRef = this.container.createComponent(componentType);
-      this.activeChildComponentRef = componentRef;
-      this.syncChildComponentState();
-      this.wireChildComponentEvents(componentRef.instance);
-    } catch (e: any) {
-      // Propagate specific error message
-      const errorMsg = e instanceof Error ? e.message : "Unknown error";
-      if (errorMsg.includes("Permission denied")) {
-        throw new Error(
-          "Permission denied to access custom files. Please re-select the folder.",
-        );
-      } else if (errorMsg.includes("not found")) {
-        throw new Error(
-          `Required file not found in custom folder: ${e.message}`,
-        );
-      }
-      throw e;
-    }
+    const componentRef = await loadCustomRacedaySetupComponent(
+      this.fileSystem,
+      this.dynamicComponentService,
+      this.logger,
+      this.container,
+      subfolder,
+    );
+    this.activeChildComponentRef = componentRef;
+    this.syncChildComponentState();
+    this.wireChildComponentEvents(componentRef.instance);
   }
 
   async configureCustomView() {

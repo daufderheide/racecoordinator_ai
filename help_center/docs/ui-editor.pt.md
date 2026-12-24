@@ -55,7 +55,7 @@ Define uma pasta local usada para substituir os modelos padrão do aplicativo e 
 
 ### Diretório de widgets personalizados
 
-Configura o diretório raiz onde o Race Coordinator AI pesquisa por [widgets personalizados](custom-widgets.pt.md) modulares:
+Configura o diretório raiz onde o Race Coordinator 2 pesquisa por [widgets personalizados](custom-widgets.pt.md) modulares:
 
 - **Caminho do diretório**: Exibe o nome e o caminho da pasta de widgets selecionada.
 - **Selecionar diretório**: Abre um seletor de pastas para escolher um diretório local contendo pacotes de widgets.
@@ -77,7 +77,7 @@ Gerencia o modelo do Microsoft Excel (`.xlsx`) personalizado usado ao exportar r
 - **Restaurar padrão**: Retorna ao modelo de exportação padrão padrão do Excel.
 
 > [!TIP]
-> Se você editar seu arquivo de modelo externamente no Microsoft Excel ou em outro programa de planilha, certifique-se de enviá-lo novamente através de **Selecionar modelo** para salvar a pasta de trabalho atualizada no Race Coordinator AI. Para mais detalhes, consulte o [Guia de exportação personalizada em XLS](custom-xls-export.pt.md).
+> Se você editar seu arquivo de modelo externamente no Microsoft Excel ou em outro programa de planilha, certifique-se de enviá-lo novamente através de **Selecionar modelo** para salvar a pasta de trabalho atualizada no Race Coordinator 2. Para mais detalhes, consulte o [Guia de exportação personalizada em XLS](custom-xls-export.pt.md).
 
 ### Transições de página
 
@@ -97,7 +97,7 @@ O cartão **Áudio** gerencia o volume principal do sistema, os comportamentos d
 
 ### Volume principal
 
-Controla o volume principal geral (0% a 100%) para todas as saídas de áudio no Race Coordinator AI. Ajustar este controle deslizante dimensiona todos os efeitos sonoros, bipes de contagem regressiva, buzinas e avisos de voz simultaneamente.
+Controla o volume principal geral (0% a 100%) para todas as saídas de áudio no Race Coordinator 2. Ajustar este controle deslizante dimensiona todos os efeitos sonoros, bipes de contagem regressiva, buzinas e avisos de voz simultaneamente.
 
 ### Tempo limite da fila urgente
 

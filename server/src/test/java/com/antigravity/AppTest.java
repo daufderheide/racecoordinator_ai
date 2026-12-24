@@ -85,7 +85,7 @@ public class AppTest {
     try {
       System.clearProperty("apple.awt.application.name");
       App.applyApplicationName();
-      assertEquals("Race Coordinator AI", System.getProperty("apple.awt.application.name"));
+      assertEquals("Race Coordinator 2", System.getProperty("apple.awt.application.name"));
     } finally {
       restoreProperty("apple.awt.application.name", previous);
     }

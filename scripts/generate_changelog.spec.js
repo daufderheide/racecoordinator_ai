@@ -91,7 +91,7 @@ describe('generate_changelog', () => {
       assert.ok(output.includes('resolve race timer crash'));
       assert.ok(!output.includes('update internal tooling'));
       assert.ok(output.includes('Full Commit History'));
-      assert.ok(output.includes('<a href="https://github.com/daufderheide/racecoordinator_ai/compare/v1.0.0-beta.4...v1.0.0-beta.5">GitHub</a>'));
+      assert.ok(output.includes('<a href="https://github.com/daufderheide/racecoordinator2/compare/v1.0.0-beta.4...v1.0.0-beta.5">GitHub</a>'));
     });
 
     test('should filter and categorize post-1.0 official releases', () => {
@@ -306,15 +306,15 @@ describe('generate_changelog', () => {
 
   describe('linkifyCommitText', () => {
     test('should format repository issue URLs as clean [#num](url)', () => {
-      const input = 'Auto hide the countdown widget https://github.com/daufderheide/racecoordinator_ai/issues/869 [skip-screendiffs]';
+      const input = 'Auto hide the countdown widget https://github.com/daufderheide/racecoordinator2/issues/869 [skip-screendiffs]';
       const output = linkifyCommitText(input);
-      assert.strictEqual(output, 'Auto hide the countdown widget [#869](https://github.com/daufderheide/racecoordinator_ai/issues/869) [skip-screendiffs]');
+      assert.strictEqual(output, 'Auto hide the countdown widget [#869](https://github.com/daufderheide/racecoordinator2/issues/869) [skip-screendiffs]');
     });
 
     test('should format repository pull request URLs as clean [#num](url)', () => {
-      const input = 'Update links https://github.com/daufderheide/racecoordinator_ai/pull/873';
+      const input = 'Update links https://github.com/daufderheide/racecoordinator2/pull/873';
       const output = linkifyCommitText(input);
-      assert.strictEqual(output, 'Update links [#873](https://github.com/daufderheide/racecoordinator_ai/pull/873)');
+      assert.strictEqual(output, 'Update links [#873](https://github.com/daufderheide/racecoordinator2/pull/873)');
     });
 
     test('should format other repository issue URLs as [owner/repo#num](url)', () => {
@@ -332,23 +332,23 @@ describe('generate_changelog', () => {
     test('should convert standalone issue references like #870 and (#870) to links', () => {
       const input = 'Fixed countdown issue (#870) and #871';
       const output = linkifyCommitText(input);
-      assert.strictEqual(output, 'Fixed countdown issue ([#870](https://github.com/daufderheide/racecoordinator_ai/issues/870)) and [#871](https://github.com/daufderheide/racecoordinator_ai/issues/871)');
+      assert.strictEqual(output, 'Fixed countdown issue ([#870](https://github.com/daufderheide/racecoordinator2/issues/870)) and [#871](https://github.com/daufderheide/racecoordinator2/issues/871)');
     });
 
     test('should not double-link already linked markdown links or brackets', () => {
-      const input = 'Already linked [#869](https://github.com/daufderheide/racecoordinator_ai/issues/869) and <https://example.com>';
+      const input = 'Already linked [#869](https://github.com/daufderheide/racecoordinator2/issues/869) and <https://example.com>';
       const output = linkifyCommitText(input);
-      assert.strictEqual(output, 'Already linked [#869](https://github.com/daufderheide/racecoordinator_ai/issues/869) and <https://example.com>');
+      assert.strictEqual(output, 'Already linked [#869](https://github.com/daufderheide/racecoordinator2/issues/869) and <https://example.com>');
     });
 
     test('formatOfficialReleaseNotes should linkify issue links in commit subjects', () => {
       const customCommits = [
-        { hash: '1234567', subject: 'feat: add preview https://github.com/daufderheide/racecoordinator_ai/issues/869', author: 'Dev' },
-        { hash: '8901234', subject: 'fix: resolve crash https://github.com/daufderheide/racecoordinator_ai/issues/870', author: 'Dev' }
+        { hash: '1234567', subject: 'feat: add preview https://github.com/daufderheide/racecoordinator2/issues/869', author: 'Dev' },
+        { hash: '8901234', subject: 'fix: resolve crash https://github.com/daufderheide/racecoordinator2/issues/870', author: 'Dev' }
       ];
       const output = formatOfficialReleaseNotes(customCommits, 'v1.0.0', true);
-      assert.ok(output.includes('[#869](https://github.com/daufderheide/racecoordinator_ai/issues/869)'));
-      assert.ok(output.includes('[#870](https://github.com/daufderheide/racecoordinator_ai/issues/870)'));
+      assert.ok(output.includes('[#869](https://github.com/daufderheide/racecoordinator2/issues/869)'));
+      assert.ok(output.includes('[#870](https://github.com/daufderheide/racecoordinator2/issues/870)'));
     });
   });
 });

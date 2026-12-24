@@ -420,7 +420,7 @@ describe("RacedayGridTemplateFlowHelper", () => {
 
     const layout: any = { widgets: JSON.parse(JSON.stringify(widgets)) };
     const comp: any = {
-      activeCustomUi: { entity_id: "heat_results_ui_layout_rc_ai" },
+      activeCustomUi: { entity_id: "heat_results_ui_layout_rc2" },
       maxTrackLanes: 4,
       parsedLayouts: new Map(),
       editingSettings: {},

@@ -627,7 +627,7 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(mockRouter.navigate).toHaveBeenCalledWith(["/raceday"]);
   }));
 
-  // https://github.com/daufderheide/racecoordinator_ai/issues/471
+  // https://github.com/daufderheide/racecoordinator2/issues/471
   it("should start a practice without drivers", fakeAsync(() => {
     component.selectedRace = { ...component.races[0], practice: true } as any;
     component.selectedParticipants = [];
@@ -1248,17 +1248,17 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(component.isHelpDropdownOpen).toBeFalse();
   });
 
-  describe("RC AI Branding", () => {
-    it("should render RaceCoordinator AI branding on the setup menu bar", () => {
+  describe("RC2 Branding", () => {
+    it("should render Race Coordinator 2 branding on the setup menu bar", () => {
       fixture.detectChanges();
       const brandingEl = fixture.nativeElement.querySelector(
         '[data-testid="raceday-setup-branding"]',
       );
       expect(brandingEl).toBeTruthy();
       expect(brandingEl.textContent.trim()).toMatch(
-        /RaceCoordinator AI|GEN_APP_BRANDING/,
+        /Race Coordinator 2|GEN_APP_BRANDING/,
       );
-      expect(brandingEl.classList.contains("rc-ai-branding")).toBeTrue();
+      expect(brandingEl.classList.contains("rc2-branding")).toBeTrue();
     });
 
     it("should open help center and close open dropdowns when branding is clicked", () => {
@@ -2139,9 +2139,9 @@ describe("DefaultRacedaySetupComponent", () => {
 
     it("should correctly return layout display name in getLayoutDisplay", () => {
       component.customUIs = [
-        { entity_id: DEFAULT_CUSTOM_UI_ID, name: "RC AI" } as any,
-        { entity_id: PRACTICE_CUSTOM_UI_ID, name: "RC AI (Practice)" } as any,
-        { entity_id: FUEL_CUSTOM_UI_ID, name: "RC AI (Fuel)" } as any,
+        { entity_id: DEFAULT_CUSTOM_UI_ID, name: "Race Day (RC2)" } as any,
+        { entity_id: PRACTICE_CUSTOM_UI_ID, name: "Practice (RC2)" } as any,
+        { entity_id: FUEL_CUSTOM_UI_ID, name: "Fuel (RC2)" } as any,
         { entity_id: "custom_layout", name: "Custom Layout" } as any,
       ];
 
@@ -2161,7 +2161,7 @@ describe("DefaultRacedaySetupComponent", () => {
         "UE_LABEL_DEFAULT_RACEDAY_UI",
       );
 
-      // Verify renamed default layouts (e.g. renamed "RC AI" to "Fixed Distance")
+      // Verify renamed default layouts (e.g. renamed "Race Day (RC2)" to "Fixed Distance")
       component.customUIs = [
         {
           entity_id: DEFAULT_CUSTOM_UI_ID,
