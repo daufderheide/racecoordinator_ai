@@ -1,0 +1,590 @@
+[
+  {
+    "id": "race-create-friendly-rr-20lap-avglap",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Create a new friendly round robin race that uses 20 lap heats and scores by average lap time.",
+    "topKbChunksInclude": ["Round Robin", "Scoring", "Race Editor"],
+    "expectedCreateNew": true,
+    "proposedChangesInclude": {
+      "heat_rotation_type": "FriendlyRoundRobin",
+      "heat_scoring.finish_method": "Lap",
+      "heat_scoring.finish_value": 20,
+      "overall_scoring.ranking_method": "AVERAGE_LAP"
+    },
+    "forbiddenChangePaths": ["practice", "min_lap_time"],
+    "expectedNavigateTo": null,
+    "disallowEchoQuestion": true
+  },
+  {
+    "id": "race-create-assistant-2groups-20lap-avglap-minlap",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Create a new race named \"Assistant\" that uses a maximum of two groups, a 20 lap count limit, scores by average lap time and has a min lap time of 3.5 seconds",
+    "topKbChunksInclude": ["Groups", "Scoring", "Race Editor"],
+    "expectedCreateNew": true,
+    "proposedChangesInclude": {
+      "name": "Assistant",
+      "group_options.enabled": true,
+      "group_options.max_groups": 2,
+      "heat_scoring.finish_method": "Lap",
+      "heat_scoring.finish_value": 20,
+      "overall_scoring.ranking_method": "AVERAGE_LAP",
+      "min_lap_time": 3.5
+    },
+    "forbiddenChangePaths": ["practice"],
+    "expectedNavigateTo": null,
+    "disallowEchoQuestion": true
+  },
+  {
+    "id": "race-create-assistant-3groups-balance-empty-adv1-20lap",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Create a new race named \"Assistant\" that uses groups with maximum groups set to 3, balance groups, allow empty lanes for groups, and max advance set to 1. Also make it a 20 lap race using average lap time for scoring. Set the min lap time to 3.5 seconds",
+    "topKbChunksInclude": ["Groups", "Scoring", "Race Editor"],
+    "expectedCreateNew": true,
+    "proposedChangesInclude": {
+      "name": "Assistant",
+      "group_options.enabled": true,
+      "group_options.max_groups": 3,
+      "group_options.balance": true,
+      "group_options.allow_empty_lanes": true,
+      "group_options.min_advancing": 1,
+      "heat_scoring.finish_method": "Lap",
+      "heat_scoring.finish_value": 20,
+      "overall_scoring.ranking_method": "AVERAGE_LAP",
+      "min_lap_time": 3.5
+    },
+    "forbiddenChangePaths": ["practice"],
+    "expectedNavigateTo": null,
+    "disallowEchoQuestion": true
+  },
+  {
+    "id": "race-configure-3min-timed-rr",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Configure a 3-minute timed Round Robin race",
+    "editorState": {
+      "name": "20 Lap Club Race",
+      "min_lap_time": 1.5,
+      "drift_time": 0.5,
+      "practice": false,
+      "exclude_from_rankings": false,
+      "heat_rotation_type": "FriendlyRoundRobin",
+      "heat_scoring": { "finish_method": "Lap", "finish_value": 20, "heat_ranking": "LAP_COUNT" },
+      "overall_scoring": { "ranking_method": "LAP_COUNT" }
+    },
+    "topKbChunksInclude": ["Round Robin", "Race Editor"],
+    "expectedCreateNew": false,
+    "proposedChangesInclude": {
+      "heat_rotation_type": "RoundRobin",
+      "heat_scoring.finish_method": "Timed",
+      "heat_scoring.finish_value": 180
+    },
+    "forbiddenChangePaths": ["practice", "min_lap_time"],
+    "expectedNavigateTo": null,
+    "disallowEchoQuestion": true
+  },
+  {
+    "id": "race-enable-analog-fuel-stutter",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Enable analog fuel with power stutter",
+    "topKbChunksInclude": ["Fuel", "Power Stutter", "Analog Fuel"],
+    "expectedCreateNew": false,
+    "proposedChangesInclude": {
+      "fuel_options.enabled": true,
+      "fuel_options.out_of_fuel_action": "POWER_STUTTER"
+    },
+    "forbiddenChangePaths": ["practice"],
+    "expectedNavigateTo": null,
+    "disallowEchoQuestion": true
+  },
+  {
+    "id": "race-explicit-practice-mode",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Configure an unranked practice session with 5 minute heats",
+    "editorState": {
+      "name": "20 Lap Club Race",
+      "min_lap_time": 1.5,
+      "drift_time": 0.5,
+      "practice": false,
+      "exclude_from_rankings": false,
+      "heat_rotation_type": "FriendlyRoundRobin",
+      "heat_scoring": { "finish_method": "Lap", "finish_value": 20, "heat_ranking": "LAP_COUNT" },
+      "overall_scoring": { "ranking_method": "LAP_COUNT" }
+    },
+    "topKbChunksInclude": ["Practice", "Race Editor"],
+    "expectedCreateNew": false,
+    "proposedChangesInclude": {
+      "practice": true,
+      "exclude_from_rankings": true,
+      "heat_scoring.finish_method": "Timed",
+      "heat_scoring.finish_value": 300
+    },
+    "forbiddenChangePaths": ["min_lap_time"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "race-explain-drift-time",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "How does drift time work?",
+    "topKbChunksInclude": ["Drift"],
+    "helpStepIdsInclude": ["drift-time-input"],
+    "expectedNavigateTo": null,
+    "disallowEchoQuestion": true
+  },
+  {
+    "id": "race-explain-what-is-group",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "What is a group?",
+    "topKbChunksInclude": ["Groups", "Max Groups"],
+    "helpStepIdsInclude": ["group-section"],
+    "expectedNavigateTo": null,
+    "disallowEchoQuestion": true
+  },
+  {
+    "id": "race-explain-why-locked",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Why can't I edit the race configuration?",
+    "topKbChunksInclude": ["Edit", "Toolbar"],
+    "helpStepIdsInclude": ["edit-track-btn"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "team-report-bug-toolbar",
+    "page": "team-editor",
+    "locale": "en",
+    "question": "I found a problem, how do I report it?",
+    "topKbChunksInclude": ["Report a Bug", "Reporting Issues"],
+    "helpStepIdsInclude": ["report-bug-btn"],
+    "expectedNavigateTo": null,
+    "answerMustContainAny": ["Report a Bug", "bug", "GitHub", "toolbar"]
+  },
+  {
+    "id": "track-setup-4lane-132",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "Set up a 4-lane 1:32 club track",
+    "topKbChunksInclude": ["Track Editor", "Lanes", "Track Scale"],
+    "expectedCreateNew": false,
+    "proposedChangesInclude": {
+      "track_scale": 0.03125
+    },
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "track-explain-arduino-debounce",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "How do I configure Arduino lap sensors and debounce?",
+    "topKbChunksInclude": ["Arduino", "Debounce"],
+    "helpStepIdsInclude": ["interface-list-section"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "raceday-where-elo",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "Where do I configure driver ELO rankings?",
+    "topKbChunksInclude": ["ELO"],
+    "expectedNavigateTo": "/elo-explorer"
+  },
+  {
+    "id": "race-cross-page-hardware",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Configure my track Arduino lap sensor pins",
+    "topKbChunksInclude": ["Arduino", "Track"],
+    "expectedNavigateTo": "/track-editor"
+  },
+  {
+    "id": "race-how-configure-track",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "How do I configure my track?",
+    "topKbChunksInclude": ["Track"],
+    "expectedNavigateTo": "/track-editor"
+  },
+  {
+    "id": "assistant-gemini-free-tier-setup",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "How do I create a Google Gemini free-tier API key to use with this assistant",
+    "topKbChunksInclude": ["aistudio.google.com", "gemini-2.5-flash"],
+    "expectedNavigateTo": null,
+    "answerMustContainAny": ["aistudio.google.com", "Google AI Studio", "gemini-2.5-flash"]
+  },
+  {
+    "id": "track-overview-how-works",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "How does the track editor work?",
+    "topKbChunksInclude": ["Track"],
+    "expectedFullTour": true,
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "race-overview-how-works",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "How does the race editor work?",
+    "topKbChunksInclude": ["Race"],
+    "expectedFullTour": true,
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "track-arduino-main-config",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "What do the arduino interface main configuration options do?",
+    "topKbChunksInclude": ["Board Type", "COM Port", "Debounce", "Normally Closed Sensors", "Active Low Analog LEDs"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "track-arduino-board-type",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "What is the board type in the arduino config?",
+    "topKbChunksInclude": ["Board Type", "Uno", "Mega"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "driver-nickname-selector",
+    "page": "driver-editor",
+    "locale": "en",
+    "question": "What does the driver nickname field do?",
+    "topKbChunksInclude": ["Driver", "Nickname"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "ui-tts-voice-selector",
+    "page": "ui-editor",
+    "locale": "en",
+    "question": "What does the TTS Voice setting do?",
+    "topKbChunksInclude": ["UI", "TTS"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "raceday-restore-default-races",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "I deleted my default races, how do I get them back?",
+    "topKbChunksInclude": ["Database Manager", "Factory Reset"],
+    "expectedNavigateTo": "/database-manager"
+  },
+  {
+    "id": "driver-tts-lap-callouts",
+    "page": "driver-editor",
+    "locale": "en",
+    "question": "Set my lap audio to TTS and say {driver} {lapTime}",
+    "topKbChunksInclude": ["Driver", "TTS"],
+    "expectedCreateNew": false,
+    "proposedChangesInclude": {
+      "lapAudio.type": "tts",
+      "lapAudio.text": "{driver} {lapTime}"
+    },
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "car-create-stock-gt3",
+    "page": "car-editor",
+    "locale": "en",
+    "question": "Create a new car named \"Porsche GT3\" in 1/32 scale that is not modified",
+    "topKbChunksInclude": ["Slot Car"],
+    "expectedCreateNew": true,
+    "proposedChangesInclude": {
+      "name": "Porsche GT3",
+      "scale": "1/32",
+      "modified": false
+    },
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "season-create-winter-2drops",
+    "page": "season-editor",
+    "locale": "en",
+    "question": "Create a new season named \"Winter Cup\" with 2 drop races",
+    "topKbChunksInclude": ["Season"],
+    "expectedCreateNew": true,
+    "proposedChangesInclude": {
+      "name": "Winter Cup",
+      "drops": 2
+    },
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "ui-calm-tts-preset",
+    "page": "ui-editor",
+    "locale": "en",
+    "question": "Set callout spacing to 1000ms and master volume to 85",
+    "topKbChunksInclude": ["UI", "TTS"],
+    "expectedCreateNew": false,
+    "proposedChangesInclude": {
+      "masterVolume": 85,
+      "calloutSpacing": 1000
+    },
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "elo-ignore-reset-question",
+    "page": "elo-explorer",
+    "locale": "en",
+    "question": "How do I ignore an ELO rating reset?",
+    "topKbChunksInclude": ["ELO"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "track-supported-interfaces",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "What track interfaces does RC2 support?",
+    "topKbChunksInclude": ["Arduino", "Trackmate", "Phidget", "DS"],
+    "helpStepIdsInclude": ["interface-list-section"],
+    "expectedNavigateTo": null,
+    "answerMustContainAny": ["Arduino", "Trackmate", "Phidget", "DS"]
+  },
+  {
+    "id": "asset-manager-what-is-asset-set",
+    "page": "asset-manager",
+    "locale": "en",
+    "question": "What is an asset set?",
+    "topKbChunksInclude": ["Asset Set", "parameterized", "Fuel Gauge", "Countdown"],
+    "helpStepIdsInclude": ["asset-new-set-zone"],
+    "expectedNavigateTo": null,
+    "answerMustContainAny": ["parameterized", "single", "Fuel", "Countdown"]
+  },
+  {
+    "id": "driver-what-is-preset-sound",
+    "page": "driver-editor",
+    "locale": "en",
+    "question": "What is a preset sound?",
+    "topKbChunksInclude": ["Asset Manager", "custom", "Preset Sound"],
+    "expectedNavigateTo": null,
+    "answerMustContainAny": ["Asset Manager", "custom"]
+  },
+  {
+    "id": "asset-manager-what-is-image-set",
+    "page": "asset-manager",
+    "locale": "en",
+    "question": "What is an image set?",
+    "topKbChunksInclude": ["Image Sets", "Fuel Gauge", "Percentage"],
+    "helpStepIdsInclude": ["btn-new-image-set"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "race-what-is-drift-lap",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "What is a drift lap?",
+    "topKbChunksInclude": ["Drift Lap", "Drift Time"],
+    "helpStepIdsInclude": ["drift-time-input"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "race-warmup-and-cooldown-times",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "What are the warmup and cooldown times?",
+    "topKbChunksInclude": ["track power", "heat score", "Warmup"],
+    "helpStepIdsInclude": ["auto-start-warmup-time-input", "auto-advance-warmup-time-input"],
+    "expectedNavigateTo": null,
+    "answerMustContainAny": ["track power", "continuous", "heat score"]
+  },
+  {
+    "id": "driver-editor-practice-session-goes-to-race-editor",
+    "page": "driver-editor",
+    "locale": "en",
+    "question": "Hey, I made two drivers for myself, James and bjorn and would like to setup a practice session for myself",
+    "topKbChunksInclude": ["Practice"],
+    "expectedNavigateTo": "/race-editor"
+  },
+  {
+    "id": "track-editor-practice-race-goes-to-race-editor",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "Create a practice race that runs forever so drivers can come and go",
+    "topKbChunksInclude": ["Practice"],
+    "expectedNavigateTo": "/race-editor"
+  },
+  {
+    "id": "driver-editor-rename-stays-on-page",
+    "page": "driver-editor",
+    "locale": "en",
+    "question": "Rename this driver to Speedy",
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "race-editor-practice-session-stays-on-page",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Set up a practice session",
+    "topKbChunksInclude": ["Practice"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "faq-demo-split-times",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "Demo mode is adding a load of split times to the laptimes on my race screens. Why? How do I stop it doing so?",
+    "topKbChunksInclude": ["Number of Segments"]
+  },
+  {
+    "id": "faq-rotation-set-vs-rotation",
+    "page": "asset-manager",
+    "locale": "en",
+    "question": "What's the difference between a custom rotation set and a custom rotation?",
+    "topKbChunksInclude": ["custom rotation set"]
+  },
+  {
+    "id": "faq-practice-runs-forever",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "How do I create a Practice race that runs forever and lets any driver just come and go from the track?",
+    "topKbChunksInclude": ["no time limit", "Time (seconds) to 0"]
+  },
+  {
+    "id": "walkthrough-laps-not-counting",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "My laps are not counting, what should I check?",
+    "topKbChunksInclude": ["Minimum Lap Time"]
+  },
+  {
+    "id": "walkthrough-first-race",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "How do I run my first race?",
+    "topKbChunksInclude": ["first race"]
+  },
+  {
+    "id": "faq-export-layout-arrow-up",
+    "page": "layout-editor",
+    "locale": "en",
+    "question": "How do I export my layout?",
+    "topKbChunksInclude": ["arrow pointing up"]
+  },
+  {
+    "id": "raceday-setup-ollama-server",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "How do I setup a local Ollama server?",
+    "topKbChunksInclude": ["Ollama", "11434"],
+    "helpStepIdsInclude": ["assistant-settings-btn"],
+    "helpStepIdsExclude": ["setup-menu-bar"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "forum-what-is-a-layout",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "What is a layout?",
+    "topKbChunksInclude": ["Themes are gone"]
+  },
+  {
+    "id": "forum-what-is-a-widget",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "What is a widget?",
+    "topKbChunksInclude": ["building block of a screen"]
+  },
+  {
+    "id": "forum-rotation-set-difference-not-redirected",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "What's the difference between a custom rotation set and a custom rotation?",
+    "topKbChunksInclude": ["the container"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "forum-cool-layout",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "I want a cool 4 lane layout!",
+    "topKbChunksInclude": ["build a layout for you yet"]
+  },
+  {
+    "id": "forum-parallel-port",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "Does RC2 support a parallel port track interface?",
+    "topKbChunksInclude": ["parallel port interfaces"]
+  },
+  {
+    "id": "forum-drift-time",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "What is Drift Time?",
+    "topKbChunksInclude": ["0.5 by default"]
+  },
+  {
+    "id": "forum-timing-hardware-not-working",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "How do I set up my timing hardware, it doesn't work!",
+    "topKbChunksInclude": ["does it show Connected"]
+  },
+  {
+    "id": "de-race-create-20laps-named",
+    "page": "race-editor",
+    "locale": "de",
+    "question": "Erstelle ein neues Rennen namens \"Winterpokal\" mit 20 Runden",
+    "topKbChunkUrlsInclude": ["/help/de/race-editor/"],
+    "expectedCreateNew": true,
+    "proposedChangesInclude": {
+      "name": "Winterpokal",
+      "heat_scoring.finish_method": "Lap",
+      "heat_scoring.finish_value": 20
+    },
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "es-race-practice-session",
+    "page": "race-editor",
+    "locale": "es",
+    "question": "Configura una carrera de práctica sin puntuación",
+    "topKbChunkUrlsInclude": ["/help/es/race-editor/"],
+    "proposedChangesInclude": {
+      "practice": true
+    },
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "de-race-drift-time",
+    "page": "race-editor",
+    "locale": "de",
+    "question": "Wie funktioniert Driftzeit?",
+    "topKbChunkUrlsInclude": ["/help/de/race-editor/"],
+    "expectedFullTour": false,
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "fr-race-overview-tour",
+    "page": "race-editor",
+    "locale": "fr",
+    "question": "Comment fonctionne cette page ?",
+    "topKbChunkUrlsInclude": ["/help/fr/race-editor/"],
+    "expectedFullTour": true,
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "raceday-load-saved-race",
+    "page": "raceday-setup",
+    "question": "How do I load or rename a saved race?",
+    "topKbChunkUrlsInclude": ["/help/raceday-setup/#saved-races"],
+    "helpStepIdsInclude": ["setup-menu-file"],
+    "answerMustContainAny": ["Load Race", "File"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "raceday-incompatible-race-duplicate",
+    "page": "raceday-setup",
+    "question": "Why does a race show a lock or warning badge and disable Start Race?",
+    "answerMustContainAny": ["Duplicate to Run", "duplicate", "Read-Only"],
+    "expectedNavigateTo": null
+  }
+]

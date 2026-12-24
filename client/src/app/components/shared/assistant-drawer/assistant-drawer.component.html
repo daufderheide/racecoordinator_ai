@@ -1,0 +1,570 @@
+@if (assistant.isOpen()) {
+  <div
+    class="assistant-backdrop"
+    (click)="assistant.close()"
+    aria-hidden="true"
+  ></div>
+  <aside
+    class="assistant-drawer"
+    id="assistant-drawer"
+    role="dialog"
+    [attr.aria-label]="'ASSISTANT_TITLE' | translate"
+  >
+    <header class="assistant-header">
+      <div class="assistant-title-group">
+        <img
+          src="assets/assistant_mascot.png"
+          alt=""
+          class="assistant-logo"
+          aria-hidden="true"
+        />
+        <div>
+          <h2 class="assistant-title">{{ "ASSISTANT_TITLE" | translate }}</h2>
+          <span class="assistant-page-badge">{{
+            assistant.getActivePage()
+          }}</span>
+        </div>
+      </div>
+      <div class="assistant-header-actions">
+        <button
+          type="button"
+          id="assistant-settings-btn"
+          class="ghost-icon-btn"
+          [class.active]="showSettings()"
+          [title]="'ASSISTANT_SETTINGS' | translate"
+          [attr.aria-label]="'ASSISTANT_SETTINGS' | translate"
+          (click)="toggleSettings()"
+        >
+          <span class="material-icons">tune</span>
+        </button>
+        <button
+          type="button"
+          id="assistant-clear-btn"
+          class="ghost-icon-btn danger"
+          [title]="'ASSISTANT_CLEAR_CHAT' | translate"
+          [attr.aria-label]="'ASSISTANT_CLEAR_CHAT' | translate"
+          (click)="clearChat()"
+        >
+          <span class="material-icons">delete_sweep</span>
+        </button>
+        <button
+          type="button"
+          id="assistant-close-btn"
+          class="ghost-icon-btn"
+          [title]="'ASSISTANT_CLOSE' | translate"
+          [attr.aria-label]="'ASSISTANT_CLOSE' | translate"
+          (click)="assistant.close()"
+        >
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+    </header>
+
+    <div
+      class="assistant-status-strip"
+      id="assistant-status-strip"
+      [attr.data-status-tone]="getStatusTone()"
+    >
+      <span class="status-dot" aria-hidden="true"></span>
+      <span class="status-text">{{ getStatusLabel() }}</span>
+    </div>
+
+    @if (showSettings()) {
+      <div class="assistant-settings-panel" id="assistant-settings-panel">
+        <div class="kb-status-card">
+          <div class="kb-status-row">
+            <strong>{{ "ASSISTANT_KB_STATUS_TITLE" | translate }}</strong>
+            <button
+              type="button"
+              id="assistant-refresh-kb-btn"
+              class="action-chip-btn"
+              [disabled]="isRefreshingKb()"
+              (click)="onRefreshKb()"
+            >
+              <span class="material-icons">sync</span>
+              <span>{{ "ASSISTANT_KB_REFRESH" | translate }}</span>
+            </button>
+          </div>
+          @if (assistant.status(); as st) {
+            <div class="kb-meta">
+              <span>{{ st.kbSource }}</span>
+              <span>· {{ st.chunkCount }} docs</span>
+              <span>· {{ st.recipeCount }} presets</span>
+            </div>
+          }
+        </div>
+
+        <label class="setting-field">
+          <span>{{ "ASSISTANT_PROVIDER_LABEL" | translate }}</span>
+          <app-custom-select
+            id="assistant-provider-select"
+            [ngModel]="providerMode"
+            (ngModelChange)="providerMode = $event"
+            name="providerMode"
+          >
+            <app-custom-option value="HYBRID">{{
+              "ASSISTANT_PROVIDER_HYBRID" | translate
+            }}</app-custom-option>
+            <app-custom-option value="LOCAL_ONLY">{{
+              "ASSISTANT_PROVIDER_LOCAL" | translate
+            }}</app-custom-option>
+            <app-custom-option value="GEMINI">{{
+              "ASSISTANT_PROVIDER_GEMINI" | translate
+            }}</app-custom-option>
+            <app-custom-option value="GROQ">{{
+              "ASSISTANT_PROVIDER_GROQ" | translate
+            }}</app-custom-option>
+            <app-custom-option value="OLLAMA">{{
+              "ASSISTANT_PROVIDER_OLLAMA" | translate
+            }}</app-custom-option>
+          </app-custom-select>
+        </label>
+
+        @if (providerMode === "GEMINI" || providerMode === "GROQ") {
+          <label class="setting-field">
+            <span>{{ "ASSISTANT_API_KEY_LABEL" | translate }}</span>
+            <div class="api-key-row">
+              <input
+                type="password"
+                id="assistant-api-key-input"
+                [(ngModel)]="apiKeyInput"
+                [placeholder]="
+                  assistant.settings()?.hasApiKey && !clearStoredApiKey
+                    ? ('ASSISTANT_API_KEY_SAVED_PLACEHOLDER' | translate)
+                    : ('ASSISTANT_API_KEY_PLACEHOLDER' | translate)
+                "
+                autocomplete="off"
+                data-dashlane-ignore="true"
+                data-1p-ignore="true"
+                data-lpignore="true"
+                data-bwignore="true"
+                data-form-type="other"
+              />
+              @if (assistant.settings()?.hasApiKey && !clearStoredApiKey) {
+                <button
+                  type="button"
+                  class="ghost-icon-btn danger"
+                  [title]="'ASSISTANT_CLEAR_API_KEY' | translate"
+                  (click)="onClearApiKey()"
+                >
+                  <span class="material-icons">delete</span>
+                </button>
+              }
+            </div>
+          </label>
+        }
+
+        @if (providerMode === "OLLAMA") {
+          <label class="setting-field">
+            <span>{{ "ASSISTANT_OLLAMA_URL_LABEL" | translate }}</span>
+            <input
+              type="text"
+              [(ngModel)]="ollamaUrlInput"
+              autocomplete="off"
+              data-dashlane-ignore="true"
+              data-1p-ignore="true"
+              data-lpignore="true"
+              data-bwignore="true"
+              data-form-type="other"
+            />
+          </label>
+        }
+
+        @if (providerMode !== "LOCAL_ONLY") {
+          <label class="setting-field">
+            <span>{{ "ASSISTANT_MODEL_LABEL" | translate }}</span>
+            <input
+              type="text"
+              [(ngModel)]="modelInput"
+              [placeholder]="'ASSISTANT_MODEL_PLACEHOLDER' | translate"
+              autocomplete="off"
+              data-dashlane-ignore="true"
+              data-1p-ignore="true"
+              data-lpignore="true"
+              data-bwignore="true"
+              data-form-type="other"
+            />
+          </label>
+        }
+
+        <label class="setting-checkbox">
+          <input type="checkbox" [(ngModel)]="autoUpdateKb" />
+          <span>{{ "ASSISTANT_AUTO_UPDATE_KB" | translate }}</span>
+        </label>
+
+        <label class="setting-checkbox">
+          <input
+            type="checkbox"
+            id="assistant-suggest-guided"
+            [(ngModel)]="suggestGuided"
+          />
+          <span>{{ "ASSISTANT_GUIDE_SETTING_SUGGEST" | translate }}</span>
+        </label>
+
+        @if (settingsMessage(); as msgKey) {
+          <div class="settings-status-msg">{{ msgKey | translate }}</div>
+        }
+
+        <button
+          type="button"
+          id="assistant-save-settings-btn"
+          class="primary-action-btn"
+          [disabled]="isSavingSettings()"
+          (click)="onSaveSettings()"
+        >
+          {{ "ASSISTANT_SAVE_SETTINGS" | translate }}
+        </button>
+      </div>
+    } @else {
+      <div
+        class="assistant-messages"
+        id="assistant-messages"
+        #messagesContainerEl
+      >
+        @if (assistant.messages().length === 0 && !guided.isActive()) {
+          <div class="assistant-empty">
+            <p>{{ "ASSISTANT_WELCOME" | translate }}</p>
+            <div class="quick-prompts">
+              @for (chip of getGuidedChips(); track chip.flow) {
+                <button
+                  type="button"
+                  class="quick-prompt-chip guided-chip"
+                  [attr.data-flow]="chip.flow"
+                  (click)="startGuided(chip.flow)"
+                >
+                  <span class="material-icons" aria-hidden="true"
+                    >checklist</span
+                  >
+                  <span>{{ chip.labelKey | translate }}</span>
+                </button>
+              }
+              @for (prompt of getQuickPrompts(); track prompt) {
+                <button
+                  type="button"
+                  class="quick-prompt-chip"
+                  (click)="sendQuestion(prompt)"
+                >
+                  {{ prompt }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @for (msg of assistant.messages(); track msg.id) {
+          <div class="assistant-msg" [class.user]="msg.role === 'user'">
+            <div class="msg-bubble">
+              @if (msg.role === "assistant") {
+                <div class="msg-mode-row">
+                  @if (msg.modeUsed) {
+                    <span class="msg-mode-badge">{{ msg.modeUsed }}</span>
+                  }
+                  @if (msg.fallbackReason) {
+                    <span class="msg-fallback">{{ msg.fallbackReason }}</span>
+                  }
+                  @if (msg.modeUsed !== "ERROR") {
+                    <div class="msg-rating-controls">
+                      <button
+                        type="button"
+                        class="rate-btn up"
+                        [class.active]="msg.rating === 'up'"
+                        [title]="'ASSISTANT_RATE_UP' | translate"
+                        [attr.aria-label]="'ASSISTANT_RATE_UP' | translate"
+                        [attr.aria-pressed]="msg.rating === 'up'"
+                        (click)="assistant.rateMessage(msg.id, 'up')"
+                      >
+                        <span class="material-icons">thumb_up</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="rate-btn down"
+                        [class.active]="msg.rating === 'down'"
+                        [title]="'ASSISTANT_RATE_DOWN' | translate"
+                        [attr.aria-label]="'ASSISTANT_RATE_DOWN' | translate"
+                        [attr.aria-pressed]="msg.rating === 'down'"
+                        (click)="assistant.rateMessage(msg.id, 'down')"
+                      >
+                        <span class="material-icons">thumb_down</span>
+                      </button>
+                    </div>
+                  }
+                </div>
+              } @else if (msg.modeUsed) {
+                <div class="msg-mode-row">
+                  <span class="msg-mode-badge">{{ msg.modeUsed }}</span>
+                  @if (msg.fallbackReason) {
+                    <span class="msg-fallback">{{ msg.fallbackReason }}</span>
+                  }
+                </div>
+              }
+              @if (msg.role === "assistant") {
+                <div class="msg-text msg-text--markdown">
+                  @for (block of getMarkdownBlocks(msg.text); track $index) {
+                    @switch (block.kind) {
+                      @case ("heading") {
+                        <div class="md-heading">
+                          @for (span of block.spans; track $index) {
+                            @switch (span.kind) {
+                              @case ("code") {
+                                <code class="md-code">{{ span.text }}</code>
+                              }
+                              @case ("italic") {
+                                <em>{{ span.text }}</em>
+                              }
+                              @default {
+                                {{ span.text }}
+                              }
+                            }
+                          }
+                        </div>
+                      }
+                      @case ("hr") {
+                        <hr class="md-hr" />
+                      }
+                      @case ("list") {
+                        @if (block.ordered) {
+                          <ol class="md-list">
+                            @for (item of block.items; track $index) {
+                              <li>
+                                @for (span of item; track $index) {
+                                  @switch (span.kind) {
+                                    @case ("bold") {
+                                      <strong>{{ span.text }}</strong>
+                                    }
+                                    @case ("italic") {
+                                      <em>{{ span.text }}</em>
+                                    }
+                                    @case ("code") {
+                                      <code class="md-code">{{
+                                        span.text
+                                      }}</code>
+                                    }
+                                    @default {
+                                      {{ span.text }}
+                                    }
+                                  }
+                                }
+                              </li>
+                            }
+                          </ol>
+                        } @else {
+                          <ul class="md-list">
+                            @for (item of block.items; track $index) {
+                              <li>
+                                @for (span of item; track $index) {
+                                  @switch (span.kind) {
+                                    @case ("bold") {
+                                      <strong>{{ span.text }}</strong>
+                                    }
+                                    @case ("italic") {
+                                      <em>{{ span.text }}</em>
+                                    }
+                                    @case ("code") {
+                                      <code class="md-code">{{
+                                        span.text
+                                      }}</code>
+                                    }
+                                    @default {
+                                      {{ span.text }}
+                                    }
+                                  }
+                                }
+                              </li>
+                            }
+                          </ul>
+                        }
+                      }
+                      @default {
+                        <p class="md-para">
+                          @for (span of block.spans; track $index) {
+                            @switch (span.kind) {
+                              @case ("bold") {
+                                <strong>{{ span.text }}</strong>
+                              }
+                              @case ("italic") {
+                                <em>{{ span.text }}</em>
+                              }
+                              @case ("code") {
+                                <code class="md-code">{{ span.text }}</code>
+                              }
+                              @default {
+                                {{ span.text }}
+                              }
+                            }
+                          }
+                        </p>
+                      }
+                    }
+                  }
+                </div>
+              } @else {
+                <div class="msg-text">{{ msg.text }}</div>
+              }
+
+              @if (msg.role === "assistant") {
+                @if (msg.proposedChanges?.length) {
+                  <div class="proposal-box">
+                    <div class="proposal-title">
+                      {{
+                        (msg.createNew
+                          ? "ASSISTANT_CREATE_NEW_PROPOSED_COUNT"
+                          : "ASSISTANT_PROPOSED_COUNT"
+                        ) | translate: { count: msg.proposedChanges!.length }
+                      }}
+                    </div>
+                    @if (assistant.canReviewChanges(msg.proposedChanges)) {
+                      <button
+                        type="button"
+                        class="primary-action-btn review-changes-btn"
+                        (click)="
+                          assistant.startDiffReview(
+                            msg.proposedChanges!,
+                            !!msg.createNew
+                          )
+                        "
+                      >
+                        <span class="material-icons">difference</span>
+                        <span>{{
+                          (msg.createNew
+                            ? "ASSISTANT_REVIEW_AND_CREATE"
+                            : "ASSISTANT_REVIEW_CHANGES"
+                          ) | translate
+                        }}</span>
+                      </button>
+                    }
+                  </div>
+                }
+
+                <div class="msg-actions">
+                  @if (getGuidedOffer(msg); as offerFlow) {
+                    <button
+                      type="button"
+                      class="action-chip-btn guided-offer-btn"
+                      (click)="startGuided(offerFlow)"
+                    >
+                      <span class="material-icons">checklist</span>
+                      <span>{{ "ASSISTANT_GUIDE_OFFER" | translate }}</span>
+                    </button>
+                  }
+                  @if (assistant.canStartFullTour(msg)) {
+                    <button
+                      type="button"
+                      class="action-chip-btn"
+                      (click)="
+                        $event.stopPropagation(); assistant.startFullTour()
+                      "
+                    >
+                      <span class="material-icons">tour</span>
+                      <span>{{
+                        "ASSISTANT_START_GUIDED_TOUR" | translate
+                      }}</span>
+                    </button>
+                  } @else if (assistant.canShowInUi(msg)) {
+                    <button
+                      type="button"
+                      class="action-chip-btn"
+                      (click)="
+                        $event.stopPropagation(); assistant.showMessageInUi(msg)
+                      "
+                    >
+                      <span class="material-icons">lightbulb</span>
+                      <span>{{ "ASSISTANT_SHOW_IN_UI" | translate }}</span>
+                    </button>
+                  }
+                  @if (assistant.shouldShowNavigate(msg.navigateTo)) {
+                    <button
+                      type="button"
+                      class="action-chip-btn"
+                      (click)="assistant.navigateToPage(msg.navigateTo!)"
+                    >
+                      <span class="material-icons">open_in_new</span>
+                      <span>{{ "ASSISTANT_OPEN_PAGE" | translate }}</span>
+                    </button>
+                  }
+                  @if (msg.rating === "down" && msg.modeUsed !== "ERROR") {
+                    <button
+                      type="button"
+                      class="action-chip-btn danger-chip"
+                      (click)="assistant.reportUnhelpfulMessage(msg)"
+                    >
+                      <span class="material-icons">bug_report</span>
+                      <span>{{
+                        "ASSISTANT_REPORT_RESPONSE_ISSUE" | translate
+                      }}</span>
+                    </button>
+                  }
+                </div>
+
+                @if (msg.citations?.length) {
+                  <div class="citations-list">
+                    @for (c of msg.citations!; track c.title) {
+                      @if (c.url) {
+                        <button
+                          type="button"
+                          class="citation-btn"
+                          (click)="assistant.openCitation(c)"
+                        >
+                          <span class="citation-source">{{
+                            c.sourceName
+                          }}</span>
+                          <span class="citation-title">{{ c.title }}</span>
+                          <span class="material-icons citation-icon"
+                            >open_in_new</span
+                          >
+                        </button>
+                      } @else {
+                        <div class="citation-item">
+                          <span class="citation-source">{{
+                            c.sourceName
+                          }}</span>
+                          <span>{{ c.title }}</span>
+                        </div>
+                      }
+                    }
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        }
+
+        @if (guided.isActive()) {
+          <app-assistant-guided-setup></app-assistant-guided-setup>
+        }
+
+        @if (assistant.isLoading()) {
+          <div class="assistant-loading">
+            {{ "ASSISTANT_THINKING" | translate }}
+          </div>
+        }
+      </div>
+
+      <form class="assistant-input-bar" (ngSubmit)="sendQuestion()">
+        <input
+          #questionInputEl
+          type="text"
+          id="assistant-question-input"
+          name="assistantQuestion"
+          [(ngModel)]="questionInput"
+          [placeholder]="'ASSISTANT_INPUT_PLACEHOLDER' | translate"
+          autocomplete="off"
+          data-dashlane-ignore="true"
+          data-1p-ignore="true"
+          data-lpignore="true"
+          data-bwignore="true"
+          data-form-type="other"
+        />
+        <button
+          type="submit"
+          id="assistant-send-btn"
+          class="send-btn"
+          [disabled]="!questionInput.trim() || assistant.isLoading()"
+          [title]="'ASSISTANT_SEND' | translate"
+          [attr.aria-label]="'ASSISTANT_SEND' | translate"
+        >
+          <span class="material-icons">send</span>
+        </button>
+      </form>
+    }
+  </aside>
+}

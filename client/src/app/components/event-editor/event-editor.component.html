@@ -36,7 +36,7 @@
   >
   </app-editor-title>
 
-  @if (isEmpty) {
+  @if (isEmpty && !diffReview.isReviewing) {
     <app-editor-empty
       icon="event"
       textKey="EDITOR_EMPTY_EVENT"
@@ -44,6 +44,13 @@
       (create)="startNewEvent()"
     ></app-editor-empty>
   } @else if (!isLoading) {
+    <app-editor-diff-banner
+      [controller]="diffReview"
+      (acceptAll)="diffReview.acceptAll()"
+      (rejectAll)="diffReview.rejectAll()"
+      (cancel)="assistantHelper.coordinator.cancelReview()"
+      (finish)="assistantHelper.coordinator.finishReview()"
+    ></app-editor-diff-banner>
     <div class="content-split">
       <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
@@ -51,6 +58,9 @@
         class="editor-panel"
         [class.read-only]="!isEditMode"
         [class.panel-collapsed]="sidePanelCollapsed"
+        [style.display]="
+          !diffReview.isReviewing || diffReview.hasField('name') ? null : 'none'
+        "
       >
         <app-editor-panel-toggle
           [(collapsed)]="sidePanelCollapsed"
@@ -59,6 +69,7 @@
           id="event-name-section"
           class="editor-section fixed-header"
           [class.invalid]="!editingEvent.name || isDuplicateName()"
+          [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
           <label class="section-label" for="event-name">{{
             "EE_LABEL_NAME" | translate
@@ -85,6 +96,11 @@
               "EE_ERR_DUPLICATE_NAME" | translate
             }}</span>
           }
+          <app-editor-diff-control
+            [item]="diffReview.getItem('name')"
+            (accept)="diffReview.accept($event)"
+            (reject)="diffReview.reject($event)"
+          ></app-editor-diff-control>
         </div>
         <app-editor-section-nav
           id="event-editor-nav"
@@ -94,20 +110,34 @@
           [activeOptionId]="nav.activeOptionId"
           [collapsible]="true"
           [(collapsed)]="nav.navCollapsed"
+          [style.display]="!diffReview.isReviewing ? null : 'none'"
           (itemClicked)="nav.openSection($event)"
           (optionClicked)="nav.openOption($event)"
         ></app-editor-section-nav>
       </div>
 
       <!-- Right: the cards -->
-      <div class="rhs-wrapper">
+      <div
+        class="rhs-wrapper"
+        [style.display]="
+          !diffReview.isReviewing ||
+          diffReview.hasField('description') ||
+          diffReview.hasField('auto_advance_time')
+            ? null
+            : 'none'
+        "
+      >
         <div class="preview-panel" [class.read-only]="!isEditMode">
           <div
             class="sections-wrapper event-sections-wrapper"
             (scroll)="nav.onScroll($event)"
             [appEditorSectionClick]="nav"
           >
-            <div class="group-band" id="event-group-band">
+            <div
+              class="group-band"
+              id="event-group-band"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+            >
               <h2>{{ "EE_GROUP_EVENT" | translate }}</h2>
               <p>{{ "EE_GROUP_EVENT_BLURB" | translate }}</p>
             </div>
@@ -119,12 +149,24 @@
               titleKey="EE_CARD_GENERAL"
               [summary]="generalSummary"
               [expanded]="nav.isOpen('event-general-section')"
+              [style.display]="
+                !diffReview.isReviewing ||
+                diffReview.hasField('description') ||
+                diffReview.hasField('auto_advance_time')
+                  ? null
+                  : 'none'
+              "
               (toggle)="nav.setOpen('event-general-section', $event)"
             >
               <div class="card-grid">
                 <div class="card-group wide">
                   <div class="card-fields event-general-fields">
-                    <div class="editor-section description-section">
+                    <div
+                      class="editor-section description-section"
+                      [style.display]="
+                        diffReview.hasField('description') ? null : 'none'
+                      "
+                    >
                       <label for="event-description">{{
                         "EE_LABEL_DESCRIPTION" | translate
                       }}</label>
@@ -138,8 +180,18 @@
                         (blur)="onInputBlur()"
                         class="description-textarea"
                       ></textarea>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('description')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    <div class="editor-section">
+                    <div
+                      class="editor-section"
+                      [style.display]="
+                        diffReview.hasField('auto_advance_time') ? null : 'none'
+                      "
+                    >
                       <label for="event-auto-advance">{{
                         "EE_LABEL_AUTO_ADVANCE" | translate
                       }}</label>
@@ -160,6 +212,11 @@
                         data-bwignore="true"
                         data-form-type="other"
                       />
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('auto_advance_time')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                   </div>
                 </div>
@@ -173,6 +230,7 @@
               titleKey="EE_LABEL_RACES"
               [summary]="racesSummary"
               [expanded]="nav.isOpen('event-races-section')"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
               (toggle)="nav.setOpen('event-races-section', $event)"
             >
               <div id="event-race-list" class="race-list-container">

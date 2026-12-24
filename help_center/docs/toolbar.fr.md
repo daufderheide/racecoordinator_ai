@@ -59,7 +59,7 @@ Voici la description complète de chaque icône d'action de la barre d'outils :
 
 ### Rétablir Paramètres d'Usine {: #reset }
 - **Icône** : `restart_alt` (flèche de réinitialisation)
-- **Description** : Réinitialise la base de données aux valeurs d'origine.
+- **Description** : Disponible dans la barre d'outils du **Gestionnaire de Bases de Données** (`Gérer → Bases de données`), et **non** dans Signaler un bug. Réinitialise la base active aux courses, circuits, pilotes, dispositions et ressources d'usine. Utilisez **Ajouter** (`+`) dans le Gestionnaire de Bases de Données pour créer une nouvelle base avec les paramètres d'usine sans effacer vos données actuelles.
 
 ### Effacer Disposition {: #clear }
 - **Icône** : `delete_sweep` (balai)
@@ -89,3 +89,7 @@ Voici la description complète de chaque icône d'action de la barre d'outils :
 - **Icône** : `lightbulb` (ampoule)
 - **Description** : Démarre un guide interactif étape par étape sur la page active.
 
+
+### Assistant IA {: #assistant }
+- **Icône** : `smart_toy` (robot)
+- **Description** : Ouvre le panneau de l'Assistant IA pour poser des questions, localiser des réglages ou examiner des modifications proposées dans les éditeurs de Course et de Piste.

@@ -63,6 +63,10 @@ Die ID ist kein Passwort: Sie steht auch in den synchronisierten Renndateien. Nu
 
 Konfigurieren Sie individuelle Soundeffekte oder Text-to-Speech (TTS)-Ansagen für diesen Fahrer. Die Gruppe **Sounds** hat vier Karten; jede Kopfzeile zählt, wie viele ihrer Sounds eingeschaltet sind. Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Fahrer-Audio-Slots auf einmal stummzuschalten, und nutzen Sie **Rückgängig**, um vorherige Einstellungen in einem Schritt wiederherzustellen:
 
+### Was ist ein voreingestellter Ton (Preset Sound)? {: #preset-sound }
+
+**Voreingestellter Ton (Preset Sound)** spielt **jede beliebige einzelne Audiodatei aus dem Asset Manager** ab – sowohl die mitgelieferten Standard-Presets (z. B. `Beep`, `Driveby`, `Cheer`) **als auch** alle benutzerdefinierten `.wav`-, `.mp3`- oder `.ogg`-Sounddateien, die Sie im Asset Manager hochgeladen oder direkt auf den Audio-Wähler gezogen haben.
+
 ### Persönliche Runden-Sounds {: #personal-lap-sounds }
 
 - **Runden-Audio**: Wird beim Beenden einer normalen Runde abgespielt, wenn kein höher priorisierter Rekord vorliegt.
@@ -125,7 +129,7 @@ Die folgenden Spalten und JSON-Felder werden erkannt:
 Audiowerte können in folgenden Formaten angegeben werden:
 - **`none`** oder **`off`** / **`mute`**: Slot ist stummgeschaltet (kein Ton).
 - **`tts:<text>`** oder **`${nickname} übernimmt die Führung`**: Text-to-Speech-Ansage. Einfache Klammern `{nickname}` und `${driver}` werden unterstützt.
-- **`preset:<sound>`**: Verwendet integrierte Systemsounds (z. B. `preset:beep`, `preset:driveby`, `preset:cheer`).
+- **`preset:<sound>`**: Wählt eine beliebige Audiodatei aus dem Asset Manager aus – sowohl Standard-Presets als auch eigene hochgeladene Sounds (z. B. `preset:beep`, `preset:driveby`, `preset:cheer`).
 - **Dateiname (z. B. `cheer.wav`, `v8_rev.mp3`)**: Verweist auf eine Begleitmediendatei, die mit dem Import hochgeladen oder in einer ZIP-Datei gebündelt wurde.
 
 ### Dateianweisungen für leere Audio-Slots

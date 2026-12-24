@@ -61,7 +61,7 @@
     </div>
   </app-editor-title>
 
-  @if (isEmpty) {
+  @if (isEmpty && !diffReview.isReviewing) {
     <app-editor-empty
       icon="person"
       textKey="EDITOR_EMPTY_DRIVER"
@@ -69,6 +69,13 @@
       (create)="startNewDriver()"
     ></app-editor-empty>
   } @else if (!isLoading && editingDriver) {
+    <app-editor-diff-banner
+      [controller]="diffReview"
+      (acceptAll)="diffReview.acceptAll()"
+      (rejectAll)="diffReview.rejectAll()"
+      (cancel)="assistantHelper.coordinator.cancelReview()"
+      (finish)="assistantHelper.coordinator.finishReview()"
+    ></app-editor-diff-banner>
     <div class="content-split">
       <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
@@ -76,6 +83,9 @@
         id="driver-profile-panel"
         [class.read-only]="!isEditMode"
         [class.panel-collapsed]="sidePanelCollapsed"
+        [style.display]="
+          !diffReview.isReviewing || diffReview.hasField('name') ? null : 'none'
+        "
       >
         <app-editor-panel-toggle
           [(collapsed)]="sidePanelCollapsed"
@@ -84,6 +94,7 @@
           id="driver-name-section"
           class="editor-section fixed-header"
           [class.invalid]="isNameInvalid"
+          [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
           <label class="section-label" for="driver-name-input">{{
             "DE_LABEL_DRIVER_NAME" | translate
@@ -106,6 +117,11 @@
             data-bwignore="true"
             data-form-type="other"
           />
+          <app-editor-diff-control
+            [item]="diffReview.getItem('name')"
+            (accept)="diffReview.accept($event)"
+            (reject)="diffReview.reject($event)"
+          ></app-editor-diff-control>
         </div>
         <app-editor-section-nav
           id="driver-editor-nav"
@@ -115,20 +131,34 @@
           [activeOptionId]="nav.activeOptionId"
           [collapsible]="true"
           [(collapsed)]="nav.navCollapsed"
+          [style.display]="!diffReview.isReviewing ? null : 'none'"
           (itemClicked)="nav.openSection($event)"
           (optionClicked)="nav.openOption($event)"
         ></app-editor-section-nav>
       </div>
 
       <!-- Right: the cards -->
-      <div class="rhs-wrapper">
+      <div
+        class="rhs-wrapper"
+        [style.display]="
+          !diffReview.isReviewing ||
+          diffReview.hasField('nickname') ||
+          diffReview.hasSection('driver-audio-section')
+            ? null
+            : 'none'
+        "
+      >
         <div class="preview-panel" [class.read-only]="!isEditMode">
           <div
             class="sections-wrapper driver-sections-wrapper"
             (scroll)="nav.onScroll($event)"
             [appEditorSectionClick]="nav"
           >
-            <div class="group-band" id="driver-group-band">
+            <div
+              class="group-band"
+              id="driver-group-band"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+            >
               <h2>{{ "DE_GROUP_DRIVER" | translate }}</h2>
               <p>{{ "DE_GROUP_DRIVER_BLURB" | translate }}</p>
             </div>
@@ -140,11 +170,20 @@
               titleKey="DE_CARD_PROFILE"
               [summary]="profileSummary"
               [expanded]="nav.isOpen('driver-profile-card')"
+              [style.display]="
+                !diffReview.isReviewing || diffReview.hasField('nickname')
+                  ? null
+                  : 'none'
+              "
               (toggle)="nav.setOpen('driver-profile-card', $event)"
             >
               <div class="profile-layout">
                 <!-- Avatar Section -->
-                <div id="driver-avatar-section" class="editor-section">
+                <div
+                  id="driver-avatar-section"
+                  class="editor-section"
+                  [style.display]="!diffReview.isReviewing ? null : 'none'"
+                >
                   <app-image-selector
                     [(imageUrl)]="editingDriver.avatarUrl"
                     (imageUrlChange)="captureState()"
@@ -162,6 +201,7 @@
                     id="driver-name-nickname-link-section"
                     class="name-nickname-link-divider"
                     [class.linked]="isNameNicknameLinked"
+                    [style.display]="!diffReview.isReviewing ? null : 'none'"
                   >
                     <div class="link-divider-line"></div>
                     <button
@@ -199,6 +239,9 @@
                     id="driver-nickname-section"
                     class="editor-section"
                     [class.invalid]="isNicknameInvalid"
+                    [style.display]="
+                      diffReview.hasField('nickname') ? null : 'none'
+                    "
                   >
                     <label for="driver-nickname-input">{{
                       "RDS_LABEL_NICKNAME" | translate
@@ -221,6 +264,11 @@
                       data-bwignore="true"
                       data-form-type="other"
                     />
+                    <app-editor-diff-control
+                      [item]="diffReview.getItem('nickname')"
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
                   </div>
                 </div>
               </div>
@@ -233,6 +281,7 @@
               titleKey="DE_SECTION_LABELS"
               [summary]="labelsSummary"
               [expanded]="nav.isOpen('driver-labels-card')"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
               (toggle)="nav.setOpen('driver-labels-card', $event)"
             >
               <div id="driver-labels-section" class="editor-section">
@@ -289,6 +338,7 @@
               helpKey="DE_CLUB_SYNC_HELP"
               [summary]="clubSyncSummary"
               [expanded]="nav.isOpen('driver-club-sync-card')"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
               (toggle)="nav.setOpen('driver-club-sync-card', $event)"
             >
               <!-- Club Sync id (#1328) -->
@@ -303,6 +353,7 @@
             <div
               class="group-band sounds-group-band"
               id="driver-sounds-group-band"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
             >
               <h2>{{ "DE_GROUP_SOUNDS" | translate }}</h2>
               <p>{{ "DE_GROUP_SOUNDS_BLURB" | translate }}</p>
@@ -323,7 +374,54 @@
               }
             </div>
 
-            <div id="driver-audio-section">
+            <div
+              id="driver-audio-section"
+              [style.display]="
+                diffReview.hasSection('driver-audio-section') ? null : 'none'
+              "
+            >
+              @if (diffReview.isReviewing) {
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('lapAudio.type')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('lapAudio.text')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('bestLapAudio.type')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('bestLapAudio.text')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('penaltyAudio.type')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('penaltyAudio.text')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('driftLapAudio.type')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('driftLapAudio.text')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
+              }
               @for (card of soundCards; track card.id) {
                 <app-editor-section
                   [sectionId]="card.id"

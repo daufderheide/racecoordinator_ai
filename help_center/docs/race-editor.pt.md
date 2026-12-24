@@ -198,10 +198,10 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 O acordeão de Opções de bateria configura os tempos automatizados, ciclos de corrida e sequência de rotação:
 
 - **Tempo de avanço automático (s)**: Segundos de espera após o término de uma bateria antes de avançar automaticamente para a próxima.
-- **Tempo de aquecimento para avanço (s)**: Intervalo de preparação antes do avanço automático entrar em vigor.
+- **Tempo de resfriamento para avanço (s)** (`auto_advance_warmup_time`): Duração com energia na pista no **final do avanço automático**, logo antes de passar para a próxima bateria.
 - **Tempo de largada automática (s)**: Atraso de contagem regressiva antes de iniciar automaticamente a próxima bateria.
-- **Tempo de aquecimento para largada (s)**: Duração do aquecimento antes de iniciar a contagem da largada automática.
-- **Contar voltas no aquecimento/resfriamento** (`allow_warmup_lap_counting`): Controla se as voltas são registradas durante o aquecimento/resfriamento (ativado por padrão). Quando ativado, as voltas atualizam apenas a exibição da bateria e não alteram a classificação geral nem os recordes da corrida. Quando desativado, nenhuma volta é registrada durante esse período.
+- **Tempo de aquecimento para largada (s)** (`auto_start_warmup_time`): Duração com energia na pista no **início da largada automática**, antes da energia ser desligada para a contagem de largada.
+- **Contar voltas no aquecimento/resfriamento** (`allow_warmup_lap_counting`): Controla se voltas são registradas (ativado por padrão). Quando ativado, as voltas atualizam apenas a tela da bateria e nunca contam para a pontuação da bateria, classificação geral ou recordes. Quando desativado, nenhuma volta é registrada durante esse período.
 - **Passagens por bateria**: Especifica quantas vezes cada piloto completa o ciclo inteiro de baterias (`1` ou mais).
 - **Vezes infinitas**: Desativado por padrão em corridas normais e ativado na corrida Practice de fábrica. Quando ativado, as baterias se repetem ciclo após ciclo em qualquer configuração até você encerrar a corrida.
 - **Baterias invertidas**: Inverte a sequência programada das baterias para correr em ordem contrária.
@@ -210,6 +210,15 @@ O acordeão de Opções de bateria configura os tempos automatizados, ciclos de 
     - **Ativado**: Abre automaticamente a tela de modificação no modo Escolha de Pista sempre que escolhas de pista forem necessárias (no início da corrida para corridas padrão e corridas apenas por grupos, e no início de cada etapa ou grupo em corridas escalonadas). Em corridas apenas por grupos sem etapas, todos os grupos concluem suas escolhas de pista no início da corrida usando as abas de grupo (que mostram quais grupos estão concluídos ou ainda precisam escolher), evitando reabrir a tela na primeira bateria dos grupos seguintes. Os pilotos selecionam sua pista de largada (ou posição de espera) na ordem de qualificação/chaveamento, e todas as baterias daquele conjunto são geradas a partir de suas escolhas.
     - **Desativado** (Padrão): As baterias ocorrem na rotação padrão sem abrir a tela de Escolha de Pista.
     - **Interação com temporizador de início automático**: Quando a seleção de pista está ativa, o temporizador de início automático continua a contagem regressiva normalmente com a tela aberta. Se o temporizador expirar enquanto a tela estiver aberta, o início automático não dispara; após fechar a tela, o usuário inicia a bateria manualmente.
+
+### Tempos de aquecimento e resfriamento {: #warmup-cooldown-timing }
+
+Durante o **aquecimento (Warmup)** e o **resfriamento (Cooldown)**, a **energia da pista permanece ligada** para que os pilotos possam treinar sem que as voltas contem para a pontuação da bateria, classificação geral ou recordes:
+
+- O **tempo de resfriamento** ocorre no **final do avanço automático** (logo antes de avançar para a bateria seguinte).
+- O **tempo de aquecimento** ocorre no **início da largada automática** (logo após avançar, antes da contagem de largada).
+- **Período contínuo de treino:** Usados em conjunto, criam um **período contínuo com energia na pista** entre baterias para os pilotos praticarem sem afetar a pontuação.
+
 ---
 
 ## Regras de pontuação {: #scoring-rules }
@@ -397,18 +406,19 @@ O expansor de Pontuação por pontos configura a pontuação geral da corrida ba
 
 ---
 
-## Grupos e etapas {: #groups-and-stages }
+## Grupos {: #groups-and-stages }
 
-O acordeão de Grupos e etapas separa os pilotos em grupos distintos que não competem diretamente na pista entre si:
+A secção **Grupos** divide os pilotos em grupos de corrida independentes (por exemplo, classes ou séries A/B). Os pilotos de cada grupo disputam as suas próprias baterias segundo a rotação configurada, sem competir diretamente na pista contra pilotos de outros grupos:
 
-- **Separação de grupos**: Os pilotos são organizados em grupos isolados e disputam suas baterias de maneira independente segundo a rotação configurada.
+- **Ativar grupos**: Ativa ou desativa a divisão em grupos para a corrida.
 - **Máximo de grupos**: Define o número máximo de grupos permitidos para a corrida.
-- **Equilibrar grupos**: Distribui automaticamente os pilotos de forma equilibrada entre todos os grupos.
+- **Mín. Avanço**: Coloca automaticamente os melhores pilotos de cada grupo no topo da classificação geral.
+- **Equilibrar Sementes**: Distribui automaticamente os pilotos classificados de forma equilibrada entre todos os grupos.
 - **Permitir frestas vazias**: Permite baterias com frestas/pistas desocupadas quando os grupos não preenchem todas as frestas da pista.
 - **Forçar múltiplo do máximo**: Garante que o total de baterias seja disputado em múltiplos da capacidade máxima do grupo.
-- **Alternar baterias de grupo**: Alterna as baterias entre diferentes grupos em vez de concluir um grupo inteiro antes de iniciar o próximo.
-- **Mínimo de classificados**: Coloca automaticamente os melhores pilotos de cada grupo no topo da classificação geral.
+- **Intercalar Mangas de Grupo**: Alterna as baterias entre diferentes grupos em vez de concluir um grupo inteiro antes de iniciar o próximo.
 - **Nomes dos grupos**: Atribui nomes personalizados a cada grupo (ex.: Pro, Semi-Pro, Grupo A/B/C).
+
 ---
 
 ## Métodos de largada {: #start-methods }

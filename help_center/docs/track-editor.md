@@ -2,7 +2,7 @@
 
 The **Track Editor** is the central configuration interface for modeling your physical slot car track, customizing lane dimensions and colors, and establishing communication with your timing hardware, relays, sensors, and visual lighting systems.
 
-Race Coordinator 2 features an advanced multi-interface architecture that allows multiple timing and control controllers (such as an Arduino, Trackmate, Phidget, or BART) to run concurrently on a single track.
+Race Coordinator 2 features an advanced multi-interface architecture that allows multiple timing and control controllers (**Arduino**, **Trackmate**, **Phidget**, and **DS**) to run concurrently on a single track.
 
 ---
 
@@ -126,41 +126,38 @@ Each interface card features a prominent real-time status badge:
 
 ## Supported Hardware Interfaces
 
+In **Track Editor → Interfaces**, Race Coordinator 2 supports four primary track hardware interfaces—either standalone or combined together on the same track:
+
+- **Arduino** (DIY Arduino Uno/Mega boards and commercial interfaces such as [Viasue](https://viasue.com/))
+- **Trackmate** (Trackmate USB and RS-232 serial timing boards)
+- **Phidget** (Phidgets USB/VINT digital and analog I/O and relay boards)
+- **DS** (`DS-030`, `DS-200`, `DS-200B`, `DS-300`, and `DS-300RC` timing consoles)
+
+Supported track peripherals and sensors across these interfaces include IR/optical sensors, reed switches, dead strips, track and lane call buttons, master and per-lane power relays, analog indicator LEDs, and addressable FastLED RGB LED strings.
+
 ### 1. Arduino Interface {: #arduino-interface }
 
 The **Arduino** interface is the most versatile and extensible timing solution supported by Race Coordinator 2. Using an official Arduino Uno, Mega, or compatible clone, you can manage lap timing, track power relays, call buttons, segment split timing, analog throttle telemetry, and multi-string addressable FastLED RGB lighting.
 
-#### Board Types
-- **Arduino Uno**: Ideal for 2-lane to 4-lane tracks. Features 14 digital I/O pins (pins 2–13) and 6 analog inputs (A0–A5).
-- **Arduino Mega 2560**: Recommended for 6-lane to 8-lane tracks, tracks with multiple sector split sensors, or setups with extensive addressable RGB lighting. Features 54 digital pins (pins 2–53) and 16 analog inputs (A0–A15).
-
-#### Connection & Firmware Compatibility
-- **Serial COM Port**: Select the USB COM port assigned to the Arduino by your operating system.
-- **Baud Rate**: High-speed serial communication (default `115200` baud).
 - **Sketch Compatibility**:
-    - **Race Coordinator 2 Sketch (`v2.1.0.x`)**: Fully supports all modern capabilities, including multi-string addressable FastLED RGB lighting, voltage dividers, and dynamic status telemetry.
-    - **Legacy Race Coordinator 1.0 Sketch (`v1.0.0.x`)**: Fully backward-compatible for lap counting, track power relays, and call buttons. When connected to a legacy sketch, addressable RGB LED configuration options are disabled with an informational tooltip.
+    - **Race Coordinator 2 Sketch (`v2.1.0.x`)**: Fully supports all modern capabilities, including multi-string addressable FastLED RGB lighting, voltage dividers, and dynamic status telemetry at `115200` baud.
+    - **Legacy Race Coordinator 1.0 Sketch (`v1.0.0.x`)**: Backward-compatible for lap counting, track power relays, and call buttons. When connected to a legacy sketch, addressable RGB LED options are disabled with an informational tooltip.
 
-#### Debounce Filter ($\mu\text{s}$)
-Configures input pin debounce timing in **microseconds** ($1\text{ ms} = 1000\,\mu\text{s}$). If an electrical contact or optical signal toggles state within this window, rapid fluctuations are ignored as noise. 
+### Arduino — Main Configuration {: #arduino-main-config }
 
-- For optical infrared or photo-transistor sensors: Set between **100 to 500 $\mu\text{s}$**.
-- For mechanical micro-switches or dead strips: Set between **1000 to 5000 $\mu\text{s}$**.
+The Arduino **Main Configuration** expander controls board selection, serial connection, signal filtering, pit behavior, and hardware polarity options:
 
-#### Invert Logic Options (Normally Closed)
-- **Normally Closed Lane Sensors**: When enabled, the software expects sensors to read a high logic level when idle and drop low when broken by a car. Optical photo-detectors and infrared sensors are typically Normally Closed. Dead strips and mechanical reed switches typically require this setting to be disabled.
-- **Normally Closed Relays**: When enabled, the relay energizes to cut track power and de-energizes to provide track power. This fail-safe ensures track power remains active even if the race management computer is powered down.
-- **Active Low Analog LEDs**: When enabled, analog LEDs (such as start lights, flags, and heat leader indicators) turn ON when the pin is pulled LOW (0V) and OFF when driven HIGH (5V). This setting resolves inverted LED behavior for common-anode wiring on both Arduino and Phidget interfaces.
+- **Board Type**: Select **Uno** (14 digital pins 2–13, 6 analog inputs A0–A5; ideal for 2–4 lanes) or **Mega** (54 digital pins 2–53, 16 analog inputs A0–A15; recommended for 6–8 lanes or extensive RGB/split setups).
+- **COM Port**: Select the USB serial COM port assigned to your Arduino. The live status badge next to the dropdown glows green when connected.
+- **Debounce Time ($\mu\text{s}$)**: Sets pin debounce timing in microseconds ($1\text{ ms} = 1000\,\mu\text{s}$) to ignore electrical noise—typically **100–500 $\mu\text{s}$** for optical/IR sensors and **1000–5000 $\mu\text{s}$** for mechanical switches or dead strips.
+- **Lap Pin Pit Behavior**: Lets lane lap sensors perform dual duty for pit refueling without extra pit sensors (`None`, `Pit In`, `Pit Out`, or `Pit In/Out`).
+- **Normally Closed Sensors**: Check when optical/IR sensors hold logic HIGH idle and drop LOW when blocked by a car; uncheck for normally-open reed switches or dead strips.
+- **Normally Closed Relays**: Check when relays energize to cut track power and de-energize to deliver power (fail-safe power ON when idle/disconnected).
+- **Active Low Analog LEDs**: Check when common-anode analog LEDs (start lights, flags, heat leader) turn ON when driven LOW (`0V`) instead of HIGH (`5V`).
 
-#### Lap Pin Pit Behavior
-Enables lap timing sensors to perform dual duty during fuel simulation races without requiring physical pit lane wiring:
-- **None**: Lap sensors record laps only.
-- **Pit In**: Triggering the lap sensor initiates pit refueling.
-- **Pit Out**: Triggering the lap sensor ends pit refueling.
-- **Pit In/Out**: Crossing the sensor initiates refueling; after completing a pit stop and leaving, the next trigger counts a lap.
+### Arduino — Digital & Analog Pin Assignments
 
-#### Digital & Analog Pin Assignments
-Each physical pin on the Arduino can be assigned to a specific track behavior:
+Assign each physical digital or analog pin to a track behavior inside the **Digital Pins** and **Analog Pins** expanders:
 
 | Behavior Group | Pin Roles | Description |
 | :--- | :--- | :--- |
@@ -175,98 +172,99 @@ Each physical pin on the Arduino can be assigned to a specific track behavior:
 | **System** | `Unused` / `Reserved` | Unconnected pins or pins handled by custom user sketch extensions. |
 
 !!! tip "Interactive Hardware Testing"
-    Beside every assigned pin selector is a **Live Status Badge**. When the Arduino is connected:
-    - **Input Pins (Sensors/Buttons)**: Triggering a physical optical sensor or pressing a call button flashes the badge from grey to bright green for 500ms.
-    - **Output Pins (Relays)**: Clicking the status badge directly toggles the physical relay on and off to verify track power wiring.
+    Beside every assigned pin selector is a **Live Status Badge**. Triggering a physical sensor flashes the badge green for 500ms, and clicking an output relay badge toggles that physical relay on/off to test wiring.
 
-#### Voltage Dividers & Throttle Telemetry
-Analog pins can be wired to resistor voltage dividers across track rails or controller wiper lines to monitor real-time throttle voltage ($0\text{--}5\text{V}$):
+### Arduino — Voltage Dividers & FastLED RGB Lighting
 
-- **Live Indicator**: Displays the real-time analog reading ($0\text{--}1023$) coming from the controller.
-- **Max Voltage**: Calibrate the value representing 100% full throttle.
-- **"Set Max to Indicator"**: Sets the maximum threshold directly to the highest voltage level observed while squeezing the throttle fully.
-- **"Reset Max Seen"**: Clears accumulated peak readings to perform fresh calibration.
-- **Link Lanes**: Toggles linked calibration so adjustments apply across all lanes simultaneously.
-
-#### FastLED Addressable RGB Lighting
-The Race Coordinator 2 sketch features integrated FastLED support for digital RGB LED strips (such as WS2812B, NeoPixels, WS2811, or SK6812).
-
-1. **LED String Setup**: Assign a digital pin to `RGB LED String`, then configure:
-   - **Number of LEDs**: The total number of physical LEDs chained along the data line.
-   - **Brightness**: Global brightness scale from **0** (off) to **255** (maximum intensity).
-   - **Flash Rate**: Flashing frequency in flashes per second during yellow flags and countdowns.
-   - **Chipset & Color Order**: Select chipset (`WS2812B`, `WS2811`, `SK6812`) and color data order (`GRB`, `RGB`, `BGR`) to ensure color accuracy.
-2. **Per-LED Behavior Assignment**:
-   - **Start Lights**: Multi-stage starting gantry sequence (Red 1, Red 2, Red 3, Red 4, Green GO, and Red False Start warning).
-   - **Flag Status**: Displays green flag (race active), flashing yellow flag (track call/caution), or red/checkered flag (heat finish).
-   - **Lane Status / Power**: Illuminates in the physical lane's color when power is active, turning red or off when power is killed.
-   - **Refueling Level Gauges**: Dynamically fills an LED segment as a car refuels during pit stops, turning green when the tank reaches 100%.
-   - **Heat Leader Indicator**: Glows or pulses in the color of the driver currently leading the heat.
-   - **Lap Flasher**: Pulses in lane color each time a car completes a lap.
+- **Voltage Divider Configuration**: Monitor real-time controller throttle voltage ($0\text{--}5\text{V}$ / readings $0\text{--}1023$) on analog pins. Use **Max Voltage** to set 100% full throttle, **Set Max to Indicator** while holding full throttle, **Reset Max Seen** to recalibrate, and **Link Lanes** to apply calibration across all lanes together.
+- **RGB LED String Configuration (FastLED)**: Assign a digital pin to `RGB LED String`, configure **Number of LEDs**, **Brightness** ($0\text{--}255$), **Flash Rate**, **LED Type** (`WS2812B`, `WS2811`, `SK6812`), and **Color Order** (`GRB`, `RGB`, `BGR`), then assign per-LED behaviors such as **Start Lights**, **Flag Status**, **Lane Status / Power**, **Refueling Level Gauges**, **Heat Leader Indicator**, and **Lap Flasher**.
 
 ---
 
 ### 2. Trackmate Interface {: #trackmate-interface }
 
-The **Trackmate** interface provides native integration for commercial Trackmate timing boards connected via USB or RS-232 serial COM ports.
+The **Trackmate** interface integrates commercial Trackmate timing boards connected via USB or RS-232 serial COM ports.
 
-- **Serial COM Port**: Select the COM port assigned to the Trackmate controller.
-- **Debounce Filter (Levels 1–4)**: Hardware-enforced debounce filtering to prevent double lap triggers on high-speed cars. Level 2 or 3 is standard for 1:32 and 1:24 slot cars.
-- **Normally Closed Logic**: Invert sensor and relay signal polarities to match optical infrared gantries or dead strips.
-- **Per-Lane Relays Toggle**: Enable if your Trackmate hardware is equipped with an external 4-channel or 8-channel relay board for individual lane power cutoffs, rather than a single master relay.
-- **8 Sensor Channels**: Map the 8 Trackmate hardware sensor channels to specific lanes or pit stop sensors.
-- **Relay Control & Test**: Interactive buttons in the Trackmate editor allow you to manually toggle the master relay and individual lane relays to verify wiring.
-- **Call Button Input**: Dedicated input channel for track call buttons with live green activity badge.
+### Trackmate — Main Configuration {: #trackmate-main-config }
+
+The Trackmate **Main Configuration** expander controls serial connectivity, hardware filtering, and relay/sensor logic:
+
+- **COM Port**: Select the USB or RS-232 serial COM port assigned to your Trackmate controller. The adjacent status badge turns green when connected.
+- **Debounce (Levels 1–4)**: Hardware-enforced debounce filtering (`1` lowest to `4` highest) to prevent double lap triggers on fast cars (`2` or `3` is typical for 1:32 and 1:24 slot cars).
+- **Lap Pin Pit Behavior**: Enables lap sensors to double as pit refueling triggers (`None`, `Pit In`, `Pit Out`, or `Pit In/Out`) when separate pit sensors are not wired.
+- **Normally Closed Sensors**: Inverts lane sensor signal polarity to match optical infrared gantries (`checked`) vs dead strips (`unchecked`).
+- **Normally Closed Relays**: Inverts relay polarity so relays energize to cut track power instead of holding power on.
+- **Per-Lane Relays**: Enable when your Trackmate controller uses an external 4-channel or 8-channel per-lane relay board rather than a single master relay.
+
+### Trackmate — Read / Write Configuration
+
+The Trackmate **Read / Write** expander lets you map and test physical channels:
+
+- **8 Sensor Channels**: Map hardware sensor channels to lane lap counting, pit stops, or sector splits.
+- **Relay Control & Test**: Manually toggle the master relay and individual lane relays from the UI to verify track power wiring.
+- **Call Button Input**: Assign a dedicated input channel for track call buttons with a live green activity badge.
 
 ---
 
 ### 3. Phidget Interface {: #phidget-interface }
 
-The **Phidget** interface integrates industrial Phidgets USB and VINT I/O modules, including the PhidgetInterfaceKit 0/16/16 (16 digital inputs, 16 digital outputs), 8/8/8 (8 digital inputs, 8 digital outputs, 8 analog inputs), and 1014 Relay modules.
-
-- **Automatic Device Discovery**: Phidget boards are automatically discovered and listed by **Device Serial Number** and **VINT Hub Port**.
-- **Digital Inputs**: High-speed, optically isolated digital input channels mapped to lane lap counting, track call buttons, segment split timing, or pit stop sensors. Each input features a real-time activity status indicator.
-- **Digital Outputs / Relays**: Output channels mapped to master track power relays, individual lane power switches, or external physical warning sirens.
-- **Analog Inputs**: Connect analog voltage sensors or current sensors for throttle position monitoring and fuel depletion simulation.
-- **Normally Closed Inversions**: Independently invert sensor and relay logic polarities.
+The **Phidget** interface integrates industrial Phidgets USB and VINT I/O modules, including InterfaceKit 0/16/16, 8/8/8, and 1014 Relay modules.
 
 !!! warning "Phidget22 Drivers Required"
-    Phidget hardware requires the native **Phidget22** libraries to be installed on your host computer (Windows, macOS, or Linux). If the drivers are missing, Race Coordinator 2 presents an informational dialogue with download instructions.
+    Phidget hardware requires the native **Phidget22** libraries on Windows, macOS, or Linux.
+
+### Phidget — Main Configuration {: #phidget-main-config }
+
+The Phidget **Main Configuration** expander selects your discovered board and sets global I/O behavior:
+
+- **Device**: Choose the auto-discovered Phidget board listed by **Device Name**, **Serial Number**, and **VINT Hub Port** (if attached via a Hub). The live status badge turns green when connected.
+- **Lap Pin Pit Behavior** (shown when digital inputs are available): Allows lap sensors to trigger pit refueling (`None`, `Pit In`, `Pit Out`, or `Pit In/Out`).
+- **Normally Closed Sensors**: Inverts digital input logic so optical/IR sensors trigger when a beam is broken.
+- **Normally Closed Relays**: Inverts digital output/relay logic so relays energize to cut track power.
+- **Active Low Analog LEDs**: Drives analog indicator and start light outputs LOW (`0V`) to illuminate common-anode LED wiring.
+
+### Phidget — Digital Inputs, Outputs & Analog Sensors
+
+- **Digital Inputs**: Map optically isolated digital inputs to lap sensors, track/lane call buttons, pit sensors, or splits, with live activity indicators.
+- **Digital Outputs / Relays**: Map digital outputs or mechanical relays to master track power, individual lane power, start/flag indicators, or physical sirens.
+- **Analog Inputs**: Connect analog voltage or current sensors for throttle position telemetry and fuel consumption.
 
 ---
 
-### 4. BART (Policar Bluetooth Automated Race Timer) {: #bart-interface }
+### 4. BART Interface (Policar Bluetooth Automated Race Timer) {: #bart-interface }
 
 The **BART** interface connects wirelessly to Policar BART Bluetooth Low Energy (BLE) timing sensors and transponder gantries.
 
-- **Wireless BLE Device Discovery**: Race Coordinator 2 continuously scans for nearby Bluetooth Low Energy devices. Select your BART timer from the discovered devices dropdown without needing COM ports or USB cables.
-- **Hardware Channels (Up to 32)**: Automatically detects the available hardware channels provided by the BART transponder gantry and maps them to lane lap counting and pit timing.
-- **Minimum Lap Time Filter (ms)**: Enforces a minimum lap threshold directly at the hardware layer to filter out false or trailing sensor pulses.
-- **Lap Pin Pit Behavior**: Allows BART lap sensors to trigger pit stops during fuel races.
-- **Live Channel Activity**: Flashes bright green whenever a car crosses a BART optical gate.
+### BART — Main Configuration {: #bart-main-config }
+
+The BART **Main Configuration** expander handles wireless pairing and global lap filtering:
+
+- **Device Name**: Select your Policar BART unit from continuously discovered nearby Bluetooth Low Energy (BLE) devices without COM ports or USB cables. The live status badge shows connection state.
+- **Min Lap Time (ms)**: Displays the hardware-layer minimum lap threshold in milliseconds reported by the unit to suppress false or trailing sensor pulses.
+- **Lap Pin Pit Behavior**: Configures whether BART lap triggers double as pit refueling events (`None`, `Pit In`, `Pit Out`, or `Pit In/Out`) during fuel races.
+
+### BART — Sensor Channel Configuration
+
+- **Read / Write Sensor Channels (Up to 32)**: Automatically detects available channels from the BART gantry so you can map each channel to lap counting, pit sensors, or lane assignments with live green flash indicators on trigger.
 
 ---
 
 ### 5. DS Interface {: #ds-interface }
 
-The **DS** interface provides native integration for commercial DS timing units (DS-030, DS-200, DS-200B, DS-300, and DS-300RC) connected via a serial COM port or USB-to-serial adapter.
+The **DS** interface integrates commercial DS timing boxes (`DS-030`, `DS-200`, `DS-200B`, `DS-300`, and `DS-300RC`) via a serial or USB-to-serial COM port.
 
-- **Supported Models**: Defaults to **DS-300**.
-  - **DS-030**: Communicates at 4800 baud using compact single-byte command events and 3-byte timing packets.
-  - **DS-200**: Communicates at 4800 baud using 21-byte telemetry packets with hardware lane remapping.
-  - **DS-200B**: Communicates at 57600 baud using 21-byte telemetry packets.
-  - **DS-300**: Communicates at 57600 baud with triple-packet burst deduplication.
-  - **DS-300RC**: Communicates at 57600 baud with packet burst filtering.
-- **Hardware-Controlled Race Management**: Unlike software-driven interfaces, DS timing boxes control race start, pause, and heat reset directly from their physical hardware buttons. When a DS interface is active on a track, Race Coordinator 2 locks manual software start, pause, and restart controls and follows the DS hardware controller's state transitions.
-- **Live Lane Indicators**: An 8-lane sensor grid provides real-time verification of lane activity. When a car passes a detector on any lane, the corresponding status badge illuminates solid green for 1 second before reverting to grey.
-- **Baud Rate Auto-Reconnection**: The connection baud rate is managed automatically for your chosen DS model. Switching between 4800 baud models (DS-030, DS-200) and 57600 baud models (DS-200B, DS-300, DS-300RC) automatically closes and re-establishes the serial connection at the correct speed.
+### DS — Main Configuration {: #ds-main-config }
 
-#### Recommended Race Configuration with DS Hardware
-Because DS hardware timing units operate as autonomous race controllers with their own physical countdown timers, start lights, and end-of-heat sirens, the recommended Race Coordinator 2 race configuration is:
+The DS **Main Configuration** expander sets the serial connection and DS hardware model:
 
-1. **Infinite Heat Duration**: In the Race Editor under **Finish Method**, configure the heat to **Timed** with **Infinite Time** (or untimed / duration 0). This prevents Race Coordinator 2's internal software clock from stopping the heat prematurely, allowing the DS box's hardware timer and end-of-heat signal (`END_HEAT`) to authoritatively conclude the heat.
-2. **Hardware Heat Advancement**: When the DS unit finishes a heat and signals heat over, Race Coordinator 2 transitions to the heat over state. Pressing the physical **START** button on the DS console will then trigger the transition to the next heat in the rotation.
-3. **Hardware Pauses and Track Calls**: Pressing the physical **STOP** button on the DS box immediately pauses racing in Race Coordinator 2. Pressing the physical **RESET** button either resets the current heat or aborts a starting sequence in progress.
+- **COM Port**: Select the serial/USB COM port connected to your DS timing unit. The live status badge illuminates green when communicating.
+- **DS Model Type**: Choose `DS-030` (`4800` baud, single-byte events), `DS-200` (`4800` baud, 21-byte telemetry), `DS-200B` (`57600` baud), `DS-300` (default, `57600` baud with burst deduplication), or `DS-300RC` (`57600` baud). Changing models automatically reconnects at the required baud rate.
+- **Hardware-Controlled Operation Notice**: Unlike software-timed interfaces, DS boxes control race start, stop/pause, reset, and heat end directly from their physical console buttons, locking manual start/pause/restart controls in the UI while active.
+
+### DS — Lane Status & Recommended Race Configuration
+
+- **Lane Status Grid**: Displays an 8-lane sensor grid that illuminates solid green for 1 second whenever a car passes a detector on that lane.
+- **Infinite Heat Duration**: In Race Editor, configure **Finish Method** as **Timed** with **Infinite Time** (`0`) so the DS box timer authoritatively emits `END_HEAT`. Press **START** on the DS box after heat over to advance to the next heat, **STOP** to pause, and **RESET** to abort or reset the heat.
 
 ---
 

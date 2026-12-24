@@ -3,6 +3,7 @@ import {
   ChangeDetectorRef,
   Component,
   HostListener,
+  inject,
   OnDestroy,
   OnInit,
   ViewChild,
@@ -16,6 +17,9 @@ import {
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { DriverExportModalComponent } from "@app/components/shared/driver-export-modal/driver-export-modal.component";
+import { DiffReviewController } from "@app/components/shared/editor-diff-review/diff-review.controller";
+import { EditorDiffBannerComponent } from "@app/components/shared/editor-diff-review/editor-diff-banner.component";
+import { EditorDiffFieldControlComponent } from "@app/components/shared/editor-diff-review/editor-diff-field-control.component";
 import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
@@ -32,6 +36,7 @@ import { DirtyComponent } from "@app/interfaces/dirty-component";
 import { Car, CAR_SCALE_OPTIONS } from "@app/models/car";
 import { CarField, sortCarFields } from "@app/models/car-field";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
 import {
   ConnectionMonitorService,
   ConnectionState,
@@ -59,6 +64,7 @@ import {
   setCustomValue,
   withoutField,
 } from "./car-editor.helper";
+import { createCarAssistantHelper } from "./car-editor-assistant.helper";
 import {
   carCustomSummary,
   carNavOptions,
@@ -98,10 +104,17 @@ const NAV_KEY = "car";
     CarFieldManagerComponent,
     DriverExportModalComponent,
     ImportModalComponent,
+    EditorDiffBannerComponent,
+    EditorDiffFieldControlComponent,
   ],
 })
 export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   lifecycle!: EditorLifecycleHelper;
+  private readonly assistantService = inject(AssistantService, {
+    optional: true,
+  });
+  readonly diffReview = new DiffReviewController();
+  readonly assistantHelper = createCarAssistantHelper(this);
   showDeleteConfirm = false;
 
   get showDiscardConfirm(): boolean {
@@ -266,6 +279,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   }
 
   ngOnInit() {
+    this.assistantService?.registerContext(this.assistantHelper.context);
     this.initialLastEditedId = this.navigationService.getLastEditedId(NAV_KEY);
     this.connectionMonitor.startMonitoring();
     this.monitorConnection();
@@ -340,6 +354,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   ngOnDestroy() {
     this.isDestroyed = true;
+    this.assistantService?.unregisterContext("car-editor");
     this.connectionMonitor.stopMonitoring();
     this.connectionSubscription?.unsubscribe();
     this.dataSubscription?.unsubscribe();
@@ -1037,6 +1052,14 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     this.defaultCarName = this.editingCar.name;
     this.focusNameInput();
     this.updateCar(true);
+  }
+
+  onFinishDiffReview(): void {
+    this.assistantHelper.coordinator.finishReview();
+  }
+
+  onCancelDiffReview(): void {
+    this.assistantHelper.coordinator.cancelReview();
   }
 
   getHelpSteps(): GuideStep[] {

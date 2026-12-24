@@ -198,10 +198,10 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 Het uitklapgedeelte Heat-opties regelt geautomatiseerde timing, herhalingscycli en de heat-volgorde:
 
 - **Automatische doorlooptijd (s)**: Aantal seconden wachten na het einde van een heat voordat automatisch naar de volgende heat wordt gegaan.
-- **Opwarmtijd voor doorlopen (s)**: Wachttijd voordat het automatisch doorgaan actief wordt.
+- **Afkoeltijd voor doorlopen (s)** (`auto_advance_warmup_time`): Periode met baanstroom aan het **einde van het automatisch doorlopen**, vlak voordat de volgende heat start.
 - **Automatische starttijd (s)**: Aftelvertraging voordat de volgende heat automatisch van start gaat.
-- **Opwarmtijd voor start (s)**: Opwarmduur voorafgaand aan de automatische startaftelling.
-- **Ronden tellen tijdens opwarmen/afkoelen** (`allow_warmup_lap_counting`): Bepaalt of ronden worden geregistreerd tijdens het opwarmen/afkoelen (standaard ingeschakeld). Indien ingeschakeld werken ronden alleen de heatweergave bij en veranderen ze het algemeen klassement en de racerecords niet. Indien uitgeschakeld worden er tijdens deze periode geen ronden geregistreerd.
+- **Opwarmtijd voor start (s)** (`auto_start_warmup_time`): Periode met baanstroom aan het **begin van de automatische start**, voordat de baanstroom uitgaat voor het startaftellen.
+- **Ronden tellen tijdens opwarmen/afkoelen** (`allow_warmup_lap_counting`): Bepaalt of ronden geregistreerd worden (standaard aan). Indien ingeschakeld werken ronden alleen het live heatscherm bij en tellen nooit mee voor heatscore, algemeen klassement of records. Indien uitgeschakeld worden er tijdens deze periode geen ronden geregistreerd.
 - **Aantal heat-doorgangen**: Bepaalt hoe vaak elke coureur de complete heat-rotatie doorloopt (`1` of meer).
 - **Oneindig aantal keren**: Standaard uit voor gewone races en aan voor de standaard Practice-race. Indien ingeschakeld herhalen de heats zich voor elke raceconfiguratie totdat je de race beëindigt.
 - **Omgekeerde heats**: Draait de volgorde van de heats om zodat coureurs in omgekeerde volgorde rijden.
@@ -210,6 +210,15 @@ Het uitklapgedeelte Heat-opties regelt geautomatiseerde timing, herhalingscycli 
     - **Ingeschakeld**: Opent automatisch het wijzigingsscherm in Baankeuze-modus wanneer baanselecties nodig zijn (bij de start van de race voor standaardraces en groepsraces zonder ladder, en bij de start van elke stap/groep bij ladderraces). Bij groepsraces zonder ladder maken alle groepen hun baankeuzes aan het begin van de race via de groepstabbladen (die aangeven welke groepen klaar zijn of nog keuzes nodig hebben), zodat het scherm niet opnieuw opent bij de eerste heat van volgende groepen. Coureurs kiezen hun startbaan (of wachtpositie) in volgorde van plaatsing/seed, waarna alle heats voor die set worden gegenereerd op basis van hun keuzes.
     - **Uitgeschakeld** (Standaard): De heats volgen de standaardtussentijdse rotatie zonder het Baankeuze-scherm te openen.
     - **Interactie met automatische starttimer**: Wanneer baanselectie actief is, loopt een eventuele automatische starttimer normaal door terwijl het wijzigingsscherm openstaat. Als de timer afloopt terwijl het scherm openstaat, start de heat niet automatisch; zodra het scherm gesloten wordt, start de gebruiker de heat handmatig.
+
+### Opwarm- en afkoeltijden (Warmup & Cooldown) {: #warmup-cooldown-timing }
+
+Tijdens zowel **opwarmtijd** als **afkoeltijd** blijft de **baanstroom ingeschakeld**, zodat coureurs kunnen oefenen zonder dat dit meetelt voor hun heatscore, eindstand of records:
+
+- De **afkoeltijd** vindt plaats aan het **einde van automatisch doorlopen** (vlak voor de overgang naar de volgende heat).
+- De **opwarmtijd** vindt plaats aan het **begin van automatisch starten** (direct na de overgang, vóór het startaftellen).
+- **Doorlopende oefenperiode:** Samen vormen zij één **aaneengesloten periode met stroom op de baan** tussen heats door om vrij te oefenen zonder invloed op de score.
+
 ---
 
 ## Scoringsregels {: #scoring-rules }
@@ -389,18 +398,19 @@ Het uitklapgedeelte Puntenscore configureert de puntgebaseerde algemene racescor
 
 ---
 
-## Groepen en fases {: #groups-and-stages }
+## Groepen {: #groups-and-stages }
 
-Het uitklapgedeelte Groepen en fases scheidt coureurs in afzonderlijke groepen die op de baan niet tegen elkaar racen:
+Het onderdeel **Groepen** verdeelt coureurs in afzonderlijke racegroepen (bijvoorbeeld klassen of A/B-groepen). Coureurs binnen een groep rijden hun eigen heats onafhankelijk volgens de ingestelde rotatie en racen op de baan niet tegen coureurs uit andere groepen:
 
-- **Groepsscheiding**: Coureurs worden ingedeeld in geïsoleerde groepen en rijden hun heats onafhankelijk volgens de ingestelde rotatie.
+- **Groepen inschakelen**: Schakelt de groepsindeling voor de race in of uit.
 - **Maximaal aantal groepen**: Bepaalt het maximale aantal toegestane groepen voor de race.
-- **Groepen balanceren**: Verdeelt coureurs automatisch gelijkmatig over alle groepen.
+- **Min. Doorstroming**: Plaatst de beste coureurs van elke groep automatisch bovenaan het algemene klassement.
+- **Seeds balanceren**: Verdeelt geplaatste coureurs automatisch gelijkmatig over alle groepen.
 - **Lege banen toestaan**: Staat heats met onbezette banen toe wanneer groepen niet precies overeenkomen met het aantal banen.
 - **Veelvoud van maximum forceren**: Zorgt ervoor dat het totale aantal heats in veelvouden van de maximale groepscapaciteit wordt gereden.
 - **Groepsheats afwisselen**: Wisselt heats tussen verschillende groepen af in plaats van eerst één groep volledig af te ronden.
-- **Minimaal aantal doorstromers**: Plaatst de beste coureurs van elke groep automatisch bovenaan het algemene klassement.
 - **Groepsnamen**: Wijst aangepaste namen toe aan elke groep (bijv. Pro, Semi-Pro, Groep A/B/C).
+
 ---
 
 ## Startmethoden {: #start-methods }

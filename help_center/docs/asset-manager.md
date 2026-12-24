@@ -7,10 +7,10 @@ The **Asset Manager** allows you to upload, organize, and manage all your digita
 Assets are custom resources used across the application to personalize the race experience. These include:
 
 - **Sound Files:** Custom audio callouts, start beeps, finish horns, and commentary clips.
-- **Audio Sets:** Grouped collections of audio files or Text-to-Speech (TTS) callouts mapped to specific trigger values (time in seconds, remaining laps, or fuel percentage).
+- **Audio Sets:** Single unified audio resources whose entries (sound clips or Text-to-Speech phrases) are parameterized by trigger variables such as seconds remaining/elapsed, remaining/elapsed laps, or fuel percentage (`%`).
 - **Images:** Car graphics, driver avatars, custom flags, sponsor logos, and background images. RC2 includes flags that wave and three extra sets of start lights (**Neon**, **Panel**, **Dial**). Choose them per race in the Race Editor under **Images**.
-- **Image Sets:** Collections of related images (such as fuel gauges or countdown sequences).
-- **Custom Rotation Sets:** User-defined heat rotation set assets for complex or custom rotation schemes.
+- **Image Sets:** Single unified multi-frame visual resources (such as progressive fuel gauges) whose image frames are parameterized from `0%` to `100%`.
+- **Custom Rotation Sets:** User-defined heat rotation set assets parameterized by driver count and heat/step sequences for custom rotation schemes.
 
 ### Finding your way {: #section-menu }
 
@@ -21,6 +21,20 @@ The left column holds, from top to bottom:
 - The upload area and the **New Image Set**, **New Audio Set** and **New Custom Rotation Set** buttons.
 
 The assets of the chosen type are shown on the right, under a band with the type's name and how many assets it holds.
+
+---
+
+## What Is an Asset Set? {: #asset-sets }
+
+An **Asset Set** bundles related items (audio clips, TTS callouts, images, or rotation schedules) into **one single resource**. Each entry inside the set is **parameterized** by runtime variables (seconds, laps, fuel `%`, trigger mode, or driver count). You assign that one Asset Set in Race, Driver, or Layout settings, and RC2 reads live race state to automatically pick the matching sound, image frame, or rotation:
+
+*   **Race Timer (`Audio Set`):**
+    *   **Countdown (`Default Countdown`):** Parameterizes 6 clips at `5`–`0`s (`Remaining`). Assigning this one set plays each countdown cue in order.
+    *   **Seconds Left (`Default Seconds Left`):** Parameterizes marks (`300`, `180`, `120`, `60`, `30`, `15`, `10`, `5`s) in `Remaining` or `Elapsed` mode so RC2 announces each milestone as the clock crosses it (Auto-Start/Auto-Advance work the same way).
+*   **Fuel (`Image Set` & `Audio Set`):**
+    *   **Fuel Gauge (`Default Fuel Gauge`):** Parameterizes 11 images (`100%`–`0%`). Assigning this one set computes `fuel / capacity × 100` and displays `0%` or the closest frame while burning and refueling.
+    *   **Fuel Alerts (`Default Fuel Level`):** Parameterizes cues at `100%` (Full), `10%` (Low), and `0%` (Empty) from one driver slot.
+*   **Custom Rotations:** Parameterized by **driver count** so one set selects the right schedule for the roster.
 
 ---
 
@@ -67,7 +81,16 @@ The Asset Manager provides these controls to find and display assets:
 
 ---
 
-## Audio Sets & Trigger Values
+## Image Sets & Percentage Mapping {: #image-sets }
+
+An **Image Set** groups multiple image frames into a single resource where each image is parameterized with a **Percentage (`0%`–`100%`)** value:
+
+*   **Dynamic Gauge Selection:** When assigned to a progressive slot such as the Race Editor **Fuel Gauge Image** or a Layout Editor widget, Race Coordinator 2 maps live race state to a percentage (for fuel gauges, `fuel level / tank capacity × 100`) and displays the `0%` image when empty or the closest matching percentage frame as values change.
+*   **Recalculate Percentages (`sync`):** In the **Image Set Editor**, you can drag and drop multiple images at once and click the recalculate button to sort numbered filenames (such as `fuel_0.png` through `fuel_100.png`) and automatically compute `0%`–`100%` values (or distribute them evenly when filenames do not contain numbers).
+
+---
+
+## Audio Sets & Trigger Values {: #audio-sets }
 
 An **Audio Set** allows you to configure a series of sounds or spoken phrases triggered at specific numerical thresholds. Depending on where the audio set is assigned in Race Coordinator 2, its entry values represent different units:
 

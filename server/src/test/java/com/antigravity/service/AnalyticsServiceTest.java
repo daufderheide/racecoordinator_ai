@@ -989,5 +989,17 @@ public class AnalyticsServiceTest {
     Race race = raceWith(entry(car("1")));
     assertTrue(service.buildRaceStartParams(race).size() <= 25);
     assertTrue(service.buildCarParams(race).size() <= 25);
+    assertTrue(service.buildAssistantKbParams("en", true, "cached_online", 570, 5).size() <= 25);
+  }
+
+  @Test
+  public void testAssistantKbParams() {
+    Map<String, Object> params =
+        service.buildAssistantKbParams("de", false, "packaged_fallback", 500, 5);
+    assertEquals("de", params.get("locale"));
+    assertEquals(false, params.get("updated"));
+    assertEquals("packaged_fallback", params.get("kb_source"));
+    assertEquals(500, params.get("chunk_count"));
+    assertEquals(5, params.get("recipe_count"));
   }
 }

@@ -5,7 +5,8 @@ import { DriverLabel } from "@app/models/driver-label";
 import { Team } from "@app/models/team";
 import { GuideStep } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
-import { firstByName, isEntityNameUnique } from "@app/utils/editor-utils";
+import { isEntityNameUnique } from "@app/utils/editor-utils";
+import { firstByName } from "@app/utils/editor-utils";
 import { naturalSortCompare } from "@app/utils/sorting.utils";
 
 export function cloneTeam(team: Team): Team {
@@ -61,6 +62,35 @@ export function resolveTeamAvatarUrl(
     return `${dataService?.serverUrl || ""}${resolved}`;
   }
   return resolved;
+}
+
+export function getAssignedTeamDrivers(
+  team: Team | null | undefined,
+  allDrivers: Driver[],
+): Driver[] {
+  if (!team) return [];
+  return team.driverIds
+    .map((id) => allDrivers.find((d) => d.entity_id === id))
+    .filter((d): d is Driver => !!d);
+}
+
+export function getAvailableTeamDrivers(
+  team: Team | null | undefined,
+  allDrivers: Driver[],
+): Driver[] {
+  if (!allDrivers) return [];
+  return allDrivers
+    .filter((d) => !team || !team.driverIds.includes(d.entity_id))
+    .sort((a, b) => naturalSortCompare(a.name, b.name));
+}
+
+export function filterLabelsByIds(
+  labelIds: string[] | undefined,
+  allLabels: DriverLabel[],
+): DriverLabel[] {
+  if (!labelIds?.length) return [];
+  const ids = new Set(labelIds);
+  return allLabels.filter((l) => ids.has(l.entity_id));
 }
 
 export function getTeamUnsavedReasons(
@@ -207,36 +237,4 @@ export function resolveInitialTeam(
 
   const first = firstByName(allTeams) ?? undefined;
   return first ? { team: first, saveLastEditedId: first.entity_id } : {};
-}
-
-/** Returns assigned drivers for a team in the team's member order. */
-export function filterAssignedDrivers(
-  team: Team | undefined,
-  allDrivers: Driver[],
-): Driver[] {
-  if (!team) return [];
-  return team.driverIds
-    .map((id) => allDrivers.find((d) => d.entity_id === id))
-    .filter((d): d is Driver => !!d);
-}
-
-/** Returns drivers not currently assigned to the team, sorted naturally by name. */
-export function filterAvailableDrivers(
-  team: Team | undefined,
-  allDrivers: Driver[],
-): Driver[] {
-  if (!allDrivers) return [];
-  return allDrivers
-    .filter((d) => !team || !team.driverIds.includes(d.entity_id))
-    .sort((a, b) => naturalSortCompare(a.name, b.name));
-}
-
-/** Filters `allLabels` to those matching `labelIds`. */
-export function filterLabelsByIds(
-  labelIds: string[] | undefined,
-  allLabels: DriverLabel[],
-): DriverLabel[] {
-  if (!labelIds) return [];
-  const ids = new Set(labelIds);
-  return allLabels.filter((l) => ids.has(l.entity_id));
 }

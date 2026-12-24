@@ -16,6 +16,7 @@ import { Track } from "@app/models/track";
 import { IHeat, IRaceParticipant } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
+import { GuideStep } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 import { TeammateUtils } from "@app/utils/teammate.utils";
 
@@ -905,6 +906,34 @@ export function buildSavePayload(
     protoHeats: convertHeatsToProto(localHeats, track!, isHeatStarted),
     protoParticipants: convertParticipantsToProto(localParticipants),
   };
+}
+
+export function buildModifyHeatsHelpSteps(
+  t: TranslationService,
+  onShowDriverPool: () => void,
+): GuideStep[] {
+  return [
+    {
+      title: t.translate("MH_HELP_WELCOME_TITLE"),
+      content: t.translate("MH_HELP_WELCOME_CONTENT"),
+      position: "center",
+    },
+    {
+      targetId: "mode-grid-btn",
+      selector: "#mode-grid-btn",
+      title: t.translate("MH_HELP_MODE_BAR_TITLE"),
+      content: t.translate("MH_HELP_MODE_BAR_CONTENT"),
+      position: "bottom",
+    },
+    {
+      targetId: "driver-pool",
+      selector: "#driver-pool",
+      title: t.translate("MH_HELP_DRIVER_POOL_TITLE"),
+      content: t.translate("MH_HELP_DRIVER_POOL_CONTENT"),
+      position: "right",
+      onEnter: onShowDriverPool,
+    },
+  ];
 }
 
 export { convertParticipantsToProto } from "./modify-heats-modal.utils";

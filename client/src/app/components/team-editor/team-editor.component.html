@@ -35,7 +35,7 @@
   >
   </app-editor-title>
 
-  @if (isEmpty) {
+  @if (isEmpty && !diffReview.isReviewing) {
     <app-editor-empty
       icon="groups"
       textKey="EDITOR_EMPTY_TEAM"
@@ -43,6 +43,13 @@
       (create)="startNewTeam()"
     ></app-editor-empty>
   } @else if (editingTeam) {
+    <app-editor-diff-banner
+      [controller]="diffReview"
+      (acceptAll)="diffReview.acceptAll()"
+      (rejectAll)="diffReview.rejectAll()"
+      (cancel)="assistantHelper.coordinator.cancelReview()"
+      (finish)="assistantHelper.coordinator.finishReview()"
+    ></app-editor-diff-banner>
     <div class="content-split">
       <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
@@ -50,6 +57,9 @@
         class="editor-panel"
         [class.read-only]="!isEditMode"
         [class.panel-collapsed]="sidePanelCollapsed"
+        [style.display]="
+          !diffReview.isReviewing || diffReview.hasField('name') ? null : 'none'
+        "
       >
         <app-editor-panel-toggle
           [(collapsed)]="sidePanelCollapsed"
@@ -58,6 +68,7 @@
           id="team-name-section"
           class="editor-section fixed-header"
           [class.invalid]="isNameInvalid"
+          [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
           <label class="section-label" for="team-name-input">{{
             "TEM_PANEL_NAME" | translate
@@ -80,6 +91,11 @@
             data-bwignore="true"
             data-form-type="other"
           />
+          <app-editor-diff-control
+            [item]="diffReview.getItem('name')"
+            (accept)="diffReview.accept($event)"
+            (reject)="diffReview.reject($event)"
+          ></app-editor-diff-control>
         </div>
         <app-editor-section-nav
           id="team-editor-nav"
@@ -89,13 +105,17 @@
           [activeOptionId]="nav.activeOptionId"
           [collapsible]="true"
           [(collapsed)]="nav.navCollapsed"
+          [style.display]="!diffReview.isReviewing ? null : 'none'"
           (itemClicked)="nav.openSection($event)"
           (optionClicked)="nav.openOption($event)"
         ></app-editor-section-nav>
       </div>
 
       <!-- Right: the cards -->
-      <div class="rhs-wrapper">
+      <div
+        class="rhs-wrapper"
+        [style.display]="!diffReview.isReviewing ? null : 'none'"
+      >
         <div class="preview-panel" [class.read-only]="!isEditMode">
           <div
             class="sections-wrapper team-sections-wrapper"
@@ -148,6 +168,7 @@
                 id="team-labels-section"
                 class="editor-section"
                 [title]="'TEM_TOOLTIP_LABELS' | translate"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
               >
                 <div class="driver-labels-list" id="team-assigned-labels-list">
                   @for (label of getAssignedLabels(); track label.entity_id) {
@@ -200,6 +221,7 @@
               [expanded]="nav.isOpen('team-members-card')"
               (toggle)="nav.setOpen('team-members-card', $event)"
             >
+              >
               <div class="card-grid team-members-grid">
                 <div id="assigned-drivers-section" class="card-group">
                   <h2 class="config-header">

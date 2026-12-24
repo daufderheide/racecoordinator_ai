@@ -199,10 +199,10 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 La sezione Opzioni manche definisce la gestione automatica dei tempi, i cicli e la sequenza delle manche:
 
 - **Tempo di avanzamento automatico (s)**: Secondi di attesa al termine di una manche prima di passare automaticamente alla successiva.
-- **Tempo di riscaldamento per avanzamento (s)**: Intervallo di preparazione prima dell'avanzamento automatico.
+- **Tempo di raffreddamento per avanzamento (s)** (`auto_advance_warmup_time`): Durata con pista alimentata alla **fine dell'avanzamento automatico**, subito prima di passare alla manche successiva.
 - **Tempo di avvio automatico (s)**: Ritardo del conto alla rovescia prima di avviare automaticamente la manche successiva.
-- **Tempo di riscaldamento per avvio (s)**: Durata del riscaldamento prima dell'avvio automatico.
-- **Conta giri in riscaldamento/raffreddamento** (`allow_warmup_lap_counting`): Controlla se i giri vengono registrati durante il riscaldamento/raffreddamento (attivo per impostazione predefinita). Quando attivo, i giri aggiornano solo la schermata della manche e non modificano la classifica generale né i record di gara. Quando disattivato, nessun giro viene registrato durante questo periodo.
+- **Tempo di riscaldamento per avvio (s)** (`auto_start_warmup_time`): Durata con pista alimentata all'**inizio dell'avvio automatico**, prima che la corrente venga tolta per il conto alla rovescia di partenza.
+- **Conta giri in riscaldamento/raffreddamento** (`allow_warmup_lap_counting`): Controlla la registrazione dei giri (attivo per impostazione predefinita). Quando attivo, i giri aggiornano solo la schermata della manche e non contano mai per il punteggio di manche, classifica generale o record. Quando disattivato, nessun giro viene registrato durante questo periodo.
 - **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche (`1` o più).
 - **Passaggi infiniti**: Disattivato per impostazione predefinita nelle gare normali e attivato nella gara Practice predefinita. Quando abilitato, le manche si ripetono ciclo dopo ciclo per qualsiasi configurazione finché non termini la gara.
 - **Manche invertite**: Inverte la sequenza delle manche per gareggiare in ordine inverso.
@@ -211,6 +211,15 @@ La sezione Opzioni manche definisce la gestione automatica dei tempi, i cicli e 
     - **Attivato**: Apre automaticamente la schermata di modifica in modalità Scelta Corsia ogni volta che è richiesta una selezione (all'inizio della gara per le gare standard e le gare solo a gruppi, e all'inizio di ogni tappa o gruppo per le gare a tappe). Nelle gare solo a gruppi senza tappe, tutti i gruppi completano la scelta delle corsie all'inizio della gara tramite le schede dei gruppi (che mostrano quali gruppi sono completati o ancora da scegliere), evitando così di riaprire la schermata alla prima manche dei gruppi successivi. I piloti scelgono la corsia di partenza (o la posizione di riposo) in ordine di qualificazione/semina, e tutte le manche di quel gruppo vengono generate in base alle loro scelte.
     - **Disattivato** (Predefinito): Le manche procedono secondo la rotazione standard senza aprire la schermata di Scelta Corsia.
     - **Interazione con il timer di avvio automatico**: Con la selezione corsia attiva, l'eventuale timer di avvio automatico continua il conto alla rovescia mentre la schermata è aperta. Se il timer scade mentre la schermata è aperta, l'avvio automatico non si attiva; dopo la chiusura della schermata, l'utente avvia la manche manualmente.
+
+### Tempi di riscaldamento e raffreddamento {: #warmup-cooldown-timing }
+
+Durante **riscaldamento (Warmup)** e **raffreddamento (Cooldown)** la **corrente in pista rimane accesa** affinché i piloti possano provare e allenarsi senza incidere sul punteggio di manche, sulla classifica o sui record:
+
+- Il **raffreddamento** avviene alla **fine dell'avanzamento automatico** (subito prima del passaggio alla manche successiva).
+- Il **riscaldamento** avviene all'**inizio dell'avvio automatico** (subito dopo il passaggio, prima che la corrente scenda per il via).
+- **Finestra continua di prova:** Usati insieme creano un **periodo continuo con pista alimentata** tra le manche per esercitarsi senza conteggi nel punteggio ufficiale.
+
 ---
 
 ## Regole di punteggio {: #scoring-rules }
@@ -390,18 +399,19 @@ La sezione Punteggio a punti configura la classifica generale basata sui punti. 
 
 ---
 
-## Gruppi e fasi {: #groups-and-stages }
+## Gruppi {: #groups-and-stages }
 
-La sezione Gruppi e fasi separa i piloti in gruppi distinti che non gareggiano direttamente insieme sulla pista:
+La sezione **Gruppi** divide i piloti in gruppi di gara indipendenti (ad esempio categorie o batterie A/B). I piloti di ogni gruppo disputano le proprie manche in modo autonomo secondo la rotazione configurata e non gareggiano in pista contro piloti di altri gruppi:
 
-- **Separazione dei gruppi**: I piloti vengono organizzati in gruppi isolati e disputano le loro manche in modo autonomo secondo la rotazione configurata.
+- **Abilita gruppi**: Attiva o disattiva la divisione in gruppi per la gara.
 - **Gruppi massimi**: Imposta il numero massimo di gruppi consentiti per la gara.
-- **Bilancia gruppi**: Distribuisce automaticamente i piloti in modo uniforme tra tutti i gruppi.
+- **Min. Avanzamento**: Posiziona automaticamente i migliori piloti di ogni gruppo ai vertici della classifica generale.
+- **Bilancia Teste di Serie**: Distribuisce automaticamente i piloti in modo uniforme tra tutti i gruppi.
 - **Consenti corsie vuote**: Consente di disputare manche con corsie libere quando i gruppi non coprono tutte le corsie.
 - **Forza multiplo del massimo**: Garantisce che il totale delle manche sia un multiplo della capacità massima del gruppo.
-- **Alterna manche di gruppo**: Alterna le manche tra i diversi gruppi anziché completare un intero gruppo prima di passare al successivo.
-- **Avanzamento minimo**: Posiziona automaticamente i migliori piloti di ogni gruppo ai vertici della classifica generale.
+- **Interleave Heats di Gruppo**: Alterna le manche tra i diversi gruppi anziché completare un intero gruppo prima di passare al successivo.
 - **Nomi dei gruppi**: Assegna nomi personalizzati a ciascun gruppo (es. Pro, Semi-Pro, Gruppo A/B/C).
+
 ---
 
 ## Metodi di partenza {: #start-methods }

@@ -16,15 +16,18 @@ describe("BugReportModalComponent", () => {
   let fixture: ComponentFixture<BugReportModalComponent>;
   let isOpenSignal: ReturnType<typeof signal<boolean>>;
   let activePageSignal: ReturnType<typeof signal<string>>;
+  let prefillSignal: ReturnType<typeof signal<any>>;
   let bugReportServiceSpy: jasmine.SpyObj<BugReportService> & {
     isOpen: typeof isOpenSignal;
     activePageName: typeof activePageSignal;
+    prefillData: typeof prefillSignal;
   };
   let translationServiceSpy: jasmine.SpyObj<TranslationService>;
 
   beforeEach(async () => {
     isOpenSignal = signal(false);
     activePageSignal = signal("Track Editor");
+    prefillSignal = signal(null);
 
     const spy = jasmine.createSpyObj("BugReportService", [
       "close",
@@ -39,6 +42,7 @@ describe("BugReportModalComponent", () => {
     ]);
     spy.isOpen = isOpenSignal;
     spy.activePageName = activePageSignal;
+    spy.prefillData = prefillSignal;
     spy.buildDefaultTitle.and.callFake((p: string) => `[${p}] -- `);
     spy.buildDefaultBody.and.callFake(
       (p: string, v: string) => `Page: ${p}\nServer: ${v}`,
@@ -168,4 +172,24 @@ describe("BugReportModalComponent", () => {
     expect(component.screenshotError).toBe("BUG_REPORT_ERR_IMAGE_TYPE");
     expect(component.screenshots.length).toBe(0);
   });
+
+  it("should preserve custom prefill title/body and fill server version placeholder", fakeAsync(() => {
+    prefillSignal.set({
+      title: "[AI Assistant (track-editor)] Bad interface answer",
+      body: "### Question\nWhat interfaces?\n- Server Version: pending\n- Client: 1.2.0",
+      pageName: "AI Assistant (Track Editor)",
+      includeLogs: true,
+    });
+    activePageSignal.set("AI Assistant (Track Editor)");
+    isOpenSignal.set(true);
+    fixture.detectChanges();
+    tick();
+
+    expect(component.title).toBe(
+      "[AI Assistant (track-editor)] Bad interface answer",
+    );
+    expect(component.body).toContain("### Question");
+    expect(component.body).toContain("- Server Version: 1.2.0");
+    expect(component.body).not.toContain("- Server Version: pending");
+  }));
 });

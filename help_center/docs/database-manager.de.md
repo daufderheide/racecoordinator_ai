@@ -88,13 +88,15 @@ So entfernen Sie eine Datenbank dauerhaft:
 
 ---
 
-## Werkseinstellungen wiederherstellen {: #factory-reset }
+## Werkseinstellungen & gelöschte Standardrennen wiederherstellen {: #factory-reset }
 
-Die Aktion **Zurücksetzen** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) löscht alle benutzerdefinierten Daten aus der aktuell aktiven Datenbank und stellt die Werkseinstellungen wieder her:
+Wenn Sie die Standardrennen (*Lap Based*, *Fuel Race*, *Practice*), Standardstrecken oder Standardfahrer gelöscht haben, können Sie sie im **Datenbank-Manager** (`Verwalten → Datenbanken`) wiederherstellen:
 
-1. Wählen Sie die aktive Datenbank aus und klicken Sie in der Symbolleiste auf die Schaltfläche **Zurücksetzen**.
-2. Überprüfen Sie die Warnhinweise und bestätigen Sie das Zurücksetzen.
-3. Alle benutzerdefinierten Fahrer, Strecken, Rennen und Assets werden durch saubere Werkseinstellungen ersetzt.
+1. **Aktive Datenbank zurücksetzen**: Wählen Sie die aktive Datenbank aus und klicken Sie in der Symbolleiste auf **Zurücksetzen** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>). Nach Bestätigung werden alle benutzerdefinierten Fahrer, Strecken, Rennen und Assets durch die Werkseinstellungen ersetzt (erstellen Sie bei Bedarf vorher ein `.zip`-Backup).
+2. **Neue Datenbank mit Werkseinstellungen erstellen**: Klicken Sie in der Symbolleiste auf **Hinzufügen** (`+`), um eine separate Datenbank mit allen Standardrennen und Werkseinstellungen anzulegen, ohne Ihre bestehende Datenbank zu überschreiben.
+
+> [!TIP]
+> Wenn Sie nur ein Standard-**Layout** (statt eines Rennens) gelöscht haben, öffnen Sie den **Layout-Editor** (`Verwalten → Layouts`) und klicken Sie auf **Layout hinzufügen** (`+` / Neues Layout erstellen), um ein Standardlayout aus einer Vorlage neu zu erstellen.
 
 ---
 

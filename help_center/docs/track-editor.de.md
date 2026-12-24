@@ -2,7 +2,7 @@
 
 Der **Strecken-Editor** ist die zentrale Konfigurationsoberfläche zur Modellierung Ihrer physischen Slotcar-Rennstrecke, zur Anpassung von Spuren, Abmessungen und Farben sowie zur Einrichtung der Kommunikation mit Ihrer Zeitmess-Hardware, Relais, Sensoren und Lichtsystemen.
 
-Race Coordinator 2 verfügt über eine fortschrittliche Multi-Interface-Architektur, mit der mehrere Zeitmess- und Steuerungs-Controller (wie Arduino, Trackmate, Phidget oder BART) gleichzeitig auf einer einzigen Strecke betrieben werden können.
+Race Coordinator 2 verfügt über eine fortschrittliche Multi-Interface-Architektur, mit der mehrere Zeitmess- und Steuerungs-Controller (**Arduino**, **Trackmate**, **Phidget** und **DS**) gleichzeitig auf einer einzigen Strecke betrieben werden können.
 
 ---
 
@@ -126,132 +126,114 @@ Jede Schnittstellenkarte besitzt eine gut sichtbare Statusanzeige:
 
 ## Unterstützte Hardware-Schnittstellen
 
+Im Bereich **Strecken-Editor → Schnittstellen** unterstützt Race Coordinator 2 vier primäre Bahn-Hardware-Schnittstellen (einzeln oder gemeinsam auf derselben Strecke):
+
+- **Arduino** (Eigenbau mit Uno/Mega oder kommerziell über [Viasue](https://viasue.com/))
+- **Trackmate** (USB- und serielle RS-232-Zeitmessboards)
+- **Phidget** (Phidgets USB-/VINT-Digital-/Analog-I/O- und Relaismodule)
+- **DS** (`DS-030`, `DS-200`, `DS-200B`, `DS-300` und `DS-300RC` Zeitmesskonsolen)
+
+Unterstützte Peripherie und Sensoren umfassen IR-/Lichtschranken, Reed-Kontakte, Kontaktstrecken (Dead Strips), Chaos-/Streckenruftasten, Haupt- und Einzelspur-Stromrelais, analoge LEDs sowie adressierbare FastLED RGB-Lichtleisten.
+
 ### 1. Arduino-Schnittstelle {: #arduino-interface }
 
-Die **Arduino**-Schnittstelle ist die flexibelste und am weitesten verbreitete Lösung in Race Coordinator 2. Mit einem Arduino Uno, Mega oder kompatiblen Mikrocontroller steuern Sie Rundenzählung, Bahnstromrelais, Chaostasten, Sektorzeitmessung, analoge Gas-Telemetrie und adressierbare FastLED RGB-Beleuchtung.
+Die **Arduino**-Schnittstelle ist die flexibelste und am weitesten verbreitete Lösung in Race Coordinator 2. Mit einem Arduino Uno, Mega oder kompatiblen Mikrocontroller steuern Sie Rundenzählung, Bahnstromrelais, Chaostasten, Sektorzeitmessung, analoge Gas-Telemetrie und adressierbare FastLED RGB-Beleuchtung (`115200` Baud).
 
-#### Board-Typen
-- **Arduino Uno**: Ideal für 2- bis 4-spurige Bahnen. Bietet 14 digitale Pins (Pins 2–13) und 6 analoge Eingänge (A0–A5).
-- **Arduino Mega 2560**: Empfohlen für 6- bis 8-spurige Strecken, Zwischenzeitmessungen mit mehreren Sektoren oder umfangreiche RGB-LED-Installationen. Bietet 54 digitale Pins (Pins 2–53) und 16 analoge Eingänge (A0–A15).
-
-#### Verbindung & Firmware-Kompatibilität
-- **Serieller COM-Port**: Wählen Sie den USB-COM-Port Ihres Betriebssystems aus.
-- **Baudrate**: Schnelle serielle Übertragung (Standard `115200` Baud).
 - **Sketch-Kompatibilität**:
-    - **Race Coordinator 2 Sketch (`v2.1.0.x`)**: Unterstützt alle modernen Funktionen wie adressierbare FastLED RGB-LEDs, Spannungsteiler und erweiterte Telemetrie.
-    - **Klassischer Race Coordinator 1.0 Sketch (`v1.0.0.x`)**: Vollständig abwärtskompatibel für Rundenzählung, Relais und Chaostasten. Bei Verbindung mit einem Legacy-Sketch werden die FastLED-Optionen mit einem Hinweistext deaktiviert.
+    - **Race Coordinator 2 Sketch (`v2.1.0.x`)**: Unterstützt alle modernen Funktionen wie adressierbare FastLED RGB-LEDs, Spannungsteiler und Live-Telemetrie.
+    - **Klassischer Race Coordinator 1.0 Sketch (`v1.0.0.x`)**: Abwärtskompatibel für Rundenzählung, Relais und Chaostasten (FastLED-Optionen werden mit Hinweis deaktiviert).
 
-#### Entprellzeit / Debounce ($\mu\text{s}$)
-Konfiguriert die Entprellzeit der Eingangspins in **Mikrosekunden** ($1\text{ ms} = 1000\,\mu\text{s}$). Signalwechsel innerhalb dieses Zeitfensters werden als Rauschen ignoriert.
+### Arduino — Hauptkonfiguration (Main Configuration) {: #arduino-main-config }
 
-- Optische Infrarot- oder Fototransistor-Sensoren: **100 bis 500 $\mu\text{s}$**.
-- Mechanische Reed-Kontakte oder Dead Strips: **1000 bis 5000 $\mu\text{s}$**.
+Der Bereich **Hauptkonfiguration** steuert Board-Typ, serielle Verbindung, Entprellung, Boxenverhalten und Signalpolarität:
 
-#### Invertierungs-Optionen (Ruhestrom / Normally Closed)
-- **Ruhestrom-Spursensoren (Normally Closed Lane Sensors)**: Aktivieren, wenn Sensoren im Ruhezustand High liefern und beim Durchfahren eines Fahrzeugs auf Low fallen (typisch für Lichtschranken und IR-Sensoren). Bei Dead Strips oder Reed-Kontakten bleibt diese Option in der Regel deaktiviert.
-- **Ruhestrom-Relais (Normally Closed Relays)**: Wenn aktiviert, zieht das Relais an, um den Bahnstrom zu unterbrechen. Dies stellt sicher, dass die Bahn auch bei ausgeschaltetem PC mit Strom versorgt bleibt.
-- **Aktiv-Low Analoge LEDs (Active Low Analog LEDs)**: Wenn aktiviert, schalten analoge LEDs (wie Startampeln, Flaggen und Heat-Leader-Anzeigen) EIN, wenn der Pin auf LOW (0V) gezogen wird, und AUS bei HIGH (5V). Dies behebt invertiertes Verhalten bei LED-Schaltungen mit gemeinsamer Anode bei Arduino- und Phidget-Schnittstellen.
+- **Board-Typ (Board Type)**: **Arduino Uno** (14 digitale Pins 2–13, 6 analoge Eingänge A0–A5; 2–4 Spuren) oder **Arduino Mega** (54 digitale Pins 2–53, 16 analoge Eingänge A0–A15; 6–8 Spuren / komplexe Setups).
+- **COM-Port (Serial COM Port)**: Auswahl des USB-COM-Ports; der Live-Statuspunkt leuchtet bei aktiver Verbindung grün.
+- **Entprellzeit ($\mu\text{s}$)**: Eingangsentprellung in Mikrosekunden ($1\text{ ms} = 1000\,\mu\text{s}$): typisch **100–500 $\mu\text{s}$** für optische/IR-Sensoren und **1000–5000 $\mu\text{s}$** für mechanische Schalter oder Dead Strips.
+- **Rundenpin-Boxenverhalten (Lap Pin Pit Behavior)**: Lässt Start/Ziel-Sensoren bei Tankrennen als Boxenerkennung dienen (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
+- **Ruhestrom-Spursensoren (Normally Closed Sensors)**: Aktivieren bei Lichtschranken/IR-Sensoren (Ruhezustand High, bei Auslösung Low); bei Dead Strips oder Reed-Kontakten deaktivieren.
+- **Ruhestrom-Relais (Normally Closed Relays)**: Aktivieren, wenn das Relais zum Unterbrechen des Bahnstroms anzieht (Fail-Safe: Strom aktiv im Ruhezustand).
+- **Aktiv-Low Analoge LEDs (Active Low Analog LEDs)**: Aktivieren, wenn analoge LEDs (Startampel, Flaggen) bei LOW (`0V`) leuchten (Schaltungen mit gemeinsamer Anode).
 
-#### Rundenpin-Boxenverhalten (Lap Pin Pit Behavior)
-Ermöglicht es den Start/Ziel-Sensoren, bei Tankrennen als Boxenstopp-Erkennung zu dienen:
-- **Keine (None)**: Reine Rundenzählung.
-- **Boxeneinfahrt (Pit In)**: Sensor löst den Tankvorgang aus.
-- **Boxenausfahrt (Pit Out)**: Sensor beendet den Tankvorgang.
-- **Einfahrt/Ausfahrt (Pit In/Out)**: Erste Auslösung startet das Auftanken; nach Verlassen der Box zählt die nächste Durchfahrt wieder als reguläre Rennrunde.
+### Arduino — Digitale & Analoge Pin-Zuweisungen
 
-#### Pin-Zuweisungen (Digital & Analog)
-Jeder Pin kann einer bestimmten Funktion zugewiesen werden:
-- **Rundenzählung**: Runden-Sensor pro Spur.
-- **Stromsteuerung**: Hauptrelais (Master Relay) und Einzelspur-Relais (Lane Relays).
-- **Rennkontrolle**: Gesamt-Bahntaste (Track Call) und fahrerspezifische Chaostasten.
-- **Zeitmessung & Boxen**: Sektor-Zwischenzeitsensoren sowie dedizierte Boxen-Ein-/Ausfahrt-Sensoren.
-- **RGB-Beleuchtung**: Datenleitung für adressierbare LED-Streifen.
+- **Digitale & Analoge Pins**: Zuweisung einzelner Pins für `Lap Sensor (Lane 1..N)`, `Master Relay`, `Lane Relay (Lane 1..N)`, `Track Call Button`, `Lane Call Button`, `Sector / Split`, `Pit In / Pit Out`, `RGB LED String` oder `Unused`.
+- **Live-Statusanzeigen**: Sensoreingänge blinken bei Auslösung 500 ms grün; ein Klick auf eine Relais-Statusanzeige schaltet das Relais testweise ein/aus.
 
-!!! tip "Interaktive Hardware-Tests"
-    Neben jedem Pin befindet sich eine **Live-Statusanzeige**:
-    - **Eingänge (Sensoren/Taster)**: Das Auslösen eines Sensors lässt die Anzeige für 500 ms grün aufleuchten.
-    - **Ausgänge (Relais)**: Durch Anklicken der Anzeige schalten Sie das physische Relais testweise ein und aus.
+### Arduino — Spannungsteiler & FastLED RGB-Beleuchtung
 
-#### Spannungsteiler & Gas-Telemetrie (Voltage Dividers)
-Über analoge Spannungsteiler an den Fahrstromleitern kann die Gashebelstellung in Echtzeit gemessen werden:
-- **Live-Anzeige**: Zeigt den aktuellen Rohwert ($0\text{--}1023$) des Reglers.
-- **Maximalspannung (Max Voltage)**: Kalibrierung des Werts für 100% Vollgas.
-- **„Max auf Anzeige setzen“**: Übernimmt den maximal gemessenen Ausschlag direkt als Kalibrierwert.
-- **Spuren koppeln (Link Lanes)**: Synchronisiert die Kalibrierung über alle Spuren hinweg.
-
-#### Adressierbare FastLED RGB-Beleuchtung
-Unterstützung für digitale LED-Streifen (WS2812B, NeoPixel, WS2811, SK6812):
-1. **Streifen-Konfiguration**: Pin zuweisen, Anzahl der LEDs angeben, Helligkeit ($0\text{--}255$), Blinkrate und Farbreihenfolge (`GRB`, `RGB`, etc.) einstellen.
-2. **LED-Funktionszuweisung**:
-   - **Startampel (Start Lights)**: Mehrstufiger Countdown, Grüne Startphase, Rote Frühstart-Warnung.
-   - **Flaggenstatus (Flag Status)**: Grün (Rennen aktiv), Gelb blinkend (Chaos/Unterbrechung), Rot/Kariert (Lauf beendet).
-   - **Spurstatus / Strom**: Leuchtet in Spurfarbe bei aktivem Bahnstrom, erlischt bei Stromabschaltung.
-   - **Tank-Balkenanzeige**: Füllt sich als Lichtbalken während des Auftankens und leuchtet grün bei 100%.
-   - **Führenden-Anzeige (Heat Leader)**: Zeigt die Farbe des aktuell im Lauf Führenden.
-   - **Rundenblitzer (Lap Flasher)**: Blinkt bei jeder Zieldurchfahrt in der jeweiligen Spurfarbe auf.
+- **Spannungsteiler (Voltage Dividers)**: Misst Gas-Rohwerte ($0\text{--}1023$) mit Kalibrierung über **Max Voltage**, **Max auf Anzeige setzen**, **Reset Max Seen** und **Spuren koppeln**.
+- **FastLED RGB-Beleuchtung**: Konfiguration von **Anzahl der LEDs**, **Helligkeit** ($0\text{--}255$), **Blinkrate**, **LED-Typ** (`WS2812B`, `WS2811`, `SK6812`), **Farbreihenfolge** (`GRB`, `RGB`, `BGR`) sowie **Startampel**, **Flaggenstatus**, **Spurstatus**, **Tank-Balkenanzeige**, **Heat Leader** und **Rundenblitzer**.
 
 ---
 
 ### 2. Trackmate-Schnittstelle {: #trackmate-interface }
 
-Unterstützt kommerzielle Trackmate-Zeitmesskarten über serielle Schnittstellen (USB oder RS-232 COM-Port).
+Unterstützt kommerzielle Trackmate-Zeitmesskarten über USB- oder RS-232-COM-Ports.
 
-- **Serieller Port**: Auswahl des COM-Ports.
-- **Entprellfilter (Stufen 1–4)**: Hardware-Entprellung gegen Doppelauslösungen bei Hochgeschwindigkeits-Slotcars (Stufe 2 oder 3 empfohlen).
-- **Normally Closed Logik**: Invertierung für Infrarot-Lichtschranken und Relaisschaltungen.
-- **Einzelspur-Relais (Per-Lane Relays)**: Aktivieren, wenn eine Relaiskarte mit separater Abschaltung jeder einzelnen Spur installiert ist.
-- **8 Sensorkanäle**: Freie Zuweisung der 8 Hardwarekanäle zu Spuren oder Boxensensoren.
-- **Relaistest**: Schalten Sie Haupt- und Einzelrelais direkt per Mausklick in der Benutzeroberfläche.
-- **Chaostaste (Call Button)**: Separater Eingang mit Live-Statusanzeige.
+### Trackmate — Hauptkonfiguration (Main Configuration) {: #trackmate-main-config }
+
+- **COM-Port**: Auswahl des seriellen Ports der Trackmate-Karte inklusive Live-Verbindungsstatuspunkt.
+- **Entprellfilter (Debounce Stufen 1–4)**: Hardware-Entprellung gegen Doppelauslösungen (Stufe `2` oder `3` für 1:32 und 1:24 empfohlen).
+- **Rundenpin-Boxenverhalten**: Ermöglicht Tankerkennung über den Rundensensor (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
+- **Normally Closed Sensoren**: Invertiert die Sensorpolarität für optische Lichtschranken gegenüber Dead Strips.
+- **Normally Closed Relais**: Invertiert die Relaislogik, sodass Relais zum Stromabschalten anziehen.
+- **Einzelspur-Relais (Per-Lane Relays)**: Aktivieren, wenn ein 4- oder 8-Kanal-Spurrelaisboard statt eines einzelnen Hauptrelais genutzt wird.
+
+### Trackmate — Read / Write Konfiguration
+
+- **8 Sensorkanäle, Relais & Chaostaste**: Zuordnung der 8 Sensorkanäle zu Spuren/Boxen, manuelle Relaistests (Haupt- und Spurrelais) sowie Chaostasten-Eingang mit Live-Anzeige.
 
 ---
 
 ### 3. Phidget-Schnittstelle {: #phidget-interface }
 
-Integration industrieller Phidgets USB- und VINT-Module (z. B. PhidgetInterfaceKit 0/16/16, 8/8/8, 1014 Relais und VINT-Hubs).
+Integration industrieller Phidgets USB- und VINT-Module (InterfaceKit 0/16/16, 8/8/8, 1014 Relais). Erfordert installierte **Phidget22**-Treiber.
 
-- **Automatische Geräteerkennung**: Module werden automatisch über Seriennummer und Hub-Port erkannt.
-- **Digitale Eingänge**: Optisch isolierte Eingänge für Rundensensoren, Chaostasten und Sektormessung mit Live-Pulsanzeige.
-- **Digitale Ausgänge / Relais**: Robuste Ausgänge zur Steuerung von Bahnstromrelais und externen Alarmsirenen.
-- **Analoge Eingänge**: Anschluss von Spannungssensoren zur Gasüberwachung.
-- **Invertierungslogik**: Unabhängige Polaritätseinstellung für Sensoren und Relais.
+### Phidget — Hauptkonfiguration (Main Configuration) {: #phidget-main-config }
 
-!!! warning "Phidget22-Treiber erforderlich"
-    Für Phidget-Hardware müssen die offiziellen **Phidget22**-Systemtreiber auf dem Rechner installiert sein. Fehlen diese, zeigt Race Coordinator 2 einen Hilfedialog mit Download-Hinweisen an.
+- **Gerät (Device)**: Auswahl des erkannten Phidget-Moduls nach Name, Seriennummer und VINT-Hub-Port (mit Live-Statusanzeige).
+- **Rundenpin-Boxenverhalten**: Optionales Boxenstopp-Verhalten am Rundensensor (`None`, `Pit In`, `Pit Out`, `Pit In/Out`), sofern digitale Eingänge vorhanden sind.
+- **Normally Closed Sensoren**: Invertiert die Logik der digitalen Sensoreingänge.
+- **Normally Closed Relais**: Invertiert die Logik der Relaisausgänge.
+- **Aktiv-Low Analoge LEDs**: Steuert analoge Status-LEDs mit gemeinsamer Anode über LOW (`0V`) an.
+
+### Phidget — Digitale Ein-/Ausgänge & Analogsensorik
+
+- **Digitale Eingänge / Ausgänge & Analogeingänge**: Zuordnung optisch isolierter Eingänge (Runden, Chaos, Boxen), Relais-/Sirenenausgänge und analoger Gas-/Tanksensoren.
 
 ---
 
 ### 4. BART-Schnittstelle (Policar Bluetooth Timer) {: #bart-interface }
 
-Drahtlose Anbindung an Policar BART Bluetooth Low Energy (BLE) Zeitmessbrücken und Transponder-Sensoren.
+Drahtlose Bluetooth-Low-Energy-Anbindung (BLE) an Policar BART Zeitmessbrücken.
 
-- **Kabellose BLE-Erkennung**: Automatischer Scan nach Bluetooth-LE-Geräten in Reichweite ohne COM-Port-Konfiguration.
-- **Hardware-Kanäle (bis zu 32)**: Dynamische Kanalzuordnung zu Spuren und Boxensensoren.
-- **Mindestrundenzeit-Filter (ms)**: Hardwareseitiger Schwellenwert gegen Prellen und Fehlauslösungen.
-- **Kanalaktivitäts-Anzeige**: Bestätigt optisch jede Sensordurchfahrt in Echtzeit.
+### BART — Hauptkonfiguration (Main Configuration) {: #bart-main-config }
+
+- **Gerätename (Device Name)**: Auswahl des erkannten BART-BLE-Geräts ohne COM-Port (mit Live-Statuspunkt).
+- **Mindestrundenzeit (Min Lap Time ms)**: Hardwareseitiger Schwellenwert (Statusanzeige) zum Filtern falscher Doppelimpulse.
+- **Rundenpin-Boxenverhalten**: Steuert Boxenstopp-Auslösungen über BART-Rundensensoren (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
+
+### BART — Sensorkanal-Konfiguration
+
+- **Bis zu 32 Hardware-Kanäle**: Dynamische Zuordnung der BART-Kanäle zu Spuren und Boxen mit grüner Echtzeit-Auslöseanzeige.
 
 ---
 
 ### 5. DS-Schnittstelle {: #ds-interface }
 
-Die **DS**-Schnittstelle bietet native Unterstützung für kommerzielle DS-Zeitmessboxen (DS-030, DS-200, DS-200B, DS-300 und DS-300RC), die über einen seriellen COM-Anschluss oder USB-Seriell-Adapter angeschlossen sind.
+Native Anbindung kommerzieller DS-Zeitmessboxen (`DS-030`, `DS-200`, `DS-200B`, `DS-300`, `DS-300RC`) über COM-Port.
 
-- **Unterstützte Modelle**: Standardmäßig **DS-300**.
-  - **DS-030**: Kommuniziert mit 4800 Baud über kompakte 1-Byte-Befehlsereignisse und 3-Byte-Zeitpakete.
-  - **DS-200**: Kommuniziert mit 4800 Baud über 21-Byte-Telemetriepakete mit automatischer Hardware-Spurzuordnung.
-  - **DS-200B**: Kommuniziert mit 57600 Baud über 21-Byte-Telemetriepakete.
-  - **DS-300**: Kommuniziert mit 57600 Baud mit Filterung von Paket-Mehrfachsendungen.
-  - **DS-300RC**: Kommuniziert mit 57600 Baud mit Paketfilterung.
-- **Hardware-gesteuerte Rennverwaltung**: Im Gegensatz zu softwaregesteuerten Schnittstellen steuern DS-Zeitmessboxen Rennstart, Pause und Lauf-Neustart direkt über ihre physischen Tasten. Wenn eine DS-Schnittstelle aktiv ist, sperrt Race Coordinator 2 die manuellen Software-Bedienelemente für Start, Pause und Neustart und folgt exakt den Statusübergängen des DS-Hardwarecontrollers.
-- **Live-Spuranzeigen**: Ein 8-Spur-Sensorraster bietet eine Echtzeitüberprüfung der Spuraktivität. Wenn ein Fahrzeug einen Sensor auf einer beliebigen Spur passiert, leuchtet das entsprechende Status-Badge 1 Sekunde lang durchgehend grün, bevor es wieder grau wird.
-- **Automatische Baudraten-Anpassung**: Die Baudrate wird automatisch für das gewählte DS-Modell verwaltet. Der Wechsel zwischen 4800-Baud-Modellen (DS-030, DS-200) und 57600-Baud-Modellen (DS-200B, DS-300, DS-300RC) schließt und öffnet die serielle Verbindung automatisch mit der korrekten Geschwindigkeit.
+### DS — Hauptkonfiguration (Main Configuration) {: #ds-main-config }
 
-#### Empfohlene Rennkonfiguration mit DS-Hardware
-Da DS-Zeitmessboxen als autonome Rennleiter mit eigenen physischen Countdown-Timern, Startampeln und Lauf-Ende-Hupen fungieren, ist die empfohlene Konfiguration in Race Coordinator 2:
+- **COM-Port**: Auswahl des seriellen Anschlusses zur DS-Konsole inklusive Live-Statusanzeige.
+- **DS-Modelltyp**: Wahl zwischen `DS-030` (`4800` Baud), `DS-200` (`4800` Baud), `DS-200B` (`57600` Baud), `DS-300` (Standard, `57600` Baud) und `DS-300RC` (`57600` Baud) inklusive automatischer Baudraten-Umschaltung.
+- **Hardware-gesteuerter Betrieb**: DS-Boxen steuern Start, Pause, Reset und Lauf-Ende direkt über ihre Hardware-Tasten und sperren manuelle Software-Buttons.
 
-1. **Unbegrenzte Laufzeit (Infinite Time)**: Konfigurieren Sie im Renn-Editor unter **Zielmethode** den Lauf auf **Zeitgesteuert** mit **Unbegrenzter Zeit** (oder Laufzeit 0). Dadurch wird verhindert, dass die Software-Uhr von Race Coordinator 2 den Lauf vorzeitig beendet, sodass das Hardware-Signal der DS-Box (`END_HEAT`) den Lauf verbindlich abschließt.
-2. **Hardware-Lauffortschaltung**: Sobald die DS-Einheit den Lauf beendet und das Laufende meldet, wechselt Race Coordinator 2 in den Zustand «Lauf beendet». Durch Drücken der physischen **START**-Taste auf der DS-Konsole wird dann der Wechsel zum nächsten Lauf in der Rotation ausgelöst.
-3. **Hardware-Pausen und Unterbrechungen**: Durch Drücken der physischen **STOP**-Taste auf der DS-Box wird das Rennen in Race Coordinator 2 sofort angehalten. Durch Drücken der physischen **RESET**-Taste wird entweder der aktuelle Lauf zurückgesetzt oder eine laufende Startsequenz abgebrochen.
+### DS — Spurstatus & Empfohlene Rennkonfiguration
+
+- **Live-Spuranzeigen**: 8-Spur-Raster leuchtet bei Durchfahrt 1 Sekunde lang grün auf.
+- **Unbegrenzte Laufzeit**: Im Renn-Editor **Zeitgesteuert** mit **Unbegrenzter Zeit** (`0`) einstellen, damit das `END_HEAT`-Signal der DS-Box den Lauf beendet; physische **START**-, **STOP**- und **RESET**-Tasten steuern den Ablauf.
 
 ---
 

@@ -13,6 +13,9 @@ import { forkJoin, of, Subscription } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { AcknowledgementModalComponent } from "@app/components/shared/acknowledgement-modal/acknowledgement-modal.component";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
+import { DiffReviewController } from "@app/components/shared/editor-diff-review/diff-review.controller";
+import { EditorDiffBannerComponent } from "@app/components/shared/editor-diff-review/editor-diff-banner.component";
+import { EditorDiffFieldControlComponent } from "@app/components/shared/editor-diff-review/editor-diff-field-control.component";
 import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
@@ -36,6 +39,7 @@ import {
 } from "@app/models/season";
 import { LocalDatePipe } from "@app/pipes/local-date.pipe";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
 import {
   EloRankingsService,
   SeasonDriverRating,
@@ -65,6 +69,7 @@ import {
   getDroppedPoints,
   tagSeasonRaces,
 } from "./season-editor.utils";
+import { createSeasonAssistantHelper } from "./season-editor-assistant.helper";
 import {
   createSeasonCardNav,
   isRaceRowOpen,
@@ -97,6 +102,8 @@ import { SeasonEditorHelpHelper } from "./season-editor-help.helper";
     DecimalPipe,
     RacePackageModalComponent,
     PreviewBadgeComponent,
+    EditorDiffBannerComponent,
+    EditorDiffFieldControlComponent,
   ],
 })
 export class SeasonEditorComponent
@@ -187,6 +194,9 @@ export class SeasonEditorComponent
   private navigationService = inject(NavigationService);
   private settingsService = inject(SettingsService);
   private translationService = inject(TranslationService);
+  private assistantService = inject(AssistantService, { optional: true });
+  readonly diffReview = new DiffReviewController();
+  readonly assistantHelper = createSeasonAssistantHelper(this);
 
   /** The left column folded into a rail. */
   sidePanelCollapsed = false;
@@ -304,6 +314,7 @@ export class SeasonEditorComponent
   }
 
   ngOnInit(): void {
+    this.assistantService?.registerContext(this.assistantHelper.context);
     this.updateScale();
 
     if (this.route.queryParamMap) {
@@ -676,6 +687,7 @@ export class SeasonEditorComponent
   }
 
   ngOnDestroy(): void {
+    this.assistantService?.unregisterContext("season-editor");
     this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
 
@@ -944,7 +956,7 @@ export class SeasonEditorComponent
     return this.lifecycle.scheduleAutoSave(() => this.performSaveSeason());
   }
 
-  private performSaveSeason(): Promise<any> {
+  performSaveSeason(): Promise<any> {
     if (this.isSaving) return Promise.resolve();
     this.isSaving = true;
 
@@ -1045,18 +1057,6 @@ export class SeasonEditorComponent
     }
     this.isNavigationApproved = true;
     sessionStorage.setItem("skipIntro", "true");
-    const from =
-      this.route.snapshot?.queryParamMap?.get("from") ??
-      this.route.snapshot?.queryParams?.["from"];
-    const returnUrl =
-      this.route.snapshot?.queryParamMap?.get("returnUrl") ??
-      this.route.snapshot?.queryParams?.["returnUrl"];
-    if (from === "raceday-setup" || returnUrl === "/raceday-setup") {
-      this.router.navigate(["/raceday-setup"], {
-        queryParams: { skipIntro: "true" },
-      });
-      return;
-    }
     this.router.navigate(["/raceday-setup"], {
       queryParams: { skipIntro: "true" },
     });

@@ -4,6 +4,7 @@ import {
   Component,
   ElementRef,
   HostListener,
+  inject,
   OnDestroy,
   OnInit,
   ViewChild,
@@ -19,6 +20,9 @@ import {
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { DriverAudioOverridesComponent } from "@app/components/shared/driver-audio-config/driver-audio-overrides.component";
+import { DiffReviewController } from "@app/components/shared/editor-diff-review/diff-review.controller";
+import { EditorDiffBannerComponent } from "@app/components/shared/editor-diff-review/editor-diff-banner.component";
+import { EditorDiffFieldControlComponent } from "@app/components/shared/editor-diff-review/editor-diff-field-control.component";
 import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
@@ -38,13 +42,11 @@ import { AutoSelectDefaultDirective } from "@app/directives/auto-select-default.
 import { DirtyComponent } from "@app/interfaces/dirty-component";
 import { CustomUI } from "@app/models/custom-ui";
 import { AudioConfig } from "@app/models/driver";
-import { FuelUsageType, OutOfFuelAction } from "@app/models/fuel_options";
+import { FuelUsageType } from "@app/models/fuel_options";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
-import {
-  ConnectionMonitorService,
-  ConnectionState,
-} from "@app/services/connection-monitor.service";
+import { AssistantService } from "@app/services/assistant.service";
+import { ConnectionMonitorService } from "@app/services/connection-monitor.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
@@ -56,6 +58,10 @@ import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 import { mapToSelectItems, showEmptyEditor } from "@app/utils/editor-utils";
 
 import { FuelGraphHoverPoint, FuelGraphPlot } from "./fuel-graph.helper";
+import {
+  cancelRaceDiffReview,
+  finishRaceDiffReview,
+} from "./race-editor-assistant.helper";
 import {
   RaceEditorCards,
   RaceEditorCardsHelper,
@@ -80,6 +86,10 @@ import {
   createRaceUndoManager,
   destroyRaceEditorHost,
   initRaceEditorHost,
+  RACE_DIGITAL_OUT_OF_FUEL_ACTIONS,
+  RACE_HEAT_ROTATION_TYPES,
+  RACE_OUT_OF_FUEL_ACTIONS,
+  RACE_SCORING_TYPES,
 } from "./race-editor-lifecycle.helper";
 import {
   canSetAllRaceAudioToNone,
@@ -98,6 +108,7 @@ import {
   RACE_FLAG_SLOT_DEFS,
   RACE_FUEL_GAUGE_SLOT_DEF,
   RACE_LAMP_SLOT_DEFS,
+  RACE_PREVIEW_TTS_CONTEXT,
   resolveRaceAudioUrl,
   resolveRaceSlotUrl,
 } from "./race-editor-media.helper";
@@ -133,6 +144,8 @@ import {
     EditorSectionNavComponent,
     EditorSectionClickDirective,
     EditorTitleComponent,
+    EditorDiffBannerComponent,
+    EditorDiffFieldControlComponent,
     FormsModule,
     HeatListComponent,
     ImageSelectorComponent,
@@ -159,6 +172,8 @@ export class RaceEditorComponent
   sidePanelCollapsed = false;
 
   lifecycle!: EditorLifecycleHelper;
+  readonly diffReview = new DiffReviewController();
+  private assistantService = inject(AssistantService, { optional: true });
 
   // Delete Race Confirmation Modal
   showDeleteConfirm = false;
@@ -227,25 +242,12 @@ export class RaceEditorComponent
   @ViewChild("seasonPositionPointsList")
   seasonPositionPointsList?: ElementRef<HTMLDivElement>;
 
-  heatRotationTypes = [
-    "RoundRobin",
-    "Bracket",
-    "Swiss",
-    "CustomRoundRobin",
-    "Custom",
-  ];
-  raceScoringTypes = ["Points", "Time"];
-  outOfFuelActions = [
-    OutOfFuelAction.DO_NOT_COUNT_LAPS,
-    OutOfFuelAction.END_HEAT,
-    OutOfFuelAction.POWER_STUTTER,
-  ];
-  digitalOutOfFuelActions = [
-    OutOfFuelAction.DO_NOT_COUNT_LAPS,
-    OutOfFuelAction.END_HEAT,
-  ];
+  readonly heatRotationTypes = RACE_HEAT_ROTATION_TYPES;
+  readonly raceScoringTypes = RACE_SCORING_TYPES;
+  readonly outOfFuelActions = RACE_OUT_OF_FUEL_ACTIONS;
+  readonly digitalOutOfFuelActions = RACE_DIGITAL_OUT_OF_FUEL_ACTIONS;
+  readonly previewTTSContext = RACE_PREVIEW_TTS_CONTEXT;
 
-  private static readonly EMPTY_LABELS: string[] = [];
   subscriptions: Subscription[] = [];
 
   // Connection Monitoring
@@ -478,20 +480,16 @@ export class RaceEditorComponent
     initRaceEditorHost(this);
   }
 
-  private initDriverCount() {
-    RaceEditorCatalogHelper.initDriverCount(this);
-  }
-
-  private initRouteHandling() {
-    RaceEditorCatalogHelper.initRouteHandling(this);
-  }
-
-  private loadDefaultRace() {
-    RaceEditorCatalogHelper.loadDefaultRace(this);
-  }
-
   ngOnDestroy() {
     destroyRaceEditorHost(this);
+  }
+
+  onFinishDiffReview(): void {
+    finishRaceDiffReview(this);
+  }
+
+  onCancelDiffReview(): void {
+    cancelRaceDiffReview(this);
   }
 
   @HostListener("window:resize")
@@ -514,17 +512,6 @@ export class RaceEditorComponent
       window.innerWidth,
       window.innerHeight,
     );
-  }
-
-  monitorConnection() {
-    this.connectionSubscription =
-      this.connectionMonitor.connectionState$.subscribe((state) => {
-        this.isConnectionLost = state === ConnectionState.DISCONNECTED;
-
-        if (this.isConnectionLost) {
-          this.handleConnectionLoss();
-        }
-      });
   }
 
   handleConnectionLoss() {
@@ -588,15 +575,6 @@ export class RaceEditorComponent
 
   get editingSettings() {
     return this.settingsService.getSettings();
-  }
-
-  get previewTTSContext() {
-    return {
-      driver: { name: "Driver", nickname: "Driver" },
-      lane: 1,
-      lap: 1,
-      lapTime: 3.45,
-    };
   }
 
   getAssetForSlot(slot: string): any | undefined {
@@ -800,9 +778,7 @@ export class RaceEditorComponent
     RaceEditorHeatHelper.loadHeats(this);
   }
 
-  private autoSaveRace(): Promise<any> {
-    return RaceEditorPersistenceHelper.autoSaveRace(this);
-  }
+  private autoSaveRace = () => RaceEditorPersistenceHelper.autoSaveRace(this);
 
   updateRace(isAutoSave: boolean = false): Promise<any> {
     return RaceEditorPersistenceHelper.updateRace(this, isAutoSave);

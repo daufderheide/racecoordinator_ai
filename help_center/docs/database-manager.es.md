@@ -88,13 +88,15 @@ Para eliminar permanentemente una base de datos:
 
 ---
 
-## Restablecimiento de Fábrica {: #factory-reset }
+## Restablecimiento de Fábrica y Recuperación de Carreras Predeterminadas {: #factory-reset }
 
-La acción **Restablecer** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) borra todos los datos personalizados de la base de datos activa y restaura los valores predeterminados de fábrica:
+Si eliminó por error las carreras predeterminadas de fábrica (*Lap Based*, *Fuel Race*, *Practice*), pistas o pilotos iniciales, puede recuperarlos desde el **Gestor de Bases de Datos** (`Administrar → Bases de datos`):
 
-1. Seleccione la base de datos activa y haga clic en el botón **Restablecer** en la barra de herramientas.
-2. Revise los avisos de advertencia y confirme el restablecimiento.
-3. Todos los pilotos, pistas, carreras y recursos personalizados se sustituirán por los valores limpios de fábrica.
+1. **Restablecer la base activa**: Seleccione la base activa, haga clic en el botón **Restablecer** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) en la barra de herramientas y confirme el aviso. Todos los pilotos, pistas, carreras y recursos personalizados se sustituirán por los valores de fábrica (exporte antes una copia `.zip` si desea conservarlos).
+2. **Crear una base nueva sin borrar la actual**: Haga clic en **Añadir** (`+`) en la barra de herramientas del Gestor de Bases de Datos para crear una base aparte inicializada con todas las carreras, pistas y pilotos predeterminados.
+
+> [!TIP]
+> Si solo eliminó un **diseño de pantalla** predeterminado (en lugar de una carrera), abra el **Editor de Diseños** (`Administrar → Diseños`) y haga clic en **Añadir Diseño** (`+` / Crear nuevo diseño) para recrearlo desde una plantilla sin reiniciar su base de datos.
 
 ---
 

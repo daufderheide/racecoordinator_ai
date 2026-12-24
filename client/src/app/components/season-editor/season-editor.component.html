@@ -49,7 +49,7 @@
     </div>
   </app-editor-title>
 
-  @if (isEmpty) {
+  @if (isEmpty && !diffReview.isReviewing) {
     <app-editor-empty
       icon="emoji_events"
       textKey="EDITOR_EMPTY_SEASON"
@@ -57,6 +57,13 @@
       (create)="startNewSeason()"
     ></app-editor-empty>
   } @else if (!isLoading) {
+    <app-editor-diff-banner
+      [controller]="diffReview"
+      (acceptAll)="diffReview.acceptAll()"
+      (rejectAll)="diffReview.rejectAll()"
+      (cancel)="assistantHelper.coordinator.cancelReview()"
+      (finish)="assistantHelper.coordinator.finishReview()"
+    ></app-editor-diff-banner>
     <div class="content-split">
       <!-- Left: the name and the section menu (switch records in the title row) -->
       <div
@@ -64,6 +71,9 @@
         class="editor-panel"
         [class.read-only]="!isEditMode"
         [class.panel-collapsed]="sidePanelCollapsed"
+        [style.display]="
+          !diffReview.isReviewing || diffReview.hasField('name') ? null : 'none'
+        "
       >
         <app-editor-panel-toggle
           [(collapsed)]="sidePanelCollapsed"
@@ -72,6 +82,7 @@
           id="season-name-section"
           class="editor-section fixed-header"
           [class.invalid]="isNameDuplicate || (!editingSeason.name && isDirty)"
+          [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
           <label class="section-label" for="season-name">{{
             "SE_LABEL_NAME" | translate
@@ -104,6 +115,11 @@
           @if (isNameDuplicate) {
             <span class="error-text">{{ "SE_NAME_EXISTS" | translate }}</span>
           }
+          <app-editor-diff-control
+            [item]="diffReview.getItem('name')"
+            (accept)="diffReview.accept($event)"
+            (reject)="diffReview.reject($event)"
+          ></app-editor-diff-control>
         </div>
         <app-editor-section-nav
           id="season-editor-nav"
@@ -113,20 +129,32 @@
           [activeOptionId]="nav.activeOptionId"
           [collapsible]="true"
           [(collapsed)]="nav.navCollapsed"
+          [style.display]="!diffReview.isReviewing ? null : 'none'"
           (itemClicked)="nav.openSection($event)"
           (optionClicked)="nav.openOption($event)"
         ></app-editor-section-nav>
       </div>
 
       <!-- Right: the cards -->
-      <div class="rhs-wrapper">
+      <div
+        class="rhs-wrapper"
+        [style.display]="
+          !diffReview.isReviewing || diffReview.hasField('drops')
+            ? null
+            : 'none'
+        "
+      >
         <div class="preview-panel" [class.read-only]="!isEditMode">
           <div
             class="sections-wrapper season-sections-wrapper"
             (scroll)="nav.onScroll($event)"
             [appEditorSectionClick]="nav"
           >
-            <div class="group-band" id="season-group-band">
+            <div
+              class="group-band"
+              id="season-group-band"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+            >
               <h2>{{ "SE_GROUP_SEASON" | translate }}</h2>
               <p>{{ "SE_GROUP_SEASON_BLURB" | translate }}</p>
             </div>
@@ -138,12 +166,23 @@
               titleKey="SE_CARD_SETTINGS"
               [summary]="settingsSummary"
               [expanded]="nav.isOpen('season-settings-card')"
+              [style.display]="
+                !diffReview.isReviewing || diffReview.hasField('drops')
+                  ? null
+                  : 'none'
+              "
               (toggle)="nav.setOpen('season-settings-card', $event)"
             >
               <div class="card-grid">
                 <div class="card-group">
                   <div class="card-fields cols-1">
-                    <div class="editor-section" id="season-drops-section">
+                    <div
+                      class="editor-section"
+                      id="season-drops-section"
+                      [style.display]="
+                        diffReview.hasField('drops') ? null : 'none'
+                      "
+                    >
                       <label for="season-drops">{{
                         "SE_LABEL_DROPS" | translate
                       }}</label>
@@ -169,6 +208,11 @@
                       <span class="help-text">
                         {{ "SE_DROPS_HELP" | translate }}
                       </span>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('drops')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                   </div>
                 </div>
@@ -182,6 +226,7 @@
               titleKey="SE_CARD_STANDINGS"
               [summary]="standingsSummary"
               [expanded]="nav.isOpen('season-standings-card')"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
               (toggle)="nav.setOpen('season-standings-card', $event)"
             >
               <div id="season-info-bar" class="panel-header">
@@ -312,6 +357,7 @@
               titleKey="SM_RACES"
               [summary]="racesSummary"
               [expanded]="nav.isOpen('season-races-card')"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
               (toggle)="nav.setOpen('season-races-card', $event)"
             >
               <!-- Race Expanders Section -->

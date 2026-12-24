@@ -4,7 +4,9 @@ import {
   ICustomHeat,
   ICustomRotation,
 } from "@app/proto/antigravity";
+import { GuideStep } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
+import { TranslationService } from "@app/services/translation.service";
 import { deepCopy } from "@app/utils/clone.utils";
 
 import {
@@ -423,4 +425,30 @@ export async function exportRotationsAssetHelper(
   );
   await downloadJsonFile(fileName, jsonContent);
   logger.info("Export asset process completed");
+}
+
+export function buildCustomRotationHelpSteps(
+  t: TranslationService,
+): GuideStep[] {
+  return [
+    {
+      title: t.translate("CRE_HELP_WELCOME_TITLE"),
+      content: t.translate("CRE_HELP_WELCOME_CONTENT"),
+      position: "center",
+    },
+    {
+      targetId: "driver-pool",
+      selector: "#driver-pool",
+      title: t.translate("CRE_HELP_DRIVER_POOL_TITLE"),
+      content: t.translate("CRE_HELP_DRIVER_POOL_CONTENT"),
+      position: "right",
+    },
+    {
+      targetId: "step-up-pool",
+      selector: "#step-up-pool",
+      title: t.translate("CRE_HELP_STEP_UP_POOL_TITLE"),
+      content: t.translate("CRE_HELP_STEP_UP_POOL_CONTENT"),
+      position: "right",
+    },
+  ];
 }

@@ -198,10 +198,10 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 El expansor de Opciones de tanda configura los tiempos automatizados, los ciclos de carrera y la secuencia de rotación:
 
 - **Tiempo de avance automático (s)**: Segundos de espera tras finalizar una tanda antes de avanzar automáticamente a la siguiente.
-- **Tiempo de calentamiento para avance (s)**: Intervalo previo antes de que se active el avance automático.
+- **Tiempo de enfriamiento para avance (s)** (`auto_advance_warmup_time`): Duración con corriente en pista al **final del avance automático**, justo antes de pasar a la siguiente tanda.
 - **Tiempo de inicio automático (s)**: Retardo de cuenta atrás antes de iniciar automáticamente la siguiente tanda.
-- **Tiempo de calentamiento para inicio (s)**: Duración del calentamiento previo al inicio automático.
-- **Contar vueltas en calentamiento/enfriamiento** (`allow_warmup_lap_counting`): Controla si se registran vueltas durante el calentamiento/enfriamiento (activado por defecto). Cuando está activado, las vueltas solo actualizan la pantalla de la manga y no modifican la clasificación general ni los récords de la carrera. Cuando está desactivado, no se registran vueltas durante este período.
+- **Tiempo de calentamiento para inicio (s)** (`auto_start_warmup_time`): Duración con corriente en pista al **principio del inicio automático**, antes de que corte la corriente para la cuenta atrás de salida.
+- **Contar vueltas en calentamiento/enfriamiento** (`allow_warmup_lap_counting`): Controla si se registran vueltas durante el calentamiento/enfriamiento (activado por defecto). Cuando está activado, las vueltas solo actualizan la pantalla de la manga y nunca cuentan para la puntuación de la tanda, clasificación general o récords. Cuando está desactivado, no se registran vueltas durante este período.
 - **Pasadas por tanda**: Especifica cuántas veces cada piloto completa la rotación total de tandas (`1` o más).
 - **Veces infinitas**: Desactivado por defecto en carreras normales y activado en la carrera Practice de fábrica. Cuando está activado, las tandas se repiten ciclo tras ciclo en cualquier configuración hasta finalizar la carrera.
 - **Tandas invertidas**: Invierte el orden programado de las tandas para correr en sentido inverso.
@@ -210,6 +210,15 @@ El expansor de Opciones de tanda configura los tiempos automatizados, los ciclos
     - **Activado**: Abre automáticamente la pantalla de Modificar Mangas en modo Elección de Carril cuando sea necesario elegir carril (al inicio de la carrera en carreras estándar y carreras solo por grupos, y al inicio de cada fase o grupo en carreras escalonadas). En carreras solo por grupos sin fases escalonadas, todos los grupos realizan su asignación de carriles al inicio de la carrera mediante las pestañas de grupo (que muestran qué grupos están listos o faltan por elegir), por lo que la pantalla no vuelve a abrirse antes de la primera manga de los grupos siguientes. Los pilotos seleccionan su carril inicial (o posición de descanso) por orden de clasificación/siembra, y todas las mangas del grupo se generan a partir de sus elecciones.
     - **Desactivado** (Por defecto): Las mangas se disputan en rotación estándar sin abrir la pantalla de Elección de Carril.
     - **Interacción con el temporizador de inicio automático**: Con la selección de carril activa, cualquier temporizador de inicio automático sigue contando con normalidad mientras la pantalla está abierta. Si el temporizador expira con la pantalla abierta, el inicio automático no se dispara; una vez cerrada, el usuario inicia la manga manualmente.
+
+### Tiempos de calentamiento y enfriamiento {: #warmup-cooldown-timing }
+
+Durante el **calentamiento (Warmup)** y el **enfriamiento (Cooldown)**, la **corriente de la pista permanece encendida** para que los pilotos puedan rodar y practicar sin que cuente para la puntuación de la tanda, clasificación general o récords:
+
+- El **tiempo de enfriamiento** ocurre al **final del avance automático** (justo antes de avanzar a la siguiente tanda).
+- El **tiempo de calentamiento** ocurre al **principio del inicio automático** (justo después de avanzar, antes de cortar la corriente para la salida).
+- **Práctica continua con corriente:** Al combinarlos, proporcionan un **período continuo con corriente en pista** entre tandas para practicar sin afectar la puntuación oficial.
+
 ---
 
 ## Reglas de puntuación {: #scoring-rules }
@@ -397,18 +406,19 @@ El expansor de Puntuación por puntos configura la clasificación general basada
 
 ---
 
-## Grupos y etapas {: #groups-and-stages }
+## Grupos {: #groups-and-stages }
 
-El expansor de Grupos y etapas separa a los pilotos en grupos diferenciados que no compiten entre sí en la pista:
+La sección **Grupos** divide a los pilotos en grupos de carrera independientes (por ejemplo, categorías o grupos A/B). Cada grupo disputa sus propias tandas según la rotación configurada sin competir directamente en pista contra pilotos de otros grupos:
 
-- **Separación por grupos**: Los pilotos se organizan en grupos aislados y disputan sus tandas de forma independiente según la rotación configurada.
+- **Activar grupos**: Activa o desactiva la división por grupos en la carrera.
 - **Máximo de grupos**: Establece el número máximo de grupos permitidos para la carrera.
-- **Equilibrar grupos**: Distribuye automáticamente el número de pilotos de manera uniforme entre todos los grupos.
+- **Mín. Avanzando**: Sitúa automáticamente a los mejores pilotos de cada grupo en la parte superior de la clasificación general.
+- **Equilibrar Semillas**: Distribuye automáticamente los pilotos clasificados de manera uniforme entre todos los grupos.
 - **Permitir carriles vacíos**: Permite disputar tandas con carriles desocupados cuando los grupos no dividen uniformemente las pistas.
 - **Forzar múltiplo del máximo**: Garantiza que el total de tandas se dispute en múltiplos de la capacidad máxima de grupo.
-- **Rotar tandas de grupo**: Alterna las tandas entre distintos grupos en lugar de completar un grupo antes de comenzar el siguiente.
-- **Mínimo de clasificados**: Sitúa automáticamente a los mejores pilotos de cada grupo en la parte superior de la clasificación general.
+- **Intercalar Mangas de Grupo**: Alterna las tandas entre distintos grupos en lugar de completar un grupo antes de comenzar el siguiente.
 - **Nombres de grupo**: Asigna nombres personalizados a cada grupo (por ejemplo, Pro, Semipro, Grupo A/B/C).
+
 ---
 
 ## Métodos de salida {: #start-methods }

@@ -16,6 +16,13 @@ import {
   resolveRaceSlotAssetId,
 } from "@app/models/race-media";
 
+export const RACE_PREVIEW_TTS_CONTEXT = {
+  driver: { name: "Driver", nickname: "Driver" },
+  lane: 1,
+  lap: 1,
+  lapTime: 3.45,
+};
+
 export interface RaceImageSlotDef {
   slot: string;
   labelKey: string;

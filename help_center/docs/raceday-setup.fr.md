@@ -1,10 +1,10 @@
 # Configuration du Jour de Course
 
-L'écran de **Configuration du Jour de Course** est le centre de lancement de toutes les épreuves dans Race Coordinator 2. Vous y configurez les pilotes, choisissez formats et saisons, vérifiez les rotations et lancez les courses officielles ou de démonstration.
+L'écran de **Configuration du Jour de Course** est le centre de lancement de toutes les épreuves dans Race Coordinator 2. Vous y composez la liste des pilotes, choisissez courses simples ou événements multi-courses et saisons, reprenez des courses sauvegardées, gérez mises à jour ou connexion serveur, et lancez des courses officielles ou démo.
 
 ## Aperçu {: #overview }
 
-L'écran s'organise en deux zones principales :
+L'écran est divisé en trois zones :
 
 - **Zone des Pilotes (Gauche)** : Répartie en **Pilotes Disponibles** (l'effectif prêt à courir) et **Pilotes en Course** (les participants sélectionnés et leur ordre de départ).
 - **Configuration & Contrôles (Droite)** : Cartes de démarrage rapide pour les courses récentes, sélecteurs de course et de saison, résumés de configuration et boutons de lancement.
@@ -12,28 +12,24 @@ L'écran s'organise en deux zones principales :
 
 ## Pilotes Disponibles {: #available-drivers }
 
-La section **Pilotes Disponibles** liste tous les pilotes et équipes éligibles de votre base de données :
-
-- **Ajouter des Pilotes** : Glissez-déposez un pilote vers la liste de course ou double-cliquez pour l'ajouter en fin de liste.
-- **Recherche & Filtres** : Filtrez en temps réel par nom ou surnom. Naviguez au clavier et appuyez sur Entrée pour ajouter.
-- **Filtres d'Étiquettes** : Filtrez les pilotes par étiquettes colorées.
-- **Gestion des Pilotes et Équipes** : Cliquez sur **Équipes** ou **Pilotes** pour ouvrir les gestionnaires dédiés. Vous pouvez également effectuer un **Cmd/Ctrl+Clic** sur un pilote ou une équipe (ou appuyer sur **Cmd/Ctrl+E** lorsqu'un participant est sélectionné) pour l'ouvrir directement en mode édition.
-- **Validation de l'Effectif** : Les pilotes sélectionnés ne peuvent être ajoutés en double. Si une équipe court, ses membres individuels sont masqués de la liste disponible.
+- **Ajouter des Pilotes** : Glissez-déposez un pilote ou une équipe vers **Pilotes en Course**, ou double-cliquez pour l'ajouter en bas de liste.
+- **Recherche & Raccourcis Clavier** : Filtrez en temps réel par nom ou surnom. Utilisez **Haut/Bas** pour naviguer, **Entrée** pour ajouter le pilote actif, **Maj+Entrée** (ou **Ctrl+Entrée**) pour ajouter **tous** les résultats filtrés, et **Échap** pour effacer la recherche.
+- **Filtres d'Étiquettes** : Filtrez via le menu multi-sélection par étiquettes colorées. Dès que plusieurs étiquettes sont choisies, le bouton **Tout / Au moins un** apparaît pour exiger toutes ou n'importe laquelle des étiquettes.
+- **Gestion Pilotes & Équipes** : Les boutons **Équipes** et **Pilotes** affichent les totaux de la base et ouvrent les gestionnaires dédiés. Utilisez **Cmd/Ctrl+Clic** (ou **Cmd/Ctrl+E** sur un élément sélectionné) pour l'ouvrir directement en édition.
+- **Validation de l'Effectif** : Un pilote ne peut pas courir deux fois. Ajouter une **équipe** masque ses membres dans la liste disponible, et inversement.
 
 ## Pilotes en Course {: #racing-drivers }
 
-La section **Pilotes en Course** rassemble les compétiteurs sélectionnés :
-
-- **Ordre de Départ (Seeding)** : L'ordre dans cette liste détermine les positions de départ des rotations. Glissez les pilotes pour ajuster l'ordre.
-- **Retirer des Pilotes** : Double-cliquez sur un pilote ou glissez-le hors de la liste pour le retirer.
+- **Ordre de Départ (Seeding)** : L'ordre de haut en bas fixe le placement initial dans les manches. Glissez les lignes pour réordonner.
+- **Retirer des Pilotes** : Double-cliquez sur un participant ou glissez-le hors de la liste.
 - **Barre d'Actions** :
-    - **Voir l'Effectif Complet** : Affiche la liste complète de la base de données.
-    - **Ajouter Tout (+)** : Ajoute tous les pilotes disponibles en un clic.
-    - **Retirer Tout (-)** : Vide la liste de course.
-    - **Aléatoire (Shuffle)** : Mélange aléatoirement les positions de départ.
-    - **Trier par classement** : trie les pilotes par leur score ELO, du plus élevé au plus bas, pour que le pilote le mieux classé parte en tête. Les pilotes et équipes sans score passent en dernier, dans leur ordre actuel. Seules les vraies courses comptent, jamais les courses de démo. Le bouton reste inactif tant qu'il n'y a pas de scores et au moins deux participants.
-- **Recherche en Course** : Filtrez les participants, appuyez sur **Entrée** pour les retirer, ou utilisez **Cmd/Ctrl+Clic** (ou **Cmd/Ctrl+E** sur un participant sélectionné) pour les modifier directement.
-- **Slotcars** : quand la [base de données des slotcars](car-editor.md) contient des voitures, chaque participant affiche une icône de voiture : cliquez dessus pour choisir sa voiture (une équipe peut avoir une voiture, ou une par pilote). Le choix est mémorisé pour la prochaine fois. Avec **Les voitures restent dans leur voie**, vous choisissez plutôt une voiture par voie. Voir [Voitures slot en course](car-editor.md#car-in-race) et [Les voitures restent dans leur voie](car-editor.md#cars-in-lanes).
+    - **Voir l'Effectif Complet (`visibility`)** : Ouvre une fenêtre récapitulative de toute la grille engagée.
+    - **Ajouter Tout (`+`)** : Ajoute tous les pilotes/équipes éligibles disponibles.
+    - **Retirer Tout (`-`)** : Vide la liste des participants.
+    - **Aléatoire (`shuffle`)** : Mélange aléatoirement l'ordre de départ.
+    - **Trier par classement (`leaderboard`)** : Trie par **score ELO** décroissant (sans score en fin de liste). Seules les vraies courses comptent, jamais les démos ; actif à partir de deux participants classés.
+- **Recherche & Étiquettes en Course** : Filtrez en direct par nom ou étiquettes (**Tout / Au moins un**). **Entrée** retire le résultat sélectionné, **Maj+Entrée** retire tous les résultats filtrés, **Échap** efface la recherche, et **Cmd/Ctrl+Clic** / **Cmd/Ctrl+E** ouvre l'édition.
+- **Slotcars & Voitures par Voie** : Si la [base des slotcars](car-editor.md) contient des voitures, chaque participant dispose d'un bouton voiture (`directions_car`) pour choisir son véhicule (ou un par équipier). Avec **Les voitures restent dans leur voie** actif, une barre inférieure permet de choisir une voiture par voie. Voir [Voitures slot en course](car-editor.md#car-in-race) et [Les voitures restent dans leur voie](car-editor.md#cars-in-lanes).
 
 ## Sélection de Course et de Saison {: #race-and-season-selection }
 
@@ -48,15 +44,26 @@ Permet de choisir l'épreuve à disputer :
 
 ## Démarrage Rapide {: #quick-start-races }
 
-Deux grandes cartes de **Démarrage Rapide** présentent les deux courses les plus récentes. Un clic sélectionne immédiatement la configuration.
+Au-dessus du sélecteur, deux cartes **Démarrage Rapide** proposent un accès direct en un clic à vos deux courses les plus récentes.
 
 ## Démarrer une Course {: #starting-a-race }
 
-Quand la liste des partants et le format sont prêts, utilisez les boutons d'action :
+- **Démarrer Course** : Lance l'épreuve officielle avec le matériel de piste actif (Arduino, Trackmate, Phidget ou DS).
+- **Course Démo** : Simule une course sans capteurs physiques (réglable dans **Options → Configuration Démo**).
+- **Rejoindre / Terminer Course** : Lorsqu'une course est déjà active sur le serveur, ces boutons remplacent Démarrer et Démo (avec confirmation avant arrêt).
 
-- **Démarrer Course** : Lance l'épreuve officielle avec le matériel de détection de piste actif.
-- **Course Démo** : Simule une course sans capteurs pour tester les affichages et annonces.
-- **Rejoindre / Terminer** : Permet de réintégrer une course active ou de la clore proprement.
+## Courses Sauvegardées, Sauvegarde Auto & Historique {: #saved-races }
+
+- **Reprise Automatique** : Après une interruption imprévue pendant une course, Race Day Setup propose automatiquement de charger la **sauvegarde automatique** au démarrage (supprimée après une fin normale).
+- **Charger Course (`Fichier → Charger une course`)** : Affiche les sauvegardes avec badges **Démo** et **Corrompue**, et permet de **Renommer** (`edit`), **Supprimer** (`delete`) ou **Charger**.
+- **Historique des Courses (`Fichier → Historique`)** : Consulte les résultats enregistrés des courses terminées.
+- **Exporter / Importer les Paramètres (`Fichier`)** : Sauvegarde ou restaure les préférences client au format `racecoordinator_settings.json`.
+
+## Mises à Jour, Connexion Serveur & Accès {: #updates-and-connection }
+
+- **Écran d'Accueil & Perte de Connexion** : Affiche les versions client/serveur, l'adresse et le bouton **Serveur** en cas d'attente ou de coupure.
+- **Serveur & Mot de Passe Directeur (`Options → Serveur`)** : Modifiez IP/Port ou saisissez le **Mot de passe Directeur** lorsque l'authentification serveur est activée.
+- **Mises à Jour & Canaux (`Options → Rechercher les mises à jour`)** : Changez de canal (**Alpha**, **Beta**, **Officiel**) ou vérifiez manuellement. La bannière supérieure offre **Installer maintenant**, **Plus tard**, **Ignorer cette version**, suivi d'avancement, **Réessayer/Annuler** et confirmation de rétrogradation.
 
 ## Barre de Menu {: #menu-bar }
 

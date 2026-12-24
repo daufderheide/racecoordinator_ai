@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "github": {
+    "repo": "daufderheide/racecoordinator_ai",
+    "includeDocs": [
+      "README.md",
+      "arduino-uno-q.md",
+      "LAP_TIMING_README.md",
+      "TTS.md",
+      "CUSTOM_WIDGETS.md",
+      "CUSTOM_UI.md",
+      "GAP.md",
+      "CHANGELOG.md"
+    ],
+    "issues": {
+      "enabled": true,
+      "state": "all",
+      "labels": ["bug", "documentation", "question", "hardware"],
+      "maxItems": 60
+    }
+  },
+  "forums": []
+}

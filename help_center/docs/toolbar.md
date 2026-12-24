@@ -59,7 +59,7 @@ Below is a complete description of each action icon that may appear on the edito
 
 ### Reset to Factory Defaults {: #reset }
 - **Icon**: `restart_alt` (counter-clockwise reset arrow)
-- **Description**: Resets the current database or settings back to original factory defaults.
+- **Description**: Available on the **Database Manager** toolbar (`Manage → Databases`), **not** inside Report a Bug. Wipes custom data in the active database and restores all factory default races, tracks, drivers, layouts, and assets. To keep your current data and still inspect factory defaults, use **Add** (`+`) in Database Manager to create a separate fresh database instead.
 
 ### Clear Layout {: #clear }
 - **Icon**: `delete_sweep` (broom / sweep)
@@ -89,3 +89,7 @@ Below is a complete description of each action icon that may appear on the edito
 - **Icon**: `lightbulb` (lightbulb)
 - **Description**: Launches an interactive, step-by-step guided walkthrough highlighting key sections and controls on the current page.
 
+
+### AI Assistant {: #assistant }
+- **Icon**: `smart_toy` (robot)
+- **Description**: Opens the built-in AI Assistant drawer to ask questions, locate settings in the UI, or review proposed configuration changes in Race Editor and Track Editor.

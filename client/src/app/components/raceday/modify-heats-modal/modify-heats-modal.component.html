@@ -14,6 +14,7 @@
     [isHeatsEqual]="isHeatsEqual"
     [showZoom]="laneChoice.viewMode() === 'grid'"
     [(zoomLevel)]="zoomLevel"
+    [helpSteps]="getHelpSteps()"
     (add)="onAddHeat()"
     (regenerate)="onRegenerateHeats()"
     (laneCheck)="onLaneCheck()"

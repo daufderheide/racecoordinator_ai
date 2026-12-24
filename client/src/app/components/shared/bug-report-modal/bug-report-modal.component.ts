@@ -63,6 +63,7 @@ export class BugReportModalComponent implements OnDestroy {
     "idle";
   githubLookupResult: GithubUserLookupResponse | null = null;
   private lastVerifiedHandle = "";
+  private hasCustomPrefillBody = false;
 
   isSubmitting = false;
   submitError = "";
@@ -96,10 +97,14 @@ export class BugReportModalComponent implements OnDestroy {
   }
 
   private resetFormState(pageName: string): void {
-    this.title = this.bugReportService.buildDefaultTitle(pageName);
-    this.body = this.bugReportService.buildDefaultBody(pageName, "");
+    const prefill = this.bugReportService.prefillData?.() || null;
+    this.title =
+      prefill?.title ?? this.bugReportService.buildDefaultTitle(pageName);
+    this.hasCustomPrefillBody = Boolean(prefill?.body);
+    this.body =
+      prefill?.body ?? this.bugReportService.buildDefaultBody(pageName, "");
     this.githubUsername = this.bugReportService.getSavedGithubUsername();
-    this.includeLogs = true;
+    this.includeLogs = prefill?.includeLogs ?? true;
     this.scrubbedLogs = "";
     this.logLineCount = 0;
     this.logsAvailable = false;
@@ -125,8 +130,24 @@ export class BugReportModalComponent implements OnDestroy {
     const defaultTemplateBeforeLoad = this.body;
     this.subs.push(
       this.bugReportService.getServerVersion().subscribe((serverVersion) => {
+        if (!serverVersion) {
+          return;
+        }
         // Only update the template if the user hasn't started editing it yet
-        if (this.body === defaultTemplateBeforeLoad && serverVersion) {
+        if (this.hasCustomPrefillBody) {
+          if (
+            this.body === defaultTemplateBeforeLoad &&
+            this.body.includes("- Server Version: pending")
+          ) {
+            this.body = this.body.replace(
+              "- Server Version: pending",
+              `- Server Version: ${serverVersion}`,
+            );
+            this.cdr.detectChanges();
+          }
+          return;
+        }
+        if (this.body === defaultTemplateBeforeLoad) {
           this.body = this.bugReportService.buildDefaultBody(
             pageName,
             serverVersion,

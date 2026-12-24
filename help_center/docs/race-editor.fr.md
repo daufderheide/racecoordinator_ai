@@ -199,10 +199,10 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 L'accordéon Options de manche configure le rythme automatisé, les cycles et la séquence des manches :
 
 - **Délai d'avancement automatique (s)** : Secondes d'attente après la fin d'une manche avant de passer automatiquement à la suivante.
-- **Délai d'échauffement avant avancement (s)** : Intervalle d'attente avant l'avancement automatique.
+- **Temps de refroidissement d'avancement (s)** (`auto_advance_warmup_time`) : Période sous tension à la **fin de l'avancement automatique**, juste avant de passer à la manche suivante.
 - **Délai de départ automatique (s)** : Compte à rebours avant de démarrer automatiquement la manche suivante.
-- **Délai d'échauffement avant départ (s)** : Durée d'échauffement avant le début du compte à rebours automatique.
-- **Compter les tours pendant l'échauffement/refroidissement** (`allow_warmup_lap_counting`) : Contrôle si les tours sont enregistrés pendant l'échauffement/refroidissement (activé par défaut). Lorsqu'il est activé, les tours mettent uniquement à jour l'affichage de la manche et ne modifient pas le classement général ni les records de la course. Lorsqu'il est désactivé, aucun tour n'est enregistré pendant cette période.
+- **Temps d'échauffement de départ (s)** (`auto_start_warmup_time`) : Période sous tension au **début du départ automatique**, avant que l'alimentation ne se coupe pour le décompte de départ.
+- **Compter les tours pendant l'échauffement/refroidissement** (`allow_warmup_lap_counting`) : Contrôle l'enregistrement des tours (activé par défaut). Lorsqu'il est activé, les tours mettent uniquement à jour l'affichage en direct et ne comptent jamais dans le score de manche, le classement général ou les records. Lorsqu'il est désactivé, aucun tour n'est enregistré pendant cette période.
 - **Passages de manche** : Nombre de fois où chaque pilote effectue la rotation complète des manches (`1` ou plus).
 - **Passages infinis** : Désactivé par défaut pour les courses normales et activé pour la course Practice d'usine. Lorsqu'il est activé, les manches se répètent cycle après cycle pour toute configuration de course jusqu'à ce que vous arrêtiez la course.
 - **Manches inversées** : Inverse l'ordre prévu des manches pour concourir dans l'ordre inverse.
@@ -211,6 +211,15 @@ L'accordéon Options de manche configure le rythme automatisé, les cycles et la
     - **Activé** : Ouvre automatiquement l'écran de modification en mode Choix de voie dès qu'une sélection de voie est requise (au début de la course pour les courses standards et les courses par groupes sans étapes, et au début de chaque étape/groupe pour les courses par étapes). Pour les courses par groupes sans étapes, tous les groupes effectuent leurs choix au début de la course grâce aux onglets de groupe (qui indiquent les groupes terminés ou à choisir), évitant ainsi de rouvrir l'écran avant la première manche des groupes suivants. Les pilotes sélectionnent leur voie de départ (ou position d'attente) selon leur ordre de qualification, et toutes les séries de cette manche sont générées à partir de leurs choix.
     - **Désactivé** (Par défaut) : Les séries se déroulent selon la rotation normale sans ouvrir l'écran de Choix de voie.
     - **Interaction avec le compte à rebours de démarrage automatique** : Lorsqu'activé, le décompte de démarrage automatique continue normalement pendant que l'écran est ouvert. S'il expire pendant que l'écran est ouvert, le départ automatique n'est pas déclenché ; après la fermeture de l'écran, le lancement se fait manuellement.
+
+### Temps d'échauffement et de refroidissement {: #warmup-cooldown-timing }
+
+Pendant l'**échauffement (Warmup)** et le **refroidissement (Cooldown)**, **l'alimentation de la piste reste activée** afin que les pilotes puissent s'entraîner sur la piste sans impacter leur score de manche, le classement ou les records :
+
+- Le **temps de refroidissement** intervient à la **fin de l'avancement automatique** (juste avant le passage à la manche suivante).
+- Le **temps d'échauffement** intervient au **début du départ automatique** (juste après le passage, avant la coupure de courant du décompte de départ).
+- **Séance d'essai continue :** Enchaînés l'un après l'autre, ils forment une **période continue avec piste alimentée** pour permettre aux pilotes de s'entraîner sans affecter les points de la manche.
+
 ---
 
 ## Règles de pointage {: #scoring-rules }
@@ -390,18 +399,19 @@ L'accordéon Attribution des points configure le classement général basé sur 
 
 ---
 
-## Groupes et étapes {: #groups-and-stages }
+## Groupes {: #groups-and-stages }
 
-L'accordéon Groupes et étapes sépare les pilotes en groupes distincts qui ne s'affrontent pas directement sur la piste :
+La section **Groupes** répartit les pilotes en groupes distincts (par exemple par niveau ou en séries A/B). Chaque groupe dispute ses propres manches de manière autonome selon la rotation configurée, sans affronter directement sur la piste les pilotes des autres groupes :
 
-- **Séparation des groupes** : Les pilotes sont organisés en groupes isolés et disputent leurs manches de manière autonome selon la rotation configurée.
+- **Activer les groupes** : Active ou désactive la répartition en groupes pour la course.
 - **Groupes maximaux** : Définit le nombre maximal de groupes autorisés pour la course.
-- **Équilibrer les groupes** : Répartit automatiquement le nombre de pilotes de façon équitable entre tous les groupes.
+- **Min. Avancement** : Place automatiquement les meilleurs pilotes de chaque groupe au sommet du classement général.
+- **Équilibrer les Têtes de Série** : Répartit automatiquement les pilotes classés de façon équitable entre tous les groupes.
 - **Autoriser les voies vides** : Permet aux manches de se dérouler avec des voies libres lorsque les groupes ne correspondent pas exactement au nombre de voies.
 - **Forcer un multiple du maximum** : Assure que le total des manches se déroule en multiples de la capacité maximale du groupe.
-- **Alterner les manches de groupe** : Alterne les manches entre différents groupes au lieu de terminer entièrement un groupe avant d'entamer le suivant.
-- **Qualifiés minimum** : Place automatiquement les meilleurs pilotes de chaque groupe au sommet du classement général.
+- **Entrelacer les Heats de Groupe** : Alterne les manches entre différents groupes au lieu de terminer entièrement un groupe avant d'entamer le suivant.
 - **Noms des groupes** : Attribue des noms personnalisés à chaque groupe (ex. Pro, Semi-Pro, Groupe A/B/C).
+
 ---
 
 ## Méthodes de départ {: #start-methods }

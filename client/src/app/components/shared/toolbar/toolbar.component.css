@@ -191,6 +191,28 @@
   height: 32px;
 }
 
+.toolbar-btn.assistant {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #38bdf8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toolbar-btn.assistant:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.assistant-mascot-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 0 3px rgba(56, 189, 248, 0.45));
+}
+
 /* Analytics Toggle */
 .toolbar-btn.analytics {
   position: relative;

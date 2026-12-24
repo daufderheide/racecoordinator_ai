@@ -88,13 +88,15 @@ Para excluir permanentemente um banco de dados:
 
 ---
 
-## Redefinição de Fábrica {: #factory-reset }
+## Redefinição de Fábrica e Recuperação de Corridas Padrão {: #factory-reset }
 
-A ação **Redefinir** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) apaga todos os dados personalizados do banco ativo e restaura os padrões de fábrica:
+Se você excluiu as corridas padrão de fábrica (*Lap Based*, *Fuel Race*, *Practice*), pistas ou pilotos iniciais, pode recuperá-los no **Gerenciador de Bancos de Dados** (`Gerenciar → Bancos de dados`):
 
-1. Selecione o banco ativo e clique no botão **Redefinir** na barra de ferramentas.
-2. Leia com atenção as mensagens de aviso e aprove a redefinição.
-3. Todos os pilotos, pistas, corridas e recursos personalizados serão substituídos pelos valores padrão de fábrica.
+1. **Redefinir o banco ativo**: Selecione o banco ativo, clique no botão **Redefinir** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) na barra de ferramentas e aprove os avisos. Todos os pilotos, pistas, corridas e recursos personalizados serão substituídos pelos padrões de fábrica (exporte um backup `.zip` antes, se desejar).
+2. **Criar um novo banco sem apagar seus dados atuais**: Clique em **Adicionar** (`+`) no Gerenciador de Bancos de Dados para criar um banco separado já inicializado com todas as corridas e padrões de fábrica.
+
+> [!TIP]
+> Se você excluiu apenas um **layout de tela** padrão (em vez de uma corrida), abra o **Editor de Layouts** (`Gerenciar → Layouts`) e clique em **Adicionar Layout** (`+` / Criar novo layout) para recriá-lo a partir dos modelos sem redefinir o banco de dados.
 
 ---
 

@@ -63,6 +63,10 @@ De ID is geen wachtwoord: hij staat ook in de gesynchroniseerde racebestanden. A
 
 Configureer aangepaste geluidseffecten of TTS-meldingen voor deze coureur. De groep **Geluiden** heeft vier kaarten; elke kop telt hoeveel van de geluiden aan staan. Kies in de bewerkingsmodus **Alles op Geen zetten** om alle audio-slots van de coureur in één keer te dempen en gebruik **Ongedaan maken** om eerdere instellingen in één stap te herstellen:
 
+### Wat is een vooraf ingesteld geluid (Preset Sound)? {: #preset-sound }
+
+**Vooraf ingesteld geluid (Preset Sound)** speelt **elk willekeurig los geluidsbestand uit Assetbeheer** af — zowel de standaard meegeleverde geluiden (zoals `Beep`, `Driveby` of `Cheer`) **als** eigen geüploade `.wav`-, `.mp3`- of `.ogg`-bestanden in Assetbeheer (of rechtstreeks naar de audiokiezer gesleept).
+
 ### Persoonlijke Ronde Geluiden {: #personal-lap-sounds }
 
 - **Rondemelding**: Wordt afgespeeld bij het voltooien van een standaardronde wanneer er geen prioriteitsrecord is.
@@ -125,7 +129,7 @@ De volgende kolommen en JSON-velden worden herkend:
 Audiowaarden kunnen in de volgende indelingen worden opgegeven:
 - **`none`** of **`off`** / **`mute`**: Slot is gedempt (geen geluid).
 - **`tts:<tekst>`** of **`${nickname} neemt de leiding`**: Tekst-naar-spraakmelding (TTS). Accolades `{nickname}` en `${driver}` worden ondersteund.
-- **`preset:<geluid>`**: Ingebouwd systeemgeluid (bijv. `preset:beep`, `preset:driveby`, `preset:cheer`).
+- **`preset:<geluid>`**: Kiest een geluidsbestand uit Assetbeheer — zowel standaardgeluiden als eigen geüploade bestanden (bijv. `preset:beep`, `preset:driveby`, `preset:cheer`).
 - **Bestandsnaam (bijv. `cheer.wav`, `v8_rev.mp3`)**: Verwijst naar een meegestuurd mediabestand via upload of ZIP-pakket.
 
 ### Bestandsinstructies voor lege audioslots

@@ -198,10 +198,10 @@ $$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{drift
 Der Bereich Lauf-Optionen konfiguriert automatisierte Zeitsteuerungen, Durchläufe und die Reihenfolge:
 
 - **Automatische Weiterschaltzeit (s)**: Wartezeit nach Ende eines Laufs, bevor automatisch zum nächsten Lauf gewechselt wird.
-- **Aufwärmzeit für Weiterschaltung (s)**: Vorlaufzeit vor dem automatischen Weiterschalten.
+- **Abkühlzeit für Weiterschaltung (s)** (`auto_advance_warmup_time`): Dauer am **Ende der automatischen Weiterschaltzeit**, während der der Bahnstrom eingeschaltet bleibt, bevor zum nächsten Lauf gewechselt wird.
 - **Automatische Startzeit (s)**: Automatischer Verzögerungscountdown vor dem Start des nächsten Laufs.
-- **Aufwärmzeit für Start (s)**: Vorlaufzeit vor Beginn des automatischen Start-Countdowns.
-- **Runden beim Aufwärmen/Abkühlen zählen** (`allow_warmup_lap_counting`): Steuert, ob Runden während des Aufwärmens/Abkühlens gezählt werden (standardmäßig aktiviert). Wenn aktiviert, wird nur die Laufanzeige aktualisiert; Gesamtwertung und Rennrekorde bleiben unverändert. Wenn deaktiviert, werden in diesem Zeitraum keine Runden erfasst.
+- **Aufwärmzeit für Start (s)** (`auto_start_warmup_time`): Dauer am **Anfang der automatischen Startzeit**, während der der Bahnstrom eingeschaltet bleibt, bevor der Start-Countdown beginnt.
+- **Runden beim Aufwärmen/Abkühlen zählen** (`allow_warmup_lap_counting`): Steuert, ob Runden während des Aufwärmens/Abkühlens gezählt werden (standardmäßig aktiviert). Wenn aktiviert, wird nur die Live-Anzeige aktualisiert; Laufwertung, Gesamtwertung und Rennrekorde bleiben unberührt. Wenn deaktiviert, werden in diesem Zeitraum keine Runden erfasst.
 - **Laufdurchläufe**: Bestimmt, wie oft jeder Fahrer die gesamte Laufrotation durchläuft (`1` oder mehr).
 - **Unendliche Durchgänge**: Standardmäßig aus für normale Rennen und an für das werkseitige Practice-Rennen. Wenn aktiviert, wiederholen sich die Läufe bei jeder Rennkonfiguration Durchgang für Durchgang, bis Sie das Rennen beenden.
 - **Umgekehrte Läufe**: Dreht die geplante Laufreihenfolge um, sodass Läufe rückwärts ausgetragen werden.
@@ -210,6 +210,15 @@ Der Bereich Lauf-Optionen konfiguriert automatisierte Zeitsteuerungen, Durchläu
     - **Aktiviert**: Öffnet das Bearbeitungsfenster automatisch im Spurauswahl-Modus, sobald eine Spurauswahl erforderlich ist (zu Beginn des Rennens bei Standardrennen und reinen Gruppenrennen sowie zu Beginn jeder Stufe bzw. Gruppe bei Stufenrennen). Bei reinen Gruppenrennen ohne Stufen legen alle Gruppen ihre Spuren zu Beginn des Rennens über die Gruppen-Tabs fest (die anzeigen, welche Gruppen fertig sind oder noch eine Auswahl benötigen), sodass sich die Spurauswahl beim ersten Lauf der nachfolgenden Gruppen nicht erneut öffnet. Fahrer wählen ihre Startspur (oder Aussetzposition) in Setzreihenfolge, und alle Läufe für diesen Durchgang werden aus ihren Entscheidungen abgeleitet.
     - **Deaktiviert** (Standard): Die Läufe laufen in normaler Rotation ab, ohne dass das Spurauswahlfenster geöffnet wird.
     - **Interaktion mit dem Autostart-Timer**: Wenn die Fahrer-Spurauswahl aktiv ist, läuft ein konfigurierter Autostart-Countdown normal weiter, während Modify Heats geöffnet ist. Läuft der Timer ab, während Modify Heats geöffnet ist, wird der Autostart nicht ausgelöst; nach dem Schließen des Fensters startet der Benutzer den Lauf manuell.
+
+### Aufwärm- & Abkühlzeiten (Warmup & Cooldown) {: #warmup-cooldown-timing }
+
+Während **Abkühl- und Aufwärmzeit** bleibt der **Bahnstrom eingeschaltet**, sodass Fahrer ohne Auswirkung auf Laufwertung, Gesamtwertung oder Rekorde auf der Bahn trainieren können:
+
+- Die **Abkühlzeit** findet am **Ende der automatischen Weiterschaltzeit** statt (unmittelbar vor dem Wechsel in den nächsten Lauf).
+- Die **Aufwärmzeit** findet am **Anfang der automatischen Startzeit** statt (direkt nach dem Laufwechsel, bevor der Strom für den Start-Countdown abschaltet).
+- **Durchgehendes Training:** Beide Zeiten gehen nahtlos ineinander über und bieten so einen **zusammenhängenden Zeitraum mit eingeschaltetem Bahnstrom**, in dem Fahrer üben können, ohne dass die Runden in ihre Laufwertung einfließen.
+
 ---
 
 ## Wertungsregeln {: #scoring-rules }
@@ -389,18 +398,19 @@ Der Bereich Punktewertung konfiguriert die punktebasierte Gesamtwertung eines Re
 
 ---
 
-## Gruppen & Stufen {: #groups-and-stages }
+## Gruppen {: #groups-and-stages }
 
-Der Bereich Gruppen & Stufen teilt Fahrer in getrennte Gruppen ein, die auf der Strecke nicht gegeneinander fahren:
+Der Bereich **Gruppen** teilt Fahrer in getrennte Renngruppen ein (z. B. Leistungsklassen oder A/B-Gruppen). Fahrer jeder Gruppe fahren ihre Läufe unabhängig gemäß der Rotationskonfiguration und treffen auf der Strecke nicht auf Fahrer anderer Gruppen:
 
-- **Gruppentrennung**: Fahrer werden in isolierte Gruppen eingeteilt und bestreiten ihre Läufe unabhängig nach der Rotationskonfiguration.
+- **Gruppen aktivieren**: Schaltet die Gruppeneinteilung für das Rennen ein oder aus.
 - **Maximale Gruppen**: Legt die maximale Anzahl zulässiger Gruppen für das Rennen fest.
-- **Gruppen ausgleichen**: Verteilt die Fahreranzahl automatisch gleichmäßig auf alle Gruppen.
+- **Mind. Aufsteiger**: Setzt die besten Fahrer jeder Gruppe automatisch an die Spitze der Gesamtrangliste.
+- **Setzliste ausgleichen**: Verteilt gesetzte Fahrer automatisch gleichmäßig auf alle Gruppen.
 - **Leere Spuren erlauben**: Ermöglicht Läufe mit unbesetzten Spuren, wenn Gruppen nicht exakt auf die Spurenanzahl passen.
 - **Vielfaches des Maximums erzwingen**: Stellt sicher, dass die Gesamtzahl der Läufe einem Vielfachen der maximalen Gruppenkapazität entspricht.
-- **Gruppenläufe rotieren**: Wechselt Läufe zwischen verschiedenen Gruppen ab, anstatt eine Gruppe vollständig vor der nächsten abzuschließen.
-- **Mindestaufsteiger**: Setzt die besten Fahrer jeder Gruppe automatisch an die Spitze der Gesamtrangliste.
+- **Gruppenheats verschachteln**: Wechselt Läufe zwischen verschiedenen Gruppen ab, anstatt eine Gruppe vollständig vor der nächsten abzuschließen.
 - **Gruppennamen**: Weist jeder Gruppe individuelle Namen zu (z. B. Profi, Halbprofi, Gruppe A/B/C).
+
 ---
 
 ## Startmethoden {: #start-methods }

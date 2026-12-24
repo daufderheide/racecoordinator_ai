@@ -2,7 +2,7 @@
 
 El **Editor de Pistas** es la interfaz central de configuración para modelar su circuito físico de slot cars, personalizar las dimensiones y colores de los carriles y establecer la comunicación con su hardware de cronometraje, relés de alimentación, sensores y sistemas de iluminación visual.
 
-Race Coordinator 2 incorpora una avanzada arquitectura multi-interfaz que permite ejecutar simultáneamente múltiples controladores de cronometraje y control (como Arduino, Trackmate, Phidget o BART) en una sola pista.
+Race Coordinator 2 incorpora una avanzada arquitectura multi-interfaz que permite ejecutar simultáneamente múltiples controladores de cronometraje y control (**Arduino**, **Trackmate**, **Phidget** y **DS**) en una sola pista.
 
 ---
 
@@ -126,66 +126,41 @@ Cada interfaz muestra un distintivo en tiempo real:
 
 ## Interfaces de Hardware Compatibles
 
+En **Editor de Pistas → Interfaces**, Race Coordinator 2 es compatible con cuatro interfaces principales de hardware de pista (de forma individual o combinadas en un mismo circuito):
+
+- **Arduino** (placas DIY Uno/Mega y soluciones comerciales como [Viasue](https://viasue.com/))
+- **Trackmate** (placas de cronometraje USB y serie RS-232)
+- **Phidget** (módulos USB/VINT digitales, analógicos y de relés de Phidgets)
+- **DS** (consolas de cronometraje `DS-030`, `DS-200`, `DS-200B`, `DS-300` y `DS-300RC`)
+
+Los periféricos y sensores compatibles incluyen sensores ópticos/IR, interruptores magnéticos (reed), pistas muertas (dead strips), pulsadores de pausa general y por carril, relés de potencia generales y por carril, LEDs analógicos y tiras LED RGB direccionables FastLED.
+
 ### 1. Interfaz Arduino {: #arduino-interface }
 
-La interfaz **Arduino** es la más versátil en Race Coordinator 2. Con un Arduino Uno, Mega o compatible, puede controlar vueltas, relés, pulsadores de pausa, sectores, telemetría de acelerador y tiras LED RGB direccionables con FastLED.
+La interfaz **Arduino** es la más versátil en Race Coordinator 2. Con un Arduino Uno, Mega o compatible a `115200` baudios puede controlar vueltas, relés, pulsadores, sectores, telemetría de acelerador y tiras LED RGB FastLED.
 
-#### Tipos de Placa
-- **Arduino Uno**: Ideal para pistas de 2 a 4 carriles (14 pines digitales 2–13 y 6 entradas analógicas A0–A5).
-- **Arduino Mega 2560**: Recomendado para pistas de 6 a 8 carriles, cronometraje por sectores o configuraciones extensas de luces LED (54 pines digitales 2–53 y 16 entradas analógicas A0–A15).
+- **Compatibilidad con Sketches**: **Sketch Race Coordinator 2 (`v2.1.0.x`)** habilita FastLED RGB, divisores de tensión y telemetría; el **Sketch 1.0 (`v1.0.0.x`)** mantiene vueltas, relés y pulsadores con LED RGB desactivado.
 
-#### Conexión y Compatibilidad de Firmware
-- **Puerto COM Serie**: Seleccione el puerto serie asignado en su sistema operativo.
-- **Velocidad**: `115200` baudios recomendados.
-- **Compatibilidad con Sketches**:
-    - **Sketch Race Coordinator 2 (`v2.1.0.x`)**: Compatible con iluminación FastLED RGB, divisores de tensión y telemetría avanzada.
-    - **Sketch Original Race Coordinator 1.0 (`v1.0.0.x`)**: Totalmente compatible para vueltas, relés y pulsadores. Las opciones de LED RGB quedan desactivadas con un aviso informativo.
+### Arduino — Configuración Principal (Main Configuration) {: #arduino-main-config }
 
-#### Filtro Antirrebote / Debounce ($\mu\text{s}$)
-Configura el tiempo de filtrado en **microsegundos** ($1\text{ ms} = 1000\,\mu\text{s}$). Ignora fluctuaciones eléctricas transitorias.
-- Sensores ópticos o infrarrojos: **100 a 500 $\mu\text{s}$**.
-- Pistas de contacto metálico (dead strips) o lengüetas magnéticas: **1000 a 5000 $\mu\text{s}$**.
+El desplegable **Configuración Principal** de Arduino agrupa la placa, puerto serie, antirrebote, repostaje en meta y polaridades eléctricas:
 
-#### Lógica Invertida (Normalmente Cerrado / NC)
-- **Sensores de Carril Normalmente Cerrados**: Habilítelo si el sensor entrega nivel alto en reposo y cae a bajo cuando pasa el coche (típico en fototransistores e infrarrojos). Desactívelo en dead strips o reed switches.
-- **Relés Normalmente Cerrados**: Habilítelo si el relé se activa para cortar la corriente y se desactiva para dar paso de corriente. Asegura que la pista tenga corriente si el ordenador está apagado.
-- **LEDs Analógicos Activos Bajos (Active Low Analog LEDs)**: Habilítelo si sus LEDs analógicos (como semáforos de salida, banderas o indicadores de líder de manga) se encienden con señal LOW (0V) y se apagan con HIGH (5V). Esto soluciona el comportamiento invertido en circuitos con ánodo común en interfaces Arduino y Phidget.
+- **Tipo de Placa (Board Type)**: **Arduino Uno** (14 pines digitales 2–13, 6 analógicos A0–A5; ideal para 2–4 carriles) o **Arduino Mega** (54 digitales 2–53, 16 analógicos A0–A15; recomendado para 6–8 carriles o múltiples sectores/LEDs).
+- **Puerto COM**: Selecciona el puerto USB serie asignado al Arduino junto con su indicador de estado en vivo (verde si está conectado).
+- **Tiempo Antirrebote / Debounce ($\mu\text{s}$)**: Tiempo de filtrado en microsegundos ($1\text{ ms} = 1000\,\mu\text{s}$): **100–500 $\mu\text{s}$** para sensores ópticos/IR y **1000–5000 $\mu\text{s}$** para interruptores mecánicos o dead strips.
+- **Comportamiento de Repostaje en Pin de Vuelta**: Permite usar el sensor de vuelta para repostar sin sensores de pit dedicados (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
+- **Sensores Normalmente Cerrados**: Activar si los sensores ópticos/IR entregan nivel alto en reposo y bajan al pasar el coche; desactivar para reed switches o dead strips.
+- **Relés Normalmente Cerrados**: Activar si el relé se energiza para cortar corriente y reposa dando paso a la pista.
+- **LEDs Analógicos Activos Bajos**: Activar si los LEDs analógicos (ánodo común) se encienden con LOW (`0V`) en lugar de HIGH (`5V`).
 
-#### Comportamiento de Repostaje en Pin de Vuelta
-Permite que el sensor de meta actúe en carreras con consumo de combustible:
-- **Ninguno (None)**: Solo cuenta vueltas.
-- **Entrada a Boxes (Pit In)**: Activa el repostaje.
-- **Salida de Boxes (Pit Out)**: Finaliza el repostaje.
-- **Entrada / Salida (Pit In/Out)**: El paso inicia el repostaje; al reanudar la marcha, el siguiente paso cuenta como vuelta normal.
+### Arduino — Pines Digitales y Analógicos
 
-#### Asignación de Pines Digitales y Analógicos
-- **Conteo de Vueltas**: Sensor de vuelta por carril.
-- **Control de Corriente**: Relé general (Master Relay) y relés independientes por carril (Lane Relays).
-- **Control de Carrera**: Pulsador de bandera amarilla general o por puesto de piloto.
-- **Sectores y Boxes**: Sensores de tiempo parcial y de entrada/salida de boxes.
-- **Iluminación RGB**: Línea de datos para tiras LED.
+- **Asignación de Pines**: Configura cada pin físico como `Lap Sensor (Lane 1..N)`, `Master Relay`, `Lane Relay`, `Track Call Button`, `Lane Call Button`, `Sector / Split`, `Pit In / Pit Out`, `RGB LED String` o `Unused`, con insignias en vivo de detección y conmutación manual de relés.
 
-!!! tip "Pruebas Interactivas de Hardware"
-    Junto a cada selector de pin hay una **Insignia de Estado en Vivo**:
-    - **Entradas (Sensores/Pulsadores)**: Al activarse un sensor, la insignia se ilumina en verde brillante durante 500 ms.
-    - **Salidas (Relés)**: Al hacer clic en la insignia, conmuta el relé físico para verificar la instalación eléctrica.
+### Arduino — Divisores de Tensión y LEDs FastLED RGB
 
-#### Divisores de Tensión y Telemetría de Gatillo
-Permite monitorizar el voltaje del mando ($0\text{--}5\text{V}$) para carreras con combustible digital:
-- **Indicador en Vivo**: Muestra la lectura actual ($0\text{--}1023$).
-- **Voltaje Máximo**: Calibra el valor correspondiente al 100% de acelerador.
-- **"Fijar Máximo al Indicador"**: Asigna el valor pico detectado.
-- **Enlazar Carriles**: Aplica la calibración a todos los carriles simultáneamente.
-
-#### Iluminación LED RGB Direccionable (FastLED)
-1. **Configuración de Tira**: Asigne el pin de datos, número de LEDs, brillo global ($0\text{--}255$), frecuencia de parpadeo y orden de color (`GRB`, `RGB`, etc.).
-2. **Asignación de Funciones por LED**:
-   - **Semáforo de Salida**: Cuenta atrás progresiva, Verde de salida y Rojo de salida en falso.
-   - **Estado de Bandera**: Verde (carrera), Amarillo parpadeante (precaución), Rojo/Ajedrezada (final).
-   - **Alimentación de Carril**: Se ilumina en el color del carril si tiene corriente.
-   - **Barra de Repostaje**: Barra que se llena progresivamente mientras el coche reposta en boxes.
-   - **Líder de Manga**: Indica el color del coche que lidera la manga actual.
-   - **Destello de Vuelta**: Parpadea en el color del carril al cruzar la meta.
+- **Divisores de Tensión**: Lectura en vivo ($0\text{--}1023$) de voltaje de mando ($0\text{--}5\text{V}$), **Max Voltage**, **Fijar Máximo al Indicador**, **Reiniciar Máximo** y **Enlazar Carriles**.
+- **Configuración LED RGB (FastLED)**: Configura número de LEDs, brillo ($0\text{--}255$), parpadeo, tipo (`WS2812B`, `WS2811`, `SK6812`), orden de color (`GRB`, `RGB`, `BGR`) y funciones (**Semáforo**, **Bandera**, **Energía de Carril**, **Repostaje**, **Líder** y **Destello de Vuelta**).
 
 ---
 
@@ -193,61 +168,69 @@ Permite monitorizar el voltaje del mando ($0\text{--}5\text{V}$) para carreras c
 
 Soporte nativo para placas comerciales Trackmate conectadas mediante puerto serie COM (USB o RS-232).
 
-- **Filtro Antirrebote (Niveles 1–4)**: Nivel 2 o 3 recomendado para slot 1:32 y 1:24.
-- **Lógica Normalmente Cerrada**: Inversión para fotocélulas infrarrojas y relés.
-- **Relés Individuales por Carril**: Habilitar si dispone de tarjeta con corte independiente por carril.
-- **8 Canales de Sensores**: Asignación de los 8 canales físicos a carriles o boxes.
-- **Prueba de Relés**: Conmutación manual de relés con botones interactivos en la pantalla.
-- **Pulsador de Pausa**: Canal dedicado con indicador visual en vivo.
+### Trackmate — Configuración Principal (Main Configuration) {: #trackmate-main-config }
+
+- **Puerto COM**: Puerto serie asignado a la controladora Trackmate e indicador en vivo de conexión.
+- **Filtro Antirrebote (Niveles 1–4)**: Filtrado por hardware contra dobles vueltas (nivel `2` o `3` recomendado en 1:32 y 1:24).
+- **Comportamiento de Repostaje en Pin de Vuelta**: Usa sensores de meta para activar/finalizar repostaje (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
+- **Sensores Normalmente Cerrados**: Invierte la polaridad de sensores para barreras IR frente a dead strips.
+- **Relés Normalmente Cerrados**: Invierte la lógica de corte de los relés.
+- **Relés por Carril (Per-Lane Relays)**: Activar si cuenta con placa de relés independientes de 4 u 8 canales en lugar de un único relé general.
+
+### Trackmate — Configuración de Lectura / Escritura (Read / Write)
+
+- **8 Canales, Relés y Pausa**: Asigna los 8 canales de entrada a carriles o pits, prueba relés generales/por carril desde pantalla y configura el pulsador de pausa.
 
 ---
 
 ### 3. Interfaz Phidget {: #phidget-interface }
 
-Integración de módulos industriales USB y VINT de Phidgets (ej. InterfaceKit 0/16/16, 8/8/8, 1014 Relays y concentradores VINT).
+Integración de módulos USB y VINT Phidgets (InterfaceKit 0/16/16, 8/8/8, relés 1014). Requiere drivers **Phidget22** instalados.
 
-- **Detección Automática**: Reconocimiento automático por Número de Serie y Puerto de Hub.
-- **Entradas Digitales**: Canales optoaislados de alta velocidad para vueltas, pulsadores y sectores.
-- **Salidas Digitales / Relés**: Control de corte de corriente general e individual.
-- **Entradas Analógicas**: Sensores de tensión para seguimiento de gatillo y combustible.
-- **Inversión de Polaridad**: Ajuste independiente para sensores y relés.
+### Phidget — Configuración Principal (Main Configuration) {: #phidget-main-config }
 
-!!! warning "Controladores Phidget22 Requeridos"
-    Requiere las librerías oficiales de **Phidget22** instaladas en su sistema. Si faltan, Race Coordinator 2 mostrará un aviso con instrucciones de descarga.
+- **Dispositivo (Device)**: Selecciona el módulo Phidget detectado por nombre, número de serie y puerto de hub VINT (con indicador de estado).
+- **Comportamiento de Repostaje en Pin de Vuelta**: Configura repostaje por sensor de meta (`None`, `Pit In`, `Pit Out`, `Pit In/Out`) cuando hay entradas digitales.
+- **Sensores Normalmente Cerrados**: Invierte las entradas digitales ópticas/IR.
+- **Relés Normalmente Cerrados**: Invierte las salidas digitales o relés de corte.
+- **LEDs Analógicos Activos Bajos**: Activa salidas LED analógicas en nivel LOW (`0V`) para ánodo común.
+
+### Phidget — Entradas, Salidas Digitales y Sensores Analógicos
+
+- **Canales Digitales y Analógicos**: Mapea entradas optoaisladas de vuelta/pausa/boxes, salidas de relé o sirena y entradas analógicas de gatillo.
 
 ---
 
 ### 4. Interfaz BART (Policar Bluetooth Timer) {: #bart-interface }
 
-Conexión inalámbrica a puentes de cronometraje y transpondedores Policar BART Bluetooth Low Energy (BLE).
+Conexión inalámbrica Bluetooth Low Energy (BLE) con cronómetros y transpondedores Policar BART.
 
-- **Detección Inalámbrica BLE**: Búsqueda automática de dispositivos Bluetooth LE cercanos sin cables ni puertos COM.
-- **Canales de Hardware (hasta 32)**: Asignación dinámica a carriles y boxes.
-- **Filtro de Vuelta Mínima (ms)**: Límite por hardware para evitar lecturas espurias.
-- **Actividad en Vivo por Canal**: Confirmación visual de cada detección en pista.
+### BART — Configuración Principal (Main Configuration) {: #bart-main-config }
+
+- **Nombre de Dispositivo (Device Name)**: Selecciona tu unidad BART BLE detectada automáticamente sin puertos COM (con insignia de conexión).
+- **Tiempo Mínimo de Vuelta (Min Lap Time ms)**: Umbral por hardware reportado por el dispositivo para evitar rebotes tras el paso.
+- **Comportamiento de Repostaje en Pin de Vuelta**: Configura el sensor BART para repostaje (`None`, `Pit In`, `Pit Out`, `Pit In/Out`).
+
+### BART — Canales de Sensores
+
+- **Hasta 32 Canales**: Mapea cada canal detectado del puente BART a carriles o boxes con confirmación luminosa en vivo.
 
 ---
 
 ### 5. Interfaz DS {: #ds-interface }
 
-La interfaz **DS** proporciona integración nativa para cajas de cronometraje comerciales DS (DS-030, DS-200, DS-200B, DS-300 y DS-300RC) conectadas a través de un puerto serie COM o adaptador USB a serie.
+Integración nativa para cronómetros comerciales DS (`DS-030`, `DS-200`, `DS-200B`, `DS-300` y `DS-300RC`) por puerto serie COM.
 
-- **Modelos Compatibles**: Predeterminado a **DS-300**.
-  - **DS-030**: Se comunica a 4800 baudios usando eventos de comando compactos de 1 byte y paquetes de tiempo de 3 bytes.
-  - **DS-200**: Se comunica a 4800 baudios usando paquetes de telemetría de 21 bytes con reasignación automática de carriles de hardware.
-  - **DS-200B**: Se comunica a 57600 baudios usando paquetes de telemetría de 21 bytes.
-  - **DS-300**: Se comunica a 57600 baudios con deduplicación de ráfagas de paquetes triples.
-  - **DS-300RC**: Se comunica a 57600 baudios con filtrado de paquetes.
-- **Gestión de Carrera Controlada por Hardware**: A diferencia de las interfaces controladas por software, las cajas DS controlan el inicio, la pausa y el reinicio de las mangas directamente desde sus botones físicos de hardware. Cuando una interfaz DS está activa en una pista, Race Coordinator 2 bloquea los controles manuales de inicio, pausa y reinicio por software y sigue con precisión las transiciones de estado del controlador DS.
-- **Indicadores de Carril en Vivo**: Una cuadrícula de sensores de 8 carriles proporciona verificación en tiempo real de la actividad de los carriles. Cuando un coche pasa por un detector en cualquier carril, la insignia de estado correspondiente se ilumina en verde fijo durante 1 segundo antes de volver a gris.
-- **Reconexión Automática por Velocidad en Baudios**: La velocidad en baudios se gestiona automáticamente para el modelo DS elegido. Al cambiar entre modelos de 4800 baudios (DS-030, DS-200) y modelos de 57600 baudios (DS-200B, DS-300, DS-300RC), la conexión serie se cierra y se vuelve a abrir automáticamente a la velocidad correcta.
+### DS — Configuración Principal (Main Configuration) {: #ds-main-config }
 
-#### Configuración de Carrera Recomendada con Hardware DS
-Dado que las cajas de cronometraje DS funcionan como directores de carrera autónomos con sus propios temporizadores físicos, semáforos de salida y sirenas de fin de manga, la configuración recomendada en Race Coordinator 2 es:
+- **Puerto COM**: Puerto serie conectado a la consola DS con indicador en vivo.
+- **Tipo de Modelo DS**: Elige `DS-030` (`4800` baudios), `DS-200` (`4800` baudios), `DS-200B` (`57600` baudios), `DS-300` (predeterminado, `57600` baudios) o `DS-300RC` (`57600` baudios) con reconexión automática de baudios.
+- **Aviso de Control por Hardware**: Las cajas DS gestionan inicio, pausa, reinicio y fin de manga desde sus botones físicos, bloqueando los controles manuales en pantalla.
 
-1. **Duración de Manga Infinita (Infinite Time)**: En el Editor de Carreras, bajo **Método de Llegada**, configure la manga como **Por Tiempo** con **Tiempo Infinito** (o sin límite de tiempo / duración 0). Esto evita que el reloj por software de Race Coordinator 2 finalice la manga prematuramente, permitiendo que la señal de fin de manga del hardware DS (`END_HEAT`) concluya la manga con total autoridad.
-2. **Avance de Manga por Hardware**: Cuando la unidad DS finaliza la manga y emite la señal de manga terminada, Race Coordinator 2 pasa al estado de manga finalizada. Al pulsar el botón físico **START** en la consola DS, se avanzará a la siguiente manga de la rotación.
-3. **Pausas e Interrupciones por Hardware**: Al pulsar el botón físico **STOP** en la caja DS, se pausa inmediatamente la carrera en Race Coordinator 2. Al pulsar el botón físico **RESET**, se reinicia la manga actual o se cancela una cuenta atrás de salida en curso.
+### DS — Estado de Carriles y Carrera Recomendada
+
+- **Cuadrícula de 8 Carriles**: Ilumina en verde durante 1 segundo cada paso detectado.
+- **Tiempo Infinito**: Configura mangas **Por Tiempo** con duración `0` (**Infinito**) para que el hardware DS (`END_HEAT`) cierre la manga y avance con **START**, pause con **STOP** y reinicie con **RESET**.
 
 ---
 

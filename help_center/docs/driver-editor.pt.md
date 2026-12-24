@@ -63,6 +63,10 @@ O ID não é uma palavra-passe: também está nos arquivos de corridas sincroniz
 
 Configure efeitos sonoros ou anúncios de voz (TTS) para este piloto. O grupo **Sons** tem quatro cartões; cada cabeçalho conta quantos dos seus sons estão ligados. No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os slots de áudio do piloto de uma só vez e use **Desfazer** para restaurar as configurações anteriores em uma única etapa:
 
+### O que é um som predefinido (Preset Sound)? {: #preset-sound }
+
+**Som Predefinido (Preset Sound)** reproduz **qualquer ficheiro de áudio individual armazenado no Gestor de Recursos** — incluindo tanto os sons predefinidos de fábrica (como `Beep`, `Driveby` ou `Cheer`) **como** quaisquer ficheiros `.wav`, `.mp3` ou `.ogg` personalizados carregados para o Gestor de Recursos ou arrastados diretamente para o seletor de áudio.
+
 ### Sons de Volta Pessoal {: #personal-lap-sounds }
 
 - **Áudio de Volta**: Tocado ao completar uma volta padrão quando não há recorde prioritário.
@@ -125,7 +129,7 @@ As seguintes colunas e campos JSON são reconhecidos:
 Os valores de áudio podem usar os seguintes formatos:
 - **`none`** ou **`off`** / **`mute`**: O slot fica mudo (sem áudio).
 - **`tts:<texto>`** ou **`${nickname} assume a ponta`**: Anúncio Text-to-Speech (TTS). Chaves simples `{nickname}` e `${driver}` são suportadas.
-- **`preset:<som>`**: Usa som do sistema integrado (ex: `preset:beep`, `preset:driveby`, `preset:cheer`).
+- **`preset:<som>`**: Seleciona qualquer ficheiro de áudio armazenado no Gestor de Recursos — sons predefinidos ou ficheiros personalizados carregados (ex: `preset:beep`, `preset:driveby`, `preset:cheer`).
 - **Nome de arquivo (ex: `cheer.wav`, `v8_rev.mp3`)**: Arquivo de mídia complementar enviado no upload ou dentro de um pacote ZIP.
 
 ### Diretivas de Arquivo para Áudio Vazio

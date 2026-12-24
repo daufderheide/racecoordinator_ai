@@ -7,10 +7,10 @@ Der **Asset Manager** ermöglicht das Hochladen, Organisieren und Verwalten all 
 Assets sind anpassbare Ressourcen, mit denen das Rennerlebnis personalisiert wird:
 
 - **Sounddateien:** Benutzerdefinierte Audioansagen, Startsignale, Zielhörner und Kommentarausschnitte.
-- **Audiosets:** Gruppierte Sammlungen von Audiodateien oder Text-to-Speech (TTS)-Ansagen, die bestimmten Schwellenwerten zugeordnet sind (Zeit in Sekunden, verbleibende Runden oder Kraftstoffprozentsatz).
+- **Audiosets:** Einheitliche Audio-Ressourcen, deren Einträge (Soundclips oder Text-to-Speech-Ansagen) durch Auslösevariablen wie verbleibende/verstrichene Sekunden, Runden oder den Kraftstoffprozentsatz (`%`) parametrisiert sind.
 - **Bilder:** Fahrzeuggrafiken, Fahrer-Avatare, Flaggen, Sponsorenlogos und Hintergrundbilder. RC2 enthält wehende Flaggen und drei zusätzliche Sätze Startlampen (**Neon**, **Panel**, **Dial**). Sie wählen sie pro Rennen im Renneditor im Bereich für Bilder.
-- **Bilderserien:** Sammlungen aufeinanderfolgender Bilder (z. B. für Kraftstoffanzeigen oder Countdown-Sequenzen).
-- **Benutzerdefinierte Rotationssets:** Benutzerdefinierte Heat-Rotationssets für spezielle Rennformate.
+- **Bilderserien:** Einheitliche mehrstufige Grafikressourcen (z. B. Kraftstoffanzeigen), deren Einzelbilder von `0%` bis `100%` parametrisiert sind.
+- **Benutzerdefinierte Rotationssets:** Benutzerdefinierte Heat-Rotationssets, die nach Fahreranzahl sowie Heat-/Schrittfolgen parametrisiert sind.
 
 ### Orientierung {: #section-menu }
 
@@ -21,6 +21,20 @@ Die linke Spalte enthält von oben nach unten:
 - Die Upload-Zone und die Schaltflächen **Neue Bilderserie**, **Neues Audio-Set** und **Neues benutzerdefiniertes Rotationsset**.
 
 Die Assets des gewählten Typs erscheinen rechts, unter einem Band mit dem Namen des Typs und der Anzahl seiner Assets.
+
+---
+
+## Was ist ein Asset-Set? {: #asset-sets }
+
+Ein **Asset-Set** bündelt zusammengehörige Elemente (Audioclips, TTS-Ansagen, Einzelbilder oder Rotationspläne) zu **einer einzigen Ressource**. Jeder Eintrag ist über Laufzeitvariablen **parametrisiert** (Sekunden, Runden, Kraftstoff-`%`, Auslösemodus oder Fahreranzahl). Sie weisen dieses eine Asset-Set in Renn-, Fahrer- oder Layout-Einstellungen zu; im Rennen wählt RC2 automatisch den passenden Klang, das Bild oder den Plan:
+
+*   **Renn-Timer (`Audioset`):**
+    *   **Countdown (`Default Countdown`):** Parametrisiert 6 Clips von `5`–`0`s (`Verbleibend`) und spielt beim Herunterzählen nacheinander ab.
+    *   **Sekunden übrig (`Default Seconds Left`):** Parametrisiert Marken (`300`–`5`s) als `Verbleibend`/`Verstrichen` für automatische Timer-Ansagen.
+*   **Kraftstoff (`Bilderserie` & `Audioset`):**
+    *   **Tankanzeige (`Default Fuel Gauge`):** Parametrisiert 11 Bilder (`100%`–`0%`). RC2 berechnet `Kraftstoff / Kapazität × 100` und zeigt `0%` oder das nächstliegende Bild.
+    *   **Warnungen (`Default Fuel Level`):** Parametrisiert Ansagen bei `100%` (Voll), `10%` (Niedrig) und `0%` (Leer) über einen Fahrer-Slot.
+*   **Rotationssets:** Parametrisiert nach **Fahreranzahl**, sodass ein Set den passenden Plan wählt.
 
 ---
 
@@ -67,7 +81,16 @@ Der Asset Manager bietet diese Filter- und Ansichtssteuerelemente:
 
 ---
 
-## Audiosets & Schwellenwerte
+## Bilderserien & Prozent-Zuordnung {: #image-sets }
+
+Eine **Bilderserie (Image Set)** fasst mehrere Einzelbilder zu einer einzigen Ressource zusammen, bei der jedes Bild über einen **Prozentsatz (`0%`–`100%`)** parametrisiert wird:
+
+*   **Dynamische Auswahl:** Bei Zuweisung an eine dynamische Anzeige wie **Kraftstoffanzeige-Bild** im Renn-Editor oder ein Widget im Layout-Editor ordnet Race Coordinator 2 den Live-Rennstatus einem Prozentwert zu (z. B. `Kraftstoffstand / Tankkapazität × 100`) und zeigt bei leerem Tank das `0%`-Bild bzw. sonst das nächstliegende Prozentbild an.
+*   **Prozentwerte neu berechnen (`sync`):** Im Bildersatz-Editor können Sie mehrere Bilder per Drag & Drop hinzufügen und nummerierte Dateinamen automatisch von `0%` bis `100%` sortieren und skalieren (oder bei unnummerierten Dateien gleichmäßig verteilen).
+
+---
+
+## Audiosets & Schwellenwerte {: #audio-sets }
 
 Ein **Audioset** ermöglicht es Ihnen, eine Reihe von Tönen oder gesprochenen Phrasen zu konfigurieren, die bei bestimmten numerischen Schwellenwerten ausgelöst werden:
 

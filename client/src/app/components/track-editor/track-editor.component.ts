@@ -10,6 +10,7 @@ import {
   Component,
   DoCheck,
   HostListener,
+  inject,
   OnDestroy,
   OnInit,
   QueryList,
@@ -25,6 +26,9 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { DiffReviewController } from "@app/components/shared/editor-diff-review/diff-review.controller";
+import { EditorDiffBannerComponent } from "@app/components/shared/editor-diff-review/editor-diff-banner.component";
+import { EditorDiffFieldControlComponent } from "@app/components/shared/editor-diff-review/editor-diff-field-control.component";
 import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
@@ -39,6 +43,10 @@ import { BartEditorComponent } from "@app/components/track-editor/bart-editor/ba
 import { DsEditorComponent } from "@app/components/track-editor/ds-editor/ds-editor.component";
 import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import { PhidgetEditorComponent } from "@app/components/track-editor/phidget-editor/phidget-editor.component";
+import {
+  buildTrackEditorContext,
+  createTrackDiffActions,
+} from "@app/components/track-editor/track-editor-assistant.helper";
 import * as Cards from "@app/components/track-editor/track-editor-cards.helper";
 import { TrackEditorCrudHelper } from "@app/components/track-editor/track-editor-crud.helper";
 import { TrackEditorHelpHelper } from "@app/components/track-editor/track-editor-help.helper";
@@ -72,6 +80,7 @@ import {
   TrackmateConfig,
 } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
 import { ConnectionMonitorService } from "@app/services/connection-monitor.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
@@ -103,6 +112,8 @@ import {
     AutoSelectDefaultDirective,
     EditorTitleComponent,
     EditorSectionComponent,
+    EditorDiffBannerComponent,
+    EditorDiffFieldControlComponent,
     FormsModule,
     CdkDropList,
     CdkDrag,
@@ -134,6 +145,9 @@ export class TrackEditorComponent
   readonly cards = Cards;
 
   lifecycle!: EditorLifecycleHelper;
+  readonly diffReview = new DiffReviewController();
+  readonly diffActions = createTrackDiffActions(this);
+  private assistantService = inject(AssistantService, { optional: true });
   showDeleteConfirm = false;
 
   get showDiscardConfirm(): boolean {
@@ -341,9 +355,11 @@ export class TrackEditorComponent
     this.connectionMonitor.startMonitoring();
     this.monitorConnection();
     this.raceConnectionService.connect();
+    this.assistantService?.registerContext(buildTrackEditorContext(this));
   }
 
   ngOnDestroy() {
+    this.assistantService?.unregisterContext("track-editor");
     this.isDestroyed = true;
     this.raceConnectionService.disconnect();
     this.connectionMonitor.stopMonitoring();

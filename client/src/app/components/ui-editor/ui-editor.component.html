@@ -14,6 +14,7 @@
         id="ue-menu-panel"
         class="editor-panel"
         [class.panel-collapsed]="sidePanelCollapsed"
+        [style.display]="!diffReview.isReviewing ? null : 'none'"
       >
         <app-editor-panel-toggle
           [(collapsed)]="sidePanelCollapsed"
@@ -36,14 +37,34 @@
             (scroll)="nav.onScroll($event)"
             [appEditorSectionClick]="nav"
           >
+            <app-editor-diff-banner
+              [controller]="diffReview"
+              (acceptAll)="diffReview.acceptAll()"
+              (rejectAll)="diffReview.rejectAll()"
+              (cancel)="assistantHelper.coordinator.cancelReview()"
+              (finish)="assistantHelper.coordinator.finishReview()"
+            ></app-editor-diff-banner>
             <!-- Race screens: layouts and how pages change -->
-            <div class="ue-group" id="help-custom-uis">
-              <div class="group-band" id="ue-band-screens">
+            <div
+              class="ue-group"
+              id="help-custom-uis"
+              [style.display]="
+                !diffReview.isReviewing || diffReview.hasField('pageTransition')
+                  ? null
+                  : 'none'
+              "
+            >
+              <div
+                class="group-band"
+                id="ue-band-screens"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
+              >
                 <h2>{{ "UE_GROUP_SCREENS" | translate }}</h2>
                 <p>{{ "UE_GROUP_SCREENS_BLURB" | translate }}</p>
               </div>
               <app-editor-section
                 sectionId="ue-layouts-card"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
                 variant="card"
                 icon="dashboard_customize"
                 titleKey="UE_CARD_LAYOUTS"
@@ -68,6 +89,12 @@
               </app-editor-section>
               <app-editor-section
                 sectionId="ue-transition-card"
+                [style.display]="
+                  !diffReview.isReviewing ||
+                  diffReview.hasField('pageTransition')
+                    ? null
+                    : 'none'
+                "
                 variant="card"
                 icon="animation"
                 titleKey="UE_CARD_TRANSITION"
@@ -75,7 +102,13 @@
                 [expanded]="sectionsExpanded['transition']"
                 (toggle)="setSection('transition', $event)"
               >
-                <div class="transition-selector" id="help-page-transition">
+                <div
+                  class="transition-selector"
+                  id="help-page-transition"
+                  [style.display]="
+                    diffReview.hasField('pageTransition') ? null : 'none'
+                  "
+                >
                   <label>{{ "UE_LABEL_PAGE_TRANSITION" | translate }}</label>
                   <div class="select-container">
                     <app-custom-select
@@ -89,12 +122,22 @@
                       }
                     </app-custom-select>
                   </div>
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('pageTransition')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
                 </div>
               </app-editor-section>
             </div>
 
             <!-- Your own files: folders and the Excel template -->
-            <div class="ue-group" id="ui-config-section" data-section="config">
+            <div
+              class="ue-group"
+              id="ui-config-section"
+              data-section="config"
+              [style.display]="!diffReview.isReviewing ? null : 'none'"
+            >
               <div class="group-band" id="help-custom-ui">
                 <h2>{{ "UE_GROUP_FILES" | translate }}</h2>
                 <p>{{ "UE_GROUP_FILES_BLURB" | translate }}</p>
@@ -285,13 +328,30 @@
               class="ue-group"
               id="audio-settings-section"
               data-section="audioSettings"
+              [style.display]="
+                diffReview.hasSection('audio-settings-section') ? null : 'none'
+              "
             >
-              <div class="group-band" id="help-audio-settings">
+              <div
+                class="group-band"
+                id="help-audio-settings"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
+              >
                 <h2>{{ "UE_GROUP_SOUND" | translate }}</h2>
                 <p>{{ "UE_GROUP_SOUND_BLURB" | translate }}</p>
               </div>
               <app-editor-section
                 sectionId="ue-sound-card"
+                [style.display]="
+                  !diffReview.isReviewing ||
+                  diffReview.hasAnyField([
+                    'masterVolume',
+                    'urgentQueueTtl',
+                    'calloutSpacing',
+                  ])
+                    ? null
+                    : 'none'
+                "
                 variant="card"
                 icon="volume_up"
                 titleKey="UE_CARD_SOUND"
@@ -299,7 +359,13 @@
                 [expanded]="sectionsExpanded['audioSettings']"
                 (toggle)="setSection('audioSettings', $event)"
               >
-                <div class="transition-selector" id="help-audio-master-volume">
+                <div
+                  class="transition-selector"
+                  id="help-audio-master-volume"
+                  [style.display]="
+                    diffReview.hasField('masterVolume') ? null : 'none'
+                  "
+                >
                   <div class="slider-label-row">
                     <label>{{ "UE_LABEL_MASTER_VOLUME" | translate }}</label>
                     <span class="slider-val-badge"
@@ -315,8 +381,19 @@
                     [ngModel]="editingSettings.masterVolume"
                     (ngModelChange)="onMasterVolumeChange($event)"
                   />
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('masterVolume')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
                 </div>
-                <div class="transition-selector" id="help-audio-urgent-ttl">
+                <div
+                  class="transition-selector"
+                  id="help-audio-urgent-ttl"
+                  [style.display]="
+                    diffReview.hasField('urgentQueueTtl') ? null : 'none'
+                  "
+                >
                   <label>{{
                     "UE_LABEL_URGENT_QUEUE_TIMEOUT" | translate
                   }}</label>
@@ -336,10 +413,18 @@
                       </app-custom-option>
                     </app-custom-select>
                   </div>
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('urgentQueueTtl')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
                 </div>
                 <div
                   class="transition-selector"
                   id="help-audio-callout-spacing"
+                  [style.display]="
+                    diffReview.hasField('calloutSpacing') ? null : 'none'
+                  "
                 >
                   <label>{{ "UE_LABEL_CALLOUT_SPACING" | translate }}</label>
                   <div class="select-container">
@@ -361,10 +446,26 @@
                       </app-custom-option>
                     </app-custom-select>
                   </div>
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('calloutSpacing')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
                 </div>
               </app-editor-section>
               <app-editor-section
                 sectionId="ue-voice-card"
+                [style.display]="
+                  !diffReview.isReviewing ||
+                  diffReview.hasAnyField([
+                    'ttsVoice',
+                    'ttsRate',
+                    'ttsPitch',
+                    'ttsVolume',
+                  ])
+                    ? null
+                    : 'none'
+                "
                 variant="card"
                 icon="record_voice_over"
                 titleKey="UE_CARD_VOICE"
@@ -372,7 +473,13 @@
                 [expanded]="sectionsExpanded['voice']"
                 (toggle)="setSection('voice', $event)"
               >
-                <div class="transition-selector" id="help-tts-voice">
+                <div
+                  class="transition-selector"
+                  id="help-tts-voice"
+                  [style.display]="
+                    diffReview.hasField('ttsVoice') ? null : 'none'
+                  "
+                >
                   <label>{{ "UE_LABEL_TTS_VOICE" | translate }}</label>
                   <div class="select-container">
                     <app-custom-select
@@ -389,8 +496,19 @@
                       }
                     </app-custom-select>
                   </div>
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('ttsVoice')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
                 </div>
-                <div class="transition-selector" id="help-tts-rate">
+                <div
+                  class="transition-selector"
+                  id="help-tts-rate"
+                  [style.display]="
+                    diffReview.hasField('ttsRate') ? null : 'none'
+                  "
+                >
                   <div class="slider-label-row">
                     <label>{{ "UE_LABEL_TTS_RATE" | translate }}</label>
                     <span class="slider-val-badge"
@@ -406,8 +524,19 @@
                     [ngModel]="editingSettings.ttsRate"
                     (ngModelChange)="onTtsRateChange($event)"
                   />
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('ttsRate')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
                 </div>
-                <div class="transition-selector" id="help-tts-pitch">
+                <div
+                  class="transition-selector"
+                  id="help-tts-pitch"
+                  [style.display]="
+                    diffReview.hasField('ttsPitch') ? null : 'none'
+                  "
+                >
                   <div class="slider-label-row">
                     <label>{{ "UE_LABEL_TTS_PITCH" | translate }}</label>
                     <span class="slider-val-badge"
@@ -423,8 +552,19 @@
                     [ngModel]="editingSettings.ttsPitch"
                     (ngModelChange)="onTtsPitchChange($event)"
                   />
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('ttsPitch')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
                 </div>
-                <div class="transition-selector" id="help-tts-volume">
+                <div
+                  class="transition-selector"
+                  id="help-tts-volume"
+                  [style.display]="
+                    diffReview.hasField('ttsVolume') ? null : 'none'
+                  "
+                >
                   <div class="slider-label-row">
                     <label>{{ "UE_LABEL_TTS_VOLUME" | translate }}</label>
                     <span class="slider-val-badge"
@@ -440,8 +580,17 @@
                     [ngModel]="editingSettings.ttsVolume"
                     (ngModelChange)="onTtsVolumeChange($event)"
                   />
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('ttsVolume')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
                 </div>
-                <div class="tts-preview-container" id="help-tts-preview">
+                <div
+                  class="tts-preview-container"
+                  id="help-tts-preview"
+                  [style.display]="!diffReview.isReviewing ? null : 'none'"
+                >
                   <button class="ue-btn" (click)="testTtsVoice()">
                     {{ "UE_BTN_TEST_TTS" | translate }}
                   </button>

@@ -1,0 +1,53 @@
+name: Update Assistant Knowledge Base
+on:
+  schedule:
+    # Weekly on Sundays at 06:00 UTC
+    - cron: '0 6 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  sync-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Sync external sources (GitHub Issues & Configured Feeds)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sync_external_kb.mjs
+      - name: Build Help Center & Assistant KB bundle
+        env:
+          EMBED_ADMIN_TOKEN: ${{ secrets.EMBED_ADMIN_TOKEN }}
+        run: |
+          pip install mkdocs-material mkdocs-static-i18n
+          mkdocs build --config-file help_center/mkdocs.yml
+          node scripts/build_kb.mjs --with-vectors
+          mkdir -p help_center/site/assistant-kb
+          cp -r assistant_kb/dist/* help_center/site/assistant-kb/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: help_center/site
+
+  deploy:
+    needs: sync-and-build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

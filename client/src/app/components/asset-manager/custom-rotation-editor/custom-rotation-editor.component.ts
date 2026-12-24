@@ -4,6 +4,7 @@ import {
   ChangeDetectorRef,
   Component,
   HostListener,
+  inject,
   input,
   OnDestroy,
   OnInit,
@@ -36,6 +37,8 @@ import {
   ICustomRotation,
   ITrackModel,
 } from "@app/proto/antigravity";
+import { AssistantService } from "@app/services/assistant.service";
+import { GuideStep } from "@app/services/help.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { LoggerService } from "@app/services/logger.service";
 import { SettingsService } from "@app/services/settings.service";
@@ -53,6 +56,7 @@ import {
 import {
   adjustHeatLanes,
   appendHeatToRotation,
+  buildCustomRotationHelpSteps,
   buildHeatDropListIds,
   calculateMaxDriverAndStepUp,
   calculateWindowScale,
@@ -241,6 +245,7 @@ export class CustomRotationEditorComponent
   // Drag and drop connection IDs
   heatDropListIds: string[] = ["driver-pool", "step-up-pool"];
   connectedTo: string[] = ["driver-pool", "step-up-pool"];
+  private assistantService = inject(AssistantService, { optional: true });
 
   constructor(
     private dataService: DataService,
@@ -320,6 +325,12 @@ export class CustomRotationEditorComponent
   }
 
   ngOnInit() {
+    this.assistantService?.registerContext({
+      page: "custom-rotation-editor",
+      getEditorState: () => null,
+      allowedFields: [],
+      getHelpSteps: () => this.getHelpSteps(),
+    });
     this.subscriptions.push(
       this.undoManager.stateCommitted$.subscribe((event) => {
         if (
@@ -531,7 +542,12 @@ export class CustomRotationEditorComponent
   }
 
   ngOnDestroy() {
+    this.assistantService?.unregisterContext("custom-rotation-editor");
     this.subscriptions.forEach((s) => s.unsubscribe());
+  }
+
+  getHelpSteps(): GuideStep[] {
+    return buildCustomRotationHelpSteps(this.translationService);
   }
 
   loadTracks() {
