@@ -14,10 +14,6 @@ export interface RaceExportHost {
   ackModalMessage: string;
   loadRaces(): void;
   selectRace(race: any): void;
-  showConfigConflictModal: boolean;
-  configConflictExistingName: string;
-  configConflictSuggestedName: string;
-  pendingImportFile: File | null;
 }
 
 export class RaceEditorExportHelper {
@@ -71,7 +67,7 @@ export class RaceEditorExportHelper {
 
     try {
       const created = await firstValueFrom(
-        host.dataService.importRaceConfig(file),
+        host.dataService.importRaceConfig(file, "AUTO_RENAME"),
       );
       host.loadRaces();
       if (created) {
@@ -82,49 +78,7 @@ export class RaceEditorExportHelper {
       host.showAckModal = true;
       host.cdr.detectChanges();
     } catch (err: any) {
-      if (err?.status === 409 && err.error?.conflict) {
-        host.pendingImportFile = file;
-        host.configConflictExistingName = err.error.existing_name || "";
-        host.configConflictSuggestedName = err.error.suggested_name || "";
-        host.showConfigConflictModal = true;
-        host.cdr.detectChanges();
-        return;
-      }
       host.logger.error("Failed to import race configuration", err);
-      host.showError(
-        "RE_IMPORT_CONFIG_ERROR_TITLE",
-        err?.error?.message || err?.message || "RE_IMPORT_CONFIG_ERROR_MSG",
-      );
-    }
-  }
-
-  static async resolveConflict(
-    host: RaceExportHost,
-    resolution: "OVERWRITE" | "AUTO_RENAME" | "CANCEL",
-  ): Promise<void> {
-    host.showConfigConflictModal = false;
-    const file = host.pendingImportFile;
-    host.pendingImportFile = null;
-
-    if (resolution === "CANCEL" || !file) {
-      host.cdr.detectChanges();
-      return;
-    }
-
-    try {
-      const created = await firstValueFrom(
-        host.dataService.importRaceConfig(file, resolution),
-      );
-      host.loadRaces();
-      if (created) {
-        host.selectRace(created);
-      }
-      host.ackModalTitle = "RE_IMPORT_CONFIG_SUCCESS_TITLE";
-      host.ackModalMessage = "RE_IMPORT_CONFIG_SUCCESS_MSG";
-      host.showAckModal = true;
-      host.cdr.detectChanges();
-    } catch (err: any) {
-      host.logger.error("Failed to resolve import conflict", err);
       host.showError(
         "RE_IMPORT_CONFIG_ERROR_TITLE",
         err?.error?.message || err?.message || "RE_IMPORT_CONFIG_ERROR_MSG",

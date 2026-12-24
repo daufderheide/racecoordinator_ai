@@ -1,10 +1,12 @@
 # ELO-ranglijst Verkenner
 
-Met de **ELO-verkenner** bekijk, controleer, simuleer en reset je ELO-ratings **buiten een actieve race om**. Open deze via **Racevoorbereiding → Bestand → ELO-verkenner**, vanuit het venster **ELO-ranglijst**, of rechtstreeks vanuit **Seizoenseditor**, **Seizoensresultaten**, **Coureureditor** en **Race-editor**.
+Met de **ELO-verkenner** bekijk, controleer, simuleer en reset je ELO-ratings **buiten een actieve race om**. Open deze via **Racevoorbereiding → Start → ELO-verkenner**, vanuit het venster **ELO-ranglijst**, of rechtstreeks vanuit **Seizoenseditor**, **Seizoensresultaten**, **Coureureditor** en **Race-editor**.
 
 ---
 
 ## Bereik & Filters
+
+Het bereik en de filters staan in de linkerkolom, onder **Filters**. Daaronder toont de lijst **Gerangschikte coureurs** elke gerangschikte coureur en elk team; klik erop om het **Coureuroverzicht** te openen. De vier weergaven zijn tabbladen aan de rechterkant, en elke weergave toont de resultaten in kaarten die open en dicht klappen. Met de knop **«** bovenaan de linkerkolom klap je die in tot een smalle strook; **»** haalt hem terug.
 
 - **Algemeen**: Totale historische ranglijst over alle getelde races.
 - **Per Race**: Onafhankelijke ELO-reeks alleen voor verreden sessies van één raceconfiguratie.

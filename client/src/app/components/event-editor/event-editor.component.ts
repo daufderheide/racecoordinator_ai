@@ -19,6 +19,16 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import {
+  buildEditorNavOptions,
+  EditorOptionDef,
+} from "@app/components/shared/editor-section-nav/editor-nav-options";
+import { EditorSectionClickDirective } from "@app/components/shared/editor-section-nav/editor-section-click.directive";
+import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { DataService } from "@app/data.service";
@@ -34,11 +44,40 @@ import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 import {
+  firstByName,
   getNextSelectionAfterDelete,
   mapToSelectItems,
+  showEmptyEditor,
 } from "@app/utils/editor-utils";
 
 import { EventEditorHelpHelper } from "./event-editor-help.helper";
+
+const EVENT_OPTION_DEFS: EditorOptionDef[] = [
+  {
+    id: "event-description",
+    sectionId: "event-general-section",
+    labelKey: "EE_LABEL_DESCRIPTION",
+    hintKey: "EE_CARD_GENERAL",
+  },
+  {
+    id: "event-auto-advance",
+    sectionId: "event-general-section",
+    labelKey: "EE_LABEL_AUTO_ADVANCE",
+    hintKey: "EE_CARD_GENERAL",
+  },
+  {
+    id: "event-race-list",
+    sectionId: "event-races-section",
+    labelKey: "EE_LABEL_RACES",
+    hintKey: "EE_LABEL_RACES",
+  },
+  {
+    id: "btn-add-race",
+    sectionId: "event-races-section",
+    labelKey: "EE_BTN_ADD_RACE",
+    hintKey: "EE_LABEL_RACES",
+  },
+];
 
 @Component({
   standalone: true,
@@ -46,8 +85,13 @@ import { EventEditorHelpHelper } from "./event-editor-help.helper";
   templateUrl: "./event-editor.component.html",
   styleUrls: ["./event-editor.component.css"],
   imports: [
+    EditorEmptyComponent,
     AutoSelectDefaultDirective,
     EditorTitleComponent,
+    EditorPanelToggleComponent,
+    EditorSectionComponent,
+    EditorSectionNavComponent,
+    EditorSectionClickDirective,
     TranslatePipe,
     FormsModule,
     DragDropModule,
@@ -129,6 +173,51 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   private navigationService = inject(NavigationService);
   private settingsService = inject(SettingsService);
   private translationService = inject(TranslationService);
+
+  /** The left column folded into a rail. */
+  sidePanelCollapsed = false;
+  /** The section menu and which cards are open. */
+  readonly nav = new EditorCardNav({
+    groups: [
+      {
+        id: "event",
+        labelKey: "EE_GROUP_EVENT",
+        sections: [
+          { id: "event-general-section", titleKey: "EE_CARD_GENERAL" },
+          { id: "event-races-section", titleKey: "EE_LABEL_RACES" },
+        ],
+      },
+    ],
+    container: ".event-sections-wrapper",
+    storageKey: "event_editor_cards",
+    translation: this.translationService,
+    options: () =>
+      buildEditorNavOptions(EVENT_OPTION_DEFS, this.translationService),
+  });
+
+  /** One line for the General card. */
+  get generalSummary(): string {
+    const secs = Number(this.editingEvent.auto_advance_time) || 0;
+    return secs > 0
+      ? this.translationService.translate("EE_SUMMARY_AUTO_ADVANCE", {
+          seconds: secs,
+        })
+      : this.translationService.translate("EE_SUMMARY_NO_AUTO_ADVANCE");
+  }
+
+  /** One line for the Race Sequence card: how many races, and their names. */
+  get racesSummary(): string {
+    const names = this.editingEvent.races.map((r) =>
+      this.getRaceName(this.getItemRaceId(r)),
+    );
+    if (names.length === 0) {
+      return this.translationService.translate("EE_SUMMARY_NO_RACES");
+    }
+    return this.translationService.translate("EE_SUMMARY_RACES", {
+      count: names.length,
+      names: names.join(", "),
+    });
+  }
 
   constructor() {
     this.undoManager = new UndoManager<Event>(
@@ -353,41 +442,30 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
         if (eventId === "new") {
           this.startNewEvent();
-        } else if (eventId) {
-          const found = this.existingEvents.find(
-            (e) => e.entity_id === eventId,
-          );
-          if (found) {
-            this.selectEvent(found);
-            this.isEditMode = false;
-          } else if (this.existingEvents.length > 0) {
-            this.selectEvent(this.existingEvents[0]);
-            this.isEditMode = false;
-          } else {
-            this.startNewEvent();
-          }
         } else {
-          const lastEdited = this.navigationService.getLastEditedId("event");
-          const found = lastEdited
-            ? this.existingEvents.find((e) => e.entity_id === lastEdited)
-            : undefined;
+          // The asked-for one, else the last edited, else the first.
+          const wanted =
+            eventId || this.navigationService.getLastEditedId("event");
+          const found =
+            this.existingEvents.find((e) => e.entity_id === wanted) ??
+            firstByName(this.existingEvents);
           if (found) {
             this.selectEvent(found);
             this.isEditMode = false;
-          } else if (this.existingEvents.length > 0) {
-            this.selectEvent(this.existingEvents[0]);
-            this.isEditMode = false;
           } else {
-            this.startNewEvent();
+            this.showEmpty();
           }
         }
 
         const isNew =
           this.route.snapshot.queryParamMap?.get?.("isNew") === "true" ||
           this.route.snapshot.queryParams?.["isNew"] === "true";
+        const isEdit =
+          this.route.snapshot.queryParamMap?.get?.("edit") === "true" ||
+          this.route.snapshot.queryParams?.["edit"] === "true";
         if (
           this.isPreservingEditModeOnNavigation ||
-          (isNew && this.editingEvent)
+          ((isNew || isEdit) && this.editingEvent)
         ) {
           this.isPreservingEditModeOnNavigation = false;
           this.isEditMode = true;
@@ -546,6 +624,14 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     }
   }
 
+  get isEmpty(): boolean {
+    return (
+      !this.isLoading && !this.isSaving && this.existingEvents.length === 0
+    );
+  }
+
+  readonly showEmpty = () => showEmptyEditor(this, "selectedEventId");
+
   startNewEvent(): void {
     this.isSaving = true;
     const defaultName =
@@ -665,7 +751,7 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
               replaceUrl: true,
             });
           } else {
-            this.startNewEvent();
+            this.showEmpty();
           }
           this.cdr.detectChanges();
         },
@@ -837,6 +923,23 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     return race ? race.name : raceId;
   }
 
+  /** One line under "Who races" that says who goes into this race. */
+  whoRacesHint(item: EventRaceItem, idx: number): string {
+    const count = this.getItemMaxDrivers(item);
+    const prev = idx; // the race before is #idx (1-based)
+    if (idx === 0) {
+      return count > 0
+        ? this.translationService.translate("EE_WHO_HINT_TOP_FIRST", { count })
+        : this.translationService.translate("EE_WHO_HINT_ALL_FIRST");
+    }
+    return count > 0
+      ? this.translationService.translate("EE_WHO_HINT_TOP_NEXT", {
+          count,
+          prev,
+        })
+      : this.translationService.translate("EE_WHO_HINT_ALL_NEXT", { prev });
+  }
+
   toggleUnlimited(item: EventRaceItem): void {
     const current = this.getItemMaxDrivers(item);
     const newVal = current === 0 ? 4 : 0;
@@ -844,6 +947,9 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   }
 
   getHelpSteps(): GuideStep[] {
-    return EventEditorHelpHelper.getHelpSteps(this.translationService);
+    return EventEditorHelpHelper.getHelpSteps(
+      this.translationService,
+      this.nav,
+    );
   }
 }

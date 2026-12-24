@@ -633,8 +633,7 @@ export class RacedayActionsMenuHelper {
     } else if (action === "SAVE") {
       host.saveRace();
     } else if (action === "RACE_HISTORY") {
-      host.showRaceHistoryDialog = true;
-      host.cdr?.markForCheck();
+      host.router.navigate(["/race-history"]);
     } else if (action === "RACE_AGAIN") {
       if (host.isRaceAgainDisabled) return;
       host.showRaceAgainConfirmation = true;

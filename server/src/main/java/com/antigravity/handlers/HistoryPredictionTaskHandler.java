@@ -144,6 +144,7 @@ public class HistoryPredictionTaskHandler {
         Role.DIRECTOR);
     app.get("/api/predictions/races/{id}", this::getRacePredictionRecord, Role.VIEWER);
     app.get("/api/predictions/evaluations/{id}", this::getPredictionEvaluationRecord, Role.VIEWER);
+    app.post("/api/predictions/preview", this::previewPreRacePredictions, Role.VIEWER);
   }
 
   public void getRaceHistoryList(Context ctx) {
@@ -1921,6 +1922,68 @@ public class HistoryPredictionTaskHandler {
     } catch (Exception e) {
       logger.error("Error fetching prediction evaluation record", e);
       ctx.status(500).result("Error fetching prediction evaluation record: " + e.getMessage());
+    }
+  }
+
+  /**
+   * Computes a transient pre-race prediction snapshot for a race and lineup from Raceday Setup
+   * without starting a race or persisting a prediction record.
+   */
+  public void previewPreRacePredictions(Context ctx) {
+    try {
+      String body = ctx.body();
+      if (body == null || body.trim().isEmpty()) {
+        ctx.status(400).result("Preview payload is required");
+        return;
+      }
+      JsonNode root = new ObjectMapper().readTree(body);
+      String raceId = root.path("raceId").asText(root.path("race_id").asText("")).trim();
+      String eventId = root.path("eventId").asText(root.path("event_id").asText("")).trim();
+      boolean isDemo = root.path("isDemo").asBoolean(root.path("is_demo").asBoolean(false));
+      List<String> driverIds = RacePredictionService.extractPreviewDriverIds(root);
+
+      DatabaseContext reqCtx = (DatabaseContext) ctx.attribute(DatabaseContext.class.getName());
+      DatabaseContext dbContext = reqCtx != null ? reqCtx : databaseContext;
+      DatabaseService dbService = DatabaseService.getInstance();
+
+      if (raceId.isEmpty() && !eventId.isEmpty()) {
+        com.antigravity.models.Event event = // fqn-collision
+            dbService.getEvent(dbContext, eventId);
+        if (event != null && event.getRaces() != null && !event.getRaces().isEmpty()) {
+          raceId = event.getRaces().get(0).getRaceId();
+        }
+      }
+      if (raceId.isEmpty()) {
+        ctx.status(400).result("raceId is required");
+        return;
+      }
+      if (driverIds.isEmpty()) {
+        ctx.json(
+            new RacePredictionRecord.PredictionSnapshot(
+                0, 0, new HashMap<>(), new HashMap<>(), new ArrayList<>(), new ArrayList<>()));
+        return;
+      }
+
+      com.antigravity.models.Race raceModel = dbService.getRace(dbContext, raceId); // fqn-collision
+      if (raceModel == null) {
+        ctx.status(404).result("Race not found: " + raceId);
+        return;
+      }
+      com.antigravity.models.Track track = // fqn-collision
+          dbService.getTrack(dbContext, raceModel.getTrackEntityId());
+      if (track == null) {
+        ctx.status(404).result("Track not found for race: " + raceId);
+        return;
+      }
+
+      ctx.json(
+          RacePredictionService.getInstance()
+              .previewForLineup(dbContext, raceModel, track, driverIds, isDemo));
+    } catch (IllegalArgumentException e) {
+      ctx.status(400).result(e.getMessage() != null ? e.getMessage() : "Invalid race setup");
+    } catch (Exception e) {
+      logger.error("Error previewing pre-race predictions", e);
+      ctx.status(500).result("Error previewing pre-race predictions: " + e.getMessage());
     }
   }
 }

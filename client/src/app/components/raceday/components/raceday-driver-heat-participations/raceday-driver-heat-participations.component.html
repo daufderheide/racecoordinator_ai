@@ -17,6 +17,7 @@
           [isGroupRace]="activeRace?.group_options?.enabled ?? false"
           [groupNames]="activeRace?.group_options?.names ?? []"
           [techFlags]="techFlags"
+          variant="card"
           (toggle)="toggleHeat(dh.heat.objectId)"
           (openTrajectory)="openHeatTrajectory($event)"
         ></app-heat-driver-expander>

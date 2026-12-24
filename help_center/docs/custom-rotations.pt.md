@@ -88,11 +88,24 @@ Suponha um ativo de conjunto de rotações personalizadas com três rotações d
 Para criar um novo ativo de conjunto de rotações personalizadas:
 
 1. Abra o **Gestor de Ativos** a partir do menu principal ou do ecrã de configuração.
-2. No painel esquerdo, clique no botão **Novo Conjunto de Rotações Personalizadas** (ou filtre por **Conjuntos de Rotações Personalizadas** e selecione um cartão existente para editar).
-3. O **Editor de Rotações** é aberto:
-   - Ao criar um novo ativo, o editor apresenta inicialmente um cartão de estado vazio com orientações e uma hiperligação **Saiba mais sobre conjuntos de rotações personalizadas** para esta documentação.
-   - Introduza um **Nome do Ativo** exclusivo no painel de configuração.
-   - Selecione a sua **Pista** de destino. A escolha da pista define automaticamente o número de pistas para todas as rotações do conjunto.
+2. Na coluna da esquerda, clique no botão **Novo conjunto de rotações personalizadas** (ou escolha **Conjuntos de rotações personalizadas** na lista **Biblioteca** e selecione um cartão existente para editar).
+3. O **Editor de rotação** é aberto:
+   - Um conjunto novo começa vazio, com uma breve mensagem de ajuda e uma hiperligação **Saiba mais sobre conjuntos de rotações personalizadas** para esta página.
+   - Introduza um **Nome do conjunto** exclusivo no topo da coluna da esquerda.
+   - Escolha logo abaixo a sua **Pista**. A pista define o número de pistas de todas as rotações do conjunto.
+4. Clique em **+ Rotação** para adicionar a primeira rotação (ver [Adição de Rotações ao Conjunto](#adding-rotations)).
+
+### Orientação {: #section-menu }
+
+O Editor de rotação tem três colunas:
+
+- **Esquerda:** o **Nome do conjunto**, a **Pista**, a lista **Conjuntos de rotações salvos** e a paleta **Pilotos** da rotação aberta.
+- **Centro:** um separador por rotação, a barra da rotação aberta e a sua **grelha de baterias**.
+- **Direita:** verificações em tempo real da rotação aberta: **Equilíbrio das pistas**, **Descanso entre baterias** e **Tamanhos de grelha**.
+
+A lista **Conjuntos de rotações salvos** mostra todos os seus conjuntos. Clique num conjunto para o abrir; se tiver alterações por guardar, é-lhe perguntado primeiro. Com mais de seis conjuntos aparece uma caixa de filtro, e a lista pode ser recolhida numa só linha.
+
+O botão **«** no topo da coluna da esquerda recolhe-a numa barra estreita para dar mais espaço à grelha; **»** volta a mostrá-la.
 
 ---
 
@@ -100,46 +113,67 @@ Para criar um novo ativo de conjunto de rotações personalizadas:
 
 ### Adição de Rotações ao Conjunto {: #adding-rotations }
 
-1. Clique no botão **Adicionar Rotação** (`+`) na barra de ferramentas superior para criar o seu primeiro cartão de rotação.
-2. Defina o campo **Número de Pilotos** no cabeçalho do cartão. Este valor estabelece a capacidade máxima de pilotos para essa rotação específica.
-3. Opcionalmente, introduza uma **Descrição** (rótulo) no cabeçalho para identificar a rotação (por exemplo, `EURO D18 G3-666 X>1`, `Formato Sprint` ou `Exibição`). Ao criar uma nova rotação, este campo começa em branco; ao importar um ficheiro, assume automaticamente o nome do ficheiro importado por defeito.
-4. O cartão é preenchido automaticamente com uma bateria inicial contendo as pistas do seu circuito.
+Cada rotação tem o seu próprio separador por cima da grelha, com o nome do seu número de pilotos (por exemplo **6 pilotos**). Clique num separador para abrir essa rotação.
+
+1. Clique em **+ Rotação** depois do último separador (ou em `+` na barra de título). A nova rotação recebe o menor número de pilotos, a partir do número de pistas, que ainda não exista no conjunto, e uma bateria vazia.
+2. Defina **Pilotos** na barra por baixo dos separadores. É a capacidade máxima de pilotos da rotação; a paleta **Pilotos** acompanha este valor.
+3. Opcionalmente, introduza uma **Descrição** para identificar a rotação (por ex., `EURO D18 G3-666 X>1`, `Formato Sprint` ou `Exibição`). Uma rotação nova começa em branco; uma rotação importada recebe o nome do ficheiro.
+4. Clique em **Preencher como round robin** para substituir as baterias por um round robin: uma bateria por piloto, e cada piloto avança uma pista em cada bateria. Com pelo menos tantos pilotos como pistas, cada piloto corre uma vez em cada pista.
+
+A barra mostra também o número de baterias e tem os botões **+ Bateria**, **Exportar**, **Igualdade de raias** e **Eliminar rotação**.
 
 ### Adição e Reordenação de Baterias {: #adding-heats }
 
-- **Adicionar Bateria:** Clique no ícone `+` no cabeçalho da rotação para acrescentar baterias adicionais.
-- **Número Original da Bateria:** O subtítulo de cada bateria apresenta um distintivo de **Bateria original** com o seu número sequencial inicial (`Bateria original: 1`, `Bateria original: 2`). Quando as baterias são reordenadas ou movidas por arrastamento, este distintivo permanece fixo para rastrear a posição original, enquanto novas baterias exibem `--`.
-- **Reordenar Baterias:** Arraste e solte os cartões de bateria na grelha para alterar a sequência de corrida.
-- **Eliminar Bateria:** Clique no ícone de caixote do lixo de uma bateria para a remover.
+A **grelha de baterias** tem uma linha por bateria e uma coluna por pista na cor da pista. Quando algum piloto não corre uma bateria, é mostrado numa linha **Descansa** diretamente por baixo das pistas dessa bateria e pode ser clicado para destacar ou arrastado para qualquer pista.
+
+- **Adicionar bateria:** clique em **+ Bateria** na barra da rotação.
+- **Etiqueta da bateria:** cada linha mostra **Bateria k**, o seu grupo (e o seu degrau, se a rotação usar degraus) e `#n`, o número original da bateria. O `#n` acompanha a bateria quando a move; as baterias novas mostram `#--`.
+- **Reordenar baterias:** arraste uma linha pela pega (`drag_indicator`) à direita.
+- **Eliminar bateria:** clique no caixote do lixo no fim da linha.
 
 ### Atribuição de Pilotos às Pistas {: #assigning-drivers }
 
-- **Conjunto de Pilotos Virtuais:** O painel esquerdo disponibiliza uma reserva de pilotos virtuais (`Piloto 1`, `Piloto 2`, etc.). Pode ajustar o número de pilotos para gerar todas as cabeças de série necessárias.
-- **Grupo de Pilotos de Avanço:** Situado logo abaixo da reserva de pilotos virtuais; disponibiliza fichas dinâmicas de avanço para corridas Step Up (consulte [Corridas Step Up e Degraus de Progressão](#step-up-races) abaixo).
-- **Destaque de Piloto:** Clique no nome de qualquer piloto no conjunto de pilotos, grupo de avanço ou numa pista da bateria para alternar o destaque visual. Os pilotos destacados recebem cores distintas de uma paleta animada, pontos de destaque e pontos indicadores (pips) nos cabeçalhos das baterias participantes. Baterias não participantes e pilotos não destacados são atenuados para verificar rapidamente os descansos e o espaçamento dos turnos. Podem ser destacados múltiplos pilotos simultaneamente; clicar novamente ou selecionar **Limpar destaques** repõe o estilo normal.
-- **Arrastar e Largar:** Arraste as fichas de pilotos do conjunto diretamente para os lugares de pista de qualquer bateria.
-- **Troca de Pista:** Arraste a ficha de um piloto de uma pista para outra para trocar as suas posições.
-- **Esvaziar Pista:** Faça duplo clique num piloto colocado numa pista para o remover imediatamente e deixar o lugar desocupado. Também pode arrastar o piloto para fora da pista para deixá-la vazia.
+A paleta **Pilotos** na coluna da esquerda tem uma ficha para cada piloto da rotação aberta (1 a N). O pequeno **×k** numa ficha é o número de baterias que esse piloto corre. Por baixo das fichas, a linha **Avanço** contém as fichas de avanço (ver [Grupo de Pilotos de Avanço](#step-up-driver-pool)).
+
+- **Arrastar e largar:** arraste uma ficha para uma pista.
+- **Teclado:** clique numa pista e escreva 1–9 para colocar esse piloto, ou `s` e depois um número para um piloto de avanço. Depois de um número, a seleção passa para a pista seguinte. Delete ou Backspace esvazia a pista, as setas movem a seleção e Esc anula-a. Números acima do número de pilotos da rotação são ignorados.
+- **Trocar:** se escrever ou largar um piloto que já está nessa bateria, os dois trocam de pista. Arraste um piloto de uma pista para outra para os trocar, também entre baterias.
+- **Esvaziar pista:** faça duplo clique numa pista para a esvaziar.
+- **Destacar pilotos:** clique numa ficha (ou num nome de piloto nas verificações à direita) para destacar esse piloto em todas as baterias. As baterias sem esse piloto ficam esbatidas, e as baterias com um piloto destacado mostram um ponto colorido. Pode destacar vários pilotos, cada um com a sua cor; clique de novo num piloto para retirar o destaque.
 
 ### Atribuição de Grupos {: #group-assignments }
 
-Cada cartão de bateria inclui um campo para o **Grupo**:
+Cada linha de bateria tem, ao lado da pega, uma caixa numérica para o **Grupo**:
 
-- Atribua baterias a diferentes números de grupo (por ex., Grupo 1, Grupo 2) quando organizar corridas por etapas ou grupos.
+- Atribua baterias a diferentes números de grupo (por ex., Grupo 1, Grupo 2) quando organizar corridas por grupos.
 - Os pilotos de grupos diferentes correm independentemente, e as classificações podem ser separadas por grupo na configuração da corrida.
+- Se a rotação usar grupos ou degraus, uma barra de filtro por cima da grelha permite mostrar um grupo ou degrau de cada vez.
 
 ### Validação da Igualdade de Pistas {: #lane-equality-validation }
 
-A equidade é fundamental no slot car racing. O Race Coordinator AI valida continuamente a distribuição de pistas em cada rotação:
+A equidade é fundamental no slot car racing. O Race Coordinator AI verifica a distribuição de pistas de cada rotação enquanto a edita:
 
-- **Selo de Verificação (Verde):** Indica que cada piloto corre o mesmo número de vezes em cada pista ao longo da rotação.
-- **Selo de Aviso (Laranja):** Indica que as atribuições de pistas estão desequilibradas (por exemplo, o Piloto 1 corre duas vezes na Pista 1, mas nunca na Pista 4).
-- **Relatório de Igualdade:** Clique no selo de igualdade para abrir o **Relatório Detalhado de Igualdade de Pistas**, que apresenta uma matriz com o número exato de presenças de cada piloto em cada pista.
+- **Ícone do separador:** cada separador de rotação mostra um visto verde quando todos os pilotos correm cada pista o mesmo número de vezes, e um aviso laranja caso contrário.
+- **Equilíbrio das pistas:** o painel no canto superior direito mostra quantas vezes cada piloto corre em cada pista. Verde é uma parte igual, laranja é pouco (muitas vezes 0), vermelho é demasiado (2 ou mais). Por cima da tabela indica-se se todos os pilotos correm cada pista por igual, ou quantos não.
+- **Relatório de igualdade:** clique em **Igualdade de raias** na barra da rotação para abrir o **Relatório de igualdade de raias**, que indica pista a pista quais os pilotos que a correm mais ou menos vezes do que os outros.
+
+### Descanso entre baterias {: #rest-between-heats }
+
+O painel **Descanso entre baterias** tem uma faixa por piloto com um bloco por bateria; os blocos preenchidos são as baterias que esse piloto corre. Os espaços mostram quanto tempo um piloto espera, e ao passar o rato por uma faixa vê a espera mais longa. Assim deteta pilotos que correm baterias seguidas ou esperam demasiado.
+
+### Tamanhos de grelha {: #field-sizes }
+
+O painel **Tamanhos de grelha** mostra, para cada número de pilotos, que rotação do conjunto uma corrida usaria:
+
+- **exata:** o conjunto tem uma rotação para exatamente esse número de pilotos.
+- **k vazia(s):** é usada a rotação maior mais próxima, e os seus k lugares de piloto a mais correm como pistas vazias.
+- **k não correm:** só existem rotações menores; é usada a mais próxima e k pilotos não correm.
+
+É a mesma regra do [Algoritmo de Seleção de Rotação](#rotation-selection-algorithm). As linhas que usam a rotação aberta aparecem destacadas.
 
 ### Ordenação e Organização de Rotações {: #sorting-rotations }
 
-- **Ordenar Rotações:** Clique no botão **Ordenar Rotações** (`swap_vert`) na barra de ferramentas superior para organizar automaticamente todos os cartões de rotação por ordem crescente de acordo com a sua capacidade máxima de pilotos.
-- **Expandir / Recolher Tudo:** Ao abrir um conjunto de rotações existente, todos os cartões de rotação começam recolhidos para facilitar a visualização do conteúdo do conjunto. Clique no cabeçalho de uma rotação para alterná-la individualmente ou clique no botão **Expandir / Recolher Tudo** (`unfold_more` / `unfold_less`, atalho `X`) na barra de ferramentas para abrir ou fechar todas as rotações de uma só vez.
+- **Ordenar rotações:** clique no botão **Ordenar rotações por número de pilotos** (`swap_vert`) na barra de título para ordenar os separadores de rotação por número crescente de pilotos (por ex., 4 pilotos, depois 5, depois 6).
 
 ---
 
@@ -149,19 +183,19 @@ O Race Coordinator AI suporta integralmente as **corridas Step Up** (também den
 
 ### Grupo de Pilotos de Avanço {: #step-up-driver-pool }
 
-A barra lateral esquerda inclui uma reserva dedicada ao **Avanço** situada logo abaixo da lista de pilotos virtuais:
+A paleta **Pilotos** tem, por baixo das fichas dos pilotos, uma linha **Avanço**:
 
-- **Configuração do Número de Avanços:** Introduza o número de vagas de avanço pretendido no campo **Número de pilotos**. Por predefinição, este valor inicializa-se com o número de pistas menos uma ($\text{numLanes} - 1$), mas pode ser ajustado livremente entre 1 e 99.
-- **Fichas de Avanço:** Os pilotos virtuais de avanço são identificados por um ícone de seta para cima (`arrow_upward`) e designações numeradas (`Avanço 1`, `Avanço 2`, etc.).
-- **Atribuição às Pistas:** Arraste e solte fichas de avanço nos lugares de pista de baterias correspondentes ao Degrau 2 ou superior. Durante a corrida, estas vagas provisórias serão preenchidas automaticamente pelos pilotos qualificados no degrau anterior.
+- **Número de pilotos de avanço:** a caixa numérica da linha **Avanço** define quantas fichas de avanço existem. Toma por predefinição o número de avanço mais alto presente no conjunto de rotações, ou `2` caso não exista nenhum, e pode ir de 1 a 99.
+- **Fichas de avanço:** os pilotos de avanço mostram uma seta para cima (`arrow_upward`) e um número (`Avanço 1`, `Avanço 2`, etc.).
+- **Atribuição às pistas:** arraste uma ficha de avanço para uma pista do Degrau 2 ou superior, ou clique na pista e escreva `s` e depois o número. Durante a corrida, estes lugares são ocupados pelos pilotos que avançam do degrau anterior.
 
 ### Limites de Avanço e Degraus {: #step-up-boundaries }
 
 A transição entre degraus é coordenada através de **Limites de Avanço**:
 
-- **Ativação de Limites:** O cabeçalho de cada cartão de bateria dispõe de um botão **Limite de avanço**. Clique neste botão para assinalar a bateria como a manga decisiva de encerramento desse degrau.
-- **Destaque Visual:** As baterias limite são destacadas com um selo ativo e um contorno realçado para identificar com clareza os pontos de corte da prova.
-- **Cálculo Automático dos Degraus:** Ao marcar uma bateria como limite, todas as baterias subsequentes desse grupo avançam automaticamente para o degrau seguinte da escada (por ex., baterias do Degrau 1 passam ao **Degrau 2**, depois **Degrau 3**, etc.). O degrau atual é apresentado no selo do título da bateria (`- Degrau N`).
+- **Terminar um degrau:** passe o rato entre duas baterias e clique em **+ terminar o degrau aqui**. Aparece uma linha roxa, por exemplo *"O degrau 1 termina aqui · os melhores sobem para o degrau 2"*. A bateria por cima é a última desse degrau.
+- **Remover um limite:** clique em **Remover** na linha roxa.
+- **Cálculo automático de degraus:** cada bateria a seguir a um limite nesse grupo passa para o degrau seguinte (Degrau 1, depois **Degrau 2**, **Degrau 3**, etc.). O degrau aparece na etiqueta de cada bateria (`Degrau N`), e a barra de filtro permite mostrar um degrau de cada vez.
 - **Avanço Dinâmico no Dia da Corrida:** Assim que a bateria limite se conclui durante a prova, o motor calcula a classificação acumulada do degrau e promove de imediato os pilotos mais bem classificados para os lugares `Avanço 1`, `Avanço 2`, etc. do degrau seguinte.
 
 ### Avanços Variáveis por Degrau {: #variable-step-ups }
@@ -189,7 +223,7 @@ O editor assegura regras estritas para garantir o rigor desportivo:
 Pode partilhar rotações entre computadores ou arquivá-las:
 
 - **Exportar Ativo Completo:** Clique no botão **Exportar** na barra de ferramentas superior para descarregar todo o ativo de conjunto de rotações personalizadas em formato `.json`.
-- **Exportar Rotação Individual:** Clique no ícone de exportação (`upload`) no cartão de uma rotação para exportar unicamente essa configuração.
+- **Exportar Rotação Individual:** clique em **Exportar** na barra da rotação para exportar apenas a rotação aberta.
 - **Importar Rotações:** Clique em **Importar** para carregar ficheiros `.json` ou ficheiros legados do Race Coordinator (`.txt` em formato RC1) no seu ativo. A descrição da rotação assume automaticamente o nome do ficheiro importado como padrão.
 
 ---

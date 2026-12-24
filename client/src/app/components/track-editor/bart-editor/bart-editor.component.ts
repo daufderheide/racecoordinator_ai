@@ -16,6 +16,7 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import { DataService } from "@app/data.service";
 import { BartConfig } from "@app/models/bart_config";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -29,6 +30,7 @@ import { LoggerService } from "@app/services/logger.service";
   styleUrls: ["./bart-editor.component.css"],
   standalone: true,
   imports: [
+    HwArtComponent,
     CommonModule,
     FormsModule,
     TranslatePipe,
@@ -41,6 +43,8 @@ export class BartEditorComponent implements OnInit, OnDestroy, OnChanges {
   lanes = input.required<number>();
   interfaceIndex = input.required<number>();
   isEditMode = input<boolean>(true);
+  /** Shown inside a card on the Track Editor: the card supplies the title bar and remove button. */
+  embedded = input<boolean>(false);
 
   change = output<void>();
   remove = output<void>();

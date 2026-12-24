@@ -127,7 +127,9 @@ export class RaceEditorHeatHelper {
     if (!editingRace.group_options.names) {
       editingRace.group_options.names = [];
     }
-    editingRace.group_options.names[index] = value;
+    const nextNames = [...editingRace.group_options.names];
+    nextNames[index] = value;
+    editingRace.group_options.names = nextNames;
     captureState();
   }
 
@@ -309,6 +311,10 @@ export class RaceEditorHeatHelper {
       groupOptions: host.editingRace.group_options,
     });
 
+    const isOpenPractice =
+      !!host.editingRace.practice &&
+      host.editingRace.heat_scoring?.finish_method === "Timed" &&
+      Number(host.editingRace.heat_scoring?.finish_value) <= 0;
     state.subscription = host.dataService
       .previewHeats(
         host.editingRace.track_entity_id,
@@ -322,6 +328,9 @@ export class RaceEditorHeatHelper {
         host.editingRace.reverse_heats,
         host.editingRace.group_options,
         host.editingRace.step_up || 0,
+        !!host.editingRace.practice,
+        isOpenPractice,
+        !!host.editingRace.infinite_times_through,
       )
       .subscribe({
         next: (response) => {

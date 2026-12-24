@@ -135,6 +135,24 @@ describe("ArduinoEditorComponent", () => {
     expect(component).toBeTruthy();
   });
 
+  it("gives its folding parts ids for the Track Editor menu", () => {
+    component.ensureSectionsExpanded();
+    fixture.detectChanges();
+    for (const id of [
+      "arduino-main-section-0",
+      "arduino-wiring-section-0",
+      "arduino-pin-layout-0",
+      "arduino-digital-0",
+      "arduino-analog-0",
+      "arduino-voltage-section-0",
+      "arduino-led-section-0",
+    ]) {
+      expect(fixture.nativeElement.querySelector(`#${id}`))
+        .withContext(id)
+        .not.toBeNull();
+    }
+  });
+
   it("should initialize with config", () => {
     expect(component.config()!.name).toBe("Test Arduino");
     expect(component.lanes().length).toBe(2);
@@ -1529,6 +1547,7 @@ describe("ArduinoEditorComponent", () => {
       component.sectionsExpanded = {
         arduino: false,
         main: false,
+        wiring: false,
         digital: false,
         analog: false,
         voltage: false,
@@ -1537,10 +1556,67 @@ describe("ArduinoEditorComponent", () => {
       component.ensureSectionsExpanded();
       expect(component.sectionsExpanded.arduino).toBeTrue();
       expect(component.sectionsExpanded.main).toBeTrue();
+      expect(component.sectionsExpanded.wiring).toBeTrue();
       expect(component.sectionsExpanded.digital).toBeTrue();
       expect(component.sectionsExpanded.analog).toBeTrue();
       expect(component.sectionsExpanded.voltage).toBeTrue();
       expect(component.sectionsExpanded.leds).toBeTrue();
+    });
+
+    it("reveals a folded wiring group found by the search", () => {
+      fixture.detectChanges();
+      const wiring = (component as any).wiringView;
+      expect(wiring).toBeTruthy();
+      const unfold = spyOn(wiring, "unfold").and.callThrough();
+      component.revealOption("arduino-wiring-pit-0");
+      expect(unfold).toHaveBeenCalledWith("pit");
+      expect(component.sectionsExpanded.main).toBeTrue();
+      expect(component.showAllPins).toBeFalse();
+    });
+
+    it("opens the Pin Layout expander when the search or outline finds it", () => {
+      component.revealOption("arduino-pin-layout-0");
+      expect(component.sectionsExpanded.pins).toBeTrue();
+      expect(component.showAllPins).toBeTrue();
+
+      component.sectionsExpanded.pins = false;
+      component.revealOption("arduino-digital-0");
+      expect(component.sectionsExpanded.pins).toBeTrue();
+      expect(component.sectionsExpanded.digital).toBeTrue();
+    });
+
+    it("toggles the Wiring expander and keeps the wiring component mounted when collapsed", () => {
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const body = el.querySelector(
+        "#arduino-wiring-section-0 > .section-content",
+      ) as HTMLElement;
+      expect(component.sectionsExpanded.wiring).toBeTrue();
+      expect(body.hidden).toBeFalse();
+
+      const header = el.querySelector(
+        "#arduino-wiring-section-0 > .section-header",
+      ) as HTMLElement;
+      header.click();
+      fixture.detectChanges();
+      expect(component.sectionsExpanded.wiring).toBeFalse();
+      expect(body.hidden).toBeTrue();
+      expect((component as any).wiringView).toBeTruthy();
+
+      component.revealOption("arduino-wiring-section-0");
+      fixture.detectChanges();
+      expect(component.sectionsExpanded.wiring).toBeTrue();
+      expect(body.hidden).toBeFalse();
+    });
+
+    it("shows hints while no pin is set for voltage dividers or LED strings", () => {
+      const config = component.config()!;
+      config.ledStrings = [];
+      config.analogIds = config.analogIds.map(() => 0);
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector("#arduino-voltage-empty-0")).not.toBeNull();
+      expect(el.querySelector("#arduino-led-empty-0")).not.toBeNull();
     });
 
     it("should disable RGB LED option with tooltip when legacy sketch without RGB support is connected", () => {

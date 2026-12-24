@@ -58,6 +58,52 @@ describe("RacedayActiveLayoutHelper", () => {
     return host;
   }
 
+  describe("lane colours", () => {
+    const lanes = [
+      { background_color: "#ff0000", foreground_color: "#ffffff" },
+      { background_color: "#0000ff", foreground_color: "#ffff00" },
+    ];
+
+    it("previews lane 1's colours in the layout editor", () => {
+      const host = createHost({
+        isUIEditorMode: () => true,
+        activeLane: undefined,
+        track: { lanes },
+      });
+      expect(RacedayActiveLayoutHelper.getActiveLaneBackgroundColor(host)).toBe(
+        "#ff0000",
+      );
+      expect(RacedayActiveLayoutHelper.getActiveLaneForegroundColor(host)).toBe(
+        "#ffffff",
+      );
+    });
+
+    it("uses the driver station's own lane outside the editor", () => {
+      const host = createHost({ activeLane: lanes[1], track: { lanes } });
+      expect(RacedayActiveLayoutHelper.getActiveLaneBackgroundColor(host)).toBe(
+        "#0000ff",
+      );
+      expect(RacedayActiveLayoutHelper.getActiveLaneForegroundColor(host)).toBe(
+        "#ffff00",
+      );
+    });
+
+    it("falls back to white and black without a lane", () => {
+      const host = createHost({ activeLane: undefined, track: { lanes: [] } });
+      expect(RacedayActiveLayoutHelper.getColourLane(host)).toBeUndefined();
+      expect(RacedayActiveLayoutHelper.getActiveLaneBackgroundColor(host)).toBe(
+        "#ffffff",
+      );
+      expect(RacedayActiveLayoutHelper.getActiveLaneForegroundColor(host)).toBe(
+        "#000000",
+      );
+      host.isUIEditorMode = () => true;
+      expect(RacedayActiveLayoutHelper.getActiveLaneBackgroundColor(host)).toBe(
+        "#ffffff",
+      );
+    });
+  });
+
   it("invalidates memoized fallback layout when CustomUiService finishes loading CustomUI", () => {
     let loadedUi: CustomUI | undefined = undefined;
     const host = createHost({
@@ -262,6 +308,34 @@ describe("RacedayActiveLayoutHelper", () => {
     const explicitLayout =
       RacedayActiveLayoutHelper.getCurrentRacedayLayout(host);
     expect(explicitLayout?.widgets?.[0]?.id).toBe("explicit-w");
+  });
+
+  it("merges race and layout driver audio overrides with layout winning per key", () => {
+    const host = createHost({
+      race: {
+        layout_id: "default_ui_layout_rc_ai",
+        driver_audio_overrides: {
+          lapAudio: { type: "tts", url: "", text: "Race lap" },
+          bestLapAudio: { type: "preset", url: "race_best.wav", text: "" },
+        },
+      },
+      customUiService: {
+        getCustomUI: () => ({
+          entity_id: "default_ui_layout_rc_ai",
+          name: "Default",
+          is_default: true,
+          driver_audio_overrides: {
+            bestLapAudio: { type: "tts", url: "", text: "Layout best" },
+          },
+        }),
+      },
+    });
+
+    const merged = RacedayActiveLayoutHelper.resolveDriverAudioOverrides(host);
+    expect(merged).toEqual({
+      lapAudio: { type: "tts", url: "", text: "Race lap" },
+      bestLapAudio: { type: "tts", url: "", text: "Layout best" },
+    });
   });
 
   it("does not fall back to racedayLayout while CustomUiService is still initializing for a windowRole or layoutId", () => {

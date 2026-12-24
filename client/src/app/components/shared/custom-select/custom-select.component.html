@@ -79,7 +79,23 @@
       [class.align-right]="openRightAligned"
       [style.max-height]="calculatedMaxHeight"
     >
-      @for (option of customOptions; track option.value() ?? $index) {
+      @if (searchable()) {
+        <div class="custom-select-search" (click)="$event.stopPropagation()">
+          <span class="material-icons" aria-hidden="true">search</span>
+          <input
+            type="search"
+            [value]="searchQuery"
+            (input)="onSearchInput($any($event.target).value)"
+            (keydown.enter)="onSearchEnter($event)"
+            [placeholder]="searchPlaceholder()"
+            [attr.aria-label]="searchPlaceholder() || null"
+            autocomplete="off"
+            data-lpignore="true"
+            data-form-type="other"
+          />
+        </div>
+      }
+      @for (option of visibleOptions; track option.value() ?? $index) {
         <div
           class="custom-select-option"
           [attr.data-value]="option.value()"
@@ -107,6 +123,10 @@
         </div>
         @if (option.hasSeparator) {
           <div class="custom-select-separator" role="separator"></div>
+        }
+      } @empty {
+        @if (searchable() && searchQuery) {
+          <div class="custom-select-no-match">{{ searchNoMatch() }}</div>
         }
       }
     </div>

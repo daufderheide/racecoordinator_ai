@@ -28,6 +28,9 @@ async function waitForBoardImage(root: any) {
 
 test.describe("Phidget Editor Component Visuals", () => {
   test.beforeEach(async ({ page }) => {
+    // The interface cards are taller than a laptop screen; a tall viewport
+    // keeps the whole card on screen so the element screenshots are complete.
+    await page.setViewportSize({ width: 1280, height: 2400 });
     await TestSetupHelper.setupStandardMocks(page);
     await TestSetupHelper.disableAnimations(page);
   });
@@ -124,6 +127,12 @@ test.describe("Phidget Editor Component Visuals", () => {
     await waitForBoardImage(editor);
 
     await enterEditMode(page);
+
+    const pinLayoutHeader = editor.locator(".pin-layout-section-header");
+    await pinLayoutHeader.click();
+    await editor
+      .locator(".digital-in-section-header")
+      .waitFor({ state: "visible" });
 
     const harness = new PhidgetEditorHarnessE2e(editor);
     await harness.toggleSection("digitalIn");

@@ -26,7 +26,8 @@ export interface RaceEditorSummaryContext {
 
 const SEP = " · ";
 
-const ROTATION_KEYS: Record<string, string> = {
+/** The translation key of each heat rotation (also used on the overview cards). */
+export const ROTATION_KEYS: Record<string, string> = {
   RoundRobin: "RE_ROTATION_ROUND_ROBIN",
   FriendlyRoundRobin: "RE_ROTATION_FRIENDLY_ROUND_ROBIN",
   EuropeanRoundRobin: "RE_ROTATION_EUROPEAN_ROUND_ROBIN",
@@ -145,7 +146,9 @@ export class RaceEditorSummaryHelper {
       ),
       heats: l.join(
         l.label(ROTATION_KEYS, race.heat_rotation_type),
-        ctx.heatCount > 0 && l.t("RE_SUM_HEATS", { count: ctx.heatCount }),
+        race.infinite_times_through
+          ? l.t("RE_SUM_INFINITE_HEATS")
+          : ctx.heatCount > 0 && l.t("RE_SUM_HEATS", { count: ctx.heatCount }),
         l.n(race.auto_start_time) > 0 &&
           l.t("RE_SUM_AUTO_START", { value: race.auto_start_time }),
         l.n(race.auto_advance_time) > 0 &&

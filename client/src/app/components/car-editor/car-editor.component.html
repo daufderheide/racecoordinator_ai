@@ -4,14 +4,21 @@
 >
   <app-editor-title
     titleKey="CE_TITLE"
+    [itemName]="editingCar?.name"
     [showPreviewBadge]="true"
     [items]="carSelectItems"
     [selectedId]="selectedCarId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
+    [showEdit]="!isEmpty"
+    [showExpandCollapse]="!isEmpty"
+    [allExpanded]="nav.allOpen"
+    (expandCollapse)="nav.toggleAll()"
+    [showItemNav]="!isEmpty"
+    [showUndo]="!isEmpty"
+    [showRedo]="!isEmpty"
+    [showCopy]="!isEmpty"
+    [showDelete]="!isEmpty"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
     [disabledCopy]="!isConfigValid() || isSaving"
     [disabledDelete]="!selectedCar || isSaving"
     [copyDisabledTooltipKey]="'CE_TOOLTIP_COPY_DISABLED'"
@@ -21,7 +28,7 @@
     [importHelpTitleKey]="'CE_HELP_IMPORT_TITLE'"
     [importHelpContentKey]="'CE_HELP_IMPORT_CONTENT'"
     [showExport]="true"
-    [disabledExport]="isEditMode || isSaving || allCars.length === 0"
+    [disabledExport]="isSaving || allCars.length === 0"
     [exportTitleKey]="'CEM_TITLE'"
     [exportHelpTitleKey]="'CE_HELP_EXPORT_TITLE'"
     [exportHelpContentKey]="'CE_HELP_EXPORT_CONTENT'"
@@ -36,8 +43,8 @@
     (add)="onAddNewCar()"
     (copy)="onCopyCar()"
     (delete)="onDeleteCar()"
-    (import)="showImportModal = true"
-    (export)="showExportModal = true"
+    (import)="onOpenImportModal()"
+    (export)="onOpenExportModal()"
   >
     <div title-actions class="car-title-actions">
       <button
@@ -54,290 +61,367 @@
     </div>
   </app-editor-title>
 
-  @if (editingCar) {
+  @if (isEmpty) {
+    <app-editor-empty
+      icon="directions_car"
+      textKey="EDITOR_EMPTY_CAR"
+      createKey="EDITOR_EMPTY_CAR_NEW"
+      (create)="startNewCar()"
+    ></app-editor-empty>
+  } @else if (editingCar) {
     <div class="content-split">
-      <!-- LEFT: picture, name, brand, class, scale -->
-      <div class="editor-panel" id="car-profile-panel">
-        <div class="sections-wrapper">
-          <div class="config-section">
-            <div class="config-form">
-              <div
-                id="car-image-selector"
-                class="avatar-column"
-                [title]="'CE_TOOLTIP_IMAGE' | translate"
-              >
-                <app-image-selector
-                  [(imageUrl)]="editingCar.avatarUrl"
-                  (imageUrlChange)="captureState()"
-                  [assets]="imageAssets"
-                  [disabled]="!isEditMode"
-                  [title]="'CE_TOOLTIP_IMAGE' | translate"
-                >
-                </app-image-selector>
-              </div>
-
-              <div class="editor-section" [class.invalid]="isNameInvalid">
-                <label for="car-name-input">{{
-                  "CE_LABEL_NAME" | translate
-                }}</label>
-                <input
-                  id="car-name-input"
-                  type="text"
-                  [disabled]="!isEditMode"
-                  [(ngModel)]="editingCar.name"
-                  [appAutoSelectDefault]="defaultCarName"
-                  (ngModelChange)="onInputChange()"
-                  class="dm-input"
-                  (focus)="onInputFocus()"
-                  (blur)="onInputBlur()"
-                  [title]="'CE_TOOLTIP_NAME' | translate"
-                  autocomplete="off"
-                  data-dashlane-ignore="true"
-                  data-1p-ignore="true"
-                  data-lpignore="true"
-                  data-bwignore="true"
-                  data-form-type="other"
-                />
-              </div>
-
-              <div class="editor-section">
-                <label for="car-brand-input">{{
-                  "CE_LABEL_BRAND" | translate
-                }}</label>
-                <input
-                  id="car-brand-input"
-                  type="text"
-                  class="dm-input"
-                  [disabled]="!isEditMode"
-                  [(ngModel)]="editingCar.brand"
-                  (ngModelChange)="onInputChange()"
-                  (focus)="onInputFocus()"
-                  (blur)="onInputBlur()"
-                  [placeholder]="
-                    isEditMode ? ('CE_PLACEHOLDER_BRAND' | translate) : ''
-                  "
-                  autocomplete="off"
-                />
-              </div>
-
-              <div class="editor-section">
-                <label for="car-class-input">{{
-                  "CE_LABEL_CLASS" | translate
-                }}</label>
-                <input
-                  id="car-class-input"
-                  type="text"
-                  class="dm-input"
-                  list="car-class-options"
-                  [disabled]="!isEditMode"
-                  [(ngModel)]="editingCar.carClass"
-                  (ngModelChange)="onInputChange()"
-                  (focus)="onInputFocus()"
-                  (blur)="onInputBlur()"
-                  [title]="'CE_TOOLTIP_CLASS' | translate"
-                  [placeholder]="
-                    isEditMode ? ('CE_PLACEHOLDER_CLASS' | translate) : ''
-                  "
-                  autocomplete="off"
-                />
-                <datalist id="car-class-options">
-                  @for (cls of knownClasses; track cls) {
-                    <option [value]="cls"></option>
-                  }
-                </datalist>
-              </div>
-
-              <div class="editor-section" id="car-scale-section">
-                <label for="car-scale-select">{{
-                  "CE_LABEL_SCALE" | translate
-                }}</label>
-                <app-custom-select
-                  id="car-scale-select"
-                  name="carScaleSelect"
-                  [disabled]="!isEditMode"
-                  [ngModel]="editingCar.scale"
-                  (ngModelChange)="onScaleChange($event)"
-                >
-                  @for (opt of scaleOptions; track opt.value) {
-                    <app-custom-option [value]="opt.value">{{
-                      opt.labelKey | translate
-                    }}</app-custom-option>
-                  }
-                </app-custom-select>
-              </div>
-            </div>
-          </div>
+      <!-- Left: the name and the section menu (switch records in the title row) -->
+      <div
+        id="car-config-panel"
+        class="editor-panel"
+        [class.read-only]="!isEditMode"
+        [class.panel-collapsed]="sidePanelCollapsed"
+      >
+        <app-editor-panel-toggle
+          [(collapsed)]="sidePanelCollapsed"
+        ></app-editor-panel-toggle>
+        <div
+          id="car-name-section"
+          class="editor-section fixed-header"
+          [class.invalid]="isNameInvalid"
+        >
+          <label class="section-label" for="car-name-input">{{
+            "CE_PANEL_NAME" | translate
+          }}</label>
+          <input
+            id="car-name-input"
+            type="text"
+            [disabled]="!isEditMode"
+            [(ngModel)]="editingCar.name"
+            [appAutoSelectDefault]="defaultCarName"
+            (ngModelChange)="onInputChange()"
+            class="dm-input"
+            (focus)="onInputFocus()"
+            (blur)="onInputBlur()"
+            [title]="'CE_TOOLTIP_NAME' | translate"
+            autocomplete="off"
+            data-dashlane-ignore="true"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+          />
         </div>
-        <div class="editor-actions">
-          <div class="spacer"></div>
-        </div>
+        <app-editor-section-nav
+          id="car-editor-nav"
+          [groups]="nav.groups"
+          [options]="nav.options"
+          [activeId]="nav.activeSectionId"
+          [activeOptionId]="nav.activeOptionId"
+          [collapsible]="true"
+          [(collapsed)]="nav.navCollapsed"
+          (itemClicked)="nav.openSection($event)"
+          (optionClicked)="nav.openOption($event)"
+        ></app-editor-section-nav>
       </div>
 
-      <!-- RIGHT: setup -->
-      <div class="preview-panel">
-        <div id="car-setup-section" class="config-section">
-          <div class="section-header">
-            <h1>{{ "CE_HEADER_SETUP" | translate }}</h1>
-          </div>
-          <div class="setup-grid">
-            @for (field of setupFields; track field.key) {
-              <div class="editor-section">
-                <label [for]="'car-' + field.key + '-input'">{{
-                  field.labelKey | translate
-                }}</label>
-                <input
-                  [id]="'car-' + field.key + '-input'"
-                  type="text"
-                  class="dm-input"
-                  [disabled]="!isEditMode"
-                  [(ngModel)]="editingCar[field.key]"
-                  (ngModelChange)="onInputChange()"
-                  (focus)="onInputFocus()"
-                  (blur)="onInputBlur()"
-                  [placeholder]="
-                    isEditMode ? (field.placeholderKey | translate) : ''
-                  "
-                  autocomplete="off"
-                />
-              </div>
-            }
-
-            <div class="editor-section modified-section">
-              <label
-                id="car-modified-toggle"
-                class="checkbox-container"
-                [class.disabled]="!isEditMode"
-                [title]="'CE_TOOLTIP_MODIFIED' | translate"
-              >
-                <input
-                  id="car-modified-input"
-                  type="checkbox"
-                  [disabled]="!isEditMode"
-                  [ngModel]="editingCar.modified"
-                  (ngModelChange)="onModifiedChange($event)"
-                />
-                <span class="checkmark"></span>
-                <span class="checkbox-label">{{
-                  "CE_LABEL_MODIFIED" | translate
-                }}</span>
-              </label>
-              <span class="modified-hint">{{
-                (editingCar.modified ? "CE_MODIFIED_YES" : "CE_MODIFIED_NO")
-                  | translate
-              }}</span>
+      <!-- Right: the cards -->
+      <div class="rhs-wrapper">
+        <div class="preview-panel" [class.read-only]="!isEditMode">
+          <div
+            class="sections-wrapper car-sections-wrapper"
+            (scroll)="nav.onScroll($event)"
+            [appEditorSectionClick]="nav"
+          >
+            <div class="group-band" id="car-group-band">
+              <h2>{{ "CE_GROUP_CAR" | translate }}</h2>
+              <p>{{ "CE_GROUP_CAR_BLURB" | translate }}</p>
             </div>
-          </div>
-        </div>
 
-        <div id="car-custom-section" class="config-section">
-          <div class="section-header custom-header">
-            <h1>{{ "CE_HEADER_CUSTOM" | translate }}</h1>
-            @if (isEditMode) {
-              <button
-                type="button"
-                id="car-manage-fields-btn"
-                class="btn-manage-fields"
-                (click)="openFieldManager()"
-                [title]="'CE_MANAGE_FIELDS_TOOLTIP' | translate"
-              >
-                <span class="material-icons">tune</span>
-                <span>{{ "CE_MANAGE_FIELDS" | translate }}</span>
-              </button>
-            }
-          </div>
-          @if (carFields.length === 0) {
-            <p class="custom-empty" id="car-custom-empty">
-              {{
-                (isEditMode ? "CE_CUSTOM_EMPTY_EDIT" : "CE_CUSTOM_EMPTY")
-                  | translate
-              }}
-            </p>
-          } @else {
-            <div class="setup-grid">
-              @for (field of carFields; track field.entity_id) {
-                <div
-                  class="editor-section"
-                  [attr.data-field-id]="field.entity_id"
-                >
-                  @switch (field.type) {
-                    @case ("boolean") {
-                      <label
-                        class="checkbox-container custom-check"
-                        [class.disabled]="!isEditMode"
-                      >
-                        <input
-                          type="checkbox"
-                          [id]="'car-custom-' + field.entity_id"
-                          [disabled]="!isEditMode"
-                          [ngModel]="isChecked(field)"
-                          (ngModelChange)="onCustomPick(field, $event)"
-                        />
-                        <span class="checkmark"></span>
-                        <span class="checkbox-label">{{ field.name }}</span>
-                      </label>
-                    }
-                    @case ("choice") {
-                      <label [for]="'car-custom-' + field.entity_id">{{
-                        field.name
+            <app-editor-section
+              sectionId="car-profile-panel"
+              variant="card"
+              icon="directions_car"
+              titleKey="CE_CARD_PROFILE"
+              [summary]="profileSummary"
+              [expanded]="nav.isOpen('car-profile-panel')"
+              (toggle)="nav.setOpen('car-profile-panel', $event)"
+            >
+              <div class="card-grid car-profile-grid">
+                <div class="card-group">
+                  <div
+                    id="car-image-selector"
+                    class="avatar-column"
+                    [title]="'CE_TOOLTIP_IMAGE' | translate"
+                  >
+                    <app-image-selector
+                      [(imageUrl)]="editingCar.avatarUrl"
+                      (imageUrlChange)="captureState()"
+                      [assets]="imageAssets"
+                      [disabled]="!isEditMode"
+                      [title]="'CE_TOOLTIP_IMAGE' | translate"
+                    >
+                    </app-image-selector>
+                  </div>
+                </div>
+                <div class="card-group">
+                  <div class="card-fields cols-1">
+                    <div class="editor-section">
+                      <label for="car-brand-input">{{
+                        "CE_LABEL_BRAND" | translate
+                      }}</label>
+                      <input
+                        id="car-brand-input"
+                        type="text"
+                        class="dm-input"
+                        [disabled]="!isEditMode"
+                        [(ngModel)]="editingCar.brand"
+                        (ngModelChange)="onInputChange()"
+                        (focus)="onInputFocus()"
+                        (blur)="onInputBlur()"
+                        [placeholder]="
+                          isEditMode ? ('CE_PLACEHOLDER_BRAND' | translate) : ''
+                        "
+                        autocomplete="off"
+                      />
+                    </div>
+
+                    <div class="editor-section">
+                      <label for="car-class-input">{{
+                        "CE_LABEL_CLASS" | translate
+                      }}</label>
+                      <input
+                        id="car-class-input"
+                        type="text"
+                        class="dm-input"
+                        list="car-class-options"
+                        [disabled]="!isEditMode"
+                        [(ngModel)]="editingCar.carClass"
+                        (ngModelChange)="onInputChange()"
+                        (focus)="onInputFocus()"
+                        (blur)="onInputBlur()"
+                        [title]="'CE_TOOLTIP_CLASS' | translate"
+                        [placeholder]="
+                          isEditMode ? ('CE_PLACEHOLDER_CLASS' | translate) : ''
+                        "
+                        autocomplete="off"
+                      />
+                      <datalist id="car-class-options">
+                        @for (cls of knownClasses; track cls) {
+                          <option [value]="cls"></option>
+                        }
+                      </datalist>
+                    </div>
+
+                    <div class="editor-section" id="car-scale-section">
+                      <label for="car-scale-select">{{
+                        "CE_LABEL_SCALE" | translate
                       }}</label>
                       <app-custom-select
-                        [id]="'car-custom-' + field.entity_id"
-                        [name]="'carCustom' + field.entity_id"
+                        id="car-scale-select"
+                        name="carScaleSelect"
                         [disabled]="!isEditMode"
-                        [ngModel]="customValue(field)"
-                        (ngModelChange)="onCustomPick(field, $event)"
+                        [ngModel]="editingCar.scale"
+                        (ngModelChange)="onScaleChange($event)"
                       >
-                        <app-custom-option value="">{{
-                          "CE_SCALE_NONE" | translate
-                        }}</app-custom-option>
-                        @for (choice of choicesFor(field); track choice) {
-                          <app-custom-option [value]="choice">{{
-                            choice
+                        @for (opt of scaleOptions; track opt.value) {
+                          <app-custom-option [value]="opt.value">{{
+                            opt.labelKey | translate
                           }}</app-custom-option>
                         }
                       </app-custom-select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </app-editor-section>
+
+            <app-editor-section
+              sectionId="car-setup-section"
+              variant="card"
+              icon="build"
+              titleKey="CE_HEADER_SETUP"
+              [summary]="setupSummary"
+              [expanded]="nav.isOpen('car-setup-section')"
+              (toggle)="nav.setOpen('car-setup-section', $event)"
+            >
+              <div class="card-grid">
+                <div class="card-group wide">
+                  <div class="card-fields car-setup-fields">
+                    @for (field of setupFields; track field.key) {
+                      <div class="editor-section">
+                        <label [for]="'car-' + field.key + '-input'">{{
+                          field.labelKey | translate
+                        }}</label>
+                        <input
+                          [id]="'car-' + field.key + '-input'"
+                          type="text"
+                          class="dm-input"
+                          [disabled]="!isEditMode"
+                          [(ngModel)]="editingCar[field.key]"
+                          (ngModelChange)="onInputChange()"
+                          (focus)="onInputFocus()"
+                          (blur)="onInputBlur()"
+                          [placeholder]="
+                            isEditMode ? (field.placeholderKey | translate) : ''
+                          "
+                          autocomplete="off"
+                        />
+                      </div>
                     }
-                    @default {
-                      <label [for]="'car-custom-' + field.entity_id">{{
-                        field.name
-                      }}</label>
-                      <input
-                        [id]="'car-custom-' + field.entity_id"
-                        [type]="field.type === 'number' ? 'number' : 'text'"
-                        class="dm-input"
-                        [disabled]="!isEditMode"
-                        [ngModel]="customValue(field)"
-                        (ngModelChange)="onCustomInput(field, $event)"
-                        (focus)="onInputFocus()"
-                        (blur)="onInputBlur()"
-                        autocomplete="off"
-                      />
-                    }
+
+                    <div class="editor-section modified-section">
+                      <label
+                        id="car-modified-toggle"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                        [title]="'CE_TOOLTIP_MODIFIED' | translate"
+                      >
+                        <input
+                          id="car-modified-input"
+                          type="checkbox"
+                          [disabled]="!isEditMode"
+                          [ngModel]="editingCar.modified"
+                          (ngModelChange)="onModifiedChange($event)"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">{{
+                          "CE_LABEL_MODIFIED" | translate
+                        }}</span>
+                        <span class="switch-hint">{{
+                          (editingCar.modified
+                            ? "CE_MODIFIED_YES"
+                            : "CE_MODIFIED_NO"
+                          ) | translate
+                        }}</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </app-editor-section>
+
+            <app-editor-section
+              sectionId="car-custom-section"
+              variant="card"
+              icon="tune"
+              titleKey="CE_CARD_CUSTOM"
+              [summary]="customSummary"
+              [expanded]="nav.isOpen('car-custom-section')"
+              (toggle)="nav.setOpen('car-custom-section', $event)"
+            >
+              @if (isEditMode) {
+                <div class="custom-toolbar">
+                  <button
+                    type="button"
+                    id="car-manage-fields-btn"
+                    class="card-manage-btn"
+                    (click)="openFieldManager()"
+                    [title]="'CE_MANAGE_FIELDS_TOOLTIP' | translate"
+                  >
+                    <span class="material-icons">tune</span>
+                    <span>{{ "CE_MANAGE_FIELDS" | translate }}</span>
+                  </button>
+                </div>
+              }
+              @if (carFields.length === 0) {
+                <p class="custom-empty" id="car-custom-empty">
+                  {{
+                    (isEditMode ? "CE_CUSTOM_EMPTY_EDIT" : "CE_CUSTOM_EMPTY")
+                      | translate
+                  }}
+                </p>
+              } @else {
+                <div class="card-fields car-setup-fields">
+                  @for (field of carFields; track field.entity_id) {
+                    <div
+                      class="editor-section"
+                      [attr.data-field-id]="field.entity_id"
+                    >
+                      @switch (field.type) {
+                        @case ("boolean") {
+                          <label
+                            class="checkbox-container custom-check"
+                            [class.disabled]="!isEditMode"
+                          >
+                            <input
+                              type="checkbox"
+                              [id]="'car-custom-' + field.entity_id"
+                              [disabled]="!isEditMode"
+                              [ngModel]="isChecked(field)"
+                              (ngModelChange)="onCustomPick(field, $event)"
+                            />
+                            <span class="checkmark"></span>
+                            <span class="checkbox-label">{{ field.name }}</span>
+                          </label>
+                        }
+                        @case ("choice") {
+                          <label [for]="'car-custom-' + field.entity_id">{{
+                            field.name
+                          }}</label>
+                          <app-custom-select
+                            [id]="'car-custom-' + field.entity_id"
+                            [name]="'carCustom' + field.entity_id"
+                            [disabled]="!isEditMode"
+                            [ngModel]="customValue(field)"
+                            (ngModelChange)="onCustomPick(field, $event)"
+                          >
+                            <app-custom-option value="">{{
+                              "CE_SCALE_NONE" | translate
+                            }}</app-custom-option>
+                            @for (choice of choicesFor(field); track choice) {
+                              <app-custom-option [value]="choice">{{
+                                choice
+                              }}</app-custom-option>
+                            }
+                          </app-custom-select>
+                        }
+                        @default {
+                          <label [for]="'car-custom-' + field.entity_id">{{
+                            field.name
+                          }}</label>
+                          <input
+                            [id]="'car-custom-' + field.entity_id"
+                            [type]="field.type === 'number' ? 'number' : 'text'"
+                            class="dm-input"
+                            [disabled]="!isEditMode"
+                            [ngModel]="customValue(field)"
+                            (ngModelChange)="onCustomInput(field, $event)"
+                            (focus)="onInputFocus()"
+                            (blur)="onInputBlur()"
+                            autocomplete="off"
+                          />
+                        }
+                      }
+                    </div>
                   }
                 </div>
               }
-            </div>
-          }
-        </div>
+            </app-editor-section>
 
-        <div id="car-notes-section" class="config-section">
-          <div class="editor-section">
-            <label for="car-notes-input">{{
-              "CE_LABEL_NOTES" | translate
-            }}</label>
-            <textarea
-              id="car-notes-input"
-              class="dm-input notes-input"
-              rows="5"
-              [disabled]="!isEditMode"
-              [(ngModel)]="editingCar.notes"
-              (ngModelChange)="onInputChange()"
-              (focus)="onInputFocus()"
-              (blur)="onInputBlur()"
-              [placeholder]="
-                isEditMode ? ('CE_PLACEHOLDER_NOTES' | translate) : ''
-              "
-            ></textarea>
+            <app-editor-section
+              sectionId="car-notes-section"
+              variant="card"
+              icon="notes"
+              titleKey="CE_LABEL_NOTES"
+              [summary]="notesSummary"
+              [expanded]="nav.isOpen('car-notes-section')"
+              (toggle)="nav.setOpen('car-notes-section', $event)"
+            >
+              <div class="editor-section">
+                <label class="visually-hidden" for="car-notes-input">{{
+                  "CE_LABEL_NOTES" | translate
+                }}</label>
+                <textarea
+                  id="car-notes-input"
+                  class="dm-input notes-input"
+                  rows="5"
+                  [disabled]="!isEditMode"
+                  [(ngModel)]="editingCar.notes"
+                  (ngModelChange)="onInputChange()"
+                  (focus)="onInputFocus()"
+                  (blur)="onInputBlur()"
+                  [placeholder]="
+                    isEditMode ? ('CE_PLACEHOLDER_NOTES' | translate) : ''
+                  "
+                ></textarea>
+              </div>
+            </app-editor-section>
           </div>
         </div>
       </div>

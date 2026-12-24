@@ -88,11 +88,24 @@ Assume you have a custom rotation set asset with three rotations defined: **4 Dr
 To create a new custom rotation set asset:
 
 1. Open the **Asset Manager** from the main menu or setup screen.
-2. In the left panel, click the **New Custom Rotation Set** button (or filter by **Custom Rotation Sets** and click an existing card to edit).
+2. In the left column, click the **New Custom Rotation Set** button (or pick **Custom Rotation Sets** in the **Library** list and click an existing card to edit).
 3. The **Rotation Editor** opens:
-   - When creating a new rotation asset, the editor initially displays an empty state banner with guidance and a **Learn more about custom rotation sets** link to this documentation.
-   - Enter a unique **Asset Name** in the configuration panel.
-   - Select your target **Track**. The track selection automatically configures the number of lanes for all rotations in the set.
+   - A new set starts empty, with a short guidance message and a **Learn more about custom rotation sets** link to this page.
+   - Enter a unique **Set Name** at the top of the left column.
+   - Pick your **Track** just below it. The track sets the number of lanes for every rotation in the set.
+4. Click **+ Rotation** to add your first rotation (see [Adding Rotations to the Set](#adding-rotations)).
+
+### Finding your way {: #section-menu }
+
+The Rotation Editor has three columns:
+
+- **Left:** the **Set Name**, the **Track**, the **Saved Rotation Sets** list and the **Drivers** palette of the open rotation.
+- **Middle:** one tab per rotation, the bar of the open rotation and its **heat grid**.
+- **Right:** live checks of the open rotation: **Lane balance**, **Rest between heats** and **Field sizes**.
+
+The **Saved Rotation Sets** list shows all your rotation sets. Click a set to open it; if you have unsaved changes, you are asked first. With more than six sets a filter box appears, and the list can be folded to one line.
+
+Use the **«** button at the top of the left column to fold it into a slim rail and give the grid more room; **»** brings it back.
 
 ---
 
@@ -100,46 +113,67 @@ To create a new custom rotation set asset:
 
 ### Adding Rotations to the Set {: #adding-rotations }
 
-1. Click the **Add Rotation** button (`+`) in the top toolbar to create your first rotation card.
-2. Set the **Number of Drivers** field in the rotation card's header. This defines the maximum driver capacity for that specific rotation.
-3. Optionally enter a **Description** (label) in the header to identify the rotation (e.g. `EURO D18 G3-666 X>1`, `Sprint Format`, or `Exhibition`). When creating a new rotation, this field starts blank; when importing a rotation file, it automatically defaults to the import file's name.
-4. The rotation card automatically populates with an initial heat containing lane slots for your track.
+Each rotation has its own tab above the grid, named after its driver count (for example **6 drivers**). Click a tab to open that rotation.
+
+1. Click **+ Rotation** after the last tab (or `+` in the title bar). The new rotation gets the lowest driver count, from the lane count up, that the set does not have yet, and one empty heat.
+2. Set **Drivers** in the bar under the tabs. This is the rotation's maximum driver capacity, and the **Drivers** palette follows it.
+3. Optionally enter a **Description** to identify the rotation (e.g. `EURO D18 G3-666 X>1`, `Sprint Format`, or `Exhibition`). A new rotation starts blank; an imported rotation gets the file name.
+4. Click **Fill as round robin** to replace the heats with a round robin: one heat per driver, and each driver moves up one lane per heat. With at least as many drivers as lanes, every driver runs every lane once.
+
+The bar also shows the number of heats and has the **+ Heat**, **Export**, **Lane Equality** and **Delete rotation** buttons.
 
 ### Adding and Reordering Heats {: #adding-heats }
 
-- **Add Heat:** Click the `+` icon on the rotation header to append additional heats to the rotation.
-- **Original Heat Number:** Each heat card subheader displays an **Original Heat** badge indicating its initial sequence number (`Original Heat: 1`, `Original Heat: 2`). When heats are reordered or moved via drag-and-drop, the original heat badge remains fixed to track historical heat position, while newly added heats display `--`.
-- **Reorder Heats:** Drag and drop heat cards within the grid to change the sequence of heats.
-- **Delete Heat:** Click the trashcan icon on an individual heat card to remove it.
+The **heat grid** has one row per heat and one column per lane in the lane's colour. When any drivers sit out a heat, they are listed in a **Sits out** row directly beneath that heat's lanes and can be clicked to highlight or dragged onto any lane.
+
+- **Add Heat:** click **+ Heat** in the rotation bar.
+- **Heat label:** each row shows **Heat k**, its group (and its step, when the rotation uses steps) and `#n`, the original heat number. The `#n` stays with the heat when you move it; new heats show `#--`.
+- **Reorder Heats:** drag a row by its handle (`drag_indicator`) on the right.
+- **Delete Heat:** click the trashcan at the end of the row.
 
 ### Assigning Drivers to Lanes {: #assigning-drivers }
 
-- **Virtual Drivers Pool:** The left panel provides a pool of virtual drivers (`Driver 1`, `Driver 2`, etc.). You can adjust the **Number of Drivers** in the pool to generate as many virtual seeds as needed.
-- **Step-Up Drivers Pool:** Located directly below the virtual driver pool, providing dynamic advancement chips for step up races (see [Step Up Races & Progression Ladders](#step-up-races) below).
-- **Driver Highlighting:** Click any driver name in the driver pool, step-up pool, or heat lane to toggle visual highlighting. Highlighted drivers receive distinct accent colors from an animated palette, badge dots, and indicator pips in participating heat headers. Non-participating heats and unhighlighted drivers are dimmed to help race organizers verify rest cadence and stint spacing at a glance. Multiple drivers can be highlighted concurrently, and clicking a highlighted driver again or clicking **Clear Highlights** resets styling.
-- **Drag and Drop:** Drag driver chips from the pool directly into lane slots on any heat card.
-- **Lane Swapping:** Drag a driver chip from one lane and drop it onto another lane to swap their assignments.
-- **Clear Lane:** Double-click a populated driver in a heat lane to quickly clear that lane slot and restore it to empty. You can also drag a driver out of a lane to leave it unoccupied.
+The **Drivers** palette in the left column has a chip for each driver of the open rotation (1 to N). The small **×k** on a chip is the number of heats that driver races. Below the chips, the **Step-Up** row holds the step-up chips (see [Step-Up Driver Pool](#step-up-driver-pool)).
+
+- **Drag and drop:** drag a chip onto a lane.
+- **Keyboard:** click a lane and type 1–9 to place that driver, or `s` then a number for a step-up driver. After a number the selection moves to the next lane. Delete or Backspace empties the lane, the arrow keys move the selection and Escape deselects. Numbers above the rotation's driver count are ignored.
+- **Swapping:** typing or dropping a driver who is already in that heat swaps the two lanes. Drag a driver from one lane onto another to swap them, also between heats.
+- **Clear Lane:** double-click a lane to empty it.
+- **Highlighting:** click a chip (or a driver name in the checks on the right) to highlight that driver in every heat. Heats without the driver are dimmed, and heats with a highlighted driver show a coloured dot. You can highlight several drivers, each in its own colour; click a driver again to remove the highlight.
 
 ### Group Assignments {: #group-assignments }
 
-Each heat card includes a **Group** number input:
+Each heat row has a **Group** number box next to the drag handle:
 
 - Assign heats to different group numbers (e.g. Group 1, Group 2) when staging multi-group races.
 - Drivers in different groups race independently, and standings can be separated by group in the race configuration.
+- When the rotation uses groups or steps, a filter bar above the grid lets you show one group or step at a time.
 
 ### Lane Equality Validation {: #lane-equality-validation }
 
-Fairness is vital in slot car racing. Race Coordinator AI continuously validates lane distribution for every rotation:
+Fairness is vital in slot car racing. Race Coordinator AI checks the lane distribution of every rotation while you edit:
 
-- **Checkmark Badge (Green):** Indicates that every driver runs an equal number of times on each lane across the rotation.
-- **Warning Badge (Orange):** Indicates that lane assignments are unbalanced (for example, Driver 1 runs on Lane 1 twice, but never on Lane 4).
-- **Equality Report:** Click the equality badge to open the detailed **Lane Equality Report**. The report displays an appearance matrix showing exactly how many times each driver races in each physical lane.
+- **Tab icon:** each rotation tab shows a green check when every driver runs each lane equally often, and an orange warning when not.
+- **Lane balance:** the panel at the top right shows how many times each driver runs each lane. Green is an even share, orange is too few (often 0), red is too many (2 or more). Above the table it says whether every driver runs each lane equally, or how many drivers do not.
+- **Equality Report:** click **Lane Equality** in the rotation bar to open the **Lane Equality Report**, which lists lane by lane which drivers run it more or less often than the others.
+
+### Rest between heats {: #rest-between-heats }
+
+The **Rest between heats** panel has a strip per driver with one block per heat; the filled blocks are the heats that driver races. Gaps show how long a driver waits, and hovering a strip shows the longest wait. Use it to spot drivers who race back to back or wait too long.
+
+### Field sizes {: #field-sizes }
+
+The **Field sizes** panel lists, for each number of drivers, which rotation of the set a race would use:
+
+- **exact:** the set has a rotation for exactly that many drivers.
+- **k empty:** the closest larger rotation is used, and its k extra driver slots run as empty lanes.
+- **k sit out:** only smaller rotations exist, so the closest one is used and k drivers do not race.
+
+This is the same rule as the [Rotation Selection Algorithm](#rotation-selection-algorithm). Rows that use the open rotation are highlighted.
 
 ### Sorting & Organizing Rotations {: #sorting-rotations }
 
-- **Sort Rotations:** Click the **Sort Rotations** button (`swap_vert`) in the title toolbar to automatically organize all rotation cards in ascending order by their maximum driver count (e.g. 4 drivers, then 5, then 6).
-- **Expand / Collapse All:** When opening an existing custom rotation set, all rotation cards start collapsed so you can easily review what is in the set. Click a rotation header to toggle it individually, or click the **Expand / Collapse All** button (`unfold_more` / `unfold_less`, shortcut `X`) in the toolbar to open or close all rotations at once.
+- **Sort Rotations:** click the **Sort Rotations by Driver Count** button (`swap_vert`) in the title bar to put the rotation tabs in ascending order of driver count (e.g. 4 drivers, then 5, then 6).
 
 ---
 
@@ -149,19 +183,19 @@ Race Coordinator AI fully supports **Step Up races** (also known as ladder, main
 
 ### Step-Up Driver Pool {: #step-up-driver-pool }
 
-The left sidebar includes a dedicated **Step-Up Drivers** pool located directly beneath the virtual drivers list:
+The **Drivers** palette has a **Step-Up** row under the driver chips:
 
-- **Configuring Step-Up Count:** Enter the desired number of step-up slots in the **Number of Drivers** input. By default, this initializes to the track's lane count minus one ($\text{numLanes} - 1$), but it can be adjusted to any value from 1 to 99.
-- **Step-Up Chips:** Virtual step-up drivers are identified with an upward arrow icon (`arrow_upward`) and numbered labels (`Step-Up 1`, `Step-Up 2`, etc.).
-- **Assigning to Lanes:** Drag and drop step-up chips into lane slots on any heat card in Step 2 or higher. During the race, these placeholder slots will be dynamically filled by the advancing drivers from the preceding step.
+- **Configuring Step-Up Count:** the number box on the **Step-Up** row sets how many step-up chips there are. It defaults to the highest step-up number present in the rotation set, or `2` if none are used, and can be set from 1 to 99.
+- **Step-Up Chips:** step-up drivers show an upward arrow (`arrow_upward`) and a number (`Step-Up 1`, `Step-Up 2`, etc.).
+- **Assigning to Lanes:** drag a step-up chip onto a lane in Step 2 or higher, or click the lane and type `s` then the number. During the race, these slots are filled by the drivers advancing from the step before.
 
 ### Step-Up Boundaries & Ladder Steps {: #step-up-boundaries }
 
 Progression between tiers is governed by **Step-Up Boundaries**:
 
-- **Toggling Boundaries:** Every heat card header features a **Step-Up Boundary** button. Click this button to designate the heat as the final, deciding heat of that step.
-- **Visual Styling:** Boundary heats are highlighted with an active boundary badge and border styling to easily identify cutoff points in the schedule.
-- **Automatic Step Calculation:** Marking a heat as a boundary automatically advances all subsequent heats in that group to the next ladder step (e.g. Heats in Step 1 transition to **Step 2**, then **Step 3**, etc.). The current step is displayed in the heat title badge (`- Step N`).
+- **Ending a Step:** hover between two heats and click **+ end step here**. A purple row appears, such as *"Step 1 ends here · the top finishers step up into Step 2"*. The heat above it is the last heat of that step.
+- **Removing a Boundary:** click **Remove** on the purple row.
+- **Automatic Step Calculation:** every heat after a boundary in that group moves up to the next step (Step 1, then **Step 2**, **Step 3**, etc.). The step is shown in each heat's label (`Step N`), and the filter bar lets you show one step at a time.
 - **Dynamic Advancement on Race Day:** When the designated boundary heat completes on race day, the race engine calculates cumulative standings for that step and instantly promotes the top finishers into the `Step-Up 1`, `Step-Up 2`, etc., lane assignments in the next step.
 
 ### Variable Step-Ups per Step {: #variable-step-ups }
@@ -189,7 +223,7 @@ The Custom Rotation Editor enforces key rules to ensure valid step ladder execut
 You can share rotations between systems or archive rotation sets:
 
 - **Export Full Asset:** Click the **Export** button in the top toolbar to download the entire custom rotation set asset (including all rotations and heats) as a `.json` file.
-- **Export Single Rotation:** Click the export icon (`upload`) on an individual rotation expander card to export only that specific driver count configuration.
+- **Export Single Rotation:** click **Export** in the rotation bar to export only the open rotation.
 - **Import Rotations:** Click the **Import** button in the top toolbar to load `.json` rotation files or legacy Race Coordinator (`.txt` RC1 format) rotation files into your asset. The rotation's description automatically defaults to the imported file name.
 
 ---

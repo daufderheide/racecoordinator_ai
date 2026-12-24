@@ -83,6 +83,10 @@ class MockItemSelectorComponent {
   imports: [FormsModule],
 })
 class MockEditorTitleComponent {
+  showItemNav = input(true);
+  showExpandCollapse = input(false);
+  allExpanded = input(false);
+  expandCollapse = output<void>();
   titleKey = input<string>("");
   itemName = input<string | undefined>(undefined);
   items = input<{ id: string; name: string }[]>([]);

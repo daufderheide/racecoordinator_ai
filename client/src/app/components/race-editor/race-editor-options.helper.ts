@@ -1,17 +1,12 @@
+import { DRIVER_AUDIO_GROUPS } from "@app/components/shared/driver-audio-config/driver-audio-config.constants";
+import {
+  buildEditorNavOptions,
+  EditorOptionDef,
+} from "@app/components/shared/editor-section-nav/editor-nav-options";
 import { EditorNavOption } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { TranslationService } from "@app/services/translation.service";
 
-interface RaceOptionDef {
-  id: string;
-  sectionId: string;
-  labelKey: string;
-  altLabelKey?: string;
-  hintKey?: string;
-  keywordKeys?: string[];
-  extraKeywords?: string;
-}
-
-const RACE_OPTION_DEFS: RaceOptionDef[] = [
+const RACE_OPTION_DEFS: EditorOptionDef[] = [
   // General
   {
     id: "track-select",
@@ -49,6 +44,7 @@ const RACE_OPTION_DEFS: RaceOptionDef[] = [
     sectionId: "general-section",
     labelKey: "RE_PRACTICE",
     hintKey: "RE_GRP_OPTIONS",
+    keywordKeys: ["RE_HINT_PRACTICE"],
   },
   {
     id: "use-for-rankings-input",
@@ -98,6 +94,14 @@ const RACE_OPTION_DEFS: RaceOptionDef[] = [
     sectionId: "heats-section",
     labelKey: "RE_HEAT_TIMES_THROUGH",
     hintKey: "RE_GRP_ROTATION",
+  },
+  {
+    id: "infinite-times-through-input",
+    sectionId: "heats-section",
+    labelKey: "RE_INFINITE_TIMES_THROUGH",
+    hintKey: "RE_GRP_ROTATION",
+    keywordKeys: ["RE_HINT_INFINITE_TIMES_THROUGH"],
+    extraKeywords: "unlimited heats, endless, repeat until stopped",
   },
   {
     id: "reverse-heats-input",
@@ -904,6 +908,15 @@ const RACE_OPTION_DEFS: RaceOptionDef[] = [
     labelKey: "UE_LABEL_RACE_OVER_AUDIO",
     hintKey: "RE_AUDIO_HEADER",
   },
+  // Media: Driver Audio Overrides
+  ...DRIVER_AUDIO_GROUPS.flatMap((group) =>
+    group.items.map((item) => ({
+      id: `race-driver-audio-${item.elementId}`,
+      sectionId: "media-driver-audio-section",
+      labelKey: item.labelKey,
+      hintKey: "RE_DRIVER_AUDIO_OVERRIDES_HEADER",
+    })),
+  ),
 ];
 
 /** Builds the localized catalog of Race Editor config options for search. */
@@ -911,26 +924,6 @@ export class RaceEditorOptionsHelper {
   static getNavOptions(
     translationService: TranslationService,
   ): EditorNavOption[] {
-    return RACE_OPTION_DEFS.map((def) => {
-      const label = def.altLabelKey
-        ? `${translationService.translate(def.labelKey)} / ${translationService.translate(def.altLabelKey)}`
-        : translationService.translate(def.labelKey);
-      const hint = def.hintKey
-        ? translationService.translate(def.hintKey)
-        : undefined;
-      const keywords = [
-        ...(def.keywordKeys ?? []).map((k) => translationService.translate(k)),
-        def.extraKeywords,
-      ]
-        .filter(Boolean)
-        .join(" ");
-      return {
-        id: def.id,
-        sectionId: def.sectionId,
-        label,
-        hint,
-        keywords: keywords || undefined,
-      };
-    });
+    return buildEditorNavOptions(RACE_OPTION_DEFS, translationService);
   }
 }

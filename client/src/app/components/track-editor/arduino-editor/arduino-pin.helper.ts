@@ -670,3 +670,24 @@ export function syncArduinoLanes(
 
   return changed;
 }
+
+export function getPinActionLabel(
+  actionValue: string,
+  groups: PinGroup[],
+  translationService: TranslationService,
+): string {
+  for (const group of groups) {
+    const action = group.actions.find((a) => a.value === actionValue);
+    if (action) return action.label;
+  }
+  return translationService.translate("AE_PIN_UNUSED");
+}
+
+export function isPinActionDisabled(
+  groups: PinGroup[],
+  actionValue: string,
+): boolean {
+  return groups.some((group) =>
+    group.actions.some((a) => a.value === actionValue && !!a.disabled),
+  );
+}

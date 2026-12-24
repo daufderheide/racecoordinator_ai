@@ -39,6 +39,7 @@ export class Race implements Model {
   readonly season_scoring?: SeasonScoring;
   readonly points_scoring?: PointsScoring;
   readonly heat_times_through: number;
+  readonly infinite_times_through: boolean = false;
   readonly reverse_heats: boolean;
   readonly hot_start: boolean;
   readonly restart_on_false_start: boolean;
@@ -67,6 +68,8 @@ export class Race implements Model {
   readonly layout_id?: string;
   readonly slots: Record<string, string>;
   readonly audio_slots: Record<string, AudioConfig>;
+  readonly driver_audio_overrides: Record<string, AudioConfig>;
+  readonly driverAudioOverrides?: Record<string, AudioConfig>;
   readonly start_time_millis?: number;
   total_track_calls?: number;
   readonly step_up: number;
@@ -131,6 +134,8 @@ export class Race implements Model {
     exclude_from_rankings: boolean = false,
     slots: Record<string, string> = createDefaultRaceSlots(),
     audio_slots: Record<string, AudioConfig> = createDefaultRaceAudioSlots(),
+    driver_audio_overrides: Record<string, AudioConfig> = {},
+    infinite_times_through: boolean = false,
   ) {
     this.custom_rotation_sequence = custom_rotation_sequence;
     this.custom_rotation_asset_id =
@@ -140,6 +145,7 @@ export class Race implements Model {
     this.customRotationAssetName = custom_rotation_asset_name;
     this.custom_rotations = custom_rotations;
     this.heat_times_through = heat_times_through;
+    this.infinite_times_through = infinite_times_through;
     this.reverse_heats = reverse_heats;
     this.hot_start = hot_start;
     this.restart_on_false_start = restart_on_false_start;
@@ -154,6 +160,8 @@ export class Race implements Model {
     this.layout_id = layout_id || DEFAULT_CUSTOM_UI_ID;
     this.slots = slots || createDefaultRaceSlots();
     this.audio_slots = audio_slots || createDefaultRaceAudioSlots();
+    this.driver_audio_overrides = driver_audio_overrides || {};
+    this.driverAudioOverrides = this.driver_audio_overrides;
     this.season_scoring = season_scoring;
     this.start_time_millis = start_time_millis;
     this.step_up = step_up;

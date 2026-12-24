@@ -103,7 +103,7 @@ public class GlobalIdMigratorTest {
     putRawRow(
         "races",
         "r-1",
-        "{\"entity_id\":\"r-1\",\"name\":\"Club Night\",\"track_entity_id\":\"tr-1\",\"layout_id\":\"ui-1\",\"slots\":{\"flag.green\":\"asset-1\"},\"audio_slots\":{\"audio.beep\":{\"type\":\"preset\",\"url\":\"asset-1\"}},\"custom_rotation_asset_id\":\"asset-1\"}");
+        "{\"entity_id\":\"r-1\",\"name\":\"Club Night\",\"track_entity_id\":\"tr-1\",\"layout_id\":\"ui-1\",\"slots\":{\"flag.green\":\"asset-1\"},\"audio_slots\":{\"audio.beep\":{\"type\":\"preset\",\"url\":\"asset-1\"}},\"driver_audio_overrides\":{\"lap\":{\"type\":\"preset\",\"url\":\"asset-1\"}},\"custom_rotation_asset_id\":\"asset-1\"}");
     putRawRow(
         "races",
         "r-2",
@@ -170,6 +170,7 @@ public class GlobalIdMigratorTest {
     assertEquals(expectedUiUuid, race1.getLayoutId());
     assertEquals(expectedAssetUuid, race1.getSlots().get("flag.green"));
     assertEquals(expectedAssetUuid, race1.getAudioSlots().get("audio.beep").getUrl());
+    assertEquals(expectedAssetUuid, race1.getDriverAudioOverrides().get("lap").getUrl());
     assertEquals(expectedAssetUuid, race1.getCustomRotationAssetId());
     assertEquals(CustomUI.DEFAULT_UI_ID, raceRepo.findByEntityId(expectedRace2Uuid).getLayoutId());
 

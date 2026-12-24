@@ -73,6 +73,7 @@
 }
 
 .item-name {
+  font-size: 1.5rem;
   color: #00e5ff;
   text-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
   overflow: hidden;
@@ -111,7 +112,10 @@
   box-shadow: 0 0 14px rgba(0, 229, 255, 0.3);
 }
 
-.editor-title-select ::ng-deep .custom-select-container.disabled .custom-select-trigger {
+.editor-title-select
+  ::ng-deep
+  .custom-select-container.disabled
+  .custom-select-trigger {
   opacity: 0.6;
   border-color: rgba(255, 255, 255, 0.2);
   color: #94a3b8;
@@ -177,4 +181,133 @@
   margin-left: 4px;
   user-select: none;
   flex-shrink: 0;
+}
+
+/* --- Title row and tool row ---
+ * Row 1: page title, main menu, logo, help buttons.
+ * Row 2 (only when the page has any): record picker on the left, the page's
+ * own tools (edit, undo, add, export, delete...) on the right. */
+.header {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 0;
+}
+
+.header.has-main-menu .header-row {
+  gap: 32px;
+}
+
+.header.has-main-menu .header-left {
+  flex: 0 0 auto;
+}
+
+.header.has-main-menu .header-main-menu {
+  flex: 1 0 auto;
+}
+
+.header-tools-row {
+  /* The zoom slider centres itself over the cards inside this row. */
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.header-tools-row:not(:has(button, input, .item-name, app-custom-select)) {
+  display: none;
+}
+
+.header-tools-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  font-size: 1.25rem;
+  text-shadow: none;
+}
+
+.header-tools-left .item-separator {
+  display: none;
+}
+
+.header-tools-left .item-name {
+  font-size: 1.5rem;
+}
+
+/* "Editing:" in front of the record's name, so it is always clear what the page changes. */
+.editing-label {
+  flex-shrink: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+/* The record being edited stands out: larger than the tools around it. */
+.header-tools-left .editor-title-select {
+  max-width: 420px;
+}
+
+.header-tools-left .editor-title-select ::ng-deep .custom-select-trigger {
+  min-height: 44px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.header-tools-left .editor-title-select ::ng-deep .custom-select-option {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.header-tools-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Narrow windows: the title and menu give a little so the row never wraps. */
+.header.has-main-menu .header-row .page-title {
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+}
+
+/* A page's own buttons (e.g. driver stats) sit apart from the shared tools. */
+.header-tools-right:has(.toolbar-group button)
+  .header-custom-actions:has(button) {
+  border-right: 1px solid rgba(148, 163, 184, 0.22);
+  padding-right: 10px;
+}
+
+.header-tools-right .header-custom-actions:not(:has(button)) {
+  display: none;
+}
+
+/* After the logo, a long title gives way with "…" (it stays in the tooltip). */
+.header.has-main-menu .header-left,
+.header.has-main-menu .header-row .page-title {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.header.has-main-menu .header-row .title-main {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

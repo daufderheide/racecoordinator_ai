@@ -151,7 +151,7 @@ public class InterfaceHardwareHandler {
           || (e.getCause() != null
               && (e.getCause() instanceof UnsatisfiedLinkError
                   || e.getCause() instanceof LinkageError))) {
-        logger.error("Phidget driver not installed. The Phidget22 driver must be installed.");
+        logger.error("Phidget driver not installed. The Phidget22 driver must be installed.", e);
         ctx.status(500).result("MISSING_PHIDGET_DRIVER");
       } else if (e instanceof IllegalStateException) {
         ctx.status(409).result(e.getMessage());
@@ -304,6 +304,7 @@ public class InterfaceHardwareHandler {
 
   public void getPhidgetDevices(Context ctx) {
     try {
+      PhidgetProtocol.ensureNativeLibraryLoaded();
       GetPhidgetDevicesResponse.Builder responseBuilder = GetPhidgetDevicesResponse.newBuilder();
 
       Map<Integer, PhidgetDeviceInfo> deviceMap = new ConcurrentHashMap<>();
@@ -363,7 +364,7 @@ public class InterfaceHardwareHandler {
           || (e.getCause() != null
               && (e.getCause() instanceof UnsatisfiedLinkError
                   || e.getCause() instanceof LinkageError))) {
-        logger.error("Phidget driver not installed. The Phidget22 driver must be installed.");
+        logger.error("Phidget driver not installed. The Phidget22 driver must be installed.", e);
         ctx.status(500).result("MISSING_PHIDGET_DRIVER");
       } else {
         logger.error("Error getting Phidget devices", e);

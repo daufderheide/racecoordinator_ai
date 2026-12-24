@@ -4,7 +4,7 @@ import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 import { CarEditorHarnessE2e } from "./testing/car-editor.harness.e2e";
 
-test.describe("Slotcar Editor Visuals", () => {
+test.describe("Slot Car Editor Visuals", () => {
   test.beforeEach(async ({ page }) => {
     await TestSetupHelper.setupStandardMocks(page, { cars: true });
     await page.setViewportSize({ width: 1600, height: 900 });
@@ -83,7 +83,7 @@ test.describe("Slotcar Editor Visuals", () => {
     await open(page, "c1");
     await page.locator("#add-item-btn").click();
     await page.waitForURL((url) => url.searchParams.get("id") !== "c1");
-    await expect(page.locator("#car-name-input")).toHaveValue("New Slotcar");
+    await expect(page.locator("#car-name-input")).toHaveValue("New Slot Car");
     await page.waitForFunction(
       () => document.activeElement?.id === "car-name-input",
     );
@@ -194,10 +194,10 @@ test.describe("Slotcar Editor Visuals", () => {
   });
 });
 
-test.describe("Slotcars in the Manage menu", () => {
+test.describe("Slot Cars in the Manage menu", () => {
   test.use({ locale: "en" });
 
-  test("lists Slotcars under Drivers and Teams", async ({ page }) => {
+  test("lists Slot Cars under Drivers and Teams", async ({ page }) => {
     await TestSetupHelper.setupStandardMocks(page);
     await TestSetupHelper.setupLocalStorage(page, {
       selectedDriverIds: ["d1", "d2"],
@@ -208,7 +208,7 @@ test.describe("Slotcars in the Manage menu", () => {
     await TestSetupHelper.waitForLocalization(page, "en", page.goto("/"));
     const container = page.locator(".setup-container");
     await container.waitFor({ state: "visible", timeout: 15000 });
-    await page.getByText("Alice").first().waitFor();
+    await page.getByText("The Rocket").first().waitFor();
     await TestSetupHelper.disableAnimations(page);
 
     await new DefaultRacedaySetupHarnessE2e(container).openConfigMenu();

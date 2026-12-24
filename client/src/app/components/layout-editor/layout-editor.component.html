@@ -15,9 +15,10 @@
     [disabledDelete]="isSaving || !editingLayout"
     [copyDisabledTooltipKey]="'LE_TOOLTIP_COPY_DISABLED'"
     [showImport]="true"
-    [disabledImport]="!isEditMode"
+    [disabledImport]="isEditMode || isSaving"
     [importTitleKey]="'UE_BTN_IMPORT_LAYOUT'"
     [showExport]="true"
+    [disabledExport]="!editingLayout || isSaving"
     [exportTitleKey]="'UE_BTN_EXPORT_LAYOUT'"
     [showReset]="true"
     [disabledReset]="!isEditMode"
@@ -773,11 +774,8 @@
           </button>
         </div>
         <div class="driver-audio-modal-body">
-          <p class="driver-audio-modal-hint">
-            {{ "LE_DRIVER_AUDIO_OVERRIDES_HINT" | translate }}
-          </p>
-          <app-driver-audio-config
-            [isOverrideMode]="true"
+          <app-driver-audio-overrides
+            overrideDescriptionKey="LE_DRIVER_AUDIO_OVERRIDES_HINT"
             [readonly]="!isEditMode"
             [overrides]="editingLayout.driver_audio_overrides || {}"
             [assets]="soundAssets"
@@ -785,7 +783,7 @@
             (overrideChange)="onDriverAudioOverrideChange($event)"
             (resetAllOverrides)="onResetDriverAudioOverrides()"
             (setAllOverridesToNone)="onSetAllDriverAudioOverridesToNone($event)"
-          ></app-driver-audio-config>
+          ></app-driver-audio-overrides>
         </div>
       </div>
     </div>

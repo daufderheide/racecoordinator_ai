@@ -235,7 +235,7 @@ Sobald Race Coordinator AI auf Ihrem Arduino Uno Q eingerichtet ist und ausgefü
 Wenn Ihr Arduino Uno Q mit Ihrem lokalen Netzwerk und dem Internet verbunden ist (über WLAN oder Ethernet), können Sie automatische Updates im Hintergrund direkt über die Weboberfläche von Race Coordinator AI nutzen:
 
 1. **Automatische Updates in der Weboberfläche aktivieren**:
-   - Navigieren Sie in Race Coordinator AI zu **Optionen → Automatische Updates** im Renntag-Setup oder in der oberen Menüleiste.
+   - Navigieren Sie in Race Coordinator AI zu **Einstellungen → Automatische Updates** im Bildschirm Renntag-Setup.
    - Wählen Sie Ihren bevorzugten Release-Kanal:
      - **🟢 Offizielle / Produktions-Releases**: Vollständig validierte, stabile Versionen, empfohlen für den regulären Rennbetrieb und Club-Events, bei denen maximale Betriebsstabilität an erster Stelle steht.
      - **🟡 Beta-Releases**: Funktionsvollständige Vorschauversionen, die während aktiver Entwicklungszyklen für Community-Tests und Praxistests auf der Rennstrecke veröffentlicht werden. Empfohlen, um neue Funktionen vor dem offiziellen Release zu testen und Feedback zu geben.

@@ -13,6 +13,11 @@ import { forkJoin, of, Subscription } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { AcknowledgementModalComponent } from "@app/components/shared/acknowledgement-modal/acknowledgement-modal.component";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
+import { EditorEmptyComponent } from "@app/components/shared/editor-empty/editor-empty.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorSectionClickDirective } from "@app/components/shared/editor-section-nav/editor-section-click.directive";
+import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
 import { RacePackageModalComponent } from "@app/components/shared/race-package-modal/race-package-modal.component";
@@ -42,9 +47,11 @@ import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 import {
+  firstByName,
   getNextSelectionAfterDelete,
   isEntityNameUnique,
   mapToSelectItems,
+  showEmptyEditor,
 } from "@app/utils/editor-utils";
 
 import {
@@ -54,9 +61,19 @@ import {
   cloneSeason,
   collectAvailableFinishedRaces,
   extractDemoHistorySet,
+  fillSeasonEloMap,
   getDroppedPoints,
   tagSeasonRaces,
 } from "./season-editor.utils";
+import {
+  createSeasonCardNav,
+  isRaceRowOpen,
+  raceExpanderKey,
+  seasonRacesSummary,
+  seasonSettingsSummary,
+  seasonStandingsSummary,
+  toggleRaceRow,
+} from "./season-editor-cards.helper";
 import { SeasonEditorHelpHelper } from "./season-editor-help.helper";
 
 @Component({
@@ -65,8 +82,13 @@ import { SeasonEditorHelpHelper } from "./season-editor-help.helper";
   templateUrl: "./season-editor.component.html",
   styleUrls: ["./season-editor.component.css"],
   imports: [
+    EditorEmptyComponent,
     AutoSelectDefaultDirective,
     EditorTitleComponent,
+    EditorPanelToggleComponent,
+    EditorSectionComponent,
+    EditorSectionNavComponent,
+    EditorSectionClickDirective,
     TranslatePipe,
     LocalDatePipe,
     FormsModule,
@@ -165,6 +187,23 @@ export class SeasonEditorComponent
   private navigationService = inject(NavigationService);
   private settingsService = inject(SettingsService);
   private translationService = inject(TranslationService);
+
+  /** The left column folded into a rail. */
+  sidePanelCollapsed = false;
+  /** The section menu and which cards are open. */
+  readonly nav = createSeasonCardNav(this.translationService);
+
+  get settingsSummary(): string {
+    return seasonSettingsSummary(this.translationService, this.editingSeason);
+  }
+
+  get standingsSummary(): string {
+    return seasonStandingsSummary(this.translationService, this.standings);
+  }
+
+  get racesSummary(): string {
+    return seasonRacesSummary(this.translationService, this.editingSeason);
+  }
 
   constructor() {
     this.undoManager = new UndoManager<Season>(
@@ -381,32 +420,18 @@ export class SeasonEditorComponent
 
         if (seasonId === "new") {
           this.startNewSeason();
-        } else if (seasonId) {
-          const found = this.existingSeasons.find(
-            (s) => s.entity_id === seasonId,
-          );
-          if (found) {
-            this.selectSeason(found);
-            this.isEditMode = false;
-          } else if (this.existingSeasons.length > 0) {
-            this.selectSeason(this.existingSeasons[0]);
-            this.isEditMode = false;
-          } else {
-            this.startNewSeason();
-          }
         } else {
-          const lastEdited = this.navigationService.getLastEditedId("season");
-          const found = lastEdited
-            ? this.existingSeasons.find((s) => s.entity_id === lastEdited)
-            : undefined;
+          // The asked-for one, else the last edited, else the first.
+          const wanted =
+            seasonId || this.navigationService.getLastEditedId("season");
+          const found =
+            this.existingSeasons.find((s) => s.entity_id === wanted) ??
+            firstByName(this.existingSeasons);
           if (found) {
             this.selectSeason(found);
             this.isEditMode = false;
-          } else if (this.existingSeasons.length > 0) {
-            this.selectSeason(this.existingSeasons[0]);
-            this.isEditMode = false;
           } else {
-            this.startNewSeason();
+            this.showEmpty();
           }
         }
 
@@ -480,16 +505,7 @@ export class SeasonEditorComponent
         if (seq !== this.eloRequestSeq) {
           return;
         }
-        this.seasonEloMap.clear();
-        if (ratings) {
-          for (const rating of ratings) {
-            const key = rating.kind === "team" ? `t_${rating.id}` : rating.id;
-            this.seasonEloMap.set(key, rating);
-            if (rating.kind === "team" && !this.seasonEloMap.has(rating.id)) {
-              this.seasonEloMap.set(rating.id, rating);
-            }
-          }
-        }
+        fillSeasonEloMap(this.seasonEloMap, ratings);
         this.cdr.markForCheck();
       });
     this.subscriptions.push(sub);
@@ -504,31 +520,16 @@ export class SeasonEditorComponent
   }
 
   getRaceExpanderKey(race: SeasonRaceRecord, idx: number): string {
-    return `${race.race_id || "race"}_${race.timestamp || ""}_${idx}`;
+    return raceExpanderKey(race, idx);
   }
 
   toggleRaceExpanded(raceOrId: SeasonRaceRecord | string, idx?: number): void {
-    const key =
-      typeof raceOrId === "string"
-        ? raceOrId
-        : this.getRaceExpanderKey(raceOrId, idx ?? 0);
-    if (this.expandedRaceIds.has(key)) {
-      this.expandedRaceIds.delete(key);
-    } else {
-      this.expandedRaceIds.add(key);
-    }
+    toggleRaceRow(this.expandedRaceIds, raceOrId, idx);
     this.cdr.detectChanges();
   }
 
   isRaceExpanded(raceOrId: SeasonRaceRecord | string, idx?: number): boolean {
-    if (typeof raceOrId === "string") {
-      return this.expandedRaceIds.has(raceOrId);
-    }
-    const key = this.getRaceExpanderKey(raceOrId, idx ?? 0);
-    return (
-      this.expandedRaceIds.has(key) ||
-      (Boolean(raceOrId.race_id) && this.expandedRaceIds.has(raceOrId.race_id))
-    );
+    return isRaceRowOpen(this.expandedRaceIds, raceOrId, idx);
   }
 
   removeRaceFromSeason(index: number, event?: Event): void {
@@ -798,6 +799,14 @@ export class SeasonEditorComponent
     }
   }
 
+  get isEmpty(): boolean {
+    return (
+      !this.isLoading && !this.isSaving && this.existingSeasons.length === 0
+    );
+  }
+
+  readonly showEmpty = () => showEmptyEditor(this, "selectedSeasonId");
+
   startNewSeason(): void {
     this.isSaving = true;
     const defaultName =
@@ -917,7 +926,7 @@ export class SeasonEditorComponent
               replaceUrl: true,
             });
           } else {
-            this.startNewSeason();
+            this.showEmpty();
           }
           this.cdr.detectChanges();
         },
@@ -1076,7 +1085,9 @@ export class SeasonEditorComponent
   }
 
   getHelpSteps(): GuideStep[] {
-    return SeasonEditorHelpHelper.getHelpSteps(this.translationService);
+    return SeasonEditorHelpHelper.getHelpSteps(this.translationService, (id) =>
+      this.nav.highlightForHelp(id),
+    );
   }
 
   openSeasonEloExplorer(): void {

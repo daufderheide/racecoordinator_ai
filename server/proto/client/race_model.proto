@@ -178,6 +178,8 @@ message RaceModel {
   string layout_id = 48;
   map<string, string> slots = 49;
   map<string, AudioConfig> audio_slots = 50;
+  map<string, AudioConfig> driver_audio_overrides = 51;
+  bool infinite_times_through = 52;
 }
 
 // Which tech-inspection flags show on the results, and their thresholds (#1262).

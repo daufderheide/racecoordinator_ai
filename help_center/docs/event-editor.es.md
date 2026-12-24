@@ -4,13 +4,23 @@ El **Editor de Eventos** le permite diseñar, configurar y administrar eventos c
 
 ## Resumen
 
-El Editor de Eventos ofrece un diseño claro de dos paneles para estructurar competiciones por etapas:
+El Editor de Eventos reúne la selección y la edición de eventos en una sola pantalla:
 
 - **Selector de Eventos**: Ubicado en el encabezado superior junto al título de la página, este menú desplegable enumera todos los eventos guardados y le permite cambiar rápidamente entre ellos con los botones de anterior y siguiente.
 - **Modo de Solo Lectura**: De forma predeterminada, el editor se abre en modo de solo lectura para evitar cambios accidentales en la secuencia de carreras.
 - **Modo de Edición**: Al hacer clic en el icono de **Editar** (lápiz) de la barra de herramientas, se desbloquean los campos de entrada y los controles de secuencia.
 - **Guardado Automático Continuo**: Los cambios en el nombre del evento, la descripción, el tiempo de avance automático y la progresión se guardan automáticamente en segundo plano.
 - **Salir del Modo de Edición**: Al hacer clic en el icono de **Edición Completada** (marca de verificación), se valida el evento, se persisten los cambios y se restaura el modo de solo lectura.
+
+### Cómo orientarse {: #section-menu }
+
+El Editor de Eventos funciona como el [Editor de Carreras](race-editor.es.md): el nombre del evento, los eventos guardados y un menú de secciones están en la columna izquierda, y los ajustes son tarjetas a la derecha, en el grupo **Evento**: **General** y **Secuencia de Carreras**.
+
+Cada tarjeta muestra un resumen de una línea en su encabezado; haga clic en el encabezado para abrir o cerrar la tarjeta. Haga clic en una sección del menú para abrirla e ir a ella.
+
+La lista **Eventos guardados** bajo el nombre del evento muestra todos sus eventos. Haga clic en un evento para abrirlo; si tiene cambios sin guardar, se le pregunta primero. Con más de seis eventos aparece un cuadro de filtro, y la lista se pliega en una línea como el menú de secciones.
+
+Use el botón **«** de la parte superior de la columna izquierda para plegarla en un carril estrecho y dar todo el ancho a las tarjetas; **»** la vuelve a mostrar. Cada editor con menú de secciones recuerda esta elección.
 
 ---
 
@@ -30,7 +40,7 @@ La barra de herramientas superior proporciona acciones esenciales de edición y 
 
 ## Configuración del Evento {: #event-configuration }
 
-El panel izquierdo configura los metadatos generales y el comportamiento de transición automática entre etapas:
+El nombre del evento está en la parte superior de la columna izquierda; la tarjeta **General** contiene la descripción y el tiempo de avance automático:
 
 - **Nombre del Evento**: Un nombre identificativo único para el evento en toda la aplicación y tablas de clasificación.
 - **Descripción**: Un área de texto opcional para notas, reglas de etapa, resúmenes de puntuación o instrucciones del torneo.
@@ -40,7 +50,7 @@ El panel izquierdo configura los metadatos generales y el comportamiento de tran
 
 ## Secuencia de Carreras {: #race-sequence }
 
-El panel derecho gestiona la progresión ordenada de carreras que componen el evento:
+La tarjeta **Secuencia de Carreras** gestiona la progresión ordenada de carreras que componen el evento:
 
 - **Agregar Carrera**: En el Modo de Edición, haga clic en el botón **+ Agregar Carrera** para abrir el cuadro de diálogo de selección y añadir carreras guardadas a la secuencia.
 - **Orden de Progresión de Etapas**: Las carreras se ejecutan secuencialmente de arriba hacia abajo (Etapa #1, Etapa #2, etc.). En Modo de Edición, arrastre el control (<span class="material-icons">drag_indicator</span>) de cualquier tarjeta para reordenar las etapas.

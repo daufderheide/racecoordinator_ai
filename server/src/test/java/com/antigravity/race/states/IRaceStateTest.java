@@ -519,6 +519,32 @@ public class IRaceStateTest {
   }
 
   @Test
+  public void testIsDriverFinished_InfiniteTimedAndZeroLapNotFinished() {
+    DriverHeatData dhd = createDriver("d1", "Driver 1", 100, 0);
+    when(race.getRaceTime()).thenReturn(0.0f);
+
+    for (AllowFinish allowFinish :
+        Arrays.asList(AllowFinish.None, AllowFinish.NoneAutoSegments, AllowFinish.Allow)) {
+      com.antigravity.models.Race infiniteTimedRace =
+          new com.antigravity.models.Race.Builder()
+              .withHeatScoring(new HeatScoring(FinishMethod.Timed, 0, null, null, allowFinish))
+              .build();
+      when(race.getRaceModel()).thenReturn(infiniteTimedRace);
+      assertFalse(
+          "Infinite timed race (finishValue=0) must not be finished at raceTime=0 for "
+              + allowFinish,
+          state.isDriverFinished(race, 0, dhd));
+    }
+
+    com.antigravity.models.Race zeroLapRace =
+        new com.antigravity.models.Race.Builder()
+            .withHeatScoring(new HeatScoring(FinishMethod.Lap, 0, null, null, AllowFinish.None))
+            .build();
+    when(race.getRaceModel()).thenReturn(zeroLapRace);
+    assertFalse(state.isDriverFinished(race, 0, dhd));
+  }
+
+  @Test
   public void testSyncDriverFlags_NullSafety() {
     state.syncDriverFlags(null);
 
@@ -563,5 +589,59 @@ public class IRaceStateTest {
   @Test
   public void testCanChangeLane_DefaultIsFalse() {
     assertFalse(state.canChangeLane(race));
+  }
+
+  @Test
+  public void testIsDriverFinishedAndOneLapToGo_RespectsUserLapsAndPenaltyLaps() {
+    com.antigravity.models.Race model =
+        new com.antigravity.models.Race.Builder()
+            .withHeatScoring(new HeatScoring(FinishMethod.Lap, 20, null, null, AllowFinish.Allow))
+            .build();
+    when(race.getRaceModel()).thenReturn(model);
+
+    DriverHeatData dhdBen = createDriver("d1", "Ben", 100, 0);
+    dhdBen.setUserLaps(-5.0);
+    for (int i = 0; i < 20; i++) {
+      dhdBen.addLap(5.0, false, true);
+    }
+    DriverHeatData dhdChris = createDriver("d2", "Chris", 100, 0);
+    dhdChris.setUserLaps(5.0);
+    for (int i = 0; i < 14; i++) {
+      dhdChris.addLap(5.0, false, true);
+    }
+    when(heat.getDrivers()).thenReturn(Arrays.asList(dhdBen, dhdChris));
+
+    Racing racing = new Racing();
+    when(race.getState()).thenReturn(racing);
+
+    Map<String, String> slots = new HashMap<>();
+    slots.put("flag.driver_finished", "default_flag_red");
+    slots.put("flag.heat_finishing", "default_flag_checkered");
+    slots.put("flag.racing", "default_flag_green");
+    slots.put("flag.one_lap_to_go", "default_flag_white");
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
+
+    // Ben at 20 physical - 5 user = 15 scored: not finished, green flag
+    assertFalse(racing.isDriverFinished(race, 0, dhdBen));
+    assertEquals(RaceFlag.GREEN, racing.getLaneFlagType(race, 0));
+
+    // Chris at 14 physical + 5 user = 19 scored: not finished, white flag (1 lap to go)
+    assertFalse(racing.isDriverFinished(race, 1, dhdChris));
+    assertEquals(RaceFlag.WHITE, racing.getLaneFlagType(race, 1));
+
+    // Chris runs 15th physical lap -> 20 scored: finished
+    dhdChris.addLap(5.0, false, true);
+    assertTrue(racing.isDriverFinished(race, 1, dhdChris));
+    assertEquals(RaceFlag.RED, racing.getLaneFlagType(race, 1));
+
+    // Ben runs 5 more physical laps -> 25 physical - 5 user = 20 scored: finished
+    for (int i = 0; i < 5; i++) {
+      dhdBen.addLap(5.0, false, true);
+    }
+    assertTrue(racing.isDriverFinished(race, 0, dhdBen));
   }
 }

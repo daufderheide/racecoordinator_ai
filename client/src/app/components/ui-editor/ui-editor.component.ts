@@ -20,6 +20,11 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import { EditorSectionClickDirective } from "@app/components/shared/editor-section-nav/editor-section-click.directive";
+import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { DataService } from "@app/data.service";
@@ -76,16 +81,65 @@ import {
   saveExpanderStateToStorage,
 } from "./ui-editor-settings.helper";
 
+/** Which remembered open/closed state belongs to each card. */
+const UE_CARD_KEYS: Record<string, string> = {
+  "ue-layouts-card": "customUIs",
+  "ue-transition-card": "transition",
+  "ue-folders-card": "config",
+  "ue-excel-card": "excel",
+  "ue-sound-card": "audioSettings",
+  "ue-voice-card": "voice",
+};
+
+/** The left menu: the three groups and their cards. */
+function createUiEditorNav(translation: TranslationService): EditorCardNav {
+  return new EditorCardNav({
+    groups: [
+      {
+        id: "screens",
+        labelKey: "UE_GROUP_SCREENS",
+        sections: [
+          { id: "ue-layouts-card", titleKey: "UE_CARD_LAYOUTS" },
+          { id: "ue-transition-card", titleKey: "UE_CARD_TRANSITION" },
+        ],
+      },
+      {
+        id: "files",
+        labelKey: "UE_GROUP_FILES",
+        sections: [
+          { id: "ue-folders-card", titleKey: "UE_CARD_FOLDERS" },
+          { id: "ue-excel-card", titleKey: "UE_LABEL_EXPORT_TEMPLATE" },
+        ],
+      },
+      {
+        id: "sound",
+        labelKey: "UE_GROUP_SOUND",
+        sections: [
+          { id: "ue-sound-card", titleKey: "UE_CARD_SOUND" },
+          { id: "ue-voice-card", titleKey: "UE_CARD_VOICE" },
+        ],
+      },
+    ],
+    container: ".ue-sections",
+    storageKey: "ui_editor_cards",
+    translation,
+  });
+}
+
 @Component({
   standalone: true,
   selector: "app-ui-editor",
   templateUrl: "./ui-editor.component.html",
-  styleUrls: ["./ui-editor.component.css"],
+  styleUrls: ["./ui-editor.component.css", "./ui-editor-page.css"],
   imports: [
     CommonModule,
     FormsModule,
     TranslatePipe,
     EditorTitleComponent,
+    EditorSectionComponent,
+    EditorSectionNavComponent,
+    EditorSectionClickDirective,
+    EditorPanelToggleComponent,
     ConfirmationModalComponent,
     AcknowledgementModalComponent,
     TemplateVariablesModalComponent,
@@ -131,7 +185,13 @@ export class UIEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     customUIs: DEFAULT_SECTIONS_EXPANDED["customUIs"] ?? true,
     config: DEFAULT_SECTIONS_EXPANDED["config"] ?? true,
     audioSettings: DEFAULT_SECTIONS_EXPANDED["audioSettings"] ?? true,
+    transition: true,
+    excel: true,
+    voice: true,
   };
+  sidePanelCollapsed = false;
+
+  readonly nav: EditorCardNav;
 
   undoManager!: UndoManager<Settings>;
   lifecycle!: EditorLifecycleHelper;
@@ -182,6 +242,7 @@ export class UIEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     customWidgetService?: CustomWidgetService,
     audioService?: AudioService,
   ) {
+    this.nav = createUiEditorNav(this.translationService);
     this.childWindowManagerService =
       childWindowManagerService ?? inject(ChildWindowManagerService);
     this.customWidgetService =
@@ -337,8 +398,61 @@ export class UIEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   }
 
   toggleSection(section: string): void {
-    this.sectionsExpanded[section] = !this.sectionsExpanded[section];
+    this.setSection(section, !this.sectionsExpanded[section]);
+  }
+
+  /** A card picked in the left menu: open it, then scroll to it. */
+  openCard(id: string): void {
+    const key = UE_CARD_KEYS[id];
+    if (key && !this.sectionsExpanded[key]) this.setSection(key, true);
+    this.nav.openSection(id);
+  }
+
+  /** Opens or closes one card and remembers it. */
+  setSection(section: string, open: boolean): void {
+    this.sectionsExpanded[section] = open;
     this.saveExpanderState();
+  }
+
+  /** The chosen page transition, as a text key, for its card's summary. */
+  get transitionSummary(): string {
+    const key = this.editingSettings?.pageTransition || "slide";
+    return (
+      this.availableTransitions.find((t) => t.key === key)?.label ??
+      "UE_TRANSITION_SLIDE"
+    );
+  }
+
+  /** The folders in use, or that the built-in look is used. */
+  get foldersSummary(): string {
+    const names = [this.customDirectoryName, this.customWidgetDirectoryName]
+      .filter((n): n is string => !!n)
+      .join(" · ");
+    return (
+      names || this.translationService.translate("UE_FOLDERS_SUMMARY_NONE")
+    );
+  }
+
+  /** The Excel template in use. */
+  get excelSummary(): string {
+    return this.editingSettings?.customExportTemplateBase64
+      ? this.editingSettings.customExportTemplateName ||
+          "custom_export_template.xlsx"
+      : this.translationService.translate("UE_TEMPLATE_DEFAULT");
+  }
+
+  /** The main volume, for the Sound card. */
+  get soundSummary(): string {
+    const volume = this.editingSettings?.masterVolume ?? 100;
+    return `${this.translationService.translate("UE_LABEL_MASTER_VOLUME")} ${volume}%`;
+  }
+
+  /** The voice and its speed, for the Voice card. */
+  get voiceSummary(): string {
+    const voice =
+      this.editingSettings?.ttsVoice ||
+      this.translationService.translate("UE_OPTION_TTS_VOICE_DEFAULT");
+    return `${voice} · ${this.editingSettings?.ttsRate ?? 1}x`;
   }
 
   navigateToLayoutEditor = (): void => {

@@ -342,7 +342,7 @@ test.describe("Asset Manager Visuals", () => {
 
     // Wait for the rotation card to appear.
     await page
-      .locator("app-custom-rotation-editor .rotation-expander-card")
+      .locator("app-custom-rotation-editor #rotation-grid")
       .first()
       .waitFor({ state: "visible" });
 
@@ -355,6 +355,11 @@ test.describe("Asset Manager Visuals", () => {
       .locator('.custom-select-option:has-text("Speedway")')
       .click();
 
+    // A new rotation takes the driver count of the 2-lane default track; use 4.
+    const driversInput = page.locator("#rotation-drivers-input-0");
+    await driversInput.fill("4");
+    await driversInput.press("Tab");
+
     // Add Heat 2 (Heat 1 was auto-added with the rotation)
     await page
       .locator("app-custom-rotation-editor .add-heat-card-btn")
@@ -365,55 +370,51 @@ test.describe("Asset Manager Visuals", () => {
     const firstGroupSelect = page
       .locator("app-custom-rotation-editor .heat-card")
       .first()
-      .locator(".header-group-select");
-    await firstGroupSelect.locator(".custom-select-trigger").click();
-    await firstGroupSelect
-      .locator('.custom-select-option[data-value="1"]')
-      .click();
+      .locator(".heat-group-input");
+    await firstGroupSelect.fill("2");
+    await firstGroupSelect.press("Tab");
 
     // Set second heat group to 3 (UI value)
     const lastGroupSelect = page
       .locator("app-custom-rotation-editor .heat-card")
       .last()
-      .locator(".header-group-select");
-    await lastGroupSelect.locator(".custom-select-trigger").click();
-    await lastGroupSelect
-      .locator('.custom-select-option[data-value="2"]')
-      .click();
+      .locator(".heat-group-input");
+    await lastGroupSelect.fill("3");
+    await lastGroupSelect.press("Tab");
 
     // Drag drivers 1-4 from the pool to Heat 1 (lane drop targets: #rot-0-heat-0-lane-X)
     await page
-      .locator(".driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip")
       .nth(0)
       .dragTo(page.locator("#rot-0-heat-0-lane-0"));
     await page
-      .locator(".driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip")
       .nth(1)
       .dragTo(page.locator("#rot-0-heat-0-lane-1"));
     await page
-      .locator(".driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip")
       .nth(2)
       .dragTo(page.locator("#rot-0-heat-0-lane-2"));
     await page
-      .locator(".driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip")
       .nth(3)
       .dragTo(page.locator("#rot-0-heat-0-lane-3"));
 
     // Drag drivers 4, 3, 2, 1 to Heat 2 (lane drop targets: #rot-0-heat-1-lane-X)
     await page
-      .locator(".driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip")
       .nth(3)
       .dragTo(page.locator("#rot-0-heat-1-lane-0"));
     await page
-      .locator(".driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip")
       .nth(2)
       .dragTo(page.locator("#rot-0-heat-1-lane-1"));
     await page
-      .locator(".driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip")
       .nth(1)
       .dragTo(page.locator("#rot-0-heat-1-lane-2"));
     await page
-      .locator(".driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip")
       .nth(0)
       .dragTo(page.locator("#rot-0-heat-1-lane-3"));
 
@@ -452,7 +453,7 @@ test.describe("Asset Manager Visuals", () => {
 
     // Wait for the rotation card
     await page
-      .locator("app-custom-rotation-editor .rotation-expander-card")
+      .locator("app-custom-rotation-editor #rotation-grid")
       .first()
       .waitFor({ state: "visible" });
 
@@ -464,6 +465,11 @@ test.describe("Asset Manager Visuals", () => {
     await trackSelect
       .locator('.custom-select-option:has-text("Speedway")')
       .click();
+
+    // A new rotation takes the driver count of the 2-lane default track; this one uses 6.
+    const driversInput = page.locator("#rotation-drivers-input-0");
+    await driversInput.fill("6");
+    await driversInput.press("Tab");
 
     // Add Heat 2
     await page
@@ -479,37 +485,37 @@ test.describe("Asset Manager Visuals", () => {
 
     // Populate Heat 1 with drivers 1-4
     await page
-      .locator("#driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip")
       .nth(0)
       .dragTo(page.locator("#rot-0-heat-0-lane-0"));
     await page
-      .locator("#driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip")
       .nth(1)
       .dragTo(page.locator("#rot-0-heat-0-lane-1"));
     await page
-      .locator("#driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip")
       .nth(2)
       .dragTo(page.locator("#rot-0-heat-0-lane-2"));
     await page
-      .locator("#driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip")
       .nth(3)
       .dragTo(page.locator("#rot-0-heat-0-lane-3"));
 
     // Populate Heat 2 with driver 5, 6 and Step-Up 1, Step-Up 2
     await page
-      .locator("#driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip")
       .nth(4)
       .dragTo(page.locator("#rot-0-heat-1-lane-0"));
     await page
-      .locator("#driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip")
       .nth(5)
       .dragTo(page.locator("#rot-0-heat-1-lane-1"));
     await page
-      .locator("#step-up-pool .step-up-item")
+      .locator("#step-up-pool .palette-chip")
       .nth(0)
       .dragTo(page.locator("#rot-0-heat-1-lane-2"));
     await page
-      .locator("#step-up-pool .step-up-item")
+      .locator("#step-up-pool .palette-chip")
       .nth(1)
       .dragTo(page.locator("#rot-0-heat-1-lane-3"));
 
@@ -549,7 +555,7 @@ test.describe("Asset Manager Visuals", () => {
 
     // Wait for the rotation card
     await page
-      .locator("app-custom-rotation-editor .rotation-expander-card")
+      .locator("app-custom-rotation-editor #rotation-grid")
       .first()
       .waitFor({ state: "visible" });
 
@@ -561,6 +567,11 @@ test.describe("Asset Manager Visuals", () => {
     await trackSelect
       .locator('.custom-select-option:has-text("Speedway")')
       .click();
+
+    // A new rotation takes the driver count of the 2-lane default track; use 4.
+    const driversInput = page.locator("#rotation-drivers-input-0");
+    await driversInput.fill("4");
+    await driversInput.press("Tab");
 
     // Add Heat 2
     await page
@@ -584,28 +595,27 @@ test.describe("Asset Manager Visuals", () => {
     const secondGroupSelect = page
       .locator("app-custom-rotation-editor .heat-card")
       .nth(1)
-      .locator(".header-group-select");
-    await secondGroupSelect.locator(".custom-select-trigger").click();
-    await secondGroupSelect
-      .locator('.custom-select-option[data-value="1"]')
-      .click();
-    await boundaryBtns.nth(1).click();
+      .locator(".heat-group-input");
+    await secondGroupSelect.fill("2");
+    await secondGroupSelect.press("Tab");
+    // The first "+ end step here" left is now the one after Heat 2.
+    await boundaryBtns.nth(0).click();
 
     // In Heat 3: Group 1, step 2 (auto-derived) - drag Step-Up 1, Step-Up 2 into lanes
     await page
-      .locator("#driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip")
       .nth(0)
       .dragTo(page.locator("#rot-0-heat-2-lane-0"));
     await page
-      .locator("#driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip")
       .nth(1)
       .dragTo(page.locator("#rot-0-heat-2-lane-1"));
     await page
-      .locator("#step-up-pool .step-up-item")
+      .locator("#step-up-pool .palette-chip")
       .nth(0)
       .dragTo(page.locator("#rot-0-heat-2-lane-2"));
     await page
-      .locator("#step-up-pool .step-up-item")
+      .locator("#step-up-pool .palette-chip")
       .nth(1)
       .dragTo(page.locator("#rot-0-heat-2-lane-3"));
 
@@ -645,7 +655,7 @@ test.describe("Asset Manager Visuals", () => {
 
     // Wait for the rotation card to appear.
     await page
-      .locator("app-custom-rotation-editor .rotation-expander-card")
+      .locator("app-custom-rotation-editor #rotation-grid")
       .first()
       .waitFor({ state: "visible" });
 
@@ -657,6 +667,11 @@ test.describe("Asset Manager Visuals", () => {
     await trackSelect
       .locator('.custom-select-option:has-text("Speedway")')
       .click();
+
+    // A new rotation takes the driver count of the 2-lane default track; use 4.
+    const driversInput = page.locator("#rotation-drivers-input-0");
+    await driversInput.fill("4");
+    await driversInput.press("Tab");
 
     // Add Heat 2
     await page
@@ -729,15 +744,11 @@ test.describe("Asset Manager Visuals", () => {
       .locator("app-custom-rotation-editor .page-container")
       .waitFor({ state: "visible" });
 
-    // Wait for the rotation card to appear, then expand all rotations (existing rotations start collapsed)
+    // Wait for the heat grid of the first rotation (it opens in the first tab)
     await page
-      .locator("app-custom-rotation-editor .rotation-expander-card")
+      .locator("app-custom-rotation-editor #rotation-grid")
       .first()
       .waitFor({ state: "visible" });
-
-    await page
-      .locator("app-custom-rotation-editor #expand-collapse-all-btn")
-      .click();
 
     await page
       .locator("app-custom-rotation-editor .heat-card")
@@ -746,47 +757,37 @@ test.describe("Asset Manager Visuals", () => {
 
     // Wait for populated driver items in heat 1 to be visible
     await page
-      .locator("#rot-0-heat-0-lane-0 .driver-item.populated")
+      .locator("#rot-0-heat-0-lane-0:not(.empty)")
       .waitFor({ state: "visible" });
 
     // Highlight Driver 1 in driver pool
-    await page
-      .locator("#driver-pool .driver-item")
-      .nth(0)
-      .locator(".clickable-driver-name")
-      .click();
+    await page.locator("#driver-pool .palette-chip").nth(0).click();
 
     // Highlight Driver 2 in driver pool
-    await page
-      .locator("#driver-pool .driver-item")
-      .nth(1)
-      .locator(".clickable-driver-name")
-      .click();
+    await page.locator("#driver-pool .palette-chip").nth(1).click();
 
     // Wait for driver highlight chips to appear in the pool
     await page
-      .locator("#driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip.hl")
       .nth(0)
-      .locator(".driver-highlight-chip")
       .waitFor({ state: "visible", timeout: 5000 });
     await page
-      .locator("#driver-pool .driver-item")
+      .locator("#driver-pool .palette-chip.hl")
       .nth(1)
-      .locator(".driver-highlight-chip")
       .waitFor({ state: "visible", timeout: 5000 });
 
     // Wait for lane highlight indicators in Heat 1
     await page
-      .locator("#rot-0-heat-0-lane-0 .driver-item.populated.driver-highlighted")
+      .locator("#rot-0-heat-0-lane-0.hl")
       .waitFor({ state: "visible", timeout: 5000 });
     await page
-      .locator("#rot-0-heat-0-lane-1 .driver-item.populated.driver-highlighted")
+      .locator("#rot-0-heat-0-lane-1.hl")
       .waitFor({ state: "visible", timeout: 5000 });
     await page
-      .locator("#rot-0-heat-0-lane-0 .driver-highlight-badge")
+      .locator("#rot-0-heat-0-lane-0.hl")
       .waitFor({ state: "visible", timeout: 5000 });
     await page
-      .locator("#rot-0-heat-0-lane-1 .driver-highlight-badge")
+      .locator("#rot-0-heat-0-lane-1.hl")
       .waitFor({ state: "visible", timeout: 5000 });
 
     await expect(page).toHaveScreenshot(

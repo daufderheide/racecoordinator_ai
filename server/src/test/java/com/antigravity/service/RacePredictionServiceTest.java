@@ -277,4 +277,208 @@ public class RacePredictionServiceTest {
       }
     }
   }
+
+  @Test
+  public void testPreviewPreRacePrediction_DoesNotPersistRecord() throws Exception {
+    java.io.File tempDir =
+        java.nio.file.Files.createTempDirectory("race_pred_preview_test").toFile();
+    DatabaseContext dbCtx =
+        new DatabaseContext("testdb", null, tempDir.getAbsolutePath() + java.io.File.separator);
+    try {
+      String raceId = "race_preview_no_persist";
+      when(mockRace.getEntityId()).thenReturn(raceId);
+      PredictionSnapshot snap =
+          service.previewPreRacePrediction(dbCtx, mockRace, participants, heats, false);
+
+      assertNotNull(snap);
+      org.junit.Assert.assertEquals(2, snap.getProjectedStandings().size());
+      org.junit.Assert.assertNull(
+          DatabaseService.getInstance().getRacePredictionRecord(dbCtx, raceId, false));
+    } finally {
+      if (dbCtx.getConnection() != null) {
+        dbCtx.getConnection().close();
+      }
+    }
+  }
+
+  @Test
+  public void testPreviewForLineup_SynthesizesStatsFromRaceHistoryWhenStatsMissing()
+      throws Exception {
+    java.io.File tempDir =
+        java.nio.file.Files.createTempDirectory("race_pred_history_synth").toFile();
+    DatabaseContext dbCtx =
+        new DatabaseContext("testdb", null, tempDir.getAbsolutePath() + java.io.File.separator);
+    try {
+      String trackId = "track_synth";
+      com.antigravity.models.Lane lane1 =
+          new com.antigravity.models.Lane("#ff0000", "#ffffff", 1, "l1", null);
+      com.antigravity.models.Lane lane2 =
+          new com.antigravity.models.Lane("#0000ff", "#ffffff", 2, "l2", null);
+      com.antigravity.models.Track track =
+          new com.antigravity.models.Track(
+              "Synth Track",
+              100,
+              java.util.Arrays.asList(lane1, lane2),
+              null,
+              null,
+              null,
+              null,
+              trackId,
+              null);
+      com.antigravity.models.Race raceModel =
+          new com.antigravity.models.Race.Builder()
+              .withEntityId("race_synth")
+              .withName("Synth Race")
+              .withTrackEntityId(trackId)
+              .withMinLapTime(1.0)
+              .withHeatScoring(
+                  new com.antigravity.models.HeatScoring(
+                      com.antigravity.models.HeatScoring.FinishMethod.Lap,
+                      10,
+                      com.antigravity.models.HeatScoring.HeatRanking.LAP_COUNT,
+                      com.antigravity.models.HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+                      com.antigravity.models.HeatScoring.AllowFinish.None))
+              .build();
+
+      Driver d1 = new Driver("Alice", "Alice", "d1", null);
+      Driver d2 = new Driver("Bob", "Bob", "d2", null);
+      new com.antigravity.repository.SqliteRepository<>(dbCtx, "drivers", Driver.class).insert(d1);
+      new com.antigravity.repository.SqliteRepository<>(dbCtx, "drivers", Driver.class).insert(d2);
+
+      RaceParticipant rp1 = new RaceParticipant(d1);
+      RaceParticipant rp2 = new RaceParticipant(d2);
+      DriverHeatData dhd1 = new DriverHeatData(rp1);
+      dhd1.setLane(0);
+      dhd1.addLap(0.5, false, false); // below minLapTime, ignored
+      dhd1.addLap(3.2, false, true);
+      dhd1.addLap(3.3, false, true);
+      dhd1.addLap(3.25, false, true);
+
+      DriverHeatData dhd2 = new DriverHeatData(rp2);
+      dhd2.setLane(1);
+      dhd2.addLap(4.4, false, true);
+      dhd2.addLap(4.5, false, true);
+      dhd2.addLap(4.45, false, true);
+
+      Heat histHeat = new Heat(1, java.util.Arrays.asList(dhd1, dhd2), false);
+      com.antigravity.models.RaceHistoryRecord hist =
+          new com.antigravity.models.RaceHistoryRecord();
+      hist.setId("hist_synth_1");
+      hist.setModel(raceModel);
+      hist.setTrack(track);
+      hist.setHeats(java.util.Collections.singletonList(histHeat));
+      hist.setDemo(false);
+      new com.antigravity.repository.SqliteRepository<>(
+              dbCtx, "race_history", com.antigravity.models.RaceHistoryRecord.class)
+          .insert(hist);
+
+      PredictionSnapshot snap =
+          service.previewForLineup(
+              dbCtx, raceModel, track, java.util.Arrays.asList("d_d1", "d_d2"), false);
+      assertNotNull(snap);
+      org.junit.Assert.assertEquals(2, snap.getProjectedStandings().size());
+      org.junit.Assert.assertEquals("d1", snap.getProjectedStandings().get(0).getDriverId());
+      org.junit.Assert.assertTrue(snap.getProjectedStandings().get(0).getTotalSimulations() > 0);
+      org.junit.Assert.assertTrue(snap.getProjectedStandings().get(0).getWinProbability() > 0.5);
+    } finally {
+      if (dbCtx.getConnection() != null) {
+        dbCtx.getConnection().close();
+      }
+    }
+  }
+
+  @Test
+  public void testPreviewForLineup_StrictlySeparatesRealAndDemoData() throws Exception {
+    java.io.File tempDir = java.nio.file.Files.createTempDirectory("race_pred_scope_test").toFile();
+    DatabaseContext dbCtx =
+        new DatabaseContext("testdb", null, tempDir.getAbsolutePath() + java.io.File.separator);
+    try {
+      String trackId = "track_scope";
+      com.antigravity.models.Lane lane1 =
+          new com.antigravity.models.Lane("#ff0000", "#ffffff", 1, "l1", null);
+      com.antigravity.models.Lane lane2 =
+          new com.antigravity.models.Lane("#0000ff", "#ffffff", 2, "l2", null);
+      com.antigravity.models.Track track =
+          new com.antigravity.models.Track(
+              "Scope Track",
+              100,
+              java.util.Arrays.asList(lane1, lane2),
+              null,
+              null,
+              null,
+              null,
+              trackId,
+              null);
+      com.antigravity.models.Race raceModel =
+          new com.antigravity.models.Race.Builder()
+              .withEntityId("race_scope")
+              .withName("Single Heat")
+              .withTrackEntityId(trackId)
+              .build();
+
+      Driver d1 = new Driver("Alice", "Alice", "d1", null);
+      Driver d2 = new Driver("Bob", "Bob", "d2", null);
+      new com.antigravity.repository.SqliteRepository<>(dbCtx, "drivers", Driver.class).insert(d1);
+      new com.antigravity.repository.SqliteRepository<>(dbCtx, "drivers", Driver.class).insert(d2);
+
+      // Save ONLY demo track stats first
+      com.antigravity.models.DriverTrackStats demo1 = new com.antigravity.models.DriverTrackStats();
+      demo1.setId("d1_" + trackId);
+      demo1.setDriverId("d1");
+      demo1.setTrackId(trackId);
+      demo1.setOverallMedianLapTime(3.5);
+      demo1.setTotalLaps(30);
+      DatabaseService.getInstance().saveDriverTrackStats(dbCtx, demo1, true);
+
+      com.antigravity.models.DriverTrackStats demo2 = new com.antigravity.models.DriverTrackStats();
+      demo2.setId("d2_" + trackId);
+      demo2.setDriverId("d2");
+      demo2.setTrackId(trackId);
+      demo2.setOverallMedianLapTime(4.2);
+      demo2.setTotalLaps(30);
+      DatabaseService.getInstance().saveDriverTrackStats(dbCtx, demo2, true);
+
+      List<String> driverIds = java.util.Arrays.asList("d_d1", "d_d2");
+
+      // Real mode must never fall back to demo data
+      PredictionSnapshot realEmpty =
+          service.previewForLineup(dbCtx, raceModel, track, driverIds, false);
+      org.junit.Assert.assertEquals(
+          0, realEmpty.getProjectedStandings().get(0).getTotalSimulations());
+
+      // Demo mode uses demo data
+      PredictionSnapshot demoSnap =
+          service.previewForLineup(dbCtx, raceModel, track, driverIds, true);
+      org.junit.Assert.assertEquals("d1", demoSnap.getProjectedStandings().get(0).getDriverId());
+      org.junit.Assert.assertTrue(
+          demoSnap.getProjectedStandings().get(0).getTotalSimulations() > 0);
+
+      // Adding real stats keeps real predictions completely independent of demo stats (d2 faster)
+      com.antigravity.models.DriverTrackStats real1 = new com.antigravity.models.DriverTrackStats();
+      real1.setId("d1_" + trackId);
+      real1.setDriverId("d1");
+      real1.setTrackId(trackId);
+      real1.setOverallMedianLapTime(4.8);
+      real1.setTotalLaps(20);
+      DatabaseService.getInstance().saveDriverTrackStats(dbCtx, real1, false);
+
+      com.antigravity.models.DriverTrackStats real2 = new com.antigravity.models.DriverTrackStats();
+      real2.setId("d2_" + trackId);
+      real2.setDriverId("d2");
+      real2.setTrackId(trackId);
+      real2.setOverallMedianLapTime(3.9);
+      real2.setTotalLaps(20);
+      DatabaseService.getInstance().saveDriverTrackStats(dbCtx, real2, false);
+
+      PredictionSnapshot realSnap =
+          service.previewForLineup(dbCtx, raceModel, track, driverIds, false);
+      org.junit.Assert.assertEquals("d2", realSnap.getProjectedStandings().get(0).getDriverId());
+      org.junit.Assert.assertEquals(
+          1000, realSnap.getProjectedStandings().get(0).getTotalSimulations());
+    } finally {
+      if (dbCtx.getConnection() != null) {
+        dbCtx.getConnection().close();
+      }
+    }
+  }
 }

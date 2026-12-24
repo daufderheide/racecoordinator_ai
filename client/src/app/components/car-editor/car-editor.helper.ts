@@ -1,3 +1,4 @@
+import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
 import { getEditorToolbarHelpStep } from "@app/components/shared/toolbar/toolbar.component";
 import { Car, CAR_TEXT_FIELDS } from "@app/models/car";
 import { CarField } from "@app/models/car-field";
@@ -154,8 +155,10 @@ export function getCarUnsavedReasons(
 
 export function getCarEditorHelpSteps(
   translationService: TranslationService,
+  nav?: EditorCardNav,
 ): GuideStep[] {
   const t = translationService;
+  const openCard = (id: string) => () => nav?.highlightForHelp(id);
   return [
     {
       title: t.translate("CE_HELP_WELCOME_TITLE"),
@@ -171,11 +174,19 @@ export function getCarEditorHelpSteps(
     },
     getEditorToolbarHelpStep(t, true),
     {
+      targetId: "car-config-panel",
+      selector: "#car-config-panel",
+      title: t.translate("CE_HELP_LHS_TITLE"),
+      content: t.translate("CE_HELP_LHS_CONTENT"),
+      position: "right",
+    },
+    {
       targetId: "car-profile-panel",
       selector: "#car-profile-panel",
       title: t.translate("CE_HELP_PROFILE_TITLE"),
       content: t.translate("CE_HELP_PROFILE_CONTENT"),
-      position: "right",
+      position: "left",
+      onEnter: openCard("car-profile-panel"),
     },
     {
       targetId: "car-setup-section",
@@ -183,6 +194,7 @@ export function getCarEditorHelpSteps(
       title: t.translate("CE_HELP_SETUP_TITLE"),
       content: t.translate("CE_HELP_SETUP_CONTENT"),
       position: "left",
+      onEnter: openCard("car-setup-section"),
     },
     {
       targetId: "car-custom-section",
@@ -190,6 +202,15 @@ export function getCarEditorHelpSteps(
       title: t.translate("CE_HELP_CUSTOM_TITLE"),
       content: t.translate("CE_HELP_CUSTOM_CONTENT"),
       position: "left",
+      onEnter: openCard("car-custom-section"),
+    },
+    {
+      targetId: "car-notes-section",
+      selector: "#car-notes-section",
+      title: t.translate("CE_HELP_NOTES_TITLE"),
+      content: t.translate("CE_HELP_NOTES_CONTENT"),
+      position: "left",
+      onEnter: openCard("car-notes-section"),
     },
   ];
 }

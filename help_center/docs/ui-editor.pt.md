@@ -13,8 +13,17 @@ A página de personalização da interface oferece controle centralizado sobre o
 
 - **Escopo global**: As alterações feitas nesta página aplicam-se a todo o aplicativo e a todas as sessões de corrida.
 - **Salvamento automático contínuo**: Ajustes no volume, tom de voz, tempos de espera de fila, seleção de diretórios e transições entram em vigor imediatamente e são salvos automaticamente.
-- **Seções expansíveis dedicadas**: As configurações estão organizadas em seções recolhíveis distintas para **Configurações de personalização da interface** e **Configurações de áudio**.
+- **Cartões de configuração**: As configurações estão organizadas em cartões que se abrem e fecham: **Pastas**, **Modelo do Excel**, **Aparência** e **Áudio**.
 - **Suporte a Desfazer / Refazer**: Modificações feitas durante a sessão atual podem ser rapidamente desfeitas ou refeitas através da barra de ferramentas.
+
+### Orientação {: #section-menu }
+
+O menu de secções fica na coluna da esquerda, e a página está à direita, em dois grupos:
+
+- **Editores:** dois blocos que abrem os editores. **Layouts de interface** abre o [Editor de layouts](layout-editor.pt.md) e **Temas** abre o [Editor de temas](theme-editor.pt.md).
+- **Configurações:** os cartões **Pastas**, **Modelo do Excel**, **Aparência** e **Áudio**.
+
+Cada cartão mostra um resumo de uma linha no cabeçalho; clique no cabeçalho para abrir ou fechar o cartão. Clique numa secção do menu para a abrir e ir até ela. Use o botão **«** no topo da coluna da esquerda para a recolher numa barra estreita; **»** volta a mostrá-la.
 
 ---
 
@@ -24,13 +33,13 @@ A barra de ferramentas superior oferece ações essenciais de navegação e gere
 
 - **Voltar**: Retorna à tela ou menu de navegação anterior.
 - **Desfazer / Refazer**: Reverte ou reaplica alterações recentes feitas durante a sessão atual.
-- **Ajuda (?)**: Inicia o tour interativo destacando cada seção e painel da página.
+- **Ajuda (?)**: Inicia o tour interativo destacando cada seção e cartão da página.
 
 ---
 
 ## Configurações de personalização da interface {: #customize-ui-settings }
 
-A seção **Configurações de personalização da interface** define diretórios locais do sistema de arquivos, modelos de exportação do Excel e animações de tela:
+Três cartões do grupo **Configurações** definem diretórios locais do sistema de arquivos, modelos de exportação do Excel e animações de tela: **Pastas** contém o diretório de interface personalizada e o diretório de widgets personalizados, **Modelo do Excel** o modelo de exportação personalizado, e **Aparência** as transições de página.
 
 ### Diretório de interface personalizada
 
@@ -84,7 +93,7 @@ Define o estilo de animação visual usado ao navegar entre telas e visualizaç�
 
 ## Configurações de áudio {: #audio-settings }
 
-A seção **Configurações de áudio** gerencia o volume principal do sistema, os comportamentos da fila do despachante e as falas sintetizadas de conversão de texto em fala (TTS):
+O cartão **Áudio** gerencia o volume principal do sistema, os comportamentos da fila do despachante e as falas sintetizadas de conversão de texto em fala (TTS):
 
 ### Volume principal
 

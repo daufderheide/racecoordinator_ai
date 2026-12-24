@@ -1,3 +1,4 @@
+import { normalizeDriverAudioOverrides } from "@app/components/shared/driver-audio-config/driver-audio-overrides.helper";
 import { RaceConverter } from "@app/converters/race.converter";
 import { CustomUI } from "@app/models/custom-ui";
 import { FuelUsageType, OutOfFuelAction } from "@app/models/fuel_options";
@@ -252,6 +253,11 @@ export class RaceEditorNormalizationHelper {
         race.start_at_current ?? race.startAtCurrent ?? false,
       ),
       reverse_heats: Boolean(race.reverse_heats ?? race.reverseHeats ?? false),
+      infinite_times_through: Boolean(
+        race.infinite_times_through ??
+        race.infiniteTimesThrough ??
+        Number(race.heat_times_through ?? race.heatTimesThrough) === 0,
+      ),
       allow_warmup_lap_counting: Boolean(
         race.allow_warmup_lap_counting ?? race.allowWarmupLapCounting ?? true,
       ),
@@ -273,7 +279,14 @@ export class RaceEditorNormalizationHelper {
       layout_id: race.layout_id || race.layoutId || "",
       slots: normalizeRaceSlots(race.slots),
       audio_slots: normalizeRaceAudioSlots(race.audio_slots || race.audioSlots),
+      driver_audio_overrides: normalizeDriverAudioOverrides(
+        race.driver_audio_overrides || race.driverAudioOverrides,
+      ),
       step_up: Number(race.step_up ?? race.stepUp ?? 0),
+      heat_times_through: Math.max(
+        1,
+        Number(race.heat_times_through ?? race.heatTimesThrough) || 1,
+      ),
       ...this.normalizeRaceFlags(race),
       ...this.normalizeRacingYellow(race),
       group_options: race.group_options || {
@@ -406,6 +419,7 @@ export class RaceEditorNormalizationHelper {
       layout_id: layoutId,
       slots: normalizeRaceSlots(),
       audio_slots: normalizeRaceAudioSlots(),
+      driver_audio_overrides: {},
       step_up: 0,
       driver_lane_selection: false,
       racing_yellow_enabled: false,
@@ -443,6 +457,7 @@ export class RaceEditorNormalizationHelper {
         require_pit_stop_change_driver: false,
       },
       heat_times_through: 1,
+      infinite_times_through: false,
       reverse_heats: false,
       hot_start: false,
       restart_on_false_start: false,
@@ -486,6 +501,9 @@ export class RaceEditorNormalizationHelper {
     payload.slots = normalizeRaceSlots(race.slots);
     payload.audio_slots = normalizeRaceAudioSlots(
       race.audio_slots || race.audioSlots,
+    );
+    payload.driver_audio_overrides = normalizeDriverAudioOverrides(
+      race.driver_audio_overrides || race.driverAudioOverrides,
     );
     if (payload.heat_scoring) {
       const allowFinish =

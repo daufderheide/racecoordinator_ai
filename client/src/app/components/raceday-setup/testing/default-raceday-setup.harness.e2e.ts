@@ -30,15 +30,10 @@ export class DefaultRacedaySetupHarnessE2e implements DefaultRacedaySetupHarness
   }
 
   private get unselectedDrivers() {
-    return this.locator.locator(
-      `${this.base.selectors.driverItem}:not(.selected)`,
-    );
+    return this.locator.locator(this.base.selectors.poolDriver);
   }
   private get selectedDrivers() {
-    return this.locator.locator(`${this.base.selectors.driverItem}.selected`);
-  }
-  private get raceCards() {
-    return this.locator.locator(this.base.selectors.raceCard);
+    return this.locator.locator(this.base.selectors.laneDriver);
   }
   private get dropdownTrigger() {
     return this.locator.locator(this.base.selectors.dropdownTrigger);
@@ -114,8 +109,9 @@ export class DefaultRacedaySetupHarnessE2e implements DefaultRacedaySetupHarness
     return await item.locator(this.base.selectors.driverName).innerText();
   }
 
+  /** On the Steps page one tap adds a driver (a second would add the next). */
   async doubleClickUnselectedDriver(index: number): Promise<void> {
-    await this.unselectedDrivers.nth(index).dblclick();
+    await this.unselectedDrivers.nth(index).click();
   }
 
   async clickUnselectedDriver(index: number): Promise<void> {
@@ -126,13 +122,8 @@ export class DefaultRacedaySetupHarnessE2e implements DefaultRacedaySetupHarness
     await this.selectedDrivers.nth(index).click();
   }
 
-  async getRaceCardCount(): Promise<number> {
-    await this.raceCards.first().waitFor({ state: "attached" });
-    return await this.raceCards.count();
-  }
-
   async clickRaceDropdown(): Promise<void> {
-    await this.dropdownTrigger.locator(".dropdown-arrow").click();
+    await this.dropdownTrigger.click();
   }
 
   async selectSeason(name: string): Promise<void> {

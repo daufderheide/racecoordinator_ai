@@ -152,25 +152,7 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
         long currentTime = now();
         for (int i = 0; i < 8; i++) {
           if (isSensorActive[i] && (currentTime - lastHitTimeMs[i] > 500)) {
-            isSensorActive[i] = false;
-            int inactiveState = isNormallyClosedLaneSensors() ? 0 : 1;
-            if (listener != null) {
-              listener.onInterfaceEvent(
-                  InterfaceEvent.newBuilder()
-                      .setDigitalPin(
-                          InterfaceDigitalPinEvent.newBuilder()
-                              .setInterfaceIndex(getInterfaceIndex())
-                              .setPin(i)
-                              .setIsDigital(true)
-                              .setState(inactiveState))
-                      .build());
-            }
-            if (config.lapPinBehaviors != null && i < config.lapPinBehaviors.size()) {
-              Integer behavior = config.lapPinBehaviors.get(i);
-              if (behavior != null) {
-                triggerPinBehavior(behavior, inactiveState, i);
-              }
-            }
+            deactivateSensorPin(i);
           }
         }
       } else if (data >= 0x41 && data <= 0x48) { // 'A' through 'H'
@@ -274,6 +256,28 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
     timeInvalid = false;
   }
 
+  private void deactivateSensorPin(int pinIndex) {
+    isSensorActive[pinIndex] = false;
+    int inactiveState = isNormallyClosedLaneSensors() ? 0 : 1;
+    if (listener != null) {
+      listener.onInterfaceEvent(
+          InterfaceEvent.newBuilder()
+              .setDigitalPin(
+                  InterfaceDigitalPinEvent.newBuilder()
+                      .setInterfaceIndex(getInterfaceIndex())
+                      .setPin(pinIndex)
+                      .setIsDigital(true)
+                      .setState(inactiveState))
+              .build());
+    }
+    if (config.lapPinBehaviors != null && pinIndex < config.lapPinBehaviors.size()) {
+      Integer behavior = config.lapPinBehaviors.get(pinIndex);
+      if (behavior != null) {
+        triggerPinBehavior(behavior, inactiveState, pinIndex);
+      }
+    }
+  }
+
   @Override
   protected void sendTimeReset() {
     // For Trackmate, we reset local timer variables when starting
@@ -281,10 +285,12 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
       hwLapTime[i].reset();
       hwSegmentTime[i].reset();
     }
-    // Reset sensor states so that we can detect hits that occur immediately upon
-    // resume
+    // Reset sensor states and notify PitManager/listeners if any sensor was still active
+    // so pit state does not remain orphaned in IN_PITS across timer resets.
     for (int i = 0; i < 8; i++) {
-      isSensorActive[i] = false;
+      if (isSensorActive[i]) {
+        deactivateSensorPin(i);
+      }
       lastHitTimeMs[i] = 0;
     }
   }
@@ -318,8 +324,19 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
   }
 
   @Override
+  public void forceMainPower(boolean on) {
+    setMainPower(on);
+  }
+
+  @Override
   public void setLanePower(boolean on, int lane) {
-    super.setLanePower(on, lane);
+    if (lane < 0) {
+      for (int i = 0; i < getNumLanes(); i++) {
+        super.setLanePower(on, i);
+      }
+    } else {
+      super.setLanePower(on, lane);
+    }
     int bitmask = 0;
     for (int i = 0; i < getNumLanes(); i++) {
       Boolean lanePower = lastLanePower.get(i);
@@ -328,18 +345,30 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
         bitmask |= (1 << i);
       }
     }
-    byte commandPrefix = config.normallyClosedRelays ? (byte) 0x6E : (byte) 0x66; // 'n' or 'f'
+    boolean normallyClosed = config.normallyClosedRelays;
+    // Use the complementary command ('n' for NO, 'f' for NC) with bitwise-inverted
+    // 8-bit mask so all-off (bitmask 0) transmits 255 instead of 0. When all 8 lanes are ON
+    // (wireBitmask == 0) or only lane 0 is OFF (wireBitmask == 1), flip back to the normal command
+    // with the uninverted mask (255 or 254) because Trackmate hardware ignores lanes 1-7 when
+    // sent 'f0', 'f1', or 'n0'.
+    byte commandPrefix = normallyClosed ? (byte) 0x66 : (byte) 0x6E; // 'f' or 'n'
+    int wireBitmask = (~bitmask) & 0xFF;
+    if (wireBitmask <= 1) {
+      commandPrefix = normallyClosed ? (byte) 0x6E : (byte) 0x66;
+      wireBitmask = bitmask & 0xFF;
+    }
 
-    String bitmaskStr = Integer.toString(bitmask);
+    String bitmaskStr = Integer.toString(wireBitmask);
     byte[] bitmaskBytes = bitmaskStr.getBytes(StandardCharsets.US_ASCII);
-    String bitmaskBin = String.format("%8s", Integer.toBinaryString(bitmask)).replace(' ', '0');
+    String bitmaskBin = String.format("%8s", Integer.toBinaryString(wireBitmask)).replace(' ', '0');
     logger.info(
-        "Setting lane power. Requested ON: {}, 0-based LaneIndex: {}, NC: {}, Bitmask: {} (0x{}, bin: {})",
+        "Setting lane power. Requested ON: {}, 0-based LaneIndex: {}, NC: {}, Command: {}, Bitmask: {} (0x{}, bin: {})",
         on,
         lane,
-        config.normallyClosedRelays,
+        normallyClosed,
+        (char) commandPrefix,
         bitmaskStr,
-        String.format("%02X", bitmask),
+        String.format("%02X", wireBitmask),
         bitmaskBin);
 
     byte[] message = new byte[1 + bitmaskBytes.length + 1];
@@ -348,6 +377,11 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
     message[message.length - 1] = TERMINATOR_LF;
 
     writeData(message);
+  }
+
+  @Override
+  public void forceLanePower(boolean on, int lane) {
+    setLanePower(on, lane);
   }
 
   @Override

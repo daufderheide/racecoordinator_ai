@@ -47,6 +47,16 @@ export class RacedayHeatInfoComponent implements AfterViewInit, OnDestroy {
     return typeof custom === "string" ? custom.trim() : "";
   });
 
+  /**
+   * An unlimited race (infinite times through) keeps adding heats, so show
+   * "Heat 5 of ∞" instead of a total that keeps growing.
+   */
+  totalLabel = computed(() => {
+    const r = this.race();
+    if (r?.infinite_times_through || r?.heat_times_through === 0) return "∞";
+    return this.totalHeats();
+  });
+
   customGroupName = computed(() => {
     const r = this.race();
     const h = this.heat();

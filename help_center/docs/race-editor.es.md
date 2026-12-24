@@ -47,6 +47,7 @@ El menú de la columna izquierda, bajo el nombre de la carrera, muestra los ajus
 - Haz clic en una sección para abrirla e ir a ella. La sección que estás viendo se resalta, y el cuadro **Buscar una opción** busca todas las opciones de configuración en todas las secciones para saltar directamente a cualquier ajuste coincidente.
 - **Sí** o **No** junto a Grupos, Crash and Learn, las secciones de combustible y la Inspección técnica indica si esa función está activada.
 - El menú se pliega en una sola barra **Secciones** con la flecha de la derecha. La barra sigue mostrando la sección que estás viendo.
+- El botón **«** de la parte superior de la columna izquierda pliega toda la columna en un carril estrecho, para que las tarjetas ocupen todo el ancho; **»** la vuelve a mostrar. La elección se recuerda para cada editor con menú de secciones.
 
 ## Tarjetas de sección {: #section-cards }
 
@@ -70,7 +71,8 @@ El expansor de Ajustes generales controla la presentación, los filtros de tiemp
 - **Bandera amarilla automática en vuelta mínima**: Desactivado por defecto. Cuando está activado, un paso por debajo del tiempo mínimo de vuelta actúa como una llamada de pista en ese carril, activando Racing Yellow (si está habilitado) o pausando la manga.
 - **Tiempo de deslizamiento (s)**: Ventana de detección para gestionar coches derrapando sobre la línea de meta.
 - **Excluir vueltas con derrape de los récords**: Cuando está activado, las vueltas completadas con derrape se excluyen de los récords de carrera, manga y piloto.
-- **Usar para el ranking de pilotos**: Activado por defecto. Desactívelo para carreras que no deban cambiar el ranking de pilotos, como clasificaciones o carreras de diversión. Al marcar **Practice** se desactiva, así que las carreras de práctica solo cuentan si lo vuelve a activar. Cambiarlo después también cambia las carreras ya corridas con esta carrera. Consulte [Clasificación ELO de Pilotos](elo-rankings.es.md) para ver cómo se calculan las puntuaciones.
+- **Practice**: Desactivado por defecto. Habilita el modo de práctica: permite iniciar sin pilotos seleccionados (usando marcadores `Lane N`), cambiar pilotos y reiniciar carriles individuales en carrera, clasificaciones sin orden competitivo y configurar el límite de **Tiempo** en `0` segundos para una manga abierta. Al activar **Practice**, se desactiva **Usar para el ranking de pilotos** por defecto.
+- **Usar para el ranking de pilotos**: Activado por defecto. Desactívelo para carreras que no deban cambiar el ranking de pilotos, como clasificaciones o carreras de diversión. Al activar **Practice** se desactiva por defecto, así que las carreras de práctica solo cuentan si lo vuelve a activar. Cambiarlo después también cambia las carreras ya corridas con esta carrera. Consulte [Clasificación ELO de Pilotos](elo-rankings.es.md) para ver cómo se calculan las puntuaciones.
 - **Reglas de bandera amarilla**: Pausas automáticas o manuales de bandera amarilla con corte de energía en pista.
 - **Opciones de interfaz personalizada**: Tablas de clasificación y widgets de telemetría especializados.
 
@@ -200,7 +202,8 @@ El expansor de Opciones de tanda configura los tiempos automatizados, los ciclos
 - **Tiempo de inicio automático (s)**: Retardo de cuenta atrás antes de iniciar automáticamente la siguiente tanda.
 - **Tiempo de calentamiento para inicio (s)**: Duración del calentamiento previo al inicio automático.
 - **Contar vueltas en calentamiento/enfriamiento** (`allow_warmup_lap_counting`): Controla si se registran vueltas durante el calentamiento/enfriamiento (activado por defecto). Cuando está activado, las vueltas solo actualizan la pantalla de la manga y no modifican la clasificación general ni los récords de la carrera. Cuando está desactivado, no se registran vueltas durante este período.
-- **Pasadas por tanda**: Especifica cuántas veces cada piloto completa la rotación total de tandas.
+- **Pasadas por tanda**: Especifica cuántas veces cada piloto completa la rotación total de tandas (`1` o más).
+- **Veces infinitas**: Desactivado por defecto en carreras normales y activado en la carrera Practice de fábrica. Cuando está activado, las tandas se repiten ciclo tras ciclo en cualquier configuración hasta finalizar la carrera.
 - **Tandas invertidas**: Invierte el orden programado de las tandas para correr en sentido inverso.
 - **Los coches se quedan en su carril (IROC)**: Desactivado por defecto. Cada coche se queda en su carril toda la carrera y los pilotos rotan por los carriles. Eliges el coche de cada carril en la configuración del día de carrera, y los resultados muestran qué piloto corrió con qué coche. Solo es útil cuando la [base de datos de slotcars](car-editor.md) tiene coches. Consulta [Los coches se quedan en su carril](car-editor.md#cars-in-lanes).
 - **Selección de carril del piloto**: Controla si la pantalla de Modificar Mangas (Modify Heats) se abre automáticamente en modo Elección de Carril para que los pilotos elijan sus carriles:
@@ -410,7 +413,7 @@ El expansor de Grupos y etapas separa a los pilotos en grupos diferenciados que 
 
 ## Métodos de salida {: #start-methods }
 
-Active **Bandera amarilla en marcha** para iniciar una neutralización con el botón principal, cualquier botón de carril, el widget Track Call o la barra espaciadora. El reloj y el recuento de vueltas continúan. Use el botón principal, el widget o la barra espaciadora para volver a verde. Use **Pausa** en el menú de dirección de carrera para cortar la alimentación. La pista sigue con alimentación durante la neutralización y los pilotos reducen la velocidad por sí mismos.
+Active **Bandera amarilla en marcha** para iniciar una neutralización con el botón principal, cualquier botón de carril, el widget Track Call o la barra espaciadora. El reloj y el recuento de vueltas continúan. Use el botón principal, el widget o la barra espaciadora para volver a verde. Use **Pausar** en el menú Control de carrera para cortar la alimentación. La pista sigue con alimentación durante la neutralización y los pilotos reducen la velocidad por sí mismos.
 
 Al terminar la bandera amarilla, RC AI hace primero una cuenta atrás hasta el verde. El banner muestra los segundos restantes, las banderas amarillas siguen y la tanda continúa. Ajuste la duración en **Cuenta atrás hasta verde (s)**; con `0` se pasa directamente a verde. Una llamada de pista durante la cuenta atrás mantiene la amarilla.
 
@@ -580,4 +583,14 @@ La sección **Imágenes** configura los gráficos de carrera (banderas, luces de
 
 ## Audio {: #media-audio }
 
-La sección **Audio** configura los sonidos de sistema, avisos por voz (TTS) y conjuntos de audio de la carrera. En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras de audio de la carrera a la vez. Para anular sonidos de piloto en una ventana específica (como Estación de Piloto), use **Anulaciones de audio del piloto** en el [Editor de diseños](layout-editor.es.md#driver-audio).
+La sección **Audio** configura los sonidos de sistema, avisos por voz (TTS) y conjuntos de audio de la carrera. En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras de audio de la carrera a la vez.
+
+---
+
+## Anulaciones de audio del piloto {: #media-driver-audio }
+
+La sección **Anulaciones de audio del piloto** ofrece las mismas anulaciones por evento del piloto (vueltas, récords, cambios de líder, penalizaciones, combustible, derrape) que el [Editor de diseños](layout-editor.es.md#driver-audio), aplicadas a esta carrera:
+
+- **Herencia por defecto**: Las ranuras vacías heredan el perfil configurado en el [Editor de pilotos](driver-editor.es.md).
+- **Prioridad (`Piloto < Carrera < Diseño`)**: Las anulaciones de carrera se aplican al diseño abierto y ventanas secundarias salvo que ese diseño configure explícitamente la misma ranura, en cuyo caso prevalece el diseño por ranura.
+- **Acciones masivas**: En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todas las ranuras del piloto o **Restablecer todo** para volver a los perfiles individuales.

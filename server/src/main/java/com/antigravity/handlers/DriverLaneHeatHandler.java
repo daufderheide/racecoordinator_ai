@@ -3,6 +3,7 @@ package com.antigravity.handlers;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.Car;
 import com.antigravity.models.Driver;
+import com.antigravity.models.HeatScoring;
 import com.antigravity.models.RaceHistoryRecord;
 import com.antigravity.models.SeasonRaceRecord.SeasonDriverResult;
 import com.antigravity.models.TeamOptions;
@@ -13,6 +14,7 @@ import com.antigravity.race.Heat;
 import com.antigravity.race.HeatExecutionManager;
 import com.antigravity.race.Race;
 import com.antigravity.race.RaceParticipant;
+import com.antigravity.race.states.HeatOver;
 import com.antigravity.race.states.Paused;
 import com.antigravity.race.states.RaceOver;
 import com.antigravity.race.states.Racing;
@@ -129,7 +131,16 @@ public class DriverLaneHeatHandler {
         return;
       }
 
-      List<DriverHeatData> drivers = race.getCurrentHeat().getDrivers();
+      Heat targetHeat = race.getCurrentHeat();
+      if (race.isLanePractice() && race.getState() instanceof HeatOver) {
+        // Practice without drivers (#471): a change during the break is for the next session;
+        // the session that just finished keeps its driver and laps.
+        Heat next = race.getOrCreateNextHeat();
+        if (next != null) {
+          targetHeat = next;
+        }
+      }
+      List<DriverHeatData> drivers = targetHeat.getDrivers();
       if (lane >= 0 && lane < drivers.size()) {
         DriverHeatData dhd = drivers.get(lane);
         DatabaseService dbService = DatabaseService.getInstance();
@@ -138,6 +149,11 @@ public class DriverLaneHeatHandler {
         Driver driver = driversList.isEmpty() ? null : driversList.get(0);
         if (Driver.EMPTY_DRIVER_ID.equals(driverId)) {
           driver = Driver.EMPTY_DRIVER;
+        }
+        // Practice without drivers (#471): the "Lane N" placeholders aren't in the database.
+        RaceParticipant lanePlaceholder = race.findLanePlaceholder(driverId);
+        if (driver == null && lanePlaceholder != null) {
+          driver = lanePlaceholder.getDriver();
         }
 
         if (driver != null) {
@@ -181,10 +197,11 @@ public class DriverLaneHeatHandler {
               }
             }
             dhd.reset();
-            dhd.setDriver(new RaceParticipant(driver));
+            dhd.setDriver(lanePlaceholder != null ? lanePlaceholder : new RaceParticipant(driver));
           }
 
           dhd.setActualDriver(driver);
+          race.addPracticeDriver(targetHeat, dhd.getDriver());
           race.refreshCarSnapshots();
           race.updateAndBroadcastOverallStandings();
           race.broadcast(race.createSnapshot());
@@ -567,6 +584,7 @@ public class DriverLaneHeatHandler {
       }
 
       for (Heat heat : heatsToRecalculate) {
+        checkCurrentHeatFinishConditions(race, heat);
         heat.initializeStandings(
             race.getRaceModel().getHeatScoring(),
             race.getRaceModel().getOverallScoring(),
@@ -607,7 +625,38 @@ public class DriverLaneHeatHandler {
     return updated;
   }
 
+  private void checkCurrentHeatFinishConditions(Race race, Heat heat) {
+    if (race == null
+        || heat == null
+        || heat != race.getCurrentHeat()
+        || !(race.getState() instanceof Racing)
+        || race.getHeatExecutionManager() == null
+        || race.getRaceModel() == null
+        || race.getRaceModel().getHeatScoring() == null
+        || race.getRaceModel().getHeatScoring().getFinishMethod() != HeatScoring.FinishMethod.Lap) {
+      return;
+    }
+    HeatExecutionManager execMgr = race.getHeatExecutionManager();
+    List<DriverHeatData> drivers = heat.getDrivers();
+    if (drivers == null) {
+      return;
+    }
+    for (int i = 0; i < drivers.size(); i++) {
+      if (!(race.getState() instanceof Racing)) {
+        break;
+      }
+      DriverHeatData dhd = drivers.get(i);
+      if (dhd != null
+          && !dhd.isEmptyParticipant()
+          && !dhd.isDisqualified()
+          && !execMgr.getFinishedLanes().contains(i)) {
+        execMgr.checkFinishCondition(dhd, i);
+      }
+    }
+  }
+
   private void recalculateAndBroadcast(Race race, Heat heat) {
+    checkCurrentHeatFinishConditions(race, heat);
     heat.initializeStandings(
         race.getRaceModel().getHeatScoring(),
         race.getRaceModel().getOverallScoring(),

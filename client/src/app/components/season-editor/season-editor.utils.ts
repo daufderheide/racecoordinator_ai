@@ -5,6 +5,7 @@ import {
   SeasonStandingDetail,
   SeasonStandingItem,
 } from "@app/models/season";
+import { SeasonDriverRating } from "@app/services/elo-rankings.service";
 
 export function cloneSeason(season: Season): Season {
   return JSON.parse(JSON.stringify(season));
@@ -461,4 +462,19 @@ export function buildSeasonPackageAckDetails(
       linkedCount: result.drivers_linked || 0,
     },
   };
+}
+
+/** Fills the season's ELO map by driver id; team ratings also go in under "t_<id>". */
+export function fillSeasonEloMap(
+  map: Map<string, SeasonDriverRating>,
+  ratings: SeasonDriverRating[] | null,
+): void {
+  map.clear();
+  for (const rating of ratings ?? []) {
+    const key = rating.kind === "team" ? `t_${rating.id}` : rating.id;
+    map.set(key, rating);
+    if (rating.kind === "team" && !map.has(rating.id)) {
+      map.set(rating.id, rating);
+    }
+  }
 }

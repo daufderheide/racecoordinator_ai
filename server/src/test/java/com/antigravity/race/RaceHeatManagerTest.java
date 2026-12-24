@@ -870,6 +870,7 @@ public class RaceHeatManagerTest {
     DriverHeatData d1 = mock(DriverHeatData.class);
     final int[] lapCount = {0};
     when(d1.getLapCount()).thenAnswer(invocation -> lapCount[0]);
+    when(d1.getScoredLapCount()).thenAnswer(invocation -> (double) lapCount[0]);
     when(mockHeat.getDrivers()).thenReturn(Collections.singletonList(d1));
 
     Racing racing = new Racing();

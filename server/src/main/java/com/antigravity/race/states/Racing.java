@@ -28,6 +28,7 @@ public class Racing implements IRaceState {
 
   private ScheduledExecutorService scheduler;
   private ScheduledFuture<?> timerHandle;
+  private volatile Thread tickerThread;
 
   private Race race;
   private HeatExecutionManager executionManager;
@@ -70,7 +71,9 @@ public class Racing implements IRaceState {
         && scoring.getAllowFinish() != AllowFinish.None
         && scoring.getAllowFinish() != AllowFinish.NoneAutoSegments) {
       // For timed races, show checkered flag immediately when counter reaches 0
-      if (scoring.getFinishMethod() == FinishMethod.Timed && race.getRaceTime() <= 0) {
+      if (scoring.getFinishMethod() == FinishMethod.Timed
+          && scoring.getFinishValue() > 0
+          && race.getRaceTime() <= 0) {
         return IRaceState.resolveRaceFlag(race, "flag.heat_finishing", RaceFlag.CHECKERED);
       }
       // For lap-based races, show checkered when any driver finishes
@@ -87,7 +90,10 @@ public class Racing implements IRaceState {
       long lapsToFinish = scoring.getFinishValue();
       boolean anyDriverOneLapToGo = false;
       for (DriverHeatData hd : heatDrivers) {
-        if (hd.getLapCount() == lapsToFinish - 1) {
+        if (hd != null
+            && !hd.isEmptyParticipant()
+            && !hd.isDisqualified()
+            && DriverHeatData.isOneLapToGo(hd, lapsToFinish)) {
           anyDriverOneLapToGo = true;
           break;
         }
@@ -170,6 +176,7 @@ public class Racing implements IRaceState {
             r -> {
               Thread t = new Thread(r, "RacingTicker");
               t.setDaemon(true);
+              tickerThread = t;
               return t;
             });
     timerHandle = scheduler.scheduleAtFixedRate(createTicker(), 0, 100, TimeUnit.MILLISECONDS);
@@ -180,9 +187,21 @@ public class Racing implements IRaceState {
       timerHandle.cancel(false);
       timerHandle = null;
     }
-    if (scheduler != null) {
-      scheduler.shutdown();
-      scheduler = null;
+    ScheduledExecutorService exec = scheduler;
+    Thread activeTicker = tickerThread;
+    scheduler = null;
+    tickerThread = null;
+    if (exec != null) {
+      exec.shutdown();
+      if (Thread.currentThread() != activeTicker) {
+        try {
+          if (!exec.awaitTermination(500, TimeUnit.MILLISECONDS)) {
+            exec.shutdownNow();
+          }
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+        }
+      }
     }
   }
 
@@ -315,7 +334,7 @@ public class Racing implements IRaceState {
             if (!driver.isDisqualified()) {
               allDq = false;
             }
-            if (driver.getLapCount() >= limit) {
+            if (DriverHeatData.hasReachedLapTarget(driver, limit)) {
               return true;
             }
           }
@@ -325,6 +344,19 @@ public class Racing implements IRaceState {
         }
       }
       return false;
+    }
+    if (!isTimed && limit > 0 && race.getCurrentHeat().getDrivers() != null) {
+      List<DriverHeatData> heatDrivers = race.getCurrentHeat().getDrivers();
+      for (int i = 0; i < heatDrivers.size(); i++) {
+        DriverHeatData driver = heatDrivers.get(i);
+        if (driver != null
+            && !driver.isEmptyParticipant()
+            && !driver.isDisqualified()
+            && !finishedLanes.contains(i)
+            && DriverHeatData.hasReachedLapTarget(driver, limit)) {
+          executionManager.checkAndMarkDriverFinished(driver, i);
+        }
+      }
     }
     return finishedLanes.size() >= race.getCurrentHeat().getActiveDriverCount();
   }
@@ -339,13 +371,15 @@ public class Racing implements IRaceState {
       if (scoring.getFinishMethod() == FinishMethod.Timed) {
         currentProgress = Math.min(1.0, (limitValue - race.getRaceTime()) / (double) limitValue);
       } else {
-        int maxLaps = 0;
+        double maxLaps = 0.0;
         if (race.getCurrentHeat().getDrivers() != null) {
           for (DriverHeatData driver : race.getCurrentHeat().getDrivers()) {
-            maxLaps = Math.max(maxLaps, driver.getLapCount());
+            if (driver != null && !driver.isEmptyParticipant() && !driver.isDisqualified()) {
+              maxLaps = Math.max(maxLaps, driver.getScoredLapCount());
+            }
           }
         }
-        currentProgress = Math.min(1.0, (double) maxLaps / limitValue);
+        currentProgress = Math.max(0.0, Math.min(1.0, maxLaps / limitValue));
       }
     } else if (isInfiniteTimed) {
       currentProgress = 0.0;
@@ -403,6 +437,11 @@ public class Racing implements IRaceState {
       }
     }
 
+    HeatExecutionManager emBeforeExit = race.getHeatExecutionManager();
+    if (emBeforeExit != null) {
+      emBeforeExit.clearRefuelingState();
+    }
+
     List<PartialTime> partialTimes = race.stopProtocols();
     if (partialTimes != null && race.getCurrentHeat() != null) {
       List<DriverHeatData> drivers = race.getCurrentHeat().getDrivers();
@@ -445,10 +484,12 @@ public class Racing implements IRaceState {
   @Override
   public void restartHeat(Race race) {
     logger.info("Racing.restartHeat() called. Resetting current heat.");
-    race.changeState(new NotStarted());
-    race.resetCurrentHeat();
+    // Exit Racing first so Racing.exit() partial lap side effects are cleared by
+    // resetCurrentHeat().
     race.setAutoStartFired(false);
     race.setAutoAdvanceFired(false);
+    race.changeState(new NotStarted());
+    race.resetCurrentHeat();
   }
 
   @Override

@@ -2,7 +2,7 @@
 
 ## Canaux de publication et mises à jour automatiques { #release-channels }
 
-Race Coordinator AI propose plusieurs canaux de mise à jour afin que les directeurs de course puissent choisir le flux de versions qui convient le mieux à leurs besoins. Vous pouvez configurer votre canal à tout moment depuis **Options → Mises à jour automatiques** dans la configuration de la course ou dans la barre de menu de la course.
+Race Coordinator AI propose plusieurs canaux de mise à jour afin que les directeurs de course puissent choisir le flux de versions qui convient le mieux à leurs besoins. Vous pouvez configurer votre canal à tout moment depuis **Paramètres → Mises à jour automatiques** sur l'écran Configuration du jour de course.
 
 ### 🟢 Versions de production
 Versions officielles prêtes pour la production ayant subi des vérifications approfondies et entièrement validées pour toutes les opérations de club, de tournoi et de course générale. Recommandé lorsque la stabilité opérationnelle maximale est votre priorité absolue.

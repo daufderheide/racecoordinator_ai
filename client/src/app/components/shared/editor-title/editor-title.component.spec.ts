@@ -3,7 +3,7 @@ import { Component, input, output } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
-import { of } from "rxjs";
+import { of, Subject } from "rxjs";
 import { HelpService } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 
@@ -64,7 +64,10 @@ describe("EditorTitleComponent", () => {
   let mockTranslationService: any;
 
   beforeEach(async () => {
-    mockRouter = jasmine.createSpyObj("Router", ["navigate"]);
+    mockRouter = jasmine.createSpyObj("Router", ["navigate"], {
+      events: new Subject(),
+      url: "/driver-editor",
+    });
     mockTranslationService = jasmine.createSpyObj("TranslationService", [
       "translate",
     ]);
@@ -123,7 +126,6 @@ describe("EditorTitleComponent", () => {
     fixture.detectChanges();
     expect(await harness.getItemName()).toBe("Grand Prix 2026");
     expect(await harness.getTitle()).toContain("TEST_TITLE");
-    expect(await harness.getTitle()).toContain("Grand Prix 2026");
 
     // Dynamic update
     fixture.componentRef.setInput("itemName", "Championship Finals");
@@ -609,6 +611,93 @@ describe("EditorTitleComponent", () => {
 
       component.ngOnDestroy();
       expect(helpService.endGuide).toHaveBeenCalled();
+    });
+  });
+
+  describe("Editing label, record finder and overview button", () => {
+    const many = Array.from({ length: 8 }, (_, i) => ({
+      id: `d${i}`,
+      name: `Driver ${i}`,
+    }));
+    const q = (sel: string) => fixture.nativeElement.querySelector(sel);
+
+    it("says which record is being edited in front of the picker", () => {
+      fixture.componentRef.setInput("items", many.slice(0, 2));
+      fixture.componentRef.setInput("selectedId", "d1");
+      fixture.detectChanges();
+      const label = q(".header-tools-left #editor-editing-label");
+      expect(label?.textContent?.trim()).toBe("EDITOR_EDITING_LABEL");
+      expect(q(".header-tools-left #editor-object-selector")).toBeTruthy();
+    });
+
+    it("also labels a lone record name", () => {
+      fixture.componentRef.setInput("itemName", "Rotation A");
+      fixture.detectChanges();
+      expect(q("#editor-editing-label")).toBeTruthy();
+    });
+
+    it("hides the label when there is no record or the page turns it off", () => {
+      expect(q("#editor-editing-label")).toBeNull();
+      fixture.componentRef.setInput("itemName", "Rotation A");
+      fixture.componentRef.setInput("editingLabelKey", "");
+      fixture.detectChanges();
+      expect(q("#editor-editing-label")).toBeNull();
+    });
+
+    it("shows Viewing in view mode and Editing in edit mode when showEdit is on", () => {
+      fixture.componentRef.setInput("items", many.slice(0, 2));
+      fixture.componentRef.setInput("selectedId", "d1");
+      fixture.componentRef.setInput("showEdit", true);
+      fixture.componentRef.setInput("isEditMode", false);
+      fixture.detectChanges();
+      expect(q("#editor-editing-label")?.textContent?.trim()).toBe(
+        "EDITOR_VIEWING_LABEL",
+      );
+
+      fixture.componentRef.setInput("isEditMode", true);
+      fixture.detectChanges();
+      expect(q("#editor-editing-label")?.textContent?.trim()).toBe(
+        "EDITOR_EDITING_LABEL",
+      );
+    });
+
+    it("gives the picker a find box only for long lists", () => {
+      fixture.componentRef.setInput("items", many.slice(0, 3));
+      fixture.detectChanges();
+      expect(component.pickerSearchable()).toBeFalse();
+      fixture.componentRef.setInput("items", many);
+      fixture.detectChanges();
+      expect(component.pickerSearchable()).toBeTrue();
+      const select = fixture.debugElement
+        .query(By.directive(CustomSelectComponent))
+        .injector.get(CustomSelectComponent);
+      expect(select.searchable()).toBeTrue();
+      expect(select.searchPlaceholder()).toBe("EDITOR_PICKER_SEARCH");
+    });
+
+    it("shows the typed name of a record that isn't saved yet", () => {
+      fixture.componentRef.setInput("items", many.slice(0, 2));
+      fixture.componentRef.setInput("selectedId", "new");
+      fixture.componentRef.setInput("itemName", " New Driver ");
+      fixture.detectChanges();
+      expect(component.pickerPlaceholder()).toBe("New Driver");
+      fixture.componentRef.setInput("selectedId", "d0");
+      fixture.detectChanges();
+      expect(component.pickerPlaceholder()).toBe("");
+    });
+
+    it("keeps #toolbar-container and .toolbar-container exclusively on the editor tools row", () => {
+      fixture.componentRef.setInput("showMainMenu", true);
+      fixture.componentRef.setInput("showEdit", true);
+      fixture.detectChanges();
+
+      const toolbars =
+        fixture.nativeElement.querySelectorAll(".toolbar-container");
+      expect(toolbars.length).toBe(1);
+      expect(q(".header-tools-row #toolbar-container")).toBe(toolbars[0]);
+      expect(toolbars[0].querySelector("#edit-track-btn")).toBeTruthy();
+      expect(q(".header-right #utility-toolbar-container")).toBeTruthy();
+      expect(q(".header-right .toolbar-container")).toBeNull();
     });
   });
 });

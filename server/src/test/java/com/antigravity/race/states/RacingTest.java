@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -354,18 +355,37 @@ public class RacingTest {
   @Test
   public void testGetFlagType_ThemedFlagResolution() {
     racing.exit(race);
+    Race flagRace = mock(Race.class);
+    Heat flagHeat = mock(Heat.class);
+    List<DriverHeatData> flagDrivers = new ArrayList<>();
+    flagDrivers.add(createDriverData("d1", "Driver 1"));
+    when(flagHeat.getDrivers()).thenReturn(flagDrivers);
+    when(flagRace.getCurrentHeat()).thenReturn(flagHeat);
+    com.antigravity.models.Race timedRace =
+        new com.antigravity.models.Race.Builder()
+            .withHeatScoring(
+                new HeatScoring(
+                    FinishMethod.Timed,
+                    60,
+                    HeatRanking.LAP_COUNT,
+                    HeatRankingTiebreaker.FASTEST_LAP_TIME,
+                    AllowFinish.NoneAutoSegments))
+            .build();
+    when(flagRace.getRaceModel()).thenReturn(timedRace);
+
+    Racing flagRacing = new Racing();
     java.util.Map<String, String> slots = new java.util.HashMap<>();
     slots.put("flag.racing", "default_flag_yellow");
     slots.put("flag.one_lap_to_go", "default_flag_black");
     slots.put("flag.heat_finishing", "default_flag_red");
-    when(race.resolveFlag(anyString(), any()))
+    when(flagRace.resolveFlag(anyString(), any()))
         .thenAnswer(
             inv ->
                 com.antigravity.models.RaceMediaDefaults.resolveFlag(
                     slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     // Active racing -> resolves to yellow
-    assertEquals(RaceFlag.YELLOW, racing.getFlagType(race));
+    assertEquals(RaceFlag.YELLOW, flagRacing.getFlagType(flagRace));
 
     // Lap based with 1 lap to go
     com.antigravity.models.Race lapRace =
@@ -378,14 +398,14 @@ public class RacingTest {
                     HeatRankingTiebreaker.FASTEST_LAP_TIME,
                     AllowFinish.None))
             .build();
-    when(race.getRaceModel()).thenReturn(lapRace);
+    when(flagRace.getRaceModel()).thenReturn(lapRace);
 
-    DriverHeatData d1 = drivers.get(0);
+    DriverHeatData d1 = flagDrivers.get(0);
     // 4 laps out of 5 -> 1 lap to go -> black
     for (int i = 0; i < 4; i++) {
       d1.addLap(10.0, false, true);
     }
-    assertEquals(RaceFlag.BLACK, racing.getFlagType(race));
+    assertEquals(RaceFlag.BLACK, flagRacing.getFlagType(flagRace));
 
     // Finish allowed and d1 finishes -> heat_finishing -> red
     com.antigravity.models.Race allowFinishRace =
@@ -398,10 +418,10 @@ public class RacingTest {
                     HeatRankingTiebreaker.FASTEST_LAP_TIME,
                     AllowFinish.Allow))
             .build();
-    when(race.getRaceModel()).thenReturn(allowFinishRace);
+    when(flagRace.getRaceModel()).thenReturn(allowFinishRace);
 
     d1.addLap(10.0, false, true); // 5 laps
-    assertEquals(RaceFlag.RED, racing.getFlagType(race));
+    assertEquals(RaceFlag.RED, flagRacing.getFlagType(flagRace));
   }
 
   @Test
@@ -453,6 +473,7 @@ public class RacingTest {
 
   @Test
   public void testExit_CapturesPartialLapTimesForUnfinishedDrivers() {
+    racing.exit(race);
     List<PartialTime> partials =
         Arrays.asList(new PartialTime(0, 4.5, 0.0), new PartialTime(1, 3.2, 0.0));
     when(race.stopProtocols()).thenReturn(partials);
@@ -461,6 +482,7 @@ public class RacingTest {
     Set<Integer> finishedLanes = new HashSet<>(Collections.singletonList(1));
     when(executionManager.getFinishedLanes()).thenReturn(finishedLanes);
 
+    racing.enter(race);
     racing.exit(race);
 
     assertEquals(4.5, drivers.get(0).getPendingLapTime(), 0.001);
@@ -469,15 +491,24 @@ public class RacingTest {
 
   @Test
   public void testExit_IgnoresZeroOrNegativePartialTimes() {
+    racing.exit(race);
     List<PartialTime> partials =
         Arrays.asList(new PartialTime(0, 0.0, 0.0), new PartialTime(1, -1.0, 0.0));
     when(race.stopProtocols()).thenReturn(partials);
     when(executionManager.getFinishedLanes()).thenReturn(Collections.emptySet());
 
+    racing.enter(race);
     racing.exit(race);
 
     assertEquals(0.0, drivers.get(0).getPendingLapTime(), 0.001);
     assertEquals(0.0, drivers.get(1).getPendingLapTime(), 0.001);
+  }
+
+  @Test
+  public void testExit_ClearsRefuelingState() {
+    racing.exit(race);
+
+    verify(executionManager).clearRefuelingState();
   }
 
   @Test
@@ -509,5 +540,92 @@ public class RacingTest {
     when(race.isStopped()).thenReturn(false);
     tickAt(System.nanoTime());
     verify(race, times(1)).broadcastTime();
+  }
+
+  @Test
+  public void testGetFlagType_InfiniteTimedRaceAtZeroTimeIsGreen() {
+    racing.exit(race);
+    com.antigravity.models.Race infiniteTimedRace =
+        new com.antigravity.models.Race.Builder()
+            .withHeatScoring(
+                new HeatScoring(
+                    FinishMethod.Timed,
+                    0,
+                    HeatRanking.LAP_COUNT,
+                    HeatRankingTiebreaker.FASTEST_LAP_TIME,
+                    AllowFinish.Allow))
+            .build();
+    org.mockito.Mockito.doReturn(infiniteTimedRace).when(race).getRaceModel();
+    org.mockito.Mockito.doReturn(0.0f).when(race).getRaceTime();
+
+    assertEquals(RaceFlag.GREEN, racing.getFlagType(race));
+  }
+
+  @Test
+  public void testCheckFinishConditions_LapBased_None_RespectsUserLaps() throws Exception {
+    racing.exit(race);
+    com.antigravity.models.Race lapRace =
+        new com.antigravity.models.Race.Builder()
+            .withHeatScoring(
+                new HeatScoring(
+                    FinishMethod.Lap,
+                    20,
+                    HeatRanking.LAP_COUNT,
+                    HeatRankingTiebreaker.FASTEST_LAP_TIME,
+                    AllowFinish.None))
+            .build();
+    when(race.getRaceModel()).thenReturn(lapRace);
+    when(race.isLastHeat()).thenReturn(false);
+
+    DriverHeatData ben = drivers.get(0);
+    ben.setUserLaps(-5.0);
+    for (int i = 0; i < 20; i++) {
+      ben.addLap(5.0, false, true);
+    }
+
+    DriverHeatData chris = drivers.get(1);
+    chris.setUserLaps(5.0);
+    for (int i = 0; i < 14; i++) {
+      chris.addLap(5.0, false, true);
+    }
+
+    // Ben has 15 scored, Chris has 19 scored -> white flag, heat continues
+    assertEquals(RaceFlag.WHITE, racing.getFlagType(race));
+    clearInvocations(race);
+    tickAt(System.nanoTime());
+    verify(race, never()).changeState(any(HeatOver.class));
+    verify(race, atLeastOnce()).setHeatProgress(0.95);
+
+    // Chris reaches 15 physical + 5 user = 20 scored -> heat finishes
+    chris.addLap(5.0, false, true);
+    tickAt(System.nanoTime());
+    verify(race).changeState(any(HeatOver.class));
+  }
+
+  @Test
+  public void testCheckFinishConditions_LapBased_AllowFinish_MarksUserLapsTargetFinished()
+      throws Exception {
+    racing.exit(race);
+    com.antigravity.models.Race lapRace =
+        new com.antigravity.models.Race.Builder()
+            .withHeatScoring(
+                new HeatScoring(
+                    FinishMethod.Lap,
+                    20,
+                    HeatRanking.LAP_COUNT,
+                    HeatRankingTiebreaker.FASTEST_LAP_TIME,
+                    AllowFinish.Allow))
+            .build();
+    when(race.getRaceModel()).thenReturn(lapRace);
+    when(heat.getActiveDriverCount()).thenReturn(2);
+
+    Set<Integer> finished = new HashSet<>();
+    when(executionManager.getFinishedLanes()).thenReturn(finished);
+
+    DriverHeatData d0 = drivers.get(0);
+    d0.setUserLaps(20.0); // Reached 20 laps before crossing sensor
+
+    tickAt(System.nanoTime());
+    verify(executionManager).checkAndMarkDriverFinished(d0, 0);
   }
 }

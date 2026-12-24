@@ -15,6 +15,7 @@
 
 .section-nav-search {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 6px;
   padding: 4px 8px;
@@ -95,6 +96,7 @@
 }
 
 .section-nav-item {
+  flex-shrink: 0;
   text-align: left;
   background: transparent;
   color: #cbd5e1;
@@ -122,6 +124,24 @@
   background: #0284c7;
   color: #ffffff;
   border-color: #38bdf8;
+}
+
+/* A part inside a section (such as an interface's Wiring), indented under it. */
+.section-nav-item.section-nav-child {
+  padding-left: 28px;
+  font-size: 0.72rem;
+  text-transform: none;
+  letter-spacing: 0.2px;
+  color: #94a3b8;
+}
+
+.section-nav-item.section-nav-grandchild {
+  padding-left: 42px;
+  font-size: 0.7rem;
+}
+
+.section-nav-item.section-nav-child.active {
+  color: #ffffff;
 }
 
 .section-nav-empty {
@@ -300,4 +320,18 @@
 
 .section-nav-item.active .section-nav-option-hint {
   color: #e0f2fe;
+}
+
+/* Short windows: a denser outline, so it needs less scrolling. */
+@media (max-height: 820px) {
+  .section-nav-item {
+    padding-top: 1px;
+    padding-bottom: 1px;
+    line-height: 1.25;
+  }
+
+  .section-nav-group-label {
+    padding-top: 1px;
+    padding-bottom: 0;
+  }
 }

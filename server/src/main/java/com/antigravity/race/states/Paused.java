@@ -7,7 +7,6 @@ import com.antigravity.proto.RaceData;
 import com.antigravity.proto.RaceFlag;
 import com.antigravity.proto.StandingsUpdate;
 import com.antigravity.protocols.CarData;
-import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.Race;
 import java.util.HashSet;
 import org.slf4j.Logger;
@@ -65,10 +64,7 @@ public class Paused implements IRaceState {
   @Override
   public void restartHeat(Race race) {
     logger.info("Paused.restartHeat() called. Resetting current heat.");
-    race.changeState(new NotStarted());
-    race.resetCurrentHeat();
-    race.setAutoStartFired(false);
-    race.setAutoAdvanceFired(false);
+    Common.resetAndEnterNotStarted(race);
   }
 
   @Override
@@ -112,41 +108,7 @@ public class Paused implements IRaceState {
 
   @Override
   public void onCarData(CarData carData) {
-    if (this.race == null) {
-      return;
-    }
-
-    int lane = carData.getLane();
-    // Broadcast the CarData to clients
-    com.antigravity.proto.CarData.Builder dataBuilder = // fqn-collision
-        com.antigravity.proto.CarData.newBuilder() // fqn-collision
-            .setLane(carData.getLane())
-            .setControllerThrottlePct(carData.getControllerThrottlePCT())
-            .setCarThrottlePct(carData.getCarThrottlePCT())
-            .setLocation(carData.getLocation().getValue())
-            .setLocationId(carData.getLocationId())
-            .setCanRefuel(carData.getCanRefuel());
-
-    if (race.getCurrentHeat() != null && race.getCurrentHeat().getDrivers() != null) {
-      if (lane >= 0 && lane < race.getCurrentHeat().getDrivers().size()) {
-        DriverHeatData driverData = race.getCurrentHeat().getDrivers().get(lane);
-        if (driverData != null) {
-          driverData.setCurrentLocation(carData.getLocation());
-          driverData.setCanRefuel(carData.getCanRefuel());
-          if (driverData.getDriver() != null) {
-            dataBuilder.setFuelLevel(driverData.getDriver().getFuelLevel());
-          }
-          RaceFlag laneFlag = getLaneFlagType(race, lane);
-          driverData.setFlag(laneFlag);
-          dataBuilder.setFlag(laneFlag);
-        }
-      }
-    }
-
-    com.antigravity.proto.CarData protoCarData = dataBuilder.build(); // fqn-collision
-    RaceData raceDataMsg = RaceData.newBuilder().setCarData(protoCarData).build();
-
-    race.broadcast(raceDataMsg);
+    Common.handleStoppedStateCarData(this.race, this, carData);
   }
 
   @Override

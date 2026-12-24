@@ -24,6 +24,7 @@ export function createDefaultRaceEditorSections(): RaceEditorSections {
     tech_flags: true,
     media_images: true,
     media_audio: true,
+    media_driver_audio: true,
   };
 }
 

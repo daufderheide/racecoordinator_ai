@@ -12,6 +12,16 @@ L'Editor Stagione offre un'interfaccia completa per la gestione del campionato:
 - **Salvataggio Automatico Continuo**: Le modifiche ai nomi, agli scarti e all'assegnazione delle gare vengono salvate automaticamente in background.
 - **Uscita dalla Modalità Modifica**: Facendo clic sull'icona **Fine Modifica** (segno di spunta) la stagione viene convalidata, i dati salvati e la modalità sola lettura ripristinata.
 
+### Orientarsi {: #section-menu }
+
+L'Editor Stagione funziona come l'[Editor di Gara](race-editor.md): il nome della stagione, le stagioni salvate e un menu delle sezioni si trovano nella colonna di sinistra, e la stagione è mostrata come schede sulla destra, nel gruppo **Stagione**: **Impostazioni**, **Classifica** e **Gare**.
+
+Ogni scheda mostra un riepilogo di una riga nell'intestazione; fai clic sull'intestazione per aprire o chiudere la scheda. Fai clic su una sezione del menu per aprirla e andarci.
+
+L'elenco **Stagioni salvate** sotto il nome della stagione mostra tutte le tue stagioni. Fai clic su una stagione per aprirla; se ci sono modifiche non salvate, ti viene chiesto prima. Con più di sei stagioni compare una casella di filtro, e l'elenco si chiude su una riga come il menu delle sezioni.
+
+Usa il pulsante **«** in cima alla colonna di sinistra per chiuderla in una barra sottile e dare alle schede tutta la larghezza; **»** la riapre. Ogni editor con un menu delle sezioni ricorda questa scelta.
+
 ---
 
 ## Azioni della Barra degli Strumenti
@@ -30,7 +40,7 @@ La barra degli strumenti superiore offre azioni indispensabili per la gestione:
 
 ## Configurazione Stagione {: #season-configuration }
 
-Il pannello di sinistra configura le regole generali del campionato e i parametri di punteggio:
+Il nome della stagione si trova in cima alla colonna di sinistra; la scheda **Impostazioni** contiene le regole di punteggio:
 
 - **Nome Stagione**: Un nome univoco per il campionato mostrato nelle classifiche, nei resoconti e nel Giorno di Gara.
 - **Gare Scartate (Drops)**: Il numero di gare con il punteggio peggiore da scartare dal totale dei punti di ciascun pilota.
@@ -39,7 +49,7 @@ Il pannello di sinistra configura le regole generali del campionato e i parametr
 
 ## Info Stagione e Gestione Gare {: #season-info-bar }
 
-La barra situata sopra il pannello destro mostra statistiche di stato e controlli per le gare:
+La parte superiore della scheda **Classifica** mostra lo stato della stagione e il comando per aggiungere gare:
 
 - **Gare Disputate**: Mostra il numero totale di gare ed eventi conclusi inclusi nella stagione.
 - **Badge Gare Demo**: Indica se nella cronologia degli eventi della stagione sono state registrate gare di prova o dimostrative.
@@ -49,7 +59,7 @@ La barra situata sopra il pannello destro mostra statistiche di stato e controll
 
 ## Classifica Stagionale {: #season-standings }
 
-La sezione classifica calcola e presenta le posizioni del campionato in tempo reale:
+La scheda **Classifica** calcola e presenta le posizioni del campionato in tempo reale:
 
 - **Posizione e Podio**: I piloti sono ordinati per punteggio totale; le medaglie d'oro, d'argento e di bronzo evidenziano i primi tre concorrenti.
 - **Nome Pilota**: Nome completo di ciascun pilota partecipante.
@@ -64,7 +74,7 @@ La sezione classifica calcola e presenta le posizioni del campionato in tempo re
 
 ## Dettaglio Gare {: #race-breakdowns }
 
-La sezione di dettaglio offre schede per ogni gara inclusa nella stagione:
+La scheda **Gare** elenca ogni gara inclusa nella stagione:
 
 - **Schede di Gara Espandibili**: Fai clic su una scheda per visualizzare la tabella dei risultati per pilota con punti di posizione e bonus.
 - **Rimuovi Gare**: In Modalità Modifica, fai clic sull'icona del cestino (<span class="material-icons">delete</span>) per rimuovere una gara dalla stagione.
@@ -75,7 +85,7 @@ La sezione di dettaglio offre schede per ogni gara inclusa nella stagione:
 
 Per aggregare risultati di gare svolte su altri computer nella tua stagione di campionato:
 
-- **Esporta gare completate**: Sul PC sorgente, apri la finestra **Cronologia gare** dalla barra degli strumenti e fai clic su **Esporta pacchetto** (<span class="material-icons">file_download</span>) sulla gara completata. Viene creato un archivio `.rcpack` contenente cronologia, configurazione di gara, tempi sul giro, punti campionato calcolati e profili piloti.
+- **Esporta gare completate**: Sul PC sorgente, apri **Cronologia gare** (**Home → Cronologia gare** in Configurazione Giorno di Gara, oppure **File → Cronologia gare** nella schermata di gara), scegli la gara completata e la sua esecuzione, e fai clic su **Esporta pacchetto** (<span class="material-icons">file_download</span>) nella scheda **Condividi**. Viene creato un archivio `.rcpack` contenente cronologia, configurazione di gara, tempi sul giro, punti campionato calcolati e profili piloti.
 - **Importazione diretta in stagione**: Sul computer di destinazione, apri l'Editor stagioni, entra in Modalità Modifica e fai clic su **+ Aggiungi gara**. Nella finestra, fai clic su **Importa pacchetto gara...** (<span class="material-icons">file_upload</span>) e seleziona il file `.rcpack`.
 - **Configurazione di gara e risoluzione piloti**: Una finestra interattiva associa i piloti e risolve i conflitti di configurazione gara (**Rinomina automaticamente**, **Sovrascrivi** o **Usa esistente**).
 - **Integrazione automatica**: La configurazione di gara, i risultati e i punti vengono salvati nel database locale e aggiunti alla stagione, ricalcolando classifica, scarti e spareggi in tempo reale.

@@ -35,9 +35,62 @@
   white-space: nowrap;
 }
 
-.rsd-select {
+.rsd-car-btn {
   flex: 0 0 340px;
   min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 6px;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.rsd-car-btn:hover:not(:disabled) {
+  border-color: #38bdf8;
+  background: rgba(15, 23, 42, 0.9);
+}
+
+.rsd-car-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.rsd-car-btn.none {
+  color: #94a3b8;
+}
+
+.rsd-car-icon {
+  font-size: 18px;
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+.rsd-car-btn.none .rsd-car-icon {
+  color: #f59e0b;
+}
+
+.rsd-car-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rsd-car-arrow {
+  font-size: 18px;
+  color: #64748b;
+  flex-shrink: 0;
 }
 
 .rsd-name.rsd-empty {

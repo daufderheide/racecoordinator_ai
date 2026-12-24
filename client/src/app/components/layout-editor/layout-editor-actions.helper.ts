@@ -16,13 +16,13 @@ import {
   downloadJsonFile,
   exportMigrationDiagnostics,
   formatImportErrorMessage,
+  parseLayoutImportDetailed,
   preMigrationLayoutCache,
   restorePreMigrationLayout,
   upgradePreservedHeatViewLayout,
 } from "@app/components/ui-editor/ui-editor-io.helper";
 import {
   applyClearLayout,
-  applyImportLayoutDetailed,
   applyResetLayout,
 } from "@app/components/ui-editor/ui-editor-layout-actions.helper";
 import {
@@ -63,6 +63,7 @@ import { migrateLegacyResultsLayout } from "@app/utils/legacy-layout-migration.u
 
 import {
   buildDuplicateLayoutTemplate,
+  buildImportedLayoutTemplate,
   buildNewLayoutTemplate,
   clearLastEditedLayoutId,
   clearLastEditedWidgetForLayout,
@@ -670,10 +671,11 @@ function showImportError(
 
 export async function onImportLayout(
   event: Event,
-  ui: CustomUI,
-  editingSettings: Settings,
+  _ui: CustomUI | null,
+  _editingSettings: Settings,
   comp: any,
 ): Promise<void> {
+  if (comp?.isEditMode || comp?.isSaving) return;
   const input = event.target as HTMLInputElement;
   if (!input.files || input.files.length === 0) return;
   const file = input.files[0];
@@ -692,27 +694,46 @@ export async function onImportLayout(
       return;
     }
 
-    const result = applyImportLayoutDetailed(rawJson, ui, editingSettings);
-    if (result.success) {
-      comp.selectedWidgetId = null;
-      comp.currentSelectedWidget = null;
-      const parsed = parseLayoutConfig(ui);
-      comp.syncRacedayPreview?.(parsed);
-      comp.captureState?.();
-      comp.cdr?.markForCheck();
-    } else {
+    const result = parseLayoutImportDetailed(rawJson, false);
+    if (!result.success || !result.data) {
       showImportError(
         comp,
         result.errorKey || "UE_ERROR_IMPORT_FAILED",
         result.reasonKey,
         result.errorDetail,
       );
+      return;
+    }
+
+    const rawObj = JSON.parse(rawJson.trim().replace(/^\uFEFF/, ""));
+    const fallbackName =
+      comp.translationService?.translate?.("UE_DEFAULT_CUSTOM_UI_NAME") ||
+      "New UI Layout";
+    const template = buildImportedLayoutTemplate(
+      rawObj,
+      result.data,
+      file.name,
+      comp.allLayouts || [],
+      fallbackName,
+    );
+
+    comp.isSaving = true;
+    const created: CustomUI = await firstValueFrom(
+      comp.dataService.createCustomUI(template),
+    );
+    if (created) {
+      comp.customUiService?.initialize();
+      comp.allLayouts = [...(comp.allLayouts || []), created];
+      comp.isEditMode = false;
+      comp.selectLayoutById(created.entity_id);
     }
   } catch (err: any) {
     comp.logger?.error("Failed to import layout", err);
     showImportError(comp, "UE_ERROR_IMPORT_FAILED", undefined, err?.message);
   } finally {
+    comp.isSaving = false;
     input.value = "";
+    comp.cdr?.markForCheck();
   }
 }
 

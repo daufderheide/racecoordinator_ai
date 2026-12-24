@@ -1,8 +1,10 @@
+import { NgTemplateOutlet } from "@angular/common";
 import {
   AfterViewChecked,
   ChangeDetectorRef,
   Component,
   computed,
+  DestroyRef,
   HostListener,
   inject,
   input,
@@ -15,12 +17,20 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { MainMenuComponent } from "@app/components/shared/main-menu/main-menu.component";
 import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
 import { ToolbarComponent } from "@app/components/shared/toolbar/toolbar.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { Settings } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { GuideStep, HelpService } from "@app/services/help.service";
+import {
+  KeyboardShortcutsService,
+  ShortcutRow,
+} from "@app/services/keyboard-shortcuts.service";
+
+/** Above this many records the record picker gets a find box. */
+export const EDITOR_PICKER_SEARCH_THRESHOLD = 6;
 
 @Component({
   standalone: true,
@@ -34,12 +44,25 @@ import { GuideStep, HelpService } from "@app/services/help.service";
     CustomSelectComponent,
     CustomOptionComponent,
     PreviewBadgeComponent,
+    MainMenuComponent,
+    NgTemplateOutlet,
   ],
 })
 export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
   @ViewChild(ToolbarComponent) toolbar!: ToolbarComponent;
   private helpService = inject(HelpService, { optional: true });
   titleKey = input("");
+  /**
+   * Shows the main menu bar (Home, Race Setup, ...) and the logo in the title
+   * row, with the page's own tools in a slim row underneath. Off inside dialogs.
+   */
+  showMainMenu = input(true);
+  /**
+   * The record picker ("Editing: ‹ name ▾ › 1/8") at the left of the tool row:
+   * names the record being edited and switches to another one (with a find box
+   * in long lists).
+   */
+  showItemNav = input(true);
   /** Marks the whole editor as a preview feature (see PreviewBadgeComponent). */
   showPreviewBadge = input(false);
   selectorTooltipKey = input<string>("EDITOR_OBJECT_SELECTOR_TOOLTIP");
@@ -62,6 +85,25 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
     return longest;
   });
   selectedId = input<string | undefined>(undefined);
+  /**
+   * The words in front of the record picker ("Editing:" / "Viewing:"), so it is always clear
+   * which record the page is showing or changing. Empty editingLabelKey hides it.
+   */
+  editingLabelKey = input("EDITOR_EDITING_LABEL");
+  viewingLabelKey = input("EDITOR_VIEWING_LABEL");
+  activeLabelKey = computed(() => {
+    if (!this.editingLabelKey()) return "";
+    return this.showEdit() && !this.isEditMode()
+      ? this.viewingLabelKey()
+      : this.editingLabelKey();
+  });
+  /** The picker gets a find box once the list is longer than this. */
+  readonly searchThreshold = EDITOR_PICKER_SEARCH_THRESHOLD;
+  pickerSearchable = computed(() => this.items().length > this.searchThreshold);
+  /** The picker shows this for a record that isn't saved yet (and so isn't in the list). */
+  pickerPlaceholder = computed(() =>
+    this.currentIndex() < 0 ? this.trimmedItemName() : "",
+  );
   isEditMode = input(false);
   showEdit = input(false);
   disabledEdit = input(false);
@@ -149,7 +191,38 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
     return idx >= 0 && idx < this.items().length - 1;
   });
 
-  constructor(private cdr: ChangeDetectorRef) {}
+  constructor(private cdr: ChangeDetectorRef) {
+    const unregister = inject(KeyboardShortcutsService).register(
+      "editor-title",
+      () => [
+        {
+          id: "editor",
+          icon: "edit_note",
+          title: "KS_GROUP_THIS_PAGE",
+          rows: this.shortcutRows(),
+        },
+      ],
+    );
+    inject(DestroyRef).onDestroy(unregister);
+  }
+
+  /** The editor shortcuts this page offers, for the shortcuts sheet. */
+  shortcutRows(): ShortcutRow[] {
+    const rows: ShortcutRow[] = [];
+    if (this.showItemNav() && this.items().length > 1) {
+      rows.push({ label: "KS_PREV_ITEM", keys: ["←", "[", "Q"] });
+      rows.push({ label: "KS_NEXT_ITEM", keys: ["→", "]", "E"] });
+    }
+    if (this.showEdit()) rows.push({ label: "KS_EDIT", keys: ["Ctrl+E"] });
+    if (this.showUndo()) rows.push({ label: "KS_UNDO", keys: ["Ctrl+Z"] });
+    if (this.showRedo()) {
+      rows.push({ label: "KS_REDO", keys: ["Ctrl+Y", "Ctrl+Shift+Z"] });
+    }
+    if (this.showExpandCollapse()) {
+      rows.push({ label: "KS_EXPAND_ALL", keys: ["X"] });
+    }
+    return rows;
+  }
 
   ngOnDestroy() {
     if (this.helpService?.isVisible) {

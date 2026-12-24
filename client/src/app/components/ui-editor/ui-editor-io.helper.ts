@@ -1,6 +1,10 @@
 import { firstValueFrom } from "rxjs";
 import { LaneViewMigrationHelper } from "@app/components/raceday/utils/lane-view-migration.helper";
 import { CustomUI } from "@app/models/custom-ui";
+import {
+  getResultsFactoryLayout,
+  isResultsFactoryUiId,
+} from "@app/models/default-layouts";
 import { LayoutConfig, Settings } from "@app/models/settings";
 import { saveFileAs } from "@app/utils/file-download.utils";
 import { migrateLegacyResultsLayout } from "@app/utils/legacy-layout-migration.utils";
@@ -37,20 +41,25 @@ export function buildLayoutExport(
     }
   }
   if (!layout) {
-    layout = isDriverStation
-      ? Settings.DEFAULT_DRIVER_STATION_LAYOUT
-      : isPractice
-        ? fallbackSettings?.practiceRacedayLayout ||
-          Settings.DEFAULT_PRACTICE_LAYOUT
-        : fallbackSettings?.racedayLayout || Settings.DEFAULT_LAYOUT;
+    const resultsLayout = getResultsFactoryLayout(ui.entity_id);
+    layout = resultsLayout
+      ? resultsLayout
+      : isDriverStation
+        ? Settings.DEFAULT_DRIVER_STATION_LAYOUT
+        : isPractice
+          ? fallbackSettings?.practiceRacedayLayout ||
+            Settings.DEFAULT_PRACTICE_LAYOUT
+          : fallbackSettings?.racedayLayout || Settings.DEFAULT_LAYOUT;
   }
 
   const columns = ui.columnsJson
     ? JSON.parse(ui.columnsJson)
-    : isPractice
-      ? fallbackSettings?.practiceRacedayColumns ||
-        Settings.DEFAULT_PRACTICE_COLUMNS
-      : fallbackSettings?.racedayColumns || Settings.DEFAULT_COLUMNS;
+    : isDriverStation || isResultsFactoryUiId(ui.entity_id)
+      ? []
+      : isPractice
+        ? fallbackSettings?.practiceRacedayColumns ||
+          Settings.DEFAULT_PRACTICE_COLUMNS
+        : fallbackSettings?.racedayColumns || Settings.DEFAULT_COLUMNS;
   const columnLayouts = ui.columnLayoutsJson
     ? JSON.parse(ui.columnLayoutsJson)
     : isPractice
@@ -459,6 +468,42 @@ function getStandardDefaultColumnConfig(
       JSON.stringify(defaultSettings.columnAnchors || {}),
     ),
   };
+}
+
+/** Returns factory layout reset data for any of the 10 built-in RC AI layouts. */
+export function getFactoryLayoutResetData(
+  entityId: string,
+  windowInnerWidth?: number,
+  windowInnerHeight?: number,
+): {
+  defaultLayout: LayoutConfig;
+  columns: string[];
+  columnLayouts: any;
+  columnVisibility: any;
+  columnWidths: any;
+  columnAnchors: any;
+} {
+  const resultsLayout = getResultsFactoryLayout(entityId);
+  if (resultsLayout) {
+    return {
+      defaultLayout: resultsLayout,
+      columns: [],
+      columnLayouts: {},
+      columnVisibility: {},
+      columnWidths: {},
+      columnAnchors: {},
+    };
+  }
+  const isPractice = entityId === "practice_ui_layout_rc_ai";
+  const isDriverStation = entityId === "driver_station_ui_layout_rc_ai";
+  const isFuel = entityId === "default_fuel_ui_layout_rc_ai";
+  return getDefaultLayoutResetData(
+    isPractice,
+    windowInnerWidth,
+    windowInnerHeight,
+    isDriverStation,
+    isFuel,
+  );
 }
 
 export function getDefaultLayoutResetData(

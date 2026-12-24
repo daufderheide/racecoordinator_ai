@@ -215,10 +215,23 @@ describe("driver-editor-actions.helper", () => {
       expect(res.target).toBe(d1);
     });
 
-    it("should return isNew true when driver list is empty", () => {
+    it("should find nothing, and not ask for a new one, when there are no drivers", () => {
       const res = resolveInitialDriverId([], "unknown", null, null);
-      expect(res.isNew).toBeTrue();
+      expect(res.isNew).toBeFalse();
       expect(res.target).toBeNull();
+    });
+
+    it("should open on the first driver by name, as the switcher lists them", () => {
+      const list = [
+        { entity_id: "z", name: "Zoe" },
+        { entity_id: "a", name: "Abby" },
+      ] as any;
+      expect(resolveInitialDriverId(list, null, null, null).target).toBe(
+        list[1],
+      );
+      expect(resolveInitialDriverId(list, "gone", null, null).target).toBe(
+        list[1],
+      );
     });
 
     it("should resolve currentLastEditedId when idParam is null", () => {

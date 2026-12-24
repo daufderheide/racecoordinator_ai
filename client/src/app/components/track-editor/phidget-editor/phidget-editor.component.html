@@ -4,34 +4,39 @@
     [id]="'phidget-editor-' + interfaceIndex()"
   >
     <div class="config-section">
-      <div
-        class="section-header phidget-section-header"
-        (click)="toggleSection('phidget')"
-      >
-        <span
-          class="expander-icon"
-          [class.collapsed]="!sectionsExpanded.phidget"
-          >▼</span
+      @if (!embedded()) {
+        <div
+          class="section-header phidget-section-header"
+          (click)="toggleSection('phidget')"
         >
-        <h1>
-          {{ "PHIDGET_HEADER" | translate }}
-        </h1>
-        <div class="spacer"></div>
-        <button
-          class="action-btn danger small"
-          [disabled]="!isEditMode()"
-          (click)="onRemove()"
-          title="{{ 'PHIDGET_REMOVE_INTERFACE' | translate }}"
-        >
-          <span class="material-icons">delete</span>
-        </button>
-      </div>
+          <span
+            class="expander-icon"
+            [class.collapsed]="!sectionsExpanded.phidget"
+            >▼</span
+          >
+          <h1>
+            {{ "PHIDGET_HEADER" | translate }}
+          </h1>
+          <div class="spacer"></div>
+          <button
+            class="action-btn danger small"
+            [disabled]="!isEditMode()"
+            (click)="onRemove()"
+            title="{{ 'PHIDGET_REMOVE_INTERFACE' | translate }}"
+          >
+            <span class="material-icons">delete</span>
+          </button>
+        </div>
+      }
 
-      @if (sectionsExpanded.phidget) {
+      @if (embedded() || sectionsExpanded.phidget) {
         <div class="section-content phidget-section-content">
           <div class="sections-wrapper">
             <!-- Main Configuration Section -->
-            <div class="config-section">
+            <div
+              class="config-section"
+              [id]="'phidget-main-section-' + interfaceIndex()"
+            >
               <div
                 class="section-header main-section-header"
                 (click)="toggleSection('main')"
@@ -190,344 +195,300 @@
                     </div>
 
                     <div class="board-preview">
-                      <img
-                        [src]="getBoardImagePath()"
-                        [alt]="config().name || 'Phidget Device'"
-                        class="board-image"
-                      />
+                      <div class="hw-art-frame">
+                        <app-hw-art
+                          kind="phidget"
+                          size="card"
+                          [lights]="wiring.lights()"
+                        ></app-hw-art>
+                        <div class="hw-art-legend">
+                          @for (item of wiring.legendItems(); track item.key) {
+                            <span
+                              ><i [style.background]="item.color"></i
+                              >{{ item.titleKey | translate }}</span
+                            >
+                          }
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
               }
             </div>
 
-            <!-- Pins / Channel Assignments Section -->
-            <div class="pins-section scrollable">
-              <div class="pins-config">
-                <!-- Digital Inputs Section -->
-                @if (availableDigitalInputPins.length > 0) {
-                  <div class="config-section">
-                    <div
-                      class="section-header digital-in-section-header"
-                      (click)="toggleSection('digitalIn')"
-                    >
-                      <span
-                        class="expander-icon"
-                        [class.collapsed]="!sectionsExpanded.digitalIn"
-                        >▼</span
-                      >
-                      <h4>{{ "PHIDGET_DIGITAL_INPUTS" | translate }}</h4>
-                    </div>
-                    @if (sectionsExpanded.digitalIn) {
-                      <div class="section-content digital-in-section-content">
-                        <div class="pin-grid">
-                          @for (pin of availableDigitalInputPins; track pin) {
-                            <div
-                              class="pin-item"
-                              [id]="
-                                'phidget-in-item-' +
-                                pin +
-                                '-' +
-                                interfaceIndex()
-                              "
-                            >
-                              <div class="pin-header">
-                                <label>In {{ pin }}</label>
-                                <span
-                                  [id]="'phidget-in-status-' + pin"
-                                  class="status-badge small"
-                                  [class.connected]="isPinActive('in', pin)"
-                                ></span>
-                              </div>
-                              <div
-                                class="custom-dropdown-container pin-selector"
-                              >
-                                <div
-                                  class="dropdown-trigger"
-                                  [class.disabled]="!isEditMode()"
-                                  [class.open]="isPinDropdownOpen('in-' + pin)"
-                                  (click)="
-                                    togglePinDropdown('in-' + pin, $event)
-                                  "
-                                >
-                                  <span class="selected-value">{{
-                                    getCurrentActionLabel("in", pin)
-                                  }}</span>
-                                  <div
-                                    class="dropdown-arrow"
-                                    [class.open]="
-                                      isPinDropdownOpen('in-' + pin)
-                                    "
-                                  >
-                                    ▼
-                                  </div>
-                                </div>
-                                @if (isPinDropdownOpen("in-" + pin)) {
-                                  <div
-                                    class="dropdown-menu"
-                                    [class.open-up]="
-                                      dropdownOpenUp['in-' + pin]
-                                    "
-                                    (click)="$event.stopPropagation()"
-                                  >
-                                    @for (
-                                      group of getFilteredActions("in", pin);
-                                      track group.key
-                                    ) {
-                                      @if (group.label) {
-                                        <div
-                                          class="group-header"
-                                          (click)="
-                                            toggleGroupCollapse(
-                                              group.key,
-                                              $event
-                                            )
-                                          "
-                                        >
-                                          <span
-                                            class="expander-icon"
-                                            [class.collapsed]="
-                                              isGroupCollapsed(group.key)
-                                            "
-                                            >▼</span
-                                          >
-                                          {{ group.label }}
-                                        </div>
-                                        @if (!isGroupCollapsed(group.key)) {
-                                          <div class="group-items">
-                                            @for (
-                                              action of group.actions;
-                                              track action.value
-                                            ) {
-                                              <div
-                                                class="dropdown-item"
-                                                [class.selected]="
-                                                  getPinAction('in', pin) ===
-                                                  action.value
-                                                "
-                                                (click)="
-                                                  selectPinAction(
-                                                    'in',
-                                                    pin,
-                                                    action.value
-                                                  )
-                                                "
-                                              >
-                                                <span class="check-slot">{{
-                                                  getPinAction("in", pin) ===
-                                                  action.value
-                                                    ? "✓"
-                                                    : ""
-                                                }}</span>
-                                                <span>{{ action.label }}</span>
-                                              </div>
-                                            }
-                                          </div>
-                                        }
-                                      } @else {
-                                        @for (
-                                          action of group.actions;
-                                          track action.value
-                                        ) {
-                                          <div
-                                            class="dropdown-item"
-                                            [class.selected]="
-                                              getPinAction('in', pin) ===
-                                              action.value
-                                            "
-                                            (click)="
-                                              selectPinAction(
-                                                'in',
-                                                pin,
-                                                action.value
-                                              )
-                                            "
-                                          >
-                                            <span class="check-slot">{{
-                                              getPinAction("in", pin) ===
-                                              action.value
-                                                ? "✓"
-                                                : ""
-                                            }}</span>
-                                            <span>{{ action.label }}</span>
-                                          </div>
-                                        }
-                                      }
-                                    }
-                                  </div>
-                                }
-                              </div>
-                            </div>
-                          }
-                        </div>
-                      </div>
-                    }
-                  </div>
-                }
+            <!-- Wiring by job (lap, sections, pits, relays, call buttons, voltage, lights) -->
+            <div
+              class="config-section wiring-section"
+              [id]="'phidget-wiring-section-' + interfaceIndex()"
+            >
+              <div class="section-header" (click)="toggleSection('wiring')">
+                <span
+                  class="expander-icon"
+                  [class.collapsed]="!sectionsExpanded.wiring"
+                  >▼</span
+                >
+                <h4>{{ "AE_WIRING" | translate }}</h4>
+                <span class="wiring-hint">{{
+                  "AE_WIRING_HINT" | translate
+                }}</span>
+              </div>
+              <div class="section-content" [hidden]="!sectionsExpanded.wiring">
+                <app-arduino-wiring
+                  #wiring
+                  [host]="wiringHost"
+                ></app-arduino-wiring>
+              </div>
+            </div>
 
-                <!-- Digital Outputs Section -->
-                @if (availableDigitalOutputPins.length > 0) {
-                  <div class="config-section">
-                    <div
-                      class="section-header digital-out-section-header"
-                      (click)="toggleSection('digitalOut')"
-                    >
-                      <span
-                        class="expander-icon"
-                        [class.collapsed]="!sectionsExpanded.digitalOut"
-                        >▼</span
-                      >
-                      <h4>{{ "PHIDGET_DIGITAL_OUTPUTS" | translate }}</h4>
-                    </div>
-                    @if (sectionsExpanded.digitalOut) {
-                      <div class="section-content digital-out-section-content">
-                        <div class="pin-grid">
-                          @for (pin of availableDigitalOutputPins; track pin) {
-                            <div
-                              class="pin-item"
-                              [id]="
-                                'phidget-out-item-' +
-                                pin +
-                                '-' +
-                                interfaceIndex()
+            <!-- Pin Layout Expander (Digital Inputs, Digital Outputs, Analog Inputs) -->
+            <div class="pins-section scrollable">
+              <div
+                class="config-section pin-layout-section"
+                [id]="'phidget-pin-layout-' + interfaceIndex()"
+              >
+                <div
+                  class="section-header pin-layout-section-header"
+                  (click)="toggleSection('pins')"
+                >
+                  <span
+                    class="expander-icon"
+                    [class.collapsed]="!sectionsExpanded.pins"
+                    >▼</span
+                  >
+                  <h4>{{ "AE_PIN_LAYOUT" | translate }}</h4>
+                  <span class="wiring-hint">{{
+                    "AE_PINS_IN_USE"
+                      | translate
+                        : {
+                            used: wiring.usedCount(),
+                            total: wiring.totalPins(),
+                          }
+                  }}</span>
+                </div>
+                <div
+                  class="section-content pin-layout-body"
+                  [hidden]="!sectionsExpanded.pins"
+                >
+                  <div class="pins-config">
+                    @for (bank of pinBankConfigs; track bank.type) {
+                      @if (bank.pins.length > 0) {
+                        <div class="config-section" [id]="bank.sectionId">
+                          <div
+                            class="section-header"
+                            [ngClass]="bank.headerClass"
+                            (click)="toggleSection(bank.sectionKey)"
+                          >
+                            <span
+                              class="expander-icon"
+                              [class.collapsed]="
+                                !sectionsExpanded[bank.sectionKey]
                               "
+                              >▼</span
                             >
-                              <div class="pin-header">
-                                <label>Out {{ pin }}</label>
-                                <span
-                                  [id]="'phidget-out-status-' + pin"
-                                  class="status-badge small"
-                                  [class.connected]="isPinActive('out', pin)"
-                                  [class.disabled]="!isEditMode()"
-                                  (click)="togglePinState('out', pin)"
-                                  style="cursor: pointer"
-                                ></span>
-                              </div>
-                              <div
-                                class="custom-dropdown-container pin-selector"
-                              >
-                                <div
-                                  class="dropdown-trigger"
-                                  [class.disabled]="!isEditMode()"
-                                  [class.open]="isPinDropdownOpen('out-' + pin)"
-                                  (click)="
-                                    togglePinDropdown('out-' + pin, $event)
-                                  "
-                                >
-                                  <span class="selected-value">{{
-                                    getCurrentActionLabel("out", pin)
-                                  }}</span>
+                            <h4>{{ bank.titleKey | translate }}</h4>
+                          </div>
+                          @if (sectionsExpanded[bank.sectionKey]) {
+                            <div
+                              class="section-content"
+                              [ngClass]="bank.contentClass"
+                            >
+                              <div class="pin-grid">
+                                @for (pin of bank.pins; track pin) {
                                   <div
-                                    class="dropdown-arrow"
-                                    [class.open]="
-                                      isPinDropdownOpen('out-' + pin)
+                                    class="pin-item"
+                                    [id]="
+                                      bank.itemPrefix +
+                                      '-' +
+                                      pin +
+                                      '-' +
+                                      interfaceIndex()
                                     "
                                   >
-                                    ▼
-                                  </div>
-                                </div>
-                                @if (isPinDropdownOpen("out-" + pin)) {
-                                  <div
-                                    class="dropdown-menu"
-                                    [class.open-up]="
-                                      dropdownOpenUp['out-' + pin]
-                                    "
-                                    (click)="$event.stopPropagation()"
-                                  >
-                                    @for (
-                                      group of getFilteredActions("out", pin);
-                                      track group.key
-                                    ) {
-                                      @if (group.label) {
+                                    <div class="pin-header">
+                                      <label
+                                        >{{ bank.labelPrefix }} {{ pin }}</label
+                                      >
+                                      <span
+                                        [id]="bank.statusPrefix + '-' + pin"
+                                        class="status-badge small"
+                                        [class.connected]="
+                                          isPinActive(bank.type, pin)
+                                        "
+                                        [class.disabled]="
+                                          bank.clickableStatus && !isEditMode()
+                                        "
+                                        (click)="
+                                          bank.clickableStatus &&
+                                            togglePinState(bank.type, pin)
+                                        "
+                                        [style.cursor]="
+                                          bank.clickableStatus
+                                            ? 'pointer'
+                                            : 'default'
+                                        "
+                                      ></span>
+                                    </div>
+                                    <div
+                                      class="custom-dropdown-container pin-selector"
+                                    >
+                                      <div
+                                        class="dropdown-trigger"
+                                        [class.disabled]="!isEditMode()"
+                                        [class.open]="
+                                          isPinDropdownOpen(
+                                            bank.type + '-' + pin
+                                          )
+                                        "
+                                        (click)="
+                                          togglePinDropdown(
+                                            bank.type + '-' + pin,
+                                            $event
+                                          )
+                                        "
+                                      >
+                                        <span class="selected-value">{{
+                                          getCurrentActionLabel(bank.type, pin)
+                                        }}</span>
                                         <div
-                                          class="group-header"
-                                          (click)="
-                                            toggleGroupCollapse(
-                                              group.key,
-                                              $event
+                                          class="dropdown-arrow"
+                                          [class.open]="
+                                            isPinDropdownOpen(
+                                              bank.type + '-' + pin
                                             )
                                           "
                                         >
-                                          <span
-                                            class="expander-icon"
-                                            [class.collapsed]="
-                                              isGroupCollapsed(group.key)
-                                            "
-                                            >▼</span
-                                          >
-                                          {{ group.label }}
+                                          ▼
                                         </div>
-                                        @if (!isGroupCollapsed(group.key)) {
-                                          <div class="group-items">
-                                            @for (
-                                              action of group.actions;
-                                              track action.value
-                                            ) {
+                                      </div>
+                                      @if (
+                                        isPinDropdownOpen(bank.type + "-" + pin)
+                                      ) {
+                                        <div
+                                          class="dropdown-menu"
+                                          [class.open-up]="
+                                            dropdownOpenUp[
+                                              bank.type + '-' + pin
+                                            ]
+                                          "
+                                          (click)="$event.stopPropagation()"
+                                        >
+                                          @for (
+                                            group of getFilteredActions(
+                                              bank.type,
+                                              pin
+                                            );
+                                            track group.key
+                                          ) {
+                                            @if (group.label) {
                                               <div
-                                                class="dropdown-item"
-                                                [class.selected]="
-                                                  getPinAction('out', pin) ===
-                                                  action.value
-                                                "
+                                                class="group-header"
                                                 (click)="
-                                                  selectPinAction(
-                                                    'out',
-                                                    pin,
-                                                    action.value
+                                                  toggleGroupCollapse(
+                                                    group.key,
+                                                    $event
                                                   )
                                                 "
                                               >
-                                                <span class="check-slot">{{
-                                                  getPinAction("out", pin) ===
-                                                  action.value
-                                                    ? "✓"
-                                                    : ""
-                                                }}</span>
-                                                <span>{{ action.label }}</span>
+                                                <span
+                                                  class="expander-icon"
+                                                  [class.collapsed]="
+                                                    isGroupCollapsed(group.key)
+                                                  "
+                                                  >▼</span
+                                                >
+                                                {{ group.label }}
                                               </div>
+                                              @if (
+                                                !isGroupCollapsed(group.key)
+                                              ) {
+                                                <div class="group-items">
+                                                  @for (
+                                                    action of group.actions;
+                                                    track action.value
+                                                  ) {
+                                                    <div
+                                                      class="dropdown-item"
+                                                      [class.selected]="
+                                                        getPinAction(
+                                                          bank.type,
+                                                          pin
+                                                        ) === action.value
+                                                      "
+                                                      (click)="
+                                                        selectPinAction(
+                                                          bank.type,
+                                                          pin,
+                                                          action.value
+                                                        )
+                                                      "
+                                                    >
+                                                      <span
+                                                        class="check-slot"
+                                                        >{{
+                                                          getPinAction(
+                                                            bank.type,
+                                                            pin
+                                                          ) === action.value
+                                                            ? "✓"
+                                                            : ""
+                                                        }}</span
+                                                      >
+                                                      <span>{{
+                                                        action.label
+                                                      }}</span>
+                                                    </div>
+                                                  }
+                                                </div>
+                                              }
+                                            } @else {
+                                              @for (
+                                                action of group.actions;
+                                                track action.value
+                                              ) {
+                                                <div
+                                                  class="dropdown-item"
+                                                  [class.selected]="
+                                                    getPinAction(
+                                                      bank.type,
+                                                      pin
+                                                    ) === action.value
+                                                  "
+                                                  (click)="
+                                                    selectPinAction(
+                                                      bank.type,
+                                                      pin,
+                                                      action.value
+                                                    )
+                                                  "
+                                                >
+                                                  <span class="check-slot">{{
+                                                    getPinAction(
+                                                      bank.type,
+                                                      pin
+                                                    ) === action.value
+                                                      ? "✓"
+                                                      : ""
+                                                  }}</span>
+                                                  <span>{{
+                                                    action.label
+                                                  }}</span>
+                                                </div>
+                                              }
                                             }
-                                          </div>
-                                        }
-                                      } @else {
-                                        @for (
-                                          action of group.actions;
-                                          track action.value
-                                        ) {
-                                          <div
-                                            class="dropdown-item"
-                                            [class.selected]="
-                                              getPinAction('out', pin) ===
-                                              action.value
-                                            "
-                                            (click)="
-                                              selectPinAction(
-                                                'out',
-                                                pin,
-                                                action.value
-                                              )
-                                            "
-                                          >
-                                            <span class="check-slot">{{
-                                              getPinAction("out", pin) ===
-                                              action.value
-                                                ? "✓"
-                                                : ""
-                                            }}</span>
-                                            <span>{{ action.label }}</span>
-                                          </div>
-                                        }
+                                          }
+                                        </div>
                                       }
-                                    }
+                                    </div>
                                   </div>
                                 }
                               </div>
                             </div>
                           }
                         </div>
-                      </div>
+                      }
                     }
                   </div>
-                }
+                </div>
               </div>
             </div>
           </div>

@@ -1,4 +1,7 @@
-/* Car Stats (#1210): results from the saved races, per car, class or setup. */
+/* Car Stats (#1210): results from the saved races, per car, class or setup.
+   Filters in the left column, the results in one card on the right. */
+@import '../shared/shared-editor-layout.css';
+@import '../shared/editor-card-layout.css';
 
 :host {
   display: block;
@@ -41,33 +44,10 @@
   overflow: hidden;
 }
 
-.cs-body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 0 30px 24px;
-  overflow: auto;
-}
-
-.cs-intro {
-  margin: 0;
-  font-size: 0.95rem;
-  color: #94a3b8;
-}
-
-.config-section {
-  background: rgba(15, 23, 42, 0.4);
-  border: 1px solid rgba(148, 163, 184, 0.1);
-  border-radius: 6px;
-  padding: 15px;
-}
-
+/* The filters, stacked in the left column. */
 .cs-filters {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  flex-direction: column;
   gap: 16px;
 }
 
@@ -75,7 +55,11 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  min-width: 180px;
+  min-width: 0;
+}
+
+.cs-filter app-custom-select {
+  width: 100%;
 }
 
 .cs-filter label {
@@ -203,4 +187,22 @@
 
 .cs-row:hover td {
   background: rgba(56, 189, 248, 0.06);
+}
+
+/* Narrower windows: headers may wrap ("Best lap / by") and cells get a
+ * little tighter, so the whole table fits without a hidden side-scroll. */
+@media (max-width: 1440px) {
+  .cs-table th {
+    white-space: normal;
+    vertical-align: bottom;
+    padding: 8px 8px;
+  }
+
+  .cs-table td {
+    padding: 9px 8px;
+  }
+
+  .cs-table td.cs-col-group {
+    max-width: 200px;
+  }
 }

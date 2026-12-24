@@ -688,7 +688,6 @@ public class HeatExecutionManagerTest {
     executionManager = race.getHeatExecutionManager();
     executionManager.initialize(track.getLanes().size());
     race.changeState(new com.antigravity.race.states.Racing());
-    race.changeState(new com.antigravity.race.states.Racing());
 
     // Initial laps
     race.addRaceTime(30.0f);
@@ -805,7 +804,6 @@ public class HeatExecutionManagerTest {
             .build();
     executionManager = race.getHeatExecutionManager();
     executionManager.initialize(track.getLanes().size());
-    race.changeState(new com.antigravity.race.states.Racing());
     race.changeState(new com.antigravity.race.states.Racing());
 
     // Initial laps
@@ -1433,6 +1431,83 @@ public class HeatExecutionManagerTest {
     // Process refueling (refuelRate is 10.0)
     executionManager.processTicker(1.0f);
     assertTrue(driverData.getDriver().getFuelLevel() > 50.0);
+  }
+
+  @Test
+  public void testClearRefuelingState_ClearsActiveAndPendingRefuelingWithoutResettingLapTimers() {
+    AnalogFuelOptions fuelOptions =
+        new AnalogFuelOptions(
+            true,
+            false,
+            null,
+            com.antigravity.models.FuelOptions.OutOfFuelAction.POWER_STUTTER,
+            100.0,
+            AnalogFuelOptions.FuelUsageType.LINEAR,
+            4.0,
+            100.0,
+            10.0,
+            2.0,
+            5.0);
+
+    Race raceModel =
+        new Race.Builder()
+            .withName("Test Race")
+            .withTrackEntityId("track1")
+            .withFuelOptions(fuelOptions)
+            .withEntityId("race1")
+            .build();
+
+    race =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(participants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    executionManager = race.getHeatExecutionManager();
+    executionManager.initialize(track.getLanes().size());
+
+    DriverHeatData driver0 = race.getCurrentHeat().getDrivers().get(0);
+    DriverHeatData driver1 = race.getCurrentHeat().getDrivers().get(1);
+    driver0.getDriver().setFuelLevel(50.0);
+    driver1.getDriver().setFuelLevel(60.0);
+
+    // Lane 0 finishes delay and starts refueling; lane 1 is still waiting on pitStopDelay.
+    executionManager.handlePitDetection(
+        new CarData(0, 0, 0, 0, true, CarLocation.PitRow, CarLocation.Main, -1));
+    executionManager.processTicker(2.0f);
+    assertTrue(executionManager.getIsRefueling()[0]);
+
+    executionManager.handlePitDetection(
+        new CarData(1, 0, 0, 0, true, CarLocation.PitRow, CarLocation.Main, -1));
+    executionManager.processTicker(1.0f);
+    assertFalse(executionManager.getIsRefueling()[1]);
+    assertEquals(1.0, executionManager.getRefuelDelayRemaining()[1], 0.001);
+
+    double fuel0AfterPit = driver0.getDriver().getFuelLevel();
+    assertTrue(executionManager.getAccumulatedRefuelTime()[0] > 0);
+    assertTrue(executionManager.getTimeSinceLastLap()[0] > 0);
+
+    executionManager.clearRefuelingState();
+
+    assertFalse(executionManager.getIsRefueling()[0]);
+    assertFalse(executionManager.getIsRefueling()[1]);
+    assertEquals(-1.0, executionManager.getRefuelDelayRemaining()[0], 0.001);
+    assertEquals(-1.0, executionManager.getRefuelDelayRemaining()[1], 0.001);
+    assertFalse(driver0.isRefueling());
+    assertFalse(driver0.isCanRefuel());
+    assertFalse(driver1.isRefueling());
+    assertFalse(driver1.isCanRefuel());
+
+    // Lap timer & accumulated refuel time remain intact, and ticking no longer ghost-refuels.
+    assertTrue(executionManager.getTimeSinceLastLap()[0] > 0);
+    assertTrue(executionManager.getAccumulatedRefuelTime()[0] > 0);
+
+    executionManager.processTicker(2.0f);
+    assertFalse(executionManager.getIsRefueling()[0]);
+    assertFalse(executionManager.getIsRefueling()[1]);
+    assertEquals(fuel0AfterPit, driver0.getDriver().getFuelLevel(), 0.001);
+    assertEquals(60.0, driver1.getDriver().getFuelLevel(), 0.001);
   }
 
   @Test
@@ -2963,6 +3038,141 @@ public class HeatExecutionManagerTest {
       d0.setFalseStart(true);
       r.resetCurrentHeat();
       assertFalse(d0.isFalseStart());
+    } finally {
+      r.stop();
+    }
+  }
+
+  @Test
+  public void testLapRace_NegativeAndPositiveUserLapsAlterRequiredLapsToFinish() {
+    HeatScoring scoring =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Lap,
+            20L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+            HeatScoring.AllowFinish.Allow);
+    Race raceModel =
+        new Race.Builder()
+            .withName("Handicap and Head Start Race")
+            .withTrackEntityId("track1")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(scoring)
+            .withOverallScoring(new OverallScoring())
+            .withEntityId("race_user_laps_finish")
+            .build();
+    com.antigravity.race.Race r =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(participants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    HeatExecutionManager em = r.getHeatExecutionManager();
+    em.initialize(track.getLanes().size());
+
+    DriverHeatData ben = r.getCurrentHeat().getDrivers().get(0);
+    DriverHeatData chris = r.getCurrentHeat().getDrivers().get(1);
+
+    // Prior to heat starting: Ben gets -5 handicap, Chris gets +5 head start
+    ben.setUserLaps(-5.0);
+    chris.setUserLaps(5.0);
+
+    r.changeState(new Racing());
+    try {
+      // Initial sensor crossings record reaction times (startBehindSensor defaults to true)
+      em.onLap(0, 1.0, 1, false, true, false);
+      em.onLap(1, 1.0, 1, false, true, false);
+
+      // Chris runs 14 physical laps -> scored 19 -> white flag (1 lap to go), not finished
+      for (int i = 0; i < 14; i++) {
+        em.onLap(1, 5.0, 1, false, true, false);
+      }
+      assertFalse("Chris must not finish after 14 laps (+5 = 19)", chris.isFinished());
+      assertEquals(com.antigravity.proto.RaceFlag.WHITE, r.getState().getLaneFlagType(r, 1));
+
+      // Chris runs 15th physical lap -> scored 20 -> finishes!
+      em.onLap(1, 5.0, 1, false, true, false);
+      assertTrue("Chris must finish after 15 physical laps (+5 = 20)", chris.isFinished());
+      assertTrue(em.getFinishedLanes().contains(1));
+      assertFalse("Heat must continue while Ben is still racing", r.getState() instanceof HeatOver);
+
+      // Ben runs 20 physical laps -> scored 15 -> must NOT finish yet!
+      for (int i = 0; i < 20; i++) {
+        em.onLap(0, 5.0, 1, false, true, false);
+      }
+      assertFalse("Ben must not finish after 20 physical laps (-5 = 15)", ben.isFinished());
+      assertFalse(em.getFinishedLanes().contains(0));
+      assertEquals(20, ben.getLapCount());
+      assertEquals(15.0, ben.getAdjustedLapCount(), 0.001);
+
+      // Ben runs 4 more laps (24 physical -> scored 19) -> white flag
+      for (int i = 0; i < 4; i++) {
+        em.onLap(0, 5.0, 1, false, true, false);
+      }
+      assertFalse(ben.isFinished());
+      assertEquals(com.antigravity.proto.RaceFlag.WHITE, r.getState().getLaneFlagType(r, 0));
+
+      // Ben runs 25th physical lap -> scored 20 -> finishes and ends heat
+      em.onLap(0, 5.0, 1, false, true, false);
+      assertTrue("Ben must finish after 25 physical laps (-5 = 20)", ben.isFinished());
+      assertEquals(25, ben.getLapCount());
+      assertEquals(20.0, ben.getAdjustedLapCount(), 0.001);
+      assertTrue("Heat should end once both drivers finish", r.getState() instanceof HeatOver);
+    } finally {
+      r.stop();
+    }
+  }
+
+  @Test
+  public void testCalculateAutoSegments_LapBased_UsesScoredLapsForLimit() {
+    HeatScoring scoring =
+        new HeatScoring(
+            HeatScoring.FinishMethod.Lap,
+            20L,
+            HeatScoring.HeatRanking.LAP_COUNT,
+            HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+            HeatScoring.AllowFinish.NoneAutoSegments);
+    Race raceModel =
+        new Race.Builder()
+            .withName("AutoSegments UserLaps Race")
+            .withTrackEntityId("track1")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(scoring)
+            .withOverallScoring(new OverallScoring())
+            .withEntityId("race_autoseg_userlaps")
+            .build();
+    com.antigravity.race.Race r =
+        new com.antigravity.race.Race.Builder()
+            .model(raceModel)
+            .drivers(participants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    HeatExecutionManager em = r.getHeatExecutionManager();
+    em.initialize(track.getLanes().size());
+    r.changeState(new Racing());
+    try {
+      DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
+      DriverHeatData d1 = r.getCurrentHeat().getDrivers().get(1);
+
+      // d0 has +5 head start and finishes 15 physical laps (20 scored -> reached limit)
+      d0.setUserLaps(5.0);
+      for (int i = 0; i < 15; i++) {
+        d0.addLap(5.0, false, true);
+      }
+
+      // d1 has -5 handicap and runs 20 physical laps (15 scored -> has NOT reached limit)
+      d1.setUserLaps(-5.0);
+      for (int i = 0; i < 20; i++) {
+        d1.addLap(5.0, false, true);
+      }
+
+      em.processTicker(2.5f);
+      em.calculateAutoSegments();
+
+      assertEquals(0.0, d0.getAutoCalculatedLaps(), 0.001);
+      assertEquals(0.5, d1.getAutoCalculatedLaps(), 0.001);
     } finally {
       r.stop();
     }

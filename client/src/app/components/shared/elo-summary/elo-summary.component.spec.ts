@@ -71,6 +71,23 @@ describe("EloSummaryComponent", () => {
     expect(rows[1].textContent).not.toContain("ELO_BADGE_PROVISIONAL");
   });
 
+  it("keeps the Driver column header styling consistent with other columns in compact mode", () => {
+    fixture.componentRef.setInput("compact", true);
+    fixture.componentRef.setInput("rankings", [row("1", "Ann", 1, 1612.6)]);
+    fixture.detectChanges();
+
+    const headers = Array.from(
+      fixture.nativeElement.querySelectorAll(".standings-table th"),
+    ) as HTMLElement[];
+    expect(headers.length).toBe(5);
+    const rankStyle = window.getComputedStyle(headers[0]);
+    const driverStyle = window.getComputedStyle(headers[1]);
+    const ratingStyle = window.getComputedStyle(headers[2]);
+    expect(driverStyle.fontSize).toBe(rankStyle.fontSize);
+    expect(driverStyle.fontWeight).toBe(rankStyle.fontWeight);
+    expect(driverStyle.fontSize).toBe(ratingStyle.fontSize);
+  });
+
   it("asks to open ELO Explorer", () => {
     const spy = jasmine.createSpy("explore");
     component.explore.subscribe(spy);

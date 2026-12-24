@@ -1,3 +1,6 @@
+@import "../shared/shared-editor-layout.css";
+@import "../shared/editor-card-layout.css";
+
 :host {
   display: block;
   width: 100vw;
@@ -38,31 +41,12 @@
     30px 30px;
   overflow: hidden;
 }
-@import "../shared/shared-editor-layout.css";
-
-.editor-panel {
-  padding-top: 15px;
-}
 
 .editor-section {
   margin-bottom: 20px;
   display: flex;
   flex-direction: column;
   gap: 5px;
-}
-
-.editor-section h1 {
-  font-size: 1.8rem;
-  color: #ffffff;
-  font-weight: 300;
-  letter-spacing: 1px;
-}
-
-.editor-section label {
-  color: #94a3b8;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-transform: uppercase;
 }
 
 .dm-input {
@@ -89,19 +73,6 @@
   border-color: #ef4444 !important;
   color: #ef4444 !important;
   background: rgba(239, 68, 68, 0.05);
-}
-
-.avatar-column {
-  margin-bottom: 20px;
-  display: flex;
-  justify-content: center;
-}
-
-.editor-actions {
-  display: flex;
-  padding-top: 20px;
-  margin-top: auto;
-  border-top: 1px solid rgba(0, 240, 255, 0.2);
 }
 
 .action-btn {
@@ -135,34 +106,6 @@
   background: rgba(239, 68, 68, 0.2);
   color: #ef4444;
   border: 1px solid rgba(239, 68, 68, 0.5);
-}
-
-.preview-panel {
-  flex: 1;
-  border: none;
-  border-radius: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  overflow-x: hidden;
-  background-color: transparent;
-  padding: 15px 10px 0 20px;
-  border-left: 1px solid rgba(56, 189, 248, 0.15);
-  gap: 20px;
-}
-
-.config-section {
-  background: rgba(15, 23, 42, 0.4);
-  border: 1px solid rgba(148, 163, 184, 0.1);
-  border-radius: 6px;
-  padding: 15px;
-}
-
-.section-header h1 {
-  font-size: 1.5rem;
-  color: #ffffff;
-  margin-bottom: 10px;
 }
 
 .driver-list {
@@ -292,13 +235,16 @@
 
 /* CdkDrag styling */
 .cdk-drag-preview {
-  box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2);
-  background: rgba(15, 23, 42, 0.9);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+  background: rgba(15, 23, 42, 0.95);
   border: 1px solid #38bdf8;
   border-radius: 4px;
   display: flex;
   align-items: center;
+  gap: 10px;
   padding: 10px;
+  color: #e2e8f0;
+  box-sizing: border-box;
 }
 
 .cdk-drag-placeholder {
@@ -316,43 +262,16 @@
   cursor: default;
 }
 
+.sections-wrapper #team-labels-section {
+  margin-top: 0;
+  gap: 12px;
+}
+
 #team-labels-section {
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin-top: 4px;
-}
-
-.labels-section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.btn-manage-labels {
-  background: transparent;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
-  border-radius: 6px;
-  padding: 3px 8px;
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  transition: all 0.15s;
-}
-
-.btn-manage-labels:hover {
-  background: rgba(56, 189, 248, 0.15);
-  border-color: #38bdf8;
-  color: #ffffff;
-}
-
-.btn-manage-labels .material-icons {
-  font-size: 14px;
 }
 
 .driver-labels-list {
@@ -478,4 +397,46 @@
 
 .driver-label-chip.driver-label-dot:hover {
   transform: scale(1.35);
+}
+
+/* ---------- card layout ---------- */
+.sections-wrapper .editor-section {
+  margin-bottom: 0;
+}
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px 28px;
+  align-items: center;
+}
+
+#avatar-selector {
+  align-items: center;
+}
+
+#avatar-selector app-image-selector {
+  width: auto;
+}
+
+/* Members: the team in order on the left, the drivers to add on the right. */
+.team-members-grid .config-header {
+  margin-top: 0;
+}
+
+.team-members-grid .driver-grid {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.assigned-list {
+  min-height: 76px;
+}
+
+.empty-list-hint {
+  padding: 16px;
+  text-align: center;
+  color: #64748b;
+  font-style: italic;
+  border: 1px dashed rgba(148, 163, 184, 0.25);
+  border-radius: 6px;
 }

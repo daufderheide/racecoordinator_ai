@@ -1,3 +1,4 @@
+import { catchError, forkJoin, of } from "rxjs";
 import { DriverConverter } from "@app/converters/driver.converter";
 import { TeamConverter } from "@app/converters/team.converter";
 import { Driver } from "@app/models/driver";
@@ -7,7 +8,9 @@ import { Race } from "@app/models/race";
 import { Season } from "@app/models/season";
 import { Team } from "@app/models/team";
 
+import { RacedaySetupHeatsHelper } from "./raceday-setup-heats.helper";
 import { Participant } from "./raceday-setup-participant.helper";
+import { RacedaySetupPredictionHelper } from "./raceday-setup-prediction.helper";
 
 export class RacedaySetupInitHelper {
   static initInitialData(host: any, result: any): void {
@@ -49,6 +52,9 @@ export class RacedaySetupInitHelper {
       teams,
       localSettings,
     );
+
+    RacedaySetupPredictionHelper.onLineupOrRaceChanged(host);
+    RacedaySetupHeatsHelper.onLineupOrRaceChanged(host);
 
     host.cdr.detectChanges();
   }
@@ -199,5 +205,23 @@ export class RacedaySetupInitHelper {
     });
 
     host.detectShortcutKey();
+  }
+
+  static fetchInitialData(host: any, onResult: (result: any) => void): void {
+    forkJoin({
+      drivers: host.dataService.getDrivers(),
+      teams: host.dataService.getTeams(),
+      races: host.dataService.getRaces(),
+      events: host.dataService.getEvents(),
+      seasons: host.dataService.getSeasons(),
+      driverLabels: host.dataService.getDriverLabels(),
+      tracks: host.dataService.getTracks(),
+      customUIs: host.dataService.getCustomUIs
+        ? host.dataService.getCustomUIs().pipe(catchError(() => of([])))
+        : of([]),
+    }).subscribe({
+      next: onResult,
+      error: (err: any) => host.logger.error("Error loading initial data", err),
+    });
   }
 }

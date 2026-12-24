@@ -4,13 +4,20 @@
 >
   <app-editor-title
     titleKey="TEM_TITLE"
+    [itemName]="editingTeam?.name"
     [items]="teamSelectItems"
     [selectedId]="selectedTeamId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
+    [showEdit]="!isEmpty"
+    [showExpandCollapse]="!isEmpty"
+    [allExpanded]="nav.allOpen"
+    (expandCollapse)="nav.toggleAll()"
+    [showItemNav]="!isEmpty"
+    [showUndo]="!isEmpty"
+    [showRedo]="!isEmpty"
+    [showCopy]="!isEmpty"
+    [showDelete]="!isEmpty"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
     [disabledCopy]="!isConfigValid() || isSaving"
     [disabledDelete]="!selectedTeam || isSaving"
     [copyDisabledTooltipKey]="'TEM_TOOLTIP_COPY_DISABLED'"
@@ -28,76 +35,120 @@
   >
   </app-editor-title>
 
-  @if (editingTeam) {
+  @if (isEmpty) {
+    <app-editor-empty
+      icon="groups"
+      textKey="EDITOR_EMPTY_TEAM"
+      createKey="EDITOR_EMPTY_TEAM_NEW"
+      (create)="startNewTeam()"
+    ></app-editor-empty>
+  } @else if (editingTeam) {
     <div class="content-split">
-      <!-- LEFT PANEL: TEAM CONFIGURATION -->
-      <div class="editor-panel" id="team-profile-panel">
-        <div class="sections-wrapper">
-          <div class="config-section">
-            <div class="config-form">
-              <!-- AVATAR SECTION -->
-              <div
-                id="avatar-selector"
-                class="avatar-column"
-                [title]="'TEM_TOOLTIP_AVATAR' | translate"
-              >
-                <app-image-selector
-                  [(imageUrl)]="editingTeam.avatarUrl"
-                  (imageUrlChange)="captureState()"
-                  [assets]="avatarAssets"
-                  [disabled]="!isEditMode"
+      <!-- Left: the name and the section menu (switch records in the title row) -->
+      <div
+        id="team-config-panel"
+        class="editor-panel"
+        [class.read-only]="!isEditMode"
+        [class.panel-collapsed]="sidePanelCollapsed"
+      >
+        <app-editor-panel-toggle
+          [(collapsed)]="sidePanelCollapsed"
+        ></app-editor-panel-toggle>
+        <div
+          id="team-name-section"
+          class="editor-section fixed-header"
+          [class.invalid]="isNameInvalid"
+        >
+          <label class="section-label" for="team-name-input">{{
+            "TEM_PANEL_NAME" | translate
+          }}</label>
+          <input
+            id="team-name-input"
+            type="text"
+            [disabled]="!isEditMode"
+            [(ngModel)]="editingTeam.name"
+            [appAutoSelectDefault]="defaultTeamName"
+            (ngModelChange)="onInputChange()"
+            class="dm-input"
+            (focus)="onInputFocus()"
+            (blur)="onInputBlur()"
+            [title]="'TEM_TOOLTIP_NAME' | translate"
+            autocomplete="off"
+            data-dashlane-ignore="true"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+          />
+        </div>
+        <app-editor-section-nav
+          id="team-editor-nav"
+          [groups]="nav.groups"
+          [options]="nav.options"
+          [activeId]="nav.activeSectionId"
+          [activeOptionId]="nav.activeOptionId"
+          [collapsible]="true"
+          [(collapsed)]="nav.navCollapsed"
+          (itemClicked)="nav.openSection($event)"
+          (optionClicked)="nav.openOption($event)"
+        ></app-editor-section-nav>
+      </div>
+
+      <!-- Right: the cards -->
+      <div class="rhs-wrapper">
+        <div class="preview-panel" [class.read-only]="!isEditMode">
+          <div
+            class="sections-wrapper team-sections-wrapper"
+            (scroll)="nav.onScroll($event)"
+            [appEditorSectionClick]="nav"
+          >
+            <div class="group-band" id="team-group-band">
+              <h2>{{ "TEM_GROUP_TEAM" | translate }}</h2>
+              <p>{{ "TEM_GROUP_TEAM_BLURB" | translate }}</p>
+            </div>
+
+            <app-editor-section
+              sectionId="team-profile-panel"
+              variant="card"
+              icon="image"
+              titleKey="TEM_CARD_PROFILE"
+              [summary]="cards.profileSummary"
+              [expanded]="nav.isOpen('team-profile-panel')"
+              (toggle)="nav.setOpen('team-profile-panel', $event)"
+            >
+              <div class="profile-layout">
+                <div
+                  id="avatar-selector"
+                  class="editor-section"
                   [title]="'TEM_TOOLTIP_AVATAR' | translate"
                 >
-                </app-image-selector>
+                  <app-image-selector
+                    [(imageUrl)]="editingTeam.avatarUrl"
+                    (imageUrlChange)="captureState()"
+                    [assets]="avatarAssets"
+                    [size]="'large'"
+                    [disabled]="!isEditMode"
+                    [title]="'TEM_TOOLTIP_AVATAR' | translate"
+                  >
+                  </app-image-selector>
+                </div>
               </div>
-              <!-- NAME INPUT -->
-              <div class="editor-section" [class.invalid]="isNameInvalid">
-                <label class="track-name-label">{{
-                  "TEM_LABEL_NAME" | translate
-                }}</label>
-                <input
-                  id="team-name-input"
-                  type="text"
-                  [disabled]="!isEditMode"
-                  [(ngModel)]="editingTeam.name"
-                  [appAutoSelectDefault]="defaultTeamName"
-                  (ngModelChange)="onInputChange()"
-                  class="dm-input"
-                  (focus)="onInputFocus()"
-                  (blur)="onInputBlur()"
-                  [title]="'TEM_TOOLTIP_NAME' | translate"
-                  autocomplete="off"
-                  data-dashlane-ignore="true"
-                  data-1p-ignore="true"
-                  data-lpignore="true"
-                  data-bwignore="true"
-                  data-form-type="other"
-                />
-              </div>
-              <!-- LABELS SECTION -->
+            </app-editor-section>
+
+            <app-editor-section
+              sectionId="team-labels-card"
+              variant="card"
+              icon="label"
+              titleKey="TEM_SECTION_LABELS"
+              [summary]="cards.labelsSummary"
+              [expanded]="nav.isOpen('team-labels-card')"
+              (toggle)="nav.setOpen('team-labels-card', $event)"
+            >
               <div
                 id="team-labels-section"
                 class="editor-section"
                 [title]="'TEM_TOOLTIP_LABELS' | translate"
               >
-                <div class="labels-section-header">
-                  <label class="track-name-label">{{
-                    "TEM_SECTION_LABELS" | translate
-                  }}</label>
-                  @if (isEditMode) {
-                    <button
-                      type="button"
-                      id="team-manage-labels-btn"
-                      class="btn-manage-labels"
-                      (click)="openLabelManager()"
-                      [title]="'TEM_MANAGE_LABELS_TOOLTIP' | translate"
-                    >
-                      <span class="material-icons">label</span>
-                      <span>{{ "TEM_MANAGE_LABELS" | translate }}</span>
-                    </button>
-                  }
-                </div>
-
                 <div class="driver-labels-list" id="team-assigned-labels-list">
                   @for (label of getAssignedLabels(); track label.entity_id) {
                     <span
@@ -125,189 +176,225 @@
                     }}</span>
                   }
                 </div>
+                @if (isEditMode) {
+                  <button
+                    type="button"
+                    id="team-manage-labels-btn"
+                    class="card-manage-btn"
+                    (click)="openLabelManager()"
+                    [title]="'TEM_MANAGE_LABELS_TOOLTIP' | translate"
+                  >
+                    <span class="material-icons">label</span>
+                    <span>{{ "TEM_MANAGE_LABELS" | translate }}</span>
+                  </button>
+                }
               </div>
-            </div>
-          </div>
-        </div>
-        <div class="editor-actions">
-          <div class="spacer"></div>
-        </div>
-      </div>
-      <!-- RIGHT PANEL: DRIVER SELECTION -->
-      <div class="preview-panel">
-        <!-- ASSIGNED DRIVERS (Drag & Drop) -->
-        <div id="assigned-drivers-section" class="config-section">
-          <div class="section-header">
-            <h1>
-              {{ "TEM_HEADER_MEMBERS" | translate }} ({{
-                assignedDrivers.length
-              }})
-            </h1>
-          </div>
-          <div class="section-content">
-            <div
-              id="assigned-drivers-list"
-              class="driver-list assigned-list"
-              cdkDropList
-              [cdkDropListDisabled]="!isEditMode"
-              (cdkDropListDropped)="onDriverDrop($any($event))"
+            </app-editor-section>
+
+            <app-editor-section
+              sectionId="team-members-card"
+              variant="card"
+              icon="groups"
+              titleKey="TEM_CARD_MEMBERS"
+              [summary]="cards.membersSummary"
+              [expanded]="nav.isOpen('team-members-card')"
+              (toggle)="nav.setOpen('team-members-card', $event)"
             >
-              @if (assignedDrivers.length === 0) {
-                <div class="empty-list-hint">
-                  {{ "TEM_EMPTY_DRIVERS_HINT" | translate }}
-                </div>
-              }
-              @for (driver of assignedDrivers; track driver) {
-                <div
-                  class="driver-item"
-                  [class.draggable]="isEditMode"
-                  [class.disabled]="!isEditMode"
-                  cdkDrag
-                  [cdkDragDisabled]="!isEditMode"
-                >
-                  @if (isEditMode) {
-                    <div class="drag-handle">☰</div>
-                  }
-                  <div class="driver-avatar-mini">
-                    <img [src]="getAvatarUrl(driver.avatarUrl)" alt="Avatar" />
-                  </div>
-                  <div class="driver-info">
-                    <div class="driver-name">
-                      {{ driver.name }}
-                      @if (driver.nickname) {
-                        <span
-                          class="driver-nickname"
-                          style="
-                            color: #94a3b8;
-                            font-size: 0.85em;
-                            margin-left: 5px;
-                          "
-                          >({{ driver.nickname }})</span
-                        >
-                      }
-                    </div>
-                  </div>
-                  <div class="spacer"></div>
-                  @if (getDriverLabels(driver).length > 0) {
-                    <div
-                      class="driver-labels-chips"
-                      [appDriverLabelsOverflow]="getDriverLabels(driver)"
-                      #assignedLabelsOverflow="appDriverLabelsOverflow"
-                      [class.dots-mode]="assignedLabelsOverflow.isDotsMode()"
-                    >
-                      @for (
-                        label of getDriverLabels(driver);
-                        track label.entity_id
-                      ) {
-                        @if (!assignedLabelsOverflow.isDotsMode()) {
-                          <span
-                            class="driver-label-chip"
-                            [style.background-color]="label.color"
-                            [style.color]="getContrastColor(label.color)"
-                            [title]="label.name"
-                          >
-                            {{ label.name }}
-                          </span>
-                        } @else {
-                          <span
-                            class="driver-label-chip driver-label-dot"
-                            [style.background-color]="label.color"
-                            [title]="label.name"
-                          ></span>
+              <div class="card-grid team-members-grid">
+                <div id="assigned-drivers-section" class="card-group">
+                  <h2 class="config-header">
+                    {{ "TEM_MEMBERS_IN_TEAM" | translate }} ({{
+                      assignedDrivers.length
+                    }})
+                  </h2>
+                  <div
+                    id="assigned-drivers-list"
+                    #assignedDriversList="cdkDropList"
+                    class="driver-list assigned-list"
+                    cdkDropList
+                    [cdkDropListData]="assignedDrivers"
+                    [cdkDropListDisabled]="!isEditMode"
+                    (cdkDropListDropped)="onDriverDrop($any($event))"
+                  >
+                    @if (assignedDrivers.length === 0) {
+                      <div class="empty-list-hint">
+                        {{ "TEM_MEMBERS_EMPTY_HINT" | translate }}
+                      </div>
+                    }
+                    @for (driver of assignedDrivers; track driver.entity_id) {
+                      <div
+                        class="driver-item"
+                        [class.draggable]="isEditMode"
+                        [class.disabled]="!isEditMode"
+                        cdkDrag
+                        [cdkDragData]="driver"
+                        [cdkDragDisabled]="!isEditMode"
+                      >
+                        @if (isEditMode) {
+                          <div class="drag-handle">
+                            <span class="material-icons" aria-hidden="true"
+                              >drag_indicator</span
+                            >
+                          </div>
                         }
-                      }
-                    </div>
-                  }
-                  @if (isEditMode) {
-                    <button
-                      class="action-btn danger small"
-                      (click)="removeDriver(driver)"
-                      [title]="'REMOVE' | translate"
-                    >
-                      <span class="material-icons">delete</span>
-                    </button>
-                  }
-                </div>
-              }
-            </div>
-          </div>
-        </div>
-        <!-- AVAILABLE DRIVERS -->
-        <div
-          id="available-drivers-section"
-          class="config-section"
-          style="margin-top: 20px"
-        >
-          <div class="section-header">
-            <h1>{{ "TEM_HELP_AVAILABLE_TITLE" | translate }}</h1>
-          </div>
-          <div class="section-content">
-            <div id="available-drivers-list" class="driver-grid">
-              @for (driver of availableDrivers; track driver) {
-                <div
-                  class="driver-item"
-                  [class.click-assign]="isEditMode"
-                  [class.disabled]="!isEditMode"
-                  (click)="isEditMode && addDriver(driver)"
-                >
-                  <div class="driver-avatar-mini">
-                    <img [src]="getAvatarUrl(driver.avatarUrl)" alt="Avatar" />
-                  </div>
-                  <div class="driver-info">
-                    <div class="driver-name">
-                      {{ driver.name }}
-                      @if (driver.nickname) {
-                        <span
-                          class="driver-nickname"
-                          style="
-                            color: #94a3b8;
-                            font-size: 0.85em;
-                            margin-left: 5px;
-                          "
-                          >({{ driver.nickname }})</span
-                        >
-                      }
-                    </div>
-                  </div>
-                  <div class="spacer"></div>
-                  @if (getDriverLabels(driver).length > 0) {
-                    <div
-                      class="driver-labels-chips"
-                      [appDriverLabelsOverflow]="getDriverLabels(driver)"
-                      #availLabelsOverflow="appDriverLabelsOverflow"
-                      [class.dots-mode]="availLabelsOverflow.isDotsMode()"
-                    >
-                      @for (
-                        label of getDriverLabels(driver);
-                        track label.entity_id
-                      ) {
-                        @if (!availLabelsOverflow.isDotsMode()) {
-                          <span
-                            class="driver-label-chip"
-                            [style.background-color]="label.color"
-                            [style.color]="getContrastColor(label.color)"
-                            [title]="label.name"
+                        <div class="driver-avatar-mini">
+                          <img
+                            [src]="getAvatarUrl(driver.avatarUrl)"
+                            alt="Avatar"
+                          />
+                        </div>
+                        <div class="driver-info">
+                          <div class="driver-name">
+                            {{ driver.name }}
+                            @if (driver.nickname) {
+                              <span
+                                class="driver-nickname"
+                                style="
+                                  color: #94a3b8;
+                                  font-size: 0.85em;
+                                  margin-left: 5px;
+                                "
+                                >({{ driver.nickname }})</span
+                              >
+                            }
+                          </div>
+                        </div>
+                        <div class="spacer"></div>
+                        @if (getDriverLabels(driver).length > 0) {
+                          <div
+                            class="driver-labels-chips"
+                            [appDriverLabelsOverflow]="getDriverLabels(driver)"
+                            #assignedLabelsOverflow="appDriverLabelsOverflow"
+                            [class.dots-mode]="
+                              assignedLabelsOverflow.isDotsMode()
+                            "
                           >
-                            {{ label.name }}
-                          </span>
-                        } @else {
-                          <span
-                            class="driver-label-chip driver-label-dot"
-                            [style.background-color]="label.color"
-                            [title]="label.name"
-                          ></span>
+                            @for (
+                              label of getDriverLabels(driver);
+                              track label.entity_id
+                            ) {
+                              @if (!assignedLabelsOverflow.isDotsMode()) {
+                                <span
+                                  class="driver-label-chip"
+                                  [style.background-color]="label.color"
+                                  [style.color]="getContrastColor(label.color)"
+                                  [title]="label.name"
+                                >
+                                  {{ label.name }}
+                                </span>
+                              } @else {
+                                <span
+                                  class="driver-label-chip driver-label-dot"
+                                  [style.background-color]="label.color"
+                                  [title]="label.name"
+                                ></span>
+                              }
+                            }
+                          </div>
                         }
-                      }
-                    </div>
-                  }
-                  @if (isEditMode) {
-                    <button class="action-btn small add-list-btn">
-                      <span class="material-icons">add</span>
-                    </button>
-                  }
+                        @if (isEditMode) {
+                          <button
+                            class="card-remove-btn"
+                            (click)="removeDriver(driver)"
+                            [title]="'REMOVE' | translate"
+                          >
+                            <span class="material-icons">delete</span>
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
                 </div>
-              }
-            </div>
+                <div id="available-drivers-section" class="card-group">
+                  <h2 class="config-header">
+                    {{ "TEM_HELP_AVAILABLE_TITLE" | translate }}
+                  </h2>
+                  <div
+                    id="available-drivers-list"
+                    class="driver-grid"
+                    cdkDropList
+                    cdkDropListOrientation="mixed"
+                    [cdkDropListData]="availableDrivers"
+                    [cdkDropListConnectedTo]="[assignedDriversList]"
+                    [cdkDropListSortingDisabled]="true"
+                    [cdkDropListEnterPredicate]="rejectAvailableDrop"
+                    [cdkDropListDisabled]="!isEditMode"
+                  >
+                    @for (driver of availableDrivers; track driver.entity_id) {
+                      <div
+                        class="driver-item"
+                        [class.click-assign]="isEditMode"
+                        [class.draggable]="isEditMode"
+                        [class.disabled]="!isEditMode"
+                        cdkDrag
+                        [cdkDragData]="driver"
+                        [cdkDragDisabled]="!isEditMode"
+                        (click)="isEditMode && addDriver(driver)"
+                      >
+                        <div class="driver-avatar-mini">
+                          <img
+                            [src]="getAvatarUrl(driver.avatarUrl)"
+                            alt="Avatar"
+                          />
+                        </div>
+                        <div class="driver-info">
+                          <div class="driver-name">
+                            {{ driver.name }}
+                            @if (driver.nickname) {
+                              <span
+                                class="driver-nickname"
+                                style="
+                                  color: #94a3b8;
+                                  font-size: 0.85em;
+                                  margin-left: 5px;
+                                "
+                                >({{ driver.nickname }})</span
+                              >
+                            }
+                          </div>
+                        </div>
+                        <div class="spacer"></div>
+                        @if (getDriverLabels(driver).length > 0) {
+                          <div
+                            class="driver-labels-chips"
+                            [appDriverLabelsOverflow]="getDriverLabels(driver)"
+                            #availLabelsOverflow="appDriverLabelsOverflow"
+                            [class.dots-mode]="availLabelsOverflow.isDotsMode()"
+                          >
+                            @for (
+                              label of getDriverLabels(driver);
+                              track label.entity_id
+                            ) {
+                              @if (!availLabelsOverflow.isDotsMode()) {
+                                <span
+                                  class="driver-label-chip"
+                                  [style.background-color]="label.color"
+                                  [style.color]="getContrastColor(label.color)"
+                                  [title]="label.name"
+                                >
+                                  {{ label.name }}
+                                </span>
+                              } @else {
+                                <span
+                                  class="driver-label-chip driver-label-dot"
+                                  [style.background-color]="label.color"
+                                  [title]="label.name"
+                                ></span>
+                              }
+                            }
+                          </div>
+                        }
+                        @if (isEditMode) {
+                          <button class="action-btn small add-list-btn">
+                            <span class="material-icons">add</span>
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            </app-editor-section>
           </div>
         </div>
       </div>

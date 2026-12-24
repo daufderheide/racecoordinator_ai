@@ -412,4 +412,51 @@ public class DriverHeatDataTest {
     assertEquals(100.0, dhd.getDqScorePercentage(), 0.001);
     assertEquals(0.0, dhd.getPenaltyTime(), 0.001);
   }
+
+  @Test
+  public void testHasReachedLapTargetAndIsOneLapToGo_RespectUserAndPenaltyLaps() {
+    Driver driverModel = new Driver("Target Driver", "Target");
+    RaceParticipant driver = new RaceParticipant(driverModel);
+    DriverHeatData dhd = new DriverHeatData(driver);
+
+    org.junit.Assert.assertFalse(DriverHeatData.hasReachedLapTarget(null, 20));
+    org.junit.Assert.assertFalse(DriverHeatData.isOneLapToGo(null, 20));
+    org.junit.Assert.assertFalse(DriverHeatData.hasReachedLapTarget(dhd, 0));
+    org.junit.Assert.assertFalse(DriverHeatData.isOneLapToGo(dhd, 0));
+
+    // Negative userLaps (-5) on 20-lap race: needs 25 physical laps
+    dhd.setUserLaps(-5.0);
+    for (int i = 0; i < 20; i++) {
+      dhd.addLap(5.0, false, true);
+    }
+    org.junit.Assert.assertFalse(DriverHeatData.hasReachedLapTarget(dhd, 20));
+    org.junit.Assert.assertFalse(DriverHeatData.isOneLapToGo(dhd, 20));
+
+    for (int i = 0; i < 4; i++) {
+      dhd.addLap(5.0, false, true);
+    }
+    // 24 physical laps - 5 userLaps = 19 scored -> 1 lap to go
+    org.junit.Assert.assertFalse(DriverHeatData.hasReachedLapTarget(dhd, 20));
+    org.junit.Assert.assertTrue(DriverHeatData.isOneLapToGo(dhd, 20));
+
+    // 25 physical laps - 5 userLaps = 20 scored -> reached target
+    dhd.addLap(5.0, false, true);
+    org.junit.Assert.assertTrue(DriverHeatData.hasReachedLapTarget(dhd, 20));
+    org.junit.Assert.assertFalse(DriverHeatData.isOneLapToGo(dhd, 20));
+
+    // Positive userLaps (+5) and pause autoCalculatedLaps ignored while unfinished
+    DriverHeatData headStartDhd = new DriverHeatData(driver);
+    headStartDhd.setUserLaps(5.0);
+    headStartDhd.setAutoCalculatedLaps(0.9);
+    for (int i = 0; i < 14; i++) {
+      headStartDhd.addLap(5.0, false, true);
+    }
+    // 14 + 5 = 19 scored (autoCalculatedLaps ignored) -> 1 lap to go, not finished
+    org.junit.Assert.assertFalse(DriverHeatData.hasReachedLapTarget(headStartDhd, 20));
+    org.junit.Assert.assertTrue(DriverHeatData.isOneLapToGo(headStartDhd, 20));
+
+    headStartDhd.addLap(5.0, false, true);
+    org.junit.Assert.assertTrue(DriverHeatData.hasReachedLapTarget(headStartDhd, 20));
+    org.junit.Assert.assertFalse(DriverHeatData.isOneLapToGo(headStartDhd, 20));
+  }
 }

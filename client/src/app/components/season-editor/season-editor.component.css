@@ -1,4 +1,5 @@
 @import "../shared/shared-editor-layout.css";
+@import "../shared/editor-card-layout.css";
 
 :host {
   display: block;
@@ -41,35 +42,6 @@
   overflow: hidden;
 }
 
-.editor-panel-left {
-  width: 320px;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior-y: contain;
-  padding-top: 15px;
-  padding-right: 10px;
-  margin: 0;
-  box-sizing: border-box;
-}
-
-.editor-panel-right {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  padding: 15px 10px 0 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  overflow: hidden;
-  box-sizing: border-box;
-  margin: 0;
-  border-left: 1px solid rgba(56, 189, 248, 0.15);
-}
-
 .editor-section {
   display: flex;
   flex-direction: column;
@@ -78,13 +50,6 @@
 
 .editor-section.invalid input {
   border-color: #ef4444 !important;
-}
-
-.section-label {
-  font-size: 1rem;
-  font-weight: 700;
-  color: #38bdf8;
-  text-transform: uppercase;
 }
 
 .required {
@@ -123,36 +88,14 @@
   font-size: 0.9rem;
 }
 
+/* Standings card: the races-run pill, the demo badge and Add Finished Race above the table. */
 .panel-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-shrink: 0;
-  border-bottom: 2px solid rgba(56, 189, 248, 0.5);
-  padding-bottom: 10px;
-  margin-top: 0;
-  margin-bottom: 5px;
-  padding-right: 10px;
-}
-
-.header-title-group {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 0;
-  flex: 1;
-  padding-right: 15px;
-}
-
-.header-title-group h3 {
-  font-size: 1.8rem;
-  color: #f8fafc;
-  margin: 0;
-  width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
 }
 
 .season-meta {
@@ -174,60 +117,6 @@
 
 .meta-pill strong {
   color: #38bdf8;
-}
-
-.btn-add-race {
-  padding: 8px 16px;
-  background: #0284c7;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: background 0.2s;
-  white-space: nowrap;
-}
-
-.btn-add-race:hover {
-  background: #0369a1;
-}
-
-.editor-scroll-content {
-  flex: 1;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding-right: 10px;
-}
-
-.editor-scroll-content::-webkit-scrollbar {
-  width: 8px;
-}
-
-.editor-scroll-content::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.4);
-  border-radius: 4px;
-}
-
-.editor-scroll-content::-webkit-scrollbar-thumb {
-  background: rgba(56, 189, 248, 0.5);
-  border-radius: 4px;
-  border: 1px solid rgba(15, 23, 42, 0.2);
-}
-
-.editor-scroll-content::-webkit-scrollbar-thumb:hover {
-  background: rgba(56, 189, 248, 0.8);
-}
-
-.sub-section-header h4 {
-  font-size: 1.2rem;
-  color: #38bdf8;
-  margin: 0 0 10px 0;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 .empty-standings,
@@ -424,22 +313,6 @@
 .race-date {
   color: #94a3b8;
   font-size: 0.9rem;
-}
-
-.btn-remove-race {
-  padding: 4px 10px;
-  background: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 600;
-  transition: background 0.2s;
-}
-
-.btn-remove-race:hover {
-  background: rgba(239, 68, 68, 0.4);
 }
 
 .expander-body {
@@ -735,4 +608,48 @@
 .season-title-btn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
+}
+
+/* ---------- card layout ---------- */
+.editor-panel .required {
+  font-size: 1.2rem;
+}
+
+.sections-wrapper .help-text {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: #7c8aa0;
+}
+
+/* The standings fit the card: the driver column takes what is left, the
+ * number columns stay just wide enough (they added up to 1005px before,
+ * wider than the card at 1280). */
+.standings-table .col-rank {
+  width: 56px;
+}
+
+.standings-table .col-driver {
+  width: auto;
+}
+
+.standings-table .col-pts {
+  width: 104px;
+}
+
+.standings-table .col-races {
+  width: 72px;
+}
+
+.standings-table .col-elo-rank {
+  width: 92px;
+}
+
+.standings-table .col-elo {
+  width: 100px;
+}
+
+.standings-table th,
+.standings-table td {
+  padding: 10px 10px;
 }

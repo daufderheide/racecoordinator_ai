@@ -1,3 +1,6 @@
+@import "../shared/shared-editor-layout.css";
+@import "../shared/editor-card-layout.css";
+
 :host {
   display: block;
   width: 100vw;
@@ -18,39 +21,25 @@
   display: flex;
   flex-direction: column;
   background-color: #0f172a;
-  background-image: 
-    radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.15), transparent 40%),
-    radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 40%),
+  background-image:
+    radial-gradient(
+      circle at 15% 50%,
+      rgba(56, 189, 248, 0.15),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 85% 30%,
+      rgba(139, 92, 246, 0.15),
+      transparent 40%
+    ),
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+  background-size:
+    100% 100%,
+    100% 100%,
+    30px 30px,
+    30px 30px;
   overflow: hidden;
-}
-
-@import '../shared/shared-editor-layout.css';
-
-/* Editor Panel */
-.editor-panel {
-  width: 300px;
-  height: calc(100% + 15px);
-  display: flex;
-  flex-direction: column;
-  background-color: transparent;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  padding-top: 0;
-  margin-top: 0;
-  overflow: visible;
-  scroll-behavior: smooth;
-  overscroll-behavior: contain;
-}
-
-/* Scrollbar styling removed from .editor-panel */
-
-.track-general-settings {
-  display: flex;
-  flex-direction: column;
 }
 
 .editor-section {
@@ -93,8 +82,6 @@
   color-scheme: dark;
 }
 
-
-
 .editor-section input[type="text"]:focus,
 .editor-section input[type="number"]:focus,
 .editor-section select:focus {
@@ -104,11 +91,6 @@
 }
 
 /* Validation Highlights */
-.editor-section.invalid .track-name-label {
-  color: #ef4444 !important;
-  text-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
-}
-
 .editor-section.invalid input[type="text"] {
   border-color: #ef4444 !important;
   color: #ef4444 !important;
@@ -117,18 +99,6 @@
 
 .editor-section.invalid input[type="text"]:focus {
   box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
-}
-
-.editor-panel .track-name-label {
-  margin: 0;
-  font-size: 1.8rem;
-  color: #ffffff;
-  font-weight: 300;
-  letter-spacing: 1px;
-  text-transform: none;
-  /* Override uppercase from .editor-section label */
-  display: block;
-  margin-bottom: 10px;
 }
 
 .editor-section.fixed-header {
@@ -387,10 +357,6 @@
   box-shadow: 0 0 15px rgba(14, 165, 233, 0.5);
 }
 
-
-
-
-
 .action-btn.secondary {
   background: transparent;
   border: 1px solid #64748b;
@@ -449,29 +415,6 @@
   box-shadow: none;
 }
 
-.rhs-interface-wrapper {
-  flex: 1;
-  margin: 0;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  border-left: 1px solid rgba(56, 189, 248, 0.3);
-  box-shadow: inset 15px 0 15px -15px rgba(0, 0, 0, 0.8);
-}
-
-.preview-panel {
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden;
-  position: relative;
-  background-color: transparent;
-  padding: 24px 0 0 24px;
-}
-
 .preview-panel.read-only .interface-container {
   opacity: 0.95;
 }
@@ -526,7 +469,6 @@
   cursor: pointer !important;
 }
 
-
 .interface-container {
   margin-bottom: 5px;
   width: 100%;
@@ -534,12 +476,6 @@
   flex-direction: column;
   align-items: center;
   z-index: 10;
-}
-
-.interface-container + .interface-container {
-  border-top: 1px solid rgba(148, 163, 184, 0.2);
-  margin-top: 15px;
-  padding-top: 20px;
 }
 
 .interface-header {
@@ -570,7 +506,7 @@
 
 /* Grid lines removed in favor of background image */
 .preview-panel::before {
-  content: '';
+  content: "";
   display: none;
 }
 
@@ -651,7 +587,6 @@
   margin: 0;
 }
 
-
 /* Interface Badges */
 .interface-badge {
   font-size: 0.65rem;
@@ -690,4 +625,321 @@
 
 .interface-config-section .section-header {
   padding: 4px 0;
+}
+
+/* ---------- card layout ---------- */
+.sections-wrapper .editor-section {
+  margin-bottom: 0;
+}
+
+.sections-wrapper .lanes-list {
+  flex: none;
+  overflow: visible;
+  padding-right: 0;
+  gap: 8px;
+  /* Lanes side by side, so a 4-lane track fits on one row. */
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.sections-wrapper .lanes-list .lane-item {
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.sections-wrapper .control-group label {
+  font-size: 0.8rem;
+}
+
+.add-interface-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.add-interface-row .add-list-btn.add-interface-btn {
+  width: auto;
+  height: auto;
+  padding: 8px 14px;
+  gap: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #e2e8f0;
+  font-size: 0.95rem;
+  text-transform: none;
+}
+
+.add-interface-row .add-list-btn.add-interface-btn .material-icons {
+  font-size: 1.1rem;
+}
+
+.interface-container {
+  align-items: stretch;
+  margin-bottom: 0;
+}
+
+.interface-container ::ng-deep .arduino-config-container {
+  height: auto;
+  padding: 0;
+}
+
+.interface-remove-btn.action-btn.danger.small {
+  background: transparent;
+  border: 1px solid transparent;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.interface-remove-btn.action-btn.danger.small:disabled {
+  color: #64748b;
+  opacity: 0.45;
+  cursor: not-allowed !important;
+}
+
+.interface-remove-btn.action-btn.danger.small .material-icons {
+  pointer-events: none;
+}
+
+.interface-remove-btn.action-btn.danger.small:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.sections-wrapper .empty-state {
+  margin: 12px 0 24px;
+  padding: 28px;
+  border: 2px dashed rgba(148, 163, 184, 0.2);
+  border-radius: 8px;
+}
+
+.sections-wrapper .empty-state h3 {
+  font-size: 1.4rem;
+  margin: 0 0 8px;
+}
+
+.sections-wrapper .empty-state p {
+  font-size: 1rem;
+  margin: 0;
+}
+
+/* ---- UX rework: Track & lanes in one card ---- */
+.track-card {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.track-card-settings .card-fields.cols-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.track-card-note {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #94a3b8;
+}
+
+/* The lanes drawn like the track: a chequered start line, one band per lane */
+.track-lanes {
+  position: relative;
+  padding: 12px 12px 12px 48px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: linear-gradient(180deg, #0a1324, #060b16);
+  overflow: hidden;
+}
+
+.track-lanes::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  background:
+    repeating-linear-gradient(0deg, #e2e8f0 0 6px, transparent 6px 12px) 0 0 /
+      6px 100% no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 6px, #e2e8f0 6px 12px) 6px 0 /
+      6px 100% no-repeat;
+  opacity: 0.8;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
+}
+
+.track-lanes .lanes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.track-lanes .lane-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  width: auto;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--lc, #38bdf8) 55%, transparent);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--lc, #38bdf8) 24%, transparent),
+    rgba(15, 23, 42, 0.55) 65%
+  );
+}
+
+.track-lanes .lane-actions {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.track-lanes .lane-preview-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  width: auto;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 8px;
+  box-shadow: 0 0 12px -2px var(--lc, #38bdf8);
+}
+
+.track-lanes .preview-number {
+  font: 800 18px var(--app-font-family);
+}
+
+.track-lanes .lane-controls {
+  margin-left: auto;
+  flex-direction: row;
+  gap: 14px;
+}
+
+.track-lanes .lane-controls .control-group {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- Add hardware tiles ---- */
+.hw-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.hw-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.9),
+    rgba(30, 41, 59, 0.55)
+  );
+  color: #e2e8f0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+
+.hw-tile:hover:not(:disabled) {
+  border-color: #38bdf8;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
+  transform: translateY(-2px);
+}
+
+.hw-tile:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.hw-tile-art {
+  width: 100%;
+  height: 110px;
+}
+
+.hw-tile-name {
+  margin-top: 6px;
+  font: 700 16px var(--app-font-family);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.hw-tile-desc {
+  min-height: 36px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #94a3b8;
+}
+
+.hw-tile-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font-weight: 700;
+  font-size: 13px;
+  color: #38bdf8;
+}
+
+.hw-tile-add .material-icons {
+  font-size: 18px;
+}
+
+.hw-tile-count {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  color: #4ade80;
+  font: 600 11px var(--app-font-family);
+  background: rgba(15, 23, 42, 0.8);
+}
+
+@media (max-width: 1100px) {
+  .track-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Looking at every pin and toggling behavior expanders works in view mode too */
+.preview-panel.read-only ::ng-deep .all-pins-row,
+.preview-panel.read-only ::ng-deep .all-pins-row button,
+.preview-panel.read-only ::ng-deep .wire-group-toggle {
+  pointer-events: auto !important;
+  opacity: 1;
+  cursor: pointer !important;
+}
+
+/* Beat the older side-by-side lane cards (.sections-wrapper .lanes-list .lane-item) */
+.track-lanes .lanes-list .lane-item {
+  flex: none;
+  max-width: none;
+}
+
+.track-lanes .lanes-list .lane-preview-badge {
+  flex-direction: row;
+}
+
+/* Same gap as between the lanes */
+.card-add-btn.wide {
+  margin-top: 6px;
 }

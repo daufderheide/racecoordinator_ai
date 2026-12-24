@@ -38,13 +38,13 @@ export class AssetManagerHelpHelper {
         content: t.translate("AM_HELP_LIBRARY_CONTENT"),
         position: "left",
       },
-      // 6) Filter Tabs (Filter by asset type)
+      // 6) Library list in the left column (filter by asset type)
       {
         targetId: "asset-filter-tabs",
         selector: "#asset-filter-tabs",
         title: t.translate("AM_HELP_FILTER_TABS_TITLE"),
         content: t.translate("AM_HELP_FILTER_TABS_CONTENT"),
-        position: "bottom",
+        position: "right",
       },
       // 7) View Layout Options
       {

@@ -52,11 +52,13 @@ public class HeatBuilder {
 
     // Heat Times Through
     int timesThrough = race.getRaceModel().getHeatTimesThrough();
+    boolean infiniteTimesThrough = race.getRaceModel().isInfiniteTimesThrough();
     logger.debug(
-        "buildHeats: timesThrough={}, reverseHeats={}",
+        "buildHeats: timesThrough={}, infiniteTimesThrough={}, reverseHeats={}",
         timesThrough,
+        infiniteTimesThrough,
         race.getRaceModel().isReverseHeats());
-    if (timesThrough > 1 && !isAnyStepUpRace) {
+    if (timesThrough > 1 && !infiniteTimesThrough && !isAnyStepUpRace) {
       heatList = applyHeatTimesThrough(heatList, race, timesThrough);
     }
 
@@ -621,7 +623,7 @@ public class HeatBuilder {
           generateHeatsByRotation(race, stepParticipants, customRotations, rotationType);
 
       int timesThrough = race.getRaceModel().getHeatTimesThrough();
-      if (timesThrough > 1) {
+      if (timesThrough > 1 && !race.getRaceModel().isInfiniteTimesThrough()) {
         List<Heat> baseStepHeats = new ArrayList<>(stepHeats);
         for (int t = 1; t < timesThrough; t++) {
           for (int hIdx = 0; hIdx < baseStepHeats.size(); hIdx++) {

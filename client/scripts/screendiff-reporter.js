@@ -90,6 +90,11 @@ class ScreendiffReporter {
     }
   }
 
+  onError(error) {
+    const msg = error?.stack || error?.message || error?.value || String(error);
+    console.error(`\n❌ Playwright error:\n${msg}\n`);
+  }
+
   onEnd(result) {
     const totalMs = Date.now() - this.startTime;
     const totalTimeStr = this.formatDuration(totalMs);

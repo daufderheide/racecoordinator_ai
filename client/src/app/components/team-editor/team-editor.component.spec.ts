@@ -77,6 +77,10 @@ class MockImageSelectorComponent {
   imports: [FormsModule, DragDropModule],
 })
 class MockEditorTitleComponent {
+  showItemNav = input(true);
+  showExpandCollapse = input(false);
+  allExpanded = input(false);
+  expandCollapse = output<void>();
   titleKey = input<string>("");
   selectorTooltipKey = input<string>("");
   itemName = input<string | undefined>(undefined);
@@ -274,6 +278,26 @@ describe("TeamEditorComponent", () => {
     expect(component.teamSelectItems.length).toBeGreaterThan(0);
   });
 
+  it("names the team in the title without an overview page", () => {
+    fixture.detectChanges();
+    const title = fixture.debugElement.query(By.directive(EditorTitleComponent))
+      .componentInstance as EditorTitleComponent;
+    expect(title.itemName()).toBe(component.editingTeam?.name);
+    expect(
+      fixture.nativeElement.querySelector("#overview-back-btn"),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("app-entity-overview"),
+    ).toBeNull();
+  });
+
+  it("has no saved teams list on the left any more", () => {
+    expect(fixture.nativeElement.querySelector("#team-saved-list")).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("app-editor-saved-list"),
+    ).toBeNull();
+  });
+
   it("should have password manager ignore attributes on team name input field", () => {
     const inputEl = fixture.nativeElement.querySelector("#team-name-input");
     expect(inputEl).toBeTruthy();
@@ -322,6 +346,69 @@ describe("TeamEditorComponent", () => {
     flush(); // Handle auto-save trigger
     expect(component.isDriverInTeam(driver3)).toBeFalse();
   }));
+
+  it("should insert a dragged available driver at the dropped position and support reordering", fakeAsync(() => {
+    mockActivatedRoute.snapshot.queryParamMap.get.and.returnValue("t1");
+    component.loadData();
+    component.isEditMode = true;
+    component.isDirty = false;
+    component.undoManager.initialize(component.editingTeam!);
+
+    const driver3 = MOCK_DRIVER_INSTANCES[2]; // Charlie (not in Team Alpha)
+    const assignedContainer = { data: component.assignedDrivers } as any;
+    const availableContainer = { data: component.availableDrivers } as any;
+
+    // Drop Charlie at index 0 (before Alice and Bob)
+    component.onDriverDrop({
+      previousContainer: availableContainer,
+      container: assignedContainer,
+      previousIndex: 0,
+      currentIndex: 0,
+      item: { data: driver3 },
+    } as any);
+    flush();
+    expect(component.editingTeam!.driverIds).toEqual(["d3", "d1", "d2"]);
+
+    // Drop Charlie again (duplicate) should be ignored
+    component.onDriverDrop({
+      previousContainer: availableContainer,
+      container: assignedContainer,
+      previousIndex: 0,
+      currentIndex: 1,
+      item: { data: driver3 },
+    } as any);
+    expect(component.editingTeam!.driverIds).toEqual(["d3", "d1", "d2"]);
+
+    // Reorder within assigned list (move index 0 to index 2)
+    component.onDriverDrop({
+      previousContainer: assignedContainer,
+      container: assignedContainer,
+      previousIndex: 0,
+      currentIndex: 2,
+    } as any);
+    flush();
+    expect(component.editingTeam!.driverIds).toEqual(["d1", "d2", "d3"]);
+  }));
+
+  it("should wire available drivers drop list to assigned drivers list and reject drops onto available list", () => {
+    mockActivatedRoute.snapshot.queryParamMap.get.and.returnValue("t1");
+    component.loadData();
+    component.isEditMode = true;
+    fixture.detectChanges();
+
+    const availList = fixture.nativeElement.querySelector(
+      "#available-drivers-list",
+    );
+    const assignedList = fixture.nativeElement.querySelector(
+      "#assigned-drivers-list",
+    );
+    expect(availList).toBeTruthy();
+    expect(assignedList).toBeTruthy();
+    expect(component.rejectAvailableDrop()).toBeFalse();
+    expect(availList.querySelectorAll(".driver-item.cdk-drag").length).toBe(
+      component.availableDrivers.length,
+    );
+  });
 
   it("should save existing team", () => {
     mockActivatedRoute.snapshot.queryParamMap.get.and.returnValue("t1");
@@ -1024,17 +1111,49 @@ describe("TeamEditorComponent", () => {
     });
   });
 
+  describe("profile and labels expanders", () => {
+    it("should render only the large avatar selector inside the profile expander and separate labels into their own expander", () => {
+      component.isEditMode = true;
+      fixture.detectChanges();
+
+      const profileCard = fixture.nativeElement.querySelector(
+        "#team-profile-panel",
+      ) as HTMLElement;
+      expect(profileCard).not.toBeNull();
+      expect(profileCard.querySelector("#avatar-selector")).not.toBeNull();
+      expect(
+        profileCard.querySelector("#avatar-selector .image-preview.large"),
+      ).not.toBeNull();
+      expect(profileCard.querySelector("#team-labels-section")).toBeNull();
+      expect(profileCard.querySelector("#team-manage-labels-btn")).toBeNull();
+
+      const labelsCard = fixture.nativeElement.querySelector(
+        "#team-labels-card",
+      ) as HTMLElement;
+      expect(labelsCard).not.toBeNull();
+      expect(labelsCard.querySelector("#team-labels-section")).not.toBeNull();
+      expect(
+        labelsCard.querySelector("#team-assigned-labels-list"),
+      ).not.toBeNull();
+      expect(
+        labelsCard.querySelector("#team-manage-labels-btn"),
+      ).not.toBeNull();
+    });
+  });
+
   describe("guided help", () => {
-    it("should provide all 6 guide steps in correct order", () => {
+    it("should provide all 8 guide steps in correct order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(6);
+      expect(steps.length).toBe(8);
 
       const targetIds = steps.map((s) => s.targetId);
       expect(targetIds).toEqual([
         undefined,
         "editor-object-nav",
         "edit-track-btn",
+        "team-config-panel",
         "team-profile-panel",
+        "team-labels-card",
         "assigned-drivers-section",
         "available-drivers-section",
       ]);
@@ -1044,7 +1163,9 @@ describe("TeamEditorComponent", () => {
         undefined,
         "#editor-object-nav",
         "#edit-track-btn",
+        "#team-config-panel",
         "#team-profile-panel",
+        "#team-labels-card",
         "#assigned-drivers-section",
         "#available-drivers-section",
       ]);

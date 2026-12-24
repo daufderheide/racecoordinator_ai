@@ -688,5 +688,22 @@ describe("DatabaseManagerComponent", () => {
       expect(component.currentDatabaseName).toBe("importedDB");
       expect(DriverConverter.get("1")).toBeUndefined();
     });
+
+    it("provides searchable options for database status, contents, and storage", () => {
+      expect(component.nav.options.map((o) => o.id)).toEqual([
+        "database-active-status",
+        "db-stat-drivers",
+        "db-stat-teams",
+        "db-stat-cars",
+        "db-stat-tracks",
+        "db-stat-races",
+        "db-stat-events",
+        "db-stat-seasons",
+        "db-stat-assets",
+        "db-stat-race-records",
+        "db-stat-saved-races",
+        "db-stat-size",
+      ]);
+    });
   });
 });

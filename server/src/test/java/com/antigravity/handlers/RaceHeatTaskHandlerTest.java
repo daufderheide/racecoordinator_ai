@@ -326,6 +326,67 @@ public class RaceHeatTaskHandlerTest {
 
   @SuppressWarnings("unchecked")
   @Test
+  public void testPreviewHeats_PracticeShowsTheHeatsItWillRun() throws Exception {
+    String rootDir =
+        tempFolder.newFolder("db_root_practice").getAbsolutePath() + java.io.File.separator;
+    DatabaseContext dbCtx = new DatabaseContext("test_practice_db", null, rootDir);
+    RaceHeatTaskHandler realHandler = new RaceHeatTaskHandler(dbCtx, mock(Javalin.class));
+
+    try {
+      List<com.antigravity.models.Lane> lanes = new ArrayList<>();
+      for (int i = 1; i <= 4; i++) {
+        lanes.add(new com.antigravity.models.Lane("#FFFFFF", "#000000", i));
+      }
+      new com.antigravity.repository.SqliteRepository<>(
+              dbCtx, "tracks", com.antigravity.models.Track.class)
+          .insert(
+              new com.antigravity.models.Track.Builder()
+                  .name("4-Lane Track")
+                  .entityId("t4")
+                  .lanes(lanes)
+                  .build());
+
+      // Take turns, one lane: everyone drives one heat.
+      assertEquals(5, previewPractice(realHandler, 20, "SingleHeat", false).size());
+      // Take turns, every lane.
+      assertEquals(20, previewPractice(realHandler, 20, "FriendlyRoundRobin", false).size());
+      // A lane without a driver is empty in the preview.
+      List<Map<String, Object>> three =
+          (List<Map<String, Object>>)
+              previewPractice(realHandler, 3, "SingleHeat", false).get(0).get("lanes");
+      assertEquals(3, three.get(2).get("driverNumber"));
+      assertEquals(0, three.get(3).get("driverNumber"));
+      // Open practice: one heat, without the drivers.
+      List<Map<String, Object>> open = previewPractice(realHandler, 20, "SingleHeat", true);
+      assertEquals(1, open.size());
+      assertEquals(
+          0, ((List<Map<String, Object>>) open.get(0).get("lanes")).get(0).get("driverNumber"));
+    } finally {
+      if (dbCtx.getConnection() != null) {
+        dbCtx.getConnection().close();
+      }
+    }
+  }
+
+  @SuppressWarnings("unchecked")
+  private List<Map<String, Object>> previewPractice(
+      RaceHeatTaskHandler realHandler, int drivers, String rotation, boolean open) {
+    Context ctx = mock(Context.class);
+    Map<String, Object> body = new HashMap<>();
+    body.put("driverCount", drivers);
+    body.put("trackId", "t4");
+    body.put("rotationType", rotation);
+    body.put("practice", true);
+    body.put("openPractice", open);
+    when(ctx.bodyAsClass(Map.class)).thenReturn(body);
+    org.mockito.ArgumentCaptor<Map> captor = org.mockito.ArgumentCaptor.forClass(Map.class);
+    realHandler.previewHeats(ctx);
+    verify(ctx).json(captor.capture());
+    return (List<Map<String, Object>>) captor.getValue().get("heats");
+  }
+
+  @SuppressWarnings("unchecked")
+  @Test
   public void testPreviewHeats_CustomRoundRobin_FewerDriversThanTrackLanes() throws Exception {
     String rootDir =
         tempFolder.newFolder("db_root_preview").getAbsolutePath() + java.io.File.separator;
@@ -1141,6 +1202,22 @@ public class RaceHeatTaskHandlerTest {
       assertTrue(
           "previewHeats/generateHeats must not broadcast on test thread: " + broadcastsOnTestThread,
           broadcastsOnTestThread.isEmpty());
+
+      // Verify infiniteTimesThrough persists through create, update, and Builder.from
+      Race infiniteRace =
+          new Race.Builder()
+              .withName("Infinite Enduro")
+              .withTrackEntityId("t_prev")
+              .withHeatRotationType(HeatRotationType.RoundRobin)
+              .withHeatTimesThrough(3)
+              .withInfiniteTimesThrough(true)
+              .build();
+      Race createdInfinite = realHandler.createRace(infiniteRace);
+      assertTrue(createdInfinite.isInfiniteTimesThrough());
+      assertEquals(3, createdInfinite.getHeatTimesThrough());
+      Race copied = new Race.Builder().from(createdInfinite).build();
+      assertTrue(copied.isInfiniteTimesThrough());
+      assertEquals(3, copied.getHeatTimesThrough());
     } finally {
       com.antigravity.race.ClientSubscriptionManager.setInstance(originalMgr);
       sleepService.releaseSleepLock();

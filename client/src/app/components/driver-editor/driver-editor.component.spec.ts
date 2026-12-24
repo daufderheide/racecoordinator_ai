@@ -92,6 +92,10 @@ class MockItemSelectorComponent {
   imports: [FormsModule],
 })
 class MockEditorTitleComponent {
+  showItemNav = input(true);
+  showExpandCollapse = input(false);
+  allExpanded = input(false);
+  expandCollapse = output<void>();
   titleKey = input<string>("");
   itemName = input<string | undefined>(undefined);
   items = input<{ id: string; name: string }[]>([]);
@@ -329,6 +333,59 @@ describe("DriverEditorComponent", () => {
     ]);
   });
 
+  it("names the driver in the title without an all-drivers overview", () => {
+    const mockDriver: Driver = {
+      entity_id: "d1",
+      name: "John Doe",
+      nickname: "Speedy",
+      avatarUrl: "",
+    } as any;
+    setupDriver(mockDriver);
+    component.updateDriverSelectItems();
+    fixture.detectChanges();
+    const title = fixture.debugElement.query(By.directive(EditorTitleComponent))
+      .componentInstance as EditorTitleComponent;
+    expect(title.itemName()).toBe("John Doe");
+    expect(
+      fixture.nativeElement.querySelector("#overview-back-btn"),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("app-entity-overview"),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("#editor-editing-label"),
+    ).toBeTruthy();
+  });
+
+  it("switches drivers from the title, not from a list on the left", () => {
+    expect(
+      fixture.nativeElement.querySelector("#driver-saved-list"),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("app-editor-saved-list"),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("#driver-editor-nav"),
+    ).toBeTruthy();
+  });
+
+  it("explains Club Sync with a help icon on its card", () => {
+    const btn = fixture.nativeElement.querySelector(
+      "#driver-club-sync-card-help-btn",
+    ) as HTMLButtonElement | null;
+    expect(btn).toBeTruthy();
+    expect(btn!.getAttribute("title")).toBe("DE_CLUB_SYNC_HELP");
+    btn!.click();
+    const help = TestBed.inject(HelpService) as jasmine.SpyObj<HelpService>;
+    expect(help.startGuide).toHaveBeenCalledWith([
+      jasmine.objectContaining({
+        targetId: "driver-club-sync-card-header",
+        title: "DE_CARD_CLUB_SYNC",
+        content: "DE_CLUB_SYNC_HELP",
+      }),
+    ]);
+  });
+
   it("should have password manager ignore attributes on driver name and nickname input fields", () => {
     const nameEl = fixture.nativeElement.querySelector("#driver-name-input");
     expect(nameEl).toBeTruthy();
@@ -497,7 +554,7 @@ describe("DriverEditorComponent", () => {
     expect(component.editingDriver?.name).toBe("Driver A");
   });
 
-  it("should start new driver if last remaining driver is deleted", () => {
+  it("should show the empty screen if last remaining driver is deleted", () => {
     dataService.deleteDriver.and.returnValue(of({}));
     spyOn(component, "startNewDriver").and.callThrough();
 
@@ -507,7 +564,8 @@ describe("DriverEditorComponent", () => {
 
     component.deleteDriver();
     component.onConfirmDelete();
-    expect(component.startNewDriver).toHaveBeenCalled();
+    expect(component.startNewDriver).not.toHaveBeenCalled();
+    expect(component.isEmpty).toBeTrue();
   });
 
   it("should propagate 'returnUrl' when navigating back", () => {
@@ -1230,14 +1288,16 @@ describe("DriverEditorComponent", () => {
     it("should render audio groups and audio selectors with updated singular labels", () => {
       const driver = new Driver("d1", "TestDriver", "TestNick");
       setupDriver(driver);
-      component.sectionsExpanded.audio = true;
+      component.openSoundCards();
       fixture.detectChanges();
 
       const personalGroup = fixture.nativeElement.querySelector(
         "#driver-personal-lap-group",
       );
       expect(personalGroup).toBeTruthy();
-      const personalHeader = personalGroup.querySelector("h2");
+      const personalHeader = fixture.nativeElement.querySelector(
+        "#driver-sounds-personal-card .card-title",
+      );
       expect(personalHeader.textContent.trim()).toBe(
         "DE_GROUP_PERSONAL_LAP_SOUNDS",
       );
@@ -1246,7 +1306,9 @@ describe("DriverEditorComponent", () => {
         "#driver-race-best-lap-group",
       );
       expect(raceBestGroup).toBeTruthy();
-      const raceBestHeader = raceBestGroup.querySelector("h2");
+      const raceBestHeader = fixture.nativeElement.querySelector(
+        "#driver-sounds-race-card .card-title",
+      );
       expect(raceBestHeader.textContent.trim()).toBe(
         "DE_GROUP_RACE_LAP_SOUNDS",
       );
@@ -1255,7 +1317,9 @@ describe("DriverEditorComponent", () => {
         "#driver-overall-best-lap-group",
       );
       expect(overallBestGroup).toBeTruthy();
-      const overallBestHeader = overallBestGroup.querySelector("h2");
+      const overallBestHeader = fixture.nativeElement.querySelector(
+        "#driver-sounds-overall-card .card-title",
+      );
       expect(overallBestHeader.textContent.trim()).toBe(
         "DE_GROUP_OVERALL_BEST_LAP_SOUNDS",
       );
@@ -1264,7 +1328,9 @@ describe("DriverEditorComponent", () => {
         "#driver-event-sounds-group",
       );
       expect(eventGroup).toBeTruthy();
-      const eventHeader = eventGroup.querySelector("h2");
+      const eventHeader = fixture.nativeElement.querySelector(
+        "#driver-sounds-events-card .card-title",
+      );
       expect(eventHeader.textContent.trim()).toBe("DE_GROUP_EVENT_SOUNDS");
 
       const audioSelectors = fixture.debugElement.queryAll(
@@ -1312,91 +1378,83 @@ describe("DriverEditorComponent", () => {
       );
     });
 
-    it("should toggle all sections and check expansion state", () => {
-      component.toggleAllSections(false);
-      expect(component.areAllSectionsExpanded()).toBeFalse();
-      expect(component.sectionsExpanded.audio).toBeFalse();
+    it("should fold and unfold every card with toggleAll", () => {
+      const personal = "driver-sounds-personal-card";
+      component.nav.setOpen(personal, true);
+      if (!component.nav.allOpen) component.nav.toggleAll();
+      expect(component.nav.allOpen).toBeTrue();
 
-      component.toggleAllSections(true);
-      expect(component.areAllSectionsExpanded()).toBeTrue();
-      expect(component.sectionsExpanded.audio).toBeTrue();
+      component.nav.toggleAll();
+      expect(component.nav.allOpen).toBeFalse();
+      expect(component.nav.isOpen(personal)).toBeFalse();
+
+      component.nav.toggleAll();
+      expect(component.nav.allOpen).toBeTrue();
+      expect(component.nav.isOpen(personal)).toBeTrue();
     });
 
-    it("should toggle audio section correctly with and without forcedState", () => {
-      component.sectionsExpanded.audio = true;
-      component.toggleSection("audio");
-      expect(component.sectionsExpanded.audio).toBeFalse();
+    it("should open and close one Sounds card", () => {
+      const personal = "driver-sounds-personal-card";
+      component.nav.setOpen(personal, true);
+      expect(component.nav.isOpen(personal)).toBeTrue();
 
-      component.toggleSection("audio");
-      expect(component.sectionsExpanded.audio).toBeTrue();
-
-      component.toggleSection("audio", false);
-      expect(component.sectionsExpanded.audio).toBeFalse();
-
-      component.toggleSection("audio", true);
-      expect(component.sectionsExpanded.audio).toBeTrue();
+      component.nav.setOpen(personal, false);
+      expect(component.nav.isOpen(personal)).toBeFalse();
     });
 
-    it("should toggle audio section in a single header click in the DOM", () => {
-      component.sectionsExpanded.audio = true;
+    it("should fold a Sounds card with a single header click in the DOM", () => {
+      const personal = "driver-sounds-personal-card";
+      component.nav.setOpen(personal, true);
       fixture.detectChanges();
 
       const headerEl = fixture.debugElement.query(
-        By.css("#driver-audio-section .section-header"),
+        By.css(`#${personal} .section-header`),
       );
       expect(headerEl).toBeTruthy();
       expect(
-        fixture.debugElement.query(
-          By.css("#driver-audio-section .section-content"),
-        ),
+        fixture.debugElement.query(By.css(`#${personal} .section-content`)),
       ).toBeTruthy();
 
-      // Click once to close
       headerEl.nativeElement.click();
       fixture.detectChanges();
 
-      expect(component.sectionsExpanded.audio).toBeFalse();
+      expect(component.nav.isOpen(personal)).toBeFalse();
       expect(
-        fixture.debugElement.query(
-          By.css("#driver-audio-section .section-content"),
-        ),
+        fixture.debugElement.query(By.css(`#${personal} .section-content`)),
       ).toBeFalsy();
 
-      // Click once to open
       headerEl.nativeElement.click();
       fixture.detectChanges();
 
-      expect(component.sectionsExpanded.audio).toBeTrue();
+      expect(component.nav.isOpen(personal)).toBeTrue();
       expect(
-        fixture.debugElement.query(
-          By.css("#driver-audio-section .section-content"),
-        ),
+        fixture.debugElement.query(By.css(`#${personal} .section-content`)),
       ).toBeTruthy();
     });
   });
 
   describe("guided help", () => {
-    it("should force expand audio section when step selector includes 'audio' or '-group'", () => {
-      component.sectionsExpanded.audio = false;
+    it("should open the Sounds cards when a help step points into them", () => {
+      component.nav.setOpen("driver-sounds-personal-card", false);
 
       mockHelpStepSubject.next({ selector: "#driver-personal-lap-group" });
       fixture.detectChanges();
 
-      expect(component.sectionsExpanded.audio).toBeTrue();
+      expect(component.nav.isOpen("driver-sounds-personal-card")).toBeTrue();
     });
 
-    it("should not expand audio section when step selector does not include 'audio' or '-group'", () => {
-      component.sectionsExpanded.audio = false;
+    it("should leave the Sounds cards closed for other help steps", () => {
+      component.nav.setOpen("driver-sounds-personal-card", false);
 
       mockHelpStepSubject.next({ selector: "#driver-profile-panel" });
       fixture.detectChanges();
 
-      expect(component.sectionsExpanded.audio).toBeFalse();
+      expect(component.nav.isOpen("driver-sounds-personal-card")).toBeFalse();
     });
 
-    it("should provide all 8 guide steps in correct order", () => {
+    it("should provide all 11 guide steps in correct order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(8);
+      expect(steps.length).toBe(11);
 
       const targetIds = steps.map((s) => s.targetId);
       expect(targetIds).toEqual([
@@ -1404,6 +1462,9 @@ describe("DriverEditorComponent", () => {
         "editor-object-nav",
         "edit-track-btn",
         "driver-profile-panel",
+        "driver-profile-card",
+        "driver-labels-card",
+        "driver-club-sync-card",
         "driver-personal-lap-group",
         "driver-race-best-lap-group",
         "driver-overall-best-lap-group",
@@ -1416,6 +1477,9 @@ describe("DriverEditorComponent", () => {
         "#editor-object-nav",
         "#edit-track-btn",
         "#driver-profile-panel",
+        "#driver-profile-card",
+        "#driver-labels-card",
+        "#driver-club-sync-card",
         "#driver-personal-lap-group",
         "#driver-race-best-lap-group",
         "#driver-overall-best-lap-group",
@@ -1427,7 +1491,7 @@ describe("DriverEditorComponent", () => {
     });
 
     it("should verify that all guide step DOM targets exist in the component DOM", () => {
-      component.sectionsExpanded.audio = true;
+      component.openSoundCards();
       fixture.detectChanges();
 
       const steps = component.getHelpSteps();
@@ -2022,15 +2086,23 @@ describe("DriverEditorComponent", () => {
   });
 
   describe("Import Drivers Modal", () => {
-    it("should toggle showImportModal on open and close", () => {
+    it("should toggle showImportModal in view mode and block it in edit mode", () => {
       expect(component.showImportModal).toBeFalse();
+      component.isEditMode = false;
+      component.isSaving = false;
       component.onOpenImportModal();
       expect(component.showImportModal).toBeTrue();
       component.showImportModal = false;
       expect(component.showImportModal).toBeFalse();
+
+      component.isEditMode = true;
+      component.onOpenImportModal();
+      expect(component.showImportModal).toBeFalse();
     });
 
     it("should reload drivers and select newly created driver when import completes", () => {
+      component.isEditMode = false;
+      component.isSaving = false;
       component.onOpenImportModal();
       expect(component.showImportModal).toBeTrue();
 
@@ -2055,6 +2127,8 @@ describe("DriverEditorComponent", () => {
     });
 
     it("should reload drivers and select updated driver when import completes with overwrite", () => {
+      component.isEditMode = false;
+      component.isSaving = false;
       component.onOpenImportModal();
       expect(component.showImportModal).toBeTrue();
 
@@ -2118,16 +2192,18 @@ describe("DriverEditorComponent", () => {
       expect(component.showExportModal).toBeFalse();
     });
 
-    it("should not open export modal if editing, saving, or no drivers", () => {
+    it("should allow export modal in edit mode and block if saving or no drivers", () => {
       component.allDrivers = [];
       component.onOpenExportModal();
       expect(component.showExportModal).toBeFalse();
 
       component.allDrivers = [new Driver("d1", "Driver 1", "")];
       component.isEditMode = true;
+      component.isSaving = false;
       component.onOpenExportModal();
-      expect(component.showExportModal).toBeFalse();
+      expect(component.showExportModal).toBeTrue();
 
+      component.showExportModal = false;
       component.isEditMode = false;
       component.isSaving = true;
       component.onOpenExportModal();
@@ -2226,7 +2302,7 @@ describe("DriverEditorComponent", () => {
       driver.lapAudio = { type: "preset", url: "beep.wav" };
       driver.driftLapAudio = { type: "tts", text: "Drift lap" };
       component.selectDriver(driver);
-      component.sectionsExpanded.audio = true;
+      component.openSoundCards();
       component.isEditMode = false;
       fixture.detectChanges();
 

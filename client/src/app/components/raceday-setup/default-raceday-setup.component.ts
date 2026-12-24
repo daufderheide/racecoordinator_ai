@@ -1,10 +1,4 @@
-import {
-  CdkDrag,
-  CdkDragDrop,
-  CdkDropList,
-  ɵɵCdkScrollable,
-} from "@angular/cdk/drag-drop";
-import { NgClass } from "@angular/common";
+import { CdkDragDrop } from "@angular/cdk/drag-drop";
 import {
   ChangeDetectorRef,
   Component,
@@ -12,31 +6,25 @@ import {
   HostListener,
   inject,
   input,
+  OnDestroy,
   OnInit,
   output,
   ViewChild,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
-import { catchError, forkJoin, of } from "rxjs";
+import { StepsLayoutComponent } from "@app/components/raceday-setup/layouts/steps-layout.component";
 import { AcknowledgementModalComponent } from "@app/components/shared/acknowledgement-modal/acknowledgement-modal.component";
 import { CarPickDialogComponent } from "@app/components/shared/car-pick-dialog/car-pick-dialog.component";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
-import {
-  CustomOptionComponent,
-  CustomSelectComponent,
-} from "@app/components/shared/custom-select/custom-select.component";
-import { DemoConfigModalComponent } from "@app/components/shared/demo-config-modal/demo-config-modal.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
-import { EloSummaryComponent } from "@app/components/shared/elo-summary/elo-summary.component";
-import { LanguageSelectorComponent } from "@app/components/shared/language-selector/language-selector.component";
-import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
+import {
+  MainMenuAction,
+  MainMenuService,
+} from "@app/components/shared/main-menu/main-menu.service";
 import { RaceHistoryDialogComponent } from "@app/components/shared/race-history-dialog/race-history-dialog.component";
 import { RacingRosterDialogComponent } from "@app/components/shared/racing-roster-dialog/racing-roster-dialog.component";
-import { SeasonSummaryComponent } from "@app/components/shared/season-summary/season-summary.component";
-import { UpdateSelectorComponent } from "@app/components/shared/update-selector/update-selector.component";
 import { DataService } from "@app/data.service";
-import { DriverLabelsOverflowDirective } from "@app/directives/driver-labels-overflow.directive";
 import { Car } from "@app/models/car";
 import { CarChoice } from "@app/models/car-choice";
 import { Driver } from "@app/models/driver";
@@ -49,6 +37,7 @@ import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { IDemoConfig } from "@app/proto/antigravity";
 import { BugReportService } from "@app/services/bug-report.service";
+import { DemoConfigService } from "@app/services/demo-config.service";
 import {
   EloRankingsService,
   LiveDriverRating,
@@ -58,17 +47,23 @@ import { GuideStep, HelpService } from "@app/services/help.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { LoggerService } from "@app/services/logger.service";
 import {
+  racedaySetupShortcuts,
+  registerPageShortcuts,
+} from "@app/services/page-shortcuts";
+import {
   ParticipantValidationService,
   ValidationResult,
 } from "@app/services/participant-validation.service";
 import { RaceService } from "@app/services/race.service";
+import {
+  PredictionSnapshot,
+  RacePredictionService,
+} from "@app/services/race-prediction.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { UpdateChannel } from "@app/services/update.service";
 import { calculateSeasonStandings } from "@app/utils/season.utils";
-import { naturalSortCompare } from "@app/utils/sorting.utils";
 
-import { LaneCarsBarComponent } from "./lane-cars-bar/lane-cars-bar.component";
 import { RacedaySetupCarPick } from "./raceday-setup-car-pick";
 import { RacedaySetupCarsHelper } from "./raceday-setup-cars.helper";
 import {
@@ -92,15 +87,26 @@ import {
   isHandsFree,
   isPracticeRace,
 } from "./raceday-setup-formatting.helper";
+import {
+  FirstHeats,
+  RacedaySetupHeatsHelper,
+} from "./raceday-setup-heats.helper";
 import { getRacedaySetupHelpSteps } from "./raceday-setup-help.helper";
 import { RacedaySetupInitHelper } from "./raceday-setup-init.helper";
 import { RacedaySetupLaneCars } from "./raceday-setup-lane-cars";
 import { RacedaySetupLaunchHelper } from "./raceday-setup-launch.helper";
+import {
+  moveParticipant,
+  runSetupMenuAction,
+  swapParticipants,
+} from "./raceday-setup-lineup.helper";
 import { RacedaySetupMenuHelper } from "./raceday-setup-menu.helper";
-import { RacedaySetupNavigationHelper } from "./raceday-setup-navigation.helper";
+import {
+  RacedaySetupNavigationHelper,
+  SetupMenuId,
+} from "./raceday-setup-navigation.helper";
 import {
   computeUnselectedParticipants,
-  filterParticipants,
   getDriver,
   getLocalizedName,
   getLocalizedNickname,
@@ -111,9 +117,11 @@ import {
   getTeam,
   isDriver,
   isTeam,
+  naturalSortParticipants,
   Participant,
   participantHasLabel,
 } from "./raceday-setup-participant.helper";
+import { RacedaySetupPredictionHelper } from "./raceday-setup-prediction.helper";
 import { RacedaySetupRankingHelper } from "./raceday-setup-ranking.helper";
 import {
   ISavedRace,
@@ -126,49 +134,42 @@ import { RacedaySetupUiHelper } from "./raceday-setup-ui.helper";
   standalone: true,
   selector: "app-default-raceday-setup",
   templateUrl: "./default-raceday-setup.component.html",
-  styleUrl: "./default-raceday-setup.component.css",
+  styleUrls: ["./default-raceday-setup.component.css"],
   imports: [
-    ɵɵCdkScrollable,
-    CdkDropList,
-    CdkDrag,
+    StepsLayoutComponent,
     FormsModule,
-    NgClass,
     ConfirmationModalComponent,
     AcknowledgementModalComponent,
-    DemoConfigModalComponent,
     RacingRosterDialogComponent,
-    SeasonSummaryComponent,
-    EloSummaryComponent,
     TranslatePipe,
     EditorTitleComponent,
-    LanguageSelectorComponent,
-    UpdateSelectorComponent,
-    CustomSelectComponent,
-    CustomOptionComponent,
     RaceHistoryDialogComponent,
-    DriverLabelsOverflowDirective,
-    PreviewBadgeComponent,
     CarPickDialogComponent,
-    LaneCarsBarComponent,
   ],
 })
-export class DefaultRacedaySetupComponent implements OnInit {
+export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   showRaceHistoryDialog: boolean = false;
   requestServerConfig = output<void>();
-  @ViewChild("availScrollContainer") availScrollContainer?: ElementRef;
-  @ViewChild("racingScrollContainer") racingScrollContainer?: ElementRef;
-  @ViewChild("raceSearchInput")
-  raceSearchInput?: ElementRef<HTMLInputElement>;
-  @ViewChild("raceDropdownTrigger")
-  raceDropdownTrigger?: ElementRef<HTMLElement>;
-  @ViewChild("raceDropdownMenu") raceDropdownMenu?: ElementRef<HTMLElement>;
   @ViewChild("importSettingsInput")
   importSettingsInput?: ElementRef<HTMLInputElement>;
 
   private helpLinkService = inject(HelpLinkService);
+  private mainMenu = inject(MainMenuService);
+  private unregisterMainMenu: (() => void) | null = null;
   private eloRankingsService = inject(EloRankingsService);
+  private racePredictionService = inject(RacePredictionService, {
+    optional: true,
+  });
 
   eloRankings: LiveDriverRating[] | null = null;
+  preRacePrediction: PredictionSnapshot | null = null;
+  preRacePredictionLoading = false;
+  /** The first heat and lane of each seed, from the selected race. */
+  firstHeats: FirstHeats = {};
+  /** Total heats calculated by the server for the current race and lineup. */
+  heatCount = 0;
+  preRaceProjectionsActive = false;
+  lastPreRacePredictionKey = "";
   private route = inject(ActivatedRoute, { optional: true });
 
   // Driver/Team State
@@ -211,36 +212,18 @@ export class DefaultRacedaySetupComponent implements OnInit {
     this.selectedRacingLabelIds = val ? [val] : [];
   }
 
-  imageErrors = new Set<string>();
-
   // Search State
-  raceSearchQuery: string = "";
-  raceDropdownActiveIndex: number = -1;
   availableSearchQuery: string = "";
   racingSearchQuery: string = "";
   availableActiveIndex: number = 0;
   racingActiveIndex: number = 0;
 
   get filteredAvailableParticipants(): Participant[] {
-    return filterParticipants(
-      this.unselectedParticipants,
-      this.selectedAvailableLabelIds,
-      this.availableLabelMatchMode,
-      this.availableSearchQuery,
-      this.allDrivers,
-      this.translationService,
-    );
+    return RacedaySetupSelectionHelper.filteredAvailable(this);
   }
 
   get filteredRacingParticipants(): Participant[] {
-    return filterParticipants(
-      this.selectedParticipants,
-      this.selectedRacingLabelIds,
-      this.racingLabelMatchMode,
-      this.racingSearchQuery,
-      this.allDrivers,
-      this.translationService,
-    );
+    return RacedaySetupSelectionHelper.filteredRacing(this);
   }
 
   // Race / Event State
@@ -256,12 +239,10 @@ export class DefaultRacedaySetupComponent implements OnInit {
   // UI State
   scale: number = 1;
   translationsLoaded: boolean = false;
-  isDropdownOpen: boolean = false;
-  isEventDropdownOpen: boolean = false;
   isOptionsDropdownOpen: boolean = false;
   isFileDropdownOpen: boolean = false;
   isMac: boolean = false;
-  quitShortcut: string = "Alt+F4";
+  quitShortcut: string = "Ctrl+Q";
   showLoadRaceModal: boolean = false;
   editingSaveFilename: string | null = null;
   editingSaveNewName: string = "";
@@ -280,9 +261,25 @@ export class DefaultRacedaySetupComponent implements OnInit {
   errorTitle: string = "";
   errorMessage: string = "";
   errorMessageParams?: Record<string, string>;
-  showDemoConfigModal: boolean = false;
   showRacingRosterDialog: boolean = false;
-  demoConfig?: IDemoConfig;
+  private _demoConfig?: IDemoConfig;
+  readonly demoConfigService = inject(DemoConfigService, { optional: true });
+
+  get showDemoConfigModal(): boolean {
+    return this.demoConfigService?.isOpen() ?? false;
+  }
+  set showDemoConfigModal(value: boolean) {
+    if (value) this.demoConfigService?.open();
+    else this.demoConfigService?.close();
+  }
+
+  get demoConfig(): IDemoConfig | undefined {
+    return this.demoConfigService?.config() ?? this._demoConfig;
+  }
+  set demoConfig(value: IDemoConfig | undefined) {
+    this._demoConfig = value;
+    this.demoConfigService?.config.set(value);
+  }
 
   // Quit Fallback Modal
   showQuitBlockedModal: boolean = false;
@@ -305,6 +302,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   private bugReportService = inject(BugReportService, { optional: true });
 
   isConfigDropdownOpen: boolean = false;
+  isCustomizeDropdownOpen: boolean = false;
   isHelpDropdownOpen: boolean = false;
   isLogDropdownOpen: boolean = false;
   isClientLogOpen: boolean = false;
@@ -316,6 +314,12 @@ export class DefaultRacedaySetupComponent implements OnInit {
   currentClientLogLevel: string = "INFO";
   currentServerLogLevel: string = "INFO";
   menuItems = RacedaySetupNavigationHelper.buildMenuItems(this);
+
+  /** This page's keys on the shortcuts sheet (? key). */
+  protected readonly pageShortcuts = registerPageShortcuts(
+    "raceday-setup",
+    () => racedaySetupShortcuts(this),
+  );
 
   constructor(
     protected dataService: DataService,
@@ -331,51 +335,64 @@ export class DefaultRacedaySetupComponent implements OnInit {
   ) {}
 
   customUIs: any[] = [];
+  readonly moveParticipant = (from: number, to: number): void =>
+    moveParticipant(this, from, to);
+  readonly swapParticipants = (a: number, b: number): void =>
+    swapParticipants(this, a, b);
+
+  /** Whether each driver gets a car button (cars exist, and they don't stay in lanes). */
+  readonly showCarPick = (): boolean =>
+    this.allCars.length > 0 && !this.laneCarsUi.active();
 
   ngOnInit() {
     this.updateScale();
+    this.unregisterMainMenu = this.mainMenu.register((action) =>
+      this.onMainMenuAction(action),
+    );
 
-    forkJoin({
-      drivers: this.dataService.getDrivers(),
-      teams: this.dataService.getTeams(),
-      races: this.dataService.getRaces(),
-      events: this.dataService.getEvents(),
-      seasons: this.dataService.getSeasons(),
-      driverLabels: this.dataService.getDriverLabels(),
-      tracks: this.dataService.getTracks(),
-      customUIs: this.dataService.getCustomUIs
-        ? this.dataService.getCustomUIs().pipe(catchError(() => of([])))
-        : of([]),
-    }).subscribe({
-      next: (result) => this.initInitialData(result),
-      error: (err) => this.logger.error("Error loading initial data", err),
-    });
-
-    this.initSystemSubscriptions();
+    RacedaySetupInitHelper.fetchInitialData(this, (result) =>
+      this.initInitialData(result),
+    );
+    RacedaySetupInitHelper.initSystemSubscriptions(this);
     RacedaySetupCarsHelper.loadCars(this);
     RacedaySetupRankingHelper.load(this);
   }
 
-  sortByRanking(): void {
-    RacedaySetupRankingHelper.sortByRanking(this);
-  }
+  readonly sortByRanking = () => RacedaySetupRankingHelper.sortByRanking(this);
 
-  carSummary(participant: Participant): string {
-    return RacedaySetupCarsHelper.summary(this, participant);
-  }
+  readonly setPreRaceProjectionsActive = (active: boolean): void =>
+    RacedaySetupPredictionHelper.setActive(this, active);
 
-  openCarPick(participant: Participant, event?: Event): void {
+  readonly refreshPreRaceProjections = (): void =>
+    RacedaySetupPredictionHelper.refresh(this);
+
+  readonly carSummary = (participant: Participant): string =>
+    RacedaySetupCarsHelper.summary(this, participant);
+
+  readonly openCarPick = (participant: Participant, event?: Event) =>
     RacedaySetupCarsHelper.open(this, participant, event);
-  }
 
-  onCarPicked(choice: CarChoice): void {
+  readonly onCarPicked = (choice: CarChoice) =>
     RacedaySetupCarsHelper.save(this, choice);
+
+  ngOnDestroy() {
+    this.unregisterMainMenu?.();
+    this.unregisterMainMenu = null;
+    RacedaySetupPredictionHelper.destroy(this);
+    RacedaySetupHeatsHelper.destroy(this);
   }
 
   private initInitialData(result: any) {
     RacedaySetupInitHelper.initInitialData(this, result);
     this.handleRaceAgainRequest();
+    // A menu entry picked on another page that needs this page (e.g. Server).
+    const pending = this.mainMenu.takePending();
+    if (pending) setTimeout(() => this.onMainMenuAction(pending));
   }
+
+  /** Runs an entry of the main menu bar (shared by every page). */
+  readonly onMainMenuAction = (action: MainMenuAction) =>
+    runSetupMenuAction(this, action);
 
   /**
    * Raceday "File → Race Again" navigates here with ?raceAgain=1 after ending
@@ -387,13 +404,8 @@ export class DefaultRacedaySetupComponent implements OnInit {
     RacedaySetupLaunchHelper.handleRaceAgainRequest(this);
   }
 
-  private initSystemSubscriptions() {
-    RacedaySetupInitHelper.initSystemSubscriptions(this);
-  }
-
-  detectShortcutKey() {
+  readonly detectShortcutKey = () =>
     RacedaySetupUiHelper.detectShortcutKey(this);
-  }
 
   @HostListener("window:keydown", ["$event"])
   onKeyDown(event: KeyboardEvent) {
@@ -417,25 +429,22 @@ export class DefaultRacedaySetupComponent implements OnInit {
     );
   }
 
-  getParticipantAvatarUrl(participant: Participant): string {
-    return getParticipantAvatarUrl(participant, this.dataService.serverUrl);
-  }
+  readonly getParticipantAvatarUrl = (participant: Participant): string =>
+    getParticipantAvatarUrl(participant, this.dataService.serverUrl);
 
-  getLocalizedName(participant: Participant): string {
-    return getLocalizedName(participant, this.translationService);
-  }
+  readonly getLocalizedName = (participant: Participant): string =>
+    getLocalizedName(participant, this.translationService);
 
-  getLocalizedNickname(participant: Participant): string {
-    return getLocalizedNickname(participant, this.translationService);
-  }
+  readonly getLocalizedNickname = (participant: Participant): string =>
+    getLocalizedNickname(participant, this.translationService);
 
-  getLocalizedTeamMembers(participant: Participant): string {
-    return getLocalizedTeamMembers(participant, this.translationService);
-  }
+  readonly getLocalizedTeamMembers = (participant: Participant): string =>
+    getLocalizedTeamMembers(participant, this.translationService);
 
-  participantHasLabel(participant: Participant, labelId: string): boolean {
-    return participantHasLabel(participant, labelId, this.allDrivers);
-  }
+  readonly participantHasLabel = (
+    participant: Participant,
+    labelId: string,
+  ): boolean => participantHasLabel(participant, labelId, this.allDrivers);
 
   getParticipantLabels(participant: Participant): DriverLabel[] {
     return getParticipantLabels(
@@ -445,47 +454,31 @@ export class DefaultRacedaySetupComponent implements OnInit {
     );
   }
 
-  onAvailableLabelFilterChange(
+  readonly onAvailableLabelFilterChange = (
     filter: string | string[] | { value: string | string[] },
-  ): void {
-    RacedaySetupSelectionHelper.onAvailableLabelFilterChange(this, filter);
-  }
+  ) => RacedaySetupSelectionHelper.onAvailableLabelFilterChange(this, filter);
 
-  onRacingLabelFilterChange(
+  readonly onRacingLabelFilterChange = (
     filter: string | string[] | { value: string | string[] },
-  ): void {
-    RacedaySetupSelectionHelper.onRacingLabelFilterChange(this, filter);
-  }
+  ) => RacedaySetupSelectionHelper.onRacingLabelFilterChange(this, filter);
 
-  toggleAvailableLabelMatchMode(): void {
+  readonly toggleAvailableLabelMatchMode = () =>
     RacedaySetupSelectionHelper.toggleAvailableLabelMatchMode(this);
-  }
 
-  toggleRacingLabelMatchMode(): void {
+  readonly toggleRacingLabelMatchMode = () =>
     RacedaySetupSelectionHelper.toggleRacingLabelMatchMode(this);
-  }
 
-  clearAvailableLabelFilter(): void {
+  readonly clearAvailableLabelFilter = () =>
     RacedaySetupSelectionHelper.clearAvailableLabelFilter(this);
-  }
 
-  clearRacingLabelFilter(): void {
+  readonly clearRacingLabelFilter = () =>
     RacedaySetupSelectionHelper.clearRacingLabelFilter(this);
-  }
 
-  getContrastColor(color: string | undefined): string {
-    return getContrastColor(color);
-  }
+  readonly getContrastColor = (color: string | undefined): string =>
+    getContrastColor(color);
 
-  onParticipantImageError(participant: Participant) {
-    const id = this.getParticipantUniqueId(participant);
-    this.imageErrors.add(id);
-    this.cdr.detectChanges();
-  }
-
-  isParticipantInRacing(participant: Participant): boolean {
-    return RacedaySetupSelectionHelper.isParticipantInRacing(this, participant);
-  }
+  readonly isParticipantInRacing = (participant: Participant): boolean =>
+    RacedaySetupSelectionHelper.isParticipantInRacing(this, participant);
 
   isParticipantInAvailable(participant: Participant): boolean {
     return RacedaySetupSelectionHelper.isParticipantInAvailable(
@@ -494,21 +487,20 @@ export class DefaultRacedaySetupComponent implements OnInit {
     );
   }
 
-  isAnyModalOrDropdownOpen(): boolean {
-    return RacedaySetupNavigationHelper.isAnyMenuDropdownOpen(this);
-  }
+  readonly isAnyModalOrDropdownOpen = (): boolean =>
+    RacedaySetupNavigationHelper.isAnyMenuDropdownOpen(this);
 
-  handleEditKey(event: KeyboardEvent): boolean {
-    return RacedaySetupSelectionHelper.handleEditKey(this, event);
-  }
+  readonly handleEditKey = (event: KeyboardEvent): boolean =>
+    RacedaySetupSelectionHelper.handleEditKey(this, event);
 
-  handleEnterKey(event?: KeyboardEvent, inputElem?: HTMLInputElement): boolean {
-    return RacedaySetupSelectionHelper.handleEnterKey(this, event, inputElem);
-  }
+  readonly handleEnterKey = (
+    event?: KeyboardEvent,
+    inputElem?: HTMLInputElement,
+  ): boolean =>
+    RacedaySetupSelectionHelper.handleEnterKey(this, event, inputElem);
 
-  handleArrowKey(event: KeyboardEvent): boolean {
-    return RacedaySetupSelectionHelper.handleArrowKey(this, event);
-  }
+  readonly handleArrowKey = (event: KeyboardEvent): boolean =>
+    RacedaySetupSelectionHelper.handleArrowKey(this, event);
 
   selectParticipant(
     participant: Participant,
@@ -536,9 +528,8 @@ export class DefaultRacedaySetupComponent implements OnInit {
     );
   }
 
-  isParticipantSelected(participant: Participant): boolean {
-    return RacedaySetupSelectionHelper.isParticipantSelected(this, participant);
-  }
+  readonly isParticipantSelected = (participant: Participant): boolean =>
+    RacedaySetupSelectionHelper.isParticipantSelected(this, participant);
 
   toggleParticipantSelection(
     participant: Participant,
@@ -566,9 +557,8 @@ export class DefaultRacedaySetupComponent implements OnInit {
     RacedaySetupSelectionHelper.updateAvailableActiveItem(this);
   }
 
-  addAllParticipants(inputElem?: HTMLInputElement) {
+  readonly addAllParticipants = (inputElem?: HTMLInputElement) =>
     RacedaySetupSelectionHelper.addAllParticipants(this, inputElem);
-  }
 
   addAllFilteredAvailableParticipants(inputElem?: HTMLInputElement) {
     this.addAllParticipants(inputElem);
@@ -626,25 +616,23 @@ export class DefaultRacedaySetupComponent implements OnInit {
     RacedaySetupSelectionHelper.randomizeParticipants(this);
   }
 
-  isDriver(participant: Participant | undefined): participant is Driver {
-    return isDriver(participant);
-  }
+  readonly isDriver = (
+    participant: Participant | undefined,
+  ): participant is Driver => isDriver(participant);
 
-  isTeam(participant: Participant | undefined): participant is Team {
-    return isTeam(participant);
-  }
+  readonly isTeam = (
+    participant: Participant | undefined,
+  ): participant is Team => isTeam(participant);
 
-  getDriver(participant: Participant | undefined): Driver | undefined {
-    return getDriver(participant);
-  }
+  readonly getDriver = (
+    participant: Participant | undefined,
+  ): Driver | undefined => getDriver(participant);
 
-  getTeam(participant: Participant | undefined): Team | undefined {
-    return getTeam(participant);
-  }
+  readonly getTeam = (participant: Participant | undefined): Team | undefined =>
+    getTeam(participant);
 
-  getParticipantUniqueId(participant: Participant): string {
-    return getParticipantUniqueId(participant);
-  }
+  readonly getParticipantUniqueId = (participant: Participant): string =>
+    getParticipantUniqueId(participant);
 
   private updateListWithRefresh(
     action: () => void,
@@ -659,60 +647,11 @@ export class DefaultRacedaySetupComponent implements OnInit {
     );
   }
 
-  trackByParticipant = (index: number, participant: Participant): string => {
-    return (this.isDriver(participant) ? "d_" : "t_") + participant.entity_id;
-  };
-
-  preventSelection(event: Event) {
-    event.preventDefault();
-  }
-
-  onDragStarted(_event: any) {
-    if (window.getSelection) {
-      window.getSelection()?.removeAllRanges();
-    }
-  }
-
   drop(event: CdkDragDrop<Participant[]>) {
     RacedaySetupSelectionHelper.drop(this, event);
   }
 
-  toggleAvailableDrivers() {
-    this.isAvailableDriversCollapsed = !this.isAvailableDriversCollapsed;
-    this.cdr.detectChanges();
-  }
-
   // --- Race Logic ---
-
-  toggleDropdown(event: Event) {
-    RacedaySetupLaunchHelper.toggleDropdown(this, event);
-  }
-
-  closeDropdown() {
-    RacedaySetupLaunchHelper.closeDropdown(this);
-  }
-
-  onRaceTriggerKeydown(event: KeyboardEvent) {
-    RacedaySetupLaunchHelper.onRaceTriggerKeydown(this, event);
-  }
-
-  onRaceSearchKeydown(event: KeyboardEvent) {
-    RacedaySetupLaunchHelper.onRaceSearchKeydown(this, event);
-  }
-
-  clearRaceSearch(event: Event) {
-    RacedaySetupLaunchHelper.clearRaceSearch(this, event);
-  }
-
-  get activeRaceDropdownOptionId(): string | null {
-    return this.isDropdownOpen && this.raceDropdownActiveIndex >= 0
-      ? `race-option-${this.raceDropdownActiveIndex}`
-      : null;
-  }
-
-  toggleEventDropdown(e: MouseEvent) {
-    RacedaySetupLaunchHelper.toggleEventDropdown(this, e);
-  }
 
   selectEvent(event: EventModel) {
     RacedaySetupLaunchHelper.selectEvent(this, event);
@@ -722,7 +661,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
     RacedaySetupLaunchHelper.selectRace(this, race);
   }
 
-  private saveSettings(updateRecent: boolean = false) {
+  saveSettings(updateRecent: boolean = false) {
     RacedaySetupLaunchHelper.saveSettings(this, updateRecent);
   }
 
@@ -733,13 +672,9 @@ export class DefaultRacedaySetupComponent implements OnInit {
     RacedaySetupLaunchHelper.startRace(this, isDemo, options);
   }
 
-  getItemRaceId(item: any): string {
-    return getItemRaceId(item);
-  }
+  readonly getItemRaceId = (item: any): string => getItemRaceId(item);
 
-  getItemMaxDrivers(item: any): number {
-    return getItemMaxDrivers(item);
-  }
+  readonly getItemMaxDrivers = (item: any): number => getItemMaxDrivers(item);
 
   getRace(raceId: string): Race | undefined {
     if (!raceId) return undefined;
@@ -752,13 +687,11 @@ export class DefaultRacedaySetupComponent implements OnInit {
     return r ? r.name : raceId;
   }
 
-  getRaceFinishMethod(raceId: string): string {
-    return getRaceFinishMethod(raceId, this.races, this.translationService);
-  }
+  readonly getRaceFinishMethod = (raceId: string): string =>
+    getRaceFinishMethod(raceId, this.races, this.translationService);
 
-  getRaceFinishValue(raceId: string): string {
-    return getRaceFinishValue(raceId, this.races, this.translationService);
-  }
+  readonly getRaceFinishValue = (raceId: string): string =>
+    getRaceFinishValue(raceId, this.races, this.translationService);
 
   getEventDriverLimitWarning(): string | null {
     if (!this.isEventMode || !this.selectedEvent) return null;
@@ -800,17 +733,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   private handleInitializeRaceError(response: any) {
-    const err = RacedaySetupLaunchHelper.parseInitializeRaceError(
-      response,
-      this.selectedRace?.name || "",
-      this.selectedEvent?.name || "",
-      this.translationService,
-    );
-    this.errorTitle = err.errorTitle;
-    this.errorMessage = err.errorMessage;
-    this.errorMessageParams = err.errorMessageParams;
-    this.showErrorModal = true;
-    this.cdr.detectChanges();
+    RacedaySetupLaunchHelper.handleInitializeRaceError(this, response);
   }
 
   selectQuickStartItem(item: any) {
@@ -818,35 +741,22 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   updateQuickStartRaces(recentRaceIds: string[] = []) {
-    this.quickStartRaces = RacedaySetupLaunchHelper.computeQuickStartRaces(
-      recentRaceIds,
-      this.settingsService?.getSettings(),
-      this.races,
-      this.events,
-    ) as Race[];
+    RacedaySetupLaunchHelper.updateQuickStartRaces(this, recentRaceIds);
   }
 
   getStartRaceTooltip(): string {
     return getStartRaceTooltip(
-      this.selectedParticipants.length > 0,
+      this.selectedParticipants.length > 0 || this.canStartWithoutDrivers(),
       this.translationService,
     );
   }
 
-  getRaceCardBackgroundClass(index: number): string {
-    return getRaceCardBackgroundClass(index);
-  }
+  readonly getRaceCardBackgroundClass = (index: number): string =>
+    getRaceCardBackgroundClass(index);
 
-  get filteredRaces(): Race[] {
-    const q = this.raceSearchQuery.trim().toLowerCase();
-    if (!q) return this.races;
-    return this.races.filter((r) => r.name.toLowerCase().includes(q));
-  }
-
-  get filteredEvents(): EventModel[] {
-    const q = this.raceSearchQuery.trim().toLowerCase();
-    if (!q) return this.events;
-    return this.events.filter((e) => e.name.toLowerCase().includes(q));
+  /** A practice can start without drivers: every lane gets a "Lane N" placeholder (#471). */
+  canStartWithoutDrivers(): boolean {
+    return !this.isEventMode && !!this.selectedRace?.practice;
   }
 
   public updateUnselectedParticipants() {
@@ -858,14 +768,10 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   private naturalSortParticipants(a: Participant, b: Participant): number {
-    return naturalSortCompare(a.name || "", b.name || "");
+    return naturalSortParticipants(a, b);
   }
 
   // --- Options Menu Logic ---
-
-  toggleOptionsDropdown(event: Event) {
-    RacedaySetupNavigationHelper.toggleOptionsDropdown(this, event);
-  }
 
   toggleLogDropdown(event: Event) {
     RacedaySetupNavigationHelper.toggleLogDropdown(this, event);
@@ -875,21 +781,26 @@ export class DefaultRacedaySetupComponent implements OnInit {
     RacedaySetupNavigationHelper.toggleClientLogDropdown(this, event);
   }
 
-  configureDemo() {
-    this.showDemoConfigModal = true;
-    this.closeOptionsDropdown();
+  /** Demo Race: starts at once, with the saved demo settings. */
+  startDemo() {
+    this.startRace(true);
+  }
+
+  /** The gear next to Demo Race: opens the demo settings. */
+  openDemoSettings() {
+    this.demoConfigService?.open();
     this.cdr.detectChanges();
   }
 
   onDemoConfigConfirm(config: IDemoConfig) {
-    this.demoConfig = config;
-    this.showDemoConfigModal = false;
+    this._demoConfig = config;
+    this.demoConfigService?.save(config);
     this.saveSettings();
     this.cdr.detectChanges();
   }
 
   onDemoConfigCancel() {
-    this.showDemoConfigModal = false;
+    this.demoConfigService?.close();
     this.cdr.detectChanges();
   }
 
@@ -909,7 +820,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   closeOptionsDropdown() {
-    this.isOptionsDropdownOpen = false;
+    RacedaySetupNavigationHelper.closeOptionsDropdown(this);
   }
 
   onLanguageSelected() {
@@ -924,22 +835,16 @@ export class DefaultRacedaySetupComponent implements OnInit {
     RacedaySetupNavigationHelper.setServerLogLevel(this, level);
   }
 
-  configureCustomUI() {
-    this.closeDropdown();
-    this.closeOptionsDropdown();
-    this.router.navigate(["/ui-editor"]);
-  }
-
   openServerSettings() {
     this.closeOptionsDropdown();
     this.requestServerConfig.emit();
   }
 
-  // --- File Menu Logic ---
-
-  toggleFileDropdown(event: Event) {
-    RacedaySetupNavigationHelper.toggleFileDropdown(this, event);
+  configureCustomUI() {
+    RacedaySetupNavigationHelper.configureCustomUI(this);
   }
+
+  // --- File Menu Logic ---
 
   closeFileDropdown() {
     this.isFileDropdownOpen = false;
@@ -969,9 +874,8 @@ export class DefaultRacedaySetupComponent implements OnInit {
     return window.location;
   }
 
-  exportSettings(): Promise<boolean> {
-    return RacedaySetupMenuHelper.exportSettings(this);
-  }
+  readonly exportSettings = (): Promise<boolean> =>
+    RacedaySetupMenuHelper.exportSettings(this);
 
   triggerImportSettings() {
     RacedaySetupMenuHelper.triggerImportSettings(this);
@@ -986,7 +890,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   openAssetManager() {
-    this.closeFileDropdown();
+    this.closeCustomizeDropdown();
     this.router.navigate(["/asset-manager"]);
   }
 
@@ -1030,6 +934,10 @@ export class DefaultRacedaySetupComponent implements OnInit {
     RacedaySetupNavigationHelper.editSelectedRace(this);
   }
 
+  editSelectedEvent() {
+    RacedaySetupNavigationHelper.editSelectedEvent(this);
+  }
+
   editSelectedSeason() {
     RacedaySetupNavigationHelper.editSelectedSeason(this);
   }
@@ -1055,91 +963,72 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   compareSeasons(s1?: Season, s2?: Season): boolean {
-    if (!s1 && !s2) return true;
-    if (!s1 || !s2) return false;
-    return s1.entity_id === s2.entity_id;
+    return RacedaySetupNavigationHelper.compareSeasons(s1, s2);
   }
 
   openSeasonManager() {
     RacedaySetupNavigationHelper.openSeasonManager(this);
   }
 
-  toggleConfigDropdown(event: Event) {
-    RacedaySetupNavigationHelper.toggleConfigDropdown(this, event);
-  }
-
   closeConfigDropdown() {
     this.isConfigDropdownOpen = false;
   }
 
-  toggleHelpDropdown(event: Event) {
-    RacedaySetupNavigationHelper.toggleHelpDropdown(this, event);
+  closeCustomizeDropdown() {
+    this.isCustomizeDropdownOpen = false;
   }
 
   closeHelpDropdown() {
     RacedaySetupNavigationHelper.closeHelpDropdown(this);
   }
 
-  isAnyMenuDropdownOpen(): boolean {
-    return RacedaySetupNavigationHelper.isAnyMenuDropdownOpen(this);
+  readonly isAnyMenuDropdownOpen = (): boolean =>
+    RacedaySetupNavigationHelper.isAnyMenuDropdownOpen(this);
+
+  toggleMenu(id: SetupMenuId, event: Event) {
+    RacedaySetupNavigationHelper.toggleMenu(this, id, event);
   }
 
-  onMenuItemHover(label: string) {
-    RacedaySetupNavigationHelper.onMenuItemHover(this, label);
+  onMenuItemHover(id: SetupMenuId) {
+    RacedaySetupNavigationHelper.onMenuItemHover(this, id);
   }
 
-  formatEnumDisplay(value: string | undefined): string {
-    return formatEnumDisplay(value, this.translationService);
-  }
+  readonly formatEnumDisplay = (value: string | undefined): string =>
+    formatEnumDisplay(value, this.translationService);
 
-  getHeatRotationTypeDisplay(type: string | undefined): string {
-    return getHeatRotationTypeDisplay(type, this.translationService);
-  }
+  readonly getHeatRotationTypeDisplay = (type: string | undefined): string =>
+    getHeatRotationTypeDisplay(type, this.translationService);
 
-  isPracticeRace(race: any): boolean {
-    return isPracticeRace(race);
-  }
+  readonly isPracticeRace = (race: any): boolean => isPracticeRace(race);
 
-  getHeatRankingDisplay(race: any): string {
-    return getHeatRankingDisplay(race, this.translationService);
-  }
+  readonly getHeatRankingDisplay = (race: any): string =>
+    getHeatRankingDisplay(race, this.translationService);
 
-  getOverallRankingDisplay(race: any): string {
-    return getOverallRankingDisplay(race, this.translationService);
-  }
+  readonly getOverallRankingDisplay = (race: any): string =>
+    getOverallRankingDisplay(race, this.translationService);
 
-  getFinishValueDisplay(race: any): string {
-    return getFinishValueDisplay(race, this.translationService);
-  }
+  readonly getFinishValueDisplay = (race: any): string =>
+    getFinishValueDisplay(race, this.translationService);
 
-  getLayoutDisplayNameKey(layout: any): string {
-    return getLayoutDisplayNameKey(layout, this.translationService);
-  }
+  readonly getLayoutDisplayNameKey = (layout: any): string =>
+    getLayoutDisplayNameKey(layout, this.translationService);
 
-  getLayoutDisplay(race: any): string {
-    return getLayoutDisplay(race, this.customUIs, this.translationService);
-  }
+  readonly getLayoutDisplay = (race: any): string =>
+    getLayoutDisplay(race, this.customUIs, this.translationService);
 
-  getTrackName(race: any): string {
-    return getTrackName(race, this.tracks, this.translationService);
-  }
+  readonly getTrackName = (race: any): string =>
+    getTrackName(race, this.tracks, this.translationService);
 
-  isHandsFree(race?: any): boolean {
-    return isHandsFree(race);
-  }
+  readonly isHandsFree = (race?: any): boolean => isHandsFree(race);
 
-  hasWarmup(race?: any): boolean {
-    return hasWarmup(race);
-  }
+  readonly hasWarmup = (race?: any): boolean => hasWarmup(race);
 
   openHelpCenter() {
-    this.closeHelpDropdown();
-    this.helpLinkService.openHelp("");
+    RacedaySetupNavigationHelper.openHelpCenter(this);
   }
 
   openBugReport() {
-    this.closeHelpDropdown();
-    this.bugReportService?.open("Raceday Setup");
+    RacedaySetupNavigationHelper.openBugReport(this);
   }
 
   onBrandingClick() {
@@ -1153,8 +1042,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   isUpdateBannerVisible = input<boolean>(false);
 
   openAbout() {
-    this.closeHelpDropdown();
-    this.requestAbout.emit();
+    RacedaySetupNavigationHelper.openAbout(this);
   }
 
   requestAbout = output<void>();
@@ -1170,22 +1058,15 @@ export class DefaultRacedaySetupComponent implements OnInit {
   requestCheckForUpdates = output<void>();
 
   openDatabaseManager() {
-    this.closeFileDropdown();
+    this.closeOptionsDropdown();
     this.router.navigate(["/database-manager"]);
   }
 
-  onSearchChange() {
-    RacedaySetupLaunchHelper.onSearchChange(this);
-  }
-
-  getHelpSteps(): GuideStep[] {
-    return getRacedaySetupHelpSteps(this.translationService);
-  }
+  readonly getHelpSteps = (): GuideStep[] =>
+    getRacedaySetupHelpSteps(this.translationService);
 
   openRaceHistory(): void {
-    this.isFileDropdownOpen = false;
-    this.showRaceHistoryDialog = true;
-    this.cdr.markForCheck();
+    RacedaySetupNavigationHelper.openRaceHistory(this);
   }
 
   openEloExplorer(): void {

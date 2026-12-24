@@ -1,10 +1,12 @@
-@if (isOverrideMode()) {
+@if (isOverrideMode() && (overrideDescriptionKey() || !readonly())) {
   <div class="driver-audio-toolbar">
-    <div class="toolbar-info">
-      <span class="info-text">{{
-        "DAC_OVERRIDE_DESCRIPTION" | translate
-      }}</span>
-    </div>
+    @if (overrideDescriptionKey()) {
+      <div class="toolbar-info">
+        <span class="info-text">{{
+          overrideDescriptionKey() | translate
+        }}</span>
+      </div>
+    }
     @if (!readonly()) {
       <div class="toolbar-actions">
         <button
@@ -33,7 +35,7 @@
       </div>
     }
   </div>
-} @else if (!readonly()) {
+} @else if (!readonly() && showSetAllNone()) {
   <div class="driver-audio-actions">
     <button
       [id]="getSetAllNoneId()"
@@ -49,11 +51,13 @@
   </div>
 }
 
-@for (group of groups; track group.groupId) {
+@for (group of visibleGroups(); track group.groupId) {
   <div class="audio-group" [id]="getGroupId(group)">
-    <div class="audio-group-header">
-      <h2>{{ group.titleKey | translate }}</h2>
-    </div>
+    @if (showGroupTitles()) {
+      <div class="audio-group-header">
+        <h2>{{ group.titleKey | translate }}</h2>
+      </div>
+    }
     <div class="audio-grid">
       @for (item of group.items; track item.key) {
         <div class="audio-section" [id]="getElementId(item)">

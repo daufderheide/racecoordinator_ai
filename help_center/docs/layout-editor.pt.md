@@ -8,8 +8,8 @@ O **Editor de Layouts** fornece uma interface de tela cheia dedicada para person
 
 O Editor de Layouts pode ser acessado de vários locais no aplicativo:
 
-- **Barra de Ferramentas de Configuração do Dia de Corrida**: Selecione **Config > Editor de Layouts** (`/layout-editor` ou `/layout-manager`).
-- **Menu de Gerenciamento do Dia de Corrida**: Selecione **Gerenciar > Editor de Layouts** (`/layout-editor`). A navegação durante uma corrida ativa preserva a conexão e o estado da corrida.
+- **Barra de Ferramentas de Configuração do Dia de Corrida**: Selecione **Personalização > Editor de layouts** (`/layout-editor` ou `/layout-manager`).
+- **Menu Personalização do Dia de Corrida**: Selecione **Personalização > Editor de layouts** (`/layout-editor`). A navegação durante uma corrida ativa preserva a conexão e o estado da corrida.
 - **Editor de UI**: Clique em **Abrir Editor de Layouts** na seção de Layouts de UI no Editor de UI (`/ui-editor`).
 
 ### Ciclo de Vida do Modo Somente Leitura e Edição
@@ -20,7 +20,7 @@ O Editor de Layouts pode ser acessado de vários locais no aplicativo:
 - **Descartar Alterações**: Sair ou navegar para outra tela com edições não salvas exibe o modal padrão de confirmação de descarte, prevenindo perda de dados.
 - **Desfazer / Refazer**: Totalmente integrado com os atalhos de teclado padrão (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> e <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
-Todas as janelas secundárias integradas (**Resultados da Manga**, **Resultados da Corrida**, **Resultados da Temporada**, **Resultados de Previsão**, **Classificação ELO** e **Resultados do Piloto**) são esquemas editáveis compostos por widgets elementares (grelhas, gráficos de linhas/barras, seletor de manga, filtros ELO, faixas de estado, rótulos e botões de ação). Configure as entradas do menu Janelas e os respetivos layouts personalizados diretamente no widget **Barra de Menus**.
+Todas as janelas secundárias integradas (**Resultados da Manga**, **Resultados da Corrida**, **Resultados da Temporada**, **Resultados de Previsão**, **Classificação ELO** e **Resultados do Piloto**) são esquemas editáveis compostos por widgets elementares (grelhas, gráficos de linhas/barras, seletor de manga, filtros ELO, faixas de estado, rótulos e botões de ação). Configure as entradas do menu Exibir e os respetivos layouts personalizados diretamente no widget **Barra de Menus**.
 
 ---
 
@@ -118,8 +118,8 @@ O Race Coordinator AI inclui uma coleção abrangente de widgets integrados:
    - **Objetivo**: Exibe metadados dinâmicos da corrida (Nome da Corrida, Bateria Atual, Nome da Pista, Evento e Temporada).
    - **Opções de Configuração**: **Info da Bateria** e **Nome da Corrida** permitem exibir/ocultar (**Mostrar rótulo**) e personalizar (**Texto do rótulo**) o rótulo em **Conteúdo**, além de fonte, tamanho, estilo, alinhamento e cores.
 9. **Widget de Barra de Menus**:
-   - **Objetivo**: Barra de menus superior do dia de corrida para gerenciamento de arquivos, controles do diretor de prova, editores, opções, janelas secundárias e ajuda.
-   - **Opções de Configuração**: Alternar a visibilidade de **Arquivo**, **Diretor de Prova**, **Gerenciar**, **Opções** e **Janelas** em **Conteúdo** (todos ativados por padrão; **Ajuda** é sempre exibida e não pode ser removida), além de tipografia do texto do menu, cores, fundo, borda (incluindo **Brilho da borda**) e opções de layout.
+   - **Objetivo**: Barra de menus superior do dia de corrida: **Início** (voltar à preparação, salvar, exportar, histórico), **Controle da corrida** (controles da bateria, energia da pista, correções), **Exibir** (janelas secundárias), **Personalização** (editores), **Configurações** (idioma) e **Ajuda**. Um selo à direita mostra quem está conectado (Espectador, Diretor de Prova ou Admin); clique nele para entrar ou sair.
+   - **Opções de Configuração**: Alternar a visibilidade de **Início**, **Controle da corrida**, **Exibir**, **Personalização** e **Configurações** em **Conteúdo** (todos ativados por padrão; **Ajuda** é sempre exibida e não pode ser removida), além de tipografia do texto do menu, cores, fundo, borda (incluindo **Brilho da borda**) e opções de layout.
 10. **Próximas Baterias (Próxima Bateria e On Deck)**:
     - **Objetivo**: Informa os pilotos sobre a escalação da próxima bateria e as rotações de pistas.
     - **Opções de Configuração**: **Próxima Bateria** permite exibir/ocultar (**Mostrar título**) e personalizar (**Texto do título**) o cabeçalho em **Conteúdo**, além de brilho do título, sombreamento das linhas, contraste de linhas alternadas e tipografia. Tanto **Próxima Bateria** quanto **On Deck** oferecem **Espaçamento de linhas** configurável em **Layout** (**Auto**, **Compacto** ou **Personalizado** com **Intervalo entre linhas** e **Preenchimento da linha** em pixels).
@@ -141,7 +141,7 @@ O Race Coordinator AI inclui uma coleção abrangente de widgets integrados:
 
 16. **Gráficos, Análises e Widgets Elementares de Janela**:
     - **Gráfico de Linhas (`race-line-graph`)**, **Gráfico de Barras por Volta (`lap-bar-chart`)**, **Histórico ELO (`elo-history-graph`)**, **Recordes da Pista (`track-records`)**, **Detalhes de Pista da Manga (`heat-expanders`)**, **Resultados do Piloto (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Seletor de Manga (`heat-selector`)**, **Barra de Filtros ELO (`elo-filter-bar`)**, **Faixa de Estado (`status-banner`)**, **Detalhes da Temporada (`season-race-breakdown`)**, **Confrontos ELO (`elo-matchups`)**, **Tabela ELO (`elo-table`)** e **Tabela de Previsões (`prediction-table`)** (incluindo recordes globais e por pista).
-    - As grelhas suportam **Nome do Carro (`car.name`)**, **Origem da Manga**, **Ação ao Clicar** (*Abrir Resultados do Piloto*) e **Expandir com o conteúdo (empurrar página)** em grelhas verticais e tabelas de resultados (ativo nas páginas de Resultados, Temporada, Previsões e ELO para manter uma única barra de rolagem); a **Barra de Menus** permite personalizar as opções do menu **Janelas**.
+    - As grelhas suportam **Nome do Carro (`car.name`)**, **Origem da Manga**, **Ação ao Clicar** (*Abrir Resultados do Piloto*) e **Expandir com o conteúdo (empurrar página)** em grelhas verticais e tabelas de resultados (ativo nas páginas de Resultados, Temporada, Previsões e ELO para manter uma única barra de rolagem); a **Barra de Menus** permite editar os **Itens do menu Exibir**.
 
 17. **Widget Indicador de Última Volta (Dados de Bateria & Gerais)**:
     - **Objetivo**: Exibe uma seta direcional verde ou vermelha comparando o tempo da última volta de um piloto com uma métrica configurável (média pessoal, mediana, volta anterior, melhor volta pessoal, tempos do líder da bateria ou geral, recordes de pista/raia ou um tempo alvo personalizado). Disponível em **Dados da Bateria** (`lastLapTimeIndicator`) e **Dados Gerais da Corrida** (`overallLastLapTimeIndicator`), com suporte a cartões independentes, colunas de grade, `lane-view` e inserções (insets).
@@ -172,7 +172,7 @@ Cada layout armazena seu próprio fundo de forma independente. No **Modo de edi�
 
 Por padrão, cada piloto usa os sons configurados no [Editor de pilotos](driver-editor.pt.md). Cada layout possui o botão **Substituições de áudio do piloto** (<span class="material-icons">graphic_eq</span>) na barra de controles para substituir eventos de áudio quando esse layout está ativo (por exemplo, narração por voz na **Estação do Piloto**).
 
-- **Herança padrão**: Todos os espaços desmarcados herdam o perfil de cada piloto.
+- **Herança padrão**: Todos os espaços desmarcados herdam eventuais substituições definidas no [Editor de corridas](race-editor.pt.md#media-driver-audio) ou, caso contrário, o perfil de cada piloto. Quando definidas no layout, elas têm prioridade por espaço sobre as substituições da corrida.
 - **Substituição por espaço**: No modo de edição, ative qualquer espaço para escolher um som predefinido, arquivo de áudio, texto para fala (TTS) ou **Nenhum** (silenciar).
 - **Definir tudo como Nenhum**: No modo de edição, clique em **Definir tudo como Nenhum** para substituir e silenciar todos os slots de áudio do piloto para este layout em uma única etapa. Use **Desfazer** para restaurar as substituições anteriores.
 - **Redefinir tudo**: Limpe todas as substituições para voltar aos perfis dos pilotos.

@@ -500,7 +500,40 @@ public class DatabaseStatisticsService {
         new SqliteRepository<>(context, tableName, DriverTrackStats.class);
 
     String id = driverId + "_" + trackId;
-    return repo.findByEntityId(id);
+    DriverTrackStats direct = repo.findByEntityId(id);
+    if (direct != null && hasUsableTrackPace(direct)) {
+      return direct;
+    }
+
+    DriverTrackStats fallback = direct;
+    for (DriverTrackStats row : repo.findAll()) {
+      if (row != null && driverId.equals(row.getDriverId()) && trackId.equals(row.getTrackId())) {
+        if (hasUsableTrackPace(row)) {
+          return row;
+        }
+        if (fallback == null) {
+          fallback = row;
+        }
+      }
+    }
+    return fallback;
+  }
+
+  public static boolean hasUsableTrackPace(DriverTrackStats stats) {
+    if (stats == null) {
+      return false;
+    }
+    if (stats.getOverallMedianLapTime() > 0) {
+      return true;
+    }
+    if (stats.getLaneStats() != null) {
+      for (DriverTrackStats.LanePaceStats lps : stats.getLaneStats()) {
+        if (lps != null && lps.getMedianLapTime() > 0) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   public void updateDriverTrackStats(
@@ -649,7 +682,7 @@ public class DatabaseStatisticsService {
     }
   }
 
-  private double calculateMedian(List<Double> laps) {
+  public static double calculateMedian(List<Double> laps) {
     if (laps == null || laps.isEmpty()) return 0.0;
     List<Double> sorted = new ArrayList<>(laps);
     java.util.Collections.sort(sorted);

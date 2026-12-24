@@ -962,5 +962,22 @@ describe("RaceTimeService", () => {
       service.handleRaceTimeUpdate({ time: 15.0 });
       expect(service.formattedTime).toBe("15");
     });
+
+    it("should count down timed practice sessions just like a timed race", () => {
+      mockRaceService.getRace.and.returnValue({
+        practice: true,
+        heat_scoring: { finishMethod: FinishMethod.Timed, finishValue: 180 },
+      } as any);
+      service.raceState = RaceState.NOT_STARTED;
+      expect(service.formattedTime).toBe("3:00");
+
+      service.raceState = RaceState.STARTING;
+      service.handleRaceTimeUpdate({ time: 180 });
+      expect(service.formattedTime).toBe("3:00");
+
+      service.raceState = RaceState.RACING;
+      service.handleRaceTimeUpdate({ time: 135 });
+      expect(service.formattedTime).toBe("2:15");
+    });
   });
 });

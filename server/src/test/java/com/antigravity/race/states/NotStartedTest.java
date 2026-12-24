@@ -181,10 +181,11 @@ public class NotStartedTest {
   @Test
   public void testRestartHeat_ResetsAutoStartFired() {
     notStarted.restartHeat(race);
-    verify(race).resetCurrentHeat();
-    verify(race).setAutoStartFired(false);
-    verify(race).setAutoAdvanceFired(false);
-    verify(race).changeState(any(NotStarted.class));
+    org.mockito.InOrder inOrder = org.mockito.Mockito.inOrder(race);
+    inOrder.verify(race).resetCurrentHeat();
+    inOrder.verify(race).setAutoStartFired(false);
+    inOrder.verify(race).setAutoAdvanceFired(false);
+    inOrder.verify(race).changeState(any(NotStarted.class));
   }
 
   @Test

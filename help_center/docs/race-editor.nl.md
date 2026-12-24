@@ -47,6 +47,7 @@ Het menu in de linkerkolom, onder de racenaam, toont de race-instellingen in gro
 - Klik op een onderdeel om het te openen en ernaartoe te scrollen. Het onderdeel dat je bekijkt is gemarkeerd, en het vak **Optie zoeken** doorzoekt alle configuratie-opties in alle onderdelen zodat je direct naar elke overeenkomende instelling kunt springen.
 - **Aan** of **Uit** naast Groepen, Crash and Learn, de brandstofonderdelen en de Technische keuring laat zien of die functie aan staat.
 - Het menu klapt in tot één balk **Onderdelen** met de pijl rechts. De balk noemt nog steeds het onderdeel dat je bekijkt.
+- De knop **«** bovenaan de linkerkolom klapt de hele kolom in tot een smalle strook, zodat de kaarten de volle breedte krijgen; **»** haalt hem terug. Deze keuze wordt onthouden voor elke editor met een onderdelenmenu.
 
 ## Onderdeelkaarten {: #section-cards }
 
@@ -70,7 +71,8 @@ Het uitklapgedeelte Algemene instellingen regelt de presentatie, tijdfilters en 
 - **Automatisch geel bij min. rondetijd**: Standaard uitgeschakeld. Indien ingeschakeld gedraagt een detectie onder de minimale rondetijd zich als een callbutton-druk op dat spoor: naar Racing Yellow (indien ingeschakeld) of naar de gepauzeerde status.
 - **Drifttijd (s)**: Detectievenster voor driftende of glijdende auto's over de finishlijn.
 - **Rondes met drift uitsluiten van records**: Indien ingeschakeld, worden rondes met drift uitgesloten van race-, heat- en coureurrecords.
-- **Gebruiken voor de coureursranglijst**: standaard aan. Zet het uit voor races die de coureursranglijst niet mogen veranderen, zoals kwalificaties of funraces. Met **Practice** gaat het uit, dus oefenraces tellen alleen mee als je het weer aanzet. Pas je het later aan, dan geldt dat ook voor de races die al met deze race gereden zijn. Zie [Coureur ELO-ranglijst](elo-rankings.nl.md) voor meer uitleg over de berekening.
+- **Practice**: Standaard uit. Schakelt trainingsgedrag in: starten zonder vooraf gekozen coureurs (met `Lane N`-aanduidingen), coureurs wisselen en losse banen resetten op racedag, ongeklasseerde heat-/totaalstanden, en **Tijd** op `0` seconden zetten voor een open sessie. Bij inschakelen van **Practice** gaat **Gebruiken voor de coureursranglijst** standaard uit.
+- **Gebruiken voor de coureursranglijst**: standaard aan. Zet het uit voor races die de coureursranglijst niet mogen veranderen, zoals kwalificaties of funraces. Met **Practice** gaat het standaard uit, dus oefenraces tellen alleen mee als je het weer aanzet. Pas je het later aan, dan geldt dat ook voor de races die al met deze race gereden zijn. Zie [Coureur ELO-ranglijst](elo-rankings.nl.md) voor meer uitleg over de berekening.
 - **Gele-vlagregels**: Automatische of handmatige onderbrekingen met stroomonderbreking op de baan.
 - **Aangepaste UI-opties**: Selecteer gespecialiseerde ranglijsten en telemetrie-widgets.
 
@@ -200,7 +202,8 @@ Het uitklapgedeelte Heat-opties regelt geautomatiseerde timing, herhalingscycli 
 - **Automatische starttijd (s)**: Aftelvertraging voordat de volgende heat automatisch van start gaat.
 - **Opwarmtijd voor start (s)**: Opwarmduur voorafgaand aan de automatische startaftelling.
 - **Ronden tellen tijdens opwarmen/afkoelen** (`allow_warmup_lap_counting`): Bepaalt of ronden worden geregistreerd tijdens het opwarmen/afkoelen (standaard ingeschakeld). Indien ingeschakeld werken ronden alleen de heatweergave bij en veranderen ze het algemeen klassement en de racerecords niet. Indien uitgeschakeld worden er tijdens deze periode geen ronden geregistreerd.
-- **Aantal heat-doorgangen**: Bepaalt hoe vaak elke coureur de complete heat-rotatie doorloopt.
+- **Aantal heat-doorgangen**: Bepaalt hoe vaak elke coureur de complete heat-rotatie doorloopt (`1` of meer).
+- **Oneindig aantal keren**: Standaard uit voor gewone races en aan voor de standaard Practice-race. Indien ingeschakeld herhalen de heats zich voor elke raceconfiguratie totdat je de race beëindigt.
 - **Omgekeerde heats**: Draait de volgorde van de heats om zodat coureurs in omgekeerde volgorde rijden.
 - **Auto's blijven in hun baan (IROC)**: standaard uit. Elke auto blijft de hele race in zijn baan en de coureurs rouleren door de banen. Je kiest de auto per baan in de racedag-voorbereiding, en de uitslagen tonen welke coureur met welke auto reed. Alleen nuttig als de [slotcardatabase](car-editor.md) auto's bevat. Zie [Auto's blijven in hun baan](car-editor.md#cars-in-lanes).
 - **Baanselectie coureur**: Bepaalt of het scherm Heats wijzigen (Modify Heats) automatisch opent in de Baankeuze-modus zodat coureurs hun startbanen kunnen kiezen:
@@ -402,7 +405,7 @@ Het uitklapgedeelte Groepen en fases scheidt coureurs in afzonderlijke groepen d
 
 ## Startmethoden {: #start-methods }
 
-Schakel **Racing Yellow** in om met de hoofdtaster, een baanknop, de Track Call-widget of de spatiebalk een rijdende neutralisatie te starten. De wedstrijdklok en rondetelling lopen door. Gebruik de hoofdtaster, de widget of de spatiebalk om terug te keren naar groen. Kies **Pauze** in het wedstrijdleidingsmenu om de baanstroom uit te schakelen. De baanstroom blijft aan tijdens de neutralisatie, de coureurs rijden zelf langzamer.
+Schakel **Racing Yellow** in om met de hoofdtaster, een baanknop, de Track Call-widget of de spatiebalk een rijdende neutralisatie te starten. De wedstrijdklok en rondetelling lopen door. Gebruik de hoofdtaster, de widget of de spatiebalk om terug te keren naar groen. Kies **Heat Pauzeren** in het menu Racebesturing om de baanstroom uit te schakelen. De baanstroom blijft aan tijdens de neutralisatie, de coureurs rijden zelf langzamer.
 
 Bij het beëindigen van de neutralisatie telt RC AI eerst af tot groen. De banner toont de resterende seconden, de gele vlaggen blijven staan en de heat loopt door. Stel de duur in bij **Aftellen tot groen (s)**; met `0` gaat het direct naar groen. Een Track Call tijdens het aftellen houdt de neutralisatie aan.
 
@@ -555,4 +558,14 @@ De sectie **Afbeeldingen** configureert alle visuele race-items (vlaggen, startl
 
 ## Audio {: #media-audio }
 
-De sectie **Audio** configureert systeembrede racegeluiden, TTS-meldingen en audiosets voor deze race. Kies in de bewerkingsmodus **Alles op Geen zetten** om alle race-audio-slots in één keer te dempen. Coureurspecifieke overschrijvingen per venster stelt u in binnen de betreffende lay-out in de [Layout-editor](layout-editor.nl.md#driver-audio).
+De sectie **Audio** configureert systeembrede racegeluiden, TTS-meldingen en audiosets voor deze race. Kies in de bewerkingsmodus **Alles op Geen zetten** om alle race-audio-slots in één keer te dempen.
+
+---
+
+## Coureuraudio-overschrijvingen {: #media-driver-audio }
+
+De sectie **Coureuraudio-overschrijvingen** biedt exact dezelfde coureurspecifieke geluidsoverschrijvingen (ronden, records, koploperwisselingen, straffen, brandstof, drift) als de [Layout-editor](layout-editor.nl.md#driver-audio), op raceniveau:
+
+- **Standaard overerven**: Lege slots erven automatisch het profiel uit de [Coureureditor](driver-editor.nl.md).
+- **Voorrangsregels (`Coureur < Race < Lay-out`)**: Race-overschrijvingen gelden voor de geopende lay-out en nevenvensters, tenzij die lay-out zelf een slot instelt; in dat geval heeft de lay-out per slot voorrang.
+- **Bulkacties**: Kies in de bewerkingsmodus **Alles op Geen zetten** om alle coureur-audio-slots voor de race te dempen, of **Alles resetten** om alle overschrijvingen te wissen.

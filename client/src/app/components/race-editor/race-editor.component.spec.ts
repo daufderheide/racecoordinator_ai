@@ -35,6 +35,7 @@ import {
   MOCK_TRACKS,
 } from "@app/testing/data/tracks_data";
 import { GuideStepTestHelper } from "@app/testing/guide-step-test.helper";
+import { provideMockAuthService } from "@app/testing/mock-auth.service";
 import {
   mockAnalyticsService,
   mockRouter,
@@ -56,6 +57,7 @@ import {
   interpolateFuelCurveClient,
   RaceEditorComponent,
 } from "./race-editor.component";
+import { RaceEditorExportHelper } from "./race-editor-export.helper";
 import { RaceEditorNavHelper } from "./race-editor-nav.helper";
 import { RaceEditorUiHelper } from "./race-editor-ui.helper";
 import { RaceEditorHarness } from "./testing/race-editor.harness";
@@ -105,6 +107,7 @@ describe("RaceEditorComponent", () => {
     TestBed.configureTestingModule({
       imports: [FormsModule, RaceEditorComponent, TranslatePipe],
       providers: [
+        provideMockAuthService(),
         { provide: DataService, useValue: createRaceEditorDataServiceMock() },
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
@@ -169,32 +172,62 @@ describe("RaceEditorComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  it("should map the race format conflict choices to import resolutions", () => {
-    const resolve = spyOn(component, "onResolveConfigConflict");
-    component.onFormatConflictChoice("USE_MINE");
-    component.onFormatConflictChoice("SAVE_COPY");
-    component.onFormatConflictChoice("REPLACE_MINE");
-    expect(resolve.calls.allArgs()).toEqual([
-      ["CANCEL"],
-      ["AUTO_RENAME"],
-      ["OVERWRITE"],
-    ]);
+  it("should render the race editor without an overview page and use Race Name label", () => {
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector("app-entity-overview")).toBeNull();
+    expect(el.querySelector("#overview-back-btn")).toBeNull();
+    expect(el.querySelector(".content-split")).not.toBeNull();
+    const labelEl = el.querySelector("#race-name-section .section-label");
+    expect(labelEl?.textContent?.trim()).toBe("RE_FORMAT_NAME");
+    expect(enJson.RE_FORMAT_NAME).toBe("Race Name");
+    expect(deJson.RE_FORMAT_NAME).toBe("Rennname");
+    expect(esJson.RE_FORMAT_NAME).toBe("Nombre de Carrera");
+    expect(frJson.RE_FORMAT_NAME).toBe("Nom de la Course");
+    expect(itJson.RE_FORMAT_NAME).toBe("Nome Gara");
+    expect(nlJson.RE_FORMAT_NAME).toBe("Racenaam");
+    expect(ptJson.RE_FORMAT_NAME).toBe("Nome da Corrida");
   });
 
-  it("should show the shared race format conflict popup instead of the unstyled one", () => {
-    component.showConfigConflictModal = true;
-    component.configConflictExistingName = "Club Sprint";
-    component.configConflictSuggestedName = "Club Sprint (1)";
+  it("should only allow import in view mode and allow export in both view and edit modes", () => {
+    dataService.getRaces.and.returnValue(of(MOCK_RACES));
     fixture.detectChanges();
-    const el = fixture.nativeElement as HTMLElement;
-    expect(
-      el.querySelector("app-format-conflict-modal .fcm-dialog"),
-    ).toBeTruthy();
-    // only the shared popup is left
-    expect(el.querySelectorAll("#config-conflict-modal-content").length).toBe(
-      1,
-    );
-    expect(el.querySelector(".modal-backdrop")).toBeNull();
+
+    const triggerSpy = spyOn(RaceEditorExportHelper, "triggerImport");
+    const exportSpy = spyOn(RaceEditorExportHelper, "exportRaceConfig");
+    const fileSpy = spyOn(RaceEditorExportHelper, "handleFileSelected");
+
+    component.selectedRace = MOCK_RACES[0];
+    component.isEditMode = false;
+    component.isSaving = false;
+    fixture.detectChanges();
+
+    const importBtn = fixture.nativeElement.querySelector(
+      "#import-btn",
+    ) as HTMLButtonElement;
+    const exportBtn = fixture.nativeElement.querySelector(
+      "#export-btn",
+    ) as HTMLButtonElement;
+    expect(importBtn.disabled).toBeFalse();
+    expect(exportBtn.disabled).toBeFalse();
+
+    component.onImportRaceConfig();
+    expect(triggerSpy).toHaveBeenCalledTimes(1);
+    component.onExportRaceConfig();
+    expect(exportSpy).toHaveBeenCalledTimes(1);
+
+    component.isEditMode = true;
+    fixture.detectChanges();
+    expect(importBtn.disabled).toBeTrue();
+    expect(exportBtn.disabled).toBeFalse();
+
+    component.onImportRaceConfig();
+    component.onConfigFileSelected({} as Event);
+    expect(triggerSpy).toHaveBeenCalledTimes(1);
+    expect(fileSpy).not.toHaveBeenCalled();
+
+    component.onExportRaceConfig();
+    expect(exportSpy).toHaveBeenCalledTimes(2);
   });
 
   it("should render page container without hardcoded transform scaling", () => {
@@ -335,6 +368,7 @@ describe("RaceEditorComponent", () => {
     expect(finishInput.getAttribute("min")).toBe("1");
     expect(finishInput.getAttribute("max")).toBeNull();
 
+    component.editingRace.practice = false;
     component.editingRace.heat_scoring.finish_method = "Timed";
     component.editingRace.heat_scoring.finish_value = 7200;
     fixture.detectChanges();
@@ -342,8 +376,13 @@ describe("RaceEditorComponent", () => {
 
     finishInput = fixture.nativeElement.querySelector("#finish-value-input");
     expect(finishInput).toBeTruthy();
-    expect(finishInput.getAttribute("min")).toBe("0");
+    expect(finishInput.getAttribute("min")).toBe("1");
     expect(finishInput.getAttribute("max")).toBeNull();
+
+    component.editingRace.practice = true;
+    fixture.detectChanges();
+    tick();
+    expect(finishInput.getAttribute("min")).toBe("0");
   }));
 
   it("should load heats when race is loaded", fakeAsync(() => {
@@ -369,6 +408,9 @@ describe("RaceEditorComponent", () => {
       false,
       jasmine.any(Object),
       0,
+      false,
+      false,
+      false,
     );
     expect(component.generatedHeats.length).toBeGreaterThan(0);
   }));
@@ -393,6 +435,9 @@ describe("RaceEditorComponent", () => {
       false,
       jasmine.any(Object),
       0,
+      false,
+      false,
+      false,
     );
 
     component.driverCount = 12;
@@ -411,6 +456,9 @@ describe("RaceEditorComponent", () => {
       false,
       jasmine.any(Object),
       0,
+      false,
+      false,
+      false,
     );
   }));
 
@@ -2068,6 +2116,9 @@ describe("RaceEditorComponent", () => {
         false,
         jasmine.any(Object),
         0,
+        false,
+        false,
+        false,
       );
     }));
   });
@@ -2222,6 +2273,9 @@ describe("RaceEditorComponent", () => {
         jasmine.any(Boolean),
         jasmine.any(Object),
         jasmine.any(Number),
+        false,
+        false,
+        false,
       );
     }));
 
@@ -2249,6 +2303,9 @@ describe("RaceEditorComponent", () => {
         true, // reverseHeats
         jasmine.any(Object),
         jasmine.any(Number),
+        false,
+        false,
+        false,
       );
     }));
 
@@ -2703,21 +2760,21 @@ describe("RaceEditorComponent", () => {
       expect(steps[2].highlightTargetId).toBe("toolbar-container");
       expect(steps[2].highlightSelector).toBe(".toolbar-container");
       expect(steps[3].selector).toBe("#race-config-panel");
-      expect(steps[4].selector).toBe("#race-editor-nav");
-      expect(steps[5].selector).toBe("#general-section");
-      expect(steps[6].selector).toBe("#heats-section");
-      expect(steps[11].selector).toBe("#scoring-section");
-      expect(steps[12].selector).toBe("#points-scoring-section");
-      expect(steps[7].selector).toBe("#group-section");
-      expect(steps[10].selector).toBe("#start-method-section");
-      expect(steps[8].selector).toBe("#team-options-section");
-      expect(steps[9].selector).toBe("#crash-and-learn-section");
-      expect(steps[16].selector).toBe("#media-images-section");
-      expect(steps[17].selector).toBe("#media-audio-section");
+      expect(steps[4].selector).toBe("#general-section");
+      expect(steps[5].selector).toBe("#heats-section");
+      expect(steps[10].selector).toBe("#scoring-section");
+      expect(steps[11].selector).toBe("#points-scoring-section");
+      expect(steps[6].selector).toBe("#group-section");
+      expect(steps[9].selector).toBe("#start-method-section");
+      expect(steps[7].selector).toBe("#team-options-section");
+      expect(steps[8].selector).toBe("#crash-and-learn-section");
+      expect(steps[15].selector).toBe("#media-images-section");
+      expect(steps[16].selector).toBe("#media-audio-section");
+      expect(steps[17].selector).toBe("#media-driver-audio-section");
       expect(steps[18].selector).toBe("#tech-flags-section");
-      expect(steps[14].selector).toBe("#analog-fuel-section");
-      expect(steps[15].selector).toBe("#digital-fuel-outer-section");
-      expect(steps[13].selector).toBe("#season-points-section");
+      expect(steps[13].selector).toBe("#analog-fuel-section");
+      expect(steps[14].selector).toBe("#digital-fuel-outer-section");
+      expect(steps[12].selector).toBe("#season-points-section");
     });
 
     it("should expand corresponding sections when executing onEnter hooks", () => {
@@ -2735,48 +2792,52 @@ describe("RaceEditorComponent", () => {
       component.sectionsExpanded.tech_flags = false;
       component.sectionsExpanded.media_images = false;
       component.sectionsExpanded.media_audio = false;
+      component.sectionsExpanded.media_driver_audio = false;
 
       const steps = component.getHelpSteps();
-      steps[5].onEnter!();
+      steps[4].onEnter!();
       expect(component.sectionsExpanded.general).toBeTrue();
 
-      steps[6].onEnter!();
+      steps[5].onEnter!();
       expect(component.sectionsExpanded.heats).toBeTrue();
 
-      steps[11].onEnter!();
+      steps[10].onEnter!();
       expect(component.sectionsExpanded.scoring).toBeTrue();
 
-      steps[12].onEnter!();
+      steps[11].onEnter!();
       expect(component.sectionsExpanded.points_scoring).toBeTrue();
 
-      steps[7].onEnter!();
+      steps[6].onEnter!();
       expect(component.sectionsExpanded.groups).toBeTrue();
 
-      steps[10].onEnter!();
+      steps[9].onEnter!();
       expect(component.sectionsExpanded.start_method).toBeTrue();
 
-      steps[8].onEnter!();
+      steps[7].onEnter!();
       expect(component.sectionsExpanded.team).toBeTrue();
 
-      steps[9].onEnter!();
+      steps[8].onEnter!();
       expect(component.sectionsExpanded.crash_and_learn).toBeTrue();
 
-      steps[16].onEnter!();
+      steps[15].onEnter!();
       expect(component.sectionsExpanded.media_images).toBeTrue();
 
-      steps[17].onEnter!();
+      steps[16].onEnter!();
       expect(component.sectionsExpanded.media_audio).toBeTrue();
+
+      steps[17].onEnter!();
+      expect(component.sectionsExpanded.media_driver_audio).toBeTrue();
 
       steps[18].onEnter!();
       expect(component.sectionsExpanded.tech_flags).toBeTrue();
 
-      steps[14].onEnter!();
+      steps[13].onEnter!();
       expect(component.sectionsExpanded.fuel_analog).toBeTrue();
 
-      steps[15].onEnter!();
+      steps[14].onEnter!();
       expect(component.sectionsExpanded.fuel_digital).toBeTrue();
 
-      steps[13].onEnter!();
+      steps[12].onEnter!();
       expect(component.sectionsExpanded.season_points).toBeTrue();
     });
 
@@ -2792,12 +2853,13 @@ describe("RaceEditorComponent", () => {
       expect(calledSteps[1].selector).toBe("#editor-object-nav");
       expect(calledSteps[2].selector).toBe("#edit-track-btn");
       expect(calledSteps[3].selector).toBe("#race-config-panel");
-      expect(calledSteps[4].selector).toBe("#race-editor-nav");
-      expect(calledSteps[5].selector).toBe("#general-section");
-      expect(calledSteps[12].selector).toBe("#points-scoring-section");
-      expect(calledSteps[9].selector).toBe("#crash-and-learn-section");
+      expect(calledSteps[4].selector).toBe("#general-section");
+      expect(calledSteps[5].selector).toBe("#heats-section");
+      expect(calledSteps[11].selector).toBe("#points-scoring-section");
+      expect(calledSteps[8].selector).toBe("#crash-and-learn-section");
+      expect(calledSteps[17].selector).toBe("#media-driver-audio-section");
       expect(calledSteps[18].selector).toBe("#tech-flags-section");
-      expect(calledSteps[13].selector).toBe("#season-points-section");
+      expect(calledSteps[12].selector).toBe("#season-points-section");
     });
 
     it("should verify that all guide step DOM targets exist in the component DOM", () => {
@@ -3426,6 +3488,75 @@ describe("RaceEditorComponent", () => {
       expect(Object.keys(summaries).length).toBe(12);
     });
 
+    it("toggles Practice in General Options without overwriting heats or scoring settings", async () => {
+      fixture.detectChanges();
+      const settle = async () => {
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+      };
+      component.isLoading = false;
+      component.isEditMode = true;
+      component.editingRace.heat_rotation_type = "RoundRobin";
+      component.editingRace.heat_times_through = 2;
+      component.editingRace.heat_scoring.finish_method = "Lap";
+      component.editingRace.heat_scoring.finish_value = 15;
+      await settle();
+
+      expect(
+        fixture.nativeElement.querySelector("#practice-format-section"),
+      ).toBeNull();
+      const cb = fixture.nativeElement.querySelector(
+        "#practice-checkbox",
+      ) as HTMLInputElement;
+      expect(cb).toBeTruthy();
+      expect(cb.checked).toBeFalse();
+
+      cb.click();
+      await settle();
+      expect(component.editingRace.practice).toBeTrue();
+      expect(component.editingRace.exclude_from_rankings).toBeTrue();
+      expect(component.editingRace.heat_rotation_type).toBe("RoundRobin");
+      expect(component.editingRace.heat_times_through).toBe(2);
+      expect(component.editingRace.heat_scoring.finish_method).toBe("Lap");
+      expect(component.editingRace.heat_scoring.finish_value).toBe(15);
+
+      cb.click();
+      await settle();
+      expect(component.editingRace.practice).toBeFalse();
+      expect(component.editingRace.exclude_from_rankings).toBeFalse();
+    });
+
+    it("toggles Infinite Times Through for any race and disables Heat Times Through while preserving its value", async () => {
+      fixture.detectChanges();
+      const settle = async () => {
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+      };
+      component.isLoading = false;
+      component.isEditMode = true;
+      component.editingRace.practice = false;
+      component.editingRace.heat_times_through = 3;
+      component.editingRace.infinite_times_through = false;
+      await settle();
+
+      const timesInput = fixture.nativeElement.querySelector(
+        "#heat-times-through-input",
+      ) as HTMLInputElement;
+      const infCheckbox = fixture.nativeElement.querySelector(
+        "#infinite-times-through-checkbox",
+      ) as HTMLInputElement;
+      expect(timesInput.disabled).toBeFalse();
+      expect(infCheckbox.checked).toBeFalse();
+
+      infCheckbox.click();
+      await settle();
+      expect(component.editingRace.infinite_times_through).toBeTrue();
+      expect(component.editingRace.heat_times_through).toBe(3);
+      expect(timesInput.disabled).toBeTrue();
+    });
+
     it("remembers whether the menu is folded", () => {
       spyOn(RaceEditorUiHelper, "saveFolded");
       cards().onNavCollapsedChange(true);
@@ -3442,6 +3573,190 @@ describe("RaceEditorComponent", () => {
       expect(lhs.querySelector("#heat-list-section")).toBeNull();
       expect(rhs).toBeTruthy();
       expect(rhs.querySelector("app-heat-list")).toBeTruthy();
+    });
+
+    it("passes driverCount, group options, and stepUp to the heat preview with lane balance, rest, sit-outs, and group filters", () => {
+      fixture.detectChanges();
+      component.isLoading = false;
+      component.sectionsExpanded.heats = true;
+      component.driverCount = 6;
+      component.editingRace.group_options = {
+        enabled: true,
+        max_groups: 2,
+        names: ["Pro", "Am"],
+      };
+      component.editingRace.step_up = 1;
+      component.generatedHeats = [
+        {
+          heatNumber: 1,
+          group: 0,
+          step: 1,
+          lanes: [
+            {
+              laneNumber: 1,
+              driverNumber: 1,
+              backgroundColor: "#f00",
+              foregroundColor: "#fff",
+            },
+            {
+              laneNumber: 2,
+              driverNumber: 2,
+              backgroundColor: "#0f0",
+              foregroundColor: "#000",
+            },
+          ],
+        },
+        {
+          heatNumber: 2,
+          group: 1,
+          step: 1,
+          lanes: [
+            {
+              laneNumber: 1,
+              driverNumber: 3,
+              backgroundColor: "#f00",
+              foregroundColor: "#fff",
+            },
+            {
+              laneNumber: 2,
+              driverNumber: 4,
+              backgroundColor: "#0f0",
+              foregroundColor: "#000",
+            },
+          ],
+        },
+      ];
+      fixture.detectChanges();
+
+      const previewEl =
+        fixture.nativeElement.querySelector("#heat-preview-wide");
+      expect(
+        previewEl.querySelector("#heat-preview-lane-balance"),
+      ).toBeTruthy();
+      expect(previewEl.querySelector("#heat-preview-rest")).toBeTruthy();
+      expect(previewEl.querySelector("app-heats-filter-bar")).toBeTruthy();
+      expect(previewEl.querySelectorAll(".sits-out-row").length).toBe(2);
+      expect(previewEl.querySelectorAll("app-heats-grid-divider").length).toBe(
+        1,
+      );
+    });
+
+    it("keeps the heat preview driver count controls, group filters, group dividers, and sit-out expanders enabled and interactive in view mode", () => {
+      fixture.detectChanges();
+      component.isLoading = false;
+      component.isEditMode = false;
+      component.sectionsExpanded.heats = true;
+      component.driverCount = 4;
+      component.editingRace.group_options = {
+        enabled: true,
+        max_groups: 2,
+        names: ["Pro", "Am"],
+      };
+      component.generatedHeats = [
+        {
+          heatNumber: 1,
+          group: 0,
+          step: 1,
+          lanes: [
+            {
+              laneNumber: 1,
+              driverNumber: 1,
+              backgroundColor: "#f00",
+              foregroundColor: "#fff",
+            },
+            {
+              laneNumber: 2,
+              driverNumber: 2,
+              backgroundColor: "#0f0",
+              foregroundColor: "#000",
+            },
+          ],
+        },
+        {
+          heatNumber: 2,
+          group: 1,
+          step: 1,
+          lanes: [
+            {
+              laneNumber: 1,
+              driverNumber: 3,
+              backgroundColor: "#f00",
+              foregroundColor: "#fff",
+            },
+            {
+              laneNumber: 2,
+              driverNumber: 4,
+              backgroundColor: "#0f0",
+              foregroundColor: "#000",
+            },
+          ],
+        },
+      ];
+      fixture.detectChanges();
+
+      const timesThroughInput = fixture.nativeElement.querySelector(
+        "#heat-times-through-input",
+      ) as HTMLInputElement;
+      expect(timesThroughInput.matches(":disabled")).toBeTrue();
+
+      const countInput = fixture.nativeElement.querySelector(
+        "#driver-count-section input.driver-count-input",
+      ) as HTMLInputElement;
+      const moreBtn = fixture.nativeElement.querySelectorAll(
+        "#driver-count-section .stepper-btn",
+      )[1] as HTMLButtonElement;
+      expect(countInput.matches(":disabled")).toBeFalse();
+      expect(moreBtn.matches(":disabled")).toBeFalse();
+
+      spyOn(component, "onDriverCountChange");
+      moreBtn.click();
+      expect(component.driverCount).toBe(5);
+      expect(component.onDriverCountChange).toHaveBeenCalled();
+
+      const previewEl =
+        fixture.nativeElement.querySelector("#heat-preview-wide");
+      const groupTab = previewEl.querySelectorAll(
+        "app-heats-filter-bar .group-filter-section .filter-tab",
+      )[1] as HTMLButtonElement;
+      const groupDividersBtn = previewEl.querySelector(
+        ".btn-toggle-group-dividers",
+      ) as HTMLButtonElement;
+      const globalSitOutBtn = previewEl.querySelector(
+        "#toggle-all-sitouts-btn",
+      ) as HTMLButtonElement;
+      const heatSitOutBtn = previewEl.querySelector(
+        ".sits-out-toggle",
+      ) as HTMLButtonElement;
+
+      expect(groupTab.matches(":disabled")).toBeFalse();
+      expect(groupDividersBtn.matches(":disabled")).toBeFalse();
+      expect(globalSitOutBtn.matches(":disabled")).toBeFalse();
+      expect(heatSitOutBtn.matches(":disabled")).toBeFalse();
+
+      // Toggle group dividers in view mode
+      const initialDividers = previewEl.querySelectorAll(
+        "app-heats-grid-divider",
+      ).length;
+      groupDividersBtn.click();
+      fixture.detectChanges();
+      expect(previewEl.querySelectorAll("app-heats-grid-divider").length).toBe(
+        initialDividers === 1 ? 0 : 1,
+      );
+      groupDividersBtn.click();
+      fixture.detectChanges();
+
+      // Toggle sit-out expander in view mode
+      const initialSitOutsOpen = previewEl.querySelectorAll(".sits-out").length;
+      heatSitOutBtn.click();
+      fixture.detectChanges();
+      expect(previewEl.querySelectorAll(".sits-out").length).toBe(
+        initialSitOutsOpen === 0 ? 1 : 0,
+      );
+
+      // Filter by group in view mode
+      groupTab.click();
+      fixture.detectChanges();
+      expect(previewEl.querySelectorAll(".heat-card").length).toBe(1);
     });
   });
 
@@ -3473,6 +3788,7 @@ describe("RaceEditorComponent", () => {
           "season-points-section",
           "media-images-section",
           "media-audio-section",
+          "media-driver-audio-section",
         ].sort(),
       );
       groups.forEach((g) => {
@@ -3563,6 +3879,38 @@ describe("RaceEditorComponent", () => {
       component["nav"].navScrollUntil = 0;
       component.onSectionsScroll(scroll);
       expect(component["activeSectionId"]).toBe("season-points-section");
+    });
+
+    it("highlights a section in the LHS outline when clicking its expander or an inner element", () => {
+      fixture.detectChanges();
+      const heatsHeader = fixture.nativeElement.querySelector(
+        "#heats-section-header",
+      ) as HTMLElement;
+      expect(heatsHeader).toBeTruthy();
+
+      heatsHeader.click();
+      fixture.detectChanges();
+      expect(component["activeSectionId"]).toBe("heats-section");
+      const activeNavBtn = fixture.nativeElement.querySelector(
+        '#race-editor-nav button[data-section="heats-section"]',
+      ) as HTMLElement;
+      expect(activeNavBtn.classList).toContain("active");
+
+      const pointsSwitch = fixture.nativeElement.querySelector(
+        "#points-scoring-section .expander-toggle",
+      ) as HTMLElement | null;
+      const pointsEl =
+        pointsSwitch ??
+        (fixture.nativeElement.querySelector(
+          "#points-scoring-section",
+        ) as HTMLElement);
+      pointsEl.click();
+      fixture.detectChanges();
+      expect(component["activeSectionId"]).toBe("points-scoring-section");
+      const pointsNavBtn = fixture.nativeElement.querySelector(
+        '#race-editor-nav button[data-section="points-scoring-section"]',
+      ) as HTMLElement;
+      expect(pointsNavBtn.classList).toContain("active");
     });
 
     it("should expand section and scroll container on scrollToAndExpandSection", fakeAsync(() => {
@@ -3794,12 +4142,16 @@ describe("RaceEditorComponent", () => {
       component.editingRace.audio_slots = {
         countdown_beep: { type: "preset", url: "beep.wav" },
       };
+      component.editingRace.driver_audio_overrides = {
+        lapAudio: { type: "tts", url: "", text: "{driver.name} lap" },
+      };
 
       component.copyMediaSettings();
       expect(component.hasCopiedMedia).toBeTrue();
 
       component.editingRace.slots = {};
       component.editingRace.audio_slots = {};
+      component.editingRace.driver_audio_overrides = {};
       component.isEditMode = true;
 
       component.pasteMediaSettings();
@@ -3808,7 +4160,80 @@ describe("RaceEditorComponent", () => {
         type: "preset",
         url: "beep.wav",
       });
+      expect(component.editingRace.driver_audio_overrides.lapAudio).toEqual({
+        type: "tts",
+        url: "",
+        text: "{driver.name} lap",
+      });
     });
+
+    it("should update, mute, and reset race driver audio overrides with dirty and undo tracking", fakeAsync(() => {
+      fixture.detectChanges();
+      tick();
+
+      component.editingRace.driver_audio_overrides = {};
+      component.originalRace = JSON.parse(
+        JSON.stringify(component.editingRace),
+      );
+      component.undoManager.initialize(component.editingRace);
+      component.sectionsExpanded.media_driver_audio = true;
+      component.isEditMode = true;
+      fixture.detectChanges();
+
+      const separateHint = fixture.nativeElement.querySelector(
+        "#media-driver-audio-section .driver-audio-overrides-hint",
+      );
+      expect(separateHint).toBeNull();
+
+      const infoText = fixture.nativeElement.querySelector(
+        "#media-driver-audio-section .driver-audio-toolbar .info-text",
+      ) as HTMLElement;
+      expect(infoText?.textContent?.trim()).toBe(
+        "RE_DRIVER_AUDIO_OVERRIDES_HINT",
+      );
+
+      const autoSaveSpy = spyOn(component as any, "autoSaveRace");
+      const undoBefore = component.undoManager.undoStackCount;
+      component.onRaceDriverAudioOverrideChange({
+        key: "lapAudio",
+        config: { type: "tts", url: "", text: "Race lap" },
+      });
+      expect(component.editingRace.driver_audio_overrides["lapAudio"]).toEqual({
+        type: "tts",
+        url: "",
+        text: "Race lap",
+      });
+      expect(component.undoManager.undoStackCount).toBe(undoBefore + 1);
+      expect(autoSaveSpy).toHaveBeenCalledTimes(1);
+      expect(component.isDirtyState()).toBeTrue();
+
+      const setAllNoneBtn = fixture.nativeElement.querySelector(
+        "#race-driver-audio-set-all-audio-none",
+      ) as HTMLButtonElement;
+      expect(setAllNoneBtn).not.toBeNull();
+      setAllNoneBtn.click();
+      fixture.detectChanges();
+
+      expect(
+        Object.keys(component.editingRace.driver_audio_overrides).length,
+      ).toBe(13);
+      expect(
+        component.editingRace.driver_audio_overrides["lapAudio"].type,
+      ).toBe("none");
+
+      const resetBtn = fixture.nativeElement.querySelector(
+        "#race-driver-audio-reset-overrides",
+      ) as HTMLButtonElement;
+      expect(resetBtn).not.toBeNull();
+      resetBtn.click();
+      fixture.detectChanges();
+      expect(component.editingRace.driver_audio_overrides).toEqual({});
+
+      component.undoManager.undo();
+      expect(
+        component.editingRace.driver_audio_overrides["lapAudio"].type,
+      ).toBe("none");
+    }));
 
     it("should mute all race audio slots in one undoable edit via Set All to None", fakeAsync(() => {
       fixture.detectChanges();
@@ -4157,7 +4582,7 @@ describe("RaceEditorComponent", () => {
 
         expect(component.isEditMode).toBeTrue();
         const practiceCb = fixture.nativeElement.querySelector(
-          "input.practice-input",
+          "input#practice-checkbox",
         ) as HTMLInputElement;
         const driftCb = fixture.nativeElement.querySelector(
           "input.adjust-drift-laps-input",
@@ -4419,11 +4844,7 @@ describe("RaceEditorComponent", () => {
 
         // Switches sharing a horizontal row must align both their centers and bottom dotted lines.
         expectHorizontallyAlignedSwitches(
-          [
-            "#practice-input",
-            "#use-for-rankings-input",
-            "#adjust-drift-laps-input",
-          ],
+          ["#use-for-rankings-input", "#adjust-drift-laps-input"],
           "General Options",
         );
         expectHorizontallyAlignedSwitches(

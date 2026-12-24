@@ -295,6 +295,7 @@ describe("RaceEditorNormalizationHelper", () => {
       expect(template.season_scoring.position_points.length).toBe(10);
       expect(template.crash_and_learn_options).toBeDefined();
       expect(template.crash_and_learn_options.enabled).toBeFalse();
+      expect(template.driver_audio_overrides).toEqual({});
     });
   });
 
@@ -321,6 +322,9 @@ describe("RaceEditorNormalizationHelper", () => {
         entity_id: "r1",
         name: "Grand Prix",
         track: { name: "Monaco" },
+        driver_audio_overrides: {
+          lapAudio: { type: "tts", url: "", text: "{driver.name}" },
+        },
         heat_scoring: {
           finish_method: "Lap",
           allowFinish: "None",
@@ -330,6 +334,9 @@ describe("RaceEditorNormalizationHelper", () => {
       expect(payload["@id"]).toBe(1);
       expect(payload.track).toBeUndefined();
       expect(payload.heat_scoring.allow_finish).toBe("None");
+      expect(payload.driver_audio_overrides).toEqual({
+        lapAudio: { type: "tts", url: "", text: "{driver.name}" },
+      });
     });
   });
 });

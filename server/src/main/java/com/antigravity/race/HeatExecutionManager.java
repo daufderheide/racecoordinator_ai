@@ -334,10 +334,19 @@ public class HeatExecutionManager {
     return false;
   }
 
-  private void checkFinishCondition(DriverHeatData driverData, int lane) {
+  public void checkFinishCondition(DriverHeatData driverData, int lane) {
+    checkFinishCondition(driverData, lane, true);
+  }
+
+  public boolean checkAndMarkDriverFinished(DriverHeatData driverData, int lane) {
+    return checkFinishCondition(driverData, lane, false);
+  }
+
+  private boolean checkFinishCondition(
+      DriverHeatData driverData, int lane, boolean allowHeatTransition) {
     HeatScoring scoring = race.getRaceModel().getHeatScoring();
     if (scoring == null) {
-      return;
+      return false;
     }
     AllowFinish allowFinish = scoring.getAllowFinish();
     boolean isTimed = scoring.getFinishMethod() == FinishMethod.Timed;
@@ -348,7 +357,7 @@ public class HeatExecutionManager {
         driverFinished = true;
       }
     } else {
-      if (driverData.getLapCount() >= scoring.getFinishValue()) {
+      if (DriverHeatData.hasReachedLapTarget(driverData, scoring.getFinishValue())) {
         driverFinished = true;
       } else if (scoring.getAllowFinish() == AllowFinish.SingleLap && !finishedLanes.isEmpty()) {
         driverFinished = true;
@@ -360,20 +369,23 @@ public class HeatExecutionManager {
       driverData.setFinished(true);
       driverData.setFlag(race.getState().getLaneFlagType(race, lane));
       logger.info(
-          "Driver {} finished on lane {} ({} laps)",
+          "Driver {} finished on lane {} ({} physical laps, {} scored laps)",
           driverData.getDriver().getDriver().getName(),
           lane,
-          driverData.getLapCount());
+          driverData.getLapCount(),
+          driverData.getScoredLapCount());
 
       if (allowFinish == AllowFinish.SingleLapAutoSegments) {
         capturePartialLapTimes();
       }
 
-      if (allowFinish == AllowFinish.None
-          || allowFinish == AllowFinish.NoneAutoSegments
-          || finishedLanes.size() >= race.getCurrentHeat().getActiveDriverCount()) {
-        // Heat ends
-        if (race.getState() != null
+      boolean heatShouldEnd =
+          allowFinish == AllowFinish.None
+              || allowFinish == AllowFinish.NoneAutoSegments
+              || finishedLanes.size() >= race.getCurrentHeat().getActiveDriverCount();
+      if (heatShouldEnd) {
+        if (allowHeatTransition
+            && race.getState() != null
             && !(race.getState() instanceof HeatOver)
             && !(race.getState() instanceof RaceOver)) {
           if (allowFinish == AllowFinish.NoneAutoSegments) {
@@ -396,6 +408,7 @@ public class HeatExecutionManager {
         }
       }
     }
+    return driverFinished;
   }
 
   public boolean onLap(
@@ -725,6 +738,31 @@ public class HeatExecutionManager {
     }
   }
 
+  /**
+   * Clears active and pending pit-refueling state across all lanes without resetting lap/partial
+   * timing accumulators. Used when leaving active racing or warmup states so stale pit state cannot
+   * survive state transitions such as track calls.
+   */
+  public void clearRefuelingState() {
+    List<DriverHeatData> drivers =
+        (race != null && race.getCurrentHeat() != null) ? race.getCurrentHeat().getDrivers() : null;
+    int laneCount = isRefueling != null ? isRefueling.length : 0;
+    for (int i = 0; i < laneCount; i++) {
+      boolean wasRefueling = isRefueling[i];
+      if (refuelDelayRemaining != null && i < refuelDelayRemaining.length) {
+        refuelDelayRemaining[i] = -1.0;
+      }
+      isRefueling[i] = false;
+      if (drivers != null && i < drivers.size() && drivers.get(i) != null) {
+        drivers.get(i).setRefueling(false);
+        drivers.get(i).setCanRefuel(false);
+      }
+      if (wasRefueling && race != null) {
+        race.setRefueling(i, false);
+      }
+    }
+  }
+
   public void resetAllLanes() {
     if (timeSinceLastLap != null) {
       for (int i = 0; i < timeSinceLastLap.length; i++) {
@@ -1028,7 +1066,7 @@ public class HeatExecutionManager {
     }
 
     if (!laneIndices.isEmpty()) {
-      logger.info(
+      logger.debug(
           "Updated heat standings for protocols - Leader Lane: {}, Standings: {}",
           laneIndices.get(0),
           laneIndices);
@@ -1454,15 +1492,15 @@ public class HeatExecutionManager {
               ? dhd.getDriver().getDriver().getName()
               : "Lane " + (i + 1);
 
-      if (isLapBased && dhd.getLapCount() >= limit) {
+      if (isLapBased && DriverHeatData.hasReachedLapTarget(dhd, limit)) {
         dhd.setAutoCalculatedLaps(0.0);
         logger.info(
-            "AutoSegments (NoneAutoSegments) Heat {} Lane {} ({}): reached lap limit {} (laps={}), autoCalculatedLaps=0.0",
+            "AutoSegments (NoneAutoSegments) Heat {} Lane {} ({}): reached lap limit {} (scoredLaps={}), autoCalculatedLaps=0.0",
             heatNum,
             i,
             driverName,
             limit,
-            dhd.getLapCount());
+            dhd.getScoredLapCount());
       } else {
         double median = dhd.getMedianLapTime();
         if (median <= 0) {

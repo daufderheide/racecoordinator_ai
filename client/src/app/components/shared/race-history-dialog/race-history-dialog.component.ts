@@ -75,7 +75,7 @@ export class RaceHistoryDialogComponent implements OnInit, OnChanges {
   private authService = inject(AuthService);
   private translationService = inject(TranslationService);
   private logger = inject(LoggerService);
-  private router = inject(Router);
+  protected router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
 
@@ -279,7 +279,9 @@ export class RaceHistoryDialogComponent implements OnInit, OnChanges {
       });
     }
 
+    // Real races first, demo races after them; each newest first.
     return Array.from(groupsMap.values()).sort((a, b) => {
+      if (a.isDemo !== b.isDemo) return a.isDemo ? 1 : -1;
       const timeA = a.latestDate ?? 0;
       const timeB = b.latestDate ?? 0;
       return timeB - timeA;

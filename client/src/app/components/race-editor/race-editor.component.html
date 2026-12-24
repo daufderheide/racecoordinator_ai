@@ -15,17 +15,20 @@
     [items]="raceSelectItems"
     [selectedId]="selectedRaceId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
+    [showEdit]="!isEmpty"
+    [showItemNav]="!isEmpty"
+    [showUndo]="!isEmpty"
+    [showRedo]="!isEmpty"
+    [showCopy]="!isEmpty"
+    [showDelete]="!isEmpty"
     [disabledEdit]="selectedRace?.compatibility?.is_read_only"
-    [showExpandCollapse]="true"
+    [showExpandCollapse]="!isEmpty"
     [allExpanded]="areAllSectionsExpanded()"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
     [showExport]="true"
     [showImport]="true"
     [disabledExport]="!selectedRace || isSaving"
-    [disabledImport]="isSaving"
+    [disabledImport]="isEditMode || isSaving"
     [importTitleKey]="'RE_BTN_IMPORT_CONFIG'"
     [exportTitleKey]="'RE_BTN_EXPORT_CONFIG'"
     [disabledCopy]="
@@ -64,14 +67,25 @@
     </div>
   </app-editor-title>
 
-  @if (!isLoading) {
+  @if (isEmpty) {
+    <app-editor-empty
+      icon="sports_score"
+      textKey="EDITOR_EMPTY_RACE"
+      createKey="EDITOR_EMPTY_RACE_NEW"
+      (create)="startNewRace()"
+    ></app-editor-empty>
+  } @else if (!isLoading) {
     <div class="content-split">
       <!-- Editor Panel (Left) -->
       <div
         class="editor-panel"
         id="race-config-panel"
         [class.read-only]="!isEditMode"
+        [class.panel-collapsed]="sidePanelCollapsed"
       >
+        <app-editor-panel-toggle
+          [(collapsed)]="sidePanelCollapsed"
+        ></app-editor-panel-toggle>
         @if (selectedRace?.compatibility?.is_read_only) {
           <div
             class="compatibility-banner read-only-banner"
@@ -118,7 +132,9 @@
           class="editor-section fixed-header"
           [class.invalid]="isNameInvalid"
         >
-          <label class="section-label">{{ "RM_LABEL_NAME" | translate }}</label>
+          <label class="section-label">{{
+            "RE_FORMAT_NAME" | translate
+          }}</label>
           <input
             id="race-name-input"
             type="text"
@@ -160,13 +176,18 @@
       <!-- Config Panel (Right) -->
       <div class="rhs-wrapper">
         <div class="preview-panel" [class.read-only]="!isEditMode">
-          <div class="sections-wrapper" (scroll)="onSectionsScroll($event)">
+          <div
+            class="sections-wrapper"
+            (scroll)="onSectionsScroll($event)"
+            [appEditorSectionClick]="nav"
+          >
             <div class="group-band" id="group-band-race">
               <h2>{{ "RE_NAV_GROUP_RACE" | translate }}</h2>
               <p>{{ "RE_NAV_GROUP_RACE_BLURB" | translate }}</p>
             </div>
             <!-- General Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="general-section"
               variant="card"
               icon="tune"
@@ -296,27 +317,7 @@
                   <h2 class="config-header">
                     {{ "RE_GRP_OPTIONS" | translate }}
                   </h2>
-                  <div class="card-fields cols-3 switches">
-                    <div class="config-section checkbox-section">
-                      <label
-                        id="practice-input"
-                        class="checkbox-container"
-                        [class.disabled]="!isEditMode"
-                      >
-                        <input
-                          type="checkbox"
-                          [ngModel]="editingRace.practice"
-                          (ngModelChange)="onPracticeChange($event)"
-                          class="practice-input"
-                          data-testid="practice-input"
-                          [disabled]="!isEditMode"
-                        />
-                        <span class="checkmark"></span>
-                        <span class="checkbox-label">
-                          {{ "RE_PRACTICE" | translate }}
-                        </span>
-                      </label>
-                    </div>
+                  <div class="card-fields cols-2 switches">
                     <div class="config-section checkbox-section">
                       <label
                         id="use-for-rankings-input"
@@ -367,6 +368,30 @@
                         }}</span>
                       </label>
                     </div>
+                    <div class="config-section checkbox-section full">
+                      <label
+                        id="practice-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                      >
+                        <input
+                          id="practice-checkbox"
+                          type="checkbox"
+                          [ngModel]="editingRace.practice"
+                          (ngModelChange)="onPracticeChange($event)"
+                          class="practice-input"
+                          data-testid="practice-input"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_PRACTICE" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_PRACTICE" | translate
+                        }}</span>
+                      </label>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -374,6 +399,7 @@
 
             <!-- Heats Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="heats-section"
               variant="card"
               icon="repeat"
@@ -512,12 +538,39 @@
                         class="heat-times-through-input"
                         data-testid="heat-times-through-input"
                         type="number"
+                        [disabled]="
+                          !isEditMode || editingRace.infinite_times_through
+                        "
                         [(ngModel)]="editingRace.heat_times_through"
                         (ngModelChange)="captureState()"
                         min="1"
                         max="100"
                         step="1"
                       />
+                    </div>
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="infinite-times-through-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                      >
+                        <input
+                          id="infinite-times-through-checkbox"
+                          type="checkbox"
+                          [(ngModel)]="editingRace.infinite_times_through"
+                          (ngModelChange)="onInfiniteTimesThroughChange()"
+                          class="infinite-times-through-input"
+                          data-testid="infinite-times-through-input"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_INFINITE_TIMES_THROUGH" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_INFINITE_TIMES_THROUGH" | translate
+                        }}</span>
+                      </label>
                     </div>
                     <div class="config-section checkbox-section">
                       <label
@@ -555,6 +608,7 @@
                         class="auto-start-time-input"
                         data-testid="auto-start-time-input"
                         type="number"
+                        [disabled]="!isEditMode"
                         [(ngModel)]="editingRace.auto_start_time"
                         (ngModelChange)="captureState()"
                         min="0"
@@ -570,6 +624,7 @@
                         class="auto-start-warmup-time-input"
                         data-testid="auto-start-warmup-time-input"
                         type="number"
+                        [disabled]="!isEditMode"
                         [(ngModel)]="editingRace.auto_start_warmup_time"
                         (ngModelChange)="captureState()"
                         min="0"
@@ -584,6 +639,7 @@
                         class="auto-advance-time-input"
                         data-testid="auto-advance-time-input"
                         type="number"
+                        [disabled]="!isEditMode"
                         [(ngModel)]="editingRace.auto_advance_time"
                         (ngModelChange)="captureState()"
                         min="0"
@@ -599,6 +655,7 @@
                         class="auto-advance-warmup-time-input"
                         data-testid="auto-advance-warmup-time-input"
                         type="number"
+                        [disabled]="!isEditMode"
                         [(ngModel)]="editingRace.auto_advance_warmup_time"
                         (ngModelChange)="captureState()"
                         min="0"
@@ -688,75 +745,77 @@
                     </div>
                   </div>
                 </div>
-                <div class="card-group wide" id="heat-preview-wide">
-                  <h2 class="config-header">
-                    {{ "RE_HEAT_PREVIEW" | translate }}
-                  </h2>
-                  <div
-                    class="heat-preview-drivers wide"
-                    id="driver-count-section"
-                  >
-                    <label>{{ "RE_LABEL_DRIVER_COUNT" | translate }}</label>
-                    <div class="driver-stepper">
-                      <button
-                        type="button"
-                        class="stepper-btn expander-toggle"
-                        [attr.aria-label]="'RE_DRIVER_COUNT_LESS' | translate"
-                        [disabled]="driverCount <= 1"
-                        (click)="cards.stepDriverCount(-1)"
+              </div>
+              <div class="card-group wide" id="heat-preview-wide" card-unlocked>
+                <h2 class="config-header">
+                  {{ "RE_HEAT_PREVIEW" | translate }}
+                </h2>
+                <div
+                  class="heat-preview-drivers wide"
+                  id="driver-count-section"
+                >
+                  <label>{{ "RE_LABEL_DRIVER_COUNT" | translate }}</label>
+                  <div class="driver-stepper">
+                    <button
+                      type="button"
+                      class="stepper-btn expander-toggle"
+                      [attr.aria-label]="'RE_DRIVER_COUNT_LESS' | translate"
+                      [disabled]="driverCount <= 1"
+                      (click)="cards.stepDriverCount(-1)"
+                    >
+                      <span class="material-icons" aria-hidden="true"
+                        >remove</span
                       >
-                        <span class="material-icons" aria-hidden="true"
-                          >remove</span
-                        >
-                      </button>
-                      <input
-                        type="number"
-                        class="driver-count-input"
-                        [(ngModel)]="driverCount"
-                        (ngModelChange)="onDriverCountChange()"
-                        min="1"
-                        max="100"
-                        [title]="'RE_TOOLTIP_DRIVER_COUNT' | translate"
-                        autocomplete="off"
-                        data-lpignore="true"
-                        data-form-type="other"
-                      />
-                      <button
-                        type="button"
-                        class="stepper-btn expander-toggle"
-                        [attr.aria-label]="'RE_DRIVER_COUNT_MORE' | translate"
-                        [disabled]="driverCount >= 100"
-                        (click)="cards.stepDriverCount(1)"
-                      >
-                        <span class="material-icons" aria-hidden="true"
-                          >add</span
-                        >
-                      </button>
-                    </div>
-                    <span class="switch-hint">{{
-                      "RE_HEAT_PREVIEW_HINT" | translate
-                    }}</span>
+                    </button>
+                    <input
+                      type="number"
+                      class="driver-count-input"
+                      [(ngModel)]="driverCount"
+                      (ngModelChange)="onDriverCountChange()"
+                      min="1"
+                      max="100"
+                      [title]="'RE_TOOLTIP_DRIVER_COUNT' | translate"
+                      autocomplete="off"
+                      data-lpignore="true"
+                      data-form-type="other"
+                    />
+                    <button
+                      type="button"
+                      class="stepper-btn expander-toggle"
+                      [attr.aria-label]="'RE_DRIVER_COUNT_MORE' | translate"
+                      [disabled]="driverCount >= 100"
+                      (click)="cards.stepDriverCount(1)"
+                    >
+                      <span class="material-icons" aria-hidden="true">add</span>
+                    </button>
                   </div>
-                  <app-heat-list
-                    layout="table"
-                    class="wide"
-                    [heats]="generatedHeats"
-                    [showHeader]="false"
-                    [showGroups]="editingRace.group_options.enabled"
-                    [groupNames]="editingRace.group_options.names || []"
-                    [canDragLanes]="
-                      isEditMode &&
-                      (editingRace?.heat_rotation_type === 'SingleHeatSolo' ||
-                        editingRace?.heat_rotation_type === 'SingleHeat')
-                    "
-                    (laneSelected)="onLaneSelected($event)"
-                  ></app-heat-list>
+                  <span class="switch-hint">{{
+                    "RE_HEAT_PREVIEW_HINT" | translate
+                  }}</span>
                 </div>
+                <app-heat-list
+                  layout="table"
+                  class="wide"
+                  [heats]="generatedHeats"
+                  [driverCount]="driverCount"
+                  [showHeader]="false"
+                  [showGroups]="!!editingRace?.group_options?.enabled"
+                  [maxGroups]="editingRace?.group_options?.max_groups || 1"
+                  [groupNames]="editingRace?.group_options?.names || []"
+                  [stepUp]="editingRace?.step_up || 0"
+                  [canDragLanes]="
+                    isEditMode &&
+                    (editingRace?.heat_rotation_type === 'SingleHeatSolo' ||
+                      editingRace?.heat_rotation_type === 'SingleHeat')
+                  "
+                  (laneSelected)="onLaneSelected($event)"
+                ></app-heat-list>
               </div>
             </app-editor-section>
 
             <!-- Group Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="group-section"
               variant="card"
               icon="workspaces"
@@ -1013,6 +1072,7 @@
 
             <!-- Team Options Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="team-options-section"
               variant="card"
               icon="groups"
@@ -1148,6 +1208,7 @@
 
             <!-- Crash and Learn Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="crash-and-learn-section"
               variant="card"
               icon="car_crash"
@@ -1438,6 +1499,7 @@
             </div>
             <!-- Start Method Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="start-method-section"
               variant="card"
               icon="flag"
@@ -1715,6 +1777,7 @@
 
             <!-- Scoring Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="scoring-section"
               variant="card"
               icon="leaderboard"
@@ -1791,7 +1854,9 @@
                         data-testid="finish-method-select"
                         [disabled]="!isEditMode"
                         [(ngModel)]="editingRace.heat_scoring.finish_method"
-                        (ngModelChange)="captureState()"
+                        (ngModelChange)="
+                          captureState(); editingRace.practice && loadHeats()
+                        "
                       >
                         <app-custom-option value="Lap">
                           {{ "RE_FINISH_METHOD_LAP" | translate }}
@@ -1823,10 +1888,22 @@
                           class="finish-value-input"
                           data-testid="finish-value-input"
                           type="number"
+                          [disabled]="!isEditMode"
                           [(ngModel)]="editingRace.heat_scoring.finish_value"
-                          (ngModelChange)="captureState()"
-                          min="0"
+                          (ngModelChange)="
+                            captureState(); editingRace.practice && loadHeats()
+                          "
+                          [min]="editingRace.practice ? 0 : 1"
                         />
+                        @if (editingRace.practice) {
+                          <span
+                            class="field-hint"
+                            data-testid="timed-open-practice-hint"
+                            >{{
+                              "RE_HINT_TIMED_OPEN_PRACTICE" | translate
+                            }}</span
+                          >
+                        }
                       </div>
                     }
                   </div>
@@ -1958,6 +2035,7 @@
             </div>
             <!-- Points Scoring Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="points-scoring-section"
               variant="card"
               icon="emoji_events"
@@ -2274,6 +2352,7 @@
 
             <!-- Season Points Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="season-points-section"
               variant="card"
               icon="military_tech"
@@ -2599,6 +2678,7 @@
             </div>
             <!-- Analog Fuel Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="analog-fuel-section"
               variant="card"
               icon="local_gas_station"
@@ -3422,6 +3502,7 @@
 
             <!-- Digital Fuel Section -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="digital-fuel-outer-section"
               variant="card"
               icon="ev_station"
@@ -4186,6 +4267,7 @@
 
             <!-- Images (Flags, Start Lamps, Fuel Gauge) -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="media-images-section"
               variant="card"
               icon="image"
@@ -4271,6 +4353,7 @@
 
             <!-- Audio (Countdown, System Sounds, Calls) -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="media-audio-section"
               variant="card"
               icon="volume_up"
@@ -4321,12 +4404,38 @@
                 }
               </div>
             </app-editor-section>
+            <!-- Driver Audio Overrides -->
+            <app-editor-section
+              [locked]="!isEditMode"
+              sectionId="media-driver-audio-section"
+              variant="card"
+              icon="record_voice_over"
+              titleKey="RE_DRIVER_AUDIO_OVERRIDES_HEADER"
+              headingLevel="h1"
+              [(expanded)]="sectionsExpanded.media_driver_audio"
+              (toggle)="toggleSection('media_driver_audio', $event)"
+            >
+              <app-driver-audio-overrides
+                overrideDescriptionKey="RE_DRIVER_AUDIO_OVERRIDES_HINT"
+                idPrefix="race-driver-audio"
+                [readonly]="!isEditMode"
+                [overrides]="editingRace.driver_audio_overrides || {}"
+                [assets]="soundAssets"
+                [ttsContext]="previewTTSContext"
+                (overrideChange)="onRaceDriverAudioOverrideChange($event)"
+                (resetAllOverrides)="onResetRaceDriverAudioOverrides()"
+                (setAllOverridesToNone)="
+                  onSetAllRaceDriverAudioOverridesToNone($event)
+                "
+              ></app-driver-audio-overrides>
+            </app-editor-section>
             <div class="group-band" id="group-band-extras">
               <h2>{{ "RE_NAV_GROUP_EXTRAS" | translate }}</h2>
               <p>{{ "RE_NAV_GROUP_EXTRAS_BLURB" | translate }}</p>
             </div>
             <!-- Tech-inspection flags on the results (#1262) -->
             <app-editor-section
+              [locked]="!isEditMode"
               sectionId="tech-flags-section"
               variant="card"
               icon="policy"
@@ -4455,8 +4564,10 @@
                         <app-custom-select
                           id="tech-flags-best-lap-level-select"
                           data-testid="tech-flags-best-lap-level-select"
-                          [ngModel]="techFlagsBestLapLevel"
-                          (ngModelChange)="setTechFlagsBestLapLevel($event)"
+                          [ngModel]="cards.techFlagsBestLapLevel"
+                          (ngModelChange)="
+                            cards.setTechFlagsBestLapLevel($event)
+                          "
                           [disabled]="
                             !isEditMode ||
                             !editingRace.tech_flag_options.best_lap_enabled
@@ -4500,8 +4611,8 @@
                           [disabled]="
                             !isEditMode ||
                             !editingRace.tech_flag_options.best_lap_enabled ||
-                            (techFlagsBestLapLevel !== 'percent' &&
-                              techFlagsBestLapLevel !== 'seconds')
+                            (cards.techFlagsBestLapLevel !== 'percent' &&
+                              cards.techFlagsBestLapLevel !== 'seconds')
                           "
                         />
                       </div>
@@ -4761,12 +4872,4 @@
     (change)="onConfigFileSelected($event)"
     style="display: none"
   />
-
-  <!-- Import Conflict Modal -->
-  <app-format-conflict-modal
-    [visible]="showConfigConflictModal"
-    [existingName]="configConflictExistingName"
-    [suggestedName]="configConflictSuggestedName"
-    (choose)="onFormatConflictChoice($event)"
-  ></app-format-conflict-modal>
 </div>

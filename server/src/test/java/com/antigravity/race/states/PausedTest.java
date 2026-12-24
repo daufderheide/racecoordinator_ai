@@ -276,4 +276,38 @@ public class PausedTest {
 
     verify(race).recalculateOverallStandings();
   }
+
+  @Test
+  public void testOnCarData_ForwardsPitDetectionAndBroadcasts() {
+    HeatExecutionManager heatMgr = mock(HeatExecutionManager.class);
+    when(race.getHeatExecutionManager()).thenReturn(heatMgr);
+
+    Heat heat = mock(Heat.class);
+    DriverHeatData dhd =
+        new DriverHeatData(new RaceParticipant(new Driver("d1", "Driver 1", "id1", "1"), "id1"));
+    when(heat.getDrivers()).thenReturn(Collections.singletonList(dhd));
+    when(race.getCurrentHeat()).thenReturn(heat);
+
+    paused.enter(race);
+    org.mockito.Mockito.clearInvocations(race);
+
+    com.antigravity.protocols.CarData outPits =
+        new com.antigravity.protocols.CarData(
+            0,
+            0.0,
+            0.0,
+            0.0,
+            false,
+            com.antigravity.protocols.CarLocation.Main,
+            com.antigravity.protocols.CarLocation.PitRow,
+            -1);
+    paused.onCarData(outPits);
+
+    verify(heatMgr).handlePitDetection(outPits);
+    org.mockito.ArgumentCaptor<com.antigravity.proto.RaceData> captor =
+        org.mockito.ArgumentCaptor.forClass(com.antigravity.proto.RaceData.class);
+    verify(race).broadcast(captor.capture());
+    org.junit.Assert.assertTrue(captor.getValue().hasCarData());
+    org.junit.Assert.assertFalse(captor.getValue().getCarData().getCanRefuel());
+  }
 }

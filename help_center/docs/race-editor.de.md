@@ -47,6 +47,7 @@ Das Menü in der linken Spalte, unter dem Rennnamen, zeigt die Renneinstellungen
 - Klicke auf einen Bereich, um ihn zu öffnen und dorthin zu scrollen. Der Bereich, den du gerade siehst, ist hervorgehoben, und das Feld **Option suchen** durchsucht alle Konfigurationsoptionen in allen Bereichen, sodass du direkt zu jeder passenden Einstellung springen kannst.
 - **An** oder **Aus** neben Gruppen, Crash and Learn, den Kraftstoffbereichen und der technischen Abnahme zeigt, ob diese Funktion eingeschaltet ist.
 - Das Menü lässt sich zu einer einzigen Leiste **Bereiche** einklappen, mit dem Pfeil rechts. Die Leiste nennt weiterhin den Bereich, den du gerade siehst.
+- Die Schaltfläche **«** oben in der linken Spalte klappt die ganze Spalte zu einer schmalen Leiste ein, sodass die Karten die volle Breite bekommen; **»** holt sie zurück. Die Wahl wird für jeden Editor mit Bereichsmenü gespeichert.
 
 ## Bereichskarten {: #section-cards }
 
@@ -70,7 +71,8 @@ Der Bereich Allgemeine Einstellungen steuert Präsentation, Zeitfilter und das R
 - **Auto-Gelb bei Mindestrundenzeit**: Standardmäßig deaktiviert. Wenn aktiviert, wirkt eine Durchfahrt unter der Mindestrundenzeit wie ein Callbutton auf dieser Spur – der Lauf wechselt in Racing Yellow (falls aktiviert) oder wird pausiert.
 - **Driftzeit (s)**: Sensor-Erfassungsfenster zur Bewältigung von schleudernden Fahrzeugen auf der Ziellinie.
 - **Runden mit Drift von Rekorden ausschließen**: Wenn aktiviert, werden Runden mit Drift nicht für Renn-, Lauf- oder Fahrerrekorde gewertet.
-- **Für die Fahrerrangliste verwenden**: Standardmäßig an. Schalten Sie es für Rennen aus, die die Fahrerrangliste nicht ändern sollen, etwa Qualifying- oder Spaßrennen. Mit **Practice** wird es ausgeschaltet; Trainingsrennen zählen also nur, wenn Sie es wieder einschalten. Eine spätere Änderung gilt auch für die bereits gefahrenen Rennen mit diesem Rennen. Siehe [Fahrer-ELO-Rangliste](elo-rankings.de.md) für Details zur Berechnung.
+- **Practice**: Standardmäßig aus. Aktiviert das Trainingsverhalten: Start ohne vorab gewählte Fahrer (mit `Lane N`-Platzhaltern), Fahrerwechsel und Zurücksetzen einzelner Spuren am Renntag, ungewertete Lauf-/Gesamtranglisten sowie `0` Sekunden bei **Zeitrennen** für unbegrenztes freies Fahren. Beim Einschalten wird **Für die Fahrerrangliste verwenden** standardmäßig deaktiviert.
+- **Für die Fahrerrangliste verwenden**: Standardmäßig an. Schalten Sie es für Rennen aus, die die Fahrerrangliste nicht ändern sollen, etwa Qualifying- oder Spaßrennen. Beim Einschalten von **Practice** wird es standardmäßig ausgeschaltet; Trainingsrennen zählen also nur, wenn Sie es wieder einschalten. Eine spätere Änderung gilt auch für die bereits gefahrenen Rennen mit diesem Rennen. Siehe [Fahrer-ELO-Rangliste](elo-rankings.de.md) für Details zur Berechnung.
 - **Gelbe-Flagge-Regeln**: Automatische oder manuelle Rennpausen bei Gelbphase mit Bahnstromabschaltung.
 - **Benutzerdefinierte UI-Optionen**: Auswahl spezialisierter Bestenlisten und Telemetrie-Widgets.
 
@@ -200,7 +202,8 @@ Der Bereich Lauf-Optionen konfiguriert automatisierte Zeitsteuerungen, Durchläu
 - **Automatische Startzeit (s)**: Automatischer Verzögerungscountdown vor dem Start des nächsten Laufs.
 - **Aufwärmzeit für Start (s)**: Vorlaufzeit vor Beginn des automatischen Start-Countdowns.
 - **Runden beim Aufwärmen/Abkühlen zählen** (`allow_warmup_lap_counting`): Steuert, ob Runden während des Aufwärmens/Abkühlens gezählt werden (standardmäßig aktiviert). Wenn aktiviert, wird nur die Laufanzeige aktualisiert; Gesamtwertung und Rennrekorde bleiben unverändert. Wenn deaktiviert, werden in diesem Zeitraum keine Runden erfasst.
-- **Laufdurchläufe**: Bestimmt, wie oft jeder Fahrer die gesamte Laufrotation durchläuft.
+- **Laufdurchläufe**: Bestimmt, wie oft jeder Fahrer die gesamte Laufrotation durchläuft (`1` oder mehr).
+- **Unendliche Durchgänge**: Standardmäßig aus für normale Rennen und an für das werkseitige Practice-Rennen. Wenn aktiviert, wiederholen sich die Läufe bei jeder Rennkonfiguration Durchgang für Durchgang, bis Sie das Rennen beenden.
 - **Umgekehrte Läufe**: Dreht die geplante Laufreihenfolge um, sodass Läufe rückwärts ausgetragen werden.
 - **Autos bleiben auf ihrer Spur (IROC)**: Standardmäßig aus. Jedes Auto bleibt das ganze Rennen auf seiner Spur, die Fahrer wechseln durch die Spuren. Das Auto je Spur wählen Sie in der Renntag-Einrichtung, und die Ergebnisse zeigen, welcher Fahrer welches Auto gefahren ist. Nur sinnvoll, wenn die [Slotcar-Datenbank](car-editor.md) Autos enthält. Siehe [Autos bleiben auf ihrer Spur](car-editor.md#cars-in-lanes).
 - **Fahrer-Spurauswahl**: Steuert, ob sich das Fenster zum Bearbeiten der Läufe (Modify Heats) automatisch im Spurauswahl-Modus öffnet, damit Fahrer ihre Spuren wählen können:
@@ -402,7 +405,7 @@ Der Bereich Gruppen & Stufen teilt Fahrer in getrennte Gruppen ein, die auf der 
 
 ## Startmethoden {: #start-methods }
 
-Aktivieren Sie **Racing Yellow**, um mit dem Haupttaster, einem Bahntaster, dem Track-Call-Widget oder der Leertaste eine rollende Gelbphase auszulösen. Rennzeit und Rundenzählung laufen weiter. Mit dem Haupttaster, dem Widget oder der Leertaste wird das Rennen wieder freigegeben. Für eine Pause mit Stromabschaltung wählen Sie **Pause** im Rennleitungsmenü. Der Bahnstrom bleibt während der Gelbphase eingeschaltet, die Fahrer fahren selbst langsamer.
+Aktivieren Sie **Racing Yellow**, um mit dem Haupttaster, einem Bahntaster, dem Track-Call-Widget oder der Leertaste eine rollende Gelbphase auszulösen. Rennzeit und Rundenzählung laufen weiter. Mit dem Haupttaster, dem Widget oder der Leertaste wird das Rennen wieder freigegeben. Für eine Pause mit Stromabschaltung wählen Sie **Heat pausieren** im Menü Rennsteuerung. Der Bahnstrom bleibt während der Gelbphase eingeschaltet, die Fahrer fahren selbst langsamer.
 
 Beim Beenden der Gelbphase zählt RC AI zuerst bis Grün herunter. Das Banner zeigt die restlichen Sekunden, die gelben Flaggen bleiben, und der Lauf geht weiter. Die Dauer stellen Sie unter **Countdown bis Grün (s)** ein; mit `0` geht es sofort auf Grün. Ein Track Call während des Countdowns behält die Gelbphase bei.
 
@@ -555,4 +558,14 @@ Der Bereich **Bilder** konfiguriert alle rennspezifischen Grafiken (Flaggen, Sta
 
 ## Audio {: #media-audio }
 
-Der Bereich **Audio** konfiguriert systemweite Rennsoundeffekte, TTS-Ansagen und Audio-Sets (Start-Countdown, GO, Gelbphase, Restzeit, Halbzeit, Restrunden, Durchgangs-/Rennende, Mindestrundenzeit). Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Renn-Audio-Slots auf einmal stummzuschalten. Fahrerspezifische Überschreibungen pro Fenster werden im jeweiligen Layout im [Layout-Editor](layout-editor.de.md#driver-audio) konfiguriert.
+Der Bereich **Audio** konfiguriert systemweite Rennsoundeffekte, TTS-Ansagen und Audio-Sets (Start-Countdown, GO, Gelbphase, Restzeit, Halbzeit, Restrunden, Durchgangs-/Rennende, Mindestrundenzeit). Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Renn-Audio-Slots auf einmal stummzuschalten.
+
+---
+
+## Fahrer-Audio-Überschreibungen {: #media-driver-audio }
+
+Der Bereich **Fahrer-Audio-Überschreibungen** bietet dieselben fahrerspezifischen Audio-Überschreibungen (Runden, Rekorde, Führungswechsel, Strafen, Kraftstoff, Drift) wie im [Layout-Editor](layout-editor.de.md#driver-audio), bezogen auf dieses Rennen:
+
+- **Standardmäßig Vererbung**: Nicht gesetzte Slots erben das im [Fahrer-Editor](driver-editor.de.md) konfigurierte Profil des jeweiligen Fahrers.
+- **Vorrangregelung (`Fahrer < Rennen < Layout`)**: Renn-Überschreibungen gelten für das geöffnete Layout und Zusatzfenster, sofern das Layout für denselben Slot keine eigene Überschreibung festlegt (in diesem Fall hat das Layout pro Slot Vorrang).
+- **Sammelaktionen**: Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Fahrer-Audio-Slots für das Rennen stummzuschalten, oder **Alle Überschreibungen zurücksetzen**, um alle Überschreibungen zu entfernen.

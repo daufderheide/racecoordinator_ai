@@ -2,7 +2,7 @@
 
 ## Releasekanalen & Automatische Updates { #release-channels }
 
-Race Coordinator AI biedt meerdere updatekanalen, zodat racedirecteuren de releasestroom kunnen kiezen die het beste bij hun behoeften past. U kunt uw kanaal op elk gewenst moment configureren via **Opties → Automatische updates** in Racedag-instellingen of in de Racedag-menubalk.
+Race Coordinator AI biedt meerdere updatekanalen, zodat racedirecteuren de releasestroom kunnen kiezen die het beste bij hun behoeften past. U kunt uw kanaal op elk gewenst moment configureren via **Instellingen → Automatische updates** op het scherm Racedag Instellen.
 
 ### 🟢 Productiereleases
 Officiële, productierijpe releases die uitgebreid zijn geverifieerd en volledig gevalideerd voor alle club-, toernooi- en algemene race-activiteiten. Aanbevolen wanneer maximale operationele stabiliteit uw hoogste prioriteit is.

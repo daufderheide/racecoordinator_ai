@@ -118,6 +118,8 @@ jobs:
           key: ${{ runner.os }}-playwright-${{ hashFiles('client/package-lock.json') }}
       - name: Install Playwright Browsers
         run: cd client && npx playwright install
+      - name: Build client
+        run: cd client && npm run build
       - name: Run visual tests
         env:
           PWTEST_WORKERS: 2

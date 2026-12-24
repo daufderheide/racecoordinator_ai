@@ -1,6 +1,7 @@
 import { Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
+import { HelpService } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import { EditorSectionComponent } from "./editor-section.component";
@@ -177,5 +178,96 @@ describe("EditorSectionComponent", () => {
     fixture.detectChanges();
 
     expect(host.expanded).toBeTrue();
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [EditorSectionComponent],
+  template: `
+    <app-editor-section
+      variant="card"
+      sectionId="club-card"
+      titleKey="CARD_TITLE"
+      [helpKey]="helpKey"
+      [helpTitleKey]="helpTitleKey"
+      [(expanded)]="expanded"
+    >
+      <div class="projected-body">Body</div>
+    </app-editor-section>
+  `,
+})
+class HelpHostComponent {
+  helpKey?: string = "CARD_HELP";
+  helpTitleKey?: string;
+  expanded = true;
+}
+
+describe("EditorSectionComponent help icon", () => {
+  let fixture: ComponentFixture<HelpHostComponent>;
+  let help: jasmine.SpyObj<HelpService>;
+  const btn = () =>
+    fixture.nativeElement.querySelector(
+      "#club-card-help-btn",
+    ) as HTMLButtonElement | null;
+
+  beforeEach(async () => {
+    help = jasmine.createSpyObj("HelpService", ["startGuide"]);
+    const t = jasmine.createSpyObj("TranslationService", ["translate"]);
+    t.translate.and.callFake((key: string) => key);
+    await TestBed.configureTestingModule({
+      imports: [HelpHostComponent],
+      providers: [
+        { provide: TranslationService, useValue: t },
+        { provide: HelpService, useValue: help },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(HelpHostComponent);
+    fixture.detectChanges();
+  });
+
+  it("shows a help icon next to the card title with the text as tooltip", () => {
+    const b = btn();
+    expect(b).not.toBeNull();
+    expect(b!.closest(".card-title")).not.toBeNull();
+    expect(b!.getAttribute("title")).toBe("CARD_HELP");
+    expect(b!.getAttribute("aria-label")).toBe("EDITOR_SECTION_HELP");
+  });
+
+  it("opens the help popup on the card header without folding the card", () => {
+    btn()!.click();
+    fixture.detectChanges();
+    expect(help.startGuide).toHaveBeenCalledWith([
+      jasmine.objectContaining({
+        targetId: "club-card-header",
+        title: "CARD_TITLE",
+        content: "CARD_HELP",
+      }),
+    ]);
+    expect(fixture.componentInstance.expanded).toBeTrue();
+  });
+
+  it("uses its own popup title when given", () => {
+    fixture.componentInstance.helpTitleKey = "HELP_TITLE";
+    fixture.detectChanges();
+    btn()!.click();
+    expect(help.startGuide.calls.mostRecent().args[0][0].title).toBe(
+      "HELP_TITLE",
+    );
+  });
+
+  it("has no help icon without help text", () => {
+    fixture.componentInstance.helpKey = undefined;
+    fixture.detectChanges();
+    expect(btn()).toBeNull();
+  });
+
+  it("does not fold the card when clicking inside header-actions", () => {
+    const badges = fixture.nativeElement.querySelector(
+      ".card-badges",
+    ) as HTMLElement;
+    badges.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.expanded).toBeTrue();
   });
 });

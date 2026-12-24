@@ -6,6 +6,7 @@ import { DriverLabel } from "@app/models/driver-label";
 import {
   DriverLabelsOverflowDirective,
   estimateChipsContainerWidth,
+  estimateChipsRowWidth,
   measureChipWidth,
 } from "./driver-labels-overflow.directive";
 
@@ -292,5 +293,157 @@ describe("DriverLabelsOverflowDirective", () => {
     expect(containerW).toBeLessThanOrEqual(85);
 
     expect(estimateChipsContainerWidth([])).toBe(0);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [DriverLabelsOverflowDirective],
+  template: `
+    <div style="width: 180px;">
+      <span
+        class="driver-labels-chips"
+        style="display: flex; flex-direction: row; flex-wrap: nowrap; gap: 4px; max-width: 100%; overflow: hidden;"
+        [appDriverLabelsOverflow]="labels()"
+        labelLayout="row"
+        #overflow="appDriverLabelsOverflow"
+        [class.dots-mode]="overflow.isDotsMode()"
+      >
+        @for (label of labels(); track label.entity_id) {
+          @if (!overflow.isDotsMode()) {
+            <span class="driver-label-chip">{{ label.name }}</span>
+          } @else {
+            <span class="driver-label-chip driver-label-dot"></span>
+          }
+        }
+      </span>
+    </div>
+  `,
+})
+class RowTestHostComponent {
+  labels = signal<DriverLabel[]>([]);
+}
+
+describe("DriverLabelsOverflowDirective (row layout)", () => {
+  let fixture: ComponentFixture<RowTestHostComponent>;
+  let host: RowTestHostComponent;
+  let directive: DriverLabelsOverflowDirective;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [RowTestHostComponent, DriverLabelsOverflowDirective],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(RowTestHostComponent);
+    host = fixture.componentInstance;
+    fixture.detectChanges();
+
+    directive = fixture.debugElement
+      .query(By.directive(DriverLabelsOverflowDirective))
+      .injector.get(DriverLabelsOverflowDirective);
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  it("should keep chips mode when 1 or 2 labels fit in the row", () => {
+    host.labels.set([{ entity_id: "l1", name: "Club", color: "#f00" }]);
+    fixture.detectChanges();
+
+    const chipsEl = fixture.nativeElement.querySelector(".driver-labels-chips");
+    Object.defineProperty(chipsEl, "clientWidth", {
+      value: 150,
+      configurable: true,
+    });
+    Object.defineProperty(chipsEl, "scrollWidth", {
+      value: 60,
+      configurable: true,
+    });
+
+    directive.checkOverflow();
+    expect(directive.isDotsMode()).toBeFalse();
+  });
+
+  it("should switch to dots mode when > 2 labels are present", () => {
+    host.labels.set([
+      { entity_id: "l1", name: "A", color: "#f00" },
+      { entity_id: "l2", name: "B", color: "#0f0" },
+      { entity_id: "l3", name: "C", color: "#00f" },
+    ]);
+    fixture.detectChanges();
+    directive.checkOverflow();
+    expect(directive.isDotsMode()).toBeTrue();
+  });
+
+  it("should switch to dots mode when row chips container overflows horizontally", () => {
+    host.labels.set([
+      { entity_id: "l1", name: "Championship", color: "#f00" },
+      { entity_id: "l2", name: "Formula Pro", color: "#0f0" },
+    ]);
+    fixture.detectChanges();
+
+    const chipsEl = fixture.nativeElement.querySelector(".driver-labels-chips");
+    Object.defineProperty(chipsEl, "clientWidth", {
+      value: 90,
+      configurable: true,
+    });
+    Object.defineProperty(chipsEl, "scrollWidth", {
+      value: 165,
+      configurable: true,
+    });
+
+    directive.checkOverflow();
+    expect(directive.isDotsMode()).toBeTrue();
+  });
+
+  it("should switch to dots mode when a single chip overflows its width", () => {
+    host.labels.set([
+      { entity_id: "l1", name: "Extremely Long Label Name", color: "#f00" },
+    ]);
+    fixture.detectChanges();
+
+    const chipsEl = fixture.nativeElement.querySelector(".driver-labels-chips");
+    const chipEl = fixture.nativeElement.querySelector(".driver-label-chip");
+    Object.defineProperty(chipsEl, "clientWidth", {
+      value: 100,
+      configurable: true,
+    });
+    Object.defineProperty(chipsEl, "scrollWidth", {
+      value: 100,
+      configurable: true,
+    });
+    Object.defineProperty(chipEl, "clientWidth", {
+      value: 100,
+      configurable: true,
+    });
+    Object.defineProperty(chipEl, "scrollWidth", {
+      value: 160,
+      configurable: true,
+    });
+
+    directive.checkOverflow();
+    expect(directive.isDotsMode()).toBeTrue();
+  });
+
+  it("should switch back to chips mode when row width becomes sufficient", () => {
+    const labels = [
+      { entity_id: "l1", name: "Club", color: "#f00" },
+      { entity_id: "l2", name: "Pro", color: "#0f0" },
+    ];
+    host.labels.set(labels);
+    fixture.detectChanges();
+    directive.isDotsMode.set(true);
+
+    const chipsEl = fixture.nativeElement.querySelector(".driver-labels-chips");
+    const needed = estimateChipsRowWidth(labels);
+    Object.defineProperty(chipsEl, "clientWidth", {
+      value: needed + 20,
+      configurable: true,
+    });
+
+    directive.checkOverflow();
+    expect(directive.isDotsMode()).toBeFalse();
+    expect(estimateChipsRowWidth([])).toBe(0);
   });
 });

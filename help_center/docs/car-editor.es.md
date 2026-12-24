@@ -17,6 +17,16 @@ El editor de coches de slot funciona como el editor de equipos:
 - **Guardado automático**: los cambios se guardan en segundo plano a medida que los haces.
 - **Descartar cambios**: si sales con cambios sin guardar o no válidos, se te pide confirmación. Descartar devuelve el coche a su última versión guardada.
 
+### Cómo orientarse {: #section-menu }
+
+El nombre del coche, los coches guardados y un menú de secciones están en la columna izquierda, y los datos son tarjetas a la derecha, en el grupo **Coche**: **Perfil**, **Configuración**, **Tus campos** y **Notas**.
+
+Cada tarjeta muestra un resumen de una línea en su encabezado; haz clic en el encabezado para abrir o cerrar la tarjeta. Haz clic en una sección del menú para abrirla e ir a ella.
+
+La lista **Coches guardados** bajo el nombre muestra todos tus coches. Haz clic en un coche para abrirlo; si tienes cambios sin guardar, se te pregunta primero. Con más de seis coches aparece un cuadro de filtro, y la lista se pliega en una línea como el menú de secciones.
+
+Usa el botón **«** de la parte superior de la columna izquierda para plegarla en un carril estrecho y dar todo el ancho a las tarjetas; **»** la vuelve a mostrar. Cada editor con menú de secciones recuerda esta elección.
+
 ## Acciones de la barra de herramientas
 
 - **Atrás**: vuelve a Race Day Setup.
@@ -31,27 +41,28 @@ El editor de coches de slot funciona como el editor de equipos:
 
 ## El coche {: #car-profile }
 
-El panel izquierdo recoge qué es el coche:
+El nombre está en la parte superior de la columna izquierda; la tarjeta **Perfil** recoge qué es el coche:
 
-- **Foto**: elige una imagen o sube una foto del coche.
 - **Nombre**: obligatorio y único entre tus coches (por ejemplo «Porsche 911 RSR #92»).
+- **Foto**: elige una imagen o sube una foto del coche.
 - **Marca / fabricante**: por ejemplo Scalextric, Carrera, Slot.it o NSR.
 - **Clase**: la clase en la que corre el coche, como GT3 o Classic. Mientras escribes se sugieren las clases de tus otros coches, para que la misma clase se escriba siempre igual.
 - **Escala**: 1/24, 1/32, 1/43, 1/64 (HO), Otra o Sin definir.
 
 ## Configuración {: #car-setup }
 
-El panel derecho recoge cómo está preparado el coche. Cada campo es texto libre, para describirlo como lo hace tu club:
+La tarjeta **Configuración** recoge cómo está preparado el coche. Cada campo es texto libre, para describirlo como lo hace tu club:
 
 - **Motor**: por ejemplo «Slot.it V12/4 21.5k», o pancake / inline en HO.
 - **Imán**: tipo y fuerza, o «ninguno» para carreras sin imán.
 - **Chasis**, **Relación** (por ejemplo 9/27) y **Neumáticos**.
 - **Modificado**: márcalo si el coche se ha cambiado respecto a la versión de fábrica; déjalo vacío para un coche de serie.
-- **Notas**: cualquier otra cosa sobre el coche.
+
+La tarjeta **Notas** recoge cualquier otra cosa sobre el coche.
 
 ## Tus campos {: #car-custom-fields }
 
-Debajo de la configuración puedes añadir tus propios campos, para todo lo que lleve tu club (por ejemplo el peso, el piñón o la guía). En el modo edición, pulsa **Gestionar campos**:
+En la tarjeta **Tus campos** puedes añadir tus propios campos, para todo lo que lleve tu club (por ejemplo el peso, el piñón o la guía). En el modo edición, pulsa **Gestionar campos**:
 
 - **Nuevo campo**: ponle un nombre y elige un tipo: **Texto**, **Número**, **Sí / no** o **Elección de una lista** (una opción por línea).
 - **Editar**: renombra un campo o cambia sus opciones. El tipo no se puede cambiar una vez añadido el campo.
@@ -63,11 +74,11 @@ Todos los coches tienen los mismos campos y guardan sus propios valores. Un camp
 ## Coches de slot en una carrera {: #car-in-race }
 
 - **Race Day Setup**: en la lista de pilotos que corren, haz clic en el icono del coche de una fila para elegir un coche de slot. Un equipo elige **Un coche para el equipo** o **Un coche por piloto**. Un coche corre para un solo piloto: un coche que ya tiene otro piloto aparece en gris, y una fila muestra un aviso si una elección recordada choca. RC AI recuerda tu elección para la próxima carrera.
-- **Cambiar entre mangas**: el día de carrera, abre **Director de Carrera → Coches de slot…**. Muestra la próxima manga carril por carril; elige otro coche y cambia al instante. Mientras una manga está en curso, las listas están bloqueadas.
+- **Cambiar entre mangas**: el día de carrera, abre **Director de Carrera → Coches de slot**. Muestra la próxima manga carril por carril; elige otro coche y cambia al instante. Mientras una manga está en curso, las listas están bloqueadas.
 - **Modificar mangas**: el icono del coche de un piloto cambia su coche para todas las mangas que aún no se han corrido.
 - **Resultados**: cada manga guarda una copia del coche tal como corrió, así que editar o borrar un coche después no cambia los resultados anteriores.
 
-El icono del coche y la opción Coches de slot… solo aparecen cuando hay coches de slot en la base de datos.
+El icono del coche y la opción Coches de slot solo aparecen cuando hay coches de slot en la base de datos.
 
 ## Los coches se quedan en su carril (IROC) {: #cars-in-lanes }
 
@@ -75,7 +86,7 @@ En una carrera IROC los coches se quedan en su carril toda la carrera y los pilo
 
 - **Editor de carreras**: marca **Los coches se quedan en su carril (IROC)** en la sección **Mangas**.
 - **Configuración del Día de Carrera**: bajo la lista **Pilotos en Carrera** aparece un cuadro **Coches por carril**. Haz clic para elegir el coche de cada carril. RC AI recuerda los coches por pista. Los iconos de coche de los pilotos se ocultan, porque el coche va con el carril.
-- **Cambiar entre mangas**: **Director de Carrera → Coches de slot…** muestra cada carril con su coche. Un coche nuevo cuenta desde la siguiente manga que no se ha corrido.
+- **Cambiar entre mangas**: **Director de Carrera → Coches de slot** muestra cada carril con su coche. Un coche nuevo cuenta desde la siguiente manga que no se ha corrido.
 - **Resultados**: cada manga guarda el coche de cada carril, así ves qué piloto corrió con qué coche.
 
 ## Coches de slot en los resultados {: #cars-in-results }
@@ -87,7 +98,7 @@ Los resultados muestran el coche con el que corrió cada piloto, tal como era en
 
 ## Estadísticas de coches {: #car-stats }
 
-**Estadísticas de coches** muestra cómo les fue a tus coches de slot en tus carreras guardadas. Ábrelo con el botón del gráfico arriba en el Editor de coches de slot; empieza con el coche que tienes en pantalla.
+**Estadísticas de coches** muestra cómo les fue a tus coches de slot en tus carreras guardadas. Ábrelo con el botón del gráfico arriba en el Editor de coches de slot; empieza con el coche que tienes en pantalla. Los filtros están en la columna izquierda (el botón **«** la pliega), y los resultados son una tarjeta a la derecha, con una fila por grupo.
 
 - **Agrupar por**: una fila por coche, clase, campo de puesta a punto (marca, escala, motor, imán, chasis, desarrollo, neumáticos), uno de tus propios campos, pista o piloto. Elige un coche y agrupa por pista o piloto para ver dónde y con quién fue más rápido.
 - **Filtros**: limita los resultados a un coche, clase, pista o piloto.

@@ -17,6 +17,16 @@ Der Slotcar-Editor funktioniert wie der Team-Editor:
 - **Automatisches Speichern**: Änderungen werden im Hintergrund gespeichert, während Sie sie vornehmen.
 - **Änderungen verwerfen**: Verlassen Sie den Editor mit ungespeicherten oder ungültigen Änderungen, werden Sie um Bestätigung gebeten. Verwerfen setzt das Auto auf die zuletzt gespeicherte Version zurück.
 
+### Orientierung {: #section-menu }
+
+Der Name des Autos, die gespeicherten Slotcars und ein Bereichsmenü stehen in der linken Spalte, die Angaben sind Karten auf der rechten Seite, in der Gruppe **Auto**: **Profil**, **Setup**, **Eigene Felder** und **Notizen**.
+
+Jede Karte zeigt in ihrer Kopfzeile eine einzeilige Zusammenfassung; ein Klick auf die Kopfzeile klappt die Karte auf oder zu. Klicken Sie im Menü auf einen Bereich, um ihn zu öffnen und dorthin zu scrollen.
+
+Die Liste **Gespeicherte Slotcars** unter dem Namen zeigt alle Ihre Autos. Klicken Sie auf ein Auto, um es zu öffnen; bei ungespeicherten Änderungen werden Sie vorher gefragt. Ab sieben Autos erscheint ein Filterfeld, und die Liste lässt sich wie das Bereichsmenü auf eine Zeile einklappen.
+
+Mit der Schaltfläche **«** oben in der linken Spalte klappen Sie diese zu einer schmalen Leiste ein, sodass die Karten die volle Breite bekommen; **»** holt sie zurück. Jeder Editor mit Bereichsmenü merkt sich diese Wahl.
+
 ## Aktionen der Symbolleiste
 
 - **Zurück**: Zurück zum Race Day Setup.
@@ -31,27 +41,28 @@ Der Slotcar-Editor funktioniert wie der Team-Editor:
 
 ## Das Auto {: #car-profile }
 
-Der linke Bereich enthält, was das Auto ist:
+Der Name steht oben in der linken Spalte; die Karte **Profil** enthält, was das Auto ist:
 
-- **Bild**: Wählen Sie ein Bild oder laden Sie ein Foto des Autos hoch.
 - **Name**: Pflichtfeld und eindeutig unter Ihren Autos (zum Beispiel „Porsche 911 RSR #92").
+- **Bild**: Wählen Sie ein Bild oder laden Sie ein Foto des Autos hoch.
 - **Marke / Hersteller**: Zum Beispiel Carrera, Scalextric, Slot.it oder NSR.
 - **Klasse**: Die Klasse, in der das Auto fährt, etwa GT3 oder Classic. Beim Tippen werden die Klassen Ihrer anderen Autos vorgeschlagen, damit dieselbe Klasse immer gleich geschrieben wird.
 - **Maßstab**: 1:24, 1:32, 1:43, 1:64 (HO), Andere oder Nicht festgelegt.
 
 ## Setup {: #car-setup }
 
-Der rechte Bereich enthält, wie das Auto aufgebaut ist. Jedes Feld ist Freitext, damit Sie es so beschreiben können, wie Ihr Club es tut:
+Die Karte **Setup** enthält, wie das Auto aufgebaut ist. Jedes Feld ist Freitext, damit Sie es so beschreiben können, wie Ihr Club es tut:
 
 - **Motor**: Zum Beispiel „Slot.it V12/4 21.5k", oder Pancake / Inline bei HO.
 - **Magnet**: Typ und Stärke, oder „keiner" für Rennen ohne Magnet.
 - **Chassis**, **Übersetzung** (zum Beispiel 9/27) und **Reifen**.
 - **Modifiziert**: Ankreuzen, wenn das Auto gegenüber dem Auslieferungszustand verändert ist; bei einem Serienauto leer lassen.
-- **Notizen**: Alles Weitere zum Auto.
+
+Die Karte **Notizen** enthält alles Weitere zum Auto.
 
 ## Eigene Felder {: #car-custom-fields }
 
-Unter dem Setup können Sie eigene Felder hinzufügen, für alles, was Ihr Club erfasst (zum Beispiel Gewicht, Ritzel oder Leitkiel). Klicken Sie im Bearbeitungsmodus auf **Felder verwalten**:
+In der Karte **Eigene Felder** können Sie eigene Felder hinzufügen, für alles, was Ihr Club erfasst (zum Beispiel Gewicht, Ritzel oder Leitkiel). Klicken Sie im Bearbeitungsmodus auf **Felder verwalten**:
 
 - **Neues Feld**: Name vergeben und Typ wählen: **Text**, **Zahl**, **Ja / nein** oder **Auswahl aus einer Liste** (eine Auswahl pro Zeile).
 - **Bearbeiten**: Feld umbenennen oder Auswahlmöglichkeiten ändern. Der Typ kann nach dem Hinzufügen nicht mehr geändert werden.
@@ -63,11 +74,11 @@ Jedes Auto bekommt dieselben Felder und behält seine eigenen Werte. Ein leer ge
 ## Slotcars im Rennen {: #car-in-race }
 
 - **Race Day Setup**: Klicken Sie in der Liste der startenden Fahrer auf das Auto-Symbol einer Zeile, um ein Slotcar zu wählen. Ein Team wählt **Ein Auto für das Team** oder **Ein Auto pro Fahrer**. Ein Auto fährt für einen Fahrer: Ein Auto, das ein anderer schon hat, ist ausgegraut, und eine Zeile zeigt eine Warnung, wenn eine gemerkte Auswahl kollidiert. RC AI merkt sich Ihre Auswahl für das nächste Rennen.
-- **Tauschen zwischen den Läufen**: Öffnen Sie am Renntag **Rennleiter → Slotcars…**. Dort steht der nächste Lauf Spur für Spur; wählen Sie ein anderes Auto, und es wird sofort getauscht. Während ein Lauf läuft, sind die Listen gesperrt.
+- **Tauschen zwischen den Läufen**: Öffnen Sie am Renntag **Rennleiter → Slotcars**. Dort steht der nächste Lauf Spur für Spur; wählen Sie ein anderes Auto, und es wird sofort getauscht. Während ein Lauf läuft, sind die Listen gesperrt.
 - **Läufe ändern**: Das Auto-Symbol bei einem Fahrer ändert sein Auto für alle Läufe, die noch nicht gefahren sind.
 - **Ergebnisse**: Jeder Lauf behält eine Kopie des Autos, wie es gefahren ist. Spätere Änderungen oder das Löschen eines Autos ändern alte Ergebnisse nicht.
 
-Das Auto-Symbol und der Menüpunkt Slotcars… erscheinen erst, wenn es Slotcars in der Datenbank gibt.
+Das Auto-Symbol und der Menüpunkt Slotcars erscheinen erst, wenn es Slotcars in der Datenbank gibt.
 
 ## Autos bleiben auf ihrer Spur (IROC) {: #cars-in-lanes }
 
@@ -75,7 +86,7 @@ In einem IROC-Rennen bleiben die Autos das ganze Rennen auf ihrer Spur und die F
 
 - **Rennen-Editor**: Haken Sie im Abschnitt **Heats** **Autos bleiben auf ihrer Spur (IROC)** an.
 - **Renntag-Setup**: Unter der Liste **Fahrer im Rennen** erscheint ein Feld **Autos je Spur**. Klicken Sie darauf, um das Auto für jede Spur zu wählen. RC AI merkt sich die Autos je Strecke. Die Auto-Symbole bei den Fahrern sind ausgeblendet, denn das Auto gehört zur Spur.
-- **Zwischen den Läufen tauschen**: **Rennleiter → Slotcars…** zeigt jede Spur mit ihrem Auto. Ein neues Auto gilt ab dem nächsten Lauf, der noch nicht gefahren ist.
+- **Zwischen den Läufen tauschen**: **Rennleiter → Slotcars** zeigt jede Spur mit ihrem Auto. Ein neues Auto gilt ab dem nächsten Lauf, der noch nicht gefahren ist.
 - **Ergebnisse**: Jeder Lauf speichert das Auto jeder Spur, so sehen Sie, welcher Fahrer welches Auto gefahren ist.
 
 ## Slotcars in den Ergebnissen {: #cars-in-results }
@@ -87,7 +98,7 @@ Die Ergebnisse zeigen das Auto, das jeder Fahrer gefahren ist, so wie es in dies
 
 ## Auto-Statistik {: #car-stats }
 
-Die **Auto-Statistik** zeigt, wie Ihre Slotcars in Ihren gespeicherten Rennen abgeschnitten haben. Öffnen Sie sie mit der Diagramm-Schaltfläche oben im Slotcar-Editor; sie startet mit dem Auto, das gerade angezeigt wird.
+Die **Auto-Statistik** zeigt, wie Ihre Slotcars in Ihren gespeicherten Rennen abgeschnitten haben. Öffnen Sie sie mit der Diagramm-Schaltfläche oben im Slotcar-Editor; sie startet mit dem Auto, das gerade angezeigt wird. Die Filter stehen in der linken Spalte (die Schaltfläche **«** klappt sie ein), die Ergebnisse sind eine Karte auf der rechten Seite, eine Zeile je Gruppe.
 
 - **Gruppieren nach**: eine Zeile je Auto, Klasse, Setup-Feld (Marke, Maßstab, Motor, Magnet, Chassis, Übersetzung, Reifen), eigenem Feld, Strecke oder Fahrer. Wählen Sie ein Auto und gruppieren Sie nach Strecke oder Fahrer, um zu sehen, wo und mit wem es am schnellsten war.
 - **Filter**: Grenzen Sie die Ergebnisse auf ein Auto, eine Klasse, eine Strecke oder einen Fahrer ein.

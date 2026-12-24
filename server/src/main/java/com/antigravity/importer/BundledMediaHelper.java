@@ -91,6 +91,15 @@ public final class BundledMediaHelper {
       Map<String, AudioConfig> audioSlots,
       ExportMediaCollector media,
       AssetService assetService) {
+    return collectRaceMedia(slots, audioSlots, null, media, assetService);
+  }
+
+  public static List<BundledAssetEntry> collectRaceMedia(
+      Map<String, String> slots,
+      Map<String, AudioConfig> audioSlots,
+      Map<String, AudioConfig> driverAudioOverrides,
+      ExportMediaCollector media,
+      AssetService assetService) {
     Map<String, BundledAssetEntry> collected = new LinkedHashMap<>();
     if (slots != null) {
       for (Map.Entry<String, String> entry : slots.entrySet()) {
@@ -98,20 +107,30 @@ public final class BundledMediaHelper {
         collectAssetRef(entry.getValue(), expectedKind, media, assetService, collected);
       }
     }
-    if (audioSlots != null) {
-      for (AudioConfig cfg : audioSlots.values()) {
-        if (cfg == null) {
-          continue;
-        }
-        String type = cfg.getType();
-        if ("tts".equalsIgnoreCase(type) || "none".equalsIgnoreCase(type)) {
-          continue;
-        }
-        String expectedKind = "audio_set".equalsIgnoreCase(type) ? "audio_set" : "audio";
-        collectAssetRef(cfg.getUrl(), expectedKind, media, assetService, collected);
-      }
-    }
+    collectAudioConfigMap(audioSlots, media, assetService, collected);
+    collectAudioConfigMap(driverAudioOverrides, media, assetService, collected);
     return new ArrayList<>(collected.values());
+  }
+
+  private static void collectAudioConfigMap(
+      Map<String, AudioConfig> audioMap,
+      ExportMediaCollector media,
+      AssetService assetService,
+      Map<String, BundledAssetEntry> collected) {
+    if (audioMap == null) {
+      return;
+    }
+    for (AudioConfig cfg : audioMap.values()) {
+      if (cfg == null) {
+        continue;
+      }
+      String type = cfg.getType();
+      if ("tts".equalsIgnoreCase(type) || "none".equalsIgnoreCase(type)) {
+        continue;
+      }
+      String expectedKind = "audio_set".equalsIgnoreCase(type) ? "audio_set" : "audio";
+      collectAssetRef(cfg.getUrl(), expectedKind, media, assetService, collected);
+    }
   }
 
   private static void collectAssetRef(

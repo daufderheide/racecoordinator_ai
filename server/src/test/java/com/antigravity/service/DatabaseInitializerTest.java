@@ -10,12 +10,18 @@ import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.AnalogFuelOptions;
 import com.antigravity.models.CustomUI;
 import com.antigravity.models.Driver;
+import com.antigravity.models.HeatRotationType;
 import com.antigravity.models.Race;
 import com.antigravity.models.Team;
 import com.antigravity.models.Track;
+import com.antigravity.proto.AssetMessage;
+import com.antigravity.proto.CustomHeat;
+import com.antigravity.proto.CustomRotation;
 import com.antigravity.repository.SqliteRepository;
 import java.io.File;
 import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Rule;
@@ -216,7 +222,9 @@ public class DatabaseInitializerTest {
             .anyMatch(
                 r ->
                     "Practice".equals(r.getName())
-                        && CustomUI.PRACTICE_UI_ID.equals(r.getLayoutId())));
+                        && CustomUI.PRACTICE_UI_ID.equals(r.getLayoutId())
+                        && r.getHeatRotationType() == HeatRotationType.SingleHeat
+                        && r.getCustomRotationAssetId() == null));
 
     // Test backfilling existing custom race missing layoutId, slots, and audioSlots
     Race legacyRace =
@@ -266,6 +274,82 @@ public class DatabaseInitializerTest {
     assertEquals(5.0, backfilledFuelRace.getFuelOptions().getMaxUsage(), 0.001);
     assertEquals(9.0, backfilledFuelRace.getFuelOptions().getSlowestTime(), 0.001);
     assertEquals(3.0, backfilledFuelRace.getFuelOptions().getMinUsage(), 0.001);
+  }
+
+  @Test
+  public void testBackfillRaces_MigratesLegacyPracticeRotationToSingleHeat() {
+    Track track = initializer.resetTracks(context);
+    SqliteRepository<Race> raceRepo = new SqliteRepository<>(context, "races", Race.class);
+
+    AssetService assetService =
+        new AssetService(context, Paths.get(context.getDataRoot(), "test_db", "assets").toString());
+    CustomHeat legacyHeat =
+        CustomHeat.newBuilder().addAllDriverIndices(Arrays.asList(1, 2, 3, 4)).build();
+    CustomRotation legacyRotation =
+        CustomRotation.newBuilder().setNumDrivers(4).addHeats(legacyHeat).build();
+    AssetMessage legacyPracticeAsset =
+        assetService.saveCustomRotation(
+            null, "Practice Rotation", 4, Collections.singletonList(legacyRotation));
+    AssetMessage userCustomAsset =
+        assetService.saveCustomRotation(
+            null, "Club Custom Rotation", 4, Collections.singletonList(legacyRotation));
+
+    Race legacyPracticeRace =
+        new Race.Builder()
+            .withName("Practice")
+            .withTrackEntityId(track.getEntityId())
+            .withEntityId("practice_r_legacy")
+            .withPractice(true)
+            .withHeatRotationType(HeatRotationType.Custom)
+            .withCustomRotationAssetId(legacyPracticeAsset.getModel().getEntityId())
+            .withCustomRotationAssetName("Practice Rotation")
+            .build();
+    Race customUserRace =
+        new Race.Builder()
+            .withName("Club Race")
+            .withTrackEntityId(track.getEntityId())
+            .withEntityId("club_r1")
+            .withPractice(false)
+            .withHeatRotationType(HeatRotationType.Custom)
+            .withCustomRotationAssetId(userCustomAsset.getModel().getEntityId())
+            .withCustomRotationAssetName("Club Custom Rotation")
+            .build();
+    raceRepo.save(legacyPracticeRace);
+    raceRepo.save(customUserRace);
+
+    initializer.backfillRaces(context);
+
+    Race migratedPractice = raceRepo.findByEntityId("practice_r_legacy");
+    assertNotNull(migratedPractice);
+    assertEquals(HeatRotationType.SingleHeat, migratedPractice.getHeatRotationType());
+    assertNull(migratedPractice.getCustomRotationAssetId());
+    assertNull(migratedPractice.getCustomRotationAssetName());
+
+    Race preservedUserRace = raceRepo.findByEntityId("club_r1");
+    assertNotNull(preservedUserRace);
+    assertEquals(HeatRotationType.Custom, preservedUserRace.getHeatRotationType());
+    assertEquals(
+        userCustomAsset.getModel().getEntityId(), preservedUserRace.getCustomRotationAssetId());
+
+    List<AssetMessage> remainingAssets = assetService.getAllAssets();
+    assertFalse(
+        remainingAssets.stream()
+            .anyMatch(
+                a ->
+                    a.hasModel()
+                        && legacyPracticeAsset
+                            .getModel()
+                            .getEntityId()
+                            .equals(a.getModel().getEntityId())));
+    assertTrue(
+        remainingAssets.stream()
+            .anyMatch(
+                a ->
+                    a.hasModel()
+                        && userCustomAsset
+                            .getModel()
+                            .getEntityId()
+                            .equals(a.getModel().getEntityId())));
   }
 
   @Test
@@ -460,7 +544,7 @@ public class DatabaseInitializerTest {
   }
 
   @Test
-  public void testBackfillCustomUIs_MigratesDriverStationUseLaneColors() {
+  public void testBackfillCustomUIs_KeepsDriverStationLaneColourChoice() {
     SqliteRepository<CustomUI> uiRepo =
         new SqliteRepository<>(context, "custom_uis", CustomUI.class);
     uiRepo.drop();
@@ -482,8 +566,8 @@ public class DatabaseInitializerTest {
 
     CustomUI driverStationUi = uiRepo.findByEntityId(CustomUI.DRIVER_STATION_UI_ID);
     assertNotNull(driverStationUi);
-    assertTrue(driverStationUi.getLayoutJson().contains("\"useLaneColors\":true"));
-    assertFalse(driverStationUi.getLayoutJson().contains("\"useLaneColors\":false"));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"useLaneColors\":false"));
+    assertFalse(driverStationUi.getLayoutJson().contains("\"useLaneColors\":true"));
     assertTrue(driverStationUi.getLayoutJson().contains("\"highlightLapStyle\":\"full-glow\""));
     assertTrue(driverStationUi.getLayoutJson().contains("\"highlightRowOnLap\":true"));
   }
@@ -511,9 +595,9 @@ public class DatabaseInitializerTest {
 
     CustomUI driverStationUi = uiRepo.findByEntityId(CustomUI.DRIVER_STATION_UI_ID);
     assertNotNull(driverStationUi);
-    assertTrue(driverStationUi.getLayoutJson().contains("\"borderColor\":\"#ffffff\""));
-    assertTrue(driverStationUi.getLayoutJson().contains("\"textColor\":\"#ffffff\""));
-    assertTrue(driverStationUi.getLayoutJson().contains("\"fillColor\":\"#d3d3d3\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"borderColor\":\"#24406e\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"textColor\":\"#cbd5e1\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"fillColor\":\"#38bdf8\""));
   }
 
   @Test
@@ -727,7 +811,26 @@ public class DatabaseInitializerTest {
     assertFalse(context.isDefaultArtifactDeleted("custom_ui", CustomUI.DRIVER_STATION_UI_ID));
 
     SqliteRepository<Race> raceRepo = new SqliteRepository<>(context, "races", Race.class);
-    assertEquals(4, raceRepo.findAll().size());
+    List<Race> factoryRaces = raceRepo.findAll();
+    assertEquals(4, factoryRaces.size());
+    Race factoryPractice =
+        factoryRaces.stream().filter(r -> "Practice".equals(r.getName())).findFirst().orElse(null);
+    assertNotNull(factoryPractice);
+    assertTrue(factoryPractice.isPractice());
+    assertTrue(factoryPractice.isInfiniteTimesThrough());
+    assertEquals(HeatRotationType.SingleHeat, factoryPractice.getHeatRotationType());
+    assertNull(factoryPractice.getCustomRotationAssetId());
+    for (Race other : factoryRaces) {
+      if (!"Practice".equals(other.getName())) {
+        assertFalse(other.isInfiniteTimesThrough());
+      }
+    }
+
+    AssetService assetService =
+        new AssetService(context, Paths.get(context.getDataRoot(), "test_db", "assets").toString());
+    assertTrue(
+        assetService.getAllAssets().stream()
+            .noneMatch(a -> "custom_rotation".equalsIgnoreCase(a.getType())));
   }
 
   @Test
@@ -814,16 +917,65 @@ public class DatabaseInitializerTest {
 
   @Test
   public void testBackfillDatabase_NewerVersionDowngradeGating() {
-    // Database was previously initialized/backfilled by a newer release (e.g. 1.2.0)
-    context.setSystemInfo("backfill_version", "1.2.0");
+    // Database was previously initialized/backfilled by a newer release
+    context.setSystemInfo("backfill_version", "9.9.9");
 
     // Calling backfill on an older version should fast-exit and not overwrite or re-backfill
     initializer.backfillDatabase(context);
-    assertEquals("1.2.0", context.getSystemInfo("backfill_version"));
+    assertEquals("9.9.9", context.getSystemInfo("backfill_version"));
   }
 
   @Test
   public void testBackfillDatabase_NullContextSafe() {
     initializer.backfillDatabase(null);
+  }
+
+  @Test
+  public void testBackfillCustomUIs_UpgradesUncustomizedPracticeAndPreservesCustom() {
+    SqliteRepository<CustomUI> uiRepo =
+        new SqliteRepository<>(context, "custom_uis", CustomUI.class);
+    uiRepo.drop();
+
+    String oldGrid = CustomUI.loadResourceLayout("/defaults/legacy_grid_practice_ui_layout.json");
+    uiRepo.save(
+        new CustomUI(
+            CustomUI.PRACTICE_UI_NAME,
+            true,
+            oldGrid,
+            "[\"laneNumber\",\"lastLapTime\",\"bestLapTime\",\"lastLaps\",\"lapCount\"]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            CustomUI.PRACTICE_UI_ID,
+            null));
+
+    initializer.backfillCustomUIs(context);
+    CustomUI upgraded = uiRepo.findByEntityId(CustomUI.PRACTICE_UI_ID);
+    assertNotNull(upgraded);
+    assertEquals(CustomUI.createPractice().getLayoutJson(), upgraded.getLayoutJson());
+    assertEquals(CustomUI.createPractice().getColumnLayoutsJson(), upgraded.getColumnLayoutsJson());
+
+    // Now test that a customized RC AI (Practice) layout is NOT overwritten
+    uiRepo.drop();
+    String customGrid = oldGrid.replace("\"timeFontSize\":90", "\"timeFontSize\":72");
+    uiRepo.save(
+        new CustomUI(
+            CustomUI.PRACTICE_UI_NAME,
+            true,
+            customGrid,
+            "[\"laneNumber\",\"lastLapTime\",\"bestLapTime\",\"lastLaps\",\"lapCount\"]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            CustomUI.PRACTICE_UI_ID,
+            null));
+
+    initializer.backfillCustomUIs(context);
+    CustomUI preserved = uiRepo.findByEntityId(CustomUI.PRACTICE_UI_ID);
+    assertNotNull(preserved);
+    assertTrue(preserved.getLayoutJson().contains("\"timeFontSize\":72"));
+    assertFalse(preserved.getLayoutJson().contains("\"widgetType\":\"clock\""));
   }
 }

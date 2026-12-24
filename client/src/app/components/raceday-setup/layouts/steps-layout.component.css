@@ -1,0 +1,355 @@
+.rdl-steps {
+  display: grid;
+  /* The driver lists get the most room: filling them is the main job here. */
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* All columns fill the window, growing and shrinking together. */
+.rdl-steps > .rdl-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.rdl-steps .rdl-panel .rdl-h {
+  padding-bottom: 10px;
+}
+
+#rdl-step-available {
+  background: rgba(30, 41, 59, 0.46);
+  border-color: rgba(56, 189, 248, 0.18);
+}
+
+#rdl-step-available .rdl-h {
+  border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+}
+
+#rdl-step-drivers {
+  container-type: inline-size;
+  background: rgba(24, 36, 62, 0.6);
+  border-color: rgba(96, 165, 250, 0.24);
+  box-shadow: 0 4px 16px rgba(2, 6, 23, 0.22);
+}
+
+#rdl-step-drivers .rdl-h {
+  border-bottom: 1px solid rgba(96, 165, 250, 0.16);
+}
+
+#rdl-step-drivers .rdl-step {
+  background: #2563eb;
+  border-color: #60a5fa;
+}
+
+#rdl-step-race {
+  container-type: inline-size;
+  background: rgba(24, 31, 56, 0.78);
+  border-color: rgba(129, 140, 248, 0.28);
+  box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35);
+}
+
+#rdl-step-race .rdl-h {
+  border-bottom: 1px solid rgba(129, 140, 248, 0.16);
+}
+
+#rdl-step-race .rdl-step {
+  background: #4f46e5;
+  border-color: #818cf8;
+}
+
+.rdl-steps .rdl-filter-row,
+.rdl-steps .rdl-label {
+  flex: none;
+}
+
+.rdl-steps .rdl-pool {
+  align-content: start;
+}
+
+.rdl-steps .rdl-pool.empty {
+  align-content: center;
+  justify-items: center;
+}
+
+/* Step 3 in two rows: the race, then the season, which takes what is left. */
+.rdl-box {
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.rdl-season-box {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 10px;
+  padding: 12px;
+}
+
+.rdl-season-box > .rdl-label {
+  margin: 0 0 6px;
+}
+
+.rdl-season-box .rdl-standings {
+  flex: 1 1 0;
+  min-height: 0;
+  margin-top: 0;
+}
+
+/* Points that deserve a look, right above Start */
+.rdl-finish {
+  flex: none;
+}
+
+.rdl-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #f59e0b;
+}
+
+.rdl-note .material-icons {
+  font-size: 17px;
+}
+
+/* Line-up tools sit right of the driver count. */
+#rdl-step-drivers .rdl-h .rdl-sub {
+  min-width: 0;
+  margin-right: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#rdl-step-drivers .rdl-h {
+  white-space: nowrap;
+}
+
+/* Step 3 and, under it, Start / Demo: bottom of column 3. */
+.rdl-race-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.rdl-race-col > .rdl-panel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/*
+ * Who's racing, in seed order. Extends all the way to the bottom of the panel,
+ * scrolling if needed when drivers exceed the available height.
+ */
+.rdl-lanes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px 8px;
+  border-radius: 8px;
+}
+
+.rdl-lanes-fit {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  border-radius: 8px;
+  scrollbar-width: thin;
+}
+
+.rdl-lanes.empty {
+  min-height: 100%;
+  align-content: center;
+  justify-items: center;
+}
+
+#rdl-everyone-racing,
+#rdl-no-drivers {
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.rdl-lane {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 34px;
+  box-sizing: border-box;
+  padding: 1px 4px 1px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(15, 23, 42, 0.6);
+}
+
+.rdl-lane.has-labels {
+  padding: 7px 4px 10px 6px;
+}
+
+/* The seed */
+.rdl-lane-n {
+  flex: none;
+  width: 22px;
+  text-align: center;
+  font: 800 15px var(--app-font-family);
+  color: #38bdf8;
+}
+
+.rdl-lane-pic {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+}
+
+.rdl-lane .rdl-avatar {
+  width: 26px;
+  height: 26px;
+}
+
+/* The pencil sits over the picture, so it takes no room */
+.rdl-lane-pic .rdl-edit-p {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.92);
+}
+
+.rdl-lane-pic .rdl-edit-p .material-icons {
+  font-size: 17px;
+}
+
+.rdl-lane-who {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  flex: 1;
+}
+
+/* First heat, and the lane in its own colour */
+.rdl-first {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  min-width: var(--rdl-first-width, auto);
+  font: 600 12px var(--app-font-family);
+  font-variant-numeric: tabular-nums;
+  color: #94a3b8;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.rdl-first-spacer {
+  flex: none;
+  width: var(--rdl-first-width, 0px);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.rdl-first-short {
+  display: none;
+}
+
+/* Two narrow columns: "H1" instead of "Heat 1", so the names fit */
+@container (max-width: 700px) {
+  .two .rdl-first-heat {
+    display: none;
+  }
+
+  .two .rdl-first-short {
+    display: inline;
+  }
+
+  .two .rdl-lane {
+    gap: 5px;
+    font-size: 14px;
+  }
+}
+
+.rdl-first-lane {
+  min-width: var(--rdl-first-lane-width, 18px);
+  padding: 1px 2px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  text-align: center;
+  font-weight: 800;
+}
+
+.rdl-lane .rdl-x {
+  flex: none;
+  padding: 3px;
+}
+
+.rdl-lane .rdl-car {
+  max-width: 45%;
+}
+
+@media (max-width: 1200px) {
+  .rdl-steps {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+    height: auto;
+  }
+
+  .rdl-race-col {
+    grid-column: 1 / -1;
+  }
+}
+
+.rdl-lane-who .driver-labels-chips,
+.rdl-drv .driver-labels-chips {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin-top: 3px;
+  padding-bottom: 2px;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.rdl-lane-who .driver-label-chip,
+.rdl-drv .driver-label-chip {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  line-height: 1.25;
+  flex-shrink: 0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.rdl-lane-who .driver-label-dot,
+.rdl-drv .driver-label-dot {
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  cursor: help;
+}

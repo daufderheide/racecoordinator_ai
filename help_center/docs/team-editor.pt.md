@@ -13,6 +13,16 @@ O Editor de Equipe integra a seleção e a edição da equipe em uma interface u
 - **Concluir Edição**: Clicar no ícone **Concluir Edição** (marca de seleção) valida suas alterações, garante sua persistência no servidor e retorna ao modo somente leitura.
 - **Descartar Alterações**: Se você tentar sair do editor com alterações não salvas ou inválidas, a caixa de diálogo solicitará confirmação. Descartar reverte todas as modificações para a última versão salva.
 
+### Orientação {: #section-menu }
+
+O Editor de Equipe funciona como o [Editor de Corridas](race-editor.md): o nome da equipe, as equipes guardadas e um menu de secções ficam na coluna da esquerda, e as definições são cartões à direita, no grupo **Equipe**: **Perfil**, **Etiquetas** e **Membros**.
+
+Cada cartão mostra um resumo de uma linha no cabeçalho; clique no cabeçalho para abrir ou fechar o cartão. Clique numa secção do menu para a abrir e ir até ela.
+
+A lista **Equipes guardadas** sob o nome da equipe mostra todas as suas equipes. Clique numa equipe para a abrir; se tiver alterações por guardar, é-lhe perguntado primeiro. Com mais de seis equipes aparece uma caixa de filtro, e a lista recolhe-se numa linha tal como o menu de secções.
+
+Use o botão **«** no topo da coluna da esquerda para a recolher numa barra estreita e dar toda a largura aos cartões; **»** volta a mostrá-la. Cada editor com menu de secções memoriza esta escolha.
+
 ## Ações da Barra de Ferramentas
 
 A barra de ferramentas superior oferece as seguintes ações:
@@ -27,7 +37,7 @@ A barra de ferramentas superior oferece as seguintes ações:
 
 ## Perfil da Equipe {: #team-profile }
 
-O painel esquerdo reúne as principais configurações de identidade e categorização da equipe:
+O nome da equipe fica no topo da coluna da esquerda; o cartão **Perfil** contém a imagem e o cartão **Etiquetas** as etiquetas da equipe:
 
 - **Nome da Equipe**: O nome exclusivo da equipe exibido em tabelas de classificação, placares e telas do dia de corrida.
 - **Imagem / Logotipo da Equipe**: Escolha um ícone predefinido ou envie um logotipo personalizado para representar a equipe.
@@ -35,7 +45,7 @@ O painel esquerdo reúne as principais configurações de identidade e categoriz
 
 ## Membros da Equipe & Escalação {: #team-members }
 
-A seção superior do painel direito exibe os pilotos atualmente designados para esta equipe:
+O topo do cartão **Membros** exibe os pilotos atualmente designados para esta equipe:
 
 - **Gestão da Escalação**: No modo de edição, você pode arrastar e soltar os pilotos usando a alça (`☰`) para reordenar a sequência da equipe, ou clicar no botão excluir (<span class="material-icons">delete</span>) para remover um piloto da equipe.
 - **Rotação Round-Robin**: Quando uma equipe participa de uma corrida, os pilotos atribuídos são rotacionados automaticamente pelas baterias da equipe em ordem round-robin de acordo com esta lista.
@@ -44,7 +54,7 @@ A seção superior do painel direito exibe os pilotos atualmente designados para
 
 ## Pilotos Disponíveis {: #available-drivers }
 
-A seção inferior do painel direito lista todos os pilotos registrados que não estão atualmente atribuídos a esta equipe:
+Abaixo deles, o cartão **Membros** lista todos os pilotos registrados que não estão atualmente atribuídos a esta equipe:
 
 - **Adicionar Pilotos**: No modo de edição, clique no cartão de qualquer piloto ou no botão de adicionar (<span class="material-icons">add</span>) para adicioná-lo imediatamente à escalação da equipe.
 - **Membro de Múltiplas Equipes**: Um piloto pode pertencer a mais de uma equipe em seu banco de dados.

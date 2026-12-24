@@ -1,5 +1,10 @@
 import { Track } from "@app/models/track";
 import { TranslationService } from "@app/services/translation.service";
+import {
+  applyBestLapLevel,
+  BestLapLevel,
+  bestLapLevel,
+} from "@app/utils/tech-flags.utils";
 
 import {
   RaceEditorSummaries,
@@ -81,6 +86,14 @@ export class RaceEditorCardsHelper {
     return true;
   }
 
+  /** Sets the Practice flag and defaults driver ranking exclusion accordingly (#1252). */
+  static setPracticeEnabled(race: any, enabled: boolean): boolean {
+    if (!race) return false;
+    race.practice = enabled;
+    race.exclude_from_rankings = enabled;
+    return true;
+  }
+
   /** On or off for the menu, by section id. */
   static navItemStates(
     f: Record<RaceFeature, boolean>,
@@ -122,6 +135,8 @@ export interface RaceCardsControllerHost extends RaceCardsHost {
 export class RaceEditorCards {
   private navStates?: Record<string, boolean>;
   navCollapsed = RaceEditorUiHelper.loadFolded("nav");
+  /** Set while "Custom %" is picked, so a custom value equal to a preset stays custom. */
+  techFlagsBestLapCustom = false;
 
   constructor(private readonly host: RaceCardsControllerHost) {}
 
@@ -152,6 +167,17 @@ export class RaceEditorCards {
 
   onNavCollapsedChange(collapsed: boolean): void {
     RaceEditorUiHelper.saveFolded("nav", collapsed);
+  }
+
+  get techFlagsBestLapLevel(): BestLapLevel {
+    const flags = this.host.editingRace?.tech_flag_options;
+    return flags ? bestLapLevel(flags, this.techFlagsBestLapCustom) : "medium";
+  }
+
+  setTechFlagsBestLapLevel(level: BestLapLevel): void {
+    this.techFlagsBestLapCustom = level === "percent";
+    applyBestLapLevel(this.host.editingRace.tech_flag_options, level);
+    this.host.captureState();
   }
 
   stepDriverCount(delta: number): void {

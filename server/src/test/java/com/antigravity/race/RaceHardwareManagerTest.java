@@ -841,4 +841,192 @@ public class RaceHardwareManagerTest {
     verify(mockProtocol, never()).setMainPower(true);
     verify(mockProtocol, never()).setLanePower(eq(true), anyInt());
   }
+
+  @Test
+  public void testUpdatePower_InfiniteTimedRaceAtZeroTimeStaysOn() {
+    Race infiniteTimedModel =
+        new Race.Builder()
+            .from(race.getRaceModel())
+            .withHeatScoring(
+                new HeatScoring(
+                    HeatScoring.FinishMethod.Timed,
+                    0,
+                    HeatScoring.HeatRanking.LAP_COUNT,
+                    HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+                    HeatScoring.AllowFinish.None))
+            .build();
+    race.setRaceModel(infiniteTimedModel);
+
+    // At initial start of an infinite timed race, raceTime is 0.0; power must turn ON.
+    race.changeState(new Racing());
+    assertEquals(0.0f, race.getRaceTime(), 0.001f);
+    assertTrue("Main power must be ON at start of infinite timed race", race.isMainPower());
+    assertTrue("Lane 0 power must be ON at start of infinite timed race", race.isLanePower(0));
+  }
+
+  @Test
+  public void testTrackmatePracticeRace_PowerTransitionsAndSubsequentRaceInit() {
+    com.antigravity.protocols.trackmate.TrackmateConfig tmConfig =
+        new com.antigravity.protocols.trackmate.TrackmateConfig();
+    tmConfig.commPort = "COM1";
+    tmConfig.numLanes = 2;
+    tmConfig.hasPerLaneRelays = false;
+    tmConfig.normallyClosedRelays = true;
+
+    class RecordingSerial implements com.antigravity.protocols.interfaces.ISerialConnection {
+      boolean open = false;
+      final List<String> written = new ArrayList<>();
+
+      @Override
+      public void connect(String target) {}
+
+      @Override
+      public void connect(String portName, int baudRate) {
+        open = true;
+      }
+
+      @Override
+      public void connect(String portName, int baudRate, boolean setDtrRts) {
+        open = true;
+      }
+
+      @Override
+      public void disconnect() {
+        open = false;
+      }
+
+      @Override
+      public void writeData(byte[] data) {
+        written.add(new String(data, java.nio.charset.StandardCharsets.US_ASCII));
+      }
+
+      @Override
+      public void writeData(String data) {
+        written.add(data);
+      }
+
+      @Override
+      public void addListener(com.fazecast.jSerialComm.SerialPortDataListener listener) {}
+
+      @Override
+      public void addDataListener(
+          com.antigravity.protocols.interfaces.ConnectionDataListener listener) {}
+
+      @Override
+      public boolean isOpen() {
+        return open;
+      }
+    }
+
+    RecordingSerial serial1 = new RecordingSerial();
+    com.antigravity.mocks.MockScheduler scheduler1 = new com.antigravity.mocks.MockScheduler();
+    com.antigravity.protocols.trackmate.TrackmateProtocol tm1 =
+        new com.antigravity.protocols.trackmate.TrackmateProtocol(
+            tmConfig, 2, serial1, scheduler1) {};
+
+    List<Lane> twoLanes = new ArrayList<>();
+    twoLanes.add(new Lane("red", "black", 100));
+    twoLanes.add(new Lane("blue", "white", 101));
+    Track tmTrack =
+        new Track.Builder()
+            .name("TM Track")
+            .lanes(twoLanes)
+            .trackmateConfigs(Collections.singletonList(tmConfig))
+            .entityId("track_tm")
+            .id("track_tm_id")
+            .build();
+
+    Race practiceModel =
+        new Race.Builder()
+            .withName("Practice")
+            .withTrackEntityId("track_tm")
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(
+                new HeatScoring(
+                    HeatScoring.FinishMethod.Timed,
+                    0,
+                    HeatScoring.HeatRanking.LAP_COUNT,
+                    HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME,
+                    HeatScoring.AllowFinish.None))
+            .withOverallScoring(new OverallScoring())
+            .withPractice(true)
+            .withEntityId("practice_1")
+            .withId("practice_1_id")
+            .build();
+
+    List<RaceParticipant> twoDrivers = new ArrayList<>();
+    twoDrivers.add(new RaceParticipant(new Driver("Driver 1", "D1", "d_1", "d_1_id"), "p_1"));
+    twoDrivers.add(new RaceParticipant(new Driver("Driver 2", "D2", "d_2", "d_2_id"), "p_2"));
+
+    com.antigravity.race.Race practiceRace =
+        new com.antigravity.race.Race.Builder()
+            .model(practiceModel)
+            .drivers(twoDrivers)
+            .track(tmTrack)
+            .skipHardwareInterface(true)
+            .build();
+    practiceRace.injectProtocols(new ProtocolDelegate(Collections.singletonList(tm1)));
+    createdRaces.add(practiceRace);
+
+    // 1. Practice init -> NotStarted must send OFF ('E\n') to Trackmate relay
+    practiceRace.init();
+    assertFalse("Main power must be OFF before practice starts", practiceRace.isMainPower());
+    assertTrue("Expected OFF command 'E\\n' on init", serial1.written.contains("E\n"));
+
+    // 2. Practice enters Racing -> must send ON ('R\n') to Trackmate relay
+    serial1.written.clear();
+    practiceRace.changeState(new Racing());
+    assertTrue("Main power must be ON when practice starts", practiceRace.isMainPower());
+    assertEquals(Collections.singletonList("R\n"), serial1.written);
+
+    // 3. Pause practice -> must cut relay power ('E\n'), then cancel out -> restoreTrackPower
+    // ('R\n')
+    serial1.written.clear();
+    practiceRace.pauseRace();
+    assertFalse("Main power must be OFF when practice is paused", practiceRace.isMainPower());
+    assertEquals(Collections.singletonList("E\n"), serial1.written);
+
+    serial1.written.clear();
+    practiceRace.restoreTrackPower();
+    practiceRace.stop();
+    assertEquals(Collections.singletonList("R\n"), serial1.written);
+    assertFalse(serial1.isOpen());
+
+    // 4. Starting a subsequent race must still turn relay OFF ('E\n') before race starts
+    RecordingSerial serial2 = new RecordingSerial();
+    com.antigravity.mocks.MockScheduler scheduler2 = new com.antigravity.mocks.MockScheduler();
+    com.antigravity.protocols.trackmate.TrackmateProtocol tm2 =
+        new com.antigravity.protocols.trackmate.TrackmateProtocol(
+            tmConfig, 2, serial2, scheduler2) {};
+    Race standardModel =
+        new Race.Builder()
+            .from(practiceModel)
+            .withName("Standard Race")
+            .withPractice(false)
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .withHeatScoring(
+                new HeatScoring(
+                    HeatScoring.FinishMethod.Lap,
+                    10,
+                    HeatScoring.HeatRanking.LAP_COUNT,
+                    HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+                    HeatScoring.AllowFinish.None))
+            .withEntityId("race_2")
+            .withId("race_2_id")
+            .build();
+    com.antigravity.race.Race nextRace =
+        new com.antigravity.race.Race.Builder()
+            .model(standardModel)
+            .drivers(twoDrivers)
+            .track(tmTrack)
+            .skipHardwareInterface(true)
+            .build();
+    nextRace.injectProtocols(new ProtocolDelegate(Collections.singletonList(tm2)));
+    createdRaces.add(nextRace);
+
+    nextRace.init();
+    assertFalse("Main power must be OFF before subsequent race starts", nextRace.isMainPower());
+    assertTrue(
+        "Expected OFF command 'E\\n' on subsequent race init", serial2.written.contains("E\n"));
+  }
 }

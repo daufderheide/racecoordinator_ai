@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from "@angular/common";
 import {
   Component,
   inject,
@@ -7,6 +8,7 @@ import {
   ViewChild,
 } from "@angular/core";
 import { BrowserNavigationComponent } from "@app/components/shared/browser-navigation/browser-navigation.component";
+import { MainMenuComponent } from "@app/components/shared/main-menu/main-menu.component";
 import { ToolbarComponent } from "@app/components/shared/toolbar/toolbar.component";
 import { Settings } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -17,7 +19,13 @@ import { GuideStep, HelpService } from "@app/services/help.service";
   selector: "app-manager-header",
   templateUrl: "./manager-header.component.html",
   styleUrls: ["./manager-header.component.css"],
-  imports: [ToolbarComponent, TranslatePipe, BrowserNavigationComponent],
+  imports: [
+    ToolbarComponent,
+    TranslatePipe,
+    BrowserNavigationComponent,
+    MainMenuComponent,
+    NgTemplateOutlet,
+  ],
 })
 export class ManagerHeaderComponent implements OnDestroy {
   @ViewChild(ToolbarComponent) toolbar!: ToolbarComponent;

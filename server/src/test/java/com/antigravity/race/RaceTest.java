@@ -2020,6 +2020,60 @@ public class RaceTest {
     }
 
     @Test
+    public void testFalseStartDuringHotStartThenCallbuttonThenRestartHeat() throws Exception {
+      com.antigravity.models.Race model =
+          new com.antigravity.models.Race.Builder()
+              .withName("Hot Start False Start Race")
+              .withTrackEntityId("track1")
+              .withHotStart(true)
+              .withStartTime(5.0)
+              .withAutoStartTime(10.0)
+              .withRestartOnFalseStart(false)
+              .withFalseStartLapPenalty(1.0)
+              .withFalseStartTimePenalty(2.0)
+              .withEntityId("race_fs_call")
+              .withId("race_fs_call_id")
+              .build();
+
+      DriverHeatData dhd = race.getCurrentHeat().getDrivers().get(0);
+      assertEquals(0, dhd.getFalseStarts());
+
+      java.lang.reflect.Field modelField =
+          com.antigravity.race.Race.class.getDeclaredField("model");
+      modelField.setAccessible(true);
+      modelField.set(race, model);
+
+      // 1. Countdown starts
+      assertTrue(race.startRace());
+      assertTrue(race.getState() instanceof Starting);
+
+      // 2. Driver false starts before "Go"
+      race.onLap(0, 1.0, 1, 0);
+      assertEquals(1, dhd.getFalseStarts());
+      assertTrue(dhd.isFalseStart());
+      assertEquals(1.0, dhd.getPenaltyLaps(), 0.001);
+      assertEquals(2.0, dhd.getRemainingFalseStartTimePenalty(), 0.001);
+      assertEquals(0.0, dhd.getReactionTime(), 0.001);
+
+      // 3. Call button pressed before "Go" -> returns to NotStarted with false start intact
+      race.onCallbutton(0, 0);
+      assertTrue(race.getState() instanceof NotStarted);
+      assertEquals(1, dhd.getFalseStarts());
+      assertEquals(2.0, dhd.getRemainingFalseStartTimePenalty(), 0.001);
+
+      // 4. Race Director triggers Restart Heat from NotStarted -> full reset & re-arm auto-start
+      race.restartHeat();
+      assertTrue(race.getState() instanceof NotStarted);
+      assertEquals(0, dhd.getFalseStarts());
+      assertFalse(dhd.isFalseStart());
+      assertEquals(0.0, dhd.getPenaltyLaps(), 0.001);
+      assertEquals(0.0, dhd.getRemainingFalseStartTimePenalty(), 0.001);
+      assertEquals(-1.0, dhd.getReactionTime(), 0.001);
+      assertFalse(race.isAutoStartFired());
+      assertEquals(10.0, race.getAutoStartRemaining(), 0.001);
+    }
+
+    @Test
     public void testAutoStartRunsOnSecondHeat() throws Exception {
       injectAutoStartTime(10.0);
 
@@ -4254,13 +4308,16 @@ public class RaceTest {
       when(heatScoring.getFinishValue()).thenReturn(10L);
       when(heatScoring.getAllowFinish()).thenReturn(HeatScoring.AllowFinish.None);
       when(d.getLapCount()).thenReturn(5);
+      when(d.getScoredLapCount()).thenReturn(5.0);
       assertEquals(RaceFlag.GREEN, state.getFlagType(race));
 
       when(d.getLapCount()).thenReturn(9);
+      when(d.getScoredLapCount()).thenReturn(9.0);
       assertEquals(RaceFlag.WHITE, state.getFlagType(race));
 
       when(heatScoring.getAllowFinish()).thenReturn(HeatScoring.AllowFinish.Allow);
       when(d.getLapCount()).thenReturn(10);
+      when(d.getScoredLapCount()).thenReturn(10.0);
       assertEquals(RaceFlag.CHECKERED, state.getFlagType(race));
     }
 
@@ -4285,7 +4342,9 @@ public class RaceTest {
       when(heatScoring.getAllowFinish()).thenReturn(HeatScoring.AllowFinish.Allow);
 
       when(d0.getLapCount()).thenReturn(10);
+      when(d0.getScoredLapCount()).thenReturn(10.0);
       when(d1.getLapCount()).thenReturn(5);
+      when(d1.getScoredLapCount()).thenReturn(5.0);
 
       assertEquals(RaceFlag.CHECKERED, state.getFlagType(race));
       assertEquals(RaceFlag.RED, state.getLaneFlagType(race, 0));

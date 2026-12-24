@@ -225,11 +225,14 @@
 
 .col-driver {
   width: 260px;
-  font-size: 1.1rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   padding-left: 12px;
+}
+
+.standings-table td.col-driver {
+  font-size: 1.1rem;
 }
 
 .col-pts {
@@ -345,9 +348,12 @@
 .season-summary-container.compact .standings-table th.col-driver,
 .season-summary-container.compact .standings-table td.col-driver {
   width: auto;
-  font-size: 1.05rem;
   padding-left: 4px;
   padding-right: 4px;
+}
+
+.season-summary-container.compact .standings-table td.col-driver {
+  font-size: 1.05rem;
 }
 
 .season-summary-container.compact .col-pts,
@@ -387,3 +393,14 @@
   }
 }
 
+
+/* Home card: only Net and Races next to the name, so full names fit. */
+.season-summary-container.compact .col-pts,
+.season-summary-container.compact .standings-table th.col-pts,
+.season-summary-container.compact .standings-table td.col-pts {
+  width: 22%;
+}
+
+.season-summary-container.compact .standings-table tbody tr[title] {
+  cursor: help;
+}

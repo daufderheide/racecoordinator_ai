@@ -1,4 +1,5 @@
-import { Driver } from "@app/models/driver";
+import { DRIVER_AUDIO_GROUPS } from "@app/components/shared/driver-audio-config/driver-audio-config.constants";
+import { AudioConfig, Driver } from "@app/models/driver";
 import { getDefaultAudioName } from "@app/utils/audio";
 
 export type DriverAudioSlot =
@@ -502,4 +503,33 @@ export function focusDriverNameInput(): void {
       el.select();
     }
   }, 0);
+}
+
+/** Whether any audio slot on the driver is not already muted ("none"). */
+export function canMuteAllDriverAudio(driver?: Driver): boolean {
+  if (!driver) return false;
+  const record = driver as unknown as Record<string, AudioConfig | undefined>;
+  return DRIVER_AUDIO_GROUPS.some((group) =>
+    group.items.some((item) => {
+      const defaultType = item.mode === "set" ? "audio_set" : "preset";
+      return (record[item.key]?.type ?? defaultType) !== "none";
+    }),
+  );
+}
+
+/** Sets every non-muted audio slot on the driver to type "none", preserving url and text. */
+export function muteAllDriverAudio(driver: Driver): void {
+  const record = driver as unknown as Record<string, AudioConfig | undefined>;
+  for (const group of DRIVER_AUDIO_GROUPS) {
+    for (const item of group.items) {
+      const current = record[item.key];
+      const defaultType = item.mode === "set" ? "audio_set" : "preset";
+      if ((current?.type ?? defaultType) !== "none") {
+        record[item.key] = {
+          ...(current ?? { url: "", text: "" }),
+          type: "none",
+        };
+      }
+    }
+  }
 }

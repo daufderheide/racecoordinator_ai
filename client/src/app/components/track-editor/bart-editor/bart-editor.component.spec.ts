@@ -76,6 +76,16 @@ describe("BartEditorComponent", () => {
     expect(component.sectionsExpanded.rw).toBeTrue();
   });
 
+  it("gives its folding parts ids for the Track Editor menu", () => {
+    component.ensureSectionsExpanded();
+    fixture.detectChanges();
+    for (const id of ["bart-main-section-0", "bart-sensors-0"]) {
+      expect(fixture.nativeElement.querySelector(`#${id}`))
+        .withContext(id)
+        .not.toBeNull();
+    }
+  });
+
   it("should toggle sections when toggleSection is called", () => {
     expect(component.sectionsExpanded.main).toBeTrue();
     component.toggleSection("main");
