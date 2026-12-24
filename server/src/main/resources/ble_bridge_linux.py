@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Linux Native BlueZ DBus BLE Helper for Race Coordinator AI
+Linux Native BlueZ DBus BLE Helper for Race Coordinator 2
 Usage:
     python3 ble_bridge_linux.py scan [timeoutSec]
     python3 ble_bridge_linux.py connect <deviceNameOrUUID>

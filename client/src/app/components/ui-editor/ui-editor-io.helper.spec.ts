@@ -38,12 +38,12 @@ describe("ui-editor-io.helper", () => {
     expect(dsData.columns).toEqual([]);
 
     for (const resultsId of [
-      "heat_results_ui_layout_rc_ai",
-      "race_results_ui_layout_rc_ai",
-      "season_results_ui_layout_rc_ai",
-      "prediction_results_ui_layout_rc_ai",
-      "elo_rankings_ui_layout_rc_ai",
-      "driver_results_ui_layout_rc_ai",
+      "heat_results_ui_layout_rc2",
+      "race_results_ui_layout_rc2",
+      "season_results_ui_layout_rc2",
+      "prediction_results_ui_layout_rc2",
+      "elo_rankings_ui_layout_rc2",
+      "driver_results_ui_layout_rc2",
     ]) {
       const resultsData = getFactoryLayoutResetData(resultsId, 1280, 720);
       expect(resultsData.defaultLayout.baseWidth).toBe(1920);
@@ -120,8 +120,8 @@ describe("ui-editor-io.helper", () => {
 
   it("should parse CustomUI entity layout JSON with stringified layoutJson and columnsJson", () => {
     const customUiJson = JSON.stringify({
-      name: "Modern RC AI — Four Rows",
-      entity_id: "rcai-modern-four-rows-layout",
+      name: "Modern RC2 — Four Rows",
+      entity_id: "rc2-modern-four-rows-layout",
       is_default: false,
       layoutJson: JSON.stringify({
         baseWidth: 1920,
@@ -504,7 +504,7 @@ describe("ui-editor-io.helper", () => {
 
     it("should restore from Settings.DEFAULT_LAYOUT for default UI when backup entity is absent", () => {
       const ui: CustomUI = {
-        entity_id: "default_ui_layout_rc_ai",
+        entity_id: "default_ui_layout_rc2",
         name: "RC2",
         is_default: true,
         layoutJson: '{"widgets":[{"widgetType":"lane-column"}]}',

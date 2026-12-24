@@ -87,12 +87,12 @@ export function initGlobalFormSecurity(
 
   // Prevent multiple initializations on the same document
   const docAny = targetDocument as unknown as {
-    __rcAiFormSecurityInitialized?: boolean;
+    __rc2FormSecurityInitialized?: boolean;
   };
-  if (docAny.__rcAiFormSecurityInitialized) {
+  if (docAny.__rc2FormSecurityInitialized) {
     return null;
   }
-  docAny.__rcAiFormSecurityInitialized = true;
+  docAny.__rc2FormSecurityInitialized = true;
 
   // Secure any elements already present in the DOM
   scanAndSecureNode(targetDocument.documentElement);

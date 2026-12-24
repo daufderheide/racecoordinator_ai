@@ -13739,35 +13739,35 @@ describe("DefaultRacedayComponent", () => {
       const groups = component.getToolboxGroups();
       expect(groups.length).toBeGreaterThanOrEqual(1);
 
-      const rcAiGroup = groups.find((g) => g.id === "race-coordinator-ai");
-      expect(rcAiGroup).toBeDefined();
-      expect(rcAiGroup?.rootWidgets.length).toBe(0);
-      expect(rcAiGroup?.subgroups.length).toBe(7);
+      const rc2Group = groups.find((g) => g.id === "race-coordinator-2");
+      expect(rc2Group).toBeDefined();
+      expect(rc2Group?.rootWidgets.length).toBe(0);
+      expect(rc2Group?.subgroups.length).toBe(7);
       expect(
-        rcAiGroup?.subgroups.find((s) => s.id === "graphs-analytics"),
+        rc2Group?.subgroups.find((s) => s.id === "graphs-analytics"),
       ).toBeDefined();
-      const heatData = rcAiGroup?.subgroups.find((s) => s.id === "heat-data");
+      const heatData = rc2Group?.subgroups.find((s) => s.id === "heat-data");
       expect(heatData).toBeDefined();
       expect(heatData?.subgroups?.length).toBe(8);
-      const overallData = rcAiGroup?.subgroups.find(
+      const overallData = rc2Group?.subgroups.find(
         (s) => s.id === "overall-data",
       );
       expect(overallData).toBeDefined();
       expect(overallData?.subgroups?.length).toBe(8);
-      const standings = rcAiGroup?.subgroups.find(
+      const standings = rc2Group?.subgroups.find(
         (s) => s.id === "standings-heats",
       );
       expect(standings?.widgets.map((w) => w.type)).toContain("leaderboard");
       expect(standings?.widgets.map((w) => w.type)).not.toContain("lane-view");
-      const titles = rcAiGroup?.subgroups.find((s) => s.id === "titles-info");
+      const titles = rc2Group?.subgroups.find((s) => s.id === "titles-info");
       expect(titles?.widgets.map((w) => w.type)).toContain("timer");
 
       // Toggle group expansion
-      expect(rcAiGroup?.expanded).toBeTrue();
-      component.toggleToolboxGroup("race-coordinator-ai");
+      expect(rc2Group?.expanded).toBeTrue();
+      component.toggleToolboxGroup("race-coordinator-2");
       const toggledGroups = component.getToolboxGroups();
       expect(
-        toggledGroups.find((g) => g.id === "race-coordinator-ai")?.expanded,
+        toggledGroups.find((g) => g.id === "race-coordinator-2")?.expanded,
       ).toBeFalse();
 
       // Toggle subgroup expansion
@@ -13789,10 +13789,10 @@ describe("DefaultRacedayComponent", () => {
       component.layout = { widgets: [] } as any;
       spyOn(component.layoutChanged, "emit");
 
-      component.toggleToolboxGroup("race-coordinator-ai");
+      component.toggleToolboxGroup("race-coordinator-2");
       expect(
         (component.layout.collapsedToolboxGroups as Record<string, boolean>)[
-          "race-coordinator-ai"
+          "race-coordinator-2"
         ],
       ).toBeTrue();
       expect(component.layoutChanged.emit).toHaveBeenCalledWith(
@@ -13816,9 +13816,9 @@ describe("DefaultRacedayComponent", () => {
       } as any;
       component.loadToolboxExpandedStatesFromLayout();
 
-      component.toggleToolboxGroup("race-coordinator-ai");
+      component.toggleToolboxGroup("race-coordinator-2");
       expect(component.layout.collapsedToolboxGroups).toEqual(
-        jasmine.arrayContaining(["other-group", "race-coordinator-ai"]),
+        jasmine.arrayContaining(["other-group", "race-coordinator-2"]),
       );
 
       // actions was collapsed in the layout; toggling expands it and removes it from collapsed array
@@ -13831,12 +13831,12 @@ describe("DefaultRacedayComponent", () => {
     it("should restore and isolate toolbox collapsed states across layouts", () => {
       const layout1 = {
         widgets: [],
-        collapsedToolboxGroups: { "race-coordinator-ai": true },
+        collapsedToolboxGroups: { "race-coordinator-2": true },
         collapsedToolboxSubgroups: { actions: false },
       } as any;
       const layout2 = {
         widgets: [],
-        collapsedToolboxGroups: { "race-coordinator-ai": false },
+        collapsedToolboxGroups: { "race-coordinator-2": false },
         collapsedToolboxSubgroups: { actions: true },
       } as any;
 
@@ -13844,7 +13844,7 @@ describe("DefaultRacedayComponent", () => {
       component.loadToolboxExpandedStatesFromLayout();
       let groups = component.getToolboxGroups();
       expect(
-        groups.find((g) => g.id === "race-coordinator-ai")?.expanded,
+        groups.find((g) => g.id === "race-coordinator-2")?.expanded,
       ).toBeFalse();
       expect(
         groups[0].subgroups.find((s) => s.id === "actions")?.expanded,
@@ -13854,7 +13854,7 @@ describe("DefaultRacedayComponent", () => {
       component.loadToolboxExpandedStatesFromLayout();
       groups = component.getToolboxGroups();
       expect(
-        groups.find((g) => g.id === "race-coordinator-ai")?.expanded,
+        groups.find((g) => g.id === "race-coordinator-2")?.expanded,
       ).toBeTrue();
       expect(
         groups[0].subgroups.find((s) => s.id === "actions")?.expanded,
@@ -16465,7 +16465,7 @@ describe("DefaultRacedayComponent", () => {
       expect(editorGrids[0].cellWidgets.length).toBe(4);
     });
 
-    it("should default heat data source grids in default RC AI layouts to expandToMatchLaneCount true", () => {
+    it("should default heat data source grids in default RC2 layouts to expandToMatchLaneCount true", () => {
       const layouts = [
         Settings.DEFAULT_LAYOUT,
         Settings.DEFAULT_PRACTICE_LAYOUT,
@@ -18476,7 +18476,7 @@ describe("DefaultRacedayComponent", () => {
 
       const customUiSvc = TestBed.inject(CustomUiService);
       (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
-        entity_id: "heat_results_ui_layout_rc_ai",
+        entity_id: "heat_results_ui_layout_rc2",
         name: "Heat Results",
         layoutJson: JSON.stringify(heatLayout),
       } as any);
@@ -18795,7 +18795,7 @@ describe("DefaultRacedayComponent", () => {
       let loadedEloUi: any = undefined;
       customUiSvc.isInitialized.and.callFake(() => initialized);
       customUiSvc.getCustomUI.and.callFake((id: string) =>
-        id === "elo_rankings_ui_layout_rc_ai" ? loadedEloUi : undefined,
+        id === "elo_rankings_ui_layout_rc2" ? loadedEloUi : undefined,
       );
       customUiSvc.ensureInitialized = jasmine
         .createSpy("ensureInitialized")
@@ -18839,7 +18839,7 @@ describe("DefaultRacedayComponent", () => {
       ).toBeNull();
 
       loadedEloUi = {
-        entity_id: "elo_rankings_ui_layout_rc_ai",
+        entity_id: "elo_rankings_ui_layout_rc2",
         name: "ELO Rankings",
         is_default: true,
         layoutJson: JSON.stringify({

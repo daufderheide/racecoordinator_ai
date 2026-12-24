@@ -19,7 +19,7 @@
   z-index: 3000;
 }
 
-.setup-menu-bar .rc-ai-branding {
+.setup-menu-bar .rc2-branding {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
@@ -52,9 +52,9 @@
   transition: none;
 }
 
-.setup-menu-bar .rc-ai-branding:hover,
-.setup-menu-bar .rc-ai-branding:focus,
-.setup-menu-bar .rc-ai-branding:active {
+.setup-menu-bar .rc2-branding:hover,
+.setup-menu-bar .rc2-branding:focus,
+.setup-menu-bar .rc2-branding:active {
   cursor: pointer;
   outline: none;
   border: none;
@@ -230,7 +230,7 @@
 }
 
 /* Too narrow for title, menus and logo: the logo goes first. */
-.setup-menu-bar.compact .rc-ai-branding {
+.setup-menu-bar.compact .rc2-branding {
   display: none;
 }
 

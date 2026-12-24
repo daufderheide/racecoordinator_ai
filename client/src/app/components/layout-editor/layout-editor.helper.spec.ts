@@ -137,7 +137,7 @@ describe("layout-editor.helper", () => {
   describe("getLayoutDisplayName and buildLayoutSelectItems", () => {
     it("should localize built-in layout names", () => {
       const defaultUi: CustomUI = {
-        entity_id: "default_ui_layout_rc_ai",
+        entity_id: "default_ui_layout_rc2",
         name: "default",
         is_default: true,
       };
@@ -238,22 +238,22 @@ describe("layout-editor.helper", () => {
     it("should build template options with 4 defaults and empty option", () => {
       const allLayouts: CustomUI[] = [
         {
-          entity_id: "default_ui_layout_rc_ai",
+          entity_id: "default_ui_layout_rc2",
           name: "RC2",
           is_default: true,
         },
         {
-          entity_id: "practice_ui_layout_rc_ai",
+          entity_id: "practice_ui_layout_rc2",
           name: "RC2 (Practice)",
           is_default: true,
         },
         {
-          entity_id: "default_fuel_ui_layout_rc_ai",
+          entity_id: "default_fuel_ui_layout_rc2",
           name: "RC2 (Fuel)",
           is_default: true,
         },
         {
-          entity_id: "driver_station_ui_layout_rc_ai",
+          entity_id: "driver_station_ui_layout_rc2",
           name: "Driver Station",
           is_default: true,
         },
@@ -267,23 +267,23 @@ describe("layout-editor.helper", () => {
         mockTranslationService,
       );
       expect(options.length).toBe(11);
-      expect(options[0].id).toBe("default_ui_layout_rc_ai");
-      expect(options[1].id).toBe("practice_ui_layout_rc_ai");
-      expect(options[2].id).toBe("default_fuel_ui_layout_rc_ai");
-      expect(options[3].id).toBe("driver_station_ui_layout_rc_ai");
-      expect(options[4].id).toBe("heat_results_ui_layout_rc_ai");
-      expect(options[5].id).toBe("race_results_ui_layout_rc_ai");
-      expect(options[6].id).toBe("season_results_ui_layout_rc_ai");
-      expect(options[7].id).toBe("prediction_results_ui_layout_rc_ai");
-      expect(options[8].id).toBe("elo_rankings_ui_layout_rc_ai");
-      expect(options[9].id).toBe("driver_results_ui_layout_rc_ai");
+      expect(options[0].id).toBe("default_ui_layout_rc2");
+      expect(options[1].id).toBe("practice_ui_layout_rc2");
+      expect(options[2].id).toBe("default_fuel_ui_layout_rc2");
+      expect(options[3].id).toBe("driver_station_ui_layout_rc2");
+      expect(options[4].id).toBe("heat_results_ui_layout_rc2");
+      expect(options[5].id).toBe("race_results_ui_layout_rc2");
+      expect(options[6].id).toBe("season_results_ui_layout_rc2");
+      expect(options[7].id).toBe("prediction_results_ui_layout_rc2");
+      expect(options[8].id).toBe("elo_rankings_ui_layout_rc2");
+      expect(options[9].id).toBe("driver_results_ui_layout_rc2");
       expect(options[10].id).toBe("empty");
       expect(options[10].name).toBe("Empty Layout");
     });
 
     it("resolves all built-in results layouts from factory defaults even when stale in allLayouts", () => {
       const staleRaceResults: CustomUI = {
-        entity_id: "race_results_ui_layout_rc_ai",
+        entity_id: "race_results_ui_layout_rc2",
         name: "RC2 (Race Results)",
         is_default: true,
         layoutJson: JSON.stringify({
@@ -293,7 +293,7 @@ describe("layout-editor.helper", () => {
           widgets: [{ id: "stale_legacy_widget", widgetType: "action-close" }],
         }),
       };
-      const source = resolveTemplateSource("race_results_ui_layout_rc_ai", [
+      const source = resolveTemplateSource("race_results_ui_layout_rc2", [
         staleRaceResults,
       ]);
       const saved = buildNewLayoutTemplate("Club Race Results", [], source);
@@ -311,13 +311,13 @@ describe("layout-editor.helper", () => {
     it("should resolve template source for empty and all 10 factory IDs using factory defaults", () => {
       const allLayouts: CustomUI[] = [
         {
-          entity_id: "default_ui_layout_rc_ai",
+          entity_id: "default_ui_layout_rc2",
           name: "RC2 (Modified)",
           is_default: true,
           layoutJson: JSON.stringify({ widgets: [{ id: "modified_w" }] }),
         },
         {
-          entity_id: "practice_ui_layout_rc_ai",
+          entity_id: "practice_ui_layout_rc2",
           name: "Practice (Modified)",
           is_default: true,
           layoutJson: JSON.stringify({
@@ -335,11 +335,11 @@ describe("layout-editor.helper", () => {
 
       // Default layout templates must use factory defaults, not the modified layouts in allLayouts
       const practiceTemplate = resolveTemplateSource(
-        "practice_ui_layout_rc_ai",
+        "practice_ui_layout_rc2",
         allLayouts,
       ) as CustomUI;
       expect(practiceTemplate).not.toBeNull();
-      expect(practiceTemplate.entity_id).toBe("practice_ui_layout_rc_ai");
+      expect(practiceTemplate.entity_id).toBe("practice_ui_layout_rc2");
       expect(practiceTemplate.layoutJson).not.toBe(allLayouts[1].layoutJson);
       expect(practiceTemplate.layoutJson).toContain("widget");
 
@@ -348,31 +348,31 @@ describe("layout-editor.helper", () => {
         allLayouts,
       ) as CustomUI;
       expect(defaultTemplate).not.toBeNull();
-      expect(defaultTemplate.entity_id).toBe("default_ui_layout_rc_ai");
+      expect(defaultTemplate.entity_id).toBe("default_ui_layout_rc2");
       expect(defaultTemplate.layoutJson).not.toBe(allLayouts[0].layoutJson);
 
       const dsTemplate = resolveTemplateSource(
-        "driver_station_ui_layout_rc_ai",
+        "driver_station_ui_layout_rc2",
         allLayouts,
       ) as CustomUI;
       expect(dsTemplate).not.toBeNull();
-      expect(dsTemplate.entity_id).toBe("driver_station_ui_layout_rc_ai");
+      expect(dsTemplate.entity_id).toBe("driver_station_ui_layout_rc2");
 
       const fuelTemplate = resolveTemplateSource(
-        "default_fuel_ui_layout_rc_ai",
+        "default_fuel_ui_layout_rc2",
         allLayouts,
       ) as CustomUI;
       expect(fuelTemplate).not.toBeNull();
-      expect(fuelTemplate.entity_id).toBe("default_fuel_ui_layout_rc_ai");
+      expect(fuelTemplate.entity_id).toBe("default_fuel_ui_layout_rc2");
       expect(fuelTemplate.layoutJson).toContain("imageset_fuel-gauge-builtin");
 
       for (const resultsId of [
-        "heat_results_ui_layout_rc_ai",
-        "race_results_ui_layout_rc_ai",
-        "season_results_ui_layout_rc_ai",
-        "prediction_results_ui_layout_rc_ai",
-        "elo_rankings_ui_layout_rc_ai",
-        "driver_results_ui_layout_rc_ai",
+        "heat_results_ui_layout_rc2",
+        "race_results_ui_layout_rc2",
+        "season_results_ui_layout_rc2",
+        "prediction_results_ui_layout_rc2",
+        "elo_rankings_ui_layout_rc2",
+        "driver_results_ui_layout_rc2",
       ]) {
         const resultsTemplate = resolveTemplateSource(
           resultsId,
@@ -401,16 +401,16 @@ describe("layout-editor.helper", () => {
       const fallbacks = createFallbackDefaultLayouts();
       expect(fallbacks.length).toBe(10);
       for (const id of [
-        "default_ui_layout_rc_ai",
-        "practice_ui_layout_rc_ai",
-        "default_fuel_ui_layout_rc_ai",
-        "driver_station_ui_layout_rc_ai",
-        "heat_results_ui_layout_rc_ai",
-        "race_results_ui_layout_rc_ai",
-        "season_results_ui_layout_rc_ai",
-        "prediction_results_ui_layout_rc_ai",
-        "elo_rankings_ui_layout_rc_ai",
-        "driver_results_ui_layout_rc_ai",
+        "default_ui_layout_rc2",
+        "practice_ui_layout_rc2",
+        "default_fuel_ui_layout_rc2",
+        "driver_station_ui_layout_rc2",
+        "heat_results_ui_layout_rc2",
+        "race_results_ui_layout_rc2",
+        "season_results_ui_layout_rc2",
+        "prediction_results_ui_layout_rc2",
+        "elo_rankings_ui_layout_rc2",
+        "driver_results_ui_layout_rc2",
       ]) {
         expect(fallbacks.some((u) => u.entity_id === id)).toBeTrue();
       }
@@ -465,14 +465,14 @@ describe("layout-editor.helper", () => {
     it("should identify default layouts by ID or flag", () => {
       expect(
         isCustomUiDefault({
-          entity_id: "default_ui_layout_rc_ai",
+          entity_id: "default_ui_layout_rc2",
           name: "d",
           is_default: false,
         }),
       ).toBeTrue();
       expect(
         isCustomUiDefault({
-          entity_id: "practice_ui_layout_rc_ai",
+          entity_id: "practice_ui_layout_rc2",
           name: "p",
           is_default: false,
         }),
@@ -660,12 +660,12 @@ describe("layout-editor.helper", () => {
     it("should populate layoutJson when defaultUi layoutJson is empty or uninitialized", () => {
       const layouts: CustomUI[] = [
         {
-          entity_id: "default_ui_layout_rc_ai",
+          entity_id: "default_ui_layout_rc2",
           name: "Default",
           is_default: true,
         },
         {
-          entity_id: "practice_ui_layout_rc_ai",
+          entity_id: "practice_ui_layout_rc2",
           name: "Practice",
           is_default: true,
         },
@@ -698,13 +698,13 @@ describe("layout-editor.helper", () => {
       });
       const layouts: CustomUI[] = [
         {
-          entity_id: "default_ui_layout_rc_ai",
+          entity_id: "default_ui_layout_rc2",
           name: "Default",
           is_default: true,
           layoutJson: customRacedayJson,
         },
         {
-          entity_id: "practice_ui_layout_rc_ai",
+          entity_id: "practice_ui_layout_rc2",
           name: "Practice",
           is_default: true,
           layoutJson: customPracticeJson,
@@ -722,13 +722,13 @@ describe("layout-editor.helper", () => {
     it("should populate layoutJson when layoutJson is '{}' or '[]'", () => {
       const layouts: CustomUI[] = [
         {
-          entity_id: "default_ui_layout_rc_ai",
+          entity_id: "default_ui_layout_rc2",
           name: "Default",
           is_default: true,
           layoutJson: "{}",
         },
         {
-          entity_id: "practice_ui_layout_rc_ai",
+          entity_id: "practice_ui_layout_rc2",
           name: "Practice",
           is_default: true,
           layoutJson: "[]",
@@ -746,12 +746,12 @@ describe("layout-editor.helper", () => {
     it("should do nothing if racedayLayout or practiceRacedayLayout have no widgets", () => {
       const layouts: CustomUI[] = [
         {
-          entity_id: "default_ui_layout_rc_ai",
+          entity_id: "default_ui_layout_rc2",
           name: "Default",
           is_default: true,
         },
         {
-          entity_id: "practice_ui_layout_rc_ai",
+          entity_id: "practice_ui_layout_rc2",
           name: "Practice",
           is_default: true,
         },

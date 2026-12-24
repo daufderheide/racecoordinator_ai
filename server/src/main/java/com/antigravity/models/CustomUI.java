@@ -15,16 +15,16 @@ import java.util.Map;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class CustomUI extends Model {
 
-  public static final String DEFAULT_UI_ID = "default_ui_layout_rc_ai";
-  public static final String PRACTICE_UI_ID = "practice_ui_layout_rc_ai";
-  public static final String FUEL_UI_ID = "default_fuel_ui_layout_rc_ai";
-  public static final String DRIVER_STATION_UI_ID = "driver_station_ui_layout_rc_ai";
-  public static final String HEAT_RESULTS_UI_ID = "heat_results_ui_layout_rc_ai";
-  public static final String RACE_RESULTS_UI_ID = "race_results_ui_layout_rc_ai";
-  public static final String SEASON_RESULTS_UI_ID = "season_results_ui_layout_rc_ai";
-  public static final String PREDICTION_RESULTS_UI_ID = "prediction_results_ui_layout_rc_ai";
-  public static final String ELO_RANKINGS_UI_ID = "elo_rankings_ui_layout_rc_ai";
-  public static final String DRIVER_RESULTS_UI_ID = "driver_results_ui_layout_rc_ai";
+  public static final String DEFAULT_UI_ID = "default_ui_layout_rc2";
+  public static final String PRACTICE_UI_ID = "practice_ui_layout_rc2";
+  public static final String FUEL_UI_ID = "default_fuel_ui_layout_rc2";
+  public static final String DRIVER_STATION_UI_ID = "driver_station_ui_layout_rc2";
+  public static final String HEAT_RESULTS_UI_ID = "heat_results_ui_layout_rc2";
+  public static final String RACE_RESULTS_UI_ID = "race_results_ui_layout_rc2";
+  public static final String SEASON_RESULTS_UI_ID = "season_results_ui_layout_rc2";
+  public static final String PREDICTION_RESULTS_UI_ID = "prediction_results_ui_layout_rc2";
+  public static final String ELO_RANKINGS_UI_ID = "elo_rankings_ui_layout_rc2";
+  public static final String DRIVER_RESULTS_UI_ID = "driver_results_ui_layout_rc2";
 
   public static final List<String> DEFAULT_FACTORY_UI_IDS =
       Collections.unmodifiableList(

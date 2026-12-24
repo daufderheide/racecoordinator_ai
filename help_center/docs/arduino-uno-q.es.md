@@ -94,10 +94,10 @@ arduino-cli version
 *(Si `arduino-cli` no está preinstalado en su placa, instálelo mediante: `curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | sudo BINDIR=/usr/local/bin sh`).*
 
 ### Paso 3: Instalar el paquete de la aplicación y los servicios Systemd
-Transfiera `RaceCoordinatorAI-Linux-ARM64.tar.gz` desde su computadora a la placa:
+Transfiera `RaceCoordinator2-Linux-ARM64.tar.gz` desde su computadora a la placa:
 ```bash
 # Desde la terminal de su computadora portátil:
-scp release/RaceCoordinatorAI-Linux-ARM64.tar.gz arduino@<hostname>:~/
+scp release/RaceCoordinator2-Linux-ARM64.tar.gz arduino@<hostname>:~/
 ```
 
 Elija uno de los siguientes métodos de instalación:
@@ -105,8 +105,8 @@ Elija uno de los siguientes métodos de instalación:
 #### Opción A: Instalación automatizada llave en mano (Recomendado)
 El instalador automatizado gestiona la verificación de requisitos previos, la configuración de directorios, los permisos seriales, el registro de servicios systemd, la carga del firmware del microcontrolador y el inicio inmediato con manejo de errores:
 ```bash
-tar -xzf ~/RaceCoordinatorAI-Linux-ARM64.tar.gz
-cd RaceCoordinator_Linux_ARM64
+tar -xzf ~/RaceCoordinator2-Linux-ARM64.tar.gz
+cd RaceCoordinator2_Linux_ARM64
 sudo ./install.sh
 ```
 *(Nota: Cualquier advertencia del tipo `tar: Ignoring unknown extended header...` son etiquetas de metadatos de macOS inofensivas y se pueden ignorar con seguridad).*
@@ -134,10 +134,10 @@ Antes de instalar paquetes, copiar archivos o modificar servicios, el instalador
    Resolution:      Detected from sudo invocation ($SUDO_USER)
    Home Directory:  /home/arduino
    Account Status:  Account exists (UID: 1000, GID: 1000)
- Target Directory:  /opt/racecoordinatorai
+ Target Directory:  /opt/racecoordinator2
  MCU Firmware:      COMPILE & UPLOAD to onboard Uno Q MCU (arduino:zephyr:unoq on 172.17.0.1)
- Systemd Services:  racecoordinatorai.service, racecoordinatorai-kiosk.service
- Sudoers Rule:      /etc/sudoers.d/racecoordinatorai (passwordless restart)
+ Systemd Services:  racecoordinator2.service, racecoordinator2-kiosk.service
+ Sudoers Rule:      /etc/sudoers.d/racecoordinator2 (passwordless restart)
  Web UI Port:       7070
 ==========================================================
 ```
@@ -158,24 +158,24 @@ Antes de instalar paquetes, copiar archivos o modificar servicios, el instalador
 
 #### Opción B: Instalación manual paso a paso (Alternativa)
 Si prefiere un control manual o necesita personalizar su configuración:
-1. **Extraer archivos de la aplicación a `/opt/racecoordinatorai`**:
+1. **Extraer archivos de la aplicación a `/opt/racecoordinator2`**:
    ```bash
-   sudo mkdir -p /opt/racecoordinatorai
-   sudo tar -xzf ~/RaceCoordinatorAI-Linux-ARM64.tar.gz -C /opt/racecoordinatorai/ --strip-components=1
+   sudo mkdir -p /opt/racecoordinator2
+   sudo tar -xzf ~/RaceCoordinator2-Linux-ARM64.tar.gz -C /opt/racecoordinator2/ --strip-components=1
    ```
 
 2. **Configurar permisos y acceso al grupo de puerto serie**:
    ```bash
-   sudo chown -R arduino:arduino /opt/racecoordinatorai
+   sudo chown -R arduino:arduino /opt/racecoordinator2
    sudo usermod -a -G dialout,audio arduino
    ```
 
 3. **Instalar y registrar servicios systemd**:
    ```bash
-   sudo cp /opt/racecoordinatorai/systemd/racecoordinatorai.service /etc/systemd/system/
-   sudo cp /opt/racecoordinatorai/systemd/racecoordinatorai-kiosk.service /etc/systemd/system/
+   sudo cp /opt/racecoordinator2/systemd/racecoordinator2.service /etc/systemd/system/
+   sudo cp /opt/racecoordinator2/systemd/racecoordinator2-kiosk.service /etc/systemd/system/
    sudo systemctl daemon-reload
-   sudo systemctl enable racecoordinatorai.service
+   sudo systemctl enable racecoordinator2.service
    ```
 
 4. **Flashear el firmware del microcontrolador**:
@@ -193,8 +193,8 @@ Si prefiere un control manual o necesita personalizar su configuración:
    arduino-cli lib update-index
    arduino-cli lib install Arduino_RouterBridge
 
-   # Compilar racecoordinatorai_sketch para la MCU Uno Q
-   cd /opt/racecoordinatorai/arduino/racecoordinatorai_sketch
+   # Compilar racecoordinator2_sketch para la MCU Uno Q
+   cd /opt/racecoordinator2/arduino/racecoordinator2_sketch
    arduino-cli compile --fqbn arduino:zephyr:unoq .
 
    # Cargar en la MCU integrada a través del puente de red interno
@@ -209,14 +209,14 @@ Si prefiere un control manual o necesita personalizar su configuración:
 
    ```bash
    # Iniciar el servidor backend
-   sudo systemctl start racecoordinatorai
+   sudo systemctl start racecoordinator2
 
    # Ya habilitó el daemon backend anteriormente.
    # Ahora habilite el servicio quiosco de TV para el inicio gráfico del sistema:
-   sudo systemctl enable racecoordinatorai-kiosk.service
+   sudo systemctl enable racecoordinator2-kiosk.service
 
    # Iniciar la pantalla quiosco de TV a pantalla completa inmediatamente
-   sudo systemctl start racecoordinatorai-kiosk.service
+   sudo systemctl start racecoordinator2-kiosk.service
    ```
 
 ---
@@ -244,9 +244,9 @@ Si su Arduino Uno Q está conectado a su red local con acceso a Internet (median
 
 2. **Cómo funcionan las actualizaciones automáticas en el Arduino Uno Q**:
    Cuando se detecta una actualización para su canal configurado:
-   - **Descarga en segundo plano**: La placa descarga el nuevo paquete Linux ARM64 (`RaceCoordinatorAI-Linux-ARM64*.tar.gz`) en segundo plano sin interrumpir las sesiones de carrera activas.
-   - **Reinicio del servicio**: El actualizador descomprime la nueva versión sobre `/opt/racecoordinatorai` y reinicia `racecoordinatorai.service` (y la pantalla en modo quiosco) sin problemas mediante `systemctl`.
-   - **Sincronización del sketch del microcontrolador**: Si la nueva versión incluye cambios en el firmware del microcontrolador en tiempo real (`racecoordinatorai_sketch.ino`), el actualizador recompila automáticamente el sketch y vuelve a flashear el microcontrolador STM32 a través del puente de red interno mediante `arduino-cli`.
+   - **Descarga en segundo plano**: La placa descarga el nuevo paquete Linux ARM64 (`RaceCoordinator2-Linux-ARM64*.tar.gz`) en segundo plano sin interrumpir las sesiones de carrera activas.
+   - **Reinicio del servicio**: El actualizador descomprime la nueva versión sobre `/opt/racecoordinator2` y reinicia `racecoordinator2.service` (y la pantalla en modo quiosco) sin problemas mediante `systemctl`.
+   - **Sincronización del sketch del microcontrolador**: Si la nueva versión incluye cambios en el firmware del microcontrolador en tiempo real (`racecoordinator2_sketch.ino`), el actualizador recompila automáticamente el sketch y vuelve a flashear el microcontrolador STM32 a través del puente de red interno mediante `arduino-cli`.
    - Todos los historiales de carreras, configuraciones de pista, diseños personalizados, listas de pilotos y su base de datos SQLite se conservan intactos.
 
 3. **Comprobación manual de actualizaciones**:
@@ -262,7 +262,7 @@ Si su Arduino Uno Q funciona completamente fuera de línea en la pista sin conex
 
 1. **Descargar el paquete de versión en un equipo conectado**:
    Desde un ordenador con acceso a Internet (Mac, Windows o Linux), abra el portal de [Descargas y versiones](downloads.es.md) o la página de [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) y descargue el paquete Linux ARM64:
-   - Formato de archivo: `RaceCoordinatorAI-Linux-ARM64.tar.gz` (o con versión: `RaceCoordinatorAI-Linux-ARM64_v*.tar.gz`).
+   - Formato de archivo: `RaceCoordinator2-Linux-ARM64.tar.gz` (o con versión: `RaceCoordinator2-Linux-ARM64_v*.tar.gz`).
 2. **Copiar a una memoria USB**:
    Copie el archivo `.tar.gz` descargado en una memoria USB estándar formateada en FAT32 o exFAT.
 3. **Conectar la memoria USB al Uno Q**:
@@ -271,29 +271,29 @@ Si su Arduino Uno Q funciona completamente fuera de línea en la pista sin conex
    - **Mediante el escritorio gráfico**: Abra el administrador de archivos en el escritorio del Uno Q, acceda a la memoria USB montada en la barra lateral y copie el archivo `.tar.gz` en su carpeta `~/Downloads/` (o en su directorio personal `~/`).
    - **Mediante la terminal / SSH**: El sistema monta automáticamente el almacenamiento USB en `/media/arduino/<NOMBRE_DISPOSITIVO>` (o puede montarlo manualmente con `sudo mount /dev/sda1 /mnt`). Copie el archivo en su directorio local:
      ```bash
-     cp /media/arduino/*/RaceCoordinatorAI-Linux-ARM64*.tar.gz ~/Downloads/
+     cp /media/arduino/*/RaceCoordinator2-Linux-ARM64*.tar.gz ~/Downloads/
      ```
-     *(De forma alternativa, si su portátil está conectado directamente a la placa mediante cable Ethernet o router Wi-Fi local sin Internet, puede transferir el archivo mediante `scp`: `scp RaceCoordinatorAI-Linux-ARM64*.tar.gz arduino@<hostname>:~/Downloads/`).*
+     *(De forma alternativa, si su portátil está conectado directamente a la placa mediante cable Ethernet o router Wi-Fi local sin Internet, puede transferir el archivo mediante `scp`: `scp RaceCoordinator2-Linux-ARM64*.tar.gz arduino@<hostname>:~/Downloads/`).*
 
 #### Paso 2: Aplicar la actualización
 
 Una vez copiado el archivo `.tar.gz` en la placa (por ejemplo, en `~/Downloads/`), elija cualquiera de los siguientes tres métodos para aplicar la actualización:
 
 ##### Opción 1: Script auxiliar de actualización integrado (Más rápido y recomendado)
-Race Coordinator 2 incluye un script de actualización automatizado ubicado en `/opt/racecoordinatorai/scripts/update_app.sh`. Detiene automáticamente los servicios activos, descomprime la versión sobre `/opt/racecoordinatorai`, recompila y carga el firmware del microcontrolador si se actualizó, configura los permisos de archivo y reinicia todos los servicios:
+Race Coordinator 2 incluye un script de actualización automatizado ubicado en `/opt/racecoordinator2/scripts/update_app.sh`. Detiene automáticamente los servicios activos, descomprime la versión sobre `/opt/racecoordinator2`, recompila y carga el firmware del microcontrolador si se actualizó, configura los permisos de archivo y reinicia todos los servicios:
 ```bash
-sudo /opt/racecoordinatorai/scripts/update_app.sh ~/Downloads/RaceCoordinatorAI-Linux-ARM64*.tar.gz
+sudo /opt/racecoordinator2/scripts/update_app.sh ~/Downloads/RaceCoordinator2-Linux-ARM64*.tar.gz
 ```
 *(Todos los datos de carreras, base de datos, diseños de interfaz y preferencias de usuario se conservan automáticamente).*
 
 ##### Opción 2: Extraer y ejecutar `install.sh` desde el paquete descargado
-Puede descomprimir el archivo de versión descargado en una carpeta temporal y ejecutar su script `install.sh`. El instalador detecta la instalación existente en `/opt/racecoordinatorai`, actualiza los archivos, vuelve a flashear el firmware del microcontrolador y reinicia los servicios de systemd:
+Puede descomprimir el archivo de versión descargado en una carpeta temporal y ejecutar su script `install.sh`. El instalador detecta la instalación existente en `/opt/racecoordinator2`, actualiza los archivos, vuelve a flashear el firmware del microcontrolador y reinicia los servicios de systemd:
 ```bash
 # Extraer el archivo descargado
-tar -xzf ~/Downloads/RaceCoordinatorAI-Linux-ARM64*.tar.gz
+tar -xzf ~/Downloads/RaceCoordinator2-Linux-ARM64*.tar.gz
 
 # Ejecutar el instalador sobre la instalación existente (conserva base de datos y ajustes)
-cd RaceCoordinator_Linux_ARM64
+cd RaceCoordinator2_Linux_ARM64
 sudo ./install.sh
 ```
 
@@ -302,27 +302,27 @@ Si prefiere realizar la actualización completamente a mano sin utilizar los scr
 
 1. **Detener los servicios activos**:
      ```bash
-     sudo systemctl stop racecoordinatorai-kiosk racecoordinatorai
+     sudo systemctl stop racecoordinator2-kiosk racecoordinator2
      ```
-2. **Extraer los archivos actualizados sobre `/opt/racecoordinatorai`**:
+2. **Extraer los archivos actualizados sobre `/opt/racecoordinator2`**:
      ```bash
-     sudo tar -xzf ~/Downloads/RaceCoordinatorAI-Linux-ARM64*.tar.gz -C /opt/racecoordinatorai/ --strip-components=1
+     sudo tar -xzf ~/Downloads/RaceCoordinator2-Linux-ARM64*.tar.gz -C /opt/racecoordinator2/ --strip-components=1
      ```
      *(Nota: Esto actualiza los binarios del programa, los archivos del cliente web y los scripts, dejando intactos su base de datos SQLite y recursos personalizados).*
 3. **Asegurar los permisos y la propiedad correctos de los archivos**:
      ```bash
-     sudo chown -R arduino:arduino /opt/racecoordinatorai
+     sudo chown -R arduino:arduino /opt/racecoordinator2
      ```
 4. **Recompilar y flashear el firmware del microcontrolador (si el sketch se actualizó)**:
      ```bash
-     cd /opt/racecoordinatorai/arduino/racecoordinatorai_sketch
+     cd /opt/racecoordinator2/arduino/racecoordinator2_sketch
      arduino-cli compile --fqbn arduino:zephyr:unoq .
      arduino-cli upload -p 172.17.0.1 --fqbn arduino:zephyr:unoq --upload-field password=arduino .
      ```
 5. **Reiniciar los servicios del servidor y del quiosco**:
      ```bash
-     sudo systemctl restart racecoordinatorai
-     sudo systemctl restart racecoordinatorai-kiosk
+     sudo systemctl restart racecoordinator2
+     sudo systemctl restart racecoordinator2-kiosk
      ```
 
 ---
@@ -342,7 +342,7 @@ En el Arduino Uno Q, Arduino Linux OS inicia "Arduino App Lab" al iniciar la ses
 ## Compatibilidad con FastLED y LED RGB (No compatible en Uno Q)
 
 > [!WARNING] Tiras LED RGB direccionables FastLED no compatibles en la MCU del Uno Q
-> Las tiras de luces LED RGB direccionables (WS2812B, NeoPixel, SK6812, APA102, etc.) controladas mediante **FastLED no son compatibles con el microcontrolador integrado del Arduino Uno Q**. La MCU en tiempo real del Uno Q utiliza una arquitectura STM32U585 con Zephyr OS (CMSIS 6), que carece de soporte para registros de bajo nivel y temporización de bit-banging en la biblioteca upstream de FastLED. En consecuencia, el sketch de Race Coordinator 2 (`racecoordinatorai_sketch.ino`) desactiva explícitamente FastLED (`WITH_FAST_LED`) al compilarse para la MCU del Uno Q.
+> Las tiras de luces LED RGB direccionables (WS2812B, NeoPixel, SK6812, APA102, etc.) controladas mediante **FastLED no son compatibles con el microcontrolador integrado del Arduino Uno Q**. La MCU en tiempo real del Uno Q utiliza una arquitectura STM32U585 con Zephyr OS (CMSIS 6), que carece de soporte para registros de bajo nivel y temporización de bit-banging en la biblioteca upstream de FastLED. En consecuencia, el sketch de Race Coordinator 2 (`racecoordinator2_sketch.ino`) desactiva explícitamente FastLED (`WITH_FAST_LED`) al compilarse para la MCU del Uno Q.
 
 ### Alternativas de iluminación disponibles
 
@@ -355,7 +355,7 @@ Si desea indicadores de iluminación visual en una instalación con Arduino Uno 
 > La **arquitectura multi-interfaz** de Race Coordinator 2 admite por completo la conexión y el funcionamiento simultáneo de múltiples controladores de hardware en la misma pista:
 > 
 > - **Interfaz principal (MCU integrada del Uno Q)**: Gestiona las señales de carrera críticas en tiempo—sensores ópticos de conteo de vueltas, tiempos de sector, botones de llamada de pilotos y relés principales de alimentación de pista—con precisión submilisegundo.
-> - **Interfaz secundaria (Segundo Arduino vía USB)**: Conecte una placa Arduino estándar económica (como un **Arduino Uno R3**, **Nano**, **Mega 2560**, **RP2040** o **ESP32**) a uno de los puertos host USB del Uno Q. Grabe el sketch estándar `racecoordinatorai_sketch.ino` (donde FastLED está activado) en esta segunda placa.
+> - **Interfaz secundaria (Segundo Arduino vía USB)**: Conecte una placa Arduino estándar económica (como un **Arduino Uno R3**, **Nano**, **Mega 2560**, **RP2040** o **ESP32**) a uno de los puertos host USB del Uno Q. Grabe el sketch estándar `racecoordinator2_sketch.ino` (donde FastLED está activado) en esta segunda placa.
 > - **Configuración en el Editor de pistas**: En la interfaz web de Race Coordinator 2, vaya a **Editor de pistas** $\rightarrow$ **Interfaces de hardware** y haga clic en **Añadir interfaz** para agregar el puerto serie del segundo Arduino (por ejemplo, `/dev/ttyUSB0` o `/dev/ttyACM0`). Configure sus tiras de luces FastLED en la segunda interfaz. Race Coordinator 2 orquesta automáticamente ambas placas de forma simultánea durante las carreras.
 
 ---
@@ -375,7 +375,7 @@ sudo apt-get install -y speech-dispatcher speech-dispatcher-espeak-ng espeak-ng 
 
 ### Indicadores del navegador en modo quiosco y navegación con varias pestañas
 
-En el modo quiosco, Chromium se inicia mediante `/opt/racecoordinatorai/scripts/start_kiosk.sh`. Race Coordinator 2 utiliza `--start-maximized` (en lugar del restrictivo `--kiosk`) para garantizar que las pestañas secundarias —como Resultados de manga, Resultados de carrera, vistas de temas y el Centro de ayuda sin conexión— permanezcan visibles y accesibles desde la barra de pestañas en la parte superior del televisor. Chromium también requiere opciones específicas para habilitar Speech Dispatcher y la reproducción automática de audio. Asegúrese de que su script `start_kiosk.sh` incluya:
+En el modo quiosco, Chromium se inicia mediante `/opt/racecoordinator2/scripts/start_kiosk.sh`. Race Coordinator 2 utiliza `--start-maximized` (en lugar del restrictivo `--kiosk`) para garantizar que las pestañas secundarias —como Resultados de manga, Resultados de carrera, vistas de temas y el Centro de ayuda sin conexión— permanezcan visibles y accesibles desde la barra de pestañas en la parte superior del televisor. Chromium también requiere opciones específicas para habilitar Speech Dispatcher y la reproducción automática de audio. Asegúrese de que su script `start_kiosk.sh` incluya:
 
 ```bash
   --start-maximized \
@@ -383,7 +383,7 @@ En el modo quiosco, Chromium se inicia mediante `/opt/racecoordinatorai/scripts/
   --autoplay-policy=no-user-gesture-required \
 ```
 
-*(Si modifica `start_kiosk.sh` manualmente, reinicie el servicio del quiosco: `sudo systemctl restart racecoordinatorai-kiosk`).*
+*(Si modifica `start_kiosk.sh` manualmente, reinicie el servicio del quiosco: `sudo systemctl restart racecoordinator2-kiosk`).*
 
 ### Pasos de resolución de problemas
 

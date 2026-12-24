@@ -37,7 +37,7 @@ export function createFallbackDefaultLayouts(
   const defaultSettings = new Settings();
   return [
     {
-      entity_id: "default_ui_layout_rc_ai",
+      entity_id: "default_ui_layout_rc2",
       name: "RC2",
       is_default: true,
       layoutJson: JSON.stringify(racedayLayout || Settings.DEFAULT_LAYOUT),
@@ -48,7 +48,7 @@ export function createFallbackDefaultLayouts(
       columnAnchorsJson: JSON.stringify(defaultSettings.columnAnchors),
     },
     {
-      entity_id: "practice_ui_layout_rc_ai",
+      entity_id: "practice_ui_layout_rc2",
       name: "RC2 (Practice)",
       is_default: true,
       layoutJson: JSON.stringify(
@@ -63,7 +63,7 @@ export function createFallbackDefaultLayouts(
       columnAnchorsJson: JSON.stringify(defaultSettings.practiceColumnAnchors),
     },
     {
-      entity_id: "default_fuel_ui_layout_rc_ai",
+      entity_id: "default_fuel_ui_layout_rc2",
       name: "RC2 (Fuel)",
       is_default: true,
       layoutJson: JSON.stringify(Settings.DEFAULT_FUEL_LAYOUT),
@@ -104,7 +104,7 @@ export function createFallbackDefaultLayouts(
       columnAnchorsJson: JSON.stringify({}),
     },
     {
-      entity_id: "driver_station_ui_layout_rc_ai",
+      entity_id: "driver_station_ui_layout_rc2",
       name: "Driver Station",
       is_default: true,
       layoutJson: JSON.stringify(Settings.DEFAULT_DRIVER_STATION_LAYOUT),
@@ -125,7 +125,7 @@ export function syncLayoutSettingsWithDefaults(
 ): void {
   const defaultSettings = new Settings();
   for (const ui of layouts) {
-    const isPractice = ui.entity_id === "practice_ui_layout_rc_ai";
+    const isPractice = ui.entity_id === "practice_ui_layout_rc2";
     if (!ui.columnLayoutsJson) {
       ui.columnLayoutsJson = JSON.stringify(
         isPractice
@@ -157,7 +157,7 @@ export function syncLayoutSettingsWithDefaults(
   }
   if (racedayLayout?.widgets?.length) {
     const defaultUi = layouts.find(
-      (u) => u.entity_id === "default_ui_layout_rc_ai",
+      (u) => u.entity_id === "default_ui_layout_rc2",
     );
     if (
       defaultUi &&
@@ -171,7 +171,7 @@ export function syncLayoutSettingsWithDefaults(
   }
   if (practiceRacedayLayout?.widgets?.length) {
     const practiceUi = layouts.find(
-      (u) => u.entity_id === "practice_ui_layout_rc_ai",
+      (u) => u.entity_id === "practice_ui_layout_rc2",
     );
     if (
       practiceUi &&
@@ -254,28 +254,28 @@ export function buildLayoutTemplateOptions(
   translationService?: TranslationService,
 ): LayoutTemplateOption[] {
   const defaultIds = [
-    "default_ui_layout_rc_ai",
-    "practice_ui_layout_rc_ai",
-    "default_fuel_ui_layout_rc_ai",
-    "driver_station_ui_layout_rc_ai",
-    "heat_results_ui_layout_rc_ai",
-    "race_results_ui_layout_rc_ai",
-    "season_results_ui_layout_rc_ai",
-    "prediction_results_ui_layout_rc_ai",
-    "elo_rankings_ui_layout_rc_ai",
-    "driver_results_ui_layout_rc_ai",
+    "default_ui_layout_rc2",
+    "practice_ui_layout_rc2",
+    "default_fuel_ui_layout_rc2",
+    "driver_station_ui_layout_rc2",
+    "heat_results_ui_layout_rc2",
+    "race_results_ui_layout_rc2",
+    "season_results_ui_layout_rc2",
+    "prediction_results_ui_layout_rc2",
+    "elo_rankings_ui_layout_rc2",
+    "driver_results_ui_layout_rc2",
   ];
   const keyMap: Record<string, string> = {
-    default_ui_layout_rc_ai: "UE_LABEL_DEFAULT_RACEDAY_UI",
-    practice_ui_layout_rc_ai: "UE_LABEL_DEFAULT_PRACTICE_UI",
-    default_fuel_ui_layout_rc_ai: "UE_LABEL_DEFAULT_FUEL_UI",
-    driver_station_ui_layout_rc_ai: "UE_LABEL_DEFAULT_DRIVER_STATION_UI",
-    heat_results_ui_layout_rc_ai: "UE_LABEL_HEAT_RESULTS_UI",
-    race_results_ui_layout_rc_ai: "UE_LABEL_RACE_RESULTS_UI",
-    season_results_ui_layout_rc_ai: "UE_LABEL_SEASON_RESULTS_UI",
-    prediction_results_ui_layout_rc_ai: "UE_LABEL_PREDICTION_RESULTS_UI",
-    elo_rankings_ui_layout_rc_ai: "UE_LABEL_ELO_RANKINGS_UI",
-    driver_results_ui_layout_rc_ai: "UE_LABEL_DRIVER_RESULTS_UI",
+    default_ui_layout_rc2: "UE_LABEL_DEFAULT_RACEDAY_UI",
+    practice_ui_layout_rc2: "UE_LABEL_DEFAULT_PRACTICE_UI",
+    default_fuel_ui_layout_rc2: "UE_LABEL_DEFAULT_FUEL_UI",
+    driver_station_ui_layout_rc2: "UE_LABEL_DEFAULT_DRIVER_STATION_UI",
+    heat_results_ui_layout_rc2: "UE_LABEL_HEAT_RESULTS_UI",
+    race_results_ui_layout_rc2: "UE_LABEL_RACE_RESULTS_UI",
+    season_results_ui_layout_rc2: "UE_LABEL_SEASON_RESULTS_UI",
+    prediction_results_ui_layout_rc2: "UE_LABEL_PREDICTION_RESULTS_UI",
+    elo_rankings_ui_layout_rc2: "UE_LABEL_ELO_RANKINGS_UI",
+    driver_results_ui_layout_rc2: "UE_LABEL_DRIVER_RESULTS_UI",
   };
   const options: LayoutTemplateOption[] = [];
   for (const id of defaultIds) {
@@ -295,10 +295,10 @@ export function buildLayoutTemplateOptions(
 }
 
 const FACTORY_MAIN_LAYOUT_NAMES: Record<string, string> = {
-  default_ui_layout_rc_ai: "RC2",
-  practice_ui_layout_rc_ai: "RC2 (Practice)",
-  default_fuel_ui_layout_rc_ai: "RC2 (Fuel)",
-  driver_station_ui_layout_rc_ai: "Driver Station",
+  default_ui_layout_rc2: "RC2",
+  practice_ui_layout_rc2: "RC2 (Practice)",
+  default_fuel_ui_layout_rc2: "RC2 (Fuel)",
+  driver_station_ui_layout_rc2: "Driver Station",
 };
 
 export function resolveTemplateSource(
@@ -308,7 +308,7 @@ export function resolveTemplateSource(
   if (templateId === "empty") {
     return "empty";
   }
-  const targetId = templateId || "default_ui_layout_rc_ai";
+  const targetId = templateId || "default_ui_layout_rc2";
   const resultsFactory = getResultsFactoryCustomUi(targetId);
   if (resultsFactory) {
     return resultsFactory;

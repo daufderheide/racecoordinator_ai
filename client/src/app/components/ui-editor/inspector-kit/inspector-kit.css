@@ -1,8 +1,8 @@
-/* Redesigned Widget Configuration panel, in the RC AI look (preview v3).
+/* Redesigned Widget Configuration panel, in the RC2 look (preview v3).
    Everything is scoped under .kit-panel and coloured through the variables of
    the active theme (data-panel-theme="yellow" | "dark"):
    - yellow follows the Widget Library (gold frame, bold caps, black on gold);
-   - dark follows the RC AI editors (navy glass, cyan #38bdf8, grey labels).
+   - dark follows the RC2 editors (navy glass, cyan #38bdf8, grey labels).
    One accent per theme; labels sit above their field like in every editor. */
 
 /* Same place and size as today's panel in the Layout Editor. */
@@ -97,7 +97,7 @@ app-inspector-multi {
   --k-btn-text: #000;
 }
 
-/* Dark = the RC AI editors (Race / Track / Theme Editor). */
+/* Dark = the RC2 editors (Race / Track / Theme Editor). */
 .kit-panel[data-panel-theme="dark"] {
   --k-bg: rgba(15, 23, 42, 0.94);
   --k-solid: #0f172a;
@@ -1187,7 +1187,7 @@ app-inspector-multi:has(.modal-backdrop),
   justify-self: end;
 }
 
-/* toast: the RC AI dark tooltip style in both themes */
+/* toast: the RC2 dark tooltip style in both themes */
 .kit-toast {
   position: absolute;
   left: 10px;

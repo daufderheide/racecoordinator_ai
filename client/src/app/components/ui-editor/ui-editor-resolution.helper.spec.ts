@@ -176,8 +176,8 @@ describe("ui-editor-resolution.helper", () => {
       ],
     };
     const ui: CustomUI = {
-      _id: "default_ui_layout_rc_ai",
-      entity_id: "default_ui_layout_rc_ai",
+      _id: "default_ui_layout_rc2",
+      entity_id: "default_ui_layout_rc2",
       name: "Default UI",
       is_default: true,
       layoutJson: "{}",
@@ -206,8 +206,8 @@ describe("ui-editor-resolution.helper", () => {
       widgets: [],
     };
     const ui: CustomUI = {
-      _id: "default_ui_layout_rc_ai",
-      entity_id: "default_ui_layout_rc_ai",
+      _id: "default_ui_layout_rc2",
+      entity_id: "default_ui_layout_rc2",
       name: "Default UI",
       is_default: true,
       layoutJson: "{}",
@@ -276,8 +276,8 @@ describe("ui-editor-resolution.helper", () => {
 
   it("should persist layout state to default custom UI and editingSettings", () => {
     const ui: CustomUI = {
-      _id: "default_ui_layout_rc_ai",
-      entity_id: "default_ui_layout_rc_ai",
+      _id: "default_ui_layout_rc2",
+      entity_id: "default_ui_layout_rc2",
       name: "Default UI",
       is_default: true,
       layoutJson: "{}",
@@ -293,13 +293,13 @@ describe("ui-editor-resolution.helper", () => {
     persistLayoutState(layout, ui, settings, cache);
     expect(settings.racedayLayout?.baseWidth).toBe(1920);
     expect(JSON.parse(ui.layoutJson || "{}").baseWidth).toBe(1920);
-    expect(cache.get("default_ui_layout_rc_ai")?.baseWidth).toBe(1920);
+    expect(cache.get("default_ui_layout_rc2")?.baseWidth).toBe(1920);
   });
 
   it("should persist layout state to practice custom UI and editingSettings", () => {
     const ui: CustomUI = {
-      _id: "practice_ui_layout_rc_ai",
-      entity_id: "practice_ui_layout_rc_ai",
+      _id: "practice_ui_layout_rc2",
+      entity_id: "practice_ui_layout_rc2",
       name: "Practice UI",
       is_default: true,
       layoutJson: "{}",
@@ -315,7 +315,7 @@ describe("ui-editor-resolution.helper", () => {
     persistLayoutState(layout, ui, settings, cache);
     expect(settings.practiceRacedayLayout?.baseWidth).toBe(1920);
     expect(JSON.parse(ui.layoutJson || "{}").baseWidth).toBe(1920);
-    expect(cache.get("practice_ui_layout_rc_ai")?.baseWidth).toBe(1920);
+    expect(cache.get("practice_ui_layout_rc2")?.baseWidth).toBe(1920);
   });
 
   it("should handle zoom map helper functions", () => {

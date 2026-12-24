@@ -47,7 +47,7 @@ public class AssetDefaultsInitializerTest {
   }
 
   @Test
-  public void testBackfillDefaults_AddsRcAiFlagsAndFuelGauges() {
+  public void testBackfillDefaults_AddsRc2FlagsAndFuelGauges() {
     initializer.backfillDefaults();
 
     for (String style : new String[] {"neon", "crossed", "panel"}) {

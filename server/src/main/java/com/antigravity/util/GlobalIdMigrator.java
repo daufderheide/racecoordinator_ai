@@ -104,6 +104,7 @@ final class GlobalIdMigrator {
     if (ctx == null || ctx.getConnection() == null) {
       return 0;
     }
+    LegacyRc2Migrator.migrateBuiltInIds(ctx);
     boolean alreadyMigrated = "1".equals(ctx.getSystemInfo(GlobalIds.MIGRATED_KEY));
     String currentCounters;
     try {
@@ -1293,12 +1294,12 @@ final class GlobalIdMigrator {
           || RaceMediaDefaults.LEGACY_PRACTICE_THEME_ID.equals(norm)
           || RaceMediaDefaults.LEGACY_FUEL_THEME_ID.equals(norm)
           || RaceMediaDefaults.LEGACY_DRIVER_STATION_THEME_ID.equals(norm)
-          || "heat_results_theme_rc_ai".equals(norm)
-          || "race_results_theme_rc_ai".equals(norm)
-          || "season_results_theme_rc_ai".equals(norm)
-          || "prediction_results_theme_rc_ai".equals(norm)
-          || "elo_rankings_theme_rc_ai".equals(norm)
-          || "driver_results_theme_rc_ai".equals(norm);
+          || "heat_results_theme_rc2".equals(norm)
+          || "race_results_theme_rc2".equals(norm)
+          || "season_results_theme_rc2".equals(norm)
+          || "prediction_results_theme_rc2".equals(norm)
+          || "elo_rankings_theme_rc2".equals(norm)
+          || "driver_results_theme_rc2".equals(norm);
     }
     if ("custom_uis".equals(table)) {
       return CustomUI.DEFAULT_FACTORY_UI_IDS.contains(norm);

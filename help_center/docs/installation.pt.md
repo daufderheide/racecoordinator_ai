@@ -10,10 +10,10 @@ O Race Coordinator 2 é totalmente multiplataforma e pode ser executado em siste
 
 | Plataforma | Versões Suportadas | Instalador Recomendado |
 | :--- | :--- | :--- |
-| **🪟 Windows (Moderno)** | Windows 10, Windows 11 (64 bits e 32 bits) | **Instalador Online** (`RaceCoordinatorAI_Online_Setup_*.exe`) |
-| **🪟 Windows (Legado)** | Windows 8, Windows 7, Windows XP | **Instalador Offline Completo** (`RaceCoordinatorAI_Offline_Setup_*.exe`) *(Necessário para instalação inicial no Win 8 e anteriores)* |
-| **🍏 macOS** | macOS 10.15 (Catalina) até macOS 15+ (Intel e Apple Silicon) | **Imagem de Disco** (`RaceCoordinator_Mac_*.dmg`) |
-| **🐧 Linux / Raspberry Pi / Arduino Uno Q** | Raspberry Pi OS (64 bits), Arduino Linux OS, Debian, Ubuntu | **Pacote ARM64 / Linux** (`RaceCoordinatorAI-Linux-ARM64_*.tar.gz`) |
+| **🪟 Windows (Moderno)** | Windows 10, Windows 11 (64 bits e 32 bits) | **Instalador Online** (`RaceCoordinator2_Online_Setup_*.exe`) |
+| **🪟 Windows (Legado)** | Windows 8, Windows 7, Windows XP | **Instalador Offline Completo** (`RaceCoordinator2_Offline_Setup_*.exe`) *(Necessário para instalação inicial no Win 8 e anteriores)* |
+| **🍏 macOS** | macOS 10.15 (Catalina) até macOS 15+ (Intel e Apple Silicon) | **Imagem de Disco** (`RaceCoordinator2_Mac_*.dmg`) |
+| **🐧 Linux / Raspberry Pi / Arduino Uno Q** | Raspberry Pi OS (64 bits), Arduino Linux OS, Debian, Ubuntu | **Pacote ARM64 / Linux** (`RaceCoordinator2-Linux-ARM64_*.tar.gz`) |
 
 ---
 
@@ -32,8 +32,8 @@ O Race Coordinator 2 é distribuído em três canais:
 ## 🪟 Instalação no Windows
 
 ### 1. Baixar o Instalador
-* Para **Windows 10 / 11**: Baixe `RaceCoordinatorAI_Online_Setup_*.exe`.
-* Para **Windows 8 e versões anteriores** (ou computadores sem internet ativa): Baixe `RaceCoordinatorAI_Offline_Setup_*.exe`.
+* Para **Windows 10 / 11**: Baixe `RaceCoordinator2_Online_Setup_*.exe`.
+* Para **Windows 8 e versões anteriores** (ou computadores sem internet ativa): Baixe `RaceCoordinator2_Offline_Setup_*.exe`.
 
 ### 2. Executar o Instalador
 1. Dê um duplo clique no arquivo `.exe` baixado.
@@ -53,10 +53,10 @@ Dê um duplo clique no atalho do **Race Coordinator 2** na Área de Trabalho ou 
 ## 🍏 Instalação no macOS
 
 ### 1. Baixar a Imagem de Disco
-Baixe `RaceCoordinator_Mac_*.dmg` na página de lançamentos.
+Baixe `RaceCoordinator2_Mac_*.dmg` na página de lançamentos.
 
 ### 2. Instalar na Pasta Aplicativos
-1. Dê um duplo clique no arquivo `RaceCoordinator_Mac_*.dmg` baixado para montar a imagem de disco.
+1. Dê um duplo clique no arquivo `RaceCoordinator2_Mac_*.dmg` baixado para montar a imagem de disco.
 2. Arraste o ícone do **Race Coordinator 2** para a sua pasta **Aplicativos** (Applications).
 3. Ejete a imagem de disco.
 
@@ -77,21 +77,21 @@ Para dispositivos de hardware dedicados com serviços de sistema no systemd, mod
 * **[Guia de Configuração no Raspberry Pi (Experimental)](raspberry-pi.pt.md)**: Guia para Raspberry Pi 4 / 5 em arquitetura de duas placas combinada com um microcontrolador USB Arduino externo.
 
 ### 1. Baixar o Pacote Linux
-Baixe `RaceCoordinatorAI-Linux-ARM64_*.tar.gz` na página de downloads.
+Baixe `RaceCoordinator2-Linux-ARM64_*.tar.gz` na página de downloads.
 
 ### 2. Descompactar e Executar
 1. Abra um terminal e descompacte o arquivo na pasta de sua preferência:
    ```bash
-   tar -xzf RaceCoordinatorAI-Linux-ARM64_*.tar.gz
-   cd RaceCoordinatorAI
+   tar -xzf RaceCoordinator2-Linux-ARM64_*.tar.gz
+   cd RaceCoordinator2_Linux_ARM64
    ```
 2. Certifique-se de que o inicializador possui permissão de execução:
    ```bash
-   chmod +x RaceCoordinatorAI
+   chmod +x start_linux_rpi.sh
    ```
 3. Execute o aplicativo:
    ```bash
-   ./RaceCoordinatorAI
+   ./start_linux_rpi.sh
    ```
 
 ---
@@ -112,7 +112,7 @@ A atualização para uma versão mais recente do Race Coordinator 2 é totalment
 
 * **Seus Dados Ficam Salvos**: O seu banco de dados (`racecoordinator.db`), estatísticas de corrida, perfis de pilotos, pistas e temas personalizados ficam armazenados na pasta do usuário e **não** são sobrescritos durante atualizações.
 * **Para Atualizar no Windows**: Basta executar o novo instalador sobre a instalação existente ou clicar em **Instalar Agora** no banner de atualização dentro do próprio app.
-* **Para Atualizar no Linux / Arduino Uno Q / Raspberry Pi**: Execute `sudo /opt/racecoordinatorai/scripts/update_app.sh /caminho/para/RaceCoordinatorAI-Linux-ARM64*.tar.gz` ou descompacte o arquivo e execute `sudo ./install.sh`. Consulte o [Guia do Arduino UNO Q](arduino-uno-q.pt.md#atualizando-uma-instalação-existente) ou o [Guia do Raspberry Pi](raspberry-pi.pt.md#atualizando-uma-instalação-existente) para obter o passo a passo.
+* **Para Atualizar no Linux / Arduino Uno Q / Raspberry Pi**: Execute `sudo /opt/racecoordinator2/scripts/update_app.sh /caminho/para/RaceCoordinator2-Linux-ARM64*.tar.gz` ou descompacte o arquivo e execute `sudo ./install.sh`. Consulte o [Guia do Arduino UNO Q](arduino-uno-q.pt.md#atualizando-uma-instalação-existente) ou o [Guia do Raspberry Pi](raspberry-pi.pt.md#atualizando-uma-instalação-existente) para obter o passo a passo.
 
 ---
 

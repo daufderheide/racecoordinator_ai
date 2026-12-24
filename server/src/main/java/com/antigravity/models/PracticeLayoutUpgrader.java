@@ -11,8 +11,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Upgrades uncustomized built-in {@code RC AI (Practice)} layouts to the current factory layout
- * while leaving any user-customized Practice layout untouched.
+ * Upgrades uncustomized built-in {@code RC2 (Practice)} layouts to the current factory layout while
+ * leaving any user-customized Practice layout untouched.
  */
 final class PracticeLayoutUpgrader {
 

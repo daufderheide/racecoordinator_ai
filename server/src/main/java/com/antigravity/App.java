@@ -19,6 +19,7 @@ import com.antigravity.service.EloSyncService;
 import com.antigravity.service.ServerConfigService;
 import com.antigravity.service.UpdateService;
 import com.antigravity.util.AppInstanceCoordinator;
+import com.antigravity.util.LegacyRc2Migrator;
 import com.antigravity.util.NetworkUtils;
 import com.antigravity.util.PortConflictInspector;
 import com.antigravity.util.PortConflictReport;
@@ -55,6 +56,9 @@ import org.slf4j.LoggerFactory;
 
 public class App {
 
+  /** Application name shown by the OS (system tray tooltip, macOS Dock tooltip and app menu). */
+  static final String APP_DISPLAY_NAME = "Race Coordinator 2";
+
   private static int serverPort = 7070;
   private static Javalin app;
   private static TrayIcon currentTrayIcon = null;
@@ -65,9 +69,20 @@ public class App {
     if (os.contains("win")) {
       String programData = System.getenv("ProgramData");
       if (programData != null && !programData.isEmpty()) {
-        defaultDataDir = Paths.get(programData, "Race Coordinator AI").toString();
+        Path legacyDir = Paths.get(programData, LegacyRc2Migrator.LEGACY_DATA_DIR_NAME);
+        Path targetDir = Paths.get(programData, APP_DISPLAY_NAME);
+        if (System.getProperty("app.data.dir") == null) {
+          LegacyRc2Migrator.migrateDataDirectoryIfNeeded(legacyDir, targetDir);
+        }
+        defaultDataDir = targetDir.toString();
       } else {
-        defaultDataDir = Paths.get(System.getProperty("user.home"), ".racecoordinator").toString();
+        Path legacyHome =
+            Paths.get(System.getProperty("user.home"), LegacyRc2Migrator.LEGACY_HOME_DIR_NAME);
+        Path targetHome = Paths.get(System.getProperty("user.home"), ".racecoordinator2");
+        if (System.getProperty("app.data.dir") == null) {
+          LegacyRc2Migrator.migrateDataDirectoryIfNeeded(legacyHome, targetHome);
+        }
+        defaultDataDir = targetHome.toString();
       }
     } else {
       defaultDataDir = Paths.get(System.getProperty("user.dir"), "app_data").toString();
@@ -137,9 +152,6 @@ public class App {
         "Race Coordinator 2 - Web Server Port Conflict", report.toDialogMessage(), headless);
     System.exit(1);
   }
-
-  /** Application name shown by the OS (system tray tooltip, macOS Dock tooltip and app menu). */
-  static final String APP_DISPLAY_NAME = "Race Coordinator 2";
 
   /**
    * Without this, macOS shows the process name "java" in the Dock tooltip and app menu, because the
@@ -1026,14 +1038,16 @@ public class App {
 
   static DatabaseContext initializeDatabaseContext(
       String appDataDir, ServerConfigService configService) {
+    LegacyRc2Migrator.migrateDatabaseNameIfNeeded(appDataDir, configService);
     List<String> existingDatabases = DatabaseContext.listDatabases(appDataDir);
     String activeDb;
     DatabaseContext databaseContext;
-    if (!existingDatabases.contains("RaceCoordinator_AI_DB")) {
+    if (!existingDatabases.contains(DatabaseContext.DEFAULT_DB_NAME)) {
       logger.info(
-          "Default database 'RaceCoordinator_AI_DB' not found. "
-              + "Creating 'RaceCoordinator_AI_DB' with factory defaults.");
-      activeDb = "RaceCoordinator_AI_DB";
+          "Default database '{}' not found. Creating '{}' with factory defaults.",
+          DatabaseContext.DEFAULT_DB_NAME,
+          DatabaseContext.DEFAULT_DB_NAME);
+      activeDb = DatabaseContext.DEFAULT_DB_NAME;
       databaseContext = new DatabaseContext(activeDb, configService, appDataDir);
       ClientSubscriptionManager.getInstance().setDatabaseContext(databaseContext);
       databaseContext.createDatabase(activeDb);
@@ -1043,7 +1057,7 @@ public class App {
       if (lastActiveDb != null && existingDatabases.contains(lastActiveDb)) {
         activeDb = lastActiveDb;
       } else {
-        activeDb = "RaceCoordinator_AI_DB";
+        activeDb = DatabaseContext.DEFAULT_DB_NAME;
       }
       databaseContext = new DatabaseContext(activeDb, configService, appDataDir);
       ClientSubscriptionManager.getInstance().setDatabaseContext(databaseContext);

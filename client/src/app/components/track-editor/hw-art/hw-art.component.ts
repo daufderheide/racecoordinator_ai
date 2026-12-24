@@ -9,7 +9,7 @@ export interface HwArtLight {
 export type HwArtKind = "arduino" | "trackmate" | "phidget" | "ds" | "bart";
 
 /**
- * Neon line drawings of the track hardware, in the RCAI style. Used on the
+ * Neon line drawings of the track hardware, in the RC2 style. Used on the
  * add-hardware tiles and on each interface card instead of photos. The
  * Arduino drawing lights up the pins in use; Trackmate and DS show a dot per
  * lane in its colour.

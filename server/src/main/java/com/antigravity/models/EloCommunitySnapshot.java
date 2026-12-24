@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A club's ELO ratings as Race Coordinator AI shows them, sent to the community rankings website
+ * A club's ELO ratings as Race Coordinator 2 shows them, sent to the community rankings website
  * (#1252). The website shows these numbers as they are: it never recalculates them.
  */
 public class EloCommunitySnapshot {

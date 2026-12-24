@@ -14,7 +14,7 @@ const {
 const { syncSnapshots } = require("./sync_snapshots");
 
 function fixture(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rcai-visual-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rc2-visual-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
 }

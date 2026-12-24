@@ -12,7 +12,7 @@ import {
 import { naturalSortCompare } from "@app/utils/sorting.utils";
 
 import {
-  RC_AI_TOOLBOX_SUBGROUPS,
+  RC2_TOOLBOX_SUBGROUPS,
   TOOLBOX_SUBGROUP_FALLBACK_LABELS,
 } from "./toolbox-catalog.constants";
 
@@ -45,7 +45,7 @@ export interface ToolboxGroup {
 }
 
 export class ToolboxGroupHelper {
-  public static readonly RC_AI_GROUP_ID = "race-coordinator-ai";
+  public static readonly RC2_GROUP_ID = "race-coordinator-2";
   public static readonly HEAT_DATA_GROUP_ID = "heat-data";
   public static readonly OVERALL_DATA_GROUP_ID = "overall-data";
   public static readonly LANE_COLUMNS_GROUP_ID = "heat-data";
@@ -84,13 +84,13 @@ export class ToolboxGroupHelper {
     return ToolboxGroupHelper.SINGLETON_WIDGET_TYPES.has(widgetType);
   }
 
-  public static readonly RC_AI_ROOT_WIDGETS: {
+  public static readonly RC2_ROOT_WIDGETS: {
     type: WidgetType;
     icon: string;
     labelKey: string;
   }[] = [];
 
-  public static readonly RC_AI_SUBGROUPS = RC_AI_TOOLBOX_SUBGROUPS;
+  public static readonly RC2_SUBGROUPS = RC2_TOOLBOX_SUBGROUPS;
 
   static buildToolboxGroups(
     usedWidgetTypes: Set<string>,
@@ -105,7 +105,7 @@ export class ToolboxGroupHelper {
     const term = (searchTerm || "").trim().toLowerCase();
     const groups: ToolboxGroup[] = [];
 
-    const rcGroup = ToolboxGroupHelper.buildRcAiGroup(
+    const rcGroup = ToolboxGroupHelper.buildRc2Group(
       usedWidgetTypes,
       term,
       groupExpandedStates,
@@ -417,7 +417,7 @@ export class ToolboxGroupHelper {
       .sort((a, b) => ToolboxGroupHelper.compareWidgets(a, b, translateFn));
   }
 
-  private static buildRcAiGroup(
+  private static buildRc2Group(
     usedWidgetTypes: Set<string>,
     term: string,
     groupExpandedStates: Map<string, boolean>,
@@ -427,14 +427,14 @@ export class ToolboxGroupHelper {
   ): ToolboxGroup | null {
     const rcRootWidgets: ToolboxWidgetItem[] =
       ToolboxGroupHelper.filterAvailableWidgets(
-        ToolboxGroupHelper.RC_AI_ROOT_WIDGETS,
+        ToolboxGroupHelper.RC2_ROOT_WIDGETS,
         usedWidgetTypes,
         term,
         translateFn,
       );
 
     const rcSubgroups: ToolboxSubgroup[] = [];
-    for (const sg of ToolboxGroupHelper.RC_AI_SUBGROUPS) {
+    for (const sg of ToolboxGroupHelper.RC2_SUBGROUPS) {
       const availableWidgets = ToolboxGroupHelper.filterAvailableWidgets(
         sg.widgets,
         usedWidgetTypes,
@@ -479,7 +479,7 @@ export class ToolboxGroupHelper {
       rcSubgroups.push(overallDataSubgroup);
     }
 
-    // Alphabetize the subgroups within Race Coordinator AI
+    // Alphabetize the subgroups within Race Coordinator 2
     rcSubgroups.sort((a, b) =>
       ToolboxGroupHelper.compareSubgroups(a, b, translateFn),
     );
@@ -499,13 +499,13 @@ export class ToolboxGroupHelper {
 
     const isRcExpanded = term
       ? true
-      : groupExpandedStates.has(ToolboxGroupHelper.RC_AI_GROUP_ID)
-        ? groupExpandedStates.get(ToolboxGroupHelper.RC_AI_GROUP_ID)!
+      : groupExpandedStates.has(ToolboxGroupHelper.RC2_GROUP_ID)
+        ? groupExpandedStates.get(ToolboxGroupHelper.RC2_GROUP_ID)!
         : true;
 
     return {
-      id: ToolboxGroupHelper.RC_AI_GROUP_ID,
-      nameKey: "UE_TOOLBOX_GROUP_RC_AI",
+      id: ToolboxGroupHelper.RC2_GROUP_ID,
+      nameKey: "UE_TOOLBOX_GROUP_RC2",
       isBuiltIn: true,
       icon: "folder",
       rootWidgets: rcRootWidgets,

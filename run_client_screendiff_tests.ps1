@@ -94,7 +94,7 @@ if ($LASTEXITCODE -ne 0 -or $Engine -ne "linux") {
 }
 
 $Archive = Join-Path $IsolatedDir "inputs-$PID.tar"
-$ContainerName = "rcai-visual-$CheckoutId"
+$ContainerName = "rc2-visual-$CheckoutId"
 $WorkerCount = if ($env:PWTEST_WORKERS) { $env:PWTEST_WORKERS } else { "100%" }
 $Runner = Join-Path $ProjectRoot "scripts\run_windows_screendiffs.js"
 $ReportLock = Lock-VisualReports

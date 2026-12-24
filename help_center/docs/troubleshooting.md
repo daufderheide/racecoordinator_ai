@@ -12,7 +12,7 @@
 ### Arduino Connection & Firmware Compatibility
 - **Status Badge Grey (Disconnected)**: Ensure the Arduino is plugged in via USB, the proper COM / serial port is selected in Track Editor, and an approved sketch is loaded.
 - **Supported Sketch Versions**: Race Coordinator 2 works with both the **Race Coordinator 2 sketch (`v2.1.0.x`)** and original **Race Coordinator 1.0 sketches (`v1.0.0.x`)**. If you already have an Arduino configured for Race Coordinator 1.0, you do not need to re-flash your board to use it with Race Coordinator 2.
-- **RGB LEDs Disabled**: If you are using a Race Coordinator 1.0 sketch, all timing, relay, and sensor functions will work, but RGB LED strip options will be disabled. To enable addressable FastLED RGB lighting, upload the updated `racecoordinatorai_sketch.ino` (`v2.1.0.x`) to your Arduino.
+- **RGB LEDs Disabled**: If you are using a Race Coordinator 1.0 sketch, all timing, relay, and sensor functions will work, but RGB LED strip options will be disabled. To enable addressable FastLED RGB lighting, upload the updated `racecoordinator2_sketch.ino` (`v2.1.0.x`) to your Arduino.
 
 ### USB Interface Sleep & Disconnections Between Heats (Selective Suspend & Power Saving) {: #usb-sleep-prevention }
 - **Symptom**: During pauses between heats, during lane rotation changes, or after the track has been idle for several minutes, the interface (Phidget, Arduino, Trackmate, or USB-to-serial bridge) drops its connection. When the next heat starts or cars trigger sensors, the interface reconnects and a notification banner appears: *"Interface Connected: Connection to the interface has been restored."*

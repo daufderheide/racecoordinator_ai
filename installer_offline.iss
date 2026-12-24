@@ -5,7 +5,7 @@
 #include "installer_base.iss"
 
 [Setup]
-OutputBaseFilename=RaceCoordinatorAI_Offline_Setup
+OutputBaseFilename=RaceCoordinator2_Offline_Setup
 
 [Files]
 ; Modern OS (Win10+)
@@ -21,6 +21,6 @@ begin
   if CurStep = ssPostInstall then
   begin
     if DirExists(ExpandConstant('{app}\jre')) then
-      SaveStringToFile(ExpandConstant('{app}\jre\.rcai_version'), GetRequiredJavaVersion(IsWindows10OrNewer()), False);
+      SaveStringToFile(ExpandConstant('{app}\jre\.rc2_version'), GetRequiredJavaVersion(IsWindows10OrNewer()), False);
   end;
 end;

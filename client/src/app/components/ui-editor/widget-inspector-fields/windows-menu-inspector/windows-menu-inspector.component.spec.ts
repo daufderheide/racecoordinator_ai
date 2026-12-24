@@ -16,42 +16,42 @@ describe("WindowsMenuInspectorComponent", () => {
     mockCustomUiService = {
       getCustomUIs: jasmine.createSpy("getCustomUIs").and.returnValue([
         {
-          entity_id: "default_ui_layout_rc_ai",
+          entity_id: "default_ui_layout_rc2",
           name: "RC2",
           is_default: true,
         },
         {
-          entity_id: "driver_station_ui_layout_rc_ai",
+          entity_id: "driver_station_ui_layout_rc2",
           name: "RC2 (Driver Station)",
           is_default: true,
         },
         {
-          entity_id: "heat_results_ui_layout_rc_ai",
+          entity_id: "heat_results_ui_layout_rc2",
           name: "RC2 (Heat Results)",
           is_default: true,
         },
         {
-          entity_id: "race_results_ui_layout_rc_ai",
+          entity_id: "race_results_ui_layout_rc2",
           name: "RC2 (Race Results)",
           is_default: true,
         },
         {
-          entity_id: "season_results_ui_layout_rc_ai",
+          entity_id: "season_results_ui_layout_rc2",
           name: "RC2 (Season Results)",
           is_default: true,
         },
         {
-          entity_id: "prediction_results_ui_layout_rc_ai",
+          entity_id: "prediction_results_ui_layout_rc2",
           name: "RC2 (Prediction Results)",
           is_default: true,
         },
         {
-          entity_id: "elo_rankings_ui_layout_rc_ai",
+          entity_id: "elo_rankings_ui_layout_rc2",
           name: "RC2 (ELO Rankings)",
           is_default: true,
         },
         {
-          entity_id: "driver_results_ui_layout_rc_ai",
+          entity_id: "driver_results_ui_layout_rc2",
           name: "RC2 (Driver Results)",
           is_default: true,
         },
@@ -170,7 +170,7 @@ describe("WindowsMenuInspectorComponent", () => {
 
     expect(component.availableLayouts.map((ui) => ui.entity_id)).toEqual([
       "custom_pit_wall_layout",
-      "default_ui_layout_rc_ai",
+      "default_ui_layout_rc2",
     ]);
 
     const optionsText = Array.from(

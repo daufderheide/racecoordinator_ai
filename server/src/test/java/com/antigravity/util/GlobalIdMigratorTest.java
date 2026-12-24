@@ -72,9 +72,7 @@ public class GlobalIdMigratorTest {
     putRawRow(
         "custom_uis",
         CustomUI.DEFAULT_UI_ID,
-        "{\"entity_id\":\""
-            + CustomUI.DEFAULT_UI_ID
-            + "\",\"is_default\":true,\"name\":\"RC AI\"}");
+        "{\"entity_id\":\"" + CustomUI.DEFAULT_UI_ID + "\",\"is_default\":true,\"name\":\"RC2\"}");
     putRawRow("custom_uis", "2", "{\"entity_id\":\"2\",\"is_default\":true,\"name\":\"Fuel UI\"}");
     putRawRow(
         "custom_uis",

@@ -31,7 +31,7 @@ import {
 } from "./inspector-schema";
 
 export type PanelTheme = "yellow" | "dark";
-export const PANEL_THEME_STORAGE_KEY = "rcai.layoutEditor.panelTheme";
+export const PANEL_THEME_STORAGE_KEY = "rc2.layoutEditor.panelTheme";
 
 /** Reads the stored panel colour; yellow unless the user chose dark. */
 export function readPanelTheme(): PanelTheme {

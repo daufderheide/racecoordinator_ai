@@ -3,9 +3,7 @@ import { TestBed } from "@angular/core/testing";
 import { StyleClipboardService } from "./style-clipboard.service";
 
 describe("StyleClipboardService (phase 5a)", () => {
-  afterEach(() =>
-    sessionStorage.removeItem("rcai.layoutEditor.styleClipboard"),
-  );
+  afterEach(() => sessionStorage.removeItem("rc2.layoutEditor.styleClipboard"));
 
   it("keeps the copy for the session and survives a reload", () => {
     const svc = TestBed.inject(StyleClipboardService);
@@ -13,11 +11,11 @@ describe("StyleClipboardService (phase 5a)", () => {
     svc.set(copy);
     expect(svc.copied()).toEqual(copy);
     expect(
-      JSON.parse(sessionStorage.getItem("rcai.layoutEditor.styleClipboard")!),
+      JSON.parse(sessionStorage.getItem("rc2.layoutEditor.styleClipboard")!),
     ).toEqual(copy);
     svc.set(null);
     expect(
-      sessionStorage.getItem("rcai.layoutEditor.styleClipboard"),
+      sessionStorage.getItem("rc2.layoutEditor.styleClipboard"),
     ).toBeNull();
   });
 });

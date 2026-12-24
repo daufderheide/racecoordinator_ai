@@ -463,7 +463,7 @@ export class RdlLabelFilterComponent {
 
 /** Which tab shows below the season; remembered on this PC. */
 export type RdlRankTab = "season" | "elo" | "projections";
-const RANK_TAB_KEY = "rcai.raceday.rankTab";
+const RANK_TAB_KEY = "rc2.raceday.rankTab";
 
 /**
  * The season's standings, the driver rankings and the pre-race projections, as

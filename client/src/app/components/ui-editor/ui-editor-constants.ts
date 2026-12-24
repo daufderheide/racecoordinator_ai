@@ -151,9 +151,9 @@ export const AVAILABLE_TRANSITIONS = [
 
 export const DEFAULT_SECTIONS_EXPANDED: Record<string, boolean> = {
   customUIs: true,
-  ui_default_ui_layout_rc_ai: true,
-  ui_practice_ui_layout_rc_ai: false,
-  ui_driver_station_ui_layout_rc_ai: false,
+  ui_default_ui_layout_rc2: true,
+  ui_practice_ui_layout_rc2: false,
+  ui_driver_station_ui_layout_rc2: false,
   racedayLayout: true,
   practiceRacedayLayout: false,
   layout: true,

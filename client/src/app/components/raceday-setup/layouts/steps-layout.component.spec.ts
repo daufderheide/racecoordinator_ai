@@ -819,7 +819,7 @@ describe("StepsLayoutComponent", () => {
     });
 
     it("shows pre-race projections when the Projections tab is selected", () => {
-      localStorage.removeItem("rcai.raceday.rankTab");
+      localStorage.removeItem("rc2.raceday.rankTab");
       render({
         selectedParticipants: [ann, bob],
         selectedRace: { entity_id: "r1", name: "Sprint" },
@@ -869,7 +869,7 @@ describe("StepsLayoutComponent", () => {
       expect(summary).not.toBeNull();
       expect(summary.textContent).toContain("Ann");
       expect(summary.textContent).toContain("65%");
-      localStorage.removeItem("rcai.raceday.rankTab");
+      localStorage.removeItem("rc2.raceday.rankTab");
     });
 
     it("has no notes when nothing deserves a look", () => {

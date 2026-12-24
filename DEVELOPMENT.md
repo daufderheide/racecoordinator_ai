@@ -258,8 +258,8 @@ iscc installer_online.iss
 iscc installer_offline.iss
 ```
 Generated installers will be output to `Output/`:
-- `Output/RaceCoordinatorAI_Online_Setup.exe`
-- `Output/RaceCoordinatorAI_Offline_Setup.exe`
+- `Output/RaceCoordinator2_Online_Setup.exe`
+- `Output/RaceCoordinator2_Offline_Setup.exe`
 
 ---
 

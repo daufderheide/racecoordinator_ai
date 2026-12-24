@@ -909,7 +909,7 @@ describe("RacedayMenuBarComponent", () => {
       expect(brandingEl.textContent.trim()).toMatch(
         /Race Coordinator 2|GEN_APP_BRANDING/,
       );
-      expect(brandingEl.classList.contains("rc-ai-branding")).toBeTrue();
+      expect(brandingEl.classList.contains("rc2-branding")).toBeTrue();
     });
 
     it("should open help center and close open menus when branding is clicked", () => {

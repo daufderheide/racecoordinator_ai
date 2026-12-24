@@ -2,7 +2,7 @@ import { Injectable, signal } from "@angular/core";
 
 import { StyleCopy } from "./style-copy.utils";
 
-const STORAGE_KEY = "rcai.layoutEditor.styleClipboard";
+const STORAGE_KEY = "rc2.layoutEditor.styleClipboard";
 
 /**
  * The copied widget style (phase 5a). Kept for the whole app session, so a

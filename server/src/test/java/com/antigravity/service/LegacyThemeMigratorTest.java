@@ -159,7 +159,7 @@ public class LegacyThemeMigratorTest {
     assertNotNull(clonedAltUi);
     assertEquals("{driver} {lap_time}", clonedAltUi.getDriverAudioOverrides().get("lap").getText());
 
-    // Driver station theme overrides migrated onto driver_station_ui_layout_rc_ai
+    // Driver station theme overrides migrated onto driver_station_ui_layout_rc2
     CustomUI dsUi = uiRepo.findByEntityId(CustomUI.DRIVER_STATION_UI_ID);
     assertNotNull(dsUi);
     assertEquals("Best lap!", dsUi.getDriverAudioOverrides().get("best_lap").getText());

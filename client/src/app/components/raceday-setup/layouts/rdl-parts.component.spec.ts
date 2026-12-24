@@ -485,8 +485,8 @@ describe("Race Day layout parts", () => {
   });
 
   describe("RdlStandingsComponent", () => {
-    beforeEach(() => localStorage.removeItem("rcai.raceday.rankTab"));
-    afterEach(() => localStorage.removeItem("rcai.raceday.rankTab"));
+    beforeEach(() => localStorage.removeItem("rc2.raceday.rankTab"));
+    afterEach(() => localStorage.removeItem("rc2.raceday.rankTab"));
 
     it("switches between the season and ELO tabs and remembers it", () => {
       const host = makeHost({
@@ -497,7 +497,7 @@ describe("Race Day layout parts", () => {
       f.nativeElement.querySelector("#rdl-tab-elo").click();
       f.detectChanges();
       expect(f.nativeElement.querySelector("app-elo-summary")).not.toBeNull();
-      expect(localStorage.getItem("rcai.raceday.rankTab")).toBe("elo");
+      expect(localStorage.getItem("rc2.raceday.rankTab")).toBe("elo");
       // A new page keeps the choice, even with a season picked.
       expect(create(RdlStandingsComponent, host).componentInstance.tab()).toBe(
         "elo",
@@ -567,7 +567,7 @@ describe("Race Day layout parts", () => {
       f.detectChanges();
 
       expect(f.componentInstance.tab()).toBe("projections");
-      expect(localStorage.getItem("rcai.raceday.rankTab")).toBe("projections");
+      expect(localStorage.getItem("rc2.raceday.rankTab")).toBe("projections");
       expect(host.setPreRaceProjectionsActive).toHaveBeenCalledWith(true);
       const summary = f.nativeElement.querySelector("app-projection-summary");
       expect(summary).not.toBeNull();

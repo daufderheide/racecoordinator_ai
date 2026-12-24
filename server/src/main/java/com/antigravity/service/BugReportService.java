@@ -93,11 +93,11 @@ public class BugReportService {
   }
 
   public String resolveRelayUrl() {
-    String prop = System.getProperty("rcai.bugReportRelay");
+    String prop = System.getProperty("rc2.bugReportRelay");
     if (prop != null && !prop.trim().isEmpty()) {
       return trimTrailingSlashes(prop.trim());
     }
-    String env = System.getenv("RCAI_BUG_REPORT_RELAY");
+    String env = System.getenv("RC2_BUG_REPORT_RELAY");
     if (env != null && !env.trim().isEmpty()) {
       return trimTrailingSlashes(env.trim());
     }

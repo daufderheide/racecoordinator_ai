@@ -3,21 +3,21 @@ import { CustomWidgetDefinition } from "@app/models/custom-widget.model";
 import { ToolboxGroupHelper } from "./toolbox-group.helper";
 
 describe("ToolboxGroupHelper", () => {
-  it("should build default Race Coordinator AI group when no widgets are used", () => {
+  it("should build default Race Coordinator 2 group when no widgets are used", () => {
     const used = new Set<string>();
     const customWidgets: CustomWidgetDefinition[] = [];
 
     const groups = ToolboxGroupHelper.buildToolboxGroups(used, customWidgets);
 
     expect(groups.length).toBe(1);
-    const rcAiGroup = groups[0];
-    expect(rcAiGroup.id).toBe(ToolboxGroupHelper.RC_AI_GROUP_ID);
-    expect(rcAiGroup.isBuiltIn).toBeTrue();
-    expect(rcAiGroup.rootWidgets.length).toBe(0);
-    expect(rcAiGroup.rootWidgets).toEqual([]);
+    const rc2Group = groups[0];
+    expect(rc2Group.id).toBe(ToolboxGroupHelper.RC2_GROUP_ID);
+    expect(rc2Group.isBuiltIn).toBeTrue();
+    expect(rc2Group.rootWidgets.length).toBe(0);
+    expect(rc2Group.rootWidgets).toEqual([]);
 
-    expect(rcAiGroup.subgroups.length).toBe(7);
-    expect(rcAiGroup.subgroups.map((sg) => sg.id)).toEqual([
+    expect(rc2Group.subgroups.length).toBe(7);
+    expect(rc2Group.subgroups.map((sg) => sg.id)).toEqual([
       "actions",
       "graphs-analytics",
       "heat-data",
@@ -27,10 +27,10 @@ describe("ToolboxGroupHelper", () => {
       "titles-info",
     ]);
 
-    const actionsSg = rcAiGroup.subgroups.find((sg) => sg.id === "actions");
+    const actionsSg = rc2Group.subgroups.find((sg) => sg.id === "actions");
     expect(actionsSg?.widgets.length).toBe(28);
 
-    const standingsSg = rcAiGroup.subgroups.find(
+    const standingsSg = rc2Group.subgroups.find(
       (sg) => sg.id === "standings-heats",
     );
     expect(standingsSg?.widgets.length).toBe(16);
@@ -40,7 +40,7 @@ describe("ToolboxGroupHelper", () => {
     expect(standingsSg?.widgets.map((w) => w.type)).toContain("leaderboard");
     expect(standingsSg?.widgets.map((w) => w.type)).toContain("step-up-status");
 
-    const titlesSg = rcAiGroup.subgroups.find((sg) => sg.id === "titles-info");
+    const titlesSg = rc2Group.subgroups.find((sg) => sg.id === "titles-info");
     expect(titlesSg?.widgets.length).toBe(10);
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("timer");
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("clock");
@@ -48,10 +48,10 @@ describe("ToolboxGroupHelper", () => {
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("heat-info");
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("label");
 
-    const mediaSg = rcAiGroup.subgroups.find((sg) => sg.id === "media-chrome");
+    const mediaSg = rc2Group.subgroups.find((sg) => sg.id === "media-chrome");
     expect(mediaSg?.widgets.length).toBe(4);
 
-    const heatDataSg = rcAiGroup.subgroups.find((sg) => sg.id === "heat-data");
+    const heatDataSg = rc2Group.subgroups.find((sg) => sg.id === "heat-data");
     const lapsStandingsSg = heatDataSg?.subgroups?.find(
       (sg) => sg.id === "heat-data-sg-laps-standings",
     );
@@ -81,7 +81,7 @@ describe("ToolboxGroupHelper", () => {
       ),
     ).toBeDefined();
 
-    const overallDataSg = rcAiGroup.subgroups.find(
+    const overallDataSg = rc2Group.subgroups.find(
       (sg) => sg.id === "overall-data",
     );
     const overallLapTimesSg = overallDataSg?.subgroups?.find(
@@ -93,7 +93,7 @@ describe("ToolboxGroupHelper", () => {
       ),
     ).toBeDefined();
 
-    expect(rcAiGroup.totalCount).toBe(167);
+    expect(rc2Group.totalCount).toBe(167);
   });
 
   it("should keep used widgets in root and subgroups so they can be placed multiple times", () => {
@@ -106,9 +106,9 @@ describe("ToolboxGroupHelper", () => {
     const customWidgets: CustomWidgetDefinition[] = [];
 
     const groups = ToolboxGroupHelper.buildToolboxGroups(used, customWidgets);
-    const rcAiGroup = groups[0];
+    const rc2Group = groups[0];
 
-    const standingsSg = rcAiGroup.subgroups.find(
+    const standingsSg = rc2Group.subgroups.find(
       (sg) => sg.id === "standings-heats",
     );
     expect(
@@ -116,23 +116,23 @@ describe("ToolboxGroupHelper", () => {
     ).toBeDefined();
     expect(standingsSg?.widgets.length).toBe(16);
 
-    const actionsSg = rcAiGroup.subgroups.find((sg) => sg.id === "actions");
+    const actionsSg = rc2Group.subgroups.find((sg) => sg.id === "actions");
     expect(
       actionsSg?.widgets.find((w) => w.type === "action-start-resume"),
     ).toBeDefined();
     expect(actionsSg?.widgets.length).toBe(28);
 
-    const titlesSg = rcAiGroup.subgroups.find((sg) => sg.id === "titles-info");
+    const titlesSg = rc2Group.subgroups.find((sg) => sg.id === "titles-info");
     expect(
       titlesSg?.widgets.find((w) => w.type === "event-name"),
     ).toBeDefined();
     expect(titlesSg?.widgets.length).toBe(10);
 
-    const mediaSg = rcAiGroup.subgroups.find((sg) => sg.id === "media-chrome");
+    const mediaSg = rc2Group.subgroups.find((sg) => sg.id === "media-chrome");
     expect(mediaSg?.widgets.find((w) => w.type === "branding")).toBeDefined();
     expect(mediaSg?.widgets.length).toBe(4);
 
-    expect(rcAiGroup.totalCount).toBe(167);
+    expect(rc2Group.totalCount).toBe(167);
   });
 
   it("should exclude used widgets if explicitly configured as singleton in SINGLETON_WIDGET_TYPES", () => {
@@ -156,22 +156,22 @@ describe("ToolboxGroupHelper", () => {
       ];
 
       const groups = ToolboxGroupHelper.buildToolboxGroups(used, customWidgets);
-      const rcAiGroup = groups.find(
-        (g) => g.id === ToolboxGroupHelper.RC_AI_GROUP_ID,
+      const rc2Group = groups.find(
+        (g) => g.id === ToolboxGroupHelper.RC2_GROUP_ID,
       )!;
-      const standingsSg = rcAiGroup.subgroups.find(
+      const standingsSg = rc2Group.subgroups.find(
         (sg) => sg.id === "standings-heats",
       )!;
       expect(
         standingsSg.widgets.find((w) => w.type === "leaderboard"),
       ).toBeUndefined();
 
-      const actionsSg = rcAiGroup.subgroups.find((sg) => sg.id === "actions")!;
+      const actionsSg = rc2Group.subgroups.find((sg) => sg.id === "actions")!;
       expect(
         actionsSg.widgets.find((w) => w.type === "action-start-resume"),
       ).toBeUndefined();
 
-      const titlesSg = rcAiGroup.subgroups.find(
+      const titlesSg = rc2Group.subgroups.find(
         (sg) => sg.id === "titles-info",
       )!;
       expect(titlesSg.widgets.find((w) => w.type === "timer")).toBeDefined();
@@ -213,9 +213,9 @@ describe("ToolboxGroupHelper", () => {
 
     const groups = ToolboxGroupHelper.buildToolboxGroups(used, customWidgets);
 
-    // Group order: RC AI, custom-root, then alphabetically: community-pack, sample
+    // Group order: RC2, custom-root, then alphabetically: community-pack, sample
     expect(groups.length).toBe(4);
-    expect(groups[0].id).toBe(ToolboxGroupHelper.RC_AI_GROUP_ID);
+    expect(groups[0].id).toBe(ToolboxGroupHelper.RC2_GROUP_ID);
     expect(groups[1].id).toBe(ToolboxGroupHelper.CUSTOM_ROOT_GROUP_ID);
     expect(groups[1].nameKey).toBe("UE_TOOLBOX_GROUP_CUSTOM_ROOT");
     expect(groups[1].rootWidgets.length).toBe(1);
@@ -330,7 +330,7 @@ describe("ToolboxGroupHelper", () => {
       return key;
     };
 
-    // Searching "timer" should match timer in titles-info subgroup of RC AI
+    // Searching "timer" should match timer in titles-info subgroup of RC2
     const groups = ToolboxGroupHelper.buildToolboxGroups(
       used,
       customWidgets,
@@ -394,7 +394,7 @@ describe("ToolboxGroupHelper", () => {
     const customWidgets: CustomWidgetDefinition[] = [];
 
     const groupStates = new Map<string, boolean>([
-      [ToolboxGroupHelper.RC_AI_GROUP_ID, false],
+      [ToolboxGroupHelper.RC2_GROUP_ID, false],
     ]);
     const subgroupStates = new Map<string, boolean>([["actions", true]]);
 
@@ -525,7 +525,7 @@ describe("ToolboxGroupHelper", () => {
     ]);
   });
 
-  it("should nest Heat Data inside Race Coordinator AI with 8 alphabetized subgroups", () => {
+  it("should nest Heat Data inside Race Coordinator 2 with 8 alphabetized subgroups", () => {
     const used = new Set<string>([
       "lane-col:lastLapTime",
       "lane-column",
@@ -535,7 +535,7 @@ describe("ToolboxGroupHelper", () => {
 
     const groups = ToolboxGroupHelper.buildToolboxGroups(used, customWidgets);
     const rcGroup = groups.find(
-      (g) => g.id === ToolboxGroupHelper.RC_AI_GROUP_ID,
+      (g) => g.id === ToolboxGroupHelper.RC2_GROUP_ID,
     );
     expect(rcGroup).toBeDefined();
 
@@ -596,10 +596,10 @@ describe("ToolboxGroupHelper", () => {
     ).toBeDefined();
   });
 
-  it("should nest Overall Race Data inside Race Coordinator AI with 7 alphabetized subgroups", () => {
+  it("should nest Overall Race Data inside Race Coordinator 2 with 7 alphabetized subgroups", () => {
     const groups = ToolboxGroupHelper.buildToolboxGroups(new Set(), []);
     const rcGroup = groups.find(
-      (g) => g.id === ToolboxGroupHelper.RC_AI_GROUP_ID,
+      (g) => g.id === ToolboxGroupHelper.RC2_GROUP_ID,
     );
     expect(rcGroup).toBeDefined();
 
@@ -679,7 +679,7 @@ describe("ToolboxGroupHelper", () => {
     );
 
     const rcGroup = groups.find(
-      (g) => g.id === ToolboxGroupHelper.RC_AI_GROUP_ID,
+      (g) => g.id === ToolboxGroupHelper.RC2_GROUP_ID,
     );
     const heatDataSubgroup = rcGroup!.subgroups.find(
       (sg) => sg.id === ToolboxGroupHelper.HEAT_DATA_GROUP_ID,
@@ -700,7 +700,7 @@ describe("ToolboxGroupHelper", () => {
   it("should place fuel gauge only in telemetry subgroup and exclude from media-custom in Heat Data", () => {
     const groups = ToolboxGroupHelper.buildToolboxGroups(new Set(), []);
     const rcGroup = groups.find(
-      (g) => g.id === ToolboxGroupHelper.RC_AI_GROUP_ID,
+      (g) => g.id === ToolboxGroupHelper.RC2_GROUP_ID,
     );
     const heatDataSubgroup = rcGroup!.subgroups.find(
       (sg) => sg.id === ToolboxGroupHelper.HEAT_DATA_GROUP_ID,
@@ -731,7 +731,7 @@ describe("ToolboxGroupHelper", () => {
   it("should exclude fuel gauge from media-custom subgroup of Overall Race Data", () => {
     const groups = ToolboxGroupHelper.buildToolboxGroups(new Set(), []);
     const rcGroup = groups.find(
-      (g) => g.id === ToolboxGroupHelper.RC_AI_GROUP_ID,
+      (g) => g.id === ToolboxGroupHelper.RC2_GROUP_ID,
     );
     const overallDataSubgroup = rcGroup!.subgroups.find(
       (sg) => sg.id === ToolboxGroupHelper.OVERALL_DATA_GROUP_ID,
@@ -759,7 +759,7 @@ describe("ToolboxGroupHelper", () => {
       subgroupStates,
     );
     const rcGroup = groups.find(
-      (g) => g.id === ToolboxGroupHelper.RC_AI_GROUP_ID,
+      (g) => g.id === ToolboxGroupHelper.RC2_GROUP_ID,
     );
     const heatDataSubgroup = rcGroup!.subgroups.find(
       (sg) => sg.id === ToolboxGroupHelper.HEAT_DATA_GROUP_ID,

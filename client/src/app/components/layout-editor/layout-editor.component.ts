@@ -174,7 +174,7 @@ export class LayoutEditorComponent
   isSaving = false;
   isAutoSaving = false;
   showNewLayoutModal = false;
-  selectedNewLayoutTemplateId = "default_ui_layout_rc_ai";
+  selectedNewLayoutTemplateId = "default_ui_layout_rc2";
 
   undoManager!: UndoManager<CustomUI>;
   lifecycle!: EditorLifecycleHelper;
@@ -527,11 +527,11 @@ export class LayoutEditorComponent
   }
 
   get isCurrentLayoutPractice(): boolean {
-    return this.editingLayout?.entity_id === "practice_ui_layout_rc_ai";
+    return this.editingLayout?.entity_id === "practice_ui_layout_rc2";
   }
 
   get isCurrentLayoutDriverStation(): boolean {
-    return this.editingLayout?.entity_id === "driver_station_ui_layout_rc_ai";
+    return this.editingLayout?.entity_id === "driver_station_ui_layout_rc2";
   }
 
   get activeCustomUi(): CustomUI | null {
@@ -546,7 +546,7 @@ export class LayoutEditorComponent
 
   isCustomUiPractice(ui?: CustomUI | null): boolean {
     const target = ui || this.editingLayout;
-    return target?.entity_id === "practice_ui_layout_rc_ai";
+    return target?.entity_id === "practice_ui_layout_rc2";
   }
 
   ngOnInit(): void {
@@ -712,7 +712,7 @@ export class LayoutEditorComponent
         this.editingSettings.practiceRacedayLayout,
       );
       const loadedDefaultUi = this.allLayouts.find(
-        (u) => u.entity_id === "default_ui_layout_rc_ai",
+        (u) => u.entity_id === "default_ui_layout_rc2",
       );
       if (
         loadedDefaultUi?.layoutJson &&
@@ -723,7 +723,7 @@ export class LayoutEditorComponent
         this.settingsService.saveSettings(this.editingSettings);
       }
       const loadedPracticeUi = this.allLayouts.find(
-        (u) => u.entity_id === "practice_ui_layout_rc_ai",
+        (u) => u.entity_id === "practice_ui_layout_rc2",
       );
       if (
         loadedPracticeUi?.layoutJson &&
@@ -1037,7 +1037,7 @@ export class LayoutEditorComponent
   }
 
   openNewLayoutModal(): void {
-    this.selectedNewLayoutTemplateId = "default_ui_layout_rc_ai";
+    this.selectedNewLayoutTemplateId = "default_ui_layout_rc2";
     this.showNewLayoutModal = true;
     this.cdr.markForCheck();
   }

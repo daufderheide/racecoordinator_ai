@@ -278,7 +278,7 @@ public class PortConflictInspectorTest {
   }
 
   @Test
-  public void testInspectWindows_RaceCoordinatorAiServerDetected() {
+  public void testInspectWindows_RaceCoordinator2ServerDetected() {
     PortConflictInspector.setCommandRunner(
         (command, timeoutSeconds) -> {
           String cmd = String.join(" ", command);
@@ -331,7 +331,7 @@ public class PortConflictInspectorTest {
   }
 
   @Test
-  public void testInspectUnix_RaceCoordinatorAiServerDetected() {
+  public void testInspectUnix_RaceCoordinator2ServerDetected() {
     PortConflictInspector.setCommandRunner(
         (command, timeoutSeconds) -> {
           String cmd = String.join(" ", command);
@@ -370,7 +370,7 @@ public class PortConflictInspectorTest {
     assertEquals(
         "Race Coordinator 2 Client (Angular dev server)",
         PortConflictInspector.resolveApplicationName(
-            "node.exe", "node C:\\racecoordinator_ai\\client\\node_modules\\.bin\\ng.js serve"));
+            "node.exe", "node C:\\racecoordinator2\\client\\node_modules\\.bin\\ng.js serve"));
 
     assertEquals(
         "Angular Dev Server",

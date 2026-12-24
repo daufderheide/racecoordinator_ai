@@ -140,7 +140,7 @@ describe("AudioUnlockPromptComponent", () => {
     expect(cdrSpy).toHaveBeenCalled();
   });
 
-  it("should automatically dismiss banner and speak RD_AUDIO_ENABLED when window fires rcai-audio-unlocked event on mobile", () => {
+  it("should automatically dismiss banner and speak RD_AUDIO_ENABLED when window fires rc2-audio-unlocked event on mobile", () => {
     setMobileDeviceForTesting(true);
     fixture = TestBed.createComponent(AudioUnlockPromptComponent);
     component = fixture.componentInstance;
@@ -160,7 +160,7 @@ describe("AudioUnlockPromptComponent", () => {
       "urgent",
     );
 
-    // Subsequent click after pointerup/rcai-audio-unlocked should not duplicate confirmation
+    // Subsequent click after pointerup/rc2-audio-unlocked should not duplicate confirmation
     component.onUnlockClick();
     expect(mockAudioService.playCallout).toHaveBeenCalledTimes(1);
   });
@@ -174,7 +174,7 @@ describe("AudioUnlockPromptComponent", () => {
     fixture.destroy();
 
     expect(removeEventListenerSpy).toHaveBeenCalledWith(
-      "rcai-audio-unlocked",
+      "rc2-audio-unlocked",
       jasmine.any(Function),
     );
   });

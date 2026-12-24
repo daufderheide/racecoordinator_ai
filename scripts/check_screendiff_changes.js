@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Race Coordinator AI - Screendiff Commit & Change Verification Tool
+ * Race Coordinator 2 - Screendiff Commit & Change Verification Tool
  *
  * Enforces that whenever client UI components are modified, corresponding
  * screendiff snapshots (*-snapshots/*.png) or visual tests (*_screendiff_test.ts)

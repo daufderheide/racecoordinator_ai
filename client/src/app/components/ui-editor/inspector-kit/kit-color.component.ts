@@ -2,7 +2,7 @@ import { Component, input, output } from "@angular/core";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { toValidHexColor } from "@app/utils/widget-border.utils";
 
-/** Colours offered as one click: RC AI yellow, white, black, timer green. */
+/** Colours offered as one click: RC2 yellow, white, black, timer green. */
 export const QUICK_COLORS = ["#e9c507", "#ffffff", "#000000", "#32cd32"];
 
 /**

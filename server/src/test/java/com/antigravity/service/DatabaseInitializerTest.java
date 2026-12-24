@@ -956,7 +956,7 @@ public class DatabaseInitializerTest {
     assertEquals(CustomUI.createPractice().getLayoutJson(), upgraded.getLayoutJson());
     assertEquals(CustomUI.createPractice().getColumnLayoutsJson(), upgraded.getColumnLayoutsJson());
 
-    // Now test that a customized RC AI (Practice) layout is NOT overwritten
+    // Now test that a customized RC2 (Practice) layout is NOT overwritten
     uiRepo.drop();
     String customGrid = oldGrid.replace("\"timeFontSize\":90", "\"timeFontSize\":72");
     uiRepo.save(

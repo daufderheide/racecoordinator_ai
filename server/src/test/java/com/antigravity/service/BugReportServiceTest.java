@@ -32,7 +32,7 @@ public class BugReportServiceTest {
   @Before
   public void setUp() {
     originalAppDataDir = System.getProperty("app.data.dir");
-    originalRelayProp = System.getProperty("rcai.bugReportRelay");
+    originalRelayProp = System.getProperty("rc2.bugReportRelay");
   }
 
   @After
@@ -43,9 +43,9 @@ public class BugReportServiceTest {
       System.clearProperty("app.data.dir");
     }
     if (originalRelayProp != null) {
-      System.setProperty("rcai.bugReportRelay", originalRelayProp);
+      System.setProperty("rc2.bugReportRelay", originalRelayProp);
     } else {
-      System.clearProperty("rcai.bugReportRelay");
+      System.clearProperty("rc2.bugReportRelay");
     }
   }
 
@@ -131,7 +131,7 @@ public class BugReportServiceTest {
           }
         };
 
-    System.setProperty("rcai.bugReportRelay", "https://custom.relay.dev/");
+    System.setProperty("rc2.bugReportRelay", "https://custom.relay.dev/");
     BugReportService service = new BugReportService(transport, BugReportService.DEFAULT_RELAY_URL);
 
     BugReportSubmitRequest req = new BugReportSubmitRequest();

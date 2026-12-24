@@ -5,7 +5,7 @@ import {
 import { WidgetType } from "@app/models/settings";
 
 export type ToolboxTheme = "yellow" | "dark";
-export const TOOLBOX_THEME_STORAGE_KEY = "rcai.layoutEditor.toolboxTheme";
+export const TOOLBOX_THEME_STORAGE_KEY = "rc2.layoutEditor.toolboxTheme";
 
 /** Reads the stored Widget Library colour; yellow unless the user chose dark. */
 export function readToolboxTheme(): ToolboxTheme {

@@ -21,13 +21,13 @@ import { CustomUiService } from "@app/services/custom-ui.service";
 import { TranslationService } from "@app/services/translation.service";
 
 const BUILTIN_WINDOW_ONLY_UI_IDS = new Set([
-  "driver_station_ui_layout_rc_ai",
-  "heat_results_ui_layout_rc_ai",
-  "race_results_ui_layout_rc_ai",
-  "season_results_ui_layout_rc_ai",
-  "prediction_results_ui_layout_rc_ai",
-  "elo_rankings_ui_layout_rc_ai",
-  "driver_results_ui_layout_rc_ai",
+  "driver_station_ui_layout_rc2",
+  "heat_results_ui_layout_rc2",
+  "race_results_ui_layout_rc2",
+  "season_results_ui_layout_rc2",
+  "prediction_results_ui_layout_rc2",
+  "elo_rankings_ui_layout_rc2",
+  "driver_results_ui_layout_rc2",
 ]);
 
 @Component({

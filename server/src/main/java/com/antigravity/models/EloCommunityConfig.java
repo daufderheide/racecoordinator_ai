@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * Whether this club shares its ELO ratings with the Race Coordinator AI community rankings website
+ * Whether this club shares its ELO ratings with the Race Coordinator 2 community rankings website
  * (#1252), and the club id and key the hub gave it when it registered. The key stays on the server:
  * the client only sees the service's status view, without it.
  */

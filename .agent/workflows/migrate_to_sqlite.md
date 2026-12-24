@@ -1,5 +1,5 @@
 ---
-description: Migrating RC AI from MongoDB to SQLite for low memory usage and cross-platform compatibility
+description: Migrating RC2 from MongoDB to SQLite for low memory usage and cross-platform compatibility
 ---
 
 # Migrate Database from MongoDB to SQLite

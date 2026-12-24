@@ -40,7 +40,7 @@ public class CarImportTaskHandler {
   CarImporter createImporter() {
     String dbName = databaseContext.getCurrentDatabaseName();
     if (dbName == null || dbName.trim().isEmpty()) {
-      dbName = "RaceCoordinator_AI_DB";
+      dbName = DatabaseContext.DEFAULT_DB_NAME;
     }
     File assetsDir = new File(new File(databaseContext.getDataRoot(), dbName), "assets");
     return new CarImporter(

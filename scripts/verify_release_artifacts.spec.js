@@ -156,14 +156,14 @@ describe('verify_release_artifacts', () => {
         'node',
         'verify.js',
         '1.0.0-beta.41',
-        'release/RaceCoordinator_Linux_ARM64/web',
+        'release/RaceCoordinator2_Linux_ARM64/web',
         'server/src/main/java/com/antigravity/App.java',
         '',
         'client/src/app/version.ts'
       ];
       const args = parseCliArgs(argv, {});
       assert.strictEqual(args.version, '1.0.0-beta.41');
-      assert.strictEqual(args.webDir, 'release/RaceCoordinator_Linux_ARM64/web');
+      assert.strictEqual(args.webDir, 'release/RaceCoordinator2_Linux_ARM64/web');
       assert.strictEqual(args.serverFile, 'server/src/main/java/com/antigravity/App.java');
       assert.strictEqual(args.installerFile, '');
       assert.strictEqual(args.versionFile, 'client/src/app/version.ts');

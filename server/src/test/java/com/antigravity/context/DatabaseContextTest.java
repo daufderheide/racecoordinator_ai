@@ -332,9 +332,9 @@ public class DatabaseContextTest {
   public void testDefaultArtifactDeletionTracking() {
     org.junit.Assert.assertFalse(databaseContext.isDefaultArtifactDeleted("race", "Practice"));
     org.junit.Assert.assertFalse(
-        databaseContext.isDefaultArtifactDeleted("theme", "practice_theme_rc_ai"));
+        databaseContext.isDefaultArtifactDeleted("theme", "practice_theme_rc2"));
     org.junit.Assert.assertFalse(
-        databaseContext.isDefaultArtifactDeleted("custom_ui", "practice_ui_layout_rc_ai"));
+        databaseContext.isDefaultArtifactDeleted("custom_ui", "practice_ui_layout_rc2"));
 
     // Null checks
     org.junit.Assert.assertFalse(databaseContext.isDefaultArtifactDeleted(null, "id"));
@@ -346,28 +346,28 @@ public class DatabaseContextTest {
 
     // Mark deleted
     databaseContext.markDefaultArtifactDeleted("race", "Practice");
-    databaseContext.markDefaultArtifactDeleted("theme", "practice_theme_rc_ai");
-    databaseContext.markDefaultArtifactDeleted("custom_ui", "practice_ui_layout_rc_ai");
+    databaseContext.markDefaultArtifactDeleted("theme", "practice_theme_rc2");
+    databaseContext.markDefaultArtifactDeleted("custom_ui", "practice_ui_layout_rc2");
 
     org.junit.Assert.assertTrue(databaseContext.isDefaultArtifactDeleted("race", "Practice"));
     org.junit.Assert.assertTrue(databaseContext.isDefaultArtifactDeleted("race", "PRACTICE"));
     org.junit.Assert.assertTrue(
-        databaseContext.isDefaultArtifactDeleted("theme", "practice_theme_rc_ai"));
+        databaseContext.isDefaultArtifactDeleted("theme", "practice_theme_rc2"));
     org.junit.Assert.assertTrue(
-        databaseContext.isDefaultArtifactDeleted("custom_ui", "practice_ui_layout_rc_ai"));
+        databaseContext.isDefaultArtifactDeleted("custom_ui", "practice_ui_layout_rc2"));
 
     // Clear single
     databaseContext.clearDefaultArtifactDeleted("race", "Practice");
     org.junit.Assert.assertFalse(databaseContext.isDefaultArtifactDeleted("race", "Practice"));
     org.junit.Assert.assertTrue(
-        databaseContext.isDefaultArtifactDeleted("theme", "practice_theme_rc_ai"));
+        databaseContext.isDefaultArtifactDeleted("theme", "practice_theme_rc2"));
 
     // Clear all
     databaseContext.clearAllDeletedDefaultArtifacts();
     org.junit.Assert.assertFalse(
-        databaseContext.isDefaultArtifactDeleted("theme", "practice_theme_rc_ai"));
+        databaseContext.isDefaultArtifactDeleted("theme", "practice_theme_rc2"));
     org.junit.Assert.assertFalse(
-        databaseContext.isDefaultArtifactDeleted("custom_ui", "practice_ui_layout_rc_ai"));
+        databaseContext.isDefaultArtifactDeleted("custom_ui", "practice_ui_layout_rc2"));
   }
 
   @Test

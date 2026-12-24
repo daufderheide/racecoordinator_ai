@@ -400,7 +400,7 @@ public class EventExecutionManagerTest {
               .withName("Heat 1")
               .withEntityId("r1")
               .withTrackEntityId("t1")
-              .withLayoutId("default_ui_layout_rc_ai")
+              .withLayoutId("default_ui_layout_rc2")
               .withHeatRotationType(com.antigravity.models.HeatRotationType.RoundRobin)
               .build();
       raceRepo.insert(race1);

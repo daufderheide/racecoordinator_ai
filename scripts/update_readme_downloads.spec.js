@@ -58,10 +58,10 @@ describe('update_readme_downloads', () => {
       assert.ok(section.includes('v1.0.0-beta.7'));
       assert.ok(section.includes('*(Beta Preview — Help us test upcoming features!)*'));
       assert.ok(section.includes('🐧 Linux / Raspberry Pi / Arduino Uno Q (ARM64)'));
-      assert.ok(section.includes('https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0-beta.7/RaceCoordinatorAI_Online_Setup_v1.0.0-beta.7.exe'));
-      assert.ok(section.includes('https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0-beta.7/RaceCoordinatorAI_Offline_Setup_v1.0.0-beta.7.exe'));
-      assert.ok(section.includes('https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0-beta.7/RaceCoordinator_Mac_v1.0.0-beta.7.dmg'));
-      assert.ok(section.includes('https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0-beta.7/RaceCoordinatorAI-Linux-ARM64_v1.0.0-beta.7.tar.gz'));
+      assert.ok(section.includes('https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0-beta.7/RaceCoordinator2_Online_Setup_v1.0.0-beta.7.exe'));
+      assert.ok(section.includes('https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0-beta.7/RaceCoordinator2_Offline_Setup_v1.0.0-beta.7.exe'));
+      assert.ok(section.includes('https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0-beta.7/RaceCoordinator2_Mac_v1.0.0-beta.7.dmg'));
+      assert.ok(section.includes('https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0-beta.7/RaceCoordinator2-Linux-ARM64_v1.0.0-beta.7.tar.gz'));
       assert.ok(section.includes('https://daufderheide.github.io/racecoordinator_ai/changelog/'));
       assert.ok(section.includes('https://daufderheide.github.io/racecoordinator_ai/downloads/'));
       assert.ok(section.includes('https://daufderheide.github.io/racecoordinator_ai/installation/'));
@@ -72,10 +72,10 @@ describe('update_readme_downloads', () => {
       assert.ok(section.includes('v1.0.0'));
       assert.ok(section.includes('*(Official Stable Release)*'));
       assert.ok(section.includes('🐧 Linux / Raspberry Pi / Arduino Uno Q (ARM64)'));
-      assert.ok(section.includes('https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0/RaceCoordinatorAI_Online_Setup_v1.0.0.exe'));
-      assert.ok(section.includes('https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0/RaceCoordinatorAI_Offline_Setup_v1.0.0.exe'));
-      assert.ok(section.includes('https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0/RaceCoordinator_Mac_v1.0.0.dmg'));
-      assert.ok(section.includes('https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0/RaceCoordinatorAI-Linux-ARM64_v1.0.0.tar.gz'));
+      assert.ok(section.includes('https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0/RaceCoordinator2_Online_Setup_v1.0.0.exe'));
+      assert.ok(section.includes('https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0/RaceCoordinator2_Offline_Setup_v1.0.0.exe'));
+      assert.ok(section.includes('https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0/RaceCoordinator2_Mac_v1.0.0.dmg'));
+      assert.ok(section.includes('https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.0/RaceCoordinator2-Linux-ARM64_v1.0.0.tar.gz'));
       assert.ok(section.includes('https://daufderheide.github.io/racecoordinator_ai/changelog/'));
       assert.ok(section.includes('https://daufderheide.github.io/racecoordinator_ai/downloads/'));
       assert.ok(section.includes('https://daufderheide.github.io/racecoordinator_ai/installation/'));
@@ -119,7 +119,7 @@ describe('update_readme_downloads', () => {
 
   describe('updateReadmeContent', () => {
     test('should replace content between section markers', () => {
-      const initial = `# 🏎️ Race Coordinator AI
+      const initial = `# 🏎️ Race Coordinator 2
 
 <!-- DOWNLOAD_SECTION_START -->
 Old content here
@@ -134,9 +134,9 @@ Old content here
     });
 
     test('should fallback and replace existing download section if markers are missing', () => {
-      const initial = `# 🏎️ Race Coordinator AI
+      const initial = `# 🏎️ Race Coordinator 2
 
-## 📥 Download Race Coordinator AI
+## 📥 Download Race Coordinator 2
 
 Old un-marked download table
 

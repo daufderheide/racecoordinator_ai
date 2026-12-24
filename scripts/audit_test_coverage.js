@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Race Coordinator AI - Test Coverage & 1:1 Architecture Audit Tool
+ * Race Coordinator 2 - Test Coverage & 1:1 Architecture Audit Tool
  *
  * Inspects both Server (Java) and Client (Angular/TypeScript) to report:
  * 1. 1:1 Source <-> Unit Test file mapping
@@ -227,7 +227,7 @@ function printScore(label, count, total) {
 
 function run() {
   console.log(`\n${colors.bold}${colors.cyan}======================================================${colors.reset}`);
-  console.log(`${colors.bold}${colors.cyan}   Race Coordinator AI - Test Architecture & Coverage Audit   ${colors.reset}`);
+  console.log(`${colors.bold}${colors.cyan}   Race Coordinator 2 - Test Architecture & Coverage Audit   ${colors.reset}`);
   console.log(`${colors.bold}${colors.cyan}======================================================${colors.reset}\n`);
 
   const server = auditServer();

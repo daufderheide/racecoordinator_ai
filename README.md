@@ -15,10 +15,10 @@
 
 | Operating System | ⬇️ Direct Download Link | Version | Package Type |
 | :--- | :--- | :--- | :--- |
-| **🪟 Windows (10 / 11)** | [**⬇️ Download Windows Setup**](https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.3/RaceCoordinatorAI_Online_Setup_v1.0.3.exe) | `v1.0.3` | Online Setup *(Fast, requires internet)* |
-| **🪟 Windows (8, 7, XP / Offline)** | [**⬇️ Download Offline Setup**](https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.3/RaceCoordinatorAI_Offline_Setup_v1.0.3.exe) | `v1.0.3` | Full Offline Standalone *(Required for Win 8 & older)* |
-| **🍏 macOS (Intel & Apple Silicon)** | [**⬇️ Download macOS DMG**](https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.3/RaceCoordinator_Mac_v1.0.3.dmg) | `v1.0.3` | Disk Image (`.dmg`) |
-| **🐧 Linux / Raspberry Pi / Arduino Uno Q (ARM64)** | [**⬇️ Download Linux Package**](https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.3/RaceCoordinatorAI-Linux-ARM64_v1.0.3.tar.gz) | `v1.0.3` | Tarball (`.tar.gz`) |
+| **🪟 Windows (10 / 11)** | [**⬇️ Download Windows Setup**](https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.3/RaceCoordinator2_Online_Setup_v1.0.3.exe) | `v1.0.3` | Online Setup *(Fast, requires internet)* |
+| **🪟 Windows (8, 7, XP / Offline)** | [**⬇️ Download Offline Setup**](https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.3/RaceCoordinator2_Offline_Setup_v1.0.3.exe) | `v1.0.3` | Full Offline Standalone *(Required for Win 8 & older)* |
+| **🍏 macOS (Intel & Apple Silicon)** | [**⬇️ Download macOS DMG**](https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.3/RaceCoordinator2_Mac_v1.0.3.dmg) | `v1.0.3` | Disk Image (`.dmg`) |
+| **🐧 Linux / Raspberry Pi / Arduino Uno Q (ARM64)** | [**⬇️ Download Linux Package**](https://github.com/daufderheide/racecoordinator_ai/releases/download/v1.0.3/RaceCoordinator2-Linux-ARM64_v1.0.3.tar.gz) | `v1.0.3` | Tarball (`.tar.gz`) |
 
 ---
 
@@ -32,10 +32,10 @@
 
 When opening the release page, choose the installer that matches your computer:
 
-* **Windows 10 or 11**: Download `RaceCoordinatorAI_Online_Setup_*.exe` *(Recommended — fastest, lightweight installer that downloads components automatically during setup.  This requires an internet connection during installation)*.
-* **Windows 8, 7, or XP (or offline PCs)**: Download `RaceCoordinatorAI_Offline_Setup_*.exe`. Legacy Windows versions require this full offline installer for their initial installation.  After the initial installation, you can use the Online_Setup above if you have an internet connection.
-* **macOS**: Download `RaceCoordinator_Mac_*.dmg`. Open the disk image and drag **Race Coordinator 2** into your Applications folder.
-* **Linux / Raspberry Pi / Arduino Uno Q**: Download `RaceCoordinatorAI-Linux-ARM64_*.tar.gz`, unpack the archive, and run `./RaceCoordinatorAI`.
+* **Windows 10 or 11**: Download `RaceCoordinator2_Online_Setup_*.exe` *(Recommended — fastest, lightweight installer that downloads components automatically during setup.  This requires an internet connection during installation)*.
+* **Windows 8, 7, or XP (or offline PCs)**: Download `RaceCoordinator2_Offline_Setup_*.exe`. Legacy Windows versions require this full offline installer for their initial installation.  After the initial installation, you can use the Online_Setup above if you have an internet connection.
+* **macOS**: Download `RaceCoordinator2_Mac_*.dmg`. Open the disk image and drag **Race Coordinator 2** into your Applications folder.
+* **Linux / Raspberry Pi / Arduino Uno Q**: Download `RaceCoordinator2-Linux-ARM64_*.tar.gz`, unpack the archive, and run `./start_linux_rpi.sh` (or `sudo ./install.sh`).
 
 > [!TIP]
 > You do **not** need to download the "Source code" (`.zip` / `.tar.gz`) or "Coverage Reports" files to use Race Coordinator 2.
@@ -48,7 +48,7 @@ When opening the release page, choose the installer that matches your computer:
 2. **Launch Race Coordinator 2**:
    - **Windows**: Launch from the desktop shortcut or Start Menu.
    - **macOS**: Open **Race Coordinator 2** from your `Applications` folder.
-   - **Linux / Raspberry Pi / Arduino Uno Q**: Launch via `./RaceCoordinatorAI` in the extracted directory.
+   - **Linux / Raspberry Pi / Arduino Uno Q**: Launch via `./start_linux_rpi.sh` in the extracted directory.
 3. **Configure Your Track**: Navigate to **Track Manager** in the navigation menu to configure your track, lanes, and sensor hardware (Arduino Uno / Uno Q, Phidget, Trak-Mate, Webcam tracking, or Keyboard demo mode).
 4. **Set Up a Race**: Go to **Race Day Setup**, choose your race format and heat rotation, select drivers, and start racing!
 

@@ -352,7 +352,7 @@ public class UpdateService {
   }
 
   private String getUserAgent() {
-    return "RaceCoordinatorAI/" + (currentVersion != null ? currentVersion : "unknown");
+    return "RaceCoordinator2/" + (currentVersion != null ? currentVersion : "unknown");
   }
 
   // Protected for testing
@@ -396,13 +396,13 @@ public class UpdateService {
         expectedSize = cachedResult.downloadSize;
       }
 
-      Path tempDir = Paths.get(System.getProperty("java.io.tmpdir"), "racecoordinator_updates");
+      Path tempDir = Paths.get(System.getProperty("java.io.tmpdir"), "racecoordinator2_updates");
       if (!Files.exists(tempDir)) {
         Files.createDirectories(tempDir);
       }
 
       String fileName =
-          isWindows ? "RaceCoordinatorSetup_Update.exe" : "RaceCoordinator_Update.tar.gz";
+          isWindows ? "RaceCoordinator2Setup_Update.exe" : "RaceCoordinator2_Update.tar.gz";
       File installerFile = new File(tempDir.toFile(), fileName);
       HttpURLConnection conn = openDownloadConnection(downloadUrl);
 
@@ -491,7 +491,7 @@ public class UpdateService {
       pb.start();
       downloadStatus = "RDS_UPDATE_STATUS_CONFIRM_PROMPT";
     } else if (isLinux) {
-      File updateScript = new File("/opt/racecoordinatorai/scripts/update_app.sh");
+      File updateScript = new File("/opt/racecoordinator2/scripts/update_app.sh");
       ProcessBuilder pb;
       if (updateScript.exists()) {
         pb =
@@ -504,9 +504,9 @@ public class UpdateService {
                 "-c",
                 "tar --strip-components=1 -xzf "
                     + installerFile.getAbsolutePath()
-                    + " -C /opt/racecoordinatorai && (sudo systemctl restart racecoordinatorai || systemctl restart racecoordinatorai)");
+                    + " -C /opt/racecoordinator2 && (sudo systemctl restart racecoordinator2 || systemctl restart racecoordinator2)");
       }
-      File logFile = new File("/tmp/racecoordinator_update.log");
+      File logFile = new File("/tmp/racecoordinator2_update.log");
       pb.redirectErrorStream(true);
       pb.redirectOutput(ProcessBuilder.Redirect.appendTo(logFile));
       pb.start();

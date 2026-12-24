@@ -41,10 +41,10 @@ public class CustomUITest {
 
   @Test
   public void testDefaultCustomUIConstants() {
-    assertEquals("default_ui_layout_rc_ai", CustomUI.DEFAULT_UI_ID);
-    assertEquals("practice_ui_layout_rc_ai", CustomUI.PRACTICE_UI_ID);
-    assertEquals("default_fuel_ui_layout_rc_ai", CustomUI.FUEL_UI_ID);
-    assertEquals("driver_station_ui_layout_rc_ai", CustomUI.DRIVER_STATION_UI_ID);
+    assertEquals("default_ui_layout_rc2", CustomUI.DEFAULT_UI_ID);
+    assertEquals("practice_ui_layout_rc2", CustomUI.PRACTICE_UI_ID);
+    assertEquals("default_fuel_ui_layout_rc2", CustomUI.FUEL_UI_ID);
+    assertEquals("driver_station_ui_layout_rc2", CustomUI.DRIVER_STATION_UI_ID);
 
     CustomUI defaultUi = CustomUI.createDefault();
     assertTrue(defaultUi.isDefault());

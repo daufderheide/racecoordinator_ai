@@ -16,6 +16,7 @@ import com.antigravity.models.RaceMediaDefaults;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.AssetService;
 import com.antigravity.util.GlobalIds;
+import com.antigravity.util.LegacyRc2Migrator;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -207,7 +208,7 @@ public class RaceConfigExportImportHandler {
     }
     String currentDbName = databaseContext.getCurrentDatabaseName();
     if (currentDbName == null || currentDbName.trim().isEmpty()) {
-      currentDbName = "RaceCoordinator_AI_DB";
+      currentDbName = DatabaseContext.DEFAULT_DB_NAME;
     }
     File assetsDir = new File(new File(databaseContext.getDataRoot(), currentDbName), "assets");
     return new AssetService(databaseContext, assetsDir.getAbsolutePath());
@@ -415,15 +416,16 @@ public class RaceConfigExportImportHandler {
         (rootNode != null && rootNode.has("race") && rootNode.get("race").isObject())
             ? rootNode.get("race")
             : rootNode;
-    String rawLayoutId = incoming.getLayoutId();
+    String rawLayoutId = LegacyRc2Migrator.remapBuiltInId(incoming.getLayoutId());
     if (raceNode != null
         && !raceNode.has("layout_id")
         && !raceNode.has("layoutId")
         && (raceNode.has("theme_id") || raceNode.has("themeId"))) {
       String legacyThemeId =
-          raceNode.has("theme_id")
-              ? raceNode.get("theme_id").asText("")
-              : raceNode.get("themeId").asText("");
+          LegacyRc2Migrator.remapBuiltInId(
+              raceNode.has("theme_id")
+                  ? raceNode.get("theme_id").asText("")
+                  : raceNode.get("themeId").asText(""));
       String mapped = RaceMediaDefaults.getFactoryLayoutIdForLegacyThemeId(legacyThemeId);
       if (mapped != null) {
         rawLayoutId = mapped;

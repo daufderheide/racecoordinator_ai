@@ -102,7 +102,7 @@ describe("LayoutEditorComponent", () => {
     ]);
     testCustomUIs = [
       {
-        entity_id: "default_ui_layout_rc_ai",
+        entity_id: "default_ui_layout_rc2",
         name: "default",
         is_default: true,
         layoutJson: JSON.stringify({
@@ -119,7 +119,7 @@ describe("LayoutEditorComponent", () => {
         }),
       },
       {
-        entity_id: "practice_ui_layout_rc_ai",
+        entity_id: "practice_ui_layout_rc2",
         name: "practice",
         is_default: true,
         layoutJson: JSON.stringify({
@@ -244,7 +244,7 @@ describe("LayoutEditorComponent", () => {
     };
 
     mockActivatedRoute = {
-      queryParams: of({ id: "default_ui_layout_rc_ai" }),
+      queryParams: of({ id: "default_ui_layout_rc2" }),
       snapshot: {
         queryParamMap: {
           get: jasmine.createSpy("get").and.returnValue(null),
@@ -307,7 +307,7 @@ describe("LayoutEditorComponent", () => {
   it("should initialize and load default layout", () => {
     expect(component).toBeTruthy();
     expect(component.allLayouts.length).toBe(3);
-    expect(component.selectedLayoutId).toBe("default_ui_layout_rc_ai");
+    expect(component.selectedLayoutId).toBe("default_ui_layout_rc2");
     expect(component.editingLayout).toBeTruthy();
     expect(component.isEditMode).toBeFalse();
     expect(component.isDefaultLayout).toBeTrue();
@@ -316,7 +316,7 @@ describe("LayoutEditorComponent", () => {
       JSON.stringify(defaultSettings.columnLayouts),
     );
     const practiceLayout = component.allLayouts.find(
-      (u) => u.entity_id === "practice_ui_layout_rc_ai",
+      (u) => u.entity_id === "practice_ui_layout_rc2",
     );
     expect(practiceLayout?.columnLayoutsJson).toBe(
       JSON.stringify(defaultSettings.practiceColumnLayouts),
@@ -356,7 +356,7 @@ describe("LayoutEditorComponent", () => {
 
     it("should not switch layout if target ID matches current ID", () => {
       spyOn(component, "selectLayoutById");
-      component.onSelectLayoutById("default_ui_layout_rc_ai");
+      component.onSelectLayoutById("default_ui_layout_rc2");
       expect(component.selectLayoutById).not.toHaveBeenCalled();
     });
 
@@ -466,7 +466,7 @@ describe("LayoutEditorComponent", () => {
       component.onAddNewLayout();
       expect(component.showNewLayoutModal).toBeTrue();
       expect(component.selectedNewLayoutTemplateId).toBe(
-        "default_ui_layout_rc_ai",
+        "default_ui_layout_rc2",
       );
     });
 
@@ -474,7 +474,7 @@ describe("LayoutEditorComponent", () => {
       component.openNewLayoutModal();
       expect(component.showNewLayoutModal).toBeTrue();
 
-      component.onConfirmCreateLayout("default_ui_layout_rc_ai");
+      component.onConfirmCreateLayout("default_ui_layout_rc2");
       tick();
 
       expect(component.showNewLayoutModal).toBeFalse();
@@ -495,7 +495,7 @@ describe("LayoutEditorComponent", () => {
     }));
 
     it("should create practice layout when practice template is selected", fakeAsync(() => {
-      component.onConfirmCreateLayout("practice_ui_layout_rc_ai");
+      component.onConfirmCreateLayout("practice_ui_layout_rc2");
       tick();
 
       expect(mockDataService.createCustomUI).toHaveBeenCalled();
@@ -507,7 +507,7 @@ describe("LayoutEditorComponent", () => {
 
     it("should use factory default layout when default layout in allLayouts was modified by user", fakeAsync(() => {
       const defaultLayout = component.allLayouts.find(
-        (u) => u.entity_id === "default_ui_layout_rc_ai",
+        (u) => u.entity_id === "default_ui_layout_rc2",
       );
       if (defaultLayout) {
         defaultLayout.layoutJson = JSON.stringify({
@@ -515,7 +515,7 @@ describe("LayoutEditorComponent", () => {
         });
       }
 
-      component.onConfirmCreateLayout("default_ui_layout_rc_ai");
+      component.onConfirmCreateLayout("default_ui_layout_rc2");
       tick();
 
       expect(mockDataService.createCustomUI).toHaveBeenCalled();
@@ -528,7 +528,7 @@ describe("LayoutEditorComponent", () => {
 
     it("should use factory default layout when practice layout was modified by user", fakeAsync(() => {
       const practiceLayout = component.allLayouts.find(
-        (u) => u.entity_id === "practice_ui_layout_rc_ai",
+        (u) => u.entity_id === "practice_ui_layout_rc2",
       );
       if (practiceLayout) {
         practiceLayout.layoutJson = JSON.stringify({
@@ -536,7 +536,7 @@ describe("LayoutEditorComponent", () => {
         });
       }
 
-      component.onConfirmCreateLayout("practice_ui_layout_rc_ai");
+      component.onConfirmCreateLayout("practice_ui_layout_rc2");
       tick();
 
       expect(mockDataService.createCustomUI).toHaveBeenCalled();
@@ -582,7 +582,7 @@ describe("LayoutEditorComponent", () => {
     }));
 
     it("should allow deleting default system layouts and have delete button enabled", fakeAsync(() => {
-      component.onSelectLayoutById("default_ui_layout_rc_ai");
+      component.onSelectLayoutById("default_ui_layout_rc2");
       fixture.detectChanges();
       const editorTitle = fixture.debugElement.query(
         By.directive(EditorTitleComponent),
@@ -596,11 +596,11 @@ describe("LayoutEditorComponent", () => {
       tick();
 
       expect(mockDataService.deleteCustomUI).toHaveBeenCalledWith(
-        "default_ui_layout_rc_ai",
+        "default_ui_layout_rc2",
       );
       expect(
         component.allLayouts.some(
-          (u) => u.entity_id === "default_ui_layout_rc_ai",
+          (u) => u.entity_id === "default_ui_layout_rc2",
         ),
       ).toBeFalse();
     }));
@@ -864,7 +864,7 @@ describe("LayoutEditorComponent", () => {
     });
 
     it("should select widget from dropdown or canvas", () => {
-      component.onSelectLayoutById("default_ui_layout_rc_ai");
+      component.onSelectLayoutById("default_ui_layout_rc2");
       component.onWidgetDropdownSelect("w1");
       expect(component.currentSelectedWidget?.id).toBe("w1");
       expect(component.getSelectedWidgetId()).toBe("w1");
@@ -874,7 +874,7 @@ describe("LayoutEditorComponent", () => {
     });
 
     it("should modify widget dimensions in inspector", () => {
-      component.onSelectLayoutById("default_ui_layout_rc_ai");
+      component.onSelectLayoutById("default_ui_layout_rc2");
       component.onToggleEditMode();
       component.onWidgetDropdownSelect("w1");
 
@@ -890,7 +890,7 @@ describe("LayoutEditorComponent", () => {
     });
 
     it("should handle widget dimension changes with Event objects on commit and clamp properly", () => {
-      component.onSelectLayoutById("default_ui_layout_rc_ai");
+      component.onSelectLayoutById("default_ui_layout_rc2");
       component.onToggleEditMode();
       component.onWidgetDropdownSelect("w1");
 
@@ -952,7 +952,7 @@ describe("LayoutEditorComponent", () => {
     });
 
     it("should update widget position and dimensions when change events are dispatched on inspector DOM inputs", () => {
-      component.onSelectLayoutById("default_ui_layout_rc_ai");
+      component.onSelectLayoutById("default_ui_layout_rc2");
       component.onToggleEditMode();
       component.onWidgetDropdownSelect("w1");
       fixture.detectChanges();
@@ -1028,7 +1028,7 @@ describe("LayoutEditorComponent", () => {
     });
 
     it("should update widget scaleMode and populate default settings when switching to custom in inspector", () => {
-      component.onSelectLayoutById("default_ui_layout_rc_ai");
+      component.onSelectLayoutById("default_ui_layout_rc2");
       component.onToggleEditMode();
       component.onWidgetDropdownSelect("w1");
 
@@ -1042,7 +1042,7 @@ describe("LayoutEditorComponent", () => {
     });
 
     it("should populate default font sizes when switching header widgets (race-name, heat-info, track-name, event-name, season-name) to custom scaleMode", () => {
-      component.onSelectLayoutById("default_ui_layout_rc_ai");
+      component.onSelectLayoutById("default_ui_layout_rc2");
       component.onToggleEditMode();
 
       const headerTypes = [
@@ -1083,7 +1083,7 @@ describe("LayoutEditorComponent", () => {
     });
 
     it("should update heat-info font sizes when inspector settings change", () => {
-      component.onSelectLayoutById("default_ui_layout_rc_ai");
+      component.onSelectLayoutById("default_ui_layout_rc2");
       component.onToggleEditMode();
 
       const layout = component.getLayout(component.editingLayout);
@@ -1352,7 +1352,7 @@ describe("LayoutEditorComponent", () => {
         const layoutWidget = (id: string) =>
           component.getLayoutWidgets().find((w: any) => w.id === id);
         beforeEach(() => {
-          sessionStorage.removeItem("rcai.layoutEditor.styleClipboard");
+          sessionStorage.removeItem("rc2.layoutEditor.styleClipboard");
           component["initUndoManager"]();
           component.editingLayout!.layoutJson = JSON.stringify({
             widgets: [
@@ -1392,7 +1392,7 @@ describe("LayoutEditorComponent", () => {
           component.onWidgetSelected("a");
         });
         afterEach(() =>
-          sessionStorage.removeItem("rcai.layoutEditor.styleClipboard"),
+          sessionStorage.removeItem("rc2.layoutEditor.styleClipboard"),
         );
 
         it("copies and pastes on one widget, as one undo step", () => {
@@ -1707,8 +1707,8 @@ describe("LayoutEditorComponent", () => {
         const previousLayoutId = component.selectedLayoutId;
 
         const customUiLayout = JSON.stringify({
-          name: "Modern RC AI — Four Rows",
-          entity_id: "rcai-modern-four-rows-layout",
+          name: "Modern RC2 — Four Rows",
+          entity_id: "rc2-modern-four-rows-layout",
           is_default: false,
           layoutJson: JSON.stringify({
             baseWidth: 1920,
@@ -1716,7 +1716,7 @@ describe("LayoutEditorComponent", () => {
             scaleMode: "letterbox",
             widgets: [
               {
-                id: "rcai-modern-four-rows-6",
+                id: "rc2-modern-four-rows-6",
                 widgetType: "lane-column",
                 x: 24,
                 y: 180,
@@ -1763,13 +1763,13 @@ describe("LayoutEditorComponent", () => {
         expect(mockDataService.createCustomUI).toHaveBeenCalled();
         const createdArg = mockDataService.createCustomUI.calls.mostRecent()
           .args[0] as CustomUI;
-        expect(createdArg.name).toBe("Modern RC AI — Four Rows");
-        expect(createdArg.layoutJson).toContain("rcai-modern-four-rows-6");
+        expect(createdArg.name).toBe("Modern RC2 — Four Rows");
+        expect(createdArg.layoutJson).toContain("rc2-modern-four-rows-6");
         expect(component.allLayouts.length).toBe(initialCount + 1);
         expect(component.selectedLayoutId).not.toBe(previousLayoutId);
         expect(component.isEditMode).toBeFalse();
         expect(component.editingLayout?.layoutJson).toContain(
-          "rcai-modern-four-rows-6",
+          "rc2-modern-four-rows-6",
         );
         expect(input.value).toBe("");
       });
@@ -2071,7 +2071,7 @@ describe("LayoutEditorComponent", () => {
       expect(configBtn.disabled).toBeTrue();
 
       component.onToggleEditMode();
-      component.onSelectLayoutById("default_ui_layout_rc_ai");
+      component.onSelectLayoutById("default_ui_layout_rc2");
       component.onWidgetDropdownSelect("w1");
       fixture.detectChanges();
 
@@ -2262,7 +2262,7 @@ describe("LayoutEditorComponent", () => {
 
     it("should render inspector panel and geometry inputs with autocomplete off in edit mode", () => {
       component.onToggleEditMode();
-      component.onSelectLayoutById("default_ui_layout_rc_ai");
+      component.onSelectLayoutById("default_ui_layout_rc2");
       component.onWidgetDropdownSelect("w1");
       fixture.detectChanges();
 
@@ -2463,15 +2463,15 @@ describe("LayoutEditorComponent", () => {
     it("should set lastEditedId in NavigationService when layout is initialized from query params", () => {
       expect(mockNavigationService.setLastEditedId).toHaveBeenCalledWith(
         "layout",
-        "default_ui_layout_rc_ai",
+        "default_ui_layout_rc2",
       );
     });
 
     it("should update lastEditedId in NavigationService when selecting another layout", () => {
-      component.selectLayoutById("practice_ui_layout_rc_ai");
+      component.selectLayoutById("practice_ui_layout_rc2");
       expect(mockNavigationService.setLastEditedId).toHaveBeenCalledWith(
         "layout",
-        "practice_ui_layout_rc_ai",
+        "practice_ui_layout_rc2",
       );
     });
 
@@ -2488,11 +2488,11 @@ describe("LayoutEditorComponent", () => {
       mockNavigationService.getLastEditedId.and.returnValue(null);
       localStorage.setItem(
         "rc.last_edited_layout_id",
-        "practice_ui_layout_rc_ai",
+        "practice_ui_layout_rc2",
       );
       component.route.queryParams = of({});
       await component.loadData();
-      expect(component.selectedLayoutId).toBe("practice_ui_layout_rc_ai");
+      expect(component.selectedLayoutId).toBe("practice_ui_layout_rc2");
     });
 
     it("should fallback to first layout when no query param and no last edited layout exists", async () => {
@@ -2500,7 +2500,7 @@ describe("LayoutEditorComponent", () => {
       localStorage.removeItem("rc.last_edited_layout_id");
       component.route.queryParams = of({});
       await component.loadData();
-      expect(component.selectedLayoutId).toBe("default_ui_layout_rc_ai");
+      expect(component.selectedLayoutId).toBe("default_ui_layout_rc2");
     });
 
     it("should fallback to last edited layout when query param id does not exist", async () => {
@@ -2601,7 +2601,7 @@ describe("LayoutEditorComponent", () => {
     });
 
     it("should update editingSettings.racedayLayout and save to settingsService when saving default layout", async () => {
-      component.selectLayoutById("default_ui_layout_rc_ai");
+      component.selectLayoutById("default_ui_layout_rc2");
       mockSettingsService.saveSettings.calls.reset();
       component.isEditMode = true;
       component.editingLayout!.layoutJson = JSON.stringify({
@@ -2633,7 +2633,7 @@ describe("LayoutEditorComponent", () => {
     });
 
     it("should update editingSettings.practiceRacedayLayout and save to settingsService when saving practice layout", async () => {
-      component.selectLayoutById("practice_ui_layout_rc_ai");
+      component.selectLayoutById("practice_ui_layout_rc2");
       mockSettingsService.saveSettings.calls.reset();
       component.isEditMode = true;
       component.editingLayout!.layoutJson = JSON.stringify({
@@ -2756,86 +2756,86 @@ describe("LayoutEditorComponent", () => {
 
       it("should restore saved widget and tab when selecting a layout with a grid element", () => {
         const practiceLayout = component.allLayouts.find(
-          (u) => u.entity_id === "practice_ui_layout_rc_ai",
+          (u) => u.entity_id === "practice_ui_layout_rc2",
         )!;
         const parsed = JSON.parse(practiceLayout.layoutJson!);
         parsed.widgets[0].customSettings = { gridId: "grid-test-1" };
         practiceLayout.layoutJson = JSON.stringify(parsed);
 
-        setLastEditedWidgetForLayout("practice_ui_layout_rc_ai", {
+        setLastEditedWidgetForLayout("practice_ui_layout_rc2", {
           widgetId: "w2",
           tab: "grid",
         });
 
-        component.selectLayoutById("practice_ui_layout_rc_ai");
+        component.selectLayoutById("practice_ui_layout_rc2");
         expect(component.selectedWidgetId).toBe("w2");
         expect(component.selectedWidgetTab).toBe("grid");
       });
 
       it("should restore saved widget without tab when selecting a layout with a non-grid widget", () => {
-        setLastEditedWidgetForLayout("default_ui_layout_rc_ai", {
+        setLastEditedWidgetForLayout("default_ui_layout_rc2", {
           widgetId: "w1",
         });
 
-        component.selectLayoutById("default_ui_layout_rc_ai");
+        component.selectLayoutById("default_ui_layout_rc2");
         expect(component.selectedWidgetId).toBe("w1");
         expect(component.selectedWidgetTab).toBeNull();
       });
 
       it("should maintain independent last edited widgets across different layouts", () => {
         const practiceLayout = component.allLayouts.find(
-          (u) => u.entity_id === "practice_ui_layout_rc_ai",
+          (u) => u.entity_id === "practice_ui_layout_rc2",
         )!;
         const parsed = JSON.parse(practiceLayout.layoutJson!);
         parsed.widgets[0].customSettings = { gridId: "grid-test-1" };
         practiceLayout.layoutJson = JSON.stringify(parsed);
 
-        setLastEditedWidgetForLayout("default_ui_layout_rc_ai", {
+        setLastEditedWidgetForLayout("default_ui_layout_rc2", {
           widgetId: "w1",
         });
-        setLastEditedWidgetForLayout("practice_ui_layout_rc_ai", {
+        setLastEditedWidgetForLayout("practice_ui_layout_rc2", {
           widgetId: "w2",
           tab: "column",
         });
 
-        component.selectLayoutById("default_ui_layout_rc_ai");
+        component.selectLayoutById("default_ui_layout_rc2");
         expect(component.selectedWidgetId).toBe("w1");
         expect(component.selectedWidgetTab).toBeNull();
 
-        component.selectLayoutById("practice_ui_layout_rc_ai");
+        component.selectLayoutById("practice_ui_layout_rc2");
         expect(component.selectedWidgetId).toBe("w2");
         expect(component.selectedWidgetTab).toBe("column");
 
-        component.selectLayoutById("default_ui_layout_rc_ai");
+        component.selectLayoutById("default_ui_layout_rc2");
         expect(component.selectedWidgetId).toBe("w1");
         expect(component.selectedWidgetTab).toBeNull();
       });
 
       it("should fallback to default widget if saved widget no longer exists in the layout", () => {
-        setLastEditedWidgetForLayout("default_ui_layout_rc_ai", {
+        setLastEditedWidgetForLayout("default_ui_layout_rc2", {
           widgetId: "non-existent-widget-id",
           tab: "grid",
         });
 
-        component.selectLayoutById("default_ui_layout_rc_ai");
+        component.selectLayoutById("default_ui_layout_rc2");
         expect(component.selectedWidgetId).toBe("w1");
         expect(component.selectedWidgetTab).toBeNull();
       });
 
       it("should restore saved widget and tab when onToggleEditMode is called", () => {
         const practiceLayout = component.allLayouts.find(
-          (u) => u.entity_id === "practice_ui_layout_rc_ai",
+          (u) => u.entity_id === "practice_ui_layout_rc2",
         )!;
         const parsed = JSON.parse(practiceLayout.layoutJson!);
         parsed.widgets[0].customSettings = { gridId: "grid-test-1" };
         practiceLayout.layoutJson = JSON.stringify(parsed);
 
-        component.selectLayoutById("practice_ui_layout_rc_ai");
+        component.selectLayoutById("practice_ui_layout_rc2");
         component.isEditMode = false;
         (component as any).selectedWidgetId = null;
         (component as any).selectedWidgetTab = null;
 
-        setLastEditedWidgetForLayout("practice_ui_layout_rc_ai", {
+        setLastEditedWidgetForLayout("practice_ui_layout_rc2", {
           widgetId: "w2",
           tab: "grid",
         });
@@ -2848,31 +2848,31 @@ describe("LayoutEditorComponent", () => {
 
       it("should save widget and tab when onWidgetTabChange is called", () => {
         const practiceLayout = component.allLayouts.find(
-          (u) => u.entity_id === "practice_ui_layout_rc_ai",
+          (u) => u.entity_id === "practice_ui_layout_rc2",
         )!;
         const parsed = JSON.parse(practiceLayout.layoutJson!);
         parsed.widgets[0].customSettings = { gridId: "grid-test-1" };
         practiceLayout.layoutJson = JSON.stringify(parsed);
 
-        component.selectLayoutById("practice_ui_layout_rc_ai");
+        component.selectLayoutById("practice_ui_layout_rc2");
         component.isEditMode = true;
         component.selectedWidgetId = "w2";
 
         component.onWidgetTabChange("column");
         expect(component.selectedWidgetTab).toBe("column");
 
-        const saved = getLastEditedWidgetForLayout("practice_ui_layout_rc_ai");
+        const saved = getLastEditedWidgetForLayout("practice_ui_layout_rc2");
         expect(saved).toEqual({ widgetId: "w2", tab: "column" });
       });
 
       it("should save last edited widget when widget property changes", () => {
-        component.selectLayoutById("default_ui_layout_rc_ai");
+        component.selectLayoutById("default_ui_layout_rc2");
         component.isEditMode = true;
         component.selectedWidgetId = "w1";
 
         component.onWidgetXChange(50);
 
-        const saved = getLastEditedWidgetForLayout("default_ui_layout_rc_ai");
+        const saved = getLastEditedWidgetForLayout("default_ui_layout_rc2");
         expect(saved?.widgetId).toBe("w1");
       });
 
@@ -3023,7 +3023,7 @@ describe("LayoutEditorComponent", () => {
 
     describe("Toolbar toggle state persistence (#1361)", () => {
       it("saves widget library, widget config, and countdown preview states when toggled", () => {
-        component.selectLayoutById("default_ui_layout_rc_ai");
+        component.selectLayoutById("default_ui_layout_rc2");
         component.onToggleEditMode();
         mockSettingsService.saveSettings.calls.reset();
 
@@ -3040,7 +3040,7 @@ describe("LayoutEditorComponent", () => {
         component.toggleCountdownPreview();
         expect(component.isCountdownPreviewActive()).toBeTrue();
         expect(
-          testSettings.layoutEditorCountdownPreview["default_ui_layout_rc_ai"],
+          testSettings.layoutEditorCountdownPreview["default_ui_layout_rc2"],
         ).toBeTrue();
         expect(mockSettingsService.saveSettings).toHaveBeenCalledTimes(3);
       });
@@ -3049,11 +3049,11 @@ describe("LayoutEditorComponent", () => {
         testSettings.layoutEditorWidgetLibraryVisible = false;
         testSettings.layoutEditorWidgetConfigVisible = false;
         testSettings.layoutEditorCountdownPreview = {
-          default_ui_layout_rc_ai: true,
+          default_ui_layout_rc2: true,
         };
 
         await component.loadData();
-        component.selectLayoutById("default_ui_layout_rc_ai");
+        component.selectLayoutById("default_ui_layout_rc2");
 
         expect(component.isWidgetLibraryVisible).toBeFalse();
         expect(component.isWidgetConfigVisible).toBeFalse();
@@ -3082,7 +3082,7 @@ describe("LayoutEditorComponent", () => {
         expect(testSettings.layoutEditorWidgetLibraryVisible).toBeFalse();
         expect(testSettings.layoutEditorWidgetConfigVisible).toBeFalse();
         expect(
-          testSettings.layoutEditorCountdownPreview["default_ui_layout_rc_ai"],
+          testSettings.layoutEditorCountdownPreview["default_ui_layout_rc2"],
         ).toBeTrue();
       });
 
@@ -3118,8 +3118,8 @@ describe("LayoutEditorComponent", () => {
     describe("Menu bar selection without mutation or undo entry", () => {
       it("should preserve auto-scale fontSize, clean state, and undo stack when clicking widget-menu-bar", () => {
         const fuelUi = {
-          _id: "fuel_ui_layout_rc_ai",
-          entity_id: "fuel_ui_layout_rc_ai",
+          _id: "fuel_ui_layout_rc2",
+          entity_id: "fuel_ui_layout_rc2",
           name: "RC2 (Fuel)",
           is_default: true,
           layoutJson: JSON.stringify({
@@ -3140,7 +3140,7 @@ describe("LayoutEditorComponent", () => {
           }),
         };
         component.allLayouts.push(fuelUi as any);
-        component.onSelectLayoutById("fuel_ui_layout_rc_ai");
+        component.onSelectLayoutById("fuel_ui_layout_rc2");
         component.onToggleEditMode();
         expect(component.undoManager.canUndo()).toBeFalse();
         expect(component.isDirtyState()).toBeFalse();

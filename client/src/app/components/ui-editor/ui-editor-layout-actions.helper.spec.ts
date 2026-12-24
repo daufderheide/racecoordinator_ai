@@ -32,7 +32,7 @@ describe("ui-editor-layout-actions.helper", () => {
   beforeEach(() => {
     settings = new Settings();
     ui = {
-      entity_id: "default_ui_layout_rc_ai",
+      entity_id: "default_ui_layout_rc2",
       name: "Default UI",
       is_default: true,
       layoutJson: JSON.stringify({
@@ -77,7 +77,7 @@ describe("ui-editor-layout-actions.helper", () => {
       getTargetCustomUi: jasmine
         .createSpy("getTargetCustomUi")
         .and.returnValue(ui),
-      activeCustomUiId: "default_ui_layout_rc_ai",
+      activeCustomUiId: "default_ui_layout_rc2",
       activeCustomUi: ui,
       isCurrentLayoutPractice: false,
     };
@@ -95,7 +95,7 @@ describe("ui-editor-layout-actions.helper", () => {
 
     it("should update settings for practice layout", () => {
       const practiceUi: CustomUI = {
-        entity_id: "practice_ui_layout_rc_ai",
+        entity_id: "practice_ui_layout_rc2",
         name: "Practice UI",
         is_default: false,
       };
@@ -109,7 +109,7 @@ describe("ui-editor-layout-actions.helper", () => {
 
     it("should reset race results factory layout back to factory defaults", () => {
       const raceResultsUi: CustomUI = {
-        entity_id: "race_results_ui_layout_rc_ai",
+        entity_id: "race_results_ui_layout_rc2",
         name: "RC2 (Race Results)",
         is_default: true,
         layoutJson: JSON.stringify({
@@ -153,7 +153,7 @@ describe("ui-editor-layout-actions.helper", () => {
 
     it("should update editingSettings.practiceRacedayLayout when clearing practice ui layout", () => {
       const practiceUi: CustomUI = {
-        entity_id: "practice_ui_layout_rc_ai",
+        entity_id: "practice_ui_layout_rc2",
         name: "Practice UI",
         is_default: false,
         layoutJson: JSON.stringify({
@@ -274,7 +274,7 @@ describe("ui-editor-layout-actions.helper", () => {
   describe("handleClearCurrentLayout", () => {
     it("should clear practice layout when isCurrentLayoutPractice is true", () => {
       mockComp.isCurrentLayoutPractice = true;
-      const practiceUi = { entity_id: "practice_ui_layout_rc_ai" } as CustomUI;
+      const practiceUi = { entity_id: "practice_ui_layout_rc2" } as CustomUI;
       mockComp.getTargetCustomUi.and.returnValue(practiceUi);
 
       handleClearCurrentLayout(mockComp);
@@ -283,9 +283,9 @@ describe("ui-editor-layout-actions.helper", () => {
       expect(mockComp.clearLayout).toHaveBeenCalledWith(practiceUi);
     });
 
-    it("should clear raceday layout when activeCustomUiId is default_ui_layout_rc_ai", () => {
+    it("should clear raceday layout when activeCustomUiId is default_ui_layout_rc2", () => {
       mockComp.isCurrentLayoutPractice = false;
-      mockComp.activeCustomUiId = "default_ui_layout_rc_ai";
+      mockComp.activeCustomUiId = "default_ui_layout_rc2";
 
       handleClearCurrentLayout(mockComp);
 
@@ -316,7 +316,7 @@ describe("ui-editor-layout-actions.helper", () => {
 
     it("should call resetRacedayLayout when default UI is active", () => {
       mockComp.isCurrentLayoutPractice = false;
-      mockComp.activeCustomUiId = "default_ui_layout_rc_ai";
+      mockComp.activeCustomUiId = "default_ui_layout_rc2";
 
       handleResetCurrentLayout(mockComp);
 
@@ -373,7 +373,7 @@ describe("ui-editor-layout-actions.helper", () => {
     it("should apply imported layout from CustomUI layoutJson string", () => {
       const customUiJson = JSON.stringify({
         name: "Four Rows Layout",
-        entity_id: "rcai-four-rows",
+        entity_id: "rc2-four-rows",
         layoutJson: JSON.stringify({
           baseWidth: 1920,
           baseHeight: 1080,

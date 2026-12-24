@@ -289,14 +289,14 @@ export function resolveActiveLayout(
 ): LayoutConfig | undefined {
   if (targetUi) {
     if (
-      targetUi.entity_id === "default_ui_layout_rc_ai" &&
+      targetUi.entity_id === "default_ui_layout_rc2" &&
       editingSettings?.racedayLayout
     ) {
       LaneViewMigrationHelper.migrateGapWidgets(editingSettings.racedayLayout);
       return editingSettings.racedayLayout;
     }
     if (
-      targetUi.entity_id === "practice_ui_layout_rc_ai" &&
+      targetUi.entity_id === "practice_ui_layout_rc2" &&
       editingSettings?.practiceRacedayLayout
     ) {
       LaneViewMigrationHelper.migrateGapWidgets(
@@ -305,7 +305,7 @@ export function resolveActiveLayout(
       return editingSettings.practiceRacedayLayout;
     }
     if (
-      targetUi.entity_id === "driver_station_ui_layout_rc_ai" &&
+      targetUi.entity_id === "driver_station_ui_layout_rc2" &&
       (!targetUi.layoutJson || targetUi.layoutJson === "[]")
     ) {
       return JSON.parse(JSON.stringify(Settings.DEFAULT_DRIVER_STATION_LAYOUT));
@@ -347,9 +347,9 @@ export function updateLayoutOnModel(
     if (parsedLayoutsCache) {
       parsedLayoutsCache.set(ui.entity_id, newLayout);
     }
-    if (ui.entity_id === "default_ui_layout_rc_ai" && editingSettings) {
+    if (ui.entity_id === "default_ui_layout_rc2" && editingSettings) {
       editingSettings.racedayLayout = newLayout;
-    } else if (ui.entity_id === "practice_ui_layout_rc_ai" && editingSettings) {
+    } else if (ui.entity_id === "practice_ui_layout_rc2" && editingSettings) {
       editingSettings.practiceRacedayLayout = newLayout;
     }
   } else if (isCurrentLayoutPractice) {

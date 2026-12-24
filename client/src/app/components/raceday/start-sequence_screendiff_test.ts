@@ -382,7 +382,7 @@ test.describe("Raceday Start Sequence Visuals", () => {
         contentType: "application/json",
         body: JSON.stringify([
           {
-            entity_id: "default_ui_layout_rc_ai",
+            entity_id: "default_ui_layout_rc2",
             name: "Default Portrait UI",
             layoutJson: JSON.stringify({
               baseWidth: 1080,
@@ -468,7 +468,7 @@ test.describe("Raceday Start Sequence Visuals", () => {
         contentType: "application/json",
         body: JSON.stringify([
           {
-            entity_id: "default_ui_layout_rc_ai",
+            entity_id: "default_ui_layout_rc2",
             name: "Default Portrait UI",
             layoutJson: JSON.stringify({
               baseWidth: 1080,
@@ -548,7 +548,7 @@ test.describe("Raceday Start Sequence Visuals", () => {
         contentType: "application/json",
         body: JSON.stringify([
           {
-            entity_id: "default_ui_layout_rc_ai",
+            entity_id: "default_ui_layout_rc2",
             name: "Default Portrait UI",
             layoutJson: JSON.stringify({
               baseWidth: 1080,

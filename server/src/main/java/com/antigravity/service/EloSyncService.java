@@ -50,8 +50,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Coordinates opt-in Club ELO Synchronization across multiple tracks via offline USB Sync Bundles
- * (.rcelo.json), the default RC AI Cloud Hub, or a custom Cloud Hub relay (Cloudflare Worker +
- * GitHub repository).
+ * (.rcelo.json), the default RC2 Cloud Hub, or a custom Cloud Hub relay (Cloudflare Worker + GitHub
+ * repository).
  */
 public class EloSyncService {
 
@@ -65,7 +65,7 @@ public class EloSyncService {
 
   /**
    * The official default Cloud Hub (a Cloudflare Worker, see cloud/elo-sync-hub). Override via
-   * {@code -Drcai.eloCommunityHub=} or {@code RCAI_ELO_COMMUNITY_HUB} for local testing.
+   * {@code -Drc2.eloCommunityHub=} or {@code RC2_ELO_COMMUNITY_HUB} for local testing.
    */
   public static final String DEFAULT_HUB_URL = "https://rcai-elo-sync-hub.daufderh.workers.dev";
 
@@ -612,17 +612,17 @@ public class EloSyncService {
     return instance;
   }
 
-  /** Returns the configured default RC AI Cloud Hub URL, or empty if unavailable. */
+  /** Returns the configured default RC2 Cloud Hub URL, or empty if unavailable. */
   public String defaultHubUrl() {
-    String prop = System.getProperty("rcai.eloCommunityHub");
+    String prop = System.getProperty("rc2.eloCommunityHub");
     if (prop == null || prop.trim().isEmpty()) {
-      prop = System.getenv("RCAI_ELO_COMMUNITY_HUB");
+      prop = System.getenv("RC2_ELO_COMMUNITY_HUB");
     }
     if (prop == null || prop.trim().isEmpty()) {
-      prop = System.getProperty("rcai.eloSyncHub");
+      prop = System.getProperty("rc2.eloSyncHub");
     }
     if (prop == null || prop.trim().isEmpty()) {
-      prop = System.getenv("RCAI_ELO_SYNC_HUB");
+      prop = System.getenv("RC2_ELO_SYNC_HUB");
     }
     String url = prop != null && !prop.trim().isEmpty() ? prop.trim() : defaultHubUrl;
     while (url != null && url.endsWith("/")) {
@@ -631,7 +631,7 @@ public class EloSyncService {
     return url != null ? url : "";
   }
 
-  /** Resolves the hub URL for this config: custom URL if set, otherwise the default RC AI hub. */
+  /** Resolves the hub URL for this config: custom URL if set, otherwise the default RC2 hub. */
   public String effectiveHubUrl(EloSyncConfig cfg) {
     if (cfg != null && !cfg.getHubUrl().isEmpty()) {
       return cfg.getHubUrl();

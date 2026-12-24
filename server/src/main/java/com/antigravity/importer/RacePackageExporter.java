@@ -412,7 +412,7 @@ public class RacePackageExporter {
     }
     String dbName = databaseContext.getCurrentDatabaseName();
     if (dbName == null || dbName.trim().isEmpty()) {
-      dbName = "RaceCoordinator_AI_DB";
+      dbName = DatabaseContext.DEFAULT_DB_NAME;
     }
     Path p1 = Paths.get(databaseContext.getDataRoot(), dbName, "assets", avatar);
     if (Files.exists(p1)) {

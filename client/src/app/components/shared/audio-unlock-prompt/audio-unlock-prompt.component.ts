@@ -73,7 +73,7 @@ export class AudioUnlockPromptComponent implements OnInit, OnDestroy {
     }
 
     if (typeof window !== "undefined") {
-      window.addEventListener("rcai-audio-unlocked", this.onAudioUnlocked);
+      window.addEventListener("rc2-audio-unlocked", this.onAudioUnlocked);
     }
 
     this.transSub = this.translationService
@@ -85,7 +85,7 @@ export class AudioUnlockPromptComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     if (typeof window !== "undefined") {
-      window.removeEventListener("rcai-audio-unlocked", this.onAudioUnlocked);
+      window.removeEventListener("rc2-audio-unlocked", this.onAudioUnlocked);
     }
     this.transSub?.unsubscribe();
   }

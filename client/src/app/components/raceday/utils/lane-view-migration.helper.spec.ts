@@ -709,13 +709,13 @@ describe("LaneViewMigrationHelper", () => {
       expect(
         LaneViewMigrationHelper.hasLegacyLaneView(
           layout,
-          "RaceCoordinator AI (Pre-Migration Backup)",
+          "RaceCoordinator 2 (Pre-Migration Backup)",
         ),
       ).toBeFalse();
       expect(
         LaneViewMigrationHelper.canUpgradeLegacyHeatView(
           layout,
-          "RaceCoordinator AI (Pre-Migration Backup)",
+          "RaceCoordinator 2 (Pre-Migration Backup)",
         ),
       ).toBeFalse();
     });

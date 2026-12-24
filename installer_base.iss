@@ -245,7 +245,7 @@ var
   VersionFile: String;
   InstalledVersion: AnsiString;
 begin
-  VersionFile := ExpandConstant('{app}\jre\.rcai_version');
+  VersionFile := ExpandConstant('{app}\jre\.rc2_version');
   if FileExists(VersionFile) then
   begin
     LoadStringFromFile(VersionFile, InstalledVersion);

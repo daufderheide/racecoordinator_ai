@@ -329,7 +329,7 @@ describe("SettingsService", () => {
       dbASettings.layoutEditorCountdownPreview = { "ui-heat-1": true };
       localStorage.setItem("rc.last_edited_layout_id", "ui-heat-1");
       localStorage.setItem("rc.last_edited_layout_widgets", "{}");
-      localStorage.setItem("rcai.eloExplorer.config", "{}");
+      localStorage.setItem("rc2.eloExplorer.config", "{}");
       service.saveSettings(dbASettings);
 
       service.onDatabaseChanged("db_b", { previousDatabaseName: "db_a" });
@@ -345,7 +345,7 @@ describe("SettingsService", () => {
       expect(afterSwitchToB.heatResultsLayoutId).toBeUndefined();
       expect(localStorage.getItem("rc.last_edited_layout_id")).toBeNull();
       expect(localStorage.getItem("rc.last_edited_layout_widgets")).toBeNull();
-      expect(localStorage.getItem("rcai.eloExplorer.config")).toBeNull();
+      expect(localStorage.getItem("rc2.eloExplorer.config")).toBeNull();
 
       // Switch back to db_a and verify db_a's selections were preserved
       afterSwitchToB.selectedRaceId = "race-b-1";

@@ -373,7 +373,7 @@ function updateChangelogMarkdown(filePath, tag, releaseNotes, dateStr) {
   };
 
   if (!fs.existsSync(filePath)) {
-    const initialContent = `# Changelog\n\nAll notable changes to Race Coordinator AI are documented in this file.\n\n${newSection.content}\n`;
+    const initialContent = `# Changelog\n\nAll notable changes to Race Coordinator 2 are documented in this file.\n\n${newSection.content}\n`;
     fs.writeFileSync(filePath, initialContent, 'utf8');
     return initialContent;
   }

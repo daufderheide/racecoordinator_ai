@@ -1,4 +1,4 @@
-# Windows Native WinRT BLE Helper for Race Coordinator AI
+# Windows Native WinRT BLE Helper for Race Coordinator 2
 # Usage:
 #   powershell -File ble_bridge_win.ps1 scan [timeoutSec]
 #   powershell -File ble_bridge_win.ps1 connect <deviceNameOrUUID>

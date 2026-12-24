@@ -1258,7 +1258,7 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(brandingEl.textContent.trim()).toMatch(
         /Race Coordinator 2|GEN_APP_BRANDING/,
       );
-      expect(brandingEl.classList.contains("rc-ai-branding")).toBeTrue();
+      expect(brandingEl.classList.contains("rc2-branding")).toBeTrue();
     });
 
     it("should open help center and close open dropdowns when branding is clicked", () => {
@@ -2161,7 +2161,7 @@ describe("DefaultRacedaySetupComponent", () => {
         "UE_LABEL_DEFAULT_RACEDAY_UI",
       );
 
-      // Verify renamed default layouts (e.g. renamed "RC AI" to "Fixed Distance")
+      // Verify renamed default layouts (e.g. renamed "RC2" to "Fixed Distance")
       component.customUIs = [
         {
           entity_id: DEFAULT_CUSTOM_UI_ID,

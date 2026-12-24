@@ -193,13 +193,10 @@ export class StackedColumnsController {
   public applyRepairedLayout(ui: CustomUI, layout: LayoutConfig): void {
     ui.layoutJson = JSON.stringify(layout);
 
-    if (
-      ui.entity_id === "default_ui_layout_rc_ai" &&
-      this.comp.editingSettings
-    ) {
+    if (ui.entity_id === "default_ui_layout_rc2" && this.comp.editingSettings) {
       this.comp.editingSettings.racedayLayout = layout;
     } else if (
-      ui.entity_id === "practice_ui_layout_rc_ai" &&
+      ui.entity_id === "practice_ui_layout_rc2" &&
       this.comp.editingSettings
     ) {
       this.comp.editingSettings.practiceRacedayLayout = layout;
@@ -220,7 +217,7 @@ export class StackedColumnsController {
     ui: CustomUI,
     onSuccess: () => void,
   ): boolean {
-    const isPractice = ui.entity_id === "practice_ui_layout_rc_ai";
+    const isPractice = ui.entity_id === "practice_ui_layout_rc2";
     const parsed = parseLayoutImport(rawJson, isPractice);
     if (!parsed?.layout) return false;
 
@@ -248,7 +245,7 @@ export class StackedColumnsController {
   public confirmRepairImportedLayout(): void {
     if (!this.comp.pendingImportStacked) return;
     const { rawJson, ui, onSuccess } = this.comp.pendingImportStacked;
-    const isPractice = ui.entity_id === "practice_ui_layout_rc_ai";
+    const isPractice = ui.entity_id === "practice_ui_layout_rc2";
     const parsed = parseLayoutImport(rawJson, isPractice);
 
     if (parsed?.layout) {

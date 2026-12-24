@@ -607,7 +607,7 @@ export function unlockGlobalAudio(
 
   if (!wasAlreadyUnlocked) {
     try {
-      window.dispatchEvent(new CustomEvent("rcai-audio-unlocked"));
+      window.dispatchEvent(new CustomEvent("rc2-audio-unlocked"));
     } catch {
       // ignore
     }

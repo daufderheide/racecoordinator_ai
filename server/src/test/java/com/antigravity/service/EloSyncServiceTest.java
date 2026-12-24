@@ -64,8 +64,8 @@ public class EloSyncServiceTest {
 
   @After
   public void tearDown() throws Exception {
-    System.clearProperty("rcai.eloCommunityHub");
-    System.clearProperty("rcai.eloSyncHub");
+    System.clearProperty("rc2.eloCommunityHub");
+    System.clearProperty("rc2.eloSyncHub");
     if (dbA != null && dbA.getConnection() != null) dbA.getConnection().close();
     if (dbB != null && dbB.getConnection() != null) dbB.getConnection().close();
   }
@@ -338,7 +338,7 @@ public class EloSyncServiceTest {
           }
         };
 
-    System.setProperty("rcai.eloCommunityHub", "https://default-hub.example.test/");
+    System.setProperty("rc2.eloCommunityHub", "https://default-hub.example.test/");
     EloSyncService svc = new EloSyncService(hub);
     svc.backgroundSyncs = false;
     assertEquals("https://default-hub.example.test", svc.defaultHubUrl());
@@ -391,14 +391,14 @@ public class EloSyncServiceTest {
             true,
             "https://custom-hub.example.test/",
             "",
-            "RC AI Test 1",
+            "RC2 Test 1",
             "",
             "Track 1",
             "custom-token",
             true);
     assertEquals("https://custom-hub.example.test", custom.getHubUrl());
     assertFalse(custom.isUsingDefaultHub());
-    assertEquals("rc-ai-test-1", custom.getClubId());
+    assertEquals("rc2-test-1", custom.getClubId());
   }
 
   @Test

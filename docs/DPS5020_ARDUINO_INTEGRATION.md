@@ -18,7 +18,7 @@ This document details the architectural specification and implementation guide f
 +-----------------+------------------+
 |           Arduino Board            |
 |    (Mega / Uno / Nano / ESP32)     |
-|   `racecoordinatorai_sketch.ino`   |
+|   `racecoordinator2_sketch.ino`    |
 +-----------------+------------------+
                   |
                   | Serial UART (9600 baud, 8N1)

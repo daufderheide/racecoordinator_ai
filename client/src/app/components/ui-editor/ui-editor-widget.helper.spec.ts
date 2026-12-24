@@ -284,8 +284,8 @@ describe("ui-editor-widget.helper", () => {
 
   it("should resolve active layout from custom UI or settings", () => {
     const ui: CustomUI = {
-      _id: "default_ui_layout_rc_ai",
-      entity_id: "default_ui_layout_rc_ai",
+      _id: "default_ui_layout_rc2",
+      entity_id: "default_ui_layout_rc2",
       name: "Default UI",
       is_default: true,
     };
@@ -298,8 +298,8 @@ describe("ui-editor-widget.helper", () => {
 
   it("should update layout on model for custom UI and settings", () => {
     const ui: CustomUI = {
-      _id: "default_ui_layout_rc_ai",
-      entity_id: "default_ui_layout_rc_ai",
+      _id: "default_ui_layout_rc2",
+      entity_id: "default_ui_layout_rc2",
       name: "Default UI",
       is_default: true,
     };

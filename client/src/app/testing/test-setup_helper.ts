@@ -2552,10 +2552,10 @@ export class TestSetupHelper {
     await page.route("**/api/themes", async (route) => {
       const themes = customThemesList ?? [
         {
-          entity_id: "default_classic_rc_ai",
+          entity_id: "default_classic_rc2",
           name: "RC2",
           is_default: true,
-          uiId: "default_ui_layout_rc_ai",
+          uiId: "default_ui_layout_rc2",
           slots: {
             "flag.racing": "default_flag_green",
             "flag.heat_paused": "default_flag_yellow",
@@ -2579,10 +2579,10 @@ export class TestSetupHelper {
           audio_slots: {},
         },
         {
-          entity_id: "practice_theme_rc_ai",
+          entity_id: "practice_theme_rc2",
           name: "RC2 (Practice)",
           is_default: true,
-          uiId: "practice_ui_layout_rc_ai",
+          uiId: "practice_ui_layout_rc2",
           slots: {
             "flag.racing": "default_flag_green",
             "flag.heat_paused": "default_flag_yellow",
@@ -2606,10 +2606,10 @@ export class TestSetupHelper {
           audio_slots: {},
         },
         {
-          entity_id: "default_fuel_theme_rc_ai",
+          entity_id: "default_fuel_theme_rc2",
           name: "RC2 (Fuel)",
           is_default: true,
-          uiId: "default_fuel_ui_layout_rc_ai",
+          uiId: "default_fuel_ui_layout_rc2",
           slots: {
             "flag.racing": "default_flag_green",
             "flag.heat_paused": "default_flag_yellow",
@@ -2636,7 +2636,7 @@ export class TestSetupHelper {
           entity_id: "custom_theme_1",
           name: "Custom Theme",
           is_default: false,
-          uiId: "default_ui_layout_rc_ai",
+          uiId: "default_ui_layout_rc2",
           slots: {
             "flag.racing": "default_flag_green",
             "flag.heat_paused": "default_flag_yellow",
@@ -2690,7 +2690,7 @@ export class TestSetupHelper {
 
       const customUIs = customUIsList ?? [
         {
-          entity_id: "default_ui_layout_rc_ai",
+          entity_id: "default_ui_layout_rc2",
           name: "RC2",
           is_default: true,
           layoutJson: defaultLayoutJson,
@@ -2703,7 +2703,7 @@ export class TestSetupHelper {
           columnAnchorsJson: JSON.stringify(defaultSettings.columnAnchors),
         },
         {
-          entity_id: "practice_ui_layout_rc_ai",
+          entity_id: "practice_ui_layout_rc2",
           name: "RC2 (Practice)",
           is_default: true,
           layoutJson: practiceLayoutJson,
@@ -2722,7 +2722,7 @@ export class TestSetupHelper {
           ),
         },
         {
-          entity_id: "default_fuel_ui_layout_rc_ai",
+          entity_id: "default_fuel_ui_layout_rc2",
           name: "RC2 (Fuel)",
           is_default: true,
           layoutJson: JSON.stringify(Settings.DEFAULT_LAYOUT),
@@ -2735,7 +2735,7 @@ export class TestSetupHelper {
           columnAnchorsJson: JSON.stringify(defaultSettings.columnAnchors),
         },
         {
-          entity_id: "driver_station_ui_layout_rc_ai",
+          entity_id: "driver_station_ui_layout_rc2",
           name: "Driver Station",
           is_default: true,
           layoutJson: JSON.stringify(Settings.DEFAULT_DRIVER_STATION_LAYOUT),

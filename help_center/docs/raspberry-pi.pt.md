@@ -27,7 +27,7 @@ Para compreender por que o Race Coordinator 2 utiliza duas placas no Raspberry P
 ┌───────────────────────────▼────────────────────────────┐
 │      Microcontrolador Externo (Arduino Uno / Nano)     │
 │                                                        │
-│  - Firmware em Tempo Real (racecoordinatorai_sketch)   │
+│  - Firmware em Tempo Real (racecoordinator2_sketch)   │
 │  - Tratamento de Interrupções com Precisão de µs       │
 │  - Entradas Tolerantes a 5V (Fototransistores / IR)    │
 │  - Controle de Relés de Energia da Pista e Botões Caos │
@@ -95,7 +95,7 @@ Uma placa externa executando o firmware do Race Coordinator 2:
 
 Antes de conectar o Arduino ao Raspberry Pi:
 
-1. Baixe o pacote de lançamento do Race Coordinator 2 no seu computador ou localize `racecoordinatorai_sketch.ino` no arquivo comprimido dentro da pasta `firmware/`.
+1. Baixe o pacote de lançamento do Race Coordinator 2 no seu computador ou localize `racecoordinator2_sketch.ino` no arquivo comprimido dentro da pasta `firmware/`.
 2. Abra o sketch na **Arduino IDE** no seu computador.
 3. Selecione o tipo de placa (ex: *Arduino Uno* ou *Arduino Nano*) e a porta serial.
 4. Clique em **Carregar** para compilar e gravar o firmware na placa.
@@ -125,14 +125,14 @@ sudo apt-get install -y default-jre-headless espeak-ng speech-dispatcher speech-
 1. Transfira o arquivo de lançamento Linux ARM64 para o seu Raspberry Pi:
    ```bash
    # A partir do terminal do seu PC / Mac:
-   scp release/RaceCoordinatorAI-Linux-ARM64.tar.gz pi@<hostname>.local:~/
+   scp release/RaceCoordinator2-Linux-ARM64.tar.gz pi@<hostname>.local:~/
    ```
    *(Você também pode baixá-lo diretamente no Pi com `curl` ou `wget` a partir do [Portal de Downloads](downloads.pt.md)).*
 
 2. Descompacte o arquivo e acesse o diretório do instalador:
    ```bash
-   tar -xzf ~/RaceCoordinatorAI-Linux-ARM64.tar.gz
-   cd RaceCoordinator_Linux_ARM64
+   tar -xzf ~/RaceCoordinator2-Linux-ARM64.tar.gz
+   cd RaceCoordinator2_Linux_ARM64
    ```
 
 3. Execute o instalador com `sudo`:
@@ -160,10 +160,10 @@ Antes de copiar arquivos ou registrar serviços, o instalador exibe o **Resumo d
    Resolution:      Detected from sudo invocation ($SUDO_USER)
    Home Directory:  /home/pi
    Account Status:  Account exists (UID: 1000, GID: 1000)
- Target Directory:  /opt/racecoordinatorai
+ Target Directory:  /opt/racecoordinator2
  MCU Firmware:      SKIP (External USB microcontroller used on Raspberry Pi)
- Systemd Services:  racecoordinatorai.service, racecoordinatorai-kiosk.service
- Sudoers Rule:      /etc/sudoers.d/racecoordinatorai (passwordless restart)
+ Systemd Services:  racecoordinator2.service, racecoordinator2-kiosk.service
+ Sudoers Rule:      /etc/sudoers.d/racecoordinator2 (passwordless restart)
  Web UI Port:       7070
 ==========================================================
 ```
@@ -175,7 +175,7 @@ Você pode personalizar a instalação através de argumentos opcionais:
 | Argumento | Descrição | Padrão |
 | :--- | :--- | :--- |
 | `--board=<pi\|unoq\|generic>` | Define explicitamente o tipo de placa de destino. | Detectado via `/proc/device-tree/model` (`pi`) |
-| `--user=<usuário>` | Conta Linux proprietária de `/opt/racecoordinatorai` e dos serviços. | Detectado via `$SUDO_USER` (padrão `pi` no Raspberry Pi) |
+| `--user=<usuário>` | Conta Linux proprietária de `/opt/racecoordinator2` e dos serviços. | Detectado via `$SUDO_USER` (padrão `pi` no Raspberry Pi) |
 | `--skip-sketch`, `--skip-mcu` | Pula explicitamente a compilação/envio do sketch do microcontrolador. | Pulado automaticamente em `pi` |
 | `-v`, `--verbose` | Ativa registros detalhados no terminal. | Saída padrão (`false`) |
 | `-h`, `--help` | Exibe o resumo de uso e opções. | - |
@@ -188,8 +188,8 @@ Você pode personalizar a instalação através de argumentos opcionais:
 
 Por padrão, o instalador habilita dois serviços de sistema no systemd:
 
-1. `racecoordinatorai.service`: O servidor backend Java e o banco de dados SQLite embutido.
-2. `racecoordinatorai-kiosk.service`: Uma sessão em tela cheia do Chromium iniciada na saída HDMI principal em `http://localhost:7070`.
+1. `racecoordinator2.service`: O servidor backend Java e o banco de dados SQLite embutido.
+2. `racecoordinator2-kiosk.service`: Uma sessão em tela cheia do Chromium iniciada na saída HDMI principal em `http://localhost:7070`.
 
 Se você tiver uma TV ou monitor conectado à porta HDMI do Pi, o Race Coordinator 2 iniciará automaticamente no boot em modo quiosque em tela cheia.
 
@@ -199,7 +199,7 @@ Se estiver utilizando um **Raspberry Pi de 2 GB** ou se o Pi estiver montado sob
 
 ```bash
 # Interromper e desabilitar permanentemente o navegador quiosque:
-sudo systemctl disable --now racecoordinatorai-kiosk.service
+sudo systemctl disable --now racecoordinator2-kiosk.service
 ```
 
 Com o serviço de quiosque desabilitado:
@@ -235,14 +235,14 @@ Controle os serviços em segundo plano utilizando comandos padrão do `systemctl
 
 ```bash
 # Verificar o status do servidor e visualizar logs em tempo real:
-sudo systemctl status racecoordinatorai.service
-journalctl -u racecoordinatorai.service -f
+sudo systemctl status racecoordinator2.service
+journalctl -u racecoordinator2.service -f
 
 # Reiniciar o aplicativo:
-sudo systemctl restart racecoordinatorai.service
+sudo systemctl restart racecoordinator2.service
 
 # Verificar o status do navegador quiosque (se habilitado):
-sudo systemctl status racecoordinatorai-kiosk.service
+sudo systemctl status racecoordinator2-kiosk.service
 ```
 
 ---
@@ -251,9 +251,9 @@ sudo systemctl status racecoordinatorai-kiosk.service
 
 A atualização do Race Coordinator 2 no Raspberry Pi preserva todos os dados existentes:
 
-* **Preservação de Dados**: O seu banco de dados (`racecoordinator.db`), histórico de corridas, pilotos e temas visuais ficam salvos em `/home/<usuário>/.racecoordinatorai/` e nunca são sobrescritos.
-* **Atualizador Automático no Aplicativo**: Quando houver uma nova versão, clique em **Instalar Agora** no banner de notificação. O script `/opt/racecoordinatorai/scripts/update_app.sh` detecta automaticamente o Raspberry Pi e pula o envio do sketch.
+* **Preservação de Dados**: O seu banco de dados (`racecoordinator.db`), histórico de corridas, pilotos e temas visuais ficam salvos em `/home/<usuário>/.racecoordinator2/` e nunca são sobrescritos.
+* **Atualizador Automático no Aplicativo**: Quando houver uma nova versão, clique em **Instalar Agora** no banner de notificação. O script `/opt/racecoordinator2/scripts/update_app.sh` detecta automaticamente o Raspberry Pi e pula o envio do sketch.
 * **Atualização Manual**: Baixe o novo arquivo `.tar.gz` e execute:
   ```bash
-  sudo /opt/racecoordinatorai/scripts/update_app.sh ~/RaceCoordinatorAI-Linux-ARM64.tar.gz
+  sudo /opt/racecoordinator2/scripts/update_app.sh ~/RaceCoordinator2-Linux-ARM64.tar.gz
   ```

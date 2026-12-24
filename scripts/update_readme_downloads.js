@@ -89,10 +89,10 @@ function getLatestBetaRelease(tags, officialTags) {
 
 function renderDownloadTable(tag) {
   const baseUrl = `https://github.com/daufderheide/racecoordinator_ai/releases/download/${tag}`;
-  const winOnline = `${baseUrl}/RaceCoordinatorAI_Online_Setup_${tag}.exe`;
-  const winOffline = `${baseUrl}/RaceCoordinatorAI_Offline_Setup_${tag}.exe`;
-  const macDmg = `${baseUrl}/RaceCoordinator_Mac_${tag}.dmg`;
-  const linuxTar = `${baseUrl}/RaceCoordinatorAI-Linux-ARM64_${tag}.tar.gz`;
+  const winOnline = `${baseUrl}/RaceCoordinator2_Online_Setup_${tag}.exe`;
+  const winOffline = `${baseUrl}/RaceCoordinator2_Offline_Setup_${tag}.exe`;
+  const macDmg = `${baseUrl}/RaceCoordinator2_Mac_${tag}.dmg`;
+  const linuxTar = `${baseUrl}/RaceCoordinator2-Linux-ARM64_${tag}.tar.gz`;
 
   return `| Operating System | ⬇️ Direct Download Link | Version | Package Type |
 | :--- | :--- | :--- | :--- |
@@ -146,7 +146,7 @@ ${renderDownloadTable(betaToDisplay)}
   }
 
   return `<!-- DOWNLOAD_SECTION_START -->
-## 📥 Download Race Coordinator AI
+## 📥 Download Race Coordinator 2
 
 ### 🟢 Official Stable Releases
 
@@ -172,7 +172,7 @@ function updateReadmeContent(content, tag, isPrerelease, options = {}) {
   }
 
   // Fallback: replace existing Download section if markers aren't present yet
-  const fallbackRegex = /## 📥 Download Race Coordinator AI[\s\S]*?(?=### 💡 Which file should I download\?|## 🚀 Quick Start Guide|$)/;
+  const fallbackRegex = /## 📥 Download Race Coordinator (?:2|AI)[\s\S]*?(?=### 💡 Which file should I download\?|## 🚀 Quick Start Guide|$)/;
   if (fallbackRegex.test(content)) {
     return content.replace(fallbackRegex, `${newSection}\n\n`);
   }
