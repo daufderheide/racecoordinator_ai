@@ -768,15 +768,22 @@ describe("ToolbarComponent", () => {
       expect(component.reportBug.emit).toHaveBeenCalled();
     });
 
-    it("hides assistant button by default and shows it when showAssistant is true", () => {
+    it("shows assistant button by default, hides it when showAssistant is false, and toggles assistant on click", () => {
+      const assistantService = TestBed.inject(AssistantService);
+      const toggleSpy = spyOn(assistantService, "toggle");
+
+      fixture.detectChanges();
+      const btn = fixture.nativeElement.querySelector(
+        "#assistant-btn",
+      ) as HTMLButtonElement | null;
+      expect(btn).toBeTruthy();
+
+      btn!.click();
+      expect(toggleSpy).toHaveBeenCalledWith("toolbar");
+
+      fixture.componentRef.setInput("showAssistant", false);
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector("#assistant-btn")).toBeNull();
-
-      fixture.componentRef.setInput("showAssistant", true);
-      fixture.detectChanges();
-      expect(
-        fixture.nativeElement.querySelector("#assistant-btn"),
-      ).toBeTruthy();
     });
 
     it("registers non-empty helpSteps with AssistantService on init and unregisters on destroy", () => {

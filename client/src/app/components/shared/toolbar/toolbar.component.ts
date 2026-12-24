@@ -68,7 +68,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   helpRecordName = input<keyof Settings>();
   showHelpCenter = input(false);
   helpCenterTitleKey = input("ELO_BTN_HELP");
-  showAssistant = input(false);
+  showAssistant = input(true);
   showImport = input(false);
   showExport = input(false);
   importTitleKey = input("DBM_BTN_IMPORT");
