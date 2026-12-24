@@ -22,7 +22,7 @@ if (-not (Test-Path $AnalyticsFile)) {
 $env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-21.0.10.7-hotspot"
 $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User") + ";$env:JAVA_HOME\bin"
 
-Write-Host "Building Race Coordinator Release..." -ForegroundColor Cyan
+Write-Host "Building Race Coordinator 2 Release..." -ForegroundColor Cyan
 
 # 1. Clean and Build Client
 Write-Host "Building Client..." -ForegroundColor Yellow
@@ -187,7 +187,7 @@ cd "$DIR"
 
 # Check if running from read-only volume (e.g. DMG mount)
 if [ ! -w . ]; then
-    osascript -e 'display alert "Read-Only Volume" message "Please drag or copy the Race Coordinator folder to your Applications or Desktop folder before running it." as critical' > /dev/null 2>&1
+    osascript -e 'display alert "Read-Only Volume" message "Please drag or copy the Race Coordinator 2 folder to your Applications or Desktop folder before running it." as critical' > /dev/null 2>&1
     exit 1
 fi
 
@@ -202,7 +202,7 @@ elif type -p java > /dev/null; then
     JAVA_CMD="java"
 else
     echo "Java not found."
-    osascript -e 'display dialog "Java is not installed. Do you want to download dependencies now?" buttons {"Yes", "No"} default button "Yes" with title "Race Coordinator Setup"' > /dev/null 2>&1
+    osascript -e 'display dialog "Java is not installed. Do you want to download dependencies now?" buttons {"Yes", "No"} default button "Yes" with title "Race Coordinator 2 Setup"' > /dev/null 2>&1
     if [ $? -eq 0 ]; then
         if [ -f "install_dependencies_mac.sh" ]; then
             chmod +x install_dependencies_mac.sh
@@ -216,11 +216,11 @@ else
     exit 1
 fi
 
-echo "Starting Race Coordinator..."
+echo "Starting Race Coordinator 2..."
 BIN_DIR="$DIR/bin"
 mkdir -p "$BIN_DIR"
-ln -sf "$JAVA_CMD" "$BIN_DIR/Race Coordinator AI"
-"$BIN_DIR/Race Coordinator AI" -Xdock:name="Race Coordinator AI" -Dapple.awt.application.name="Race Coordinator AI" -jar RaceCoordinator.jar "$@"
+ln -sf "$JAVA_CMD" "$BIN_DIR/Race Coordinator 2"
+"$BIN_DIR/Race Coordinator 2" -Xdock:name="Race Coordinator 2" -Dapple.awt.application.name="Race Coordinator 2" -jar RaceCoordinator.jar "$@"
 '@
     $MacScript | Out-File -FilePath "$Dest\start_mac.command" -Encoding ascii
 
@@ -230,7 +230,7 @@ ln -sf "$JAVA_CMD" "$BIN_DIR/Race Coordinator AI"
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$DIR"
 if type -p java > /dev/null; then
-    echo "Starting Race Coordinator..."
+    echo "Starting Race Coordinator 2..."
     java -jar RaceCoordinator.jar "$@"
 else
     echo "Java is not installed. Please install Java 17 (openjdk-17-jre)."
@@ -290,7 +290,7 @@ Set WshShell = Nothing
     $SetupScript = @'
 @echo off
 pushd "%~dp0"
-echo Running Race Coordinator Setup...
+echo Running Race Coordinator 2 Setup...
 PowerShell -NoProfile -ExecutionPolicy Bypass -Command "& '%~dp0install_dependencies.ps1'"
 pause
 popd
@@ -435,8 +435,8 @@ try {
 
     # Create README
     $Readme = @'
-Race Coordinator
-================
+Race Coordinator 2
+==================
 
 Prerequisites:
 - Java Runtime Environment (JRE) 8 or newer.

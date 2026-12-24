@@ -1,6 +1,6 @@
 # Custom Widgets Repository
 
-This directory contains community and user-contributed widget libraries for **Race Coordinator AI**.
+This directory contains community and user-contributed widget libraries for **Race Coordinator 2**.
 
 ## 📥 Download Widgets as ZIP
 
@@ -29,9 +29,9 @@ custom_widgets/
 └── [other-user-library]/                      # Additional user libraries
 ```
 
-## How to Use in Race Coordinator AI
+## How to Use in Race Coordinator 2
 
-1. In Race Coordinator AI, navigate to **Options -> Custom UI (UI Editor)**.
+1. In Race Coordinator 2, navigate to **Options -> Custom UI (UI Editor)**.
 2. Under **Custom UI**, click **Select Folder** for **Custom Widgets Folder**.
 3. Select this `custom_widgets` directory (or download individual user library folders such as `dopamine/` into your chosen widgets folder).
 4. The application will scan and organize widgets by library name in the Widget Library.

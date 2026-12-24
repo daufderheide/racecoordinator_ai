@@ -209,7 +209,7 @@ public class AppInstanceCoordinator {
   }
 
   public static void handleAlreadyRunning(int port, boolean headless, Runnable onRestart) {
-    logger.info("Race Coordinator AI is already running on port {}.", port);
+    logger.info("Race Coordinator 2 is already running on port {}.", port);
 
     ServerStatus status = queryServerStatus(port);
     if (!status.isReachable()) {
@@ -286,10 +286,10 @@ public class AppInstanceCoordinator {
         onRestart.run();
       }
     } else {
-      logger.error("Failed to stop existing Race Coordinator AI instance on port {}.", port);
+      logger.error("Failed to stop existing Race Coordinator 2 instance on port {}.", port);
       errorNotifier.showError(
-          "Failed to stop the existing Race Coordinator AI instance.\nPlease close it manually.",
-          "Race Coordinator AI - Restart Failed");
+          "Failed to stop the existing Race Coordinator 2 instance.\nPlease close it manually.",
+          "Race Coordinator 2 - Restart Failed");
       exitHandler.exit(1);
     }
   }
@@ -301,7 +301,7 @@ public class AppInstanceCoordinator {
         };
 
     static String buildMessage(int port) {
-      return "Race Coordinator AI is already running on port "
+      return "Race Coordinator 2 is already running on port "
           + port
           + "\nHow do you want to proceed?";
     }
@@ -335,7 +335,7 @@ public class AppInstanceCoordinator {
                 options[0]);
 
         javax.swing.JDialog dialog =
-            pane.createDialog(null, "Race Coordinator AI - Already Running");
+            pane.createDialog(null, "Race Coordinator 2 - Already Running");
 
         AtomicBoolean autoDismissed = new AtomicBoolean(false);
         monitor =

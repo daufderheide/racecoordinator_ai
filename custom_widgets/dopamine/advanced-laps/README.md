@@ -22,5 +22,5 @@ GitHub does not have a native button to download a single subfolder, but you can
 1. Download `advanced-laps.zip` using the link above and extract the `advanced-laps` folder into your custom widgets folder:
    - For library grouping: `[YourCustomWidgetsFolder]/dopamine/advanced-laps/`
    - Or directly at root: `[YourCustomWidgetsFolder]/advanced-laps/`
-2. In Race Coordinator AI, open **Options -> Custom UI (UI Editor)** and make sure your **Custom Widgets Folder** is selected.
+2. In Race Coordinator 2, open **Options -> Custom UI (UI Editor)** and make sure your **Custom Widgets Folder** is selected.
 3. The widget will appear in the Widget Library ready to drag, drop, and configure on your layouts.

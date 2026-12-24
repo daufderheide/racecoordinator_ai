@@ -2,7 +2,7 @@
 
 ## Panoramica {: #overview }
 
-L'**Editor dei Set di Rotazioni Personalizzate** consente di progettare, modificare e organizzare schemi di rotazione delle manche su misura per la propria pista. Mentre Race Coordinator AI fornisce rotazioni algoritmiche standard come **Round Robin**, **Round Robin Europeo**, **Manche Singola** e **Gare Step Up**, i set di rotazioni personalizzate offrono ai direttori di gara un controllo manuale completo, corsia per corsia, sulla pianificazione dei piloti, sull'ordine delle manche e sull'assegnazione delle corsie.
+L'**Editor dei Set di Rotazioni Personalizzate** consente di progettare, modificare e organizzare schemi di rotazione delle manche su misura per la propria pista. Mentre Race Coordinator 2 fornisce rotazioni algoritmiche standard come **Round Robin**, **Round Robin Europeo**, **Manche Singola** e **Gare Step Up**, i set di rotazioni personalizzate offrono ai direttori di gara un controllo manuale completo, corsia per corsia, sulla pianificazione dei piloti, sull'ordine delle manche e sull'assegnazione delle corsie.
 
 Un'**Entità Set di Rotazioni Personalizzate** rappresenta una raccolta (o insieme) di singole configurazioni di rotazione specificamente adattate al numero di corsie fisiche di una pista (ad esempio 2, 4, 6 o 8 corsie). All'interno di una singola entità di set di rotazioni personalizzate, è possibile definire molteplici modelli di rotazione ottimizzati per differenti numeri di partecipanti.
 
@@ -37,7 +37,7 @@ Ad esempio, un'entità "Sprint di Club a 4 Corsie" può contenere:
 
 ### Algoritmo di Selezione della Rotazione {: #rotation-selection-algorithm }
 
-Quando inizia una gara configurata con un formato di rotazione personalizzata (o durante la generazione dell'anteprima in tempo reale delle manche nell'editor di gara), Race Coordinator AI determina automaticamente quale rotazione dell'insieme utilizzare.
+Quando inizia una gara configurata con un formato di rotazione personalizzata (o durante la generazione dell'anteprima in tempo reale delle manche nell'editor di gara), Race Coordinator 2 determina automaticamente quale rotazione dell'insieme utilizzare.
 
 Il sistema conta il numero di piloti attivi partecipanti (`driverCount`) e seleziona la rotazione ottimale adottando una rigorosa **strategia di priorità a tre livelli**:
 
@@ -70,7 +70,7 @@ $$\min(\text{driverCount} - \text{numDrivers})$$
 
 ### Esempi Pratici di Selezione {: #selection-examples }
 
-Ipotizzando un'entità di set di rotazioni personalizzate con tre rotazioni definite: **4 Piloti**, **6 Piloti** e **8 Piloti**. La tabella seguente mostra la rotazione selezionata da Race Coordinator AI in base al numero di partecipanti:
+Ipotizzando un'entità di set di rotazioni personalizzate con tre rotazioni definite: **4 Piloti**, **6 Piloti** e **8 Piloti**. La tabella seguente mostra la rotazione selezionata da Race Coordinator 2 in base al numero di partecipanti:
 
 | Piloti Registrati | Disponibili nell'Insieme | Rotazione Selezionata | Regola di Selezione | Comportamento in Pista e Corsie Vuote |
 | :---: | :---: | :---: | :---: | :--- |
@@ -151,7 +151,7 @@ Ogni riga di manche ha, accanto alla maniglia, una casella numerica per il **Gru
 
 ### Verifica dell'Equità delle Corsie {: #lane-equality-validation }
 
-L'equità è essenziale nello slot car racing. Race Coordinator AI verifica la distribuzione delle corsie di ogni rotazione mentre la si modifica:
+L'equità è essenziale nello slot car racing. Race Coordinator 2 verifica la distribuzione delle corsie di ogni rotazione mentre la si modifica:
 
 - **Icona della scheda:** ogni scheda di rotazione mostra un segno di spunta verde quando ogni pilota corre ogni corsia lo stesso numero di volte, altrimenti un avviso arancione.
 - **Equilibrio corsie:** il pannello in alto a destra mostra quante volte ogni pilota corre su ogni corsia. Verde è una quota uguale, arancione troppo poco (spesso 0), rosso troppo (2 o più). Sopra la tabella si legge se ogni pilota corre ugualmente su ogni corsia, oppure quanti piloti no.
@@ -179,7 +179,7 @@ Il pannello **Dimensioni del campo** indica, per ogni numero di piloti, quale ro
 
 ## Gare Step Up e Gradini di Progressione {: #step-up-races }
 
-Race Coordinator AI supporta pienamente le **gare Step Up** (note anche come gare a scala, progressione a finali principali o bump-up) nei set di rotazioni personalizzate. In questo formato, la manifestazione è suddivisa in livelli o turni ascendenti—quali **Finale D $\rightarrow$ Finale C $\rightarrow$ Finale B $\rightarrow$ Finale A**. I piloti con teste di serie inferiori gareggiano nei primi gradini e i migliori avanzano ("Step Up") ai gradini successivi per sfidare i piloti direttamente inseriti in tali categorie superiori.
+Race Coordinator 2 supporta pienamente le **gare Step Up** (note anche come gare a scala, progressione a finali principali o bump-up) nei set di rotazioni personalizzate. In questo formato, la manifestazione è suddivisa in livelli o turni ascendenti—quali **Finale D $\rightarrow$ Finale C $\rightarrow$ Finale B $\rightarrow$ Finale A**. I piloti con teste di serie inferiori gareggiano nei primi gradini e i migliori avanzano ("Step Up") ai gradini successivi per sfidare i piloti direttamente inseriti in tali categorie superiori.
 
 ### Pool dei Piloti di Avanzamento {: #step-up-driver-pool }
 
@@ -238,5 +238,5 @@ Dopo aver salvato la risorsa di set di rotazioni personalizzate:
 4. Regolare i parametri di gara:
    - **Giri Completi di Manche:** Ripete l'intera sequenza di rotazione personalizzata $N$ volte (disattivato in presenza di avanzamenti).
    - **Inverti Manche:** Inverte l'ordine delle manche per disputare la sequenza al contrario (disattivato in presenza di avanzamenti).
-5. **Integrazione Step Up:** Se la rotazione personalizzata contiene limiti e piloti di avanzamento, Race Coordinator AI coordina in modo del tutto autonomo la progressione dei partecipanti tra i vari gradini. Nell'**Anteprima Manche in Tempo Reale**, i primi gradini presentano i piloti assegnati, mentre i gradini successivi mostrano pedine provvisorie destinate a popolarsi durante la gara.
+5. **Integrazione Step Up:** Se la rotazione personalizzata contiene limiti e piloti di avanzamento, Race Coordinator 2 coordina in modo del tutto autonomo la progressione dei partecipanti tra i vari gradini. Nell'**Anteprima Manche in Tempo Reale**, i primi gradini presentano i piloti assegnati, mentre i gradini successivi mostrano pedine provvisorie destinate a popolarsi durante la gara.
 6. Utilizzare il dispositivo di scorrimento **Anteprima Numero Piloti** ed esaminare l'**Anteprima Manche in Tempo Reale** nel pannello di destra per verificare le assegnazioni prima dell'evento.

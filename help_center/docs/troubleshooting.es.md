@@ -4,7 +4,7 @@
 
 ### Suspensión de la Interfaz USB y Desconexiones Entre Mangas (Ahorro de Energía y Suspensión Selectiva) {: #usb-sleep-prevention }
 - **Síntoma**: Durante las pausas entre mangas, en cambios de carril o tras varios minutos de inactividad, se interrumpe la conexión con la interfaz (Phidget, Arduino, Trackmate o adaptador USB-Serie). Cuando se reanuda la carrera o los coches activan los sensores, la interfaz se reconecta y se muestra el mensaje: *"Interfaz Conectada: Se ha restablecido la conexión con la interfaz."*
-- **Causa**: Los sistemas operativos modernos (Windows, macOS y Linux) aplican directivas agresivas de ahorro de energía en controladores USB y Dispositivos de Interfaz Humana (HID). Aunque Race Coordinator AI impide la suspensión general del sistema, el sistema operativo apaga de forma independiente los puertos USB, concentradores raíz USB y controladores HID inactivos (Suspensión selectiva de USB) cuando no hay tráfico de sensores durante breves intervalos.
+- **Causa**: Los sistemas operativos modernos (Windows, macOS y Linux) aplican directivas agresivas de ahorro de energía en controladores USB y Dispositivos de Interfaz Humana (HID). Aunque Race Coordinator 2 impide la suspensión general del sistema, el sistema operativo apaga de forma independiente los puertos USB, concentradores raíz USB y controladores HID inactivos (Suspensión selectiva de USB) cuando no hay tráfico de sensores durante breves intervalos.
 - **Por qué no se puede deshabilitar automáticamente por software**: La administración de energía a nivel de hardware la gestiona directamente el núcleo del sistema operativo. En Windows, modificar las propiedades de energía del hardware requiere privilegios de Administrador (UAC) y alterar claves protegidas del registro (`HKLM`), algo que una aplicación estándar no puede ni debe hacer de forma arbitraria para evitar inestabilidad en otros periféricos (teclados, ratones o adaptadores Bluetooth).
 - **Solución por Sistema Operativo**:
 
@@ -63,15 +63,15 @@ Por defecto, el kernel de Linux suspende dispositivos USB inactivos tras 2 segun
 ### Reinicios y Caídas de Tensión del Microcontrolador {: #microcontroller-brownout-resets }
 
 - **Symptom**: Durante una carrera o sesión de práctica, aparece un banner de advertencia en la pantalla de carrera: *"Reinicio de microcontrolador detectado: El microcontrolador de la interfaz se reinició inesperadamente durante la operación."* Al hacer clic en **Detalles** se abre un cuadro de diálogo que muestra el nombre de la interfaz, el recuento de reinicios y la marca de tiempo del último reinicio. Si ocurren múltiples reinicios en la misma sesión, una nota de advertencia indica que se están produciendo reinicios frecuentes.
-- **Qué se informa**: La interfaz de cronometraje (como Arduino Uno, Nano, Mega o microcontrolador USB compatible) sufrió un reinicio de hardware inesperado o caída de tensión (brownout) mientras estaba conectada a Race Coordinator AI. Esto indica que el procesador del microcontrolador experimentó una caída momentánea de voltaje o un transitorio de ruido eléctrico que activó su línea de reinicio de hardware o su circuito de detección de bajo voltaje (BOD).
+- **Qué se informa**: La interfaz de cronometraje (como Arduino Uno, Nano, Mega o microcontrolador USB compatible) sufrió un reinicio de hardware inesperado o caída de tensión (brownout) mientras estaba conectada a Race Coordinator 2. Esto indica que el procesador del microcontrolador experimentó una caída momentánea de voltaje o un transitorio de ruido eléctrico que activó su línea de reinicio de hardware o su circuito de detección de bajo voltaje (BOD).
 
-#### Qué sucede en Race Coordinator AI (RMS)
+#### Qué sucede en Race Coordinator 2 (RMS)
 Cuando un microcontrolador se reinicia inesperadamente durante una carrera:
-1. **Secuencia de arranque y saludo**: El microcontrolador se reinicia y envía un mensaje de saludo de identificación y pings de estado a Race Coordinator AI.
-2. **Recuperación automática de estado**: Race Coordinator AI detecta que la placa ya estaba conectada y activa. En lugar de cancelar la carrera, el RMS reconfigura de inmediato el microcontrolador: reaplica la asignación de pines, polaridades (activo en alto/activo en bajo), tiempos de antirrebote y restaura el estado de los relés según el estado actual de la manga (por ejemplo, energía de pista ENCENDIDA).
-3. **Ventana de escudo de protección (250 ms)**: Al iniciarse un Arduino, las entradas digitales pueden flotar momentáneamente o reportar estados de pull-up por defecto antes de estabilizarse. Race Coordinator AI activa un escudo de protección de 250 ms inmediatamente después de un reinicio inesperado. Durante esta ventana, se filtran las transmisiones estáticas de pines para evitar lecturas falsas de vueltas, tiempos fantasmas o llamadas de pista accidentales causadas por ruido eléctrico de arranque.
+1. **Secuencia de arranque y saludo**: El microcontrolador se reinicia y envía un mensaje de saludo de identificación y pings de estado a Race Coordinator 2.
+2. **Recuperación automática de estado**: Race Coordinator 2 detecta que la placa ya estaba conectada y activa. En lugar de cancelar la carrera, el RMS reconfigura de inmediato el microcontrolador: reaplica la asignación de pines, polaridades (activo en alto/activo en bajo), tiempos de antirrebote y restaura el estado de los relés según el estado actual de la manga (por ejemplo, energía de pista ENCENDIDA).
+3. **Ventana de escudo de protección (250 ms)**: Al iniciarse un Arduino, las entradas digitales pueden flotar momentáneamente o reportar estados de pull-up por defecto antes de estabilizarse. Race Coordinator 2 activa un escudo de protección de 250 ms inmediatamente después de un reinicio inesperado. Durante esta ventana, se filtran las transmisiones estáticas de pines para evitar lecturas falsas de vueltas, tiempos fantasmas o llamadas de pista accidentales causadas por ruido eléctrico de arranque.
 4. **Impacto en la carrera — Posibilidad de vueltas perdidas**:
-    - Aunque Race Coordinator AI restablece automáticamente la conexión y la energía de pista sin abortar la manga, el microcontrolador queda **completamente ciego a las señales de los sensores** durante su reinicio físico, secuencia de arranque y negociación (generalmente de 200 a 500 milisegundos).
+    - Aunque Race Coordinator 2 restablece automáticamente la conexión y la energía de pista sin abortar la manga, el microcontrolador queda **completamente ciego a las señales de los sensores** durante su reinicio físico, secuencia de arranque y negociación (generalmente de 200 a 500 milisegundos).
     - **Cualquier auto que cruce un sensor óptico, tramo muerto (dead strip) o interruptor reed durante esta ventana de reinicio NO será registrado, lo que provocará vueltas perdidas.**
     - Si los reinicios se repiten con frecuencia, el conteo de vueltas y las posiciones de la manga se verán afectados, y los pilotos pueden notar breves caídas de energía.
 
@@ -121,8 +121,8 @@ Cuando un microcontrolador se reinicia inesperadamente durante una carrera:
 
 
 ### Compatibilidad del Navegador y Pantalla en Blanco en Dispositivos Antiguos (Android < 9, Windows Heredado y Tablets) {: #browser-compatibility }
-- **Síntoma**: Al abrir Race Coordinator AI en una tableta antigua (como Android 4.4 KitKat hasta Android 8 Oreo), PC antiguo o navegador desactualizado, la pantalla permanece completamente en blanco o muestra el aviso "Navegador no compatible".
-- **Causa**: Race Coordinator AI está desarrollado con Angular moderno y ECMAScript (ES2020+), utilizando CSS Grid, Variables CSS (`var(--...)`), módulos ES y APIs de JavaScript modernas (incluyendo `BigInt`, `globalThis`, `queueMicrotask`, optional chaining `?.`, nullish coalescing `??` y campos privados de clase `#x`).
+- **Síntoma**: Al abrir Race Coordinator 2 en una tableta antigua (como Android 4.4 KitKat hasta Android 8 Oreo), PC antiguo o navegador desactualizado, la pantalla permanece completamente en blanco o muestra el aviso "Navegador no compatible".
+- **Causa**: Race Coordinator 2 está desarrollado con Angular moderno y ECMAScript (ES2020+), utilizando CSS Grid, Variables CSS (`var(--...)`), módulos ES y APIs de JavaScript modernas (incluyendo `BigInt`, `globalThis`, `queueMicrotask`, optional chaining `?.`, nullish coalescing `??` y campos privados de clase `#x`).
 - **Soporte de Sistemas Operativos y Navegadores**:
 
 | Plataforma | Versiones Compatibles y Navegadores Mínimos | Estado | Notas |
@@ -143,14 +143,14 @@ Cuando un microcontrolador se reinicia inesperadamente durante una carrera:
 
 ## Problemas de actualización automática {: #update-failures }
 
-Cuando falla la búsqueda o instalación de actualizaciones desde GitHub, Race Coordinator AI muestra un banner de error con el motivo específico. Siempre puede instalar la última versión manualmente desde la [página de lanzamientos de GitHub](https://github.com/daufderheide/racecoordinator_ai/releases).
+Cuando falla la búsqueda o instalación de actualizaciones desde GitHub, Race Coordinator 2 muestra un banner de error con el motivo específico. Siempre puede instalar la última versión manualmente desde la [página de lanzamientos de GitHub](https://github.com/daufderheide/racecoordinator_ai/releases).
 
 ### Error de resolución DNS (`Could not resolve host`) {: #update-dns-resolution }
 - **Síntoma**: La comprobación o instalación falla con *"Could not resolve host: api.github.com"* (o `github.com`), y el registro del servidor muestra `Failed to check for updates from GitHub: api.github.com`.
-- **Causa**: El proceso del servidor de Race Coordinator AI (`javaw.exe` / `java`) no puede resolver el nombre de host de GitHub mediante DNS. Esto ocurre si el equipo está sin conexión, en una red aislada de pista, con una configuración DNS/VPN/proxy incorrecta, o si el Firewall de Windows o el antivirus bloquea las conexiones DNS/HTTPS salientes específicamente para Java (aunque el navegador o PowerShell funcionen).
+- **Causa**: El proceso del servidor de Race Coordinator 2 (`javaw.exe` / `java`) no puede resolver el nombre de host de GitHub mediante DNS. Esto ocurre si el equipo está sin conexión, en una red aislada de pista, con una configuración DNS/VPN/proxy incorrecta, o si el Firewall de Windows o el antivirus bloquea las conexiones DNS/HTTPS salientes específicamente para Java (aunque el navegador o PowerShell funcionen).
 - **Solución**:
   1. **Verificar DNS y conectividad del sistema**: En Windows, ejecute `Resolve-DnsName api.github.com` y `Test-NetConnection api.github.com -Port 443` en PowerShell. Si fallan, revise su conexión a Internet, puerta de enlace o servidores DNS (p. ej., `1.1.1.1` o `8.8.8.8`).
-  2. **Permitir Java en el Firewall de Windows / Antivirus**: Si el navegador o PowerShell acceden a GitHub pero Race Coordinator AI no, asegúrese de permitir `javaw.exe` (normalmente `C:\Program Files\Race Coordinator AI\jre\bin\javaw.exe`) en **Seguridad de Windows → Firewall y protección de red** y en su antivirus.
+  2. **Permitir Java en el Firewall de Windows / Antivirus**: Si el navegador o PowerShell acceden a GitHub pero Race Coordinator 2 no, asegúrese de permitir `javaw.exe` (normalmente `C:\Program Files\Race Coordinator 2\jre\bin\javaw.exe`) en **Seguridad de Windows → Firewall y protección de red** y en su antivirus.
   3. **Revisar proxy**: Ejecute `netsh winhttp show proxy` y compruebe variables de entorno como `HTTP_PROXY`, `HTTPS_PROXY`, `_JAVA_OPTIONS` o `JAVA_TOOL_OPTIONS`.
   4. **Actualización manual**: Descargue y ejecute el instalador más reciente desde [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
 

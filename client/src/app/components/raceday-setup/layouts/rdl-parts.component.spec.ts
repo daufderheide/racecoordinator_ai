@@ -181,7 +181,7 @@ describe("Race Day layout parts", () => {
         }),
         tracks: [{ entity_id: "t1", name: "Oval", lanes: [{}, {}] }],
         heatCount: 6,
-        getLayoutDisplay: () => "RC AI",
+        getLayoutDisplay: () => "RC2",
         getHeatRankingDisplay: () => "Lap Count",
         getOverallRankingDisplay: () => "Total Time",
         getHeatRotationTypeDisplay: () => "Round Robin",

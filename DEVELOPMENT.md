@@ -1,4 +1,4 @@
-# Race Coordinator AI — Developer Guide
+# Race Coordinator 2 — Developer Guide
 
 This document contains instructions for setting up a local development environment, running tests, linting, debugging, authoring documentation, and building release packages.
 

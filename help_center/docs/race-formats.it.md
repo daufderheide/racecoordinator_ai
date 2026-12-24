@@ -5,7 +5,7 @@
 
 ## Sistemi di punteggio
 
-Race Coordinator AI mette a disposizione regole di punteggio flessibili per gare sprint, manche a tempo e gare a segmenti:
+Race Coordinator 2 mette a disposizione regole di punteggio flessibili per gare sprint, manche a tempo e gare a segmenti:
 
 - **Metodi di classifica manche**: Classifica per **Maggior numero di giri**, **Giro più veloce** o **Tempo totale più rapido** con spareggi personalizzabili.
 - **Metodi di arrivo**: Conclusione per **Numero di giri** (distanza prefissata) o **Tempo di conto alla rovescia** (durata prefissata).

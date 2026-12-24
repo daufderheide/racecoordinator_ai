@@ -54,7 +54,7 @@ The driver's name sits at the top of the left column; the **Profile** card holds
 The **Club Sync** card shows the driver's **Club Sync ID**. Every saved driver has one: a global ID that goes with the driver's races when your club syncs its ELO rankings. Each PC gives its own drivers their own ID, so the same person entered on two PCs has two IDs, and Club Sync never joins them by name alone.
 
 - **Copy**: copies the ID, to paste on another PC of your club.
-- **Link a driver from another PC** (directors, with Club Sync on): paste the other PC's ID for the same driver and click **Check**. RC AI shows who that ID belongs to; click **Link** to make them one driver. The link goes to every PC of the club with the next sync or USB file.
+- **Link a driver from another PC** (directors, with Club Sync on): paste the other PC's ID for the same driver and click **Check**. RC2 shows who that ID belongs to; click **Link** to make them one driver. The link goes to every PC of the club with the next sync or USB file.
 - **Unlink**: separates a linked driver again.
 
 The ID isn't a password: it's also in the synced race files. Only a director can link drivers, and only for their own club.
@@ -90,7 +90,7 @@ Configure personalized sound effects and Text-to-Speech (TTS) announcements for 
 
 ## Importing Drivers
 
-Race Coordinator AI supports batch importing drivers from external files, including bulk creation, conflict resolution, custom audio and image assets, and blank audio defaulting.
+Race Coordinator 2 supports batch importing drivers from external files, including bulk creation, conflict resolution, custom audio and image assets, and blank audio defaulting.
 
 ### Supported File Formats
 
@@ -154,7 +154,7 @@ You can set resolutions individually per row, apply a resolution to all conflict
 
 ## Exporting Drivers
 
-Race Coordinator AI allows you to export your drivers into a portable ZIP package that can be imported onto any other computer running Race Coordinator AI or used for bulk spreadsheet editing.
+Race Coordinator 2 allows you to export your drivers into a portable ZIP package that can be imported onto any other computer running Race Coordinator 2 or used for bulk spreadsheet editing.
 
 ### Choosing an Export Format
 

@@ -54,7 +54,7 @@ Le nom du pilote se trouve en haut de la colonne de gauche ; la carte **Profil**
 La carte **Synchro club** affiche l'**ID Club Sync** du pilote. Chaque pilote enregistré en a un : un ID global qui accompagne ses courses quand votre club synchronise ses classements ELO. Chaque PC donne son propre ID à ses pilotes : la même personne sur deux PC a donc deux IDs, et Club Sync ne les réunit jamais par le seul nom.
 
 - **Copier** : copie l'ID pour le coller sur un autre PC de votre club.
-- **Lier un pilote d'un autre PC** (directeurs, avec Club Sync activé) : collez l'ID du même pilote de l'autre PC et cliquez **Vérifier**. RC AI montre à qui appartient cet ID ; cliquez **Lier** pour n'en faire qu'un seul pilote. Le lien va à tous les PC du club à la prochaine synchro ou au prochain fichier USB.
+- **Lier un pilote d'un autre PC** (directeurs, avec Club Sync activé) : collez l'ID du même pilote de l'autre PC et cliquez **Vérifier**. RC2 montre à qui appartient cet ID ; cliquez **Lier** pour n'en faire qu'un seul pilote. Le lien va à tous les PC du club à la prochaine synchro ou au prochain fichier USB.
 - **Délier** : sépare de nouveau un pilote lié.
 
 L'ID n'est pas un mot de passe : il figure aussi dans les fichiers de courses synchronisés. Seul un directeur peut lier des pilotes, et seulement pour son propre club.
@@ -90,7 +90,7 @@ Configurez des effets sonores ou des annonces vocales personnalisés pour ce pil
 
 ## Importer des pilotes
 
-Race Coordinator AI prend en charge l'importation par lot de pilotes à partir de fichiers externes, comprenant la création en bloc, la résolution des conflits, la gestion des médias personnalisés et la définition des valeurs par défaut pour les emplacements audio vides.
+Race Coordinator 2 prend en charge l'importation par lot de pilotes à partir de fichiers externes, comprenant la création en bloc, la résolution des conflits, la gestion des médias personnalisés et la définition des valeurs par défaut pour les emplacements audio vides.
 
 ### Formats de fichiers pris en charge
 
@@ -154,7 +154,7 @@ Vous pouvez définir la résolution individuellement par ligne, l'appliquer à t
 
 ## Exporter des pilotes
 
-Race Coordinator AI vous permet d'exporter vos pilotes dans un package ZIP portable pouvant être importé sur tout autre ordinateur exécutant Race Coordinator AI ou utilisé pour l'édition en masse dans un tableur.
+Race Coordinator 2 vous permet d'exporter vos pilotes dans un package ZIP portable pouvant être importé sur tout autre ordinateur exécutant Race Coordinator 2 ou utilisé pour l'édition en masse dans un tableur.
 
 ### Choix du format d'exportation
 

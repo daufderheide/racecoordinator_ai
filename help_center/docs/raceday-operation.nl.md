@@ -5,7 +5,7 @@
 Tijdens de racedag doorloopt het systeem geautomatiseerde fasen die worden beheerd door de wedstrijdleider via sneltoetsen, de werkbalk of externe baanknoppen:
 
 ### Heats Starten
-- **Opstelling & Aftellen**: Zodra een heat wordt gestart, activeert Race Coordinator AI een automatisch aftelproces (instelbaar via automatische start in de race-editor). Geluidstonen en startlichten bereiden de coureurs voor.
+- **Opstelling & Aftellen**: Zodra een heat wordt gestart, activeert Race Coordinator 2 een automatisch aftelproces (instelbaar via automatische start in de race-editor). Geluidstonen en startlichten bereiden de coureurs voor.
 - **Groene Vlag**: Zodra de teller op nul staat, schakelt de baanstroom in en gaat de heat naar de status `Racing`.
 - **Reactietijd**: Indien "Start achter sensor" actief is, meet de eerste sensordoorkomst de reactietijd bij de start in plaats van een volledige ronde.
 
@@ -60,7 +60,7 @@ Bij het klikken op een interactieve rondecel:
 
 ## Crash and Learn-Operaties {: #crash-and-learn-operations }
 
-Wanneer een race wordt verreden met **Crash and Learn (CNL)** ingeschakeld, registreert Race Coordinator AI baanafgangen (crashes) in realtime, handhaaft crashlimieten, kent straffen toe en regelt diskwalificaties.
+Wanneer een race wordt verreden met **Crash and Learn (CNL)** ingeschakeld, registreert Race Coordinator 2 baanafgangen (crashes) in realtime, handhaaft crashlimieten, kent straffen toe en regelt diskwalificaties.
 
 ### Crashdetectie & Baanoproepknoppen
 - **Automatische Crashdetectie**: Indien geconfigureerd en de rondetijd de drempelwaarde voor **Automatische Crashtijd** overschrijdt, detecteert het systeem een baanafgang en telt een crash voor die coureur.

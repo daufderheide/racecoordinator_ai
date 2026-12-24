@@ -37,7 +37,7 @@ Jeder PC gibt seinen eigenen Fahrern eine eigene **Club-Sync-ID**, daher beginnt
 
 ## Einen Club von der Website nehmen {: #remove }
 
-Der offizielle Hub wird vom Race-Coordinator-AI-Team betrieben. Um Ihren Club von der Website zu nehmen, schalten Sie **Cloud-Hub aktivieren** aus und fragen Sie auf der [GitHub-Seite von Race Coordinator AI](https://github.com/daufderheide/racecoordinator_ai/issues) nach.
+Der offizielle Hub wird vom Race-Coordinator-AI-Team betrieben. Um Ihren Club von der Website zu nehmen, schalten Sie **Cloud-Hub aktivieren** aus und fragen Sie auf der [GitHub-Seite von Race Coordinator 2](https://github.com/daufderheide/racecoordinator_ai/issues) nach.
 
 ## Ihr eigener Hub {: #own-hub }
 

@@ -2,7 +2,7 @@
 
 The **Track Editor** is the central configuration interface for modeling your physical slot car track, customizing lane dimensions and colors, and establishing communication with your timing hardware, relays, sensors, and visual lighting systems.
 
-Race Coordinator AI features an advanced multi-interface architecture that allows multiple timing and control controllers (such as an Arduino, Trackmate, Phidget, or BART) to run concurrently on a single track.
+Race Coordinator 2 features an advanced multi-interface architecture that allows multiple timing and control controllers (such as an Arduino, Trackmate, Phidget, or BART) to run concurrently on a single track.
 
 ---
 
@@ -39,7 +39,7 @@ All modifications made in the Track Editor are **automatically validated and sav
 The track name at the top of the left column and the **General** card define the foundational properties of your layout:
 
 ### Track Name
-The unique identifier for your track across the Race Coordinator AI database. Each track must have a distinct name.
+The unique identifier for your track across the Race Coordinator 2 database. Each track must have a distinct name.
 
 ### Number of Track Sections
 Defines the number of discrete segments into which your track is divided. This setting serves two distinct purposes:
@@ -60,7 +60,7 @@ Select the physical scale of your track from the dropdown menu:
 - **1:64 Scale (HO)** (HO scale slot cars, AFX, Auto World, Tyco)
 
 !!! info "Scale Speed Telemetry"
-    Race Coordinator AI uses the **Track Scale** in combination with each individual **Lane Length** to calculate authentic scale speeds (in Miles Per Hour or Kilometers Per Hour) displayed on telemetry leaderboards, driver station screens, and XLS race exports.
+    Race Coordinator 2 uses the **Track Scale** in combination with each individual **Lane Length** to calculate authentic scale speeds (in Miles Per Hour or Kilometers Per Hour) displayed on telemetry leaderboards, driver station screens, and XLS race exports.
 
 ---
 
@@ -69,7 +69,7 @@ Select the physical scale of your track from the dropdown menu:
 The **Lanes** card allows you to customize the geometry, starting grid order, and visual styling of every lane on your track. The lanes sit side by side; each lane shows its number and length on the lane's own colors, with the two color pickers below.
 
 ### Adding and Deleting Lanes
-- **Add Lane (`+`)**: Click the **`+`** button in the **Lanes** card header to append a new lane. Race Coordinator AI dynamically provisions default background and foreground contrast colors for each added lane.
+- **Add Lane (`+`)**: Click the **`+`** button in the **Lanes** card header to append a new lane. Race Coordinator 2 dynamically provisions default background and foreground contrast colors for each added lane.
 - **Delete Lane**: Click the red delete button (<span class="material-icons">delete</span>) on any lane to remove it. When a lane is deleted, all hardware interfaces automatically re-index and prune obsolete channel bindings.
 
 ### Drag-and-Drop Lane Reordering
@@ -102,12 +102,12 @@ Each lane features two dedicated color pickers:
 
 ## Hardware Interface Architecture {: #hardware-interfaces }
 
-Race Coordinator AI supports connecting multiple hardware timing and control systems simultaneously.
+Race Coordinator 2 supports connecting multiple hardware timing and control systems simultaneously.
 
 ### Multi-Interface Support
 You can combine different hardware controllers on the same track. For example:
 - Use a **Trackmate** board for ultra-precise optical lap timing and master track relay switching.
-- Simultaneously attach an **Arduino** running the Race Coordinator AI sketch to drive addressable FastLED RGB start light gantries, pit lane refueling bar graphs, and yellow caution flag flashers.
+- Simultaneously attach an **Arduino** running the Race Coordinator 2 sketch to drive addressable FastLED RGB start light gantries, pit lane refueling bar graphs, and yellow caution flag flashers.
 - Connect a **Phidget** digital interface to handle driver call buttons, pit stop sensors, or sector split timing.
 
 ### Adding Interfaces & Quick Navigation
@@ -128,7 +128,7 @@ Each interface card features a prominent real-time status badge:
 
 ### 1. Arduino Interface {: #arduino-interface }
 
-The **Arduino** interface is the most versatile and extensible timing solution supported by Race Coordinator AI. Using an official Arduino Uno, Mega, or compatible clone, you can manage lap timing, track power relays, call buttons, segment split timing, analog throttle telemetry, and multi-string addressable FastLED RGB lighting.
+The **Arduino** interface is the most versatile and extensible timing solution supported by Race Coordinator 2. Using an official Arduino Uno, Mega, or compatible clone, you can manage lap timing, track power relays, call buttons, segment split timing, analog throttle telemetry, and multi-string addressable FastLED RGB lighting.
 
 #### Board Types
 - **Arduino Uno**: Ideal for 2-lane to 4-lane tracks. Features 14 digital I/O pins (pins 2–13) and 6 analog inputs (A0–A5).
@@ -138,7 +138,7 @@ The **Arduino** interface is the most versatile and extensible timing solution s
 - **Serial COM Port**: Select the USB COM port assigned to the Arduino by your operating system.
 - **Baud Rate**: High-speed serial communication (default `115200` baud).
 - **Sketch Compatibility**:
-    - **Race Coordinator AI Sketch (`v2.1.0.x`)**: Fully supports all modern capabilities, including multi-string addressable FastLED RGB lighting, voltage dividers, and dynamic status telemetry.
+    - **Race Coordinator 2 Sketch (`v2.1.0.x`)**: Fully supports all modern capabilities, including multi-string addressable FastLED RGB lighting, voltage dividers, and dynamic status telemetry.
     - **Legacy Race Coordinator 1.0 Sketch (`v1.0.0.x`)**: Fully backward-compatible for lap counting, track power relays, and call buttons. When connected to a legacy sketch, addressable RGB LED configuration options are disabled with an informational tooltip.
 
 #### Debounce Filter ($\mu\text{s}$)
@@ -189,7 +189,7 @@ Analog pins can be wired to resistor voltage dividers across track rails or cont
 - **Link Lanes**: Toggles linked calibration so adjustments apply across all lanes simultaneously.
 
 #### FastLED Addressable RGB Lighting
-The Race Coordinator AI sketch features integrated FastLED support for digital RGB LED strips (such as WS2812B, NeoPixels, WS2811, or SK6812).
+The Race Coordinator 2 sketch features integrated FastLED support for digital RGB LED strips (such as WS2812B, NeoPixels, WS2811, or SK6812).
 
 1. **LED String Setup**: Assign a digital pin to `RGB LED String`, then configure:
    - **Number of LEDs**: The total number of physical LEDs chained along the data line.
@@ -231,7 +231,7 @@ The **Phidget** interface integrates industrial Phidgets USB and VINT I/O module
 - **Normally Closed Inversions**: Independently invert sensor and relay logic polarities.
 
 !!! warning "Phidget22 Drivers Required"
-    Phidget hardware requires the native **Phidget22** libraries to be installed on your host computer (Windows, macOS, or Linux). If the drivers are missing, Race Coordinator AI presents an informational dialogue with download instructions.
+    Phidget hardware requires the native **Phidget22** libraries to be installed on your host computer (Windows, macOS, or Linux). If the drivers are missing, Race Coordinator 2 presents an informational dialogue with download instructions.
 
 ---
 
@@ -239,7 +239,7 @@ The **Phidget** interface integrates industrial Phidgets USB and VINT I/O module
 
 The **BART** interface connects wirelessly to Policar BART Bluetooth Low Energy (BLE) timing sensors and transponder gantries.
 
-- **Wireless BLE Device Discovery**: Race Coordinator AI continuously scans for nearby Bluetooth Low Energy devices. Select your BART timer from the discovered devices dropdown without needing COM ports or USB cables.
+- **Wireless BLE Device Discovery**: Race Coordinator 2 continuously scans for nearby Bluetooth Low Energy devices. Select your BART timer from the discovered devices dropdown without needing COM ports or USB cables.
 - **Hardware Channels (Up to 32)**: Automatically detects the available hardware channels provided by the BART transponder gantry and maps them to lane lap counting and pit timing.
 - **Minimum Lap Time Filter (ms)**: Enforces a minimum lap threshold directly at the hardware layer to filter out false or trailing sensor pulses.
 - **Lap Pin Pit Behavior**: Allows BART lap sensors to trigger pit stops during fuel races.
@@ -257,16 +257,16 @@ The **DS** interface provides native integration for commercial DS timing units 
   - **DS-200B**: Communicates at 57600 baud using 21-byte telemetry packets.
   - **DS-300**: Communicates at 57600 baud with triple-packet burst deduplication.
   - **DS-300RC**: Communicates at 57600 baud with packet burst filtering.
-- **Hardware-Controlled Race Management**: Unlike software-driven interfaces, DS timing boxes control race start, pause, and heat reset directly from their physical hardware buttons. When a DS interface is active on a track, Race Coordinator AI locks manual software start, pause, and restart controls and follows the DS hardware controller's state transitions.
+- **Hardware-Controlled Race Management**: Unlike software-driven interfaces, DS timing boxes control race start, pause, and heat reset directly from their physical hardware buttons. When a DS interface is active on a track, Race Coordinator 2 locks manual software start, pause, and restart controls and follows the DS hardware controller's state transitions.
 - **Live Lane Indicators**: An 8-lane sensor grid provides real-time verification of lane activity. When a car passes a detector on any lane, the corresponding status badge illuminates solid green for 1 second before reverting to grey.
 - **Baud Rate Auto-Reconnection**: The connection baud rate is managed automatically for your chosen DS model. Switching between 4800 baud models (DS-030, DS-200) and 57600 baud models (DS-200B, DS-300, DS-300RC) automatically closes and re-establishes the serial connection at the correct speed.
 
 #### Recommended Race Configuration with DS Hardware
-Because DS hardware timing units operate as autonomous race controllers with their own physical countdown timers, start lights, and end-of-heat sirens, the recommended Race Coordinator AI race configuration is:
+Because DS hardware timing units operate as autonomous race controllers with their own physical countdown timers, start lights, and end-of-heat sirens, the recommended Race Coordinator 2 race configuration is:
 
-1. **Infinite Heat Duration**: In the Race Editor under **Finish Method**, configure the heat to **Timed** with **Infinite Time** (or untimed / duration 0). This prevents Race Coordinator AI's internal software clock from stopping the heat prematurely, allowing the DS box's hardware timer and end-of-heat signal (`END_HEAT`) to authoritatively conclude the heat.
-2. **Hardware Heat Advancement**: When the DS unit finishes a heat and signals heat over, Race Coordinator AI transitions to the heat over state. Pressing the physical **START** button on the DS console will then trigger the transition to the next heat in the rotation.
-3. **Hardware Pauses and Track Calls**: Pressing the physical **STOP** button on the DS box immediately pauses racing in Race Coordinator AI. Pressing the physical **RESET** button either resets the current heat or aborts a starting sequence in progress.
+1. **Infinite Heat Duration**: In the Race Editor under **Finish Method**, configure the heat to **Timed** with **Infinite Time** (or untimed / duration 0). This prevents Race Coordinator 2's internal software clock from stopping the heat prematurely, allowing the DS box's hardware timer and end-of-heat signal (`END_HEAT`) to authoritatively conclude the heat.
+2. **Hardware Heat Advancement**: When the DS unit finishes a heat and signals heat over, Race Coordinator 2 transitions to the heat over state. Pressing the physical **START** button on the DS console will then trigger the transition to the next heat in the rotation.
+3. **Hardware Pauses and Track Calls**: Pressing the physical **STOP** button on the DS box immediately pauses racing in Race Coordinator 2. Pressing the physical **RESET** button either resets the current heat or aborts a starting sequence in progress.
 
 ---
 
@@ -317,7 +317,7 @@ The top toolbar of the Track Editor provides essential management tools:
 ### FastLED RGB LEDs Not Illuminating
 - **Symptom**: LED strips remain dark or display incorrect colors during start sequences.
 - **Solution**:
-    1. Ensure the Arduino is running the official **Race Coordinator AI sketch (`v2.1.0.x`)**; legacy `v1.0.0.x` sketches do not support FastLED control.
+    1. Ensure the Arduino is running the official **Race Coordinator 2 sketch (`v2.1.0.x`)**; legacy `v1.0.0.x` sketches do not support FastLED control.
     2. Check that the **LED Type** (e.g., `WS2812B`) and **Color Order** (e.g., `GRB`) match your physical strip specifications.
     3. Verify that the 5V power supply ground is bonded to the Arduino ground (common ground). Powering long LED strips directly from the Arduino's 5V pin will cause voltage drops and brownouts.
 

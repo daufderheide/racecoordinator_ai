@@ -37,7 +37,7 @@ Elke pc geeft zijn eigen coureurs een eigen **Club Sync-ID**, dus dezelfde perso
 
 ## Een club van de website halen {: #remove }
 
-De officiële hub wordt beheerd door het Race Coordinator AI-team. Om je club van de website te halen, zet je **Cloud Hub inschakelen** uit en vraag je het op de [GitHub-pagina van Race Coordinator AI](https://github.com/daufderheide/racecoordinator_ai/issues).
+De officiële hub wordt beheerd door het Race Coordinator 2-team. Om je club van de website te halen, zet je **Cloud Hub inschakelen** uit en vraag je het op de [GitHub-pagina van Race Coordinator 2](https://github.com/daufderheide/racecoordinator_ai/issues).
 
 ## Je eigen hub {: #own-hub }
 

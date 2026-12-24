@@ -1,17 +1,17 @@
 # Configuration sur Raspberry Pi (Expérimental)
 
-Ce guide explique comment installer et configurer **Race Coordinator AI (RC AI)** sur un nano-ordinateur **Raspberry Pi** en utilisant une architecture à deux cartes.
+Ce guide explique comment installer et configurer **Race Coordinator 2 (RC2)** sur un nano-ordinateur **Raspberry Pi** en utilisant une architecture à deux cartes.
 
 ---
 
 > [!NOTE] Configuration Matérielle Expérimentale
-> Bien que l'application principale Linux ARM64 de Race Coordinator AI s'exécute nativement et de manière très fluide sur Raspberry Pi OS 64 bits, l'exécution sur Raspberry Pi est classée comme **expérimentale**. Contrairement à l'architecture intégrée double cœur de l'Arduino Uno Q (qui combine un MPU d'application et un microcontrôleur STM32 temps réel sur un seul circuit imprimé), une configuration Raspberry Pi nécessite un **microcontrôleur USB externe** (tel qu'un Arduino Uno, Nano, Mega ou RP2040) pour gérer les capteurs de piste et les relais d'alimentation.
+> Bien que l'application principale Linux ARM64 de Race Coordinator 2 s'exécute nativement et de manière très fluide sur Raspberry Pi OS 64 bits, l'exécution sur Raspberry Pi est classée comme **expérimentale**. Contrairement à l'architecture intégrée double cœur de l'Arduino Uno Q (qui combine un MPU d'application et un microcontrôleur STM32 temps réel sur un seul circuit imprimé), une configuration Raspberry Pi nécessite un **microcontrôleur USB externe** (tel qu'un Arduino Uno, Nano, Mega ou RP2040) pour gérer les capteurs de piste et les relais d'alimentation.
 
 ---
 
 ## Architecture : Pourquoi une configuration à deux cartes ?
 
-Pour comprendre pourquoi Race Coordinator AI utilise deux cartes avec un Raspberry Pi, il est utile de distinguer l'informatique généraliste du chronométrage déterministe en temps réel :
+Pour comprendre pourquoi Race Coordinator 2 utilise deux cartes avec un Raspberry Pi, il est utile de distinguer l'informatique généraliste du chronométrage déterministe en temps réel :
 
 ```
 ┌────────────────────────────────────────────────────────┐
@@ -65,7 +65,7 @@ Pour comprendre pourquoi Race Coordinator AI utilise deux cartes avec un Raspber
 
 ### 2. Microcontrôleur Externe de Chronométrage
 
-Une carte externe exécutant le firmware Race Coordinator AI :
+Une carte externe exécutant le firmware Race Coordinator 2 :
 
 * **Cartes Recommandées** :
   * **Arduino Uno R3 ou R4**
@@ -95,7 +95,7 @@ Une carte externe exécutant le firmware Race Coordinator AI :
 
 Avant de brancher votre Arduino sur le Raspberry Pi :
 
-1. Téléchargez le package de publication de Race Coordinator AI sur votre ordinateur ou localisez `racecoordinatorai_sketch.ino` dans l'archive sous le dossier `firmware/`.
+1. Téléchargez le package de publication de Race Coordinator 2 sur votre ordinateur ou localisez `racecoordinatorai_sketch.ino` dans l'archive sous le dossier `firmware/`.
 2. Ouvrez le sketch dans l'**IDE Arduino** sur votre ordinateur.
 3. Sélectionnez le type de carte (ex. *Arduino Uno* ou *Arduino Nano*) et le port série.
 4. Cliquez sur **Téléverser** pour compiler et flasher le firmware sur la carte.
@@ -152,7 +152,7 @@ Avant de copier des fichiers ou de modifier des services, l'installateur affiche
 
 ```text
 ==========================================================
- Race Coordinator AI Installation Configuration
+ Race Coordinator 2 Installation Configuration
 ==========================================================
  Hardware Platform: pi
    Resolution:      Auto-detected (/proc/device-tree/model: Raspberry Pi 4 Model B Rev 1.5)
@@ -191,7 +191,7 @@ Par défaut, l'installateur active deux services d'arrière-plan systemd :
 1. `racecoordinatorai.service` : Le serveur principal Java et la base SQLite embarquée.
 2. `racecoordinatorai-kiosk.service` : Une session plein écran Chromium démarrant sur la sortie HDMI principale sur `http://localhost:7070`.
 
-Si un téléviseur ou un moniteur est branché sur le port HDMI du Pi, Race Coordinator AI s'ouvre automatiquement au démarrage en mode plein écran.
+Si un téléviseur ou un moniteur est branché sur le port HDMI du Pi, Race Coordinator 2 s'ouvre automatiquement au démarrage en mode plein écran.
 
 ### 2. Mode Sans Écran (Headless) (Pi 2 Go ou Serveur Dédié)
 
@@ -213,7 +213,7 @@ Lorsque le service kiosque est désactivé :
 
 ---
 
-## Configurer l'Interface de Piste dans Race Coordinator AI
+## Configurer l'Interface de Piste dans Race Coordinator 2
 
 Une fois le serveur démarré, configurez la liaison série avec le microcontrôleur externe :
 
@@ -249,7 +249,7 @@ sudo systemctl status racecoordinatorai-kiosk.service
 
 ## Mise à Jour d'une Installation Existante
 
-La mise à jour de Race Coordinator AI sur un Raspberry Pi préserve l'ensemble de vos données :
+La mise à jour de Race Coordinator 2 sur un Raspberry Pi préserve l'ensemble de vos données :
 
 * **Préservation des Données** : Votre base de données (`racecoordinator.db`), vos historiques de courses, profils de pilotes et thèmes personnalisés sont conservés dans `/home/<utilisateur>/.racecoordinatorai/` et ne sont jamais écrasés.
 * **Mise à Jour Automatique dans l'Application** : Lorsqu'une mise à jour est disponible, cliquez sur **Installer Maintenant** dans la bannière de notification. Le script `/opt/racecoordinatorai/scripts/update_app.sh` détecte automatiquement le Raspberry Pi et ignore le flashage du sketch.

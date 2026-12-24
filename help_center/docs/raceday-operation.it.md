@@ -5,7 +5,7 @@
 Durante la giornata di gara, le operazioni in pista passano attraverso stati automatizzati controllati dal direttore di gara tramite tasti di scelta rapida, pulsanti della barra degli strumenti o pulsanti di emergenza esterni:
 
 ### Avvio delle Manche
-- **Schieramento e Conto alla Rovescia**: Quando viene avviata una manche, Race Coordinator AI fa partire un conto alla rovescia automatico (configurabile nell'editor di gara). Toni acustici e semafori visivi preparano i concorrenti.
+- **Schieramento e Conto alla Rovescia**: Quando viene avviata una manche, Race Coordinator 2 fa partire un conto alla rovescia automatico (configurabile nell'editor di gara). Toni acustici e semafori visivi preparano i concorrenti.
 - **Bandiera Verde**: Raggiunto lo zero, la corrente in pista si attiva e la gara entra nello stato `Racing`.
 - **Tempo di Reazione**: Se "Inizia dietro al sensore" è abilitato, il primo passaggio sul traguardo registra il tempo di reazione allo scatto invece di un giro completo.
 
@@ -60,7 +60,7 @@ Facendo clic su una cella del conteggio giri interattiva:
 
 ## Operazioni Crash and Learn {: #crash-and-learn-operations }
 
-Quando una gara si svolge con **Crash and Learn (CNL)** abilitato, Race Coordinator AI tiene traccia delle uscite di pista (crash) in tempo reale, impone limiti di uscite, assegna penalità automatiche e gestisce le squalifiche.
+Quando una gara si svolge con **Crash and Learn (CNL)** abilitato, Race Coordinator 2 tiene traccia delle uscite di pista (crash) in tempo reale, impone limiti di uscite, assegna penalità automatiche e gestisce le squalifiche.
 
 ### Rilevamento Uscite di Pista & Pulsanti di Chiamata
 - **Rilevamento Automatico dei Crash**: Se configurato e il tempo sul giro supera la soglia di **Tempo di Crash Automatico**, il sistema rileva un'uscita di pista e assegna un crash al pilota.

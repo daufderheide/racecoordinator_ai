@@ -5,7 +5,7 @@
 Am Renntag durchläuft das System automatisierte Zustände, die vom Rennleiter über Tastenkombinationen, Werkzeugleisten-Schaltflächen oder externe Chaos-Taster gesteuert werden:
 
 ### Läufe Starten
-- **Aufstellung & Countdown**: Wird ein Lauf gestartet, leitet Race Coordinator AI einen automatischen Countdown ein (konfigurierbar über Autostart oder Startverzögerung im Renneditor). Akustische Töne und visuelle Startampeln bereiten die Fahrer vor.
+- **Aufstellung & Countdown**: Wird ein Lauf gestartet, leitet Race Coordinator 2 einen automatischen Countdown ein (konfigurierbar über Autostart oder Startverzögerung im Renneditor). Akustische Töne und visuelle Startampeln bereiten die Fahrer vor.
 - **Grüne Flagge**: Erreicht der Countdown null, wird der Bahnstrom eingeschaltet und der Lauf wechselt in den Zustand `Racing`.
 - **Reaktionszeit**: Wenn „Hinter dem Sensor starten“ aktiviert ist, erfasst der erste Sensorimpuls jedes Fahrzeugs dessen Reaktionszeit beim Start anstelle einer vollen Runde.
 
@@ -60,7 +60,7 @@ Beim Klick auf eine anklickbare Rundenzelle:
 
 ## Crash-and-Learn-Betrieb {: #crash-and-learn-operations }
 
-Wenn ein Rennen mit aktiviertem **Crash and Learn (CNL)** durchgeführt wird, erfasst Race Coordinator AI Deslots (Crashes) der Fahrer in Echtzeit, setzt Crash-Limits durch, vergibt Strafen und verwaltet Disqualifikationen.
+Wenn ein Rennen mit aktiviertem **Crash and Learn (CNL)** durchgeführt wird, erfasst Race Coordinator 2 Deslots (Crashes) der Fahrer in Echtzeit, setzt Crash-Limits durch, vergibt Strafen und verwaltet Disqualifikationen.
 
 ### Deslot-Erkennung & Chaosschalter
 - **Automatische Crash-Erkennung**: Wenn im Rennprofil konfiguriert und die Rundenzeit eines Fahrzeugs die **Automatische Crash-Zeit** überschreitet, erkennt das System automatisch einen Deslot und rechnet dem Fahrer einen Crash an.

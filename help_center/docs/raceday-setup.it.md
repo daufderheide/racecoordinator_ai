@@ -1,6 +1,6 @@
 # Configurazione Giorno di Gara
 
-La schermata di **Configurazione Giorno di Gara** è il centro di partenza di tutte le competizioni in Race Coordinator AI. Da qui configuri i piloti, scegli formati di gara e stagioni, verifichi le rotazioni e avvii gare ufficiali o dimostrative.
+La schermata di **Configurazione Giorno di Gara** è il centro di partenza di tutte le competizioni in Race Coordinator 2. Da qui configuri i piloti, scegli formati di gara e stagioni, verifichi le rotazioni e avvii gare ufficiali o dimostrative.
 
 ## Panoramica {: #overview }
 
@@ -64,6 +64,6 @@ La barra dei menu superiore raggruppa tutto in base a ciò che vuoi fare. La sch
 
 - **Home**: Riprendi una gara salvata, apri la Cronologia gare o Esplora ELO, oppure esci dall'applicazione.
 - **Preparazione gara**: Tutto ciò che serve per una gara: Piloti, Squadre, Auto slot, Piste, Gara, Eventi e Stagioni, oltre a Configura gara demo.
-- **Personalizzazione**: L'aspetto di Race Coordinator: l'Editor dei layout, l'Editor dei temi, Personalizza UI e la libreria degli Asset.
+- **Personalizzazione**: L'aspetto di Race Coordinator 2: l'Editor dei layout, l'Editor dei temi, Personalizza UI e la libreria degli Asset.
 - **Impostazioni**: Lingua, Server, Database, aggiornamenti software, Esporta impostazioni e Importa impostazioni (un backup delle impostazioni in JSON) e i Livelli di log di client e server.
 - **Aiuto**: Apri il Centro assistenza o la finestra Informazioni.

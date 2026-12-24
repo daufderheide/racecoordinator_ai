@@ -128,22 +128,22 @@ public class PortConflictReportTest {
             "java.exe",
             "C:\\Java\\bin\\java.exe",
             "java -jar server.jar",
-            "Race Coordinator AI Server (another instance is already running)");
+            "Race Coordinator 2 Server (another instance is already running)");
 
     assertEquals(
-        "Race Coordinator AI Server (another instance is already running)",
+        "Race Coordinator 2 Server (another instance is already running)",
         report.getApplicationName());
     assertEquals("java -jar server.jar", report.getCommandLine());
 
     String diag = report.toDiagnosticString();
-    assertTrue(diag.contains("Application : Race Coordinator AI Server"));
+    assertTrue(diag.contains("Application : Race Coordinator 2 Server"));
     assertTrue(diag.contains("Command Line: java -jar server.jar"));
 
     String dialog = report.toDialogMessage();
-    assertTrue(dialog.contains("Application: Race Coordinator AI Server"));
+    assertTrue(dialog.contains("Application: Race Coordinator 2 Server"));
     assertTrue(dialog.contains("Command: java -jar server.jar"));
     assertTrue(
-        dialog.contains("Another instance of Race Coordinator AI appears to already be running."));
+        dialog.contains("Another instance of Race Coordinator 2 appears to already be running."));
   }
 
   @Test
@@ -154,7 +154,7 @@ public class PortConflictReportTest {
             + "library7.jar:library8.jar:library9.jar:library10.jar:library11.jar com.antigravity.App";
     PortConflictReport report =
         PortConflictReport.forProcess(
-            7070, 1111L, "java", "/usr/bin/java", longCmd, "Race Coordinator AI Server");
+            7070, 1111L, "java", "/usr/bin/java", longCmd, "Race Coordinator 2 Server");
 
     String dialog = report.toDialogMessage();
     assertTrue(dialog.contains("..."));

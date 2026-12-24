@@ -1,6 +1,6 @@
 # Gestione Database
 
-Il pannello **Gestione Database** consente di organizzare, eseguire il backup, ripristinare e passare da un database SQLite indipendente all'altro in Race Coordinator. Ciascun database mantiene una raccolta autonoma di piloti, scuderie, piste, gare, eventi, campionati, layout dell'interfaccia e risorse multimediali.
+Il pannello **Gestione Database** consente di organizzare, eseguire il backup, ripristinare e passare da un database SQLite indipendente all'altro in Race Coordinator 2. Ciascun database mantiene una raccolta autonoma di piloti, scuderie, piste, gare, eventi, campionati, layout dell'interfaccia e risorse multimediali.
 
 ---
 
@@ -38,7 +38,7 @@ Quando si seleziona un database dall'elenco, le schede **Contenuto** e **Archivi
 
 ## Cambio di Database {: #switching-databases }
 
-Race Coordinator opera con un solo database attivo alla volta. Lo stato del database selezionato è mostrato nella scheda **Stato**:
+Race Coordinator 2 opera con un solo database attivo alla volta. Lo stato del database selezionato è mostrato nella scheda **Stato**:
 
 - <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Attivo**: Il database attualmente utilizzato dal sistema per il cronometraggio in tempo reale, la gestione delle corse e l'archiviazione dei dati.
 - <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Usa Database**: Compare per un database attualmente non attivo.
@@ -60,7 +60,7 @@ Per creare un nuovo database da zero:
 
 1. Fai clic sul pulsante **Aggiungi** (<span class="material-icons" style="vertical-align: middle;">add</span>) nella barra degli strumenti in alto.
 2. Inserisci un nome univoco per il nuovo database nella finestra modale.
-3. Fai clic su **OK**. Race Coordinator creerà un database SQLite pulito inizializzato con lo schema standard e le risorse predefinite.
+3. Fai clic su **OK**. Race Coordinator 2 creerà un database SQLite pulito inizializzato con lo schema standard e le risorse predefinite.
 
 ---
 
@@ -106,7 +106,7 @@ Per creare un archivio di backup portatile di un database:
 
 1. Seleziona il database che desideri esportare.
 2. Fai clic sul pulsante **Esporta** (<span class="material-icons" style="vertical-align: middle;">file_download</span>) sulla barra degli strumenti.
-3. Race Coordinator genera un archivio `.zip` con indicazione della data e dell'ora contenente il file SQLite e tutte le risorse binarie memorizzate.
+3. Race Coordinator 2 genera un archivio `.zip` con indicazione della data e dell'ora contenente il file SQLite e tutte le risorse binarie memorizzate.
 
 ### Importazione (Ripristino)
 
@@ -115,4 +115,4 @@ Per importare un archivio di database esportato in precedenza:
 1. Fai clic sul pulsante **Importa** (<span class="material-icons" style="vertical-align: middle;">file_upload</span>) sulla barra degli strumenti.
 2. Seleziona un archivio `.zip` dal tuo computer.
 3. Inserisci un nome univoco per il database importato.
-4. Race Coordinator decomprime e registra il database nella tua installazione locale.
+4. Race Coordinator 2 decomprime e registra il database nella tua installazione locale.

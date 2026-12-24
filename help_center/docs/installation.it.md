@@ -1,12 +1,12 @@
 # Guida all'Installazione
 
-Questa guida accompagna l'utente nel download, nell'installazione e nella configurazione di Race Coordinator AI sul proprio computer.
+Questa guida accompagna l'utente nel download, nell'installazione e nella configurazione di Race Coordinator 2 sul proprio computer.
 
 ---
 
 ## Sistemi Operativi Supportati
 
-Race Coordinator AI è completamente multipiattaforma e funziona sia sui sistemi operativi moderni che su quelli legacy:
+Race Coordinator 2 è completamente multipiattaforma e funziona sia sui sistemi operativi moderni che su quelli legacy:
 
 | Piattaforma | Versioni Supportate | Programma di Installazione Consigliato |
 | :--- | :--- | :--- |
@@ -19,7 +19,7 @@ Race Coordinator AI è completamente multipiattaforma e funziona sia sui sistemi
 
 ## Scelta del Canale di Rilascio
 
-Race Coordinator AI viene distribuito attraverso tre canali:
+Race Coordinator 2 viene distribuito attraverso tre canali:
 
 * **🟢 Versioni Stabili Ufficiali** *(Consigliato)*: Build interamente collaudate e pronte per la produzione, consigliate per le normali gare su piste casalinghe o di club.
 * **🟡 Anteprime Beta**: Build preliminari che integrano le nuove funzionalità in arrivo, nuovi driver hardware e miglioramenti sperimentali per i test della community.
@@ -38,12 +38,12 @@ Race Coordinator AI viene distribuito attraverso tre canali:
 ### 2. Eseguire l'Installazione
 1. Fare doppio clic sul file `.exe` scaricato.
 2. Se Windows SmartScreen visualizza l'avviso *"PC protetto da Windows"*, fare clic su **Ulteriori informazioni** e poi su **Esegui comunque**.
-3. Seguire le istruzioni dell'assistente Inno Setup per scegliere la cartella di destinazione (predefinita: `C:\Program Files\RaceCoordinator AI`).
+3. Seguire le istruzioni dell'assistente Inno Setup per scegliere la cartella di destinazione (predefinita: `C:\Program Files\Race Coordinator 2`).
 4. Scegliere se creare un collegamento sul desktop.
 5. Fare clic su **Installa** per completare la configurazione.
 
 ### 3. Avvio
-Fare doppio clic sul collegamento **Race Coordinator AI** sul desktop oppure aprirlo dal menu Start di Windows.
+Fare doppio clic sul collegamento **Race Coordinator 2** sul desktop oppure aprirlo dal menu Start di Windows.
 
 !!! note "Prerequisiti per Windows Legacy (XP / 7 / 8)"
     Se si utilizza Windows 7, 8 o XP, assicurarsi di aver installato il componente [Microsoft Visual C++ 2013 Redistributable (x86)](https://www.microsoft.com/en-us/download/details.aspx?id=40784).
@@ -57,14 +57,14 @@ Scaricare `RaceCoordinator_Mac_*.dmg` dalla pagina dei rilasci.
 
 ### 2. Installare nella Cartella Applicazioni
 1. Fare doppio clic sul file `RaceCoordinator_Mac_*.dmg` scaricato per aprire l'immagine disco.
-2. Trascinare l'icona **Race Coordinator AI** nella cartella **Applicazioni** (Applications).
+2. Trascinare l'icona **Race Coordinator 2** nella cartella **Applicazioni** (Applications).
 3. Espellere l'immagine disco.
 
 ### 3. Primo Avvio e Sicurezza di macOS
-1. Aprire la cartella **Applicazioni** e fare doppio clic su **Race Coordinator AI**.
+1. Aprire la cartella **Applicazioni** e fare doppio clic su **Race Coordinator 2**.
 2. Se macOS mostra il messaggio che l'app non può essere aperta perché proviene da uno sviluppatore non identificato:
    - Aprire **Impostazioni di Sistema** → **Privacy e sicurezza**.
-   - Scorrere verso il basso fino alla sezione **Sicurezza** e fare clic su **Apri comunque** accanto a Race Coordinator AI.
+   - Scorrere verso il basso fino alla sezione **Sicurezza** e fare clic su **Apri comunque** accanto a Race Coordinator 2.
    - In alternativa, tenere premuto il tasto `Control`, fare clic sull'icona dell'app in Applicazioni e scegliere **Apri**.
 
 ---
@@ -98,7 +98,7 @@ Scaricare `RaceCoordinatorAI-Linux-ARM64_*.tar.gz` dalla pagina dei download.
 
 ## Primo Avvio & Primi Passi
 
-Al primo avvio di Race Coordinator AI:
+Al primo avvio di Race Coordinator 2:
 
 1. **Database Predefinito**: L'applicazione inizializza automaticamente un database SQLite integrato (`racecoordinator.db`) precaricato con piloti e team di esempio, una pista standard a 4 corsie e formati di gara predefiniti (Girone all'italiana, Prove libere).
 2. **Modalità Dimostrazione da Tastiera**: È possibile provare immediatamente le modalità di gara utilizzando i tasti per i passaggi sul traguardo, senza collegare alcun hardware fisico.
@@ -108,7 +108,7 @@ Al primo avvio di Race Coordinator AI:
 
 ## Aggiornamento di Installazioni Esistenti
 
-L'aggiornamento a una versione più recente di Race Coordinator AI è privo di rischi:
+L'aggiornamento a una versione più recente di Race Coordinator 2 è privo di rischi:
 
 * **I Dati Vengono Mantenuti**: Il database (`racecoordinator.db`), le statistiche di gara, i profili pilota, le configurazioni delle piste e i temi personalizzati risiedono nella cartella dati utente e **non** vengono sovrascritti.
 * **Aggiornamento su Windows**: È sufficiente avviare il nuovo programma di installazione sopra l'installazione esistente oppure fare clic su **Installa ora** nel banner di aggiornamento nell'app.
@@ -124,5 +124,5 @@ Se si riscontrano problemi durante l'installazione o si desidera proporre un mig
 2. Cercare tra i problemi esistenti per verificare se è già disponibile una soluzione.
 3. Fare clic su **New Issue** e specificare:
    * Sistema operativo e versione.
-   * Versione di Race Coordinator AI (es. `v1.0.0` o `v1.0.0-beta.1`).
+   * Versione di Race Coordinator 2 (es. `v1.0.0` o `v1.0.0-beta.1`).
    * Passaggi per riprodurre il problema e screenshot/log se disponibili.

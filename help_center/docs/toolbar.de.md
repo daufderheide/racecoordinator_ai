@@ -1,6 +1,6 @@
 # Symbolleisten-Aktionen
 
-Die **Editor-Symbolleiste** bietet eine einheitliche und standardisierte Steuerung für alle Verwaltungsmasken in Race Coordinator AI, einschließlich der Editoren für Fahrer, Teams, Strecken, Rennen, Layouts, Themes und Datenbanken.
+Die **Editor-Symbolleiste** bietet eine einheitliche und standardisierte Steuerung für alle Verwaltungsmasken in Race Coordinator 2, einschließlich der Editoren für Fahrer, Teams, Strecken, Rennen, Layouts, Themes und Datenbanken.
 
 ## Übersicht {: #overview }
 

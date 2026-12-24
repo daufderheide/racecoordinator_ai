@@ -2,7 +2,7 @@
 
 ## Visão Geral {: #overview }
 
-O **Editor de Conjuntos de Rotações Personalizadas** permite conceber, editar e organizar esquemas de rotação de baterias sob medida para a sua pista. Enquanto o Race Coordinator AI fornece rotações algorítmicas padrão como **Round Robin**, **Round Robin Europeu**, **Bateria Única** e **Corridas Step Up**, os conjuntos de rotações personalizadas oferecem aos diretores de prova controlo manual total, pista por pista, sobre o escalonamento dos pilotos, a ordem das baterias e as atribuições de pistas.
+O **Editor de Conjuntos de Rotações Personalizadas** permite conceber, editar e organizar esquemas de rotação de baterias sob medida para a sua pista. Enquanto o Race Coordinator 2 fornece rotações algorítmicas padrão como **Round Robin**, **Round Robin Europeu**, **Bateria Única** e **Corridas Step Up**, os conjuntos de rotações personalizadas oferecem aos diretores de prova controlo manual total, pista por pista, sobre o escalonamento dos pilotos, a ordem das baterias e as atribuições de pistas.
 
 Um **Ativo de Conjunto de Rotações Personalizadas** representa uma coleção (ou conjunto) de configurações de rotação individuais especificamente adaptadas ao número de pistas físicas de um traçado (como 2, 4, 6 ou 8 pistas). Dentro de um único ativo de conjunto de rotações personalizadas, pode definir múltiplos padrões de rotação otimizados para diferentes quantidades de participantes.
 
@@ -37,7 +37,7 @@ Por exemplo, um ativo "Sprint de Clube de 4 Pistas" pode conter:
 
 ### Algoritmo de Seleção de Rotação {: #rotation-selection-algorithm }
 
-Quando começa uma corrida configurada com um formato de rotação personalizada (ou durante a geração da pré-visualização ao vivo das baterias no editor de corridas), o Race Coordinator AI determina automaticamente qual rotação do conjunto do ativo deve ser utilizada.
+Quando começa uma corrida configurada com um formato de rotação personalizada (ou durante a geração da pré-visualização ao vivo das baterias no editor de corridas), o Race Coordinator 2 determina automaticamente qual rotação do conjunto do ativo deve ser utilizada.
 
 O sistema conta o número de pilotos ativos participantes (`driverCount`) e seleciona a rotação ideal através de uma rigorosa **estratégia de priorização de três níveis**:
 
@@ -70,7 +70,7 @@ $$\min(\text{driverCount} - \text{numDrivers})$$
 
 ### Exemplos Práticos de Seleção {: #selection-examples }
 
-Suponha um ativo de conjunto de rotações personalizadas com três rotações definidas: **4 Pilotos**, **6 Pilotos** e **8 Pilotos**. A tabela abaixo ilustra qual rotação é selecionada pelo Race Coordinator AI consoante o número de participantes:
+Suponha um ativo de conjunto de rotações personalizadas com três rotações definidas: **4 Pilotos**, **6 Pilotos** e **8 Pilotos**. A tabela abaixo ilustra qual rotação é selecionada pelo Race Coordinator 2 consoante o número de participantes:
 
 | Pilotos Registados | Disponíveis no Conjunto | Rotação Selecionada | Regra de Seleção | Comportamento na Pista e Pistas Vazias |
 | :---: | :---: | :---: | :---: | :--- |
@@ -151,7 +151,7 @@ Cada linha de bateria tem, ao lado da pega, uma caixa numérica para o **Grupo**
 
 ### Validação da Igualdade de Pistas {: #lane-equality-validation }
 
-A equidade é fundamental no slot car racing. O Race Coordinator AI verifica a distribuição de pistas de cada rotação enquanto a edita:
+A equidade é fundamental no slot car racing. O Race Coordinator 2 verifica a distribuição de pistas de cada rotação enquanto a edita:
 
 - **Ícone do separador:** cada separador de rotação mostra um visto verde quando todos os pilotos correm cada pista o mesmo número de vezes, e um aviso laranja caso contrário.
 - **Equilíbrio das pistas:** o painel no canto superior direito mostra quantas vezes cada piloto corre em cada pista. Verde é uma parte igual, laranja é pouco (muitas vezes 0), vermelho é demasiado (2 ou mais). Por cima da tabela indica-se se todos os pilotos correm cada pista por igual, ou quantos não.
@@ -179,7 +179,7 @@ O painel **Tamanhos de grelha** mostra, para cada número de pilotos, que rotaç
 
 ## Corridas Step Up e Degraus de Progressão {: #step-up-races }
 
-O Race Coordinator AI suporta integralmente as **corridas Step Up** (também denominadas corridas em escada, progressão por finais principais ou bump-up) nos conjuntos de rotações personalizadas. Num formato step up, a competição é estruturada em degraus ou fases ascendentes—tais como **Final D $\rightarrow$ Final C $\rightarrow$ Final B $\rightarrow$ Final A**. Os pilotos com cabeças de série inferiores correm nos primeiros degraus e os primeiros classificados avançam ("Step Up") para as fases seguintes a fim de enfrentar os pilotos diretamente qualificados nessas categorias superiores.
+O Race Coordinator 2 suporta integralmente as **corridas Step Up** (também denominadas corridas em escada, progressão por finais principais ou bump-up) nos conjuntos de rotações personalizadas. Num formato step up, a competição é estruturada em degraus ou fases ascendentes—tais como **Final D $\rightarrow$ Final C $\rightarrow$ Final B $\rightarrow$ Final A**. Os pilotos com cabeças de série inferiores correm nos primeiros degraus e os primeiros classificados avançam ("Step Up") para as fases seguintes a fim de enfrentar os pilotos diretamente qualificados nessas categorias superiores.
 
 ### Grupo de Pilotos de Avanço {: #step-up-driver-pool }
 
@@ -238,5 +238,5 @@ Após guardar o seu ativo de conjunto de rotações personalizadas:
 4. Ajuste as opções da corrida:
    - **Ciclos Completos de Baterias:** Repete a sequência completa de rotação personalizada $N$ vezes (desativado se houver avanços).
    - **Inverter Baterias:** Inverte a ordem das baterias para realizar a sequência ao contrário (desativado se houver avanços).
-5. **Integração Step Up:** Se o seu conjunto de rotações personalizadas contiver limites de avanço e pilotos de avanço, o Race Coordinator AI coordena as promoções de concorrentes ao longo da prova de modo automático. Na **Pré-visualização de Baterias ao Vivo**, os degraus iniciais indicam os pilotos atribuídos enquanto os degraus seguintes apresentam vagas transitórias que se preencherão no dia da corrida.
+5. **Integração Step Up:** Se o seu conjunto de rotações personalizadas contiver limites de avanço e pilotos de avanço, o Race Coordinator 2 coordena as promoções de concorrentes ao longo da prova de modo automático. Na **Pré-visualização de Baterias ao Vivo**, os degraus iniciais indicam os pilotos atribuídos enquanto os degraus seguintes apresentam vagas transitórias que se preencherão no dia da corrida.
 6. Utilize a barra de deslocamento de **Pré-visualização do Número de Pilotos** e analise a **Pré-visualização de Baterias ao Vivo** no painel direito para conferir as atribuições antes do dia da corrida.

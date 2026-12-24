@@ -1,6 +1,6 @@
 # Toolbar Actions
 
-The **Editor Toolbar** provides a standardized, unified set of controls across all management screens in Race Coordinator AI, including the Driver, Team, Track, Race, Layout, and Database editors.
+The **Editor Toolbar** provides a standardized, unified set of controls across all management screens in Race Coordinator 2, including the Driver, Team, Track, Race, Layout, and Database editors.
 
 ## Overview {: #overview }
 
@@ -79,7 +79,7 @@ Below is a complete description of each action icon that may appear on the edito
 
 ### Usage Analytics Opt-In {: #analytics }
 - **Icon**: `analytics` (bar chart with optional slash)
-- **Description**: Toggles anonymous usage metrics and error telemetry on or off to help improve Race Coordinator AI.
+- **Description**: Toggles anonymous usage metrics and error telemetry on or off to help improve Race Coordinator 2.
 
 ### Report a Bug {: #report-bug }
 - **Icon**: `bug_report` (bug)

@@ -1,6 +1,6 @@
 # Cálculos de Diferencias y Widgets de Diferencia (Gaps)
 
-Race Coordinator AI cuenta con un motor automatizado en el servidor para el cálculo de diferencias (`GapCalculator`), que determina en tiempo real las diferencias de tiempo y los intervalos de vueltas entre los competidores. Todos los cálculos se realizan continuamente en el servidor y se sincronizan con las pantallas del cliente, widgets personalizados, avisos por voz y exportaciones de hojas de cálculo.
+Race Coordinator 2 cuenta con un motor automatizado en el servidor para el cálculo de diferencias (`GapCalculator`), que determina en tiempo real las diferencias de tiempo y los intervalos de vueltas entre los competidores. Todos los cálculos se realizan continuamente en el servidor y se sincronizan con las pantallas del cliente, widgets personalizados, avisos por voz y exportaciones de hojas de cálculo.
 
 ---
 
@@ -13,7 +13,7 @@ Cada vez que se actualizan las clasificaciones de la carrera, el motor ordena a 
 
 ### Ámbitos de Datos: Diferencias de Ronda vs. Diferencias Generales
 
-Race Coordinator AI admite la evaluación de diferencias en dos ámbitos de datos:
+Race Coordinator 2 admite la evaluación de diferencias en dos ámbitos de datos:
 
 | Ámbito | Clave de Columna | Descripción | Caso de Uso |
 | :--- | :--- | :--- | :--- |
@@ -27,7 +27,7 @@ Race Coordinator AI admite la evaluación de diferencias en dos ámbitos de dato
 
 ## Los 2 Widgets de Diferencia Configurables
 
-Race Coordinator AI proporciona **2 widgets de diferencia configurables** (disponibles como columnas de cuadrícula, tarjetas de carril independientes e inserciones personalizadas):
+Race Coordinator 2 proporciona **2 widgets de diferencia configurables** (disponibles como columnas de cuadrícula, tarjetas de carril independientes e inserciones personalizadas):
 
 ```
                           ┌──────────────────────────────────────────────┐

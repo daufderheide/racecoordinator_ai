@@ -69,7 +69,7 @@ public class AppInstanceCoordinatorTest {
 
     try {
       boolean isRunning = AppInstanceCoordinator.isRaceCoordinatorRunning(port);
-      assertTrue("Should detect Race Coordinator AI is running", isRunning);
+      assertTrue("Should detect Race Coordinator 2 is running", isRunning);
     } finally {
       server.stop(0);
     }
@@ -373,7 +373,7 @@ public class AppInstanceCoordinatorTest {
   @Test
   public void testDefaultActionPrompterMessageAndOptions() {
     assertEquals(
-        "Race Coordinator AI is already running on port 7070\nHow do you want to proceed?",
+        "Race Coordinator 2 is already running on port 7070\nHow do you want to proceed?",
         AppInstanceCoordinator.DefaultActionPrompter.buildMessage(7070));
     assertArrayEquals(
         new Object[] {

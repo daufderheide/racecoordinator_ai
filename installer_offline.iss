@@ -1,4 +1,4 @@
-; Race Coordinator AI Offline Installer Script
+; Race Coordinator 2 Offline Installer Script
 ; Bundles modern and legacy JRE dependencies (JRE 8/17)
 ; Only installs the version appropriate for the current OS
 

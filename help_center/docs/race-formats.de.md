@@ -5,7 +5,7 @@
 
 ## Wertungssysteme
 
-Race Coordinator AI bietet flexible Wertungsregeln für Sprintrennen, Zeitläufe und Segmentrennen:
+Race Coordinator 2 bietet flexible Wertungsregeln für Sprintrennen, Zeitläufe und Segmentrennen:
 
 - **Laufwertungsmethoden**: Platzierung der Fahrer in jedem Lauf nach **Meiste Runden**, **Schnellste Runde** oder **Schnellste Gesamtzeit** mit konfigurierbaren Tiebreakern.
 - **Zielmethoden**: Laufende nach **Rundenzahl** (feste Renndistanz) oder **Countdown-Zeit** (feste Renndauer).

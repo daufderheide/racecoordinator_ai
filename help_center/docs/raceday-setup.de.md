@@ -1,6 +1,6 @@
 # Renntag-Einrichtung
 
-Die **Renntag-Einrichtung** ist die zentrale Startseite für alle Rennveranstaltungen in Race Coordinator AI. Hier konfigurieren Sie die teilnehmenden Fahrer, wählen Rennformate und Saisons aus, prüfen Heat-Rotationen und starten offizielle oder Demo-Rennen.
+Die **Renntag-Einrichtung** ist die zentrale Startseite für alle Rennveranstaltungen in Race Coordinator 2. Hier konfigurieren Sie die teilnehmenden Fahrer, wählen Rennformate und Saisons aus, prüfen Heat-Rotationen und starten offizielle oder Demo-Rennen.
 
 ## Übersicht {: #overview }
 
@@ -64,6 +64,6 @@ Die obere Menüleiste ordnet alles danach, was Sie tun möchten. Der Rennbildsch
 
 - **Start**: Ein gespeichertes Rennen fortsetzen, die Rennhistorie oder den ELO-Explorer öffnen oder das Programm beenden.
 - **Rennvorbereitung**: Alles, was zu einem Rennen gehört: Fahrer, Teams, Slotcars, Strecken, Rennen, Events und Saisons sowie Demo-Rennen einrichten.
-- **Anpassen**: Wie Race Coordinator aussieht: der Layout-Editor, der Theme-Editor, UI anpassen und die Asset-Bibliothek.
+- **Anpassen**: Wie Race Coordinator 2 aussieht: der Layout-Editor, der Theme-Editor, UI anpassen und die Asset-Bibliothek.
 - **Einstellungen**: Sprache, Server, Datenbanken, Software-Updates, Einstellungen exportieren und Einstellungen importieren (eine Sicherung Ihrer Einstellungen als JSON) sowie die Protokollebenen von Client und Server.
 - **Hilfe**: Das Hilfezentrum oder den Über-Dialog öffnen.

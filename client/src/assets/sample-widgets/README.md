@@ -1,6 +1,6 @@
 # Custom Widgets Directory
 
-This folder contains your custom widgets for **Race Coordinator AI**.
+This folder contains your custom widgets for **Race Coordinator 2**.
 
 ## File Structure per Widget
 
@@ -48,4 +48,4 @@ All templates and component classes automatically have access to:
 - `customSettings`: Direct key-value map of saved properties.
 
 ## Full Documentation
-See the full guide in `CUSTOM_WIDGETS.md` or in the Race Coordinator AI **Help Center** under **Custom Widgets**.
+See the full guide in `CUSTOM_WIDGETS.md` or in the Race Coordinator 2 **Help Center** under **Custom Widgets**.

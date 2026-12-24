@@ -1,6 +1,6 @@
 # Azioni della Barra degli Strumenti
 
-La **Barra degli Strumenti dell'Editor** offre controlli uniformi e standardizzati su tutte le schermate di gestione di Race Coordinator AI (Piloti, Team, Piste, Gare, Layout, Temi e Database).
+La **Barra degli Strumenti dell'Editor** offre controlli uniformi e standardizzati su tutte le schermate di gestione di Race Coordinator 2 (Piloti, Team, Piste, Gare, Layout, Temi e Database).
 
 ## Panoramica {: #overview }
 

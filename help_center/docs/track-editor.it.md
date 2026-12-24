@@ -2,7 +2,7 @@
 
 L'**Editor dei Tracciati** è l'interfaccia centrale di configurazione per modellare la tua pista di slot car fisica, personalizzare le dimensioni e i colori delle corsie e stabilire la comunicazione con l'hardware di cronometraggio, i relè di alimentazione, i sensori e i sistemi di illuminazione visiva.
 
-Race Coordinator AI include un'architettura multi-interfaccia avanzata che consente a più controller di cronometraggio e gestione (come Arduino, Trackmate, Phidget o BART) di funzionare contemporaneamente su una singola pista.
+Race Coordinator 2 include un'architettura multi-interfaccia avanzata che consente a più controller di cronometraggio e gestione (come Arduino, Trackmate, Phidget o BART) di funzionare contemporaneamente su una singola pista.
 
 ---
 
@@ -39,7 +39,7 @@ Tutte le modifiche apportate nell'Editor dei Tracciati vengono **validate e salv
 Il nome della pista in cima alla colonna di sinistra e la scheda **Generale** definiscono le proprietà fondamentali del tracciato:
 
 ### Nome del Tracciato (Track Name)
-L'identificatore univoco della tua pista nel database di Race Coordinator AI. Ogni tracciato deve avere un nome distinto.
+L'identificatore univoco della tua pista nel database di Race Coordinator 2. Ogni tracciato deve avere un nome distinto.
 
 ### Numero di Sezioni del Tracciato (Number of Track Sections)
 Definisce il numero di segmenti in cui è suddivisa la pista. Svolge due funzioni essenziali:
@@ -60,7 +60,7 @@ Seleziona la scala fisica della pista dal menu a discesa:
 - **Scala 1:64 (HO)** (Slot car scala HO, AFX, Auto World, Tyco)
 
 !!! info "Telemetria di Velocità in Scala"
-    Race Coordinator AI combina la **Scala del Tracciato** con la **Lunghezza di Ciascuna Corsia** per calcolare velocità in scala realistiche (in km/h o mph) visualizzate nelle classifiche, sui monitor dei piloti e nelle esportazioni XLS.
+    Race Coordinator 2 combina la **Scala del Tracciato** con la **Lunghezza di Ciascuna Corsia** per calcolare velocità in scala realistiche (in km/h o mph) visualizzate nelle classifiche, sui monitor dei piloti e nelle esportazioni XLS.
 
 ---
 
@@ -102,12 +102,12 @@ Ciascuna corsia dispone di due selettori di colore:
 
 ## Architettura delle Interfacce Hardware {: #hardware-interfaces }
 
-Race Coordinator AI supporta la connessione simultanea di più sistemi di cronometraggio e controllo.
+Race Coordinator 2 supporta la connessione simultanea di più sistemi di cronometraggio e controllo.
 
 ### Funzionalità Multi-Interfaccia
 Puoi combinare diversi controller sulla stessa pista:
 - Utilizzare una scheda **Trackmate** per il cronometraggio ottico dei giri e l'interruzione generale dell'alimentazione.
-- Collegare contemporaneamente un **Arduino** con lo sketch di Race Coordinator AI per pilotare semafori di partenza FastLED RGB, barre di rifornimento e luci di bandiera gialla.
+- Collegare contemporaneamente un **Arduino** con lo sketch di Race Coordinator 2 per pilotare semafori di partenza FastLED RGB, barre di rifornimento e luci di bandiera gialla.
 - Aggiungere un modulo digitale **Phidget** per pulsanti di interruzione di gara (chaos) o sensori di intertempo.
 
 ### Aggiunta delle Interfacce e Navigazione Rapida
@@ -138,7 +138,7 @@ L'interfaccia **Arduino** è la soluzione più versatile ed espandibile. Con un 
 - **Porta COM Seriale**: Seleziona la porta USB assegnata dal sistema operativo.
 - **Baud Rate**: Trasmissione veloce (consigliato `115200` baud).
 - **Compatibilità con gli Sketch**:
-    - **Sketch Race Coordinator AI (`v2.1.0.x`)**: Supporta tutte le funzioni moderne, inclusi LED FastLED RGB, partitori di tensione e telemetria in tempo reale.
+    - **Sketch Race Coordinator 2 (`v2.1.0.x`)**: Supporta tutte le funzioni moderne, inclusi LED FastLED RGB, partitori di tensione e telemetria in tempo reale.
     - **Sketch Tradizionale Race Coordinator 1.0 (`v1.0.0.x`)**: Pienamente retrocompatibile per giri, relè e pulsanti. Le opzioni LED RGB vengono disabilitate con un avviso informativo.
 
 #### Filtro Antirimbalzo / Debounce ($\mu\text{s}$)
@@ -238,16 +238,16 @@ L'interfaccia **DS** fornisce integrazione nativa per le unità commerciali di c
   - **DS-200B**: Comunica a 57600 baud tramite pacchetti telemetrici a 21 byte.
   - **DS-300**: Comunica a 57600 baud con deduplicazione delle trasmissioni a raffica tripla.
   - **DS-300RC**: Comunica a 57600 baud con filtraggio dei pacchetti.
-- **Gestione della Corsa Controllata da Hardware**: A differenza delle interfacce guidate da software, le centraline DS controllano avvio, pausa e azzeramento delle manche direttamente dai propri pulsanti fisici. Quando un'interfaccia DS è attiva su una pista, Race Coordinator AI blocca i controlli manuali software di partenza, pausa e riavvio, seguendo fedelmente le transizioni di stato del controller DS.
+- **Gestione della Corsa Controllata da Hardware**: A differenza delle interfacce guidate da software, le centraline DS controllano avvio, pausa e azzeramento delle manche direttamente dai propri pulsanti fisici. Quando un'interfaccia DS è attiva su una pista, Race Coordinator 2 blocca i controlli manuali software di partenza, pausa e riavvio, seguendo fedelmente le transizioni di stato del controller DS.
 - **Indicatori Corsia dal Vivo**: Una griglia per 8 corsie offre la verifica in tempo reale dell'attività dei sensori. Al passaggio di un'auto sul traguardo, il badge di stato della corsia corrispondente si illumina in verde per 1 secondo per poi ritornare grigio.
 - **Riconnessione Automatica del Baud Rate**: La velocità seriale è gestita automaticamente per il modello DS selezionato. Il passaggio tra modelli a 4800 baud (DS-030, DS-200) e modelli a 57600 baud (DS-200B, DS-300, DS-300RC) chiude e riapre automaticamente la connessione seriale alla velocità appropriata.
 
 #### Configurazione di Gara Consigliata con Hardware DS
-Poiché le centraline di cronometraggio DS operano come direttori di gara autonomi dotati di propri timer a conto alla rovescia, semafori di partenza e sirene di fine manche, la configurazione raccomandata in Race Coordinator AI è:
+Poiché le centraline di cronometraggio DS operano come direttori di gara autonomi dotati di propri timer a conto alla rovescia, semafori di partenza e sirene di fine manche, la configurazione raccomandata in Race Coordinator 2 è:
 
-1. **Durata Manche Infinita (Infinite Time)**: Nell'Editor di Gara, sotto **Metodo di Arrivo**, impostare la manche su **A Tempo** con **Tempo Infinito** (o durata illimitata / 0). Questo impedisce al timer software di Race Coordinator AI di arrestare la manche prima del dovuto, consentendo al segnale hardware di fine manche della centralina DS (`END_HEAT`) di chiudere la sessione con piena autorità.
-2. **Avanzamento Manche via Hardware**: Quando l'unità DS conclude la manche ed emette il segnale di manche terminata, Race Coordinator AI passa allo stato di manche conclusa. La pressione del pulsante fisico **START** sulla console DS farà poi avanzare l'evento alla manche successiva della rotazione.
-3. **Pause e Interruzioni via Hardware**: Premendo il pulsante fisico **STOP** sulla centralina DS si mette immediatamente in pausa la corsa in Race Coordinator AI. Premendo il pulsante fisico **RESET** si reimposta la manche corrente o si annulla una sequenza di partenza in corso.
+1. **Durata Manche Infinita (Infinite Time)**: Nell'Editor di Gara, sotto **Metodo di Arrivo**, impostare la manche su **A Tempo** con **Tempo Infinito** (o durata illimitata / 0). Questo impedisce al timer software di Race Coordinator 2 di arrestare la manche prima del dovuto, consentendo al segnale hardware di fine manche della centralina DS (`END_HEAT`) di chiudere la sessione con piena autorità.
+2. **Avanzamento Manche via Hardware**: Quando l'unità DS conclude la manche ed emette il segnale di manche terminata, Race Coordinator 2 passa allo stato di manche conclusa. La pressione del pulsante fisico **START** sulla console DS farà poi avanzare l'evento alla manche successiva della rotazione.
+3. **Pause e Interruzioni via Hardware**: Premendo il pulsante fisico **STOP** sulla centralina DS si mette immediatamente in pausa la corsa in Race Coordinator 2. Premendo il pulsante fisico **RESET** si reimposta la manche corrente o si annulla una sequenza di partenza in corso.
 
 ---
 

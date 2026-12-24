@@ -1,6 +1,6 @@
 # Database Manager
 
-The **Database Manager** enables organizing, backing up, restoring, and switching between isolated SQLite databases in Race Coordinator. Each database maintains an independent collection of drivers, teams, tracks, races, events, seasons, custom UI layouts, and multimedia assets.
+The **Database Manager** enables organizing, backing up, restoring, and switching between isolated SQLite databases in Race Coordinator 2. Each database maintains an independent collection of drivers, teams, tracks, races, events, seasons, custom UI layouts, and multimedia assets.
 
 ---
 
@@ -38,7 +38,7 @@ When a database is selected from the list, the **Contents** and **Storage** card
 
 ## Switching Databases {: #switching-databases }
 
-Race Coordinator operates on one active database at a time. The status of the selected database is shown in the **Status** card:
+Race Coordinator 2 operates on one active database at a time. The status of the selected database is shown in the **Status** card:
 
 - <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Active**: The database currently in use by the system for live timing, race operations, and data storage.
 - <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Use Database**: Shown for a database that is not currently active.
@@ -60,7 +60,7 @@ To create a brand-new database:
 
 1. Click the **Add** (<span class="material-icons" style="vertical-align: middle;">add</span>) button on the top toolbar.
 2. Enter a unique name for the new database in the modal dialog.
-3. Click **OK**. Race Coordinator creates a fresh SQLite database initialized with standard schema and default assets.
+3. Click **OK**. Race Coordinator 2 creates a fresh SQLite database initialized with standard schema and default assets.
 
 ---
 
@@ -106,7 +106,7 @@ To create a portable backup archive of a database:
 
 1. Select the database you wish to export.
 2. Click the **Export** (<span class="material-icons" style="vertical-align: middle;">file_download</span>) button on the toolbar.
-3. Race Coordinator generates a timestamped `.zip` archive containing the SQLite database file and all stored binary assets.
+3. Race Coordinator 2 generates a timestamped `.zip` archive containing the SQLite database file and all stored binary assets.
 
 ### Importing (Restore)
 
@@ -115,4 +115,4 @@ To import a previously exported database archive:
 1. Click the **Import** (<span class="material-icons" style="vertical-align: middle;">file_upload</span>) button on the toolbar.
 2. Select a `.zip` archive from your computer.
 3. Enter a unique name for the imported database.
-4. Race Coordinator extracts and registers the database into your local installation.
+4. Race Coordinator 2 extracts and registers the database into your local installation.

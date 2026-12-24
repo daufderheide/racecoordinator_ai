@@ -1,6 +1,6 @@
 # Databasebeheer
 
-Het scherm **Databasebeheer** stelt u in staat om geïsoleerde SQLite-databases in Race Coordinator te organiseren, back-ups te maken, te herstellen en ertussen te schakelen. Elke database bevat een onafhankelijke verzameling coureurs, teams, banen, races, evenementen, seizoenen, gebruikersinterfaces en multimediamaterialen.
+Het scherm **Databasebeheer** stelt u in staat om geïsoleerde SQLite-databases in Race Coordinator 2 te organiseren, back-ups te maken, te herstellen en ertussen te schakelen. Elke database bevat een onafhankelijke verzameling coureurs, teams, banen, races, evenementen, seizoenen, gebruikersinterfaces en multimediamaterialen.
 
 ---
 
@@ -38,7 +38,7 @@ Wanneer een database uit de lijst is geselecteerd, tonen de kaarten **Inhoud** e
 
 ## Schakelen tussen Databases {: #switching-databases }
 
-Race Coordinator werkt met één actieve database tegelijk. De status van de geselecteerde database staat in de kaart **Status**:
+Race Coordinator 2 werkt met één actieve database tegelijk. De status van de geselecteerde database staat in de kaart **Status**:
 
 - <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Actief**: De database die momenteel door het systeem wordt gebruikt voor tijdwaarneming, racebeheer en gegevensopslag.
 - <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Database Gebruiken**: Verschijnt bij een database die op dit moment niet actief is.
@@ -60,7 +60,7 @@ Om een nieuwe database aan te maken:
 
 1. Klik op de knop **Toevoegen** (<span class="material-icons" style="vertical-align: middle;">add</span>) op de bovenste werkbalk.
 2. Voer een unieke naam in voor de nieuwe database in het dialoogvenster.
-3. Klik op **OK**. Race Coordinator maakt een schone SQLite-database aan die is geïnitialiseerd met het standaardschema en basisassets.
+3. Klik op **OK**. Race Coordinator 2 maakt een schone SQLite-database aan die is geïnitialiseerd met het standaardschema en basisassets.
 
 ---
 
@@ -106,7 +106,7 @@ Om een draagbaar back-uparchief van een database te maken:
 
 1. Selecteer de gewenste database.
 2. Klik op de knop **Exporteren** (<span class="material-icons" style="vertical-align: middle;">file_download</span>) op de werkbalk.
-3. Race Coordinator genereert een `.zip`-archief met tijdstempel dat het SQLite-bestand en alle opgeslagen binaire assets bevat.
+3. Race Coordinator 2 genereert een `.zip`-archief met tijdstempel dat het SQLite-bestand en alle opgeslagen binaire assets bevat.
 
 ### Importeren (Herstel)
 
@@ -115,4 +115,4 @@ Om een eerder geëxporteerd database-archief te importeren:
 1. Klik op de knop **Importeren** (<span class="material-icons" style="vertical-align: middle;">file_upload</span>) op de werkbalk.
 2. Selecteer een `.zip`-archief vanaf uw computer.
 3. Voer een unieke naam in voor de geïmporteerde database.
-4. Race Coordinator pakt de database uit en registreert deze in uw lokale installatie.
+4. Race Coordinator 2 pakt de database uit en registreert deze in uw lokale installatie.

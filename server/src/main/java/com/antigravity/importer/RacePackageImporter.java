@@ -461,7 +461,7 @@ public class RacePackageImporter {
     }
     if (minVersion != null && isVersionGreater(minVersion, currentVersion)) {
       throw new IllegalArgumentException(
-          "Package requires Race Coordinator AI version "
+          "Package requires Race Coordinator 2 version "
               + minVersion
               + " or higher, but this server is running "
               + currentVersion);

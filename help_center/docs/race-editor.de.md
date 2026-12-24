@@ -80,16 +80,16 @@ Der Bereich Allgemeine Einstellungen steuert Präsentation, Zeitfilter und das R
 
 Im Slotcar-Rennsport werden die Fahrzeuge durch elektrische Spannung angetrieben, die über in die Bahn eingelassene Stromleiter (Stromschienen oder Litzen) bereitgestellt wird. Wenn der Bahnstrom unterbrochen wird – etwa bei einer Gelbphase (Pause), am Ende eines Laufs (**Heat Over**) oder bei Rennende (**Race Over**) –, kommen die Fahrzeuge nicht schlagartig bei Geschwindigkeit null zum Stehen. Aufgrund von Trägheit, Masse, Motormagneten und Bahnreibung rollen fahrende Autos nach dem Abschalten des Stroms noch eine kurze Strecke aus.
 
-In Race Coordinator AI und im Slotcar-Sport wird dieses unmotorisierte Ausrollen als **„Driften“** bezeichnet.
+In Race Coordinator 2 und im Slotcar-Sport wird dieses unmotorisierte Ausrollen als **„Driften“** bezeichnet.
 
 !!! note "Driften im Slotcar-Kontext"
     Im Slotcar-Sport bezeichnet „Driften“ **nicht** das seitliche Ausbrechen des Hecks, Powersliden durch Kurven oder Show-Fahrfiguren. Es bezeichnet ausschließlich das vorwärtsgerichtete Ausrollen eines Fahrzeugs durch seinen Restschwung nach dem Abschalten des Bahnstroms.
 
-Nähert sich ein Fahrzeug der Start-/Ziellinie oder Lichtschranke genau in dem Moment, in dem der Strom abgeschaltet wird, kann sein Schwung es noch über den Sensor tragen, bevor es vollständig anhält. Race Coordinator AI bietet hochpräzise Hardware-Zeitnahme und Regeloptionen, um solche Situationen absolut fair und manipulationssicher zu handhaben.
+Nähert sich ein Fahrzeug der Start-/Ziellinie oder Lichtschranke genau in dem Moment, in dem der Strom abgeschaltet wird, kann sein Schwung es noch über den Sensor tragen, bevor es vollständig anhält. Race Coordinator 2 bietet hochpräzise Hardware-Zeitnahme und Regeloptionen, um solche Situationen absolut fair und manipulationssicher zu handhaben.
 
 #### Der entscheidende Unterschied: „Drift-Runde“ vs. „Runde mit Drift-Beteiligung“
 
-In Race Coordinator AI gibt es eine grundlegende Unterscheidung zwischen einer **Drift-Runde** und einer **Runde mit Drift-Beteiligung**. Das Verständnis dieses Unterschieds ist für Rennleiter bei der Konfiguration der Zeitregeln und der Auswertung der Telemetrie unverzichtbar:
+In Race Coordinator 2 gibt es eine grundlegende Unterscheidung zwischen einer **Drift-Runde** und einer **Runde mit Drift-Beteiligung**. Das Verständnis dieses Unterschieds ist für Rennleiter bei der Konfiguration der Zeitregeln und der Auswertung der Telemetrie unverzichtbar:
 
 ##### 1. Eine „Drift-Runde“ (`isDrift = true`)
 Eine **Drift-Runde** ist eine Runde, die physisch registriert und gezählt wird, wenn ein Fahrzeug die Start-/Ziellinie oder den Sensor überquert, **WÄHREND der Bahnstrom ABGESCHALTET ist** (konkret während des Zustands `Paused` / Gelbe Flagge, `HeatOver` oder `RaceOver`), sofern dies innerhalb des konfigurierten **Driftzeit**-Fensters geschieht.
@@ -112,7 +112,7 @@ Eine **Runde mit Drift-Beteiligung** ist eine Runde, die unter **normalen GRÜNE
 
 #### Die beiden Rennkonfigurations-Optionen
 
-Race Coordinator AI bietet im Bereich **Allgemeine Einstellungen** zwei spezielle Optionen zur Steuerung von Driftzeit und Rekordwertung:
+Race Coordinator 2 bietet im Bereich **Allgemeine Einstellungen** zwei spezielle Optionen zur Steuerung von Driftzeit und Rekordwertung:
 
 ```
 +---------------------------------------------------------------------------------+
@@ -224,7 +224,7 @@ Der Bereich Lauf-Optionen konfiguriert automatisierte Zeitsteuerungen, Durchläu
 
 ### Stufenleiter-Rennen (Step-Up)
 
-Wenn **Aufstieg (Step-Up)** auf einen positiven Wert ($S > 0$) eingestellt ist, organisiert Race Coordinator AI Läufe und Wertungen als progressive Leiter:
+Wenn **Aufstieg (Step-Up)** auf einen positiven Wert ($S > 0$) eingestellt ist, organisiert Race Coordinator 2 Läufe und Wertungen als progressive Leiter:
 
 - **Leiter-Stufen**: Fahrer werden anhand ihrer Setzposition in aufeinanderfolgende Stufen eingeteilt. Die am niedrigsten gesetzten Fahrer starten in Stufe 1 (der untersten Stufe).
 - **Fahrerverbreitung**:
@@ -241,7 +241,7 @@ Wenn **Aufstieg (Step-Up)** auf einen positiven Wert ($S > 0$) eingestellt ist, 
 
 Die Einstellung **Zielerlaubnis** legt fest, wie Läufe abgeschlossen werden, wenn die primäre Endebedingung eintritt – entweder wenn der führende Fahrer die geforderte Rundendistanz absolviert (in einem **rundenbasierten** Rennen) oder wenn der Countdown-Timer null erreicht (in einem **zeitbasierten** Rennen).
 
-In verschiedenen Slotcar-Disziplinen und Rennserien gelten unterschiedliche Regeln für den Laufabschluss. Manche schalten den Bahnstrom sofort ab und belassen die Fahrzeuge an Ort und Stelle. Andere gestatten nachfolgenden Fahrern das Beenden der aktuellen Runde oder vergeben Teilrunden-Gutschriften basierend auf Bahnsegmenten (z. B. im europäischen oder kommerziellen Segment-Rennsport). Race Coordinator AI unterstützt fünf verschiedene Modi für die **Zielerlaubnis**, einschließlich zweier hochentwickelter Optionen, die **Teilsegmente vollautomatisch ohne manuelle Streckeninspektion berechnen**:
+In verschiedenen Slotcar-Disziplinen und Rennserien gelten unterschiedliche Regeln für den Laufabschluss. Manche schalten den Bahnstrom sofort ab und belassen die Fahrzeuge an Ort und Stelle. Andere gestatten nachfolgenden Fahrern das Beenden der aktuellen Runde oder vergeben Teilrunden-Gutschriften basierend auf Bahnsegmenten (z. B. im europäischen oder kommerziellen Segment-Rennsport). Race Coordinator 2 unterstützt fünf verschiedene Modi für die **Zielerlaubnis**, einschließlich zweier hochentwickelter Optionen, die **Teilsegmente vollautomatisch ohne manuelle Streckeninspektion berechnen**:
 
 ```
 +---------------------------------------------------------------------------------+
@@ -286,7 +286,7 @@ In verschiedenen Slotcar-Disziplinen und Rennserien gelten unterschiedliche Rege
 
 ##### 5. Zieldurchfahrt erlauben (Einzelrunde) (Automatische Segmente) (`SingleLapAutoSegments`)
 - **Grundprinzip**: Die perfekte Kombination! Beseitigt das manuelle Ablesen der Bahnsegmente und lässt Fahrzeuge sicher unter Strom über die Ziellinie rollen:
-  1. Tritt die Zielbedingung ein (Zeitablauf oder Zieldistanz des Führenden), **friert Race Coordinator AI die exakte Teilrundenzeit** jedes aktiven Fahrers ein.
+  1. Tritt die Zielbedingung ein (Zeitablauf oder Zieldistanz des Führenden), **friert Race Coordinator 2 die exakte Teilrundenzeit** jedes aktiven Fahrers ein.
   2. Der Hauptbahnstrom **bleibt AN**.
   3. Die Fahrer fahren unter Strom eine **letzte Auslauf-/Zielrunde** zurück zur Start-/Ziellinie.
   4. Überquert ein Fahrer die Ziellinie:
@@ -309,7 +309,7 @@ In Rennserien mit Segmentwertung setzt sich das Ergebnis eines Fahrers aus den v
 
 ##### Mathematische Formel
 
-Race Coordinator AI ermittelt die automatische Segmentgutschrift auf dem Server:
+Race Coordinator 2 ermittelt die automatische Segmentgutschrift auf dem Server:
 
 $$\text{Auto-Calculated Laps} = \frac{\text{Teilrundenzeit}}{\text{Median-Rundenzeit}}$$
 
@@ -321,7 +321,7 @@ Wobei gilt:
 
 ##### Warum die Median-Rundenzeit? (Schutz vor Ausreißern)
 
-Race Coordinator AI nutzt den **Median** anstelle des Durchschnitts oder der Bestzeit:
+Race Coordinator 2 nutzt den **Median** anstelle des Durchschnitts oder der Bestzeit:
 - **Resistent gegen Abflüge und Unterbrechungen**: Ein 15-sekündiger Abflug würde die *durchschnittliche* Rundenzeit verzerren und den berechneten Streckenfortschritt künstlich verringern.
 - **Resistent gegen Spitzenzeiten**: Die *schnellste* Runde stellt einen Bestwert dar, der nicht dem Dauertempo entspricht.
 - **Exaktes Grundtempo**: Der Median spiegelt das reale Renntempo auf dieser Spur wider und liefert eine hervorragende Annäherung an die tatsächliche Position des Fahrzeugs.
@@ -407,7 +407,7 @@ Der Bereich Gruppen & Stufen teilt Fahrer in getrennte Gruppen ein, die auf der 
 
 Aktivieren Sie **Racing Yellow**, um mit dem Haupttaster, einem Bahntaster, dem Track-Call-Widget oder der Leertaste eine rollende Gelbphase auszulösen. Rennzeit und Rundenzählung laufen weiter. Mit dem Haupttaster, dem Widget oder der Leertaste wird das Rennen wieder freigegeben. Für eine Pause mit Stromabschaltung wählen Sie **Heat pausieren** im Menü Rennsteuerung. Der Bahnstrom bleibt während der Gelbphase eingeschaltet, die Fahrer fahren selbst langsamer.
 
-Beim Beenden der Gelbphase zählt RC AI zuerst bis Grün herunter. Das Banner zeigt die restlichen Sekunden, die gelben Flaggen bleiben, und der Lauf geht weiter. Die Dauer stellen Sie unter **Countdown bis Grün (s)** ein; mit `0` geht es sofort auf Grün. Ein Track Call während des Countdowns behält die Gelbphase bei.
+Beim Beenden der Gelbphase zählt RC2 zuerst bis Grün herunter. Das Banner zeigt die restlichen Sekunden, die gelben Flaggen bleiben, und der Lauf geht weiter. Die Dauer stellen Sie unter **Countdown bis Grün (s)** ein; mit `0` geht es sofort auf Grün. Ein Track Call während des Countdowns behält die Gelbphase bei.
 
 Der Bereich Startmethoden konfiguriert den Start von Läufen, die Fahrzeugpositionierung auf der Strecke und Startstrafen:
 
@@ -466,7 +466,7 @@ Analoger Kraftstoff simuliert den Verbrauch auf **Rundenbasis**. Da analoge Stre
 
 #### Boxenstopps und Rennzeit bei analogem Kraftstoff
 
-Damit die Standzeit beim Boxenstopp nicht fälschlicherweise als extrem langsame Runde interpretiert wird (was den Verbrauch fehlerhaft senken würde), erfasst Race Coordinator AI die **aufgelaufene Auftankzeit**. Die im Boxenstopp verbrachte Standzeit wird vor der Verbrauchsrechnung von der Rundenzeit abgezogen:
+Damit die Standzeit beim Boxenstopp nicht fälschlicherweise als extrem langsame Runde interpretiert wird (was den Verbrauch fehlerhaft senken würde), erfasst Race Coordinator 2 die **aufgelaufene Auftankzeit**. Die im Boxenstopp verbrachte Standzeit wird vor der Verbrauchsrechnung von der Rundenzeit abgezogen:
 
 $$\text{Reine Rennzeit} = \text{Rundenzeit} - \text{Aufgelaufene Auftankzeit}$$
 

@@ -54,7 +54,7 @@ Der Name des Fahrers steht oben in der linken Spalte; die Karte **Profil** enth�
 Die Karte **Club-Sync** zeigt die **Club-Sync-ID** des Fahrers. Jeder gespeicherte Fahrer hat eine: eine globale ID, die mit seinen Rennen mitreist, wenn dein Club seine ELO-Wertungen synchronisiert. Jeder PC gibt seinen Fahrern eine eigene ID. Dieselbe Person auf zwei PCs hat also zwei IDs, und Club Sync legt sie nie allein über den Namen zusammen.
 
 - **Kopieren**: kopiert die ID, um sie auf einem anderen PC deines Clubs einzufügen.
-- **Fahrer von einem anderen PC verknüpfen** (Directors, mit eingeschaltetem Club Sync): Füge die ID desselben Fahrers vom anderen PC ein und klicke **Prüfen**. RC AI zeigt, zu wem die ID gehört; klicke **Verknüpfen**, damit es ein Fahrer wird. Die Verknüpfung geht mit dem nächsten Sync oder der nächsten USB-Datei an alle PCs des Clubs.
+- **Fahrer von einem anderen PC verknüpfen** (Directors, mit eingeschaltetem Club Sync): Füge die ID desselben Fahrers vom anderen PC ein und klicke **Prüfen**. RC2 zeigt, zu wem die ID gehört; klicke **Verknüpfen**, damit es ein Fahrer wird. Die Verknüpfung geht mit dem nächsten Sync oder der nächsten USB-Datei an alle PCs des Clubs.
 - **Trennen**: trennt einen verknüpften Fahrer wieder.
 
 Die ID ist kein Passwort: Sie steht auch in den synchronisierten Renndateien. Nur ein Director kann Fahrer verknüpfen, und nur für seinen eigenen Club.
@@ -90,7 +90,7 @@ Konfigurieren Sie individuelle Soundeffekte oder Text-to-Speech (TTS)-Ansagen f�
 
 ## Fahrer importieren
 
-Race Coordinator AI unterstützt das stapelweise Importieren von Fahrern aus externen Dateien, einschließlich Massenerstellung, Konfliktbehebung, benutzerdefinierter Audio- und Bildmedien sowie Standardeinstellungen für leere Audioslots.
+Race Coordinator 2 unterstützt das stapelweise Importieren von Fahrern aus externen Dateien, einschließlich Massenerstellung, Konfliktbehebung, benutzerdefinierter Audio- und Bildmedien sowie Standardeinstellungen für leere Audioslots.
 
 ### Unterstützte Dateiformate
 
@@ -154,7 +154,7 @@ Sie können Lösungen zeilenweise festlegen, eine Lösung auf alle Konflikte gle
 
 ## Fahrer exportieren
 
-Race Coordinator AI ermöglicht das Exportieren Ihrer Fahrer in ein portables ZIP-Paket, das auf jeden anderen Computer mit Race Coordinator AI übertragen oder für die Massenbearbeitung in Tabellenkalkulationen verwendet werden kann.
+Race Coordinator 2 ermöglicht das Exportieren Ihrer Fahrer in ein portables ZIP-Paket, das auf jeden anderen Computer mit Race Coordinator 2 übertragen oder für die Massenbearbeitung in Tabellenkalkulationen verwendet werden kann.
 
 ### Exportformat auswählen
 

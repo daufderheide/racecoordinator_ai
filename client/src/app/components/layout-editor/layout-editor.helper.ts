@@ -38,7 +38,7 @@ export function createFallbackDefaultLayouts(
   return [
     {
       entity_id: "default_ui_layout_rc_ai",
-      name: "RC AI",
+      name: "RC2",
       is_default: true,
       layoutJson: JSON.stringify(racedayLayout || Settings.DEFAULT_LAYOUT),
       columnsJson: JSON.stringify(Settings.DEFAULT_COLUMNS),
@@ -49,7 +49,7 @@ export function createFallbackDefaultLayouts(
     },
     {
       entity_id: "practice_ui_layout_rc_ai",
-      name: "RC AI (Practice)",
+      name: "RC2 (Practice)",
       is_default: true,
       layoutJson: JSON.stringify(
         practiceRacedayLayout || Settings.DEFAULT_PRACTICE_LAYOUT,
@@ -64,7 +64,7 @@ export function createFallbackDefaultLayouts(
     },
     {
       entity_id: "default_fuel_ui_layout_rc_ai",
-      name: "RC AI (Fuel)",
+      name: "RC2 (Fuel)",
       is_default: true,
       layoutJson: JSON.stringify(Settings.DEFAULT_FUEL_LAYOUT),
       columnsJson: JSON.stringify(Settings.DEFAULT_FUEL_COLUMNS),
@@ -295,9 +295,9 @@ export function buildLayoutTemplateOptions(
 }
 
 const FACTORY_MAIN_LAYOUT_NAMES: Record<string, string> = {
-  default_ui_layout_rc_ai: "RC AI",
-  practice_ui_layout_rc_ai: "RC AI (Practice)",
-  default_fuel_ui_layout_rc_ai: "RC AI (Fuel)",
+  default_ui_layout_rc_ai: "RC2",
+  practice_ui_layout_rc_ai: "RC2 (Practice)",
+  default_fuel_ui_layout_rc_ai: "RC2 (Fuel)",
   driver_station_ui_layout_rc_ai: "Driver Station",
 };
 

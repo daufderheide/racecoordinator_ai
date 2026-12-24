@@ -5,7 +5,7 @@ RELEASE_BUILD_DIR="target_release"
 DIST_DIR="release/RaceCoordinator_Linux_ARM64"
 TARBALL="release/RaceCoordinatorAI-Linux-ARM64.tar.gz"
 
-echo "Building Race Coordinator AI for Linux ARM64 (Raspberry Pi & Arduino UNO Q)..."
+echo "Building Race Coordinator 2 for Linux ARM64 (Raspberry Pi & Arduino UNO Q)..."
 
 # 0. Check for from-artifacts flag
 FROM_ARTIFACTS=false
@@ -86,7 +86,7 @@ fi
 # 4. Create Kiosk Launcher Script
 cat << 'EOF' > "$DIST_DIR/scripts/start_kiosk.sh"
 #!/bin/bash
-# Wait for Race Coordinator AI backend server to start
+# Wait for Race Coordinator 2 backend server to start
 until curl -s http://localhost:7070 >/dev/null 2>&1; do
   sleep 1
 done
@@ -119,11 +119,11 @@ BROWSER_BIN=$(command -v chromium || command -v chromium-browser || echo "chromi
   http://localhost:7070 &
 BROWSER_PID=$!
 
-# Ensure Race Coordinator AI gains and retains window focus over desktop autostart apps (such as Arduino App Lab)
+# Ensure Race Coordinator 2 gains and retains window focus over desktop autostart apps (such as Arduino App Lab)
 for i in {1..12}; do
   sleep 2
   if command -v wmctrl >/dev/null 2>&1; then
-    wmctrl -a "Race Coordinator" 2>/dev/null || wmctrl -a "Chromium" 2>/dev/null || true
+    wmctrl -a "Race Coordinator 2" 2>/dev/null || wmctrl -a "Race Coordinator" 2>/dev/null || wmctrl -a "Chromium" 2>/dev/null || true
   fi
 done
 
@@ -181,7 +181,7 @@ if [ "$EUID" -eq 0 ]; then
   fi
 fi
 
-echo "Updating Race Coordinator AI..."
+echo "Updating Race Coordinator 2..."
 mkdir -p /tmp/rc_update_extract
 tar -xzf "$ARCHIVE_PATH" -C /tmp/rc_update_extract/
 
@@ -273,7 +273,7 @@ chmod +x "$DIST_DIR/scripts/update_app.sh"
 # 6. Create Systemd Service Files
 cat << 'EOF' > "$DIST_DIR/systemd/racecoordinatorai.service"
 [Unit]
-Description=Race Coordinator AI Standalone Daemon
+Description=Race Coordinator 2 Standalone Daemon
 After=network.target
 
 [Service]
@@ -290,7 +290,7 @@ EOF
 
 cat << 'EOF' > "$DIST_DIR/systemd/racecoordinatorai-kiosk.service"
 [Unit]
-Description=Race Coordinator AI Local Kiosk Display
+Description=Race Coordinator 2 Local Kiosk Display
 After=racecoordinatorai.service graphical.target
 Wants=racecoordinatorai.service
 
@@ -517,7 +517,7 @@ fi
 
 INSTALL_DIR="/opt/racecoordinatorai"
 echo "=========================================================="
-echo " Race Coordinator AI Installation Configuration"
+echo " Race Coordinator 2 Installation Configuration"
 echo "=========================================================="
 echo " Hardware Platform: $BOARD_TYPE"
 echo "   Resolution:      $BOARD_REASON"
@@ -669,7 +669,7 @@ else
 fi
 
 # 6. Service startup
-echo "Starting Race Coordinator AI services..."
+echo "Starting Race Coordinator 2 services..."
 systemctl restart racecoordinatorai.service
 systemctl restart racecoordinatorai-kiosk.service
 
@@ -677,7 +677,7 @@ IP_ADDR=$(hostname -I 2>/dev/null | awk '{print $1}')
 HOST_NAME=$(hostname 2>/dev/null || echo "localhost")
 echo ""
 echo "=========================================================="
-echo " Race Coordinator AI Installation Complete!"
+echo " Race Coordinator 2 Installation Complete!"
 echo " - Kiosk Display: ACTIVE on TV screen"
 echo " - Web UI:        http://${HOST_NAME}:7070 or http://${IP_ADDR}:7070"
 echo " - Boot Launch:   AUTO-START ENABLED on power-on"
@@ -863,7 +863,7 @@ fi
 
 INSTALL_DIR="/opt/racecoordinatorai"
 echo "=========================================================="
-echo " Race Coordinator AI Manual Installation Configuration"
+echo " Race Coordinator 2 Manual Installation Configuration"
 echo "=========================================================="
 echo " Hardware Platform: $BOARD_TYPE"
 echo "   Resolution:      $BOARD_REASON"

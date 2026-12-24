@@ -6,8 +6,12 @@ export const DEFAULT_RACEDAY_UI_NAMES = new Set([
   "default ui",
   "racecoordinator ai",
   "racecoordinator ai (default)",
+  "race coordinator 2",
+  "race coordinator 2 (default)",
   "rc ai",
   "rc ai (default)",
+  "rc2",
+  "rc2 (default)",
   "default ui layout",
   "raceday ui layout",
 ]);
@@ -16,7 +20,9 @@ export const DEFAULT_PRACTICE_UI_NAMES = new Set([
   "practice",
   "practice ui",
   "racecoordinator ai (practice)",
+  "race coordinator 2 (practice)",
   "rc ai (practice)",
+  "rc2 (practice)",
   "default practice ui layout",
   "practice ui layout",
 ]);
@@ -25,7 +31,9 @@ export const DEFAULT_FUEL_UI_NAMES = new Set([
   "fuel",
   "fuel ui",
   "racecoordinator ai (fuel)",
+  "race coordinator 2 (fuel)",
   "rc ai (fuel)",
+  "rc2 (fuel)",
   "default fuel ui layout",
   "fuel ui layout",
 ]);
@@ -34,7 +42,9 @@ export const DEFAULT_DRIVER_STATION_UI_NAMES = new Set([
   "driver station",
   "driver station ui",
   "racecoordinator ai (driver station)",
+  "race coordinator 2 (driver station)",
   "rc ai (driver station)",
+  "rc2 (driver station)",
   "default driver station ui layout",
   "driver station ui layout",
 ]);
@@ -65,27 +75,31 @@ const WINDOW_FACTORY_UI_NAME_KEYS: Record<
 > = {
   heat_results_ui_layout_rc_ai: {
     key: "UE_LABEL_HEAT_RESULTS_UI",
-    names: ["rc ai (heat results)", "heat results"],
+    names: ["rc ai (heat results)", "rc2 (heat results)", "heat results"],
   },
   race_results_ui_layout_rc_ai: {
     key: "UE_LABEL_RACE_RESULTS_UI",
-    names: ["rc ai (race results)", "race results"],
+    names: ["rc ai (race results)", "rc2 (race results)", "race results"],
   },
   season_results_ui_layout_rc_ai: {
     key: "UE_LABEL_SEASON_RESULTS_UI",
-    names: ["rc ai (season results)", "season results"],
+    names: ["rc ai (season results)", "rc2 (season results)", "season results"],
   },
   prediction_results_ui_layout_rc_ai: {
     key: "UE_LABEL_PREDICTION_RESULTS_UI",
-    names: ["rc ai (prediction results)", "prediction results"],
+    names: [
+      "rc ai (prediction results)",
+      "rc2 (prediction results)",
+      "prediction results",
+    ],
   },
   elo_rankings_ui_layout_rc_ai: {
     key: "UE_LABEL_ELO_RANKINGS_UI",
-    names: ["rc ai (elo rankings)", "elo rankings"],
+    names: ["rc ai (elo rankings)", "rc2 (elo rankings)", "elo rankings"],
   },
   driver_results_ui_layout_rc_ai: {
     key: "UE_LABEL_DRIVER_RESULTS_UI",
-    names: ["rc ai (driver results)", "driver results"],
+    names: ["rc ai (driver results)", "rc2 (driver results)", "driver results"],
   },
 };
 

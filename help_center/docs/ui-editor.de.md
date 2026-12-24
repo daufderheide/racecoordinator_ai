@@ -55,7 +55,7 @@ Gibt einen lokalen Ordner an, der verwendet wird, um integrierte Anwendungsvorla
 
 ### Verzeichnis für benutzerdefinierte Widgets
 
-Konfiguriert das Stammverzeichnis, in dem Race Coordinator AI nach modularen [benutzerdefinierten Widgets](custom-widgets.de.md) sucht:
+Konfiguriert das Stammverzeichnis, in dem Race Coordinator 2 nach modularen [benutzerdefinierten Widgets](custom-widgets.de.md) sucht:
 
 - **Verzeichnispfad**: Zeigt den ausgewählten Ordnernamen und Pfad für benutzerdefinierte Widgets an.
 - **Verzeichnis auswählen**: Öffnet eine Ordnerauswahl, um einen lokalen Ordner mit benutzerdefinierten Widget-Paketen auszuwählen.
@@ -77,7 +77,7 @@ Verwaltet die benutzerdefinierte Microsoft Excel-Vorlage (`.xlsx`), die beim Exp
 - **Auf Standard zurücksetzen**: Kehrt zur integrierten Standard-Excel-Exportvorlage zurück.
 
 > [!TIP]
-> Wenn Sie Ihre Excel-Vorlagendatei extern in Microsoft Excel oder einem anderen Tabellenkalkulationsprogramm bearbeiten, laden Sie sie unbedingt erneut über **Vorlage auswählen** hoch, damit die aktualisierte Arbeitsmappe in Race Coordinator AI gespeichert wird. Vollständige Details zu Platzhalter-Tokens finden Sie im [Handbuch für den benutzerdefinierten XLS-Export](custom-xls-export.de.md).
+> Wenn Sie Ihre Excel-Vorlagendatei extern in Microsoft Excel oder einem anderen Tabellenkalkulationsprogramm bearbeiten, laden Sie sie unbedingt erneut über **Vorlage auswählen** hoch, damit die aktualisierte Arbeitsmappe in Race Coordinator 2 gespeichert wird. Vollständige Details zu Platzhalter-Tokens finden Sie im [Handbuch für den benutzerdefinierten XLS-Export](custom-xls-export.de.md).
 
 ### Seitenübergänge
 
@@ -97,7 +97,7 @@ Die Karte **Audio** verwaltet die systemweite Gesamtlautstärke, das Verhalten d
 
 ### Gesamtlautstärke
 
-Steuert den Gesamtlautstärkepegel (0 % bis 100 %) für alle Tonausgaben in Race Coordinator AI. Das Anpassen dieses Schiebereglers skaliert alle Soundeffekte, Countdown-Signale, Warnhörner und Sprachansagen gleichzeitig.
+Steuert den Gesamtlautstärkepegel (0 % bis 100 %) für alle Tonausgaben in Race Coordinator 2. Das Anpassen dieses Schiebereglers skaliert alle Soundeffekte, Countdown-Signale, Warnhörner und Sprachansagen gleichzeitig.
 
 ### Zeitüberschreitung der dringenden Warteschlange
 

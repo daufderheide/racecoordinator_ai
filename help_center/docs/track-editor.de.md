@@ -2,7 +2,7 @@
 
 Der **Strecken-Editor** ist die zentrale Konfigurationsoberfläche zur Modellierung Ihrer physischen Slotcar-Rennstrecke, zur Anpassung von Spuren, Abmessungen und Farben sowie zur Einrichtung der Kommunikation mit Ihrer Zeitmess-Hardware, Relais, Sensoren und Lichtsystemen.
 
-Race Coordinator AI verfügt über eine fortschrittliche Multi-Interface-Architektur, mit der mehrere Zeitmess- und Steuerungs-Controller (wie Arduino, Trackmate, Phidget oder BART) gleichzeitig auf einer einzigen Strecke betrieben werden können.
+Race Coordinator 2 verfügt über eine fortschrittliche Multi-Interface-Architektur, mit der mehrere Zeitmess- und Steuerungs-Controller (wie Arduino, Trackmate, Phidget oder BART) gleichzeitig auf einer einzigen Strecke betrieben werden können.
 
 ---
 
@@ -39,7 +39,7 @@ Alle Änderungen im Strecken-Editor werden **automatisch validiert und in Echtze
 Mit dem Streckennamen oben in der linken Spalte und der Karte **Allgemein** legen Sie die grundlegenden Eigenschaften Ihres Streckenlayouts fest:
 
 ### Streckenname (Track Name)
-Die eindeutige Bezeichnung Ihrer Rennstrecke in der Datenbank von Race Coordinator AI. Jede Strecke muss einen unverwechselbaren Namen tragen.
+Die eindeutige Bezeichnung Ihrer Rennstrecke in der Datenbank von Race Coordinator 2. Jede Strecke muss einen unverwechselbaren Namen tragen.
 
 ### Anzahl der Streckenabschnitte (Number of Track Sections)
 Definiert die Anzahl der Segmente, in die Ihre Strecke unterteilt ist. Diese Einstellung erfüllt zwei wichtige Funktionen:
@@ -60,7 +60,7 @@ Wählen Sie den Maßstab Ihrer Rennstrecke aus dem Dropdown-Menü:
 - **Maßstab 1:64 (HO)** (HO-Slotcars, AFX, Auto World, Tyco)
 
 !!! info "Maßstabsberechnete Geschwindigkeiten"
-    Race Coordinator AI nutzt den **Streckenmaßstab** zusammen mit der individuellen **Spurlänge**, um authentische Modellgeschwindigkeiten (in km/h oder mph) auf Telemetrie-Bildschirmen, Fahrerstand-Anzeigen und in XLS-Exporten anzuzeigen.
+    Race Coordinator 2 nutzt den **Streckenmaßstab** zusammen mit der individuellen **Spurlänge**, um authentische Modellgeschwindigkeiten (in km/h oder mph) auf Telemetrie-Bildschirmen, Fahrerstand-Anzeigen und in XLS-Exporten anzuzeigen.
 
 ---
 
@@ -69,7 +69,7 @@ Wählen Sie den Maßstab Ihrer Rennstrecke aus dem Dropdown-Menü:
 In der Karte **Spuren** passen Sie die Geometrie, Startaufstellung und Farbgebung jeder Spur an. Die Spuren stehen nebeneinander; jede zeigt ihre Nummer und Länge in den eigenen Spurfarben, darunter die beiden Farbwähler.
 
 ### Spuren hinzufügen und löschen
-- **Spur hinzufügen (`+`)**: Klicken Sie auf **`+`** in der Kopfzeile der Karte **Spuren**, um eine neue Spur anzuhängen. Race Coordinator AI wählt automatisch passende Standard-Kontrastfarben aus.
+- **Spur hinzufügen (`+`)**: Klicken Sie auf **`+`** in der Kopfzeile der Karte **Spuren**, um eine neue Spur anzuhängen. Race Coordinator 2 wählt automatisch passende Standard-Kontrastfarben aus.
 - **Spur löschen**: Klicken Sie auf die rote Löschen-Schaltfläche (<span class="material-icons">delete</span>) einer Spur, um diese zu entfernen. Alle Hardware-Schnittstellen passen ihre Pin-Zuordnungen automatisch an.
 
 ### Spuranordnung per Drag-and-Drop
@@ -102,12 +102,12 @@ Für jede Spur stehen zwei Farbwähler zur Verfügung:
 
 ## Hardware-Schnittstellen-Architektur {: #hardware-interfaces }
 
-Race Coordinator AI unterstützt den gleichzeitigen Anschluss mehrerer Hardware-Systeme.
+Race Coordinator 2 unterstützt den gleichzeitigen Anschluss mehrerer Hardware-Systeme.
 
 ### Multi-Interface-Betrieb
 Sie können unterschiedliche Controller auf derselben Strecke kombinieren:
 - Nutzen Sie ein **Trackmate**-Board für hochpräzise optische Rundenzählung und die Bahnstrom-Hauptabschaltung.
-- Schließen Sie gleichzeitig einen **Arduino** mit dem Race Coordinator AI Sketch an, um adressierbare FastLED RGB-Startampeln, Boxenstopp-Füllstandsanzeigen und Gelbflaggen-Blinker anzusteuern.
+- Schließen Sie gleichzeitig einen **Arduino** mit dem Race Coordinator 2 Sketch an, um adressierbare FastLED RGB-Startampeln, Boxenstopp-Füllstandsanzeigen und Gelbflaggen-Blinker anzusteuern.
 - Integrieren Sie ein **Phidget**-Digital-I/O-Modul für Bahnruftasten, Boxensensoren oder Sektorzeiten.
 
 ### Schnittstellen hinzufügen & Schnellnavigation
@@ -128,7 +128,7 @@ Jede Schnittstellenkarte besitzt eine gut sichtbare Statusanzeige:
 
 ### 1. Arduino-Schnittstelle {: #arduino-interface }
 
-Die **Arduino**-Schnittstelle ist die flexibelste und am weitesten verbreitete Lösung in Race Coordinator AI. Mit einem Arduino Uno, Mega oder kompatiblen Mikrocontroller steuern Sie Rundenzählung, Bahnstromrelais, Chaostasten, Sektorzeitmessung, analoge Gas-Telemetrie und adressierbare FastLED RGB-Beleuchtung.
+Die **Arduino**-Schnittstelle ist die flexibelste und am weitesten verbreitete Lösung in Race Coordinator 2. Mit einem Arduino Uno, Mega oder kompatiblen Mikrocontroller steuern Sie Rundenzählung, Bahnstromrelais, Chaostasten, Sektorzeitmessung, analoge Gas-Telemetrie und adressierbare FastLED RGB-Beleuchtung.
 
 #### Board-Typen
 - **Arduino Uno**: Ideal für 2- bis 4-spurige Bahnen. Bietet 14 digitale Pins (Pins 2–13) und 6 analoge Eingänge (A0–A5).
@@ -138,7 +138,7 @@ Die **Arduino**-Schnittstelle ist die flexibelste und am weitesten verbreitete L
 - **Serieller COM-Port**: Wählen Sie den USB-COM-Port Ihres Betriebssystems aus.
 - **Baudrate**: Schnelle serielle Übertragung (Standard `115200` Baud).
 - **Sketch-Kompatibilität**:
-    - **Race Coordinator AI Sketch (`v2.1.0.x`)**: Unterstützt alle modernen Funktionen wie adressierbare FastLED RGB-LEDs, Spannungsteiler und erweiterte Telemetrie.
+    - **Race Coordinator 2 Sketch (`v2.1.0.x`)**: Unterstützt alle modernen Funktionen wie adressierbare FastLED RGB-LEDs, Spannungsteiler und erweiterte Telemetrie.
     - **Klassischer Race Coordinator 1.0 Sketch (`v1.0.0.x`)**: Vollständig abwärtskompatibel für Rundenzählung, Relais und Chaostasten. Bei Verbindung mit einem Legacy-Sketch werden die FastLED-Optionen mit einem Hinweistext deaktiviert.
 
 #### Entprellzeit / Debounce ($\mu\text{s}$)
@@ -217,7 +217,7 @@ Integration industrieller Phidgets USB- und VINT-Module (z. B. PhidgetInterfaceK
 - **Invertierungslogik**: Unabhängige Polaritätseinstellung für Sensoren und Relais.
 
 !!! warning "Phidget22-Treiber erforderlich"
-    Für Phidget-Hardware müssen die offiziellen **Phidget22**-Systemtreiber auf dem Rechner installiert sein. Fehlen diese, zeigt Race Coordinator AI einen Hilfedialog mit Download-Hinweisen an.
+    Für Phidget-Hardware müssen die offiziellen **Phidget22**-Systemtreiber auf dem Rechner installiert sein. Fehlen diese, zeigt Race Coordinator 2 einen Hilfedialog mit Download-Hinweisen an.
 
 ---
 
@@ -242,16 +242,16 @@ Die **DS**-Schnittstelle bietet native Unterstützung für kommerzielle DS-Zeitm
   - **DS-200B**: Kommuniziert mit 57600 Baud über 21-Byte-Telemetriepakete.
   - **DS-300**: Kommuniziert mit 57600 Baud mit Filterung von Paket-Mehrfachsendungen.
   - **DS-300RC**: Kommuniziert mit 57600 Baud mit Paketfilterung.
-- **Hardware-gesteuerte Rennverwaltung**: Im Gegensatz zu softwaregesteuerten Schnittstellen steuern DS-Zeitmessboxen Rennstart, Pause und Lauf-Neustart direkt über ihre physischen Tasten. Wenn eine DS-Schnittstelle aktiv ist, sperrt Race Coordinator AI die manuellen Software-Bedienelemente für Start, Pause und Neustart und folgt exakt den Statusübergängen des DS-Hardwarecontrollers.
+- **Hardware-gesteuerte Rennverwaltung**: Im Gegensatz zu softwaregesteuerten Schnittstellen steuern DS-Zeitmessboxen Rennstart, Pause und Lauf-Neustart direkt über ihre physischen Tasten. Wenn eine DS-Schnittstelle aktiv ist, sperrt Race Coordinator 2 die manuellen Software-Bedienelemente für Start, Pause und Neustart und folgt exakt den Statusübergängen des DS-Hardwarecontrollers.
 - **Live-Spuranzeigen**: Ein 8-Spur-Sensorraster bietet eine Echtzeitüberprüfung der Spuraktivität. Wenn ein Fahrzeug einen Sensor auf einer beliebigen Spur passiert, leuchtet das entsprechende Status-Badge 1 Sekunde lang durchgehend grün, bevor es wieder grau wird.
 - **Automatische Baudraten-Anpassung**: Die Baudrate wird automatisch für das gewählte DS-Modell verwaltet. Der Wechsel zwischen 4800-Baud-Modellen (DS-030, DS-200) und 57600-Baud-Modellen (DS-200B, DS-300, DS-300RC) schließt und öffnet die serielle Verbindung automatisch mit der korrekten Geschwindigkeit.
 
 #### Empfohlene Rennkonfiguration mit DS-Hardware
-Da DS-Zeitmessboxen als autonome Rennleiter mit eigenen physischen Countdown-Timern, Startampeln und Lauf-Ende-Hupen fungieren, ist die empfohlene Konfiguration in Race Coordinator AI:
+Da DS-Zeitmessboxen als autonome Rennleiter mit eigenen physischen Countdown-Timern, Startampeln und Lauf-Ende-Hupen fungieren, ist die empfohlene Konfiguration in Race Coordinator 2:
 
-1. **Unbegrenzte Laufzeit (Infinite Time)**: Konfigurieren Sie im Renn-Editor unter **Zielmethode** den Lauf auf **Zeitgesteuert** mit **Unbegrenzter Zeit** (oder Laufzeit 0). Dadurch wird verhindert, dass die Software-Uhr von Race Coordinator AI den Lauf vorzeitig beendet, sodass das Hardware-Signal der DS-Box (`END_HEAT`) den Lauf verbindlich abschließt.
-2. **Hardware-Lauffortschaltung**: Sobald die DS-Einheit den Lauf beendet und das Laufende meldet, wechselt Race Coordinator AI in den Zustand «Lauf beendet». Durch Drücken der physischen **START**-Taste auf der DS-Konsole wird dann der Wechsel zum nächsten Lauf in der Rotation ausgelöst.
-3. **Hardware-Pausen und Unterbrechungen**: Durch Drücken der physischen **STOP**-Taste auf der DS-Box wird das Rennen in Race Coordinator AI sofort angehalten. Durch Drücken der physischen **RESET**-Taste wird entweder der aktuelle Lauf zurückgesetzt oder eine laufende Startsequenz abgebrochen.
+1. **Unbegrenzte Laufzeit (Infinite Time)**: Konfigurieren Sie im Renn-Editor unter **Zielmethode** den Lauf auf **Zeitgesteuert** mit **Unbegrenzter Zeit** (oder Laufzeit 0). Dadurch wird verhindert, dass die Software-Uhr von Race Coordinator 2 den Lauf vorzeitig beendet, sodass das Hardware-Signal der DS-Box (`END_HEAT`) den Lauf verbindlich abschließt.
+2. **Hardware-Lauffortschaltung**: Sobald die DS-Einheit den Lauf beendet und das Laufende meldet, wechselt Race Coordinator 2 in den Zustand «Lauf beendet». Durch Drücken der physischen **START**-Taste auf der DS-Konsole wird dann der Wechsel zum nächsten Lauf in der Rotation ausgelöst.
+3. **Hardware-Pausen und Unterbrechungen**: Durch Drücken der physischen **STOP**-Taste auf der DS-Box wird das Rennen in Race Coordinator 2 sofort angehalten. Durch Drücken der physischen **RESET**-Taste wird entweder der aktuelle Lauf zurückgesetzt oder eine laufende Startsequenz abgebrochen.
 
 ---
 
@@ -297,7 +297,7 @@ Die obere Symbolleiste des Strecken-Editors bietet wichtige Steuerungsfunktionen
 - **Lösung**: Entprellzeit (Debounce) erhöhen (bei Doppelauslösungen) bzw. verringern (bei verpassten Runden schneller Fahrzeuge) und Lichtschrankenausrichtung prüfen.
 
 ### FastLED RGB-Streifen leuchten nicht
-- **Lösung**: Sicherstellen, dass der offizielle **Race Coordinator AI Sketch (`v2.1.0.x`)** geladen ist, LED-Typ und Farbreihenfolge stimmen und das externe 5V-Netzteil eine gemeinsame Masseverbindung (GND) mit dem Arduino hat.
+- **Lösung**: Sicherstellen, dass der offizielle **Race Coordinator 2 Sketch (`v2.1.0.x`)** geladen ist, LED-Typ und Farbreihenfolge stimmen und das externe 5V-Netzteil eine gemeinsame Masseverbindung (GND) mit dem Arduino hat.
 
 ### Schnittstellen-Verbindungsabbruch zwischen den Heats (USB-Ruhezustand / Selektives Energiesparen)
 - **Symptom**: Ihre Schnittstelle (Arduino, Phidget oder Trackmate) trennt die Verbindung in den Pausen zwischen den Heats oder bei Inaktivität und verbindet sich bei Rennstart wieder mit der Meldung *"Die Verbindung zur Schnittstelle wurde wiederhergestellt."*

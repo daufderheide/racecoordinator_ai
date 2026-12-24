@@ -1,6 +1,6 @@
 # Configuration du Jour de Course
 
-L'écran de **Configuration du Jour de Course** est le centre de lancement de toutes les épreuves dans Race Coordinator AI. Vous y configurez les pilotes, choisissez formats et saisons, vérifiez les rotations et lancez les courses officielles ou de démonstration.
+L'écran de **Configuration du Jour de Course** est le centre de lancement de toutes les épreuves dans Race Coordinator 2. Vous y configurez les pilotes, choisissez formats et saisons, vérifiez les rotations et lancez les courses officielles ou de démonstration.
 
 ## Aperçu {: #overview }
 
@@ -64,6 +64,6 @@ La barre de menu supérieure regroupe tout selon ce que vous voulez faire. L'éc
 
 - **Accueil** : Reprendre une course enregistrée, ouvrir l'Historique des courses ou l'Explorateur ELO, ou quitter l'application.
 - **Préparation de course** : Tout ce qui compose une course : Pilotes, Équipes, Voitures slot, Pistes, Course, Événements et Saisons, ainsi que Configurer la course démo.
-- **Personnalisation** : L'apparence de Race Coordinator : l'Éditeur de mises en page, l'Éditeur de thèmes, Personnaliser l'UI et la bibliothèque d'Assets.
+- **Personnalisation** : L'apparence de Race Coordinator 2 : l'Éditeur de mises en page, l'Éditeur de thèmes, Personnaliser l'UI et la bibliothèque d'Assets.
 - **Paramètres** : Langue, Serveur, Bases de données, mises à jour du logiciel, Exporter les paramètres et Importer les paramètres (une sauvegarde de vos paramètres au format JSON), et les Niveaux de log du client et du serveur.
 - **Aide** : Ouvrir le Centre d'aide ou la boîte de dialogue À propos.

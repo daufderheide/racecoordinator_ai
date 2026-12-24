@@ -1,6 +1,6 @@
 # Gestor de Bases de Datos
 
-El **Gestor de Bases de Datos** permite organizar, respaldar, restaurar y alternar entre bases de datos SQLite independientes en Race Coordinator. Cada base de datos mantiene una colección aislada de pilotos, equipos, pistas, carreras, eventos, temporadas, diseños de interfaz y recursos multimedia.
+El **Gestor de Bases de Datos** permite organizar, respaldar, restaurar y alternar entre bases de datos SQLite independientes en Race Coordinator 2. Cada base de datos mantiene una colección aislada de pilotos, equipos, pistas, carreras, eventos, temporadas, diseños de interfaz y recursos multimedia.
 
 ---
 
@@ -38,7 +38,7 @@ Cuando se selecciona una base de datos de la lista, las tarjetas **Contenido** y
 
 ## Cambio de Bases de Datos {: #switching-databases }
 
-Race Coordinator opera con una base de datos activa a la vez. El estado de la base de datos seleccionada se muestra en la tarjeta **Estado**:
+Race Coordinator 2 opera con una base de datos activa a la vez. El estado de la base de datos seleccionada se muestra en la tarjeta **Estado**:
 
 - <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Activa**: La base de datos actualmente en uso por el sistema para cronometraje en vivo, operaciones de carrera y almacenamiento.
 - <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Usar base de datos**: Se muestra para una base de datos que no está activa en este momento.
@@ -60,7 +60,7 @@ Para crear una nueva base de datos:
 
 1. Haga clic en el botón **Añadir** (<span class="material-icons" style="vertical-align: middle;">add</span>) en la barra de herramientas superior.
 2. Introduzca un nombre único para la nueva base de datos en el diálogo modal.
-3. Haga clic en **Aceptar**. Race Coordinator creará una nueva base de datos SQLite con el esquema estándar y recursos predeterminados.
+3. Haga clic en **Aceptar**. Race Coordinator 2 creará una nueva base de datos SQLite con el esquema estándar y recursos predeterminados.
 
 ---
 
@@ -106,7 +106,7 @@ Para crear un archivo de respaldo portátil de una base de datos:
 
 1. Seleccione la base de datos que desea exportar.
 2. Haga clic en el botón **Exportar** (<span class="material-icons" style="vertical-align: middle;">file_download</span>) en la barra de herramientas.
-3. Race Coordinator generará un archivo `.zip` con marca de tiempo que contiene el archivo de base de datos SQLite y todos los recursos binarios almacenados.
+3. Race Coordinator 2 generará un archivo `.zip` con marca de tiempo que contiene el archivo de base de datos SQLite y todos los recursos binarios almacenados.
 
 ### Importación (Restauración)
 
@@ -115,4 +115,4 @@ Para importar un archivo de base de datos exportado previamente:
 1. Haga clic en el botón **Importar** (<span class="material-icons" style="vertical-align: middle;">file_upload</span>) en la barra de herramientas.
 2. Seleccione un archivo `.zip` de su equipo.
 3. Introduzca un nombre único para la base de datos importada.
-4. Race Coordinator extraerá y registrará la base de datos en su instalación local.
+4. Race Coordinator 2 extraerá y registrará la base de datos en su instalación local.

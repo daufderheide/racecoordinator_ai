@@ -1,6 +1,6 @@
 # Editor de Diseños
 
-El **Editor de Diseños** proporciona una interfaz de lienzo dedicada a pantalla completa para personalizar, organizar y diseñar diseños visuales de pantalla para Race Coordinator AI. Comparte la misma barra de herramientas unificada, selección de objetos, protección de solo lectura y ciclo de vida del modo de edición utilizados en los editores de Pilotos, Pistas y Carreras.
+El **Editor de Diseños** proporciona una interfaz de lienzo dedicada a pantalla completa para personalizar, organizar y diseñar diseños visuales de pantalla para Race Coordinator 2. Comparte la misma barra de herramientas unificada, selección de objetos, protección de solo lectura y ciclo de vida del modo de edición utilizados en los editores de Pilotos, Pistas y Carreras.
 
 ---
 
@@ -33,7 +33,7 @@ La barra de herramientas superior proporciona acciones de gestión estandarizada
 - **Biblioteca de Widgets (<span class="material-icons">widgets</span>)**: Alterna la visibilidad de la caja de herramientas flotante de widgets.
 - **Configuración de Widgets (<span class="material-icons">tune</span>)**: Alterna la visibilidad del panel lateral de Configuración de Widgets.
 - **Vista Previa de Cuenta Regresiva (<span class="material-icons">visibility</span>)**: Alterna una vista previa en vivo de las luces de salida en el lienzo sin iniciar una carrera real.
-- **Añadir Diseño (<span class="material-icons">add</span>)**: Abre un cuadro de diálogo de selección de plantilla que le permite crear un nuevo diseño a partir de cualquier diseño predeterminado de Race Coordinator AI (*RC AI*, *Práctica*, *Combustible*, *Puesto de Piloto*) o comenzar desde un diseño completamente vacío.
+- **Añadir Diseño (<span class="material-icons">add</span>)**: Abre un cuadro de diálogo de selección de plantilla que le permite crear un nuevo diseño a partir de cualquier diseño predeterminado de Race Coordinator 2 (*RC2*, *Práctica*, *Combustible*, *Puesto de Piloto*) o comenzar desde un diseño completamente vacío.
 - **Copiar Diseño (<span class="material-icons">content_copy</span>)**: Duplica el diseño seleccionado actualmente con un nombre único (por ejemplo, *Nombre del Diseño (Copia)*).
 - **Eliminar Diseño (<span class="material-icons">delete</span>)**: Elimina el diseño personalizado actual tras confirmación. Los diseños predeterminados del sistema están protegidos y no se pueden eliminar.
 - **Visita Guiada (<span class="material-icons">help_outline</span>)**: Inicia una visita interactiva guiada que resalta el selector de diseños, las acciones del encabezado, el lienzo de día de carrera, la biblioteca de widgets y el inspector de widgets.
@@ -91,7 +91,7 @@ El lienzo actúa como una vista previa auténtica y en vivo de su diseño, exact
 
 ### Widgets Disponibles y Opciones de Configuración
 
-Race Coordinator AI incluye una completa gama de widgets integrados:
+Race Coordinator 2 incluye una completa gama de widgets integrados:
 
 1. **Tabla de Clasificación / Cuadrícula (Leaderboard / Grid)**:
    - **Propósito**: Muestra una tabla de clasificación en vivo con pilotos, posiciones, vueltas, telemetría y diferencias.

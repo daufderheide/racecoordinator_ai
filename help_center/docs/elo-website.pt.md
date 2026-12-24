@@ -37,7 +37,7 @@ Cada PC dá aos seus pilotos um **ID do Club Sync** próprio, por isso a mesma p
 
 ## Tirar um clube do site {: #remove }
 
-O hub oficial é gerido pela equipa do Race Coordinator AI. Para tirar o seu clube do site, desligue **Ativar Cloud Hub** e peça na [página do Race Coordinator AI no GitHub](https://github.com/daufderheide/racecoordinator_ai/issues).
+O hub oficial é gerido pela equipa do Race Coordinator 2. Para tirar o seu clube do site, desligue **Ativar Cloud Hub** e peça na [página do Race Coordinator 2 no GitHub](https://github.com/daufderheide/racecoordinator_ai/issues).
 
 ## O seu próprio hub {: #own-hub }
 

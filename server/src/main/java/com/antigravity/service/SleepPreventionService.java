@@ -94,7 +94,7 @@ public class SleepPreventionService {
       return new String[] {
         "systemd-inhibit",
         "--what=idle:sleep",
-        "--who=Race Coordinator AI",
+        "--who=Race Coordinator 2",
         "--why=Active race in progress",
         "sleep",
         "infinity"

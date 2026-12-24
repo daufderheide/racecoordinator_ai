@@ -1,6 +1,6 @@
 # Racedag Instellen
 
-Het scherm **Racedag Instellen** is het startpunt voor alle race-evenementen in Race Coordinator AI. Hier configureert u deelnemers, kiest u raceformaten en seizoenen, controleert u heat-rotaties en start u officiële of demonstratieraces.
+Het scherm **Racedag Instellen** is het startpunt voor alle race-evenementen in Race Coordinator 2. Hier configureert u deelnemers, kiest u raceformaten en seizoenen, controleert u heat-rotaties en start u officiële of demonstratieraces.
 
 ## Overzicht {: #overview }
 
@@ -64,6 +64,6 @@ De bovenste menubalk groepeert alles naar wat u wilt doen. Het racescherm gebrui
 
 - **Start**: Een opgeslagen race hervatten, de Racehistorie of de ELO-verkenner openen, of de applicatie afsluiten.
 - **Race voorbereiden**: Alles wat in een race gaat: Coureurs, Teams, Slotcars, Banen, Race, Evenementen en Seizoenen, plus Demorace instellen.
-- **Aanpassen**: Hoe Race Coordinator eruitziet: de Lay-outeditor, de Thema-editor, UI Aanpassen en de Assets-bibliotheek.
+- **Aanpassen**: Hoe Race Coordinator 2 eruitziet: de Lay-outeditor, de Thema-editor, UI Aanpassen en de Assets-bibliotheek.
 - **Instellingen**: Taal, Server, Databases, software-updates, Instellingen exporteren en Instellingen importeren (een back-up van uw instellingen als JSON), en de Logniveaus van client en server.
 - **Help**: Het Helpcentrum of het venster Over openen.

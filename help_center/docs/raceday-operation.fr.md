@@ -5,7 +5,7 @@
 Le jour de course, les opérations en piste passent par des états automatisés gérés par la direction de course via les raccourcis clavier, la barre d'outils ou des boutons d'arrêt d'urgence :
 
 ### Démarrage des Manches
-- **Grille de Départ et Compte à Rebours** : Au lancement d'une manche, Race Coordinator AI déclenche un compte à rebours automatique (configuré via les options de départ automatique du configurateur de course). Des tonalités sonores et feux visuels préparent les pilotes.
+- **Grille de Départ et Compte à Rebours** : Au lancement d'une manche, Race Coordinator 2 déclenche un compte à rebours automatique (configuré via les options de départ automatique du configurateur de course). Des tonalités sonores et feux visuels préparent les pilotes.
 - **Drapeau Vert** : Lorsque le compte à rebours atteint zéro, l'alimentation électrique s'enclenche et la manche entre dans l'état `Racing`.
 - **Temps de Réaction** : Si « Partir derrière le capteur » est activé, le premier passage de chaque voiture enregistre son temps de réaction au départ plutôt qu'un tour complet.
 
@@ -60,7 +60,7 @@ Lors du clic sur une cellule de tours interactive :
 
 ## Opérations Crash and Learn {: #crash-and-learn-operations }
 
-Lorsqu'une course est disputée avec **Crash and Learn (CNL)** activé, Race Coordinator AI suit en temps réel les sorties de piste (crashs), applique les limites d'accidents, affecte les pénalités et gère les disqualifications.
+Lorsqu'une course est disputée avec **Crash and Learn (CNL)** activé, Race Coordinator 2 suit en temps réel les sorties de piste (crashs), applique les limites d'accidents, affecte les pénalités et gère les disqualifications.
 
 ### Détection des Sorties de Piste & Boutons d'Appel
 - **Détection Automatique des Crashs** : Si configurée, lorsque le temps au tour dépasse le seuil de **Temps Automatique de Crash**, le système détecte un incident et comptabilise un crash pour ce pilote.

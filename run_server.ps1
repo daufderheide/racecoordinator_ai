@@ -66,11 +66,11 @@ function Get-PortConflictReport($Port, $ServiceName) {
             $lowerCmd = $cmdLine.ToLower()
             if ($lowerCmd -match "racecoordinator|com\.antigravity\.app|com\.antigravity\.") {
                 if ($lowerCmd -match "app|server") {
-                    $appDesc = "Race Coordinator AI Server (another instance is already running)"
+                    $appDesc = "Race Coordinator 2 Server (another instance is already running)"
                 } elseif ($lowerCmd -match "ng|client") {
-                    $appDesc = "Race Coordinator AI Client (Angular dev server)"
+                    $appDesc = "Race Coordinator 2 Client (Angular dev server)"
                 } else {
-                    $appDesc = "Race Coordinator AI (another instance is already running)"
+                    $appDesc = "Race Coordinator 2 (another instance is already running)"
                 }
             } elseif ($lowerCmd -match "ng(\.cmd|\.ps1|\.js)?[ ]+serve|@angular/cli") {
                 $appDesc = "Angular Dev Server"
@@ -109,8 +109,8 @@ function Get-PortConflictReport($Port, $ServiceName) {
         $lines += ""
         $lines += "Troubleshooting Steps:"
         $lines += "1. Close or terminate the conflicting application (PID: $owningPid)."
-        if ($appDesc -and $appDesc -match "Race Coordinator AI") {
-            $lines += "   Another instance of Race Coordinator AI appears to already be running."
+        if ($appDesc -and $appDesc -match "Race Coordinator 2") {
+            $lines += "   Another instance of Race Coordinator 2 appears to already be running."
         }
         if ($ServiceName -eq "Web Server") {
             $lines += "2. Or launch with '--port <port>' (or set SERVER_PORT / PORT environment variable)."
@@ -192,13 +192,13 @@ function Show-PortErrorDialog($Title, $Message) {
 
 if (-not $Headless -and (Test-PortInUse $ClientPort)) {
     $report = Get-PortConflictReport $ClientPort "Angular Client"
-    Show-PortErrorDialog "Race Coordinator AI - Client Port Conflict" $report
+    Show-PortErrorDialog "Race Coordinator 2 - Client Port Conflict" $report
     exit 1
 }
 
 if (Test-PortInUse $ServerPort) {
     $report = Get-PortConflictReport $ServerPort "Web Server"
-    Show-PortErrorDialog "Race Coordinator AI - Web Server Port Conflict" $report
+    Show-PortErrorDialog "Race Coordinator 2 - Web Server Port Conflict" $report
     exit 1
 }
 

@@ -1,12 +1,12 @@
 # System Overview
 
-Race Coordinator AI has higher system requirements than most other lap counting software packages. Make sure your PC meets all the requirements listed below.
+Race Coordinator 2 has higher system requirements than most other lap counting software packages. Make sure your PC meets all the requirements listed below.
 
 ## System Architecture
 
-Race Coordinator AI consists of a central software application running on a PC, Mac, or Linux system that interfaces with various hardware components. The system architecture includes the following:
+Race Coordinator 2 consists of a central software application running on a PC, Mac, or Linux system that interfaces with various hardware components. The system architecture includes the following:
 
-- Race Coordinator AI software (Java server and angular web client)
+- Race Coordinator 2 software (Java server and angular web client)
 - Windows PC, Mac, or Linux system
 - Track sensors
 - Slot Car controllers (analog or digital)
@@ -16,11 +16,11 @@ Race Coordinator AI consists of a central software application running on a PC, 
 
 ## Hardware Requirements
 
-- Track compatible with Race Coordinator AI software
+- Track compatible with Race Coordinator 2 software
 - Analog slot cars or Digital slot cars fitted with the appropriate sensors
-- Analog or Digital controllers compatible with RC AI
+- Analog or Digital controllers compatible with RC2
 - Sensors: Lap counting, optional position, optional pit in/out
-- Although sound capability in the PC is not required for RC AI operation, it does enrich the race experience.
+- Although sound capability in the PC is not required for RC2 operation, it does enrich the race experience.
 
 ## Software Requirements
 
@@ -34,7 +34,7 @@ Race Coordinator AI consists of a central software application running on a PC, 
 - Java 17
 
 ### Mobile Devices and Tablets
-- Web browser capable of displaying the RC AI web pages (virtually any modern mobile device will work).
+- Web browser capable of displaying the RC2 web pages (virtually any modern mobile device will work).
 
 ### Raspberry Pi
 - Java 17
@@ -45,7 +45,7 @@ Race Coordinator AI consists of a central software application running on a PC, 
 !!! Raspberry Pi and Arduino Uno Q are currently not supported, but it can be and is planned to be in the future.  They are under slow but active development.
 
 !!! NOTE:
-    Mobile devices currently do not support running the RC AI server/database. They can, however, be used to display the RC AI web pages and allow remote control of the race.
+    Mobile devices currently do not support running the RC2 server/database. They can, however, be used to display the RC2 web pages and allow remote control of the race.
     
 !!! NOTE:
-    Support for Windows 8 and older is contingent on Java 8 being able to support RC AI. If a feature of Java 17 is needed, support for Windows 8 and older will be immediately dropped.
+    Support for Windows 8 and older is contingent on Java 8 being able to support RC2. If a feature of Java 17 is needed, support for Windows 8 and older will be immediately dropped.

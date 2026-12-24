@@ -4,7 +4,7 @@
 
 ### USB-Schnittstellen-Ruhezustand & Verbindungsabbrüche zwischen den Heats (Selektives Energiesparen) {: #usb-sleep-prevention }
 - **Symptom**: In den Pausen zwischen den Heats, beim Umsetzen der Spuren oder nach längerem Stillstand bricht die Verbindung zur Schnittstelle (Phidget, Arduino, Trackmate oder USB-Seriell-Adapter) ab. Sobald das nächste Rennen startet oder Autos die Sensoren auslösen, verbindet sich die Schnittstelle wieder und es erscheint der Hinweis: *"Schnittstelle verbunden: Die Verbindung zur Schnittstelle wurde wiederhergestellt."*
-- **Ursache**: Moderne Betriebssysteme (Windows, macOS und Linux) verfügen über aggressive Energiesparmechanismen für USB-Controller und Human Interface Devices (HID). Obwohl Race Coordinator AI den Ruhezustand des Gesamtsystems verhindert, schaltet das Betriebssystem ungenutzte USB-Ports, USB-Root-Hubs und HID-Geräte bei Inaktivität selbstständig ab (USB Selective Suspend), wenn kurzzeitig keine Sensordaten übertragen werden.
+- **Ursache**: Moderne Betriebssysteme (Windows, macOS und Linux) verfügen über aggressive Energiesparmechanismen für USB-Controller und Human Interface Devices (HID). Obwohl Race Coordinator 2 den Ruhezustand des Gesamtsystems verhindert, schaltet das Betriebssystem ungenutzte USB-Ports, USB-Root-Hubs und HID-Geräte bei Inaktivität selbstständig ab (USB Selective Suspend), wenn kurzzeitig keine Sensordaten übertragen werden.
 - **Warum dies softwareseitig nicht automatisch abgeschaltet werden kann**: Das Hardware-Energiemanagement wird direkt vom Betriebssystem-Kernel gesteuert. Unter Windows erfordert das Ändern der Geräteeinstellungen Administratorrechte (UAC) und Eingriffe in geschützte Registrierungsschlüssel (`HKLM`). Anwendungen dürfen und können dies nicht ohne Weiteres eigenständig ändern, um Konflikte mit anderen Geräten (wie Tastaturen, Mäusen oder Bluetooth-Adaptern) zu vermeiden.
 - **Lösung nach Betriebssystem**:
 
@@ -65,13 +65,13 @@ Standardmäßig schaltet der Linux-Kernel inaktive USB-Geräte nach 2 Sekunden a
 - **Symptom**: Während eines Rennens oder Trainings erscheint ein Warnbanner auf dem Renntag-Bildschirm: *"Mikrocontroller-Reset erkannt: Der Schnittstellen-Mikrocontroller wurde während des Betriebs unerwartet zurückgesetzt."* Ein Klick auf **Details** öffnet einen Dialog mit Schnittstellenname, Reset-Anzahl und dem Zeitstempel des letzten Resets. Treten in einer Sitzung mehrere Resets auf, weist ein Hinweistext auf häufige Resets hin.
 - **Was gemeldet wird**: Die Zeitnahme-Schnittstelle (z. B. Arduino Uno, Nano, Mega oder ein kompatibler USB-Mikrocontroller) hat einen unerwarteten Hardware-Reset oder Brownout erlitten. Dies bedeutet, dass der Prozessor des Mikrocontrollers einen vorübergehenden Spannungseinbruch oder eine elektrische Störspitze erfahren hat, wodurch die interne Hardware-Reset-Leitung oder die Brown-Out-Detection (BOD)-Schaltung ausgelöst wurde.
 
-#### Was in Race Coordinator AI (RMS) geschieht
+#### Was in Race Coordinator 2 (RMS) geschieht
 Wenn ein Mikrocontroller während des Rennbetriebs unerwartet zurückgesetzt wird:
-1. **Bootloader & Handshake**: Der Mikrocontroller startet neu und sendet einen Identifikations-Handshake sowie Status-Pings an Race Coordinator AI.
-2. **Automatische Zustandswiederherstellung**: Race Coordinator AI erkennt, dass das Board bereits verbunden und aktiv war. Anstatt das Rennen abzubrechen, konfiguriert das RMS den Mikrocontroller umgehend neu: Eingangs-Pins werden zugewiesen, Polaritäten (Active-High/Active-Low) gesetzt, Entprellzeiten angewendet und Relaiszustände entsprechend dem aktuellen Heat-Status (z. B. Bahnstrom AN) wiederhergestellt.
-3. **Schutzschild-Zeitfenster (250 ms)**: Beim Starten eines Arduinos können digitale Eingänge kurzzeitig schweben oder Standardzustände melden, bevor sie sich stabilisieren. Race Coordinator AI aktiviert unmittelbar nach einem unerwarteten Reset ein 250-ms-Schutzfenster. Während dieses Fensters werden statische Pin-Meldungen gefiltert, um Fehlrundenzählungen, Phantom-Rundenzeiten oder versehentliche Rennunterbrechungen durch Start-Störsignale zu verhindern.
+1. **Bootloader & Handshake**: Der Mikrocontroller startet neu und sendet einen Identifikations-Handshake sowie Status-Pings an Race Coordinator 2.
+2. **Automatische Zustandswiederherstellung**: Race Coordinator 2 erkennt, dass das Board bereits verbunden und aktiv war. Anstatt das Rennen abzubrechen, konfiguriert das RMS den Mikrocontroller umgehend neu: Eingangs-Pins werden zugewiesen, Polaritäten (Active-High/Active-Low) gesetzt, Entprellzeiten angewendet und Relaiszustände entsprechend dem aktuellen Heat-Status (z. B. Bahnstrom AN) wiederhergestellt.
+3. **Schutzschild-Zeitfenster (250 ms)**: Beim Starten eines Arduinos können digitale Eingänge kurzzeitig schweben oder Standardzustände melden, bevor sie sich stabilisieren. Race Coordinator 2 aktiviert unmittelbar nach einem unerwarteten Reset ein 250-ms-Schutzfenster. Während dieses Fensters werden statische Pin-Meldungen gefiltert, um Fehlrundenzählungen, Phantom-Rundenzeiten oder versehentliche Rennunterbrechungen durch Start-Störsignale zu verhindern.
 4. **Auswirkungen auf das Rennen — Mögliche verpasste Runden**:
-    - Obwohl Race Coordinator AI die Verbindung automatisch wiederherstellt und den Bahnstrom ohne Abbruch des Heats reaktiviert, ist der Mikrocontroller während des Hardware-Neustarts, Bootloader-Ablaufs und Handshakes (in der Regel 200–500 Millisekunden) **vollständig blind für Sensoreingaben**.
+    - Obwohl Race Coordinator 2 die Verbindung automatisch wiederherstellt und den Bahnstrom ohne Abbruch des Heats reaktiviert, ist der Mikrocontroller während des Hardware-Neustarts, Bootloader-Ablaufs und Handshakes (in der Regel 200–500 Millisekunden) **vollständig blind für Sensoreingaben**.
     - **Jedes Slotcar, das während dieses Reset-Fensters eine Lichtschranke, Dead-Strip oder einen Reedschalter überquert, wird NICHT registriert, was zu verpassten Runden führt.**
     - Treten Resets wiederholt auf, werden Rundenzählung und Rennergebnisse verfälscht, und die Fahrer können kurze Stromunterbrechungen bemerken.
 
@@ -121,8 +121,8 @@ Wenn ein Mikrocontroller während des Rennbetriebs unerwartet zurückgesetzt wir
 
 
 ### Browserkompatibilität & Leerer Bildschirm auf älteren Geräten (Android < 9, ältere Windows-Systeme & Tablets) {: #browser-compatibility }
-- **Symptom**: Beim Öffnen von Race Coordinator AI auf einem älteren Tablet (z. B. Android 4.4 KitKat bis Android 8 Oreo), älteren PC oder veralteten Browser bleibt der Bildschirm komplett leer oder zeigt die Warnung „Browser nicht unterstützt“.
-- **Ursache**: Race Coordinator AI basiert auf modernem Angular und ECMAScript (ES2020+) unter Verwendung von CSS Grid, CSS Custom Properties (`var(--...)`), ES-Modulen und modernen JavaScript-APIs (einschließlich `BigInt`, `globalThis`, `queueMicrotask`, Optional Chaining `?.`, Nullish Coalescing `??` und privaten Klassenfeldern `#x`).
+- **Symptom**: Beim Öffnen von Race Coordinator 2 auf einem älteren Tablet (z. B. Android 4.4 KitKat bis Android 8 Oreo), älteren PC oder veralteten Browser bleibt der Bildschirm komplett leer oder zeigt die Warnung „Browser nicht unterstützt“.
+- **Ursache**: Race Coordinator 2 basiert auf modernem Angular und ECMAScript (ES2020+) unter Verwendung von CSS Grid, CSS Custom Properties (`var(--...)`), ES-Modulen und modernen JavaScript-APIs (einschließlich `BigInt`, `globalThis`, `queueMicrotask`, Optional Chaining `?.`, Nullish Coalescing `??` und privaten Klassenfeldern `#x`).
 - **Betriebssystem- & Browser-Unterstützung**:
 
 | Plattform | Unterstützte Versionen & Mindestbrowser | Status | Hinweise |
@@ -143,14 +143,14 @@ Wenn ein Mikrocontroller während des Rennbetriebs unerwartet zurückgesetzt wir
 
 ## Probleme mit automatischen Updates {: #update-failures }
 
-Wenn die Suche nach Updates oder die Installation über GitHub fehlschlägt, zeigt Race Coordinator AI ein Fehlerbanner mit dem konkreten Grund an. Sie können die neueste Version jederzeit manuell über die [GitHub-Releases-Seite](https://github.com/daufderheide/racecoordinator_ai/releases) herunterladen.
+Wenn die Suche nach Updates oder die Installation über GitHub fehlschlägt, zeigt Race Coordinator 2 ein Fehlerbanner mit dem konkreten Grund an. Sie können die neueste Version jederzeit manuell über die [GitHub-Releases-Seite](https://github.com/daufderheide/racecoordinator_ai/releases) herunterladen.
 
 ### DNS-Auflösungsfehler (`Could not resolve host`) {: #update-dns-resolution }
 - **Symptom**: Die Update-Prüfung oder Installation schlägt mit *"Could not resolve host: api.github.com"* (oder `github.com`) fehl, und das Serverprotokoll enthält `Failed to check for updates from GitHub: api.github.com`.
 - **Ursache**: Der Race-Coordinator-AI-Serverprozess (`javaw.exe` / `java`) kann den GitHub-Hostnamen nicht per DNS auflösen. Dies tritt auf, wenn der Rechner offline ist, in einem isolierten Bahn-Netzwerk ohne Internet läuft, eine fehlerhafte DNS-/VPN-/Proxy-Konfiguration verwendet oder Windows Firewall bzw. eine Antivirensoftware ausgehende DNS- oder HTTPS-Verbindungen speziell für Java blockiert (obwohl Browser oder PowerShell funktionieren).
 - **Lösung**:
   1. **System-DNS & Verbindung prüfen**: Führen Sie unter Windows `Resolve-DnsName api.github.com` und `Test-NetConnection api.github.com -Port 443` in PowerShell aus. Schlagen diese fehl, prüfen Sie Internetverbindung, Gateway oder DNS-Einstellungen (z. B. `1.1.1.1` oder `8.8.8.8`).
-  2. **Java in der Windows-Firewall / Antivirensoftware zulassen**: Wenn Browser oder PowerShell GitHub erreichen, Race Coordinator AI jedoch nicht, stellen Sie sicher, dass `javaw.exe` (typischerweise `C:\Program Files\Race Coordinator AI\jre\bin\javaw.exe`) unter **Windows-Sicherheit → Firewall & Netzwerkschutz** ausgehend zugelassen ist.
+  2. **Java in der Windows-Firewall / Antivirensoftware zulassen**: Wenn Browser oder PowerShell GitHub erreichen, Race Coordinator 2 jedoch nicht, stellen Sie sicher, dass `javaw.exe` (typischerweise `C:\Program Files\Race Coordinator 2\jre\bin\javaw.exe`) unter **Windows-Sicherheit → Firewall & Netzwerkschutz** ausgehend zugelassen ist.
   3. **Proxy-Einstellungen prüfen**: Prüfen Sie `netsh winhttp show proxy` sowie Umgebungsvariablen wie `HTTP_PROXY`, `HTTPS_PROXY`, `_JAVA_OPTIONS` oder `JAVA_TOOL_OPTIONS`.
   4. **Manuelles Update**: Laden Sie den neuesten Installer direkt über [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) herunter.
 

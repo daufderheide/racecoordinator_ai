@@ -1,6 +1,6 @@
 # Calcoli dei Distacchi e Widget Distacco (Gaps)
 
-Race Coordinator AI include un motore server per il calcolo automatizzato dei distacchi (`GapCalculator`), che determina in tempo reale i distacchi cronometrici e gli intervalli in giri tra i concorrenti. Tutti i calcoli vengono eseguiti continuamente sul server e sincronizzati con i display del client, i widget personalizzati, gli avvisi vocali e le esportazioni in fogli di calcolo.
+Race Coordinator 2 include un motore server per il calcolo automatizzato dei distacchi (`GapCalculator`), che determina in tempo reale i distacchi cronometrici e gli intervalli in giri tra i concorrenti. Tutti i calcoli vengono eseguiti continuamente sul server e sincronizzati con i display del client, i widget personalizzati, gli avvisi vocali e le esportazioni in fogli di calcolo.
 
 ---
 
@@ -13,7 +13,7 @@ A ogni aggiornamento della classifica, il motore ordina i concorrenti in base al
 
 ### Ambiti dei Dati: Distacchi Manche vs Distacchi Generali
 
-Race Coordinator AI supporta la valutazione dei distacchi su due ambiti:
+Race Coordinator 2 supporta la valutazione dei distacchi su due ambiti:
 
 | Ambito | Chiave Colonna | Descrizione | Caso d'Uso |
 | :--- | :--- | :--- | :--- |
@@ -27,7 +27,7 @@ Race Coordinator AI supporta la valutazione dei distacchi su due ambiti:
 
 ## I 2 Widget Distacco Configurabili
 
-Race Coordinator AI fornisce **2 widget distacco configurabili** (disponibili come colonne di griglia, schede corsia autonome e riquadri interni personalizzati):
+Race Coordinator 2 fornisce **2 widget distacco configurabili** (disponibili come colonne di griglia, schede corsia autonome e riquadri interni personalizzati):
 
 ```
                           ┌──────────────────────────────────────────────┐

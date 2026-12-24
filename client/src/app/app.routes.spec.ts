@@ -18,9 +18,9 @@ describe("app.routes and racedayTitleResolver", () => {
 
     mockTranslationService = {
       translate: jasmine.createSpy("translate").and.callFake((key: string) => {
-        if (key === "UE_LABEL_DEFAULT_RACEDAY_UI") return "RC AI";
-        if (key === "UE_LABEL_DEFAULT_PRACTICE_UI") return "RC AI (Practice)";
-        if (key === "UE_LABEL_DEFAULT_FUEL_UI") return "RC AI (Fuel)";
+        if (key === "UE_LABEL_DEFAULT_RACEDAY_UI") return "RC2";
+        if (key === "UE_LABEL_DEFAULT_PRACTICE_UI") return "RC2 (Practice)";
+        if (key === "UE_LABEL_DEFAULT_FUEL_UI") return "RC2 (Fuel)";
         return key;
       }),
     };

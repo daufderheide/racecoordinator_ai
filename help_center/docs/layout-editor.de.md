@@ -1,6 +1,6 @@
 # Layout-Editor
 
-Der **Layout-Editor** bietet eine dedizierte Vollbild-Oberfläche zum Anpassen, Organisieren und Entwerfen visueller Bildschirmlayouts für Race Coordinator AI. Er teilt dieselbe vereinheitlichte Symbolleiste, Objektauswahl, Schreibschutz-Logik und den Bearbeitungsmodus-Lebenszyklus wie die Fahrer-, Strecken- und Renn-Editoren.
+Der **Layout-Editor** bietet eine dedizierte Vollbild-Oberfläche zum Anpassen, Organisieren und Entwerfen visueller Bildschirmlayouts für Race Coordinator 2. Er teilt dieselbe vereinheitlichte Symbolleiste, Objektauswahl, Schreibschutz-Logik und den Bearbeitungsmodus-Lebenszyklus wie die Fahrer-, Strecken- und Renn-Editoren.
 
 ---
 
@@ -33,7 +33,7 @@ Die obere Symbolleiste bietet standardisierte Verwaltungsaktionen:
 - **Widget-Bibliothek (<span class="material-icons">widgets</span>)**: Schaltet die Sichtbarkeit des frei schwebenden Widget-Bibliotheks-Werkzeugkastens um.
 - **Widget-Konfiguration (<span class="material-icons">tune</span>)**: Schaltet die Sichtbarkeit des Widget-Konfigurationspanels um.
 - **Startampel-Vorschau (<span class="material-icons">visibility</span>)**: Schaltet eine Live-Vorschau der Startampel-Sequenz auf dem Canvas um, ohne ein echtes Rennen zu starten.
-- **Layout hinzufügen (<span class="material-icons">add</span>)**: Öffnet einen Vorlagenauswahldialog, mit dem Sie ein neues Layout aus einem beliebigen Standard-Race-Coordinator-AI-Layout (*RC AI*, *Training*, *Kraftstoff*, *Fahrerstand*) oder mit einem vollständig leeren Layout erstellen können.
+- **Layout hinzufügen (<span class="material-icons">add</span>)**: Öffnet einen Vorlagenauswahldialog, mit dem Sie ein neues Layout aus einem beliebigen Standard-Race-Coordinator-AI-Layout (*RC2*, *Training*, *Kraftstoff*, *Fahrerstand*) oder mit einem vollständig leeren Layout erstellen können.
 - **Layout kopieren (<span class="material-icons">content_copy</span>)**: Dupliziert das aktuell ausgewählte Layout unter einem eindeutigen Namen (z. B. *Layout-Name (Kopie)*).
 - **Layout löschen (<span class="material-icons">delete</span>)**: Löscht das aktuelle benutzerdefinierte Layout nach Bestätigung. Standard-Systemlayouts sind geschützt und können nicht gelöscht werden.
 - **Geführte Tour (<span class="material-icons">help_outline</span>)**: Startet eine interaktive geführte Tour zur Erklärung der Layoutauswahl, Symbolleiste, Arbeitsfläche, Widget-Bibliothek und des Widget-Inspectors.
@@ -91,7 +91,7 @@ Die Arbeitsfläche dient als authentische Live-Vorschau Ihres Layouts, genau so,
 
 ### Verfügbare Widgets & Konfigurationsoptionen
 
-Race Coordinator AI enthält eine umfangreiche Sammlung integrierter Widgets:
+Race Coordinator 2 enthält eine umfangreiche Sammlung integrierter Widgets:
 
 1. **Bestenliste / Tabelle (Leaderboard / Grid)**:
    - **Zweck**: Zeigt eine tabellarische Live-Bestenliste der Fahrer, Positionen, Rundenanzahlen, Telemetriewerte und Abstände an.

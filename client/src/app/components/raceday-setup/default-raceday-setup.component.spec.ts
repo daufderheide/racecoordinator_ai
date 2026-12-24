@@ -1248,15 +1248,15 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(component.isHelpDropdownOpen).toBeFalse();
   });
 
-  describe("RC AI Branding", () => {
-    it("should render RaceCoordinator AI branding on the setup menu bar", () => {
+  describe("RC2 Branding", () => {
+    it("should render Race Coordinator 2 branding on the setup menu bar", () => {
       fixture.detectChanges();
       const brandingEl = fixture.nativeElement.querySelector(
         '[data-testid="raceday-setup-branding"]',
       );
       expect(brandingEl).toBeTruthy();
       expect(brandingEl.textContent.trim()).toMatch(
-        /RaceCoordinator AI|GEN_APP_BRANDING/,
+        /Race Coordinator 2|GEN_APP_BRANDING/,
       );
       expect(brandingEl.classList.contains("rc-ai-branding")).toBeTrue();
     });
@@ -2139,9 +2139,9 @@ describe("DefaultRacedaySetupComponent", () => {
 
     it("should correctly return layout display name in getLayoutDisplay", () => {
       component.customUIs = [
-        { entity_id: DEFAULT_CUSTOM_UI_ID, name: "RC AI" } as any,
-        { entity_id: PRACTICE_CUSTOM_UI_ID, name: "RC AI (Practice)" } as any,
-        { entity_id: FUEL_CUSTOM_UI_ID, name: "RC AI (Fuel)" } as any,
+        { entity_id: DEFAULT_CUSTOM_UI_ID, name: "RC2" } as any,
+        { entity_id: PRACTICE_CUSTOM_UI_ID, name: "RC2 (Practice)" } as any,
+        { entity_id: FUEL_CUSTOM_UI_ID, name: "RC2 (Fuel)" } as any,
         { entity_id: "custom_layout", name: "Custom Layout" } as any,
       ];
 

@@ -1,6 +1,6 @@
 # Acciones de la Barra de Herramientas
 
-La **Barra de Herramientas del Editor** proporciona controles estandarizados y unificados en todas las pantallas de edición de Race Coordinator AI, incluidos los editores de Pilotos, Equipos, Pistas, Carreras, Diseños, Temas y Bases de Datos.
+La **Barra de Herramientas del Editor** proporciona controles estandarizados y unificados en todas las pantallas de edición de Race Coordinator 2, incluidos los editores de Pilotos, Equipos, Pistas, Carreras, Diseños, Temas y Bases de Datos.
 
 ## Resumen {: #overview }
 

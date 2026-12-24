@@ -3990,7 +3990,7 @@ describe("RaceEditorComponent", () => {
       expect(
         component.getLayoutDisplayNameKey({
           entity_id: DEFAULT_CUSTOM_UI_ID,
-          name: "RC AI",
+          name: "RC2",
         } as any),
       ).toBe("UE_LABEL_DEFAULT_RACEDAY_UI");
 
@@ -4037,9 +4037,9 @@ describe("RaceEditorComponent", () => {
     it("should alphabetize layouts on loadLayouts and preserve default layout selection", fakeAsync(() => {
       mockTranslationService.translate.and.callFake((key: string) => {
         const dict: Record<string, string> = {
-          UE_LABEL_DEFAULT_RACEDAY_UI: "RC AI",
-          UE_LABEL_DEFAULT_FUEL_UI: "RC AI (Fuel)",
-          UE_LABEL_DEFAULT_PRACTICE_UI: "RC AI (Practice)",
+          UE_LABEL_DEFAULT_RACEDAY_UI: "RC2",
+          UE_LABEL_DEFAULT_FUEL_UI: "RC2 (Fuel)",
+          UE_LABEL_DEFAULT_PRACTICE_UI: "RC2 (Practice)",
         };
         return dict[key] || key;
       });
@@ -4047,17 +4047,17 @@ describe("RaceEditorComponent", () => {
       const mockLayouts: any[] = [
         {
           entity_id: PRACTICE_CUSTOM_UI_ID,
-          name: "RC AI (Practice)",
+          name: "RC2 (Practice)",
         },
         { entity_id: "layout_z", name: "Zebra Custom" },
         {
           entity_id: DEFAULT_CUSTOM_UI_ID,
-          name: "RC AI",
+          name: "RC2",
         },
         { entity_id: "layout_a", name: "Alpha Custom" },
         {
           entity_id: FUEL_CUSTOM_UI_ID,
-          name: "RC AI (Fuel)",
+          name: "RC2 (Fuel)",
         },
       ];
       dataService.getCustomUIs.and.returnValue(of(mockLayouts));
@@ -4082,7 +4082,7 @@ describe("RaceEditorComponent", () => {
         } as any,
         {
           entity_id: DEFAULT_CUSTOM_UI_ID,
-          name: "RC AI",
+          name: "RC2",
         } as any,
         {
           entity_id: "layout_z",

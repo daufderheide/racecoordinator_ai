@@ -1,6 +1,6 @@
 # Race Day Setup
 
-The **Race Day Setup** screen is the launchpad for all racing sessions in Race Coordinator AI. From this screen, you configure participating drivers, select race formats and seasons, review heat rotation settings, and launch official or demo races.
+The **Race Day Setup** screen is the launchpad for all racing sessions in Race Coordinator 2. From this screen, you configure participating drivers, select race formats and seasons, review heat rotation settings, and launch official or demo races.
 
 ## Overview {: #overview }
 

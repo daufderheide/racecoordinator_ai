@@ -193,7 +193,7 @@ describe("RacedayActiveLayoutHelper", () => {
   it("uses driver_station_ui_layout_rc_ai for driver station when active theme uses a desktop UI layout", () => {
     const desktopUi: CustomUI = {
       entity_id: "default_ui_layout_rc_ai",
-      name: "RC AI",
+      name: "RC2",
       is_default: true,
       layoutJson: JSON.stringify({
         baseWidth: 1920,

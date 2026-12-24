@@ -1,6 +1,6 @@
 # RD DPS5020 Power Controller Integration via Arduino Extended Protocol
 
-This document details the architectural specification and implementation guide for controlling the **RD DPS5020** (and compatible DPS-series CNC programmable step-down power supplies) from **Race Coordinator AI** via the **Arduino Extended Protocol**.
+This document details the architectural specification and implementation guide for controlling the **RD DPS5020** (and compatible DPS-series CNC programmable step-down power supplies) from **Race Coordinator 2** via the **Arduino Extended Protocol**.
 
 ---
 
@@ -8,7 +8,7 @@ This document details the architectural specification and implementation guide f
 
 ```
 +------------------------------------+
-|        Race Coordinator AI         |
+|        Race Coordinator 2         |
 |         (Java / Electron)          |
 +-----------------+------------------+
                   |
@@ -31,9 +31,9 @@ This document details the architectural specification and implementation guide f
 ```
 
 The Arduino acts as the intelligent bridge:
-1. Receives high-level power control commands (`'E'` opcode 8) from Race Coordinator AI over the existing primary USB connection.
+1. Receives high-level power control commands (`'E'` opcode 8) from Race Coordinator 2 over the existing primary USB connection.
 2. Translates them into Modbus-RTU frames and transmits them to the DPS5020 over a secondary serial port (e.g., `Serial1` on Mega, or `SoftwareSerial` on Uno/Nano).
-3. Optionally polls DPS5020 registers for real-time telemetry (actual voltage, current, power, and protection status) and forwards them back to Race Coordinator AI.
+3. Optionally polls DPS5020 registers for real-time telemetry (actual voltage, current, power, and protection status) and forwards them back to Race Coordinator 2.
 
 ---
 
@@ -55,7 +55,7 @@ The DPS5020 communication port is a 4-pin header located on the back of the disp
 
 ## 3. Arduino Extended Protocol Specification
 
-Race Coordinator AI uses the Extended Protocol message format:
+Race Coordinator 2 uses the Extended Protocol message format:
 `{ 0x45, <Opcode>, <Payload...>, 0x3B }` (`'E'`, opcode, payload, `';'`).
 
 ### 3.1 Extended Opcode Assignment
@@ -130,7 +130,7 @@ Bytes: [ 0x45, 0x08, 0x06, 0x3B ]
 
 ### 3.3 Power Telemetry Message (Arduino $\rightarrow$ Host)
 
-When queried or periodically (e.g. 1Hz during race), the Arduino can send a telemetry packet back to Race Coordinator AI:
+When queried or periodically (e.g. 1Hz during race), the Arduino can send a telemetry packet back to Race Coordinator 2:
 
 ```
 Bytes: [ 0x50, <UOUT_H>, <UOUT_L>, <IOUT_H>, <IOUT_L>, <PWR_H>, <PWR_L>, <STATUS>, 0x3B ]
@@ -258,7 +258,7 @@ case extPowerControl: {
 
 ---
 
-## 6. Race Coordinator AI Use Cases
+## 6. Race Coordinator 2 Use Cases
 
 1. **Digital Track Power Switching**: Replaces mechanical relay boards with silent, fast, and arc-free solid-state power switching.
 2. **Preset Voltages per Race Class**: Automatically configure 10.0V for Box-Stock, 12.0V for Super-Stock, and 14.8V for Modified racing directly from the Heat / Race setup.

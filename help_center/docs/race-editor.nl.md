@@ -80,16 +80,16 @@ Het uitklapgedeelte Algemene instellingen regelt de presentatie, tijdfilters en 
 
 Bij slotcar-racen worden de auto's aangedreven door elektrische spanning via geleidende strips of stroomrails in de baan. Wanneer de baanbaanvoeding wordt onderbroken – zoals bij een gele vlag (pauze), aan het einde van een heat (**Heat Over**) of bij het einde van de race (**Race Over**) –, komen de auto's niet ogenblikkelijk met nulsnelheid tot stilstand. Door traagheid, massa, motormagneten en baanwrijving blijven rijdende auto's na het uitschakelen van de stroom nog een stukje voorwaarts uitrollen.
 
-In Race Coordinator AI en in het slotrace-jargon wordt dit stroomloze uitrollen aangeduid als **"driften"**.
+In Race Coordinator 2 en in het slotrace-jargon wordt dit stroomloze uitrollen aangeduid als **"driften"**.
 
 !!! note "Driften Gedefinieerd"
     Bij slotcar-racen betekent "driften" **niet** het zijdelings dwarsgooien van de achterkant, powersliden door bochten of stunten. Het verwijst uitsluitend naar het voorwaarts uitrollen van een auto door restbeweging nadat de stroom van de baan is uitgeschakeld.
 
-Wanneer een auto de start/finishlijn of sensorgantry nadert precies op het moment dat de stroom uitvalt, kan zijn vaart hem over de sensor dragen voordat hij volledig stilstaat. Race Coordinator AI biedt uiterst nauwkeurige hardwaretiming en speciale regelinstellingen om deze situaties volkomen eerlijk en betrouwbaar af te handelen.
+Wanneer een auto de start/finishlijn of sensorgantry nadert precies op het moment dat de stroom uitvalt, kan zijn vaart hem over de sensor dragen voordat hij volledig stilstaat. Race Coordinator 2 biedt uiterst nauwkeurige hardwaretiming en speciale regelinstellingen om deze situaties volkomen eerlijk en betrouwbaar af te handelen.
 
 #### Het Cruciale Verschil: "Drift-ronde" vs. "Ronde met Drift Erin"
 
-Er bestaat een fundamenteel onderscheid in Race Coordinator AI tussen een **Drift-ronde** (`isDrift = true`) en een **Ronde met Drift Erin** (`driftInvolved = true`):
+Er bestaat een fundamenteel onderscheid in Race Coordinator 2 tussen een **Drift-ronde** (`isDrift = true`) en een **Ronde met Drift Erin** (`driftInvolved = true`):
 
 ##### 1. Een "Drift-ronde" (`isDrift = true`)
 Een **Drift-ronde** is een ronde die fysiek wordt geregistreerd en geteld wanneer een auto de start/finishlijn of sensor passeert **TERWIJL de baanstroom is UITGESCHAKELD** (concreet tijdens de statussen `Paused` / gele vlag, `HeatOver` of `RaceOver`), binnen het ingestelde **Drifttijd**-venster.
@@ -112,7 +112,7 @@ Een **Ronde met Drift Erin** is een ronde die onder **normale GROENE-VLAG-omstan
 
 #### De Twee Race-instellingen
 
-In het uitklapgedeelte **Algemene instellingen** biedt Race Coordinator AI twee specifieke opties om het driften en de geldigheid voor records in te stellen:
+In het uitklapgedeelte **Algemene instellingen** biedt Race Coordinator 2 twee specifieke opties om het driften en de geldigheid voor records in te stellen:
 
 ```
 +---------------------------------------------------------------------------------+
@@ -224,7 +224,7 @@ Het uitklapgedeelte Heat-opties regelt geautomatiseerde timing, herhalingscycli 
 
 ### Ladderraces (Step-Up)
 
-Wanneer **Promotie (Step-Up)** is ingesteld op een positief geheel getal ($S > 0$), herstructureert Race Coordinator AI heats en standen in een progressieve ladder:
+Wanneer **Promotie (Step-Up)** is ingesteld op een positief geheel getal ($S > 0$), herstructureert Race Coordinator 2 heats en standen in een progressieve ladder:
 
 - **Laddertreden**: Coureurs worden op basis van plaatsing ingedeeld in opeenvolgende treden. Coureurs met de laagste plaatsing racen in Trede 1 (de onderste trede).
 - **Coureursverdeling**:
@@ -241,7 +241,7 @@ Wanneer **Promotie (Step-Up)** is ingesteld op een positief geheel getal ($S > 0
 
 De instelling **Finish toestaan** bepaalt hoe auto's een heat beëindigen zodra de primaire finishconditie optreedt: wanneer de leider het vereiste aantal ronden heeft gereden (in een race **op ronden**) of wanneer de afteltimer nul bereikt (in een race **op tijd**).
 
-Binnen het slotracen hanteren verschillende competities en verenigingen afwijkende regels voor de finish. Sommige schakelen de stroom direct uit en laten auto's stilvallen waar ze staan. Andere laten achteropkomende auto's hun huidige ronde afmaken, of kennen deelfracties van ronden toe op basis van baansegmenten (zoals in Europese of commerciële segmentraces). Race Coordinator AI ondersteunt vijf verschillende modi voor **Finish toestaan**, inclusief twee geavanceerde opties die **automatisch deelsegmenten berekenen zonder dat er iemand handmatig langs de baan hoeft te lopen**:
+Binnen het slotracen hanteren verschillende competities en verenigingen afwijkende regels voor de finish. Sommige schakelen de stroom direct uit en laten auto's stilvallen waar ze staan. Andere laten achteropkomende auto's hun huidige ronde afmaken, of kennen deelfracties van ronden toe op basis van baansegmenten (zoals in Europese of commerciële segmentraces). Race Coordinator 2 ondersteunt vijf verschillende modi voor **Finish toestaan**, inclusief twee geavanceerde opties die **automatisch deelsegmenten berekenen zonder dat er iemand handmatig langs de baan hoeft te lopen**:
 
 ```
 +---------------------------------------------------------------------------------+
@@ -286,7 +286,7 @@ Binnen het slotracen hanteren verschillende competities en verenigingen afwijken
 
 ##### 5. Finish toestaan (enkele ronde) (automatische segmenten) (`SingleLapAutoSegments`)
 - **Basisprincipe**: De ultieme combinatie! Maakt het inspecteren van de baan overbodig en laat auto's onder stroom veilig over de finishlijn rijden:
-  1. Op het exacte moment dat de finishconditie intreedt (tijd om of winst van de leider), **bevriest en registreert Race Coordinator AI de exacte deeltijd** van elke actieve coureur op de baan.
+  1. Op het exacte moment dat de finishconditie intreedt (tijd om of winst van de leider), **bevriest en registreert Race Coordinator 2 de exacte deeltijd** van elke actieve coureur op de baan.
   2. De hoofdstroom **blijft AAN**.
   3. Coureurs rijden onder stroom **één laatste uitloop-/finishronde** terug naar de start/finishlijn.
   4. Wanneer een coureur de finishsensor passeert:
@@ -309,7 +309,7 @@ In competities met segmenttelling bestaat de score van een coureur uit diens vol
 
 ##### Wiskundige formule
 
-Race Coordinator AI berekent het segmenttegoed op de server:
+Race Coordinator 2 berekent het segmenttegoed op de server:
 
 $$\text{Auto-Calculated Laps} = \frac{\text{Deelronde-tijd}}{\text{Mediaan-rondetijd}}$$
 
@@ -321,7 +321,7 @@ Waarbij:
 
 ##### Waarom de mediaan-rondetijd? (Bescherming tegen uitschieters)
 
-Race Coordinator AI kiest bewust voor de **mediaan** in plaats van het gemiddelde of de snelste ronde:
+Race Coordinator 2 kiest bewust voor de **mediaan** in plaats van het gemiddelde of de snelste ronde:
 - **Immuun voor crashes en oponthoud**: Een baanafgang van 15 seconden zou het *gemiddelde* enorm verhogen, waardoor de afgelegde baanafstand sterk onderschat zou worden.
 - **Immuun voor piekprestaties**: De *snelste* ronde is een uitschieter die niet representatief is voor het continue racetempo.
 - **Betrouwbaar basistempo**: De mediaan geeft het werkelijke, karakteristieke racetempo op die baan weer en vormt een nauwkeurige schatting van de fysieke positie op het circuit.
@@ -407,7 +407,7 @@ Het uitklapgedeelte Groepen en fases scheidt coureurs in afzonderlijke groepen d
 
 Schakel **Racing Yellow** in om met de hoofdtaster, een baanknop, de Track Call-widget of de spatiebalk een rijdende neutralisatie te starten. De wedstrijdklok en rondetelling lopen door. Gebruik de hoofdtaster, de widget of de spatiebalk om terug te keren naar groen. Kies **Heat Pauzeren** in het menu Racebesturing om de baanstroom uit te schakelen. De baanstroom blijft aan tijdens de neutralisatie, de coureurs rijden zelf langzamer.
 
-Bij het beëindigen van de neutralisatie telt RC AI eerst af tot groen. De banner toont de resterende seconden, de gele vlaggen blijven staan en de heat loopt door. Stel de duur in bij **Aftellen tot groen (s)**; met `0` gaat het direct naar groen. Een Track Call tijdens het aftellen houdt de neutralisatie aan.
+Bij het beëindigen van de neutralisatie telt RC2 eerst af tot groen. De banner toont de resterende seconden, de gele vlaggen blijven staan en de heat loopt door. Stel de duur in bij **Aftellen tot groen (s)**; met `0` gaat het direct naar groen. Een Track Call tijdens het aftellen houdt de neutralisatie aan.
 
 Het uitklapgedeelte Startmethoden regelt de start van heats, autoposities op de baan en startstraffen:
 
@@ -466,7 +466,7 @@ Analoge brandstof simuleert het verbruik **per ronde**. Omdat analoge banen auto
 
 #### Pitstops en racetijd bij analoge brandstof
 
-Om te voorkomen dat tijd in de pitstraat wordt gezien als een extreem langzame ronde (wat het berekende verbruik onterecht zou verlagen), houdt Race Coordinator AI de **opgebouwde tanktijd** bij. De tijd die stilstaand in de pits wordt doorgebracht, wordt van de totale rondetijd afgetrokken vóór de berekening:
+Om te voorkomen dat tijd in de pitstraat wordt gezien als een extreem langzame ronde (wat het berekende verbruik onterecht zou verlagen), houdt Race Coordinator 2 de **opgebouwde tanktijd** bij. De tijd die stilstaand in de pits wordt doorgebracht, wordt van de totale rondetijd afgetrokken vóór de berekening:
 
 $$\text{Racetijd} = \text{Rondetijd} - \text{Opgebouwde tanktijd}$$
 

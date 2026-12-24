@@ -55,7 +55,7 @@ Especifica una carpeta local utilizada para anular las plantillas predeterminada
 
 ### Carpeta de widgets personalizados
 
-Configura la carpeta raíz donde Race Coordinator AI busca [widgets personalizados](custom-widgets.es.md) modulares:
+Configura la carpeta raíz donde Race Coordinator 2 busca [widgets personalizados](custom-widgets.es.md) modulares:
 
 - **Ruta de la carpeta**: Muestra el nombre y la ruta de la carpeta de widgets personalizados.
 - **Seleccionar carpeta**: Abre un selector de carpetas para elegir un directorio local con paquetes de widgets.
@@ -77,7 +77,7 @@ Gestiona la plantilla personalizada de Microsoft Excel (`.xlsx`) utilizada al ex
 - **Restablecer valores predeterminados**: Vuelve a la plantilla de exportación de Excel estándar integrada.
 
 > [!TIP]
-> Si edita externamente su archivo de plantilla en Microsoft Excel u otra hoja de cálculo, vuelva a subirlo mediante **Seleccionar plantilla** para que el libro actualizado se guarde en Race Coordinator AI. Para más detalles, consulte la [Guía de exportación personalizada a XLS](custom-xls-export.es.md).
+> Si edita externamente su archivo de plantilla en Microsoft Excel u otra hoja de cálculo, vuelva a subirlo mediante **Seleccionar plantilla** para que el libro actualizado se guarde en Race Coordinator 2. Para más detalles, consulte la [Guía de exportación personalizada a XLS](custom-xls-export.es.md).
 
 ### Transiciones de página
 
@@ -97,7 +97,7 @@ La tarjeta **Audio** gestiona los niveles de volumen principal del sistema, el c
 
 ### Volumen principal
 
-Controla el nivel general de volumen principal (0% a 100%) para todas las salidas de audio en Race Coordinator AI. Ajustar este control deslizante escala todos los efectos de sonido, señales de cuenta atrás, bocinas de advertencia y anuncios de voz al mismo tiempo.
+Controla el nivel general de volumen principal (0% a 100%) para todas las salidas de audio en Race Coordinator 2. Ajustar este control deslizante escala todos los efectos de sonido, señales de cuenta atrás, bocinas de advertencia y anuncios de voz al mismo tiempo.
 
 ### Tiempo de espera de la cola urgente
 

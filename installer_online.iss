@@ -1,4 +1,4 @@
-; Race Coordinator AI Online Installer Script
+; Race Coordinator 2 Online Installer Script
 ; Downloads Java 17 for Win10+ or Java 8 for Legacy OS during installation
 
 #include "installer_base.iss"

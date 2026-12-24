@@ -1,8 +1,8 @@
-# Proposal: Migrating RC AI from MongoDB to SQLite for Low-Memory Embedded Hardware (Arduino Uno Q)
+# Proposal: Migrating RC2 from MongoDB to SQLite for Low-Memory Embedded Hardware (Arduino Uno Q)
 
 ## 1. Executive Summary & Objective
 
-**Goal**: Enable Race Coordinator AI (RC AI) to run smoothly on resource-constrained single-board computers (SBCs)—specifically the **Arduino Uno Q** (running Debian Linux with $\le$ 4 GB RAM)—by replacing the current embedded **MongoDB** database with **SQLite**.
+**Goal**: Enable Race Coordinator 2 (RC2) to run smoothly on resource-constrained single-board computers (SBCs)—specifically the **Arduino Uno Q** (running Debian Linux with $\le$ 4 GB RAM)—by replacing the current embedded **MongoDB** database with **SQLite**.
 
 ### Key Outcomes
 * **RAM Footprint Reduction**: Reduces database memory footprint from **~300 MB–1 GB+** down to **~5–15 MB** (a ~95% RAM reduction).
@@ -78,7 +78,7 @@ SQLite is globally recognized as the most portable database engine in existence.
 
 #### Manual JSON Migration Flow (Immediate MongoDB Removal):
 Because we are completely removing MongoDB in this release, seamless auto-migration of raw database files is not possible.
-1. **Before Updating**: Users must open their current RC AI version and use the existing "Export Database" feature to save their data as a `.zip` file (which contains raw JSON documents and assets).
+1. **Before Updating**: Users must open their current RC2 version and use the existing "Export Database" feature to save their data as a `.zip` file (which contains raw JSON documents and assets).
 2. **After Updating**: The new SQLite version will start with a fresh, factory-reset database.
 3. **Restoring Data**: Users click "Import Database" and provide their `.zip` file. The new SQLite import logic reads the JSON lines and inserts them directly into the SQLite tables—requiring zero MongoDB dependencies.
 4. **Cleanup**: On first launch, the new version will automatically delete the legacy `app_data/data/` MongoDB directory to reclaim disk space.
@@ -115,7 +115,7 @@ Because we are completely removing MongoDB in this release, seamless auto-migrat
 
 ## 5. Recommended Architecture: SQLite JSON Document Store
 
-Because RC AI's data models (`Race`, `Heat`, `Driver`, `Track`, `Event`, `AudioConfig`) contain deeply nested POJOs and arrays, transforming them into a normalized multi-table relational SQL schema would require complex ORM mappers and introduce regression risk.
+Because RC2's data models (`Race`, `Heat`, `Driver`, `Track`, `Event`, `AudioConfig`) contain deeply nested POJOs and arrays, transforming them into a normalized multi-table relational SQL schema would require complex ORM mappers and introduce regression risk.
 
 Instead, the recommended design is a **SQLite JSON Document Store**:
 
@@ -223,4 +223,4 @@ With SQLite:
 * **Frontend Web Client (Chrome / Browser)**: ~400–800 MB
 * **Total Memory Budget**: **~0.9 GB to 1.4 GB total** out of 4.0 GB available.
 
-This comfortably leaves **> 2.5 GB of free RAM**, ensuring high performance, zero swap usage, and fast lap timing responsiveness for RC AI.
+This comfortably leaves **> 2.5 GB of free RAM**, ensuring high performance, zero swap usage, and fast lap timing responsiveness for RC2.

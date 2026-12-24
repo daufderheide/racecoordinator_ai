@@ -1,14 +1,14 @@
 # Customizing XLS Export
 
-Race Coordinator AI uses [Jxls](https://jxls.sourceforge.net/) to generate Excel (`.xlsx`) exports. Jxls transforms your Excel workbook into a dynamic template: you design the layout, colors, typography, formulas, and charts using Microsoft Excel or LibreOffice, and insert lightweight markup tags so Race Coordinator AI automatically fills in drivers, lap times, heat statistics, and season standings.
+Race Coordinator 2 uses [Jxls](https://jxls.sourceforge.net/) to generate Excel (`.xlsx`) exports. Jxls transforms your Excel workbook into a dynamic template: you design the layout, colors, typography, formulas, and charts using Microsoft Excel or LibreOffice, and insert lightweight markup tags so Race Coordinator 2 automatically fills in drivers, lap times, heat statistics, and season standings.
 
 ---
 
-## Managing Export Templates in Race Coordinator AI
+## Managing Export Templates in Race Coordinator 2
 
 All template management is available directly in the application:
 
-1. Open the Race Coordinator AI client.
+1. Open the Race Coordinator 2 client.
 2. Navigate to **UI Editor** (or press the **Settings** cog icon).
 3. Scroll to the **Export Template** section (`#help-export-template`).
 
@@ -83,7 +83,7 @@ This tells Jxls to clone the template sheet once per heat, naming the resulting 
 
 ## Complete Variable Encyclopedia (`${...}` or `{...}`)
 
-Expressions in template cells and notes can be enclosed in either `${...}` or `{...}` syntax (e.g. `${driver.bestLapTime}` or `{driver.bestLapTime}`). Race Coordinator AI automatically normalizes both formats, ensuring full interoperability with **Raceday Custom UI Widgets** and **Text-to-Speech (TTS) Audio Callouts** so you can copy and paste expressions between systems seamlessly. Property names use clean camelCase.
+Expressions in template cells and notes can be enclosed in either `${...}` or `{...}` syntax (e.g. `${driver.bestLapTime}` or `{driver.bestLapTime}`). Race Coordinator 2 automatically normalizes both formats, ensuring full interoperability with **Raceday Custom UI Widgets** and **Text-to-Speech (TTS) Audio Callouts** so you can copy and paste expressions between systems seamlessly. Property names use clean camelCase.
 
 ### 1. Overall Standings (`items="standings" var="driver"`)
 
@@ -265,7 +265,7 @@ Here is how each sheet in `race_export_template.xlsx` works under the hood:
 ### 1. `Season Standings`
 - **Cell `A1` Note**: `jx:area(lastCell="E6")`
 - **Cell `A6` Note**: `jx:each(items="seasonStandings" var="standing" lastCell="E6")`
-- **Explanation**: A straightforward single-table vertical loop. If the race does not belong to a season, Race Coordinator AI automatically omits this sheet from the export.
+- **Explanation**: A straightforward single-table vertical loop. If the race does not belong to a season, Race Coordinator 2 automatically omits this sheet from the export.
 
 ### 2. `Race Information`
 - **Cell `A1` Note**: `jx:area(lastCell="B83")`
@@ -275,7 +275,7 @@ Here is how each sheet in `race_export_template.xlsx` works under the hood:
 ### 3. `Heat List`
 - **Cell `A1` Note**: `jx:area(lastCell="C5")`
 - **Cell `A5` Note**: `jx:each(items="allHeats", var="heat", lastCell="C5")`
-- **Explanation**: Uses `${heat.getDriverNameOnLane(0)}`, `${heat.getDriverNameOnLane(1)}`, etc., to build a grid of which driver is on which lane for every scheduled heat. Race Coordinator AI dynamically inserts additional lane columns based on how many lanes your track has.
+- **Explanation**: Uses `${heat.getDriverNameOnLane(0)}`, `${heat.getDriverNameOnLane(1)}`, etc., to build a grid of which driver is on which lane for every scheduled heat. Race Coordinator 2 dynamically inserts additional lane columns based on how many lanes your track has.
 
 ### 4. `Fastest Lap Times`
 - **Cell `A1` Note**: `jx:area(lastCell="H12")`
@@ -284,12 +284,12 @@ Here is how each sheet in `race_export_template.xlsx` works under the hood:
   - **Table 1 (Driver Fastest Laps)**: Each driver's personal fastest lap time across each active lane (`${driver.laneFastestLaps[0]}`, etc.) and overall best lap (`${driver.bestLapTime}`).
   - **Table 2 (Track Records)**: Track record holder name, time, and date per lane (`${fastestLaps.recordLapNames[0]}`, `${fastestLaps.recordLapTimes[0]}`, `${fastestLaps.recordLapDates[0]}`) alongside the overall track record (`${fastestLaps.overallRecordLapName}`, `${fastestLaps.overallRecordLapTime}`, `${fastestLaps.overallRecordLapDate}`).
   - **Table 3 (Current Race Best Laps)**: The fastest driver and lap time achieved in this race per lane (`${fastestLaps.bestLapNames[0]}`, `${fastestLaps.bestLapTimes[0]}`).
-- **Lane Coloring**: Race Coordinator AI dynamically applies your track's configured lane colors (e.g. Red, Blue, Green, Yellow) to headers and cells.
+- **Lane Coloring**: Race Coordinator 2 dynamically applies your track's configured lane colors (e.g. Red, Blue, Green, Yellow) to headers and cells.
 
 ### 5. `Overall Standings`
 - **Cell `A1` Note**: `jx:area(lastCell="P5")`
 - **Cell `A5` Note**: `jx:each(items="standings", var="driver", lastCell="P5")`
-- **Explanation**: The main leaderboard. Columns `E` and `F` reference `${driver.laneLaps[0]}` and `${driver.laneLaps[1]}`. When your track has 4, 6, or 8 lanes, Race Coordinator AI automatically expands columns and copies cell styles to accommodate all lanes.
+- **Explanation**: The main leaderboard. Columns `E` and `F` reference `${driver.laneLaps[0]}` and `${driver.laneLaps[1]}`. When your track has 4, 6, or 8 lanes, Race Coordinator 2 automatically expands columns and copies cell styles to accommodate all lanes.
 
 ### 6. `Heat Template` (Dual-Table Sheet)
 - **Cell `A1` Note**: `jx:area(lastCell="I11")` and `jx:each(items="heats", var="heat", multisheet="heatSheetNames", lastCell="I11")`
@@ -302,7 +302,7 @@ Here is how each sheet in `race_export_template.xlsx` works under the hood:
   - Cell `B10` Note: `jx:each(items="heat.columnHeaders", var="ch", direction="RIGHT", lastCell="B10")` (expands lane headers and segment columns horizontally).
   - Cell `A11` Note: `jx:each(items="heat.lapRows", var="lap", lastCell="B11")` (loops vertically over lap numbers).
   - Cell `B11` Note: `jx:each(items="lap.values", var="val", direction="RIGHT", lastCell="B11")` (expands lap & segment times horizontally across the columns).
-- **Lane Coloring**: Race Coordinator AI automatically detects lane numbers and applies your track's configured lane colors (e.g. Red, White, Blue, Yellow) to both Table 1 rows and Table 2 columns.
+- **Lane Coloring**: Race Coordinator 2 automatically detects lane numbers and applies your track's configured lane colors (e.g. Red, White, Blue, Yellow) to both Table 1 rows and Table 2 columns.
 
 ### 7. `Driver Template`
 - **Cell `A1` Note**: `jx:area(lastCell="B16")` and `jx:each(items="driverSummaries", var="ds", multisheet="driverSheetNames", lastCell="B16")`
@@ -330,7 +330,7 @@ Here is how each sheet in `race_export_template.xlsx` works under the hood:
 7. **Update the Notes**:
    - Right-click cell `A1` -> **Edit Note**. Change `lastCell="P5"` to `lastCell="Q5"`.
    - Right-click cell `A5` -> **Edit Note**. Change `lastCell="P5"` to `lastCell="Q5"`.
-8. Save the file, upload it in Race Coordinator AI, and click **Test Export** to verify your new column appears.
+8. Save the file, upload it in Race Coordinator 2, and click **Test Export** to verify your new column appears.
 
 ---
 
@@ -341,7 +341,7 @@ If your club does not want individual driver analysis sheets or raw lap logs:
 2. Right-click the `Driver Template` tab -> click **Delete**.
 3. Right-click the `Lap Data` tab -> click **Delete**.
 4. Save the workbook.
-Race Coordinator AI will seamlessly process only the remaining sheets (`Overall Standings`, `Heat List`, `Heat Template`, etc.).
+Race Coordinator 2 will seamlessly process only the remaining sheets (`Overall Standings`, `Heat List`, `Heat Template`, etc.).
 
 ---
 
@@ -366,7 +366,7 @@ Jxls supports standard Excel formulas alongside template tags:
 **A:** Check for typos. Property names are case-sensitive. `${driver.bestLapTime}` works, but `${driver.bestlaptime}` or `${driver.BestLapTime}` will fail.
 
 ### Q: Why didn't my Excel edits appear after I saved the file?
-**A:** Race Coordinator AI stores template files internally in its configuration. When you edit and save your template file in Microsoft Excel, Race Coordinator does not automatically monitor or reload files from your disk. To apply your changes, return to **Settings -> UI Editor -> Export Template** and click **Select Custom Template (.xlsx)** again to re-upload your modified file. You do **not** need to reset to default first!
+**A:** Race Coordinator 2 stores template files internally in its configuration. When you edit and save your template file in Microsoft Excel, Race Coordinator does not automatically monitor or reload files from your disk. To apply your changes, return to **Settings -> UI Editor -> Export Template** and click **Select Custom Template (.xlsx)** again to re-upload your modified file. You do **not** need to reset to default first!
 
 ### Q: How do I get a copy of the template currently in use?
 **A:** Click **Download Template** in **Settings -> UI Editor -> Export Template**. If a custom template is currently selected, it downloads that custom template; if no custom template is selected, it downloads the default factory template.

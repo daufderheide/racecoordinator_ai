@@ -2,13 +2,13 @@
 
 ## Overview {: #overview }
 
-The **Asset Manager** allows you to upload, organize, and manage all your digital race assets, including audio files, custom images, image sets, and rotation schemes used throughout Race Coordinator AI.
+The **Asset Manager** allows you to upload, organize, and manage all your digital race assets, including audio files, custom images, image sets, and rotation schemes used throughout Race Coordinator 2.
 
 Assets are custom resources used across the application to personalize the race experience. These include:
 
 - **Sound Files:** Custom audio callouts, start beeps, finish horns, and commentary clips.
 - **Audio Sets:** Grouped collections of audio files or Text-to-Speech (TTS) callouts mapped to specific trigger values (time in seconds, remaining laps, or fuel percentage).
-- **Images:** Car graphics, driver avatars, custom flags, sponsor logos, and background images. RC AI includes flags that wave and three extra sets of start lights (**Neon**, **Panel**, **Dial**). Choose them per race in the Race Editor under **Images**.
+- **Images:** Car graphics, driver avatars, custom flags, sponsor logos, and background images. RC2 includes flags that wave and three extra sets of start lights (**Neon**, **Panel**, **Dial**). Choose them per race in the Race Editor under **Images**.
 - **Image Sets:** Collections of related images (such as fuel gauges or countdown sequences).
 - **Custom Rotation Sets:** User-defined heat rotation set assets for complex or custom rotation schemes.
 
@@ -69,7 +69,7 @@ The Asset Manager provides these controls to find and display assets:
 
 ## Audio Sets & Trigger Values
 
-An **Audio Set** allows you to configure a series of sounds or spoken phrases triggered at specific numerical thresholds. Depending on where the audio set is assigned in Race Coordinator AI, its entry values represent different units:
+An **Audio Set** allows you to configure a series of sounds or spoken phrases triggered at specific numerical thresholds. Depending on where the audio set is assigned in Race Coordinator 2, its entry values represent different units:
 
 *   **Time in Seconds:** Used in Race Audio settings for **Start Countdown**, **Remaining Seconds**, **Auto-Start**, and **Auto-Advance** announcements. For example, entries at `5`, `4`, `3`, `2`, `1`, and `0` seconds.
 *   **Lap Count:** Used in Race Audio settings for **Laps Left** announcements. Entries define callouts when the heat leader reaches specific remaining lap counts (e.g., `10`, `5`, `1`, and `0` laps remaining).
@@ -85,7 +85,7 @@ Each entry in an Audio Set can be configured with a **Trigger Mode**:
 *   **Elapsed (Count Up):** Triggers when the race is progressing forward from the start. For example, playing when the leader completes 10 laps, or when 30 seconds have elapsed into the heat.
 
 #### Same-Value Dual Cues
-Race Coordinator AI supports configuring two entries with the exact same numerical value (e.g., value `10`):
+Race Coordinator 2 supports configuring two entries with the exact same numerical value (e.g., value `10`):
 - One entry configured as **Elapsed** will play as the heat progresses past the milestone (e.g. at 10 laps completed).
 - Another entry configured as **Remaining** will play as the race nears completion (e.g. when only 10 laps remain).
 

@@ -33,7 +33,7 @@
 
 ## Scoring Systems
 
-Race Coordinator AI supports flexible scoring rules to accommodate sprint races, timed heats, and commercial segment racing:
+Race Coordinator 2 supports flexible scoring rules to accommodate sprint races, timed heats, and commercial segment racing:
 
 - **Heat Ranking Methods**: Rank drivers in each heat by **Most Laps**, **Fastest Lap**, or **Fastest Total Time**, with customizable tiebreakers (Average Lap Time, Median Lap Time, Second Best Lap, First to Set Time).
 - **Finish Methods**: Determine heat endings by target **Lap Count** (fixed-distance racing) or countdown **Time** (fixed-duration racing).

@@ -41,7 +41,7 @@ Mac User Note:
 If Java is not installed, running start_mac.command will offer to automatically download and install dependencies for you.
 EOF
 
-hdiutil create -volname "RaceCoordinator" -srcfolder release/dmg_content -ov -format UDZO release/RaceCoordinator_Mac.dmg || echo "Warning: Mac DMG creation failed, but continuing..."
+hdiutil create -volname "Race Coordinator 2" -srcfolder release/dmg_content -ov -format UDZO release/RaceCoordinator_Mac.dmg || echo "Warning: Mac DMG creation failed, but continuing..."
 rm -rf release/dmg_content
 
 echo "Mac DMG successfully created at release/RaceCoordinator_Mac.dmg"

@@ -1,6 +1,6 @@
 # Ações da Barra de Ferramentas
 
-A **Barra de Ferramentas do Editor** oferece controles unificados e padronizados em todas as telas de gerenciamento do Race Coordinator AI (Pilotos, Equipes, Pistas, Corridas, Layouts, Temas e Bancos de Dados).
+A **Barra de Ferramentas do Editor** oferece controles unificados e padronizados em todas as telas de gerenciamento do Race Coordinator 2 (Pilotos, Equipes, Pistas, Corridas, Layouts, Temas e Bancos de Dados).
 
 ## Visão Geral {: #overview }
 

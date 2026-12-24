@@ -81,16 +81,16 @@ La sezione Impostazioni generali gestisce presentazione, filtri di cronometraggi
 
 Nelle gare di slot car, i modelli sono alimentati dalla tensione elettrica erogata tramite le bandelle o rotaie metalliche incorporate nella pista. Quando la corrente viene interrotta – come durante una neutralizzazione con bandiera gialla, alla fine di una manche (**Heat Over**) o al termine della gara (**Race Over**) –, le auto non si arrestano istantaneamente a velocità zero. A causa dell'inerzia fisica, della massa, dell'attrazione magnetica del motore e dell'attrito, le auto continuano a scivolare in avanti per inerzia residua anche dopo il distacco della corrente.
 
-In Race Coordinator AI e nel gergo dello slot racing, questo moto per inerzia a corrente spenta viene definito **"deriva"** o **"drift"**.
+In Race Coordinator 2 e nel gergo dello slot racing, questo moto per inerzia a corrente spenta viene definito **"deriva"** o **"drift"**.
 
 !!! note "Definizione di Drift nelle Slot Car"
     Nello slot racing, il termine "drift" o "deriva" **non** indica sbandate laterali in curva, testacoda o acrobazie. Indica rigorosamente l'avanzamento per inerzia in rettilineo di un'auto spinta dal moto residuo dopo lo spegnimento della corrente di pista.
 
-Quando un'auto si avvicina al traguardo o al ponte sensori proprio nel momento in cui salta la corrente, il suo slancio può farle attraversare il sensore prima che si fermi del tutto. Race Coordinator AI include algoritmi hardware ad altissima precisione e regole dedicate per gestire queste circostanze con totale equità sportiva.
+Quando un'auto si avvicina al traguardo o al ponte sensori proprio nel momento in cui salta la corrente, il suo slancio può farle attraversare il sensore prima che si fermi del tutto. Race Coordinator 2 include algoritmi hardware ad altissima precisione e regole dedicate per gestire queste circostanze con totale equità sportiva.
 
 #### La Distinzione Fondamentale: "Giro in Deriva" vs "Giro con Deriva Coinvolta"
 
-In Race Coordinator AI esiste una distinzione netta tra un **Giro in Deriva** (`isDrift = true`) e un **Giro con Deriva Coinvolta** (`driftInvolved = true`):
+In Race Coordinator 2 esiste una distinzione netta tra un **Giro in Deriva** (`isDrift = true`) e un **Giro con Deriva Coinvolta** (`driftInvolved = true`):
 
 ##### 1. Un "Giro in Deriva" (`isDrift = true`)
 Un **Giro in Deriva** è un giro registrato fisicamente e conteggiato quando un'auto attraversa la linea del traguardo o il sensore **MENTRE la corrente di pista è SPENTA** (nello specifico durante gli stati `Paused` / bandiera gialla, `HeatOver` o `RaceOver`), entro la finestra di **Tempo di deriva** configurata.
@@ -113,7 +113,7 @@ Un **Giro con Deriva Coinvolta** è un giro completato e registrato in **normali
 
 #### Le Due Opzioni di Configurazione della Gara
 
-Nella sezione **Impostazioni generali**, Race Coordinator AI fornisce due opzioni dedicate per regolare la deriva e l'ammissibilità ai record:
+Nella sezione **Impostazioni generali**, Race Coordinator 2 fornisce due opzioni dedicate per regolare la deriva e l'ammissibilità ai record:
 
 ```
 +---------------------------------------------------------------------------------+
@@ -225,7 +225,7 @@ La sezione Opzioni manche definisce la gestione automatica dei tempi, i cicli e 
 
 ### Gare a Scala (Step-Up)
 
-Quando **Avanzamento a gradini (Step-Up)** è configurato con un valore intero positivo ($S > 0$), Race Coordinator AI riorganizza manche e classifiche secondo una scala progressiva:
+Quando **Avanzamento a gradini (Step-Up)** è configurato con un valore intero positivo ($S > 0$), Race Coordinator 2 riorganizza manche e classifiche secondo una scala progressiva:
 
 - **Gradini della scala**: I piloti vengono inseriti nei gradini in base alla loro testa di serie. I piloti con testa di serie inferiore gareggiano nel Gradino 1 (il gradino più basso).
 - **Distribuzione dei piloti**:
@@ -242,7 +242,7 @@ Quando **Avanzamento a gradini (Step-Up)** è configurato con un valore intero p
 
 L'impostazione **Consenti arrivo** definisce il comportamento delle auto al verificarsi della condizione principale di conclusione della manche: quando il pilota di testa completa il numero di giri previsto (in gare **a giri**) o quando il timer raggiunge lo zero (in gare **a tempo**).
 
-Nelle diverse discipline dello slot racing, i regolamenti gestiscono la conclusione delle manche in modi differenti. Alcuni staccano immediatamente l'alimentazione lasciando le auto ferme sul posto. Altri consentono agli inseguitori di completare il giro in corso, oppure assegnano frazioni di giro in base a settori o segmenti fisici tracciati sulla pista (come nelle gare commerciali a segmenti). Race Coordinator AI supporta cinque distinte modalità di **Consenti arrivo**, incluse due opzioni avanzate che **calcolano automaticamente i segmenti frazionari senza alcuna ispezione manuale della pista**:
+Nelle diverse discipline dello slot racing, i regolamenti gestiscono la conclusione delle manche in modi differenti. Alcuni staccano immediatamente l'alimentazione lasciando le auto ferme sul posto. Altri consentono agli inseguitori di completare il giro in corso, oppure assegnano frazioni di giro in base a settori o segmenti fisici tracciati sulla pista (come nelle gare commerciali a segmenti). Race Coordinator 2 supporta cinque distinte modalità di **Consenti arrivo**, incluse due opzioni avanzate che **calcolano automaticamente i segmenti frazionari senza alcuna ispezione manuale della pista**:
 
 ```
 +---------------------------------------------------------------------------------+
@@ -287,7 +287,7 @@ Nelle diverse discipline dello slot racing, i regolamenti gestiscono la conclusi
 
 ##### 5. Consenti arrivo (giro singolo) (segmenti automatici) (`SingleLapAutoSegments`)
 - **Principio di base**: La soluzione ideale! Elimina la necessità di camminare lungo la pista consentendo alle auto di rientrare sul traguardo sotto tensione in totale sicurezza:
-  1. Nel momento esatto in cui scatta la condizione di arrivo (tempo scaduto o vittoria del battistrada), Race Coordinator AI **congela e acquisisce il tempo parziale esatto** di ciascun pilota attivo sul tracciato.
+  1. Nel momento esatto in cui scatta la condizione di arrivo (tempo scaduto o vittoria del battistrada), Race Coordinator 2 **congela e acquisisce il tempo parziale esatto** di ciascun pilota attivo sul tracciato.
   2. L'alimentazione generale della pista **rimane ACCESA (ON)**.
   3. I piloti continuano a girare sotto tensione per **un ultimo giro di arrivo e decelerazione** fino alla linea del traguardo.
   4. Quando ciascun pilota transita sul sensore del traguardo:
@@ -310,7 +310,7 @@ Nelle competizioni con punteggio a segmenti, il risultato di un pilota comprende
 
 ##### Formula matematica
 
-Race Coordinator AI calcola l'accredito dei segmenti sul server:
+Race Coordinator 2 calcola l'accredito dei segmenti sul server:
 
 $$\text{Auto-Calculated Laps} = \frac{\text{Tempo parziale}}{\text{Tempo sul giro mediano}}$$
 
@@ -322,7 +322,7 @@ Dove:
 
 ##### Perché il tempo mediano? (Immunità dalle anomalie)
 
-Race Coordinator AI adotta la **mediana** al posto della media o del giro più veloce:
+Race Coordinator 2 adotta la **mediana** al posto della media o del giro più veloce:
 - **Immune da uscite di pista e interruzioni**: Un'uscita di pista da 15 secondi altererebbe pesantemente la media, sottostimando la strada percorsa.
 - **Immune da giri record isolati**: Il giro *più veloce* rappresenta un picco isolato che non rispecchia l'andatura costante.
 - **Vera andatura di riferimento**: La mediana riflette con esattezza il ritmo tipico del pilota su quella corsia, offrendo una stima precisa della posizione fisica dell'auto sul circuito.
@@ -408,7 +408,7 @@ La sezione Gruppi e fasi separa i piloti in gruppi distinti che non gareggiano d
 
 Attiva **Bandiera gialla in movimento** per iniziare la fase di cautela con il pulsante principale, un pulsante di corsia, il widget Track Call o la barra spaziatrice. Il cronometro e il conteggio dei giri continuano. Usa il pulsante principale, il widget o la barra spaziatrice per tornare al verde. Usa **Pausa** nel menu Controllo gara per interrompere l’alimentazione. La pista resta alimentata durante la cautela e i piloti rallentano da soli.
 
-Alla fine della bandiera gialla, RC AI esegue prima un conto alla rovescia fino al verde. Il banner mostra i secondi rimanenti, le bandiere gialle restano e la manche continua. Imposta la durata in **Conto alla rovescia per il verde (s)**; con `0` si torna subito al verde. Una chiamata pista durante il conto alla rovescia mantiene la gialla.
+Alla fine della bandiera gialla, RC2 esegue prima un conto alla rovescia fino al verde. Il banner mostra i secondi rimanenti, le bandiere gialle restano e la manche continua. Imposta la durata in **Conto alla rovescia per il verde (s)**; con `0` si torna subito al verde. Una chiamata pista durante il conto alla rovescia mantiene la gialla.
 
 La sezione Metodi di partenza imposta l'avvio delle manche, il posizionamento in pista e le penalità di partenza:
 
@@ -467,7 +467,7 @@ Il carburante analogico simula il consumo **su base giro**. Poiché le piste ana
 
 #### Soste ai box e tempo di gara nel carburante analogico
 
-Per evitare che il tempo trascorso fermi ai box venga interpretato come un giro eccessivamente lento (il che ridurrebbe erroneamente il consumo), Race Coordinator AI traccia il **tempo di rifornimento accumulato**. Il tempo trascorso fermi nella corsia box viene sottratto dalla durata totale del giro prima del calcolo del consumo:
+Per evitare che il tempo trascorso fermi ai box venga interpretato come un giro eccessivamente lento (il che ridurrebbe erroneamente il consumo), Race Coordinator 2 traccia il **tempo di rifornimento accumulato**. Il tempo trascorso fermi nella corsia box viene sottratto dalla durata totale del giro prima del calcolo del consumo:
 
 $$\text{Tempo di gara} = \text{Tempo sul giro} - \text{Tempo di rifornimento accumulato}$$
 

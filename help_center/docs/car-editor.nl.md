@@ -73,7 +73,7 @@ Elke auto krijgt dezelfde velden en houdt zijn eigen waarden. Een veld dat je le
 
 ## Slotcars in een race {: #car-in-race }
 
-- **Race Day Setup**: klik in de lijst met coureurs die meedoen op het auto-icoon van een rij om een slotcar te kiezen. Een team kiest **Eén auto voor het team** of **Een auto per coureur**. Eén auto rijdt voor één coureur: een auto die een ander al heeft, is grijs, en een rij toont een waarschuwing als een onthouden keuze botst. RC AI onthoudt je keuze voor de volgende race.
+- **Race Day Setup**: klik in de lijst met coureurs die meedoen op het auto-icoon van een rij om een slotcar te kiezen. Een team kiest **Eén auto voor het team** of **Een auto per coureur**. Eén auto rijdt voor één coureur: een auto die een ander al heeft, is grijs, en een rij toont een waarschuwing als een onthouden keuze botst. RC2 onthoudt je keuze voor de volgende race.
 - **Wisselen tussen de heats**: open op de racedag **Race Directeur → Slotcars**. Daar staat de volgende heat baan voor baan; kies een andere auto en hij wordt meteen gewisseld. Tijdens een heat zijn de lijsten op slot.
 - **Heats wijzigen**: het auto-icoon bij een coureur verandert zijn auto voor alle heats die nog niet gereden zijn.
 - **Uitslagen**: elke heat bewaart een kopie van de auto zoals hij reed, dus een auto later aanpassen of verwijderen verandert oude uitslagen niet.
@@ -85,7 +85,7 @@ Het auto-icoon en de menuoptie Slotcars verschijnen pas als er slotcars in de da
 In een IROC-race blijven de auto's de hele race in hun baan en rouleren de coureurs door de banen, zodat elke coureur met elke auto rijdt.
 
 - **Race-editor**: vink **Auto's blijven in hun baan (IROC)** aan in het onderdeel **Heats**.
-- **Race Day Setup**: onder de lijst **Racende Coureurs** staat een vak **Auto's per baan**. Klik erop om de auto voor elke baan te kiezen. RC AI onthoudt de auto's per circuit. De auto-iconen bij de coureurs zijn verborgen, want de auto hoort bij de baan.
+- **Race Day Setup**: onder de lijst **Racende Coureurs** staat een vak **Auto's per baan**. Klik erop om de auto voor elke baan te kiezen. RC2 onthoudt de auto's per circuit. De auto-iconen bij de coureurs zijn verborgen, want de auto hoort bij de baan.
 - **Wisselen tussen heats**: **Race Directeur → Slotcars** toont elke baan met zijn auto. Een nieuwe auto telt vanaf de volgende heat die nog niet gereden is.
 - **Uitslagen**: elke heat bewaart de auto van elke baan, dus je ziet welke coureur met welke auto reed.
 

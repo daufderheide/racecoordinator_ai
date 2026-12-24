@@ -24,7 +24,7 @@ public class ServerConfigServiceTest {
   public void testConfigGettersAndSetters() {
     ServerConfigService service = new ServerConfigService();
 
-    assertEquals("RC AI Director", service.getDirectorPassword());
+    assertEquals("RC2 Director", service.getDirectorPassword());
     assertTrue(service.isShareAnalyticsEnabled());
     assertNotNull(service.getAnalyticsClientId());
 

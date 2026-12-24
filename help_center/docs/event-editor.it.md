@@ -1,6 +1,6 @@
 # Editor Eventi
 
-L'**Editor Eventi** consente di progettare, configurare e gestire eventi multi-gara. In Race Coordinator AI, un evento collega molteplici configurazioni di gara distinte in una progressione sequenziale, come turni di qualificazione seguiti da semifinali e finali, o tornei a fasi.
+L'**Editor Eventi** consente di progettare, configurare e gestire eventi multi-gara. In Race Coordinator 2, un evento collega molteplici configurazioni di gara distinte in una progressione sequenziale, come turni di qualificazione seguiti da semifinali e finali, o tornei a fasi.
 
 ## Panoramica
 

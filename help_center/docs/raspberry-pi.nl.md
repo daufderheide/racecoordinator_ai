@@ -1,17 +1,17 @@
 # Raspberry Pi-installatiegids (Experimenteel)
 
-Deze handleiding legt uit hoe u **Race Coordinator AI (RC AI)** installeert en configureert op een **Raspberry Pi**-singleboardcomputer met behulp van een twee-borden-architectuur.
+Deze handleiding legt uit hoe u **Race Coordinator 2 (RC2)** installeert en configureert op een **Raspberry Pi**-singleboardcomputer met behulp van een twee-borden-architectuur.
 
 ---
 
 > [!NOTE] Experimentele hardwareconfiguratie
-> Hoewel de Linux ARM64-hoofdtoepassing van Race Coordinator AI native en soepel draait op 64-bits Raspberry Pi OS, is de werking op een Raspberry Pi geclassificeerd als **experimenteel**. In tegenstelling tot de geïntegreerde dual-core architectuur van de Arduino Uno Q (die zowel een applicatie-MPU als een speciale realtime STM32-microcontroller op één printplaat verenigt), vereist een Raspberry Pi-opstelling een **externe USB-microcontroller** (zoals een Arduino Uno, Nano, Mega of RP2040) om baansensoren en baanrelais aan te sturen.
+> Hoewel de Linux ARM64-hoofdtoepassing van Race Coordinator 2 native en soepel draait op 64-bits Raspberry Pi OS, is de werking op een Raspberry Pi geclassificeerd als **experimenteel**. In tegenstelling tot de geïntegreerde dual-core architectuur van de Arduino Uno Q (die zowel een applicatie-MPU als een speciale realtime STM32-microcontroller op één printplaat verenigt), vereist een Raspberry Pi-opstelling een **externe USB-microcontroller** (zoals een Arduino Uno, Nano, Mega of RP2040) om baansensoren en baanrelais aan te sturen.
 
 ---
 
 ## Architectuur: Waarom een opstelling met twee borden?
 
-Om te begrijpen waarom Race Coordinator AI op een Raspberry Pi twee borden gebruikt, is het nuttig om het verschil te zien tussen computertaken voor algemeen gebruik en deterministische realtime hardwaretiming:
+Om te begrijpen waarom Race Coordinator 2 op een Raspberry Pi twee borden gebruikt, is het nuttig om het verschil te zien tussen computertaken voor algemeen gebruik en deterministische realtime hardwaretiming:
 
 ```
 ┌────────────────────────────────────────────────────────┐
@@ -65,7 +65,7 @@ Om te begrijpen waarom Race Coordinator AI op een Raspberry Pi twee borden gebru
 
 ### 2. Externe timing-microcontroller
 
-Een extern bord waarop de Race Coordinator AI-firmware draait:
+Een extern bord waarop de Race Coordinator 2-firmware draait:
 
 * **Aanbevolen borden**:
   * **Arduino Uno R3 of R4**
@@ -95,7 +95,7 @@ Een extern bord waarop de Race Coordinator AI-firmware draait:
 
 Voordat u de Arduino op de Raspberry Pi aansluit:
 
-1. Download het nieuwste Race Coordinator AI-releasepakket op uw computer of zoek `racecoordinatorai_sketch.ino` op in het archief in de map `firmware/`.
+1. Download het nieuwste Race Coordinator 2-releasepakket op uw computer of zoek `racecoordinatorai_sketch.ino` op in het archief in de map `firmware/`.
 2. Open de sketch in de **Arduino IDE** op uw computer.
 3. Selecteer het bordtype (bijv. *Arduino Uno* of *Arduino Nano*) en de seriële poort.
 4. Klik op **Uploaden** om de firmware te compileren en naar het bord te schrijven.
@@ -152,7 +152,7 @@ Voordat bestanden worden gekopieerd of services worden gewijzigd, toont het inst
 
 ```text
 ==========================================================
- Race Coordinator AI Installation Configuration
+ Race Coordinator 2 Installation Configuration
 ==========================================================
  Hardware Platform: pi
    Resolution:      Auto-detected (/proc/device-tree/model: Raspberry Pi 4 Model B Rev 1.5)
@@ -191,7 +191,7 @@ Standaard activeert het installatieprogramma twee systemd-achtergrondservices:
 1. `racecoordinatorai.service`: De backend-Java-server en de ingebouwde SQLite-database.
 2. `racecoordinatorai-kiosk.service`: Een Chromium-sessie op volledig scherm die start op het primaire HDMI-scherm op `http://localhost:7070`.
 
-Als er een tv of monitor op de HDMI-poort van de Pi is aangesloten, start Race Coordinator AI automatisch bij het opstarten in de kioskmodus op volledig scherm.
+Als er een tv of monitor op de HDMI-poort van de Pi is aangesloten, start Race Coordinator 2 automatisch bij het opstarten in de kioskmodus op volledig scherm.
 
 ### 2. Modus zonder scherm (Headless) (Pi van 2 GB of dedicated server)
 
@@ -213,7 +213,7 @@ Wanneer de kioskservice is uitgeschakeld:
 
 ---
 
-## De baaninterface in Race Coordinator AI configureren
+## De baaninterface in Race Coordinator 2 configureren
 
 Zodra de server actief is, configureert u de seriële verbinding met de externe microcontroller:
 
@@ -249,7 +249,7 @@ sudo systemctl status racecoordinatorai-kiosk.service
 
 ## Een bestaande installatie bijwerken
 
-Het bijwerken van Race Coordinator AI op een Raspberry Pi behoudt al uw gegevens:
+Het bijwerken van Race Coordinator 2 op een Raspberry Pi behoudt al uw gegevens:
 
 * **Gegevensbehoud**: Uw database (`racecoordinator.db`), raceresultaten, rijdersprofielen en aangepaste thema's blijven bewaard in `/home/<gebruiker>/.racecoordinatorai/` en worden nooit overschreven.
 * **In-App automatische update**: Wanneer er een nieuwe versie beschikbaar is, klikt u op **Nu installeren** in de meldingsbalk. Het script `/opt/racecoordinatorai/scripts/update_app.sh` herkent de Raspberry Pi automatisch en slaat het uploaden van de sketch over.

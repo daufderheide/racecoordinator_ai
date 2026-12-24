@@ -112,7 +112,7 @@ describe("ui-editor-crud.helper", () => {
 
     it("should return base name when not taken", () => {
       const existing: CustomUI[] = [
-        { entity_id: "1", name: "RC AI", is_default: true },
+        { entity_id: "1", name: "RC2", is_default: true },
         { entity_id: "2", name: "Practice", is_default: true },
       ];
       expect(generateUniqueCustomUiName("New UI Layout", existing)).toBe(

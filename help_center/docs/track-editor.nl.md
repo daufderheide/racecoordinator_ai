@@ -2,7 +2,7 @@
 
 De **Baan-Editor** is de centrale configuratie-interface voor het modelleren van uw fysieke slotracebaan, het instellen van baanafmetingen en spoor-kleuren, en het configureren van de communicatie met tijdwaarnemingshardware, stroomrelais, sensoren en lichtsysteembediening.
 
-Race Coordinator AI beschikt over een geavanceerde multi-interface-architectuur waarmee meerdere hardware-controllers (zoals Arduino, Trackmate, Phidget of BART) gelijktijdig op één enkele baan kunnen functioneren.
+Race Coordinator 2 beschikt over een geavanceerde multi-interface-architectuur waarmee meerdere hardware-controllers (zoals Arduino, Trackmate, Phidget of BART) gelijktijdig op één enkele baan kunnen functioneren.
 
 ---
 
@@ -39,7 +39,7 @@ Alle wijzigingen in de Baan-Editor worden **automatisch gevalideerd en opgeslage
 De baannaam bovenaan de linkerkolom en de kaart **Algemeen** definiëren de basiseigenschappen van uw circuit:
 
 ### Baannaam (Track Name)
-De unieke aanduiding van uw baan in de Race Coordinator AI database. Elke baan moet een eigen naam hebben.
+De unieke aanduiding van uw baan in de Race Coordinator 2 database. Elke baan moet een eigen naam hebben.
 
 ### Aantal Baansekties (Number of Track Sections)
 Bepaalt in hoeveel segmenten uw baan is onderverdeeld. Dit heeft twee belangrijke toepassingen:
@@ -60,7 +60,7 @@ Selecteer de schaal van uw baan in het keuzemenu:
 - **Schaal 1:64 (HO)** (HO-slotcars, AFX, Auto World, Tyco)
 
 !!! info "Schaalsnelheid-Telemetrie"
-    Race Coordinator AI combineert de **Baanschaal** met de individuele **Spoorlengte** om authentieke schaalsnelheden (in km/u of mph) te berekenen voor weergave op schermen, rijdersstations en XLS-exports.
+    Race Coordinator 2 combineert de **Baanschaal** met de individuele **Spoorlengte** om authentieke schaalsnelheden (in km/u of mph) te berekenen voor weergave op schermen, rijdersstations en XLS-exports.
 
 ---
 
@@ -69,7 +69,7 @@ Selecteer de schaal van uw baan in het keuzemenu:
 In de kaart **Rijbanen** stelt u de geometrie, startvolgorde en kleuren van elk spoor in. De sporen staan naast elkaar; elk spoor toont zijn nummer en lengte in de eigen kleuren van het spoor, met de twee kleurkiezers eronder.
 
 ### Sporen Toevoegen en Verwijderen
-- **Spoor Toevoegen (`+`)**: Klik op **`+`** in de kop van de kaart **Rijbanen** om een nieuw spoor toe te voegen. Race Coordinator AI kiest automatisch geschikte contrasterende kleuren.
+- **Spoor Toevoegen (`+`)**: Klik op **`+`** in de kop van de kaart **Rijbanen** om een nieuw spoor toe te voegen. Race Coordinator 2 kiest automatisch geschikte contrasterende kleuren.
 - **Spoor Verwijderen**: Klik op de rode verwijderknop (<span class="material-icons">delete</span>) van een spoor om het te wissen. Alle hardware-interfaces werken hun pin-toewijzingen automatisch bij.
 
 ### Volgorde Wijzigen via Verslepen (Drag-and-Drop)
@@ -102,12 +102,12 @@ Elk spoor beschikt over twee kleurkiezers:
 
 ## Hardware-Interface Architectuur {: #hardware-interfaces }
 
-Race Coordinator AI ondersteunt het gelijktijdig koppelen van meerdere hardware-systemen.
+Race Coordinator 2 ondersteunt het gelijktijdig koppelen van meerdere hardware-systemen.
 
 ### Multi-Interface Ondersteuning
 U kunt verschillende controllers op dezelfde baan combineren:
 - Gebruik een **Trackmate**-module voor uiterst nauwkeurige optische rondetelling en baanstroomafsluiting.
-- Sluit gelijktijdig een **Arduino** aan met de Race Coordinator AI sketch voor adresseerbare FastLED RGB-startlichten, pitstop-vulmeters en gelevlag-knipperlichten.
+- Sluit gelijktijdig een **Arduino** aan met de Race Coordinator 2 sketch voor adresseerbare FastLED RGB-startlichten, pitstop-vulmeters en gelevlag-knipperlichten.
 - Sluit een **Phidget**-module aan voor rijders-pauzetoetsen (chaos) of tussentijdsensoren.
 
 ### Interfaces Toevoegen & Snelle Navigatie
@@ -128,7 +128,7 @@ Elke interfacekaart toont een duidelijke statusindicator:
 
 ### 1. Arduino-Interface {: #arduino-interface }
 
-De **Arduino**-interface is de meest veelzijdige oplossing in Race Coordinator AI. Met een Arduino Uno, Mega of compatibele microcontroller stuurt u rondetelling, baanstroomrelais, baantoetsen, sectortijden, gaspedaaltelemetrie en FastLED adresseerbare RGB-verlichting aan.
+De **Arduino**-interface is de meest veelzijdige oplossing in Race Coordinator 2. Met een Arduino Uno, Mega of compatibele microcontroller stuurt u rondetelling, baanstroomrelais, baantoetsen, sectortijden, gaspedaaltelemetrie en FastLED adresseerbare RGB-verlichting aan.
 
 #### Bordtypen
 - **Arduino Uno**: Ideaal voor 2 tot 4 sporen (14 digitale pinnen 2–13 en 6 analoge ingangen A0–A5).
@@ -138,7 +138,7 @@ De **Arduino**-interface is de meest veelzijdige oplossing in Race Coordinator A
 - **Seriële COM-Poort**: Selecteer de USB-poort van uw besturingssysteem.
 - **Baudrate**: Snelle overdracht (standaard `115200` baud).
 - **Sketch-Compatibiliteit**:
-    - **Race Coordinator AI Sketch (`v2.1.0.x`)**: Ondersteunt alle moderne opties (FastLED RGB, spanningsdelers en uitgebreide telemetrie).
+    - **Race Coordinator 2 Sketch (`v2.1.0.x`)**: Ondersteunt alle moderne opties (FastLED RGB, spanningsdelers en uitgebreide telemetrie).
     - **Oorspronkelijke Race Coordinator 1.0 Sketch (`v1.0.0.x`)**: Volledig compatibel voor ronden, relais en toetsen. FastLED RGB-opties worden uitgeschakeld met een toelichting.
 
 #### Debounce / Ontdendering ($\mu\text{s}$)
@@ -238,16 +238,16 @@ De **DS**-interface biedt native ondersteuning voor commerciële DS-tijdmeetunit
   - **DS-200B**: Communiceert met 57600 baud via 21-byte telemetriepakketten.
   - **DS-300**: Communiceert met 57600 baud met deduplicatie van driedubbele pakketreeksen.
   - **DS-300RC**: Communiceert met 57600 baud met pakketfiltering.
-- **Hardwaregestuurd Racebeheer**: In tegenstelling tot softwaregestuurde interfaces regelen DS-boxen start, pauze en herstart van heats rechtstreeks via hun fysieke knoppen. Wanneer een DS-interface actief is, vergrendelt Race Coordinator AI de handmatige softwareknoppen voor start, pauze en herstart en volgt exact de statusovergangen van de DS-hardwarecontroller.
+- **Hardwaregestuurd Racebeheer**: In tegenstelling tot softwaregestuurde interfaces regelen DS-boxen start, pauze en herstart van heats rechtstreeks via hun fysieke knoppen. Wanneer een DS-interface actief is, vergrendelt Race Coordinator 2 de handmatige softwareknoppen voor start, pauze en herstart en volgt exact de statusovergangen van de DS-hardwarecontroller.
 - **Live Spoorindicatoren**: Een 8-sporen sensormatrix biedt directe controle over de spooractiviteit. Zodra een auto over de finish passeert, kleurt de corresponderende statusbadge gedurende 1 seconde groen voordat deze weer grijs wordt.
 - **Automatische Baudsnelheid-Herverbinding**: De baudsnelheid wordt automatisch beheerd voor het geselecteerde DS-model. Wisselen tussen 4800-baud modellen (DS-030, DS-200) en 57600-baud modellen (DS-200B, DS-300, DS-300RC) sluit en heropent de seriële verbinding automatisch met de juiste snelheid.
 
 #### Aanbevolen Raceconfiguratie met DS-Hardware
-Omdat DS-tijdmeetunits functioneren als autonome wedstrijdleiders met hun eigen fysieke afteltimers, startlichten en hitte-eindsignalen, is de aanbevolen configuratie in Race Coordinator AI:
+Omdat DS-tijdmeetunits functioneren als autonome wedstrijdleiders met hun eigen fysieke afteltimers, startlichten en hitte-eindsignalen, is de aanbevolen configuratie in Race Coordinator 2:
 
-1. **Onbeperkte Heat-Duur (Infinite Time)**: Stel in de Race-Editor onder **Finishmethode** de heat in op **Tijdgestuurd** met **Onbeperkte Tijd** (of duur 0). Dit voorkomt dat de softwareklok van Race Coordinator AI de heat vroegtijdig beëindigt, zodat het hardwarematige heatsignaal van de DS-box (`END_HEAT`) de heat definitief en bindend afsluit.
-2. **Hardwarematige Heatvoortgang**: Wanneer de DS-eenheid een heat voltooit en het heat-eindsignaal geeft, schakelt Race Coordinator AI over naar de status «heat afgelopen». Door vervolgens op de fysieke **START**-knop op de DS-console te drukken, gaat de race door naar de volgende heat in het rotatieschema.
-3. **Hardwarematige Pauzes en Onderbrekingen**: Door op de fysieke **STOP**-knop op de DS-box te drukken, wordt het racen in Race Coordinator AI onmiddellijk gepauzeerd. Met de fysieke **RESET**-knop wordt de huidige heat herstart of een actieve startcountdown afgebroken.
+1. **Onbeperkte Heat-Duur (Infinite Time)**: Stel in de Race-Editor onder **Finishmethode** de heat in op **Tijdgestuurd** met **Onbeperkte Tijd** (of duur 0). Dit voorkomt dat de softwareklok van Race Coordinator 2 de heat vroegtijdig beëindigt, zodat het hardwarematige heatsignaal van de DS-box (`END_HEAT`) de heat definitief en bindend afsluit.
+2. **Hardwarematige Heatvoortgang**: Wanneer de DS-eenheid een heat voltooit en het heat-eindsignaal geeft, schakelt Race Coordinator 2 over naar de status «heat afgelopen». Door vervolgens op de fysieke **START**-knop op de DS-console te drukken, gaat de race door naar de volgende heat in het rotatieschema.
+3. **Hardwarematige Pauzes en Onderbrekingen**: Door op de fysieke **STOP**-knop op de DS-box te drukken, wordt het racen in Race Coordinator 2 onmiddellijk gepauzeerd. Met de fysieke **RESET**-knop wordt de huidige heat herstart of een actieve startcountdown afgebroken.
 
 ---
 
@@ -293,7 +293,7 @@ De bovenste werkbalk van de Baan-Editor biedt essentiële beheertools:
 - **Oplossing**: Verhoog de ontdendering (Debounce) bij dubbeltellingen; verlaag deze bij gemiste ronden van snelle auto's en controleer de uitlijning van de fotocellen.
 
 ### FastLED RGB-Strips Gaan Niet Aan
-- **Oplossing**: Zorg dat de officiële **Race Coordinator AI sketch (`v2.1.0.x`)** is geladen, controleer het LED-type en de kleurvolgorde, en controleer of de massa (GND) van de externe 5V-voeding verbonden is met de massa van de Arduino.
+- **Oplossing**: Zorg dat de officiële **Race Coordinator 2 sketch (`v2.1.0.x`)** is geladen, controleer het LED-type en de kleurvolgorde, en controleer of de massa (GND) van de externe 5V-voeding verbonden is met de massa van de Arduino.
 
 ### Interface Verbinding Verbreekt Tussen Heats (USB Slaapstand / Energiebesparing)
 - **Symptoom**: De interface (Arduino, Phidget of Trackmate) verbreekt de verbinding tijdens pauzes tussen heats of bij inactiviteit en herstelt zich bij de start met de melding *"De verbinding met de interface is hersteld."*

@@ -69,11 +69,11 @@ resolve_app_description() {
 
   if [[ "$lower_cmd" =~ racecoordinator|com\.antigravity\.app|com\.antigravity\. ]]; then
     if [[ "$lower_cmd" =~ app|server ]]; then
-      echo "Race Coordinator AI Server (another instance is already running)"
+      echo "Race Coordinator 2 Server (another instance is already running)"
     elif [[ "$lower_cmd" =~ ng|client ]]; then
-      echo "Race Coordinator AI Client (Angular dev server)"
+      echo "Race Coordinator 2 Client (Angular dev server)"
     else
-      echo "Race Coordinator AI (another instance is already running)"
+      echo "Race Coordinator 2 (another instance is already running)"
     fi
   elif [[ "$lower_cmd" =~ ng(\.js|\.cmd|\.ps1)?[[:space:]]+serve|@angular/cli ]]; then
     echo "Angular Dev Server"
@@ -121,8 +121,8 @@ build_port_conflict_message() {
 
     msg="$msg\n\nTroubleshooting Steps:"
     msg="$msg\n1. Close or terminate the conflicting application (PID: $pid)."
-    if [[ "$app_desc" =~ "Race Coordinator AI" ]]; then
-      msg="$msg\n   Another instance of Race Coordinator AI appears to already be running."
+    if [[ "$app_desc" =~ "Race Coordinator 2" ]]; then
+      msg="$msg\n   Another instance of Race Coordinator 2 appears to already be running."
     fi
   else
     msg="$msg\n\nPort $port is already in use by another process or unavailable.\n\nTroubleshooting Steps:\n1. Terminate the process using port $port, or restart your computer."
@@ -190,7 +190,7 @@ coordinate_already_running() {
 
   # Layer 1: Instant takeover if 0 clients or already shutting down
   if [ "$is_pending_shutdown" = '"pendingShutdown":true' ] || [ "$active_clients" = "0" ]; then
-    echo "Existing Race Coordinator AI instance has 0 active clients (or is shutting down). Taking over..."
+    echo "Existing Race Coordinator 2 instance has 0 active clients (or is shutting down). Taking over..."
     curl -s -m 2 -X POST "http://localhost:${SERVER_PORT}/api/server/shutdown" >/dev/null 2>&1 || true
     local c_pid=$(get_port_listening_pid "$CLIENT_PORT")
     if [ -n "$c_pid" ]; then
@@ -207,7 +207,7 @@ coordinate_already_running() {
   fi
 
   if [ "$HEADLESS" = true ]; then
-    echo "Race Coordinator AI is already running on port ${SERVER_PORT}. Headless mode detected, exiting cleanly."
+    echo "Race Coordinator 2 is already running on port ${SERVER_PORT}. Headless mode detected, exiting cleanly."
     exit 0
   fi
 
@@ -215,7 +215,7 @@ coordinate_already_running() {
   if [ "$(uname)" = "Darwin" ]; then
     choice=$(osascript <<EOF 2>/dev/null
 try
-  set theDialog to display dialog "Race Coordinator AI is already running on port ${SERVER_PORT}\nHow do you want to proceed?" with title "Race Coordinator AI - Already Running" buttons {"Do nothing, abort", "Stop current session and restart", "Run in existing session"} default button "Run in existing session" with icon note
+  set theDialog to display dialog "Race Coordinator 2 is already running on port ${SERVER_PORT}\nHow do you want to proceed?" with title "Race Coordinator 2 - Already Running" buttons {"Do nothing, abort", "Stop current session and restart", "Run in existing session"} default button "Run in existing session" with icon note
   return button returned of theDialog
 on error
   return "Do nothing, abort"
@@ -223,8 +223,8 @@ end try
 EOF
     )
   elif command -v zenity >/dev/null 2>&1; then
-    choice=$(zenity --list --title="Race Coordinator AI - Already Running" \
-      --text="Race Coordinator AI is already running on port ${SERVER_PORT}\nHow do you want to proceed?" \
+    choice=$(zenity --list --title="Race Coordinator 2 - Already Running" \
+      --text="Race Coordinator 2 is already running on port ${SERVER_PORT}\nHow do you want to proceed?" \
       --column="Action" \
       "Run in existing session" \
       "Stop current session and restart" \
@@ -232,11 +232,11 @@ EOF
       --height=240 --width=360 2>/dev/null)
     if [ -z "$choice" ]; then choice="Do nothing, abort"; fi
   elif command -v kdialog >/dev/null 2>&1; then
-    choice=$(kdialog --combobox "Race Coordinator AI is already running on port ${SERVER_PORT}\nHow do you want to proceed?" "Run in existing session" "Stop current session and restart" "Do nothing, abort" --default "Run in existing session" --title "Race Coordinator AI - Already Running" 2>/dev/null)
+    choice=$(kdialog --combobox "Race Coordinator 2 is already running on port ${SERVER_PORT}\nHow do you want to proceed?" "Run in existing session" "Stop current session and restart" "Do nothing, abort" --default "Run in existing session" --title "Race Coordinator 2 - Already Running" 2>/dev/null)
     if [ -z "$choice" ]; then choice="Do nothing, abort"; fi
   else
     echo ""
-    echo "Race Coordinator AI is already running on port ${SERVER_PORT}"
+    echo "Race Coordinator 2 is already running on port ${SERVER_PORT}"
     echo "How do you want to proceed?"
     echo "  1) Run in existing session"
     echo "  2) Stop current session and restart"
@@ -293,7 +293,7 @@ EOF
   fi
 }
 
-# Coordinate if Race Coordinator AI is already running
+# Coordinate if Race Coordinator 2 is already running
 if { [ "$HEADLESS" = false ] && is_port_in_use "$CLIENT_PORT"; } || is_port_in_use "$SERVER_PORT"; then
   if is_rc_running; then
     coordinate_already_running
@@ -303,13 +303,13 @@ fi
 # Pre-flight port availability checks for foreign / third-party processes
 if [ "$HEADLESS" = false ] && is_port_in_use "$CLIENT_PORT"; then
   conflict_msg=$(build_port_conflict_message "$CLIENT_PORT" "Angular Client")
-  show_gui_error "Race Coordinator AI - Client Port Conflict" "$conflict_msg"
+  show_gui_error "Race Coordinator 2 - Client Port Conflict" "$conflict_msg"
   exit 1
 fi
 
 if is_port_in_use "$SERVER_PORT"; then
   conflict_msg=$(build_port_conflict_message "$SERVER_PORT" "Web Server")
-  show_gui_error "Race Coordinator AI - Web Server Port Conflict" "$conflict_msg"
+  show_gui_error "Race Coordinator 2 - Web Server Port Conflict" "$conflict_msg"
   exit 1
 fi
 

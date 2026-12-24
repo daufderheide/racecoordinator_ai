@@ -147,7 +147,7 @@ export class BugReportService {
   }
 
   buildDefaultTitle(pageName: string): string {
-    return `[${pageName || "Race Coordinator AI"}] -- `;
+    return `[${pageName || "Race Coordinator 2"}] -- `;
   }
 
   buildDefaultBody(pageName: string, serverVersion: string): string {

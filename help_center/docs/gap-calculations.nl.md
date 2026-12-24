@@ -1,6 +1,6 @@
 # Verschilberekeningen & Verschil-Widgets (Gaps)
 
-Race Coordinator AI beschikt over een geautomatiseerde server-engine voor verschilberekening (`GapCalculator`), die in realtime tijdsverschillen en rondenintervallen tussen deelnemers bepaalt. Alle berekeningen worden continu op de server uitgevoerd en gesynchroniseerd met client-displays, aangepaste UI-widgets, audiospraak en spreadsheet-exporten.
+Race Coordinator 2 beschikt over een geautomatiseerde server-engine voor verschilberekening (`GapCalculator`), die in realtime tijdsverschillen en rondenintervallen tussen deelnemers bepaalt. Alle berekeningen worden continu op de server uitgevoerd en gesynchroniseerd met client-displays, aangepaste UI-widgets, audiospraak en spreadsheet-exporten.
 
 ---
 
@@ -13,7 +13,7 @@ Zodra de tussenstand tijdens de race wordt bijgewerkt, sorteert de engine alle d
 
 ### Gegevensbereiken: Heat-verschillen vs. Algemene Verschillen
 
-Race Coordinator AI ondersteunt verschilbepaling over twee gegevensbereiken:
+Race Coordinator 2 ondersteunt verschilbepaling over twee gegevensbereiken:
 
 | Bereik | Kolomsleutel | Omschrijving | Toepassing |
 | :--- | :--- | :--- | :--- |
@@ -27,7 +27,7 @@ Race Coordinator AI ondersteunt verschilbepaling over twee gegevensbereiken:
 
 ## De 2 Configureerbare Verschil-Widgets
 
-Race Coordinator AI biedt **2 configureerbare verschil-widgets** (beschikbaar als rasterkolommen, afzonderlijke baanvak-kaarten en aangepaste insets):
+Race Coordinator 2 biedt **2 configureerbare verschil-widgets** (beschikbaar als rasterkolommen, afzonderlijke baanvak-kaarten en aangepaste insets):
 
 ```
                           ┌──────────────────────────────────────────────┐

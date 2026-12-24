@@ -1,7 +1,7 @@
-; Race Coordinator AI Common Installer Definitions
+; Race Coordinator 2 Common Installer Definitions
 ; This file is included by installer_offline.iss and installer_online.iss
 
-#define MyAppName "Race Coordinator AI"
+#define MyAppName "Race Coordinator 2"
 #define MyAppVersion "0.0.0_dev"
 #define MyAppPublisher "Antigravity"
 #define MyAppURL "http://localhost:7070"
@@ -160,7 +160,7 @@ var
 begin
   Result := True;
   // Kill java processes that might be using our ports or files.
-  Log('Attempting to kill existing Race Coordinator processes...');
+  Log('Attempting to kill existing Race Coordinator 2 processes...');
   
   // 1. Kill by port (most reliable for clearing locks)
   Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -Command "Get-NetTCPConnection -LocalPort 7070 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);

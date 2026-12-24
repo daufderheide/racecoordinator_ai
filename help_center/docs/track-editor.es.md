@@ -2,7 +2,7 @@
 
 El **Editor de Pistas** es la interfaz central de configuración para modelar su circuito físico de slot cars, personalizar las dimensiones y colores de los carriles y establecer la comunicación con su hardware de cronometraje, relés de alimentación, sensores y sistemas de iluminación visual.
 
-Race Coordinator AI incorpora una avanzada arquitectura multi-interfaz que permite ejecutar simultáneamente múltiples controladores de cronometraje y control (como Arduino, Trackmate, Phidget o BART) en una sola pista.
+Race Coordinator 2 incorpora una avanzada arquitectura multi-interfaz que permite ejecutar simultáneamente múltiples controladores de cronometraje y control (como Arduino, Trackmate, Phidget o BART) en una sola pista.
 
 ---
 
@@ -39,7 +39,7 @@ Todas las modificaciones realizadas en el Editor de Pistas se **validan y guarda
 El nombre de la pista, en la parte superior de la columna izquierda, y la tarjeta **General** definen las propiedades fundamentales de su circuito:
 
 ### Nombre de la Pista (Track Name)
-Identificador único para su circuito en la base de datos de Race Coordinator AI. Cada pista debe tener un nombre distintivo.
+Identificador único para su circuito en la base de datos de Race Coordinator 2. Cada pista debe tener un nombre distintivo.
 
 ### Número de Secciones de Pista (Number of Track Sections)
 Define el número de segmentos en los que se divide su pista. Cumple dos funciones clave:
@@ -60,7 +60,7 @@ Seleccione la escala física de su trazado en el menú desplegable:
 - **Escala 1:64 (HO)** (Slot cars escala HO, AFX, Auto World, Tyco)
 
 !!! info "Telemetría de Velocidad a Escala"
-    Race Coordinator AI utiliza la **Escala de la Pista** en combinación con la **Longitud de cada Carril** para calcular velocidades a escala auténticas (en km/h o mph) visualizadas en tablas de clasificación, pantallas de puesto de piloto y exportaciones XLS.
+    Race Coordinator 2 utiliza la **Escala de la Pista** en combinación con la **Longitud de cada Carril** para calcular velocidades a escala auténticas (en km/h o mph) visualizadas en tablas de clasificación, pantallas de puesto de piloto y exportaciones XLS.
 
 ---
 
@@ -69,7 +69,7 @@ Seleccione la escala física de su trazado en el menú desplegable:
 La tarjeta **Carriles** permite personalizar la geometría, el orden de salida en parrilla y el aspecto visual de cada carril. Los carriles están uno al lado del otro; cada carril muestra su número y su longitud sobre sus propios colores, con los dos selectores de color debajo.
 
 ### Añadir y Eliminar Carriles
-- **Añadir Carril (`+`)**: Haga clic en el botón **`+`** del encabezado de la tarjeta **Carriles** para agregar uno nuevo. Race Coordinator AI asigna automáticamente colores de contraste predeterminados.
+- **Añadir Carril (`+`)**: Haga clic en el botón **`+`** del encabezado de la tarjeta **Carriles** para agregar uno nuevo. Race Coordinator 2 asigna automáticamente colores de contraste predeterminados.
 - **Eliminar Carril**: Haga clic en el botón rojo de eliminar (<span class="material-icons">delete</span>) de cualquier carril para eliminarlo. Todas las interfaces de hardware reajustan automáticamente sus asignaciones.
 
 ### Reordenación mediante Arrastrar y Soltar
@@ -102,12 +102,12 @@ Cada carril cuenta con dos selectores de color:
 
 ## Arquitectura de Interfaces de Hardware {: #hardware-interfaces }
 
-Race Coordinator AI permite conectar varios sistemas de control y cronometraje en paralelo.
+Race Coordinator 2 permite conectar varios sistemas de control y cronometraje en paralelo.
 
 ### Compatibilidad Multi-Interfaz
 Puede combinar distintos controladores en el mismo circuito:
 - Utilizar una placa **Trackmate** para detección óptica de vueltas y corte general de corriente.
-- Conectar simultáneamente un **Arduino** con el sketch de Race Coordinator AI para semáforos de salida FastLED RGB, gráficos de nivel de repostaje y luces de bandera amarilla.
+- Conectar simultáneamente un **Arduino** con el sketch de Race Coordinator 2 para semáforos de salida FastLED RGB, gráficos de nivel de repostaje y luces de bandera amarilla.
 - Añadir un módulo digital **Phidget** para pulsadores de pausa de pilotos o sensores de sector.
 
 ### Añadir Interfaces y Navegación Rápida
@@ -128,7 +128,7 @@ Cada interfaz muestra un distintivo en tiempo real:
 
 ### 1. Interfaz Arduino {: #arduino-interface }
 
-La interfaz **Arduino** es la más versátil en Race Coordinator AI. Con un Arduino Uno, Mega o compatible, puede controlar vueltas, relés, pulsadores de pausa, sectores, telemetría de acelerador y tiras LED RGB direccionables con FastLED.
+La interfaz **Arduino** es la más versátil en Race Coordinator 2. Con un Arduino Uno, Mega o compatible, puede controlar vueltas, relés, pulsadores de pausa, sectores, telemetría de acelerador y tiras LED RGB direccionables con FastLED.
 
 #### Tipos de Placa
 - **Arduino Uno**: Ideal para pistas de 2 a 4 carriles (14 pines digitales 2–13 y 6 entradas analógicas A0–A5).
@@ -138,7 +138,7 @@ La interfaz **Arduino** es la más versátil en Race Coordinator AI. Con un Ardu
 - **Puerto COM Serie**: Seleccione el puerto serie asignado en su sistema operativo.
 - **Velocidad**: `115200` baudios recomendados.
 - **Compatibilidad con Sketches**:
-    - **Sketch Race Coordinator AI (`v2.1.0.x`)**: Compatible con iluminación FastLED RGB, divisores de tensión y telemetría avanzada.
+    - **Sketch Race Coordinator 2 (`v2.1.0.x`)**: Compatible con iluminación FastLED RGB, divisores de tensión y telemetría avanzada.
     - **Sketch Original Race Coordinator 1.0 (`v1.0.0.x`)**: Totalmente compatible para vueltas, relés y pulsadores. Las opciones de LED RGB quedan desactivadas con un aviso informativo.
 
 #### Filtro Antirrebote / Debounce ($\mu\text{s}$)
@@ -213,7 +213,7 @@ Integración de módulos industriales USB y VINT de Phidgets (ej. InterfaceKit 0
 - **Inversión de Polaridad**: Ajuste independiente para sensores y relés.
 
 !!! warning "Controladores Phidget22 Requeridos"
-    Requiere las librerías oficiales de **Phidget22** instaladas en su sistema. Si faltan, Race Coordinator AI mostrará un aviso con instrucciones de descarga.
+    Requiere las librerías oficiales de **Phidget22** instaladas en su sistema. Si faltan, Race Coordinator 2 mostrará un aviso con instrucciones de descarga.
 
 ---
 
@@ -238,16 +238,16 @@ La interfaz **DS** proporciona integración nativa para cajas de cronometraje co
   - **DS-200B**: Se comunica a 57600 baudios usando paquetes de telemetría de 21 bytes.
   - **DS-300**: Se comunica a 57600 baudios con deduplicación de ráfagas de paquetes triples.
   - **DS-300RC**: Se comunica a 57600 baudios con filtrado de paquetes.
-- **Gestión de Carrera Controlada por Hardware**: A diferencia de las interfaces controladas por software, las cajas DS controlan el inicio, la pausa y el reinicio de las mangas directamente desde sus botones físicos de hardware. Cuando una interfaz DS está activa en una pista, Race Coordinator AI bloquea los controles manuales de inicio, pausa y reinicio por software y sigue con precisión las transiciones de estado del controlador DS.
+- **Gestión de Carrera Controlada por Hardware**: A diferencia de las interfaces controladas por software, las cajas DS controlan el inicio, la pausa y el reinicio de las mangas directamente desde sus botones físicos de hardware. Cuando una interfaz DS está activa en una pista, Race Coordinator 2 bloquea los controles manuales de inicio, pausa y reinicio por software y sigue con precisión las transiciones de estado del controlador DS.
 - **Indicadores de Carril en Vivo**: Una cuadrícula de sensores de 8 carriles proporciona verificación en tiempo real de la actividad de los carriles. Cuando un coche pasa por un detector en cualquier carril, la insignia de estado correspondiente se ilumina en verde fijo durante 1 segundo antes de volver a gris.
 - **Reconexión Automática por Velocidad en Baudios**: La velocidad en baudios se gestiona automáticamente para el modelo DS elegido. Al cambiar entre modelos de 4800 baudios (DS-030, DS-200) y modelos de 57600 baudios (DS-200B, DS-300, DS-300RC), la conexión serie se cierra y se vuelve a abrir automáticamente a la velocidad correcta.
 
 #### Configuración de Carrera Recomendada con Hardware DS
-Dado que las cajas de cronometraje DS funcionan como directores de carrera autónomos con sus propios temporizadores físicos, semáforos de salida y sirenas de fin de manga, la configuración recomendada en Race Coordinator AI es:
+Dado que las cajas de cronometraje DS funcionan como directores de carrera autónomos con sus propios temporizadores físicos, semáforos de salida y sirenas de fin de manga, la configuración recomendada en Race Coordinator 2 es:
 
-1. **Duración de Manga Infinita (Infinite Time)**: En el Editor de Carreras, bajo **Método de Llegada**, configure la manga como **Por Tiempo** con **Tiempo Infinito** (o sin límite de tiempo / duración 0). Esto evita que el reloj por software de Race Coordinator AI finalice la manga prematuramente, permitiendo que la señal de fin de manga del hardware DS (`END_HEAT`) concluya la manga con total autoridad.
-2. **Avance de Manga por Hardware**: Cuando la unidad DS finaliza la manga y emite la señal de manga terminada, Race Coordinator AI pasa al estado de manga finalizada. Al pulsar el botón físico **START** en la consola DS, se avanzará a la siguiente manga de la rotación.
-3. **Pausas e Interrupciones por Hardware**: Al pulsar el botón físico **STOP** en la caja DS, se pausa inmediatamente la carrera en Race Coordinator AI. Al pulsar el botón físico **RESET**, se reinicia la manga actual o se cancela una cuenta atrás de salida en curso.
+1. **Duración de Manga Infinita (Infinite Time)**: En el Editor de Carreras, bajo **Método de Llegada**, configure la manga como **Por Tiempo** con **Tiempo Infinito** (o sin límite de tiempo / duración 0). Esto evita que el reloj por software de Race Coordinator 2 finalice la manga prematuramente, permitiendo que la señal de fin de manga del hardware DS (`END_HEAT`) concluya la manga con total autoridad.
+2. **Avance de Manga por Hardware**: Cuando la unidad DS finaliza la manga y emite la señal de manga terminada, Race Coordinator 2 pasa al estado de manga finalizada. Al pulsar el botón físico **START** en la consola DS, se avanzará a la siguiente manga de la rotación.
+3. **Pausas e Interrupciones por Hardware**: Al pulsar el botón físico **STOP** en la caja DS, se pausa inmediatamente la carrera en Race Coordinator 2. Al pulsar el botón físico **RESET**, se reinicia la manga actual o se cancela una cuenta atrás de salida en curso.
 
 ---
 

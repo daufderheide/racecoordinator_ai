@@ -239,7 +239,7 @@ export class AnalyticsService {
 
     try {
       const window = this.document.defaultView as any;
-      const title = this.document.title || "Race Coordinator AI";
+      const title = this.document.title || "Race Coordinator 2";
       const fullUrl = window
         ? window.location.origin + normalizedUrl
         : normalizedUrl;

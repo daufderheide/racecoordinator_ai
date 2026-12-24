@@ -1,11 +1,11 @@
 # Race Coordinator Analytics Architecture
 
-This document describes how Google Analytics 4 (GA4) is integrated into Race Coordinator AI across both the Angular frontend (Client) and Java Javelin backend (Server). This also covers how events are tracked and how to view them on the Google Analytics dashboard.
+This document describes how Google Analytics 4 (GA4) is integrated into Race Coordinator 2 across both the Angular frontend (Client) and Java Javelin backend (Server). This also covers how events are tracked and how to view them on the Google Analytics dashboard.
 
 # Why Tracking?
-RaceCoordinator AI tracks page views, basic user interaction with the software, and some configuration data.  This data is only used to improve the software itself and help steer very limited support resources where they will make the biggest impact.  This data will never be sold, or used beyond the betterment of RaceCoordinator AI by it's developers.  Google Analytics handles privacy and the most specific data tracked is the country the data is coming from.
+Race Coordinator 2 tracks page views, basic user interaction with the software, and some configuration data.  This data is only used to improve the software itself and help steer very limited support resources where they will make the biggest impact.  This data will never be sold, or used beyond the betterment of Race Coordinator 2 by it's developers.  Google Analytics handles privacy and the most specific data tracked is the country the data is coming from.
 
-While this data is very important, we understand if you want to opt out of it.  Simply disable analytics from the toolbar in RaceCoordinator AI.
+While this data is very important, we understand if you want to opt out of it.  Simply disable analytics from the toolbar in Race Coordinator 2.
 
 # Staleness
 While every effort will be made to keep this document up to date, ultimately the source code is the source of truth.  If something is being tracked and you do not find it in this document please let us know and we'll update it as soon as possible.

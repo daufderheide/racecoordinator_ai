@@ -37,7 +37,7 @@ Each PC gives its own drivers their own **Club Sync ID**, so the same person ent
 
 ## Taking a Club Off the Website {: #remove }
 
-The official hub is run by the Race Coordinator AI team. To take your club off the website, switch off **Enable Cloud Hub** and ask on the [Race Coordinator AI GitHub page](https://github.com/daufderheide/racecoordinator_ai/issues).
+The official hub is run by the Race Coordinator 2 team. To take your club off the website, switch off **Enable Cloud Hub** and ask on the [Race Coordinator 2 GitHub page](https://github.com/daufderheide/racecoordinator_ai/issues).
 
 ## Your Own Hub {: #own-hub }
 

@@ -1,6 +1,6 @@
 # Custom Widgets
 
-Race Coordinator AI allows you to create, customize, and place **Custom Widgets** within your race screen layouts or secondary displays without having to build a completely new page.
+Race Coordinator 2 allows you to create, customize, and place **Custom Widgets** within your race screen layouts or secondary displays without having to build a completely new page.
 
 ---
 
@@ -12,7 +12,7 @@ Custom Widgets are self-contained visual components (such as live telemetry dial
 
 ## Starter Widget Examples
 
-Race Coordinator AI includes three built-in starter widget examples that you can immediately export and test:
+Race Coordinator 2 includes three built-in starter widget examples that you can immediately export and test:
 
 1. **`sample-telemetry-gauge`**: A live speedometer and telemetry dial that tracks speed, peak speed records, best lap times, and last lap times with configurable warning thresholds and dial accent colors.
 2. **`sample-lap-delta`**: A real-time gap and lap delta timer comparing the current race leader (P1) against the closest competitor (P2).
@@ -25,7 +25,7 @@ To load or update the sample widgets:
 2. Scroll to the **Custom UI** section at the bottom.
 3. Under **Custom Widgets Folder**, click **Select Folder** and choose any folder on your computer.
 4. Click the **Update Sample Widgets** button.
-5. Race Coordinator AI will automatically generate/update the sample widgets inside a dedicated `sample/` folder in your selected directory and reload them into the **sample** group in the widget library.
+5. Race Coordinator 2 will automatically generate/update the sample widgets inside a dedicated `sample/` folder in your selected directory and reload them into the **sample** group in the widget library.
 
 ---
 

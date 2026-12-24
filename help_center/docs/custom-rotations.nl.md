@@ -2,7 +2,7 @@
 
 ## Overzicht {: #overview }
 
-Met de **Editor voor Aangepaste Rotatiesets** kunt u op maat gemaakte heatrotatieschema's voor uw baan ontwerpen, bewerken en organiseren. Waar Race Coordinator AI standaard algoritmische rotaties biedt—zoals **Round Robin**, **Europees Round Robin**, **Enkele Heat** en **Step Up Races**—bieden aangepaste rotatiesets wedstrijdleiders volledige handmatige controle, baan voor baan, over de planning van rijders, de volgorde van heats en de baantoewijzingen.
+Met de **Editor voor Aangepaste Rotatiesets** kunt u op maat gemaakte heatrotatieschema's voor uw baan ontwerpen, bewerken en organiseren. Waar Race Coordinator 2 standaard algoritmische rotaties biedt—zoals **Round Robin**, **Europees Round Robin**, **Enkele Heat** en **Step Up Races**—bieden aangepaste rotatiesets wedstrijdleiders volledige handmatige controle, baan voor baan, over de planning van rijders, de volgorde van heats en de baantoewijzingen.
 
 Een **Aangepast Rotatieset-Asset** vertegenwoordigt een verzameling (of set) van individuele rotatieconfiguraties die specifiek zijn afgestemd op het fysieke baanaantal van een circuit (zoals 2, 4, 6 of 8 banen). Binnen één enkel aangepast rotatieset-asset kunt u meerdere rotatiepatronen definiëren die zijn geoptimaliseerd voor verschillende aantallen deelnemers.
 
@@ -37,7 +37,7 @@ Een asset "4-Bans Club Sprint" kan bijvoorbeeld bevatten:
 
 ### Algoritme voor Rotatieselectie {: #rotation-selection-algorithm }
 
-Wanneer een race met een aangepast rotatieformaat start (of tijdens het genereren van het live heatoverzicht in de race-editor), bepaalt Race Coordinator AI automatisch welke rotatie uit de set van het asset wordt gebruikt.
+Wanneer een race met een aangepast rotatieformaat start (of tijdens het genereren van het live heatoverzicht in de race-editor), bepaalt Race Coordinator 2 automatisch welke rotatie uit de set van het asset wordt gebruikt.
 
 Het systeem telt het aantal actieve deelnemende rijders (`driverCount`) en kiest de optimale rotatie via een strikte **prioriteringsstrategie met drie niveaus**:
 
@@ -70,7 +70,7 @@ $$\min(\text{driverCount} - \text{numDrivers})$$
 
 ### Praktijkvoorbeelden van Selectie {: #selection-examples }
 
-Stel dat uw aangepaste rotatieset-asset drie rotaties bevat: **4 Rijders**, **6 Rijders** en **8 Rijders**. De onderstaande tabel toont welke rotatie Race Coordinator AI selecteert afhankelijk van het deelnemersaantal:
+Stel dat uw aangepaste rotatieset-asset drie rotaties bevat: **4 Rijders**, **6 Rijders** en **8 Rijders**. De onderstaande tabel toont welke rotatie Race Coordinator 2 selecteert afhankelijk van het deelnemersaantal:
 
 | Geregistreerde Rijders | Beschikbaar in Set | Geselecteerde Rotatie | Selectieregel | Gedrag Baan & Lege Banen |
 | :---: | :---: | :---: | :---: | :--- |
@@ -151,7 +151,7 @@ Elke heatrij heeft naast de sleepgreep een vakje voor het **Groep**-nummer:
 
 ### Controle op Baangelijkheid {: #lane-equality-validation }
 
-Eerlijkheid is cruciaal bij slotcar-racing. Race Coordinator AI controleert de baanverdeling van elke rotatie terwijl u werkt:
+Eerlijkheid is cruciaal bij slotcar-racing. Race Coordinator 2 controleert de baanverdeling van elke rotatie terwijl u werkt:
 
 - **Tabbladicoon:** elk rotatietabblad toont een groen vinkje als elke rijder elke baan even vaak rijdt, en een oranje waarschuwing als dat niet zo is.
 - **Baanverdeling:** het paneel rechtsboven toont hoe vaak elke rijder elke baan rijdt. Groen is een gelijk aandeel, oranje is te weinig (vaak 0), rood is te veel (2 of meer). Boven de tabel staat of elke rijder elke baan even vaak rijdt, of hoeveel rijders niet.
@@ -179,7 +179,7 @@ Dit is dezelfde regel als het [Algoritme voor Rotatieselectie](#rotation-selecti
 
 ## Step Up Races & Promotieladders {: #step-up-races }
 
-Race Coordinator AI biedt volledige ondersteuning voor **Step Up races** (ook bekend als ladder-, hoofdrace-progressie of bump-up races) binnen aangepaste rotatiesets. In een step up-formaat is de competitie opgedeeld in oplopende treden of rondes—zoals **D-Finale $\rightarrow$ C-Finale $\rightarrow$ B-Finale $\rightarrow$ A-Finale**. Lager geplaatste deelnemers starten in de eerdere treden en de beste rijders promoveren ("Step Up") naar volgende rondes om het op te nemen tegen de reeds hoger geplaatste coureurs.
+Race Coordinator 2 biedt volledige ondersteuning voor **Step Up races** (ook bekend als ladder-, hoofdrace-progressie of bump-up races) binnen aangepaste rotatiesets. In een step up-formaat is de competitie opgedeeld in oplopende treden of rondes—zoals **D-Finale $\rightarrow$ C-Finale $\rightarrow$ B-Finale $\rightarrow$ A-Finale**. Lager geplaatste deelnemers starten in de eerdere treden en de beste rijders promoveren ("Step Up") naar volgende rondes om het op te nemen tegen de reeds hoger geplaatste coureurs.
 
 ### Pool van Promotiecoureurs {: #step-up-driver-pool }
 
@@ -238,5 +238,5 @@ Nadat uw aangepaste rotatieset-asset is opgeslagen:
 4. Pas de race-instellingen naar wens aan:
    - **Volledige Heatcycli:** Herhaalt de gehele aangepaste rotatiereeks $N$ keer (uitgeschakeld bij step up races).
    - **Heats Omkeren:** Keert de heatvolgorde om (uitgeschakeld bij step up races).
-5. **Integratie met Step Up:** Bevat uw aangepaste rotatieset promotiegrenzen en promotiecoureurs, dan verzorgt Race Coordinator AI de promoties tijdens de wedstrijd geheel automatisch. In het **Live Heatoverzicht** tonen de begintreden de regulier geplaatste rijders, terwijl hogere treden promotiefiches bevatten die op de wedstrijddag dynamisch worden ingevuld.
+5. **Integratie met Step Up:** Bevat uw aangepaste rotatieset promotiegrenzen en promotiecoureurs, dan verzorgt Race Coordinator 2 de promoties tijdens de wedstrijd geheel automatisch. In het **Live Heatoverzicht** tonen de begintreden de regulier geplaatste rijders, terwijl hogere treden promotiefiches bevatten die op de wedstrijddag dynamisch worden ingevuld.
 6. Gebruik de schuifregelaar voor het **Voorbeeld Aantal Rijders** en inspecteer het **Live Heatoverzicht** in het rechterpaneel om de baantoewijzingen vóór de racedag te controleren.

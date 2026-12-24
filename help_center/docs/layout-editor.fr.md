@@ -1,6 +1,6 @@
 # Éditeur de Dispositions
 
-L'**Éditeur de Dispositions** offre une interface canevas plein écran dédiée pour personnaliser, organiser et concevoir des dispositions d'écran visuelles pour Race Coordinator AI. Il partage la même barre d'outils unifiée, sélection d'objets, protection en lecture seule et cycle de vie du mode édition utilisés dans les éditeurs de Pilotes, Circuits et Courses.
+L'**Éditeur de Dispositions** offre une interface canevas plein écran dédiée pour personnaliser, organiser et concevoir des dispositions d'écran visuelles pour Race Coordinator 2. Il partage la même barre d'outils unifiée, sélection d'objets, protection en lecture seule et cycle de vie du mode édition utilisés dans les éditeurs de Pilotes, Circuits et Courses.
 
 ---
 
@@ -37,7 +37,7 @@ La barre d'outils supérieure fournit des actions de gestion standardisées :
 - **Bibliothèque de Widgets (<span class="material-icons">widgets</span>)** : Bascule la visibilité de la boîte à outils flottante.
 - **Configuration de Widgets (<span class="material-icons">tune</span>)** : Bascule la visibilité du panneau latéral de configuration.
 - **Aperçu du Compte à Rebours (<span class="material-icons">visibility</span>)** : Prévisualise la séquence de feux de départ sur le canevas sans démarrer une vraie course.
-- **Ajouter une Disposition (<span class="material-icons">add</span>)** : Ouvre une boîte de dialogue de sélection de modèle vous permettant de créer une nouvelle disposition à partir de n'importe quelle disposition par défaut de Race Coordinator AI (*RC AI*, *Entraînement*, *Carburant*, *Poste de Pilotage*) ou de démarrer avec une disposition entièrement vide.
+- **Ajouter une Disposition (<span class="material-icons">add</span>)** : Ouvre une boîte de dialogue de sélection de modèle vous permettant de créer une nouvelle disposition à partir de n'importe quelle disposition par défaut de Race Coordinator 2 (*RC2*, *Entraînement*, *Carburant*, *Poste de Pilotage*) ou de démarrer avec une disposition entièrement vide.
 - **Copier la Disposition (<span class="material-icons">content_copy</span>)** : Duplique la disposition actuellement sélectionnée sous un nom unique (par exemple, *Nom de Disposition (Copie)*).
 - **Supprimer la Disposition (<span class="material-icons">delete</span>)** : Supprime la disposition personnalisée actuelle après confirmation. Les dispositions système par défaut sont protégées et ne peuvent pas être supprimées.
 - **Visite Guidée (<span class="material-icons">help_outline</span>)** : Lance une visite guidée interactive mettant en valeur le sélecteur de disposition, les actions de la barre d'outils, le canevas, la bibliothèque de widgets et l'inspecteur de widgets.
@@ -95,7 +95,7 @@ Le canevas sert d'authentique aperçu en direct de votre disposition exactement 
 
 ### Widgets Disponibles & Options de Configuration
 
-Race Coordinator AI comprend une collection complète de widgets intégrés :
+Race Coordinator 2 comprend une collection complète de widgets intégrés :
 
 1. **Tableau des Scores / Grille (Leaderboard / Grid)** :
    - **Rôle** : Affiche un classement en direct sous forme de tableau des pilotes, positions, tours, métriques et écarts.

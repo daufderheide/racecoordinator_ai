@@ -40,16 +40,16 @@ public class CustomUI extends Model {
               ELO_RANKINGS_UI_ID,
               DRIVER_RESULTS_UI_ID));
 
-  public static final String DEFAULT_UI_NAME = "RC AI";
-  public static final String PRACTICE_UI_NAME = "RC AI (Practice)";
-  public static final String FUEL_UI_NAME = "RC AI (Fuel)";
-  public static final String DRIVER_STATION_UI_NAME = "RC AI (Driver Station)";
-  public static final String HEAT_RESULTS_UI_NAME = "RC AI (Heat Results)";
-  public static final String RACE_RESULTS_UI_NAME = "RC AI (Race Results)";
-  public static final String SEASON_RESULTS_UI_NAME = "RC AI (Season Results)";
-  public static final String PREDICTION_RESULTS_UI_NAME = "RC AI (Prediction Results)";
-  public static final String ELO_RANKINGS_UI_NAME = "RC AI (ELO Rankings)";
-  public static final String DRIVER_RESULTS_UI_NAME = "RC AI (Driver Results)";
+  public static final String DEFAULT_UI_NAME = "RC2";
+  public static final String PRACTICE_UI_NAME = "RC2 (Practice)";
+  public static final String FUEL_UI_NAME = "RC2 (Fuel)";
+  public static final String DRIVER_STATION_UI_NAME = "RC2 (Driver Station)";
+  public static final String HEAT_RESULTS_UI_NAME = "RC2 (Heat Results)";
+  public static final String RACE_RESULTS_UI_NAME = "RC2 (Race Results)";
+  public static final String SEASON_RESULTS_UI_NAME = "RC2 (Season Results)";
+  public static final String PREDICTION_RESULTS_UI_NAME = "RC2 (Prediction Results)";
+  public static final String ELO_RANKINGS_UI_NAME = "RC2 (ELO Rankings)";
+  public static final String DRIVER_RESULTS_UI_NAME = "RC2 (Driver Results)";
 
   public static boolean isLegacyDefaultName(String name) {
     if (name == null || name.trim().isEmpty()) {
@@ -62,8 +62,12 @@ public class CustomUI extends Model {
         || "raceday ui layout".equals(n)
         || "racecoordinator ai".equals(n)
         || "racecoordinator ai (default)".equals(n)
+        || "race coordinator 2".equals(n)
+        || "race coordinator 2 (default)".equals(n)
         || "rc ai".equals(n)
-        || "rc ai (default)".equals(n);
+        || "rc ai (default)".equals(n)
+        || "rc2".equals(n)
+        || "rc2 (default)".equals(n);
   }
 
   public static boolean isLegacyPracticeName(String name) {
@@ -76,7 +80,9 @@ public class CustomUI extends Model {
         || "practice ui layout".equals(n)
         || "default practice ui layout".equals(n)
         || "racecoordinator ai (practice)".equals(n)
-        || "rc ai (practice)".equals(n);
+        || "race coordinator 2 (practice)".equals(n)
+        || "rc ai (practice)".equals(n)
+        || "rc2 (practice)".equals(n);
   }
 
   public static boolean isLegacyFuelName(String name) {
@@ -89,7 +95,9 @@ public class CustomUI extends Model {
         || "fuel ui layout".equals(n)
         || "default fuel ui layout".equals(n)
         || "racecoordinator ai (fuel)".equals(n)
-        || "rc ai (fuel)".equals(n);
+        || "race coordinator 2 (fuel)".equals(n)
+        || "rc ai (fuel)".equals(n)
+        || "rc2 (fuel)".equals(n);
   }
 
   public static boolean isLegacyDriverStationName(String name) {
@@ -103,7 +111,9 @@ public class CustomUI extends Model {
         || "driver station ui layout".equals(n)
         || "default driver station ui layout".equals(n)
         || "racecoordinator ai (driver station)".equals(n)
-        || "rc ai (driver station)".equals(n);
+        || "race coordinator 2 (driver station)".equals(n)
+        || "rc ai (driver station)".equals(n)
+        || "rc2 (driver station)".equals(n);
   }
 
   public static final String PRE_MIGRATION_BACKUP_SUFFIX = " (Pre-Migration Backup)";

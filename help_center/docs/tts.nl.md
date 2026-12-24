@@ -1,6 +1,6 @@
 # Variabele-interpolatie in Tekst-naar-Spraak (TTS)
 
-Race Coordinator AI ondersteunt dynamische vervanging van variabelen in tekst-naar-spraakberichten voor gepersonaliseerde gesproken meldingen over rijders, rondetijden en racestatistieken.
+Race Coordinator 2 ondersteunt dynamische vervanging van variabelen in tekst-naar-spraakberichten voor gepersonaliseerde gesproken meldingen over rijders, rondetijden en racestatistieken.
 
 ## Syntaxis
 
@@ -44,5 +44,5 @@ TTS-aankondigingen worden beheerd door het centrale [Audiosysteem](audio.md):
 
 Bij het bekijken van een rijdersstation of racedagscherm op een mobiele telefoon of tablet (bijv. het scannen van de QR-code van het rijdersstation met een iPhone of Android-apparaat):
 
-*   **Activering bij eerste tik**: Mobiele besturingssystemen (iOS en Android) vereisen een fysieke scherminteractie voordat webaudio of tekst-naar-spraak mag worden afgespeeld. Tik eenmaal op het scherm (of tik op de melding **Tik op het scherm om audio in te schakelen**) bij het openen van de pagina. Zodra Race Coordinator AI is geactiveerd, wordt een actieve audiosessie behouden, zodat u slechts één keer hoeft te tikken voor continue TTS-aankondigingen tijdens de hele race.
+*   **Activering bij eerste tik**: Mobiele besturingssystemen (iOS en Android) vereisen een fysieke scherminteractie voordat webaudio of tekst-naar-spraak mag worden afgespeeld. Tik eenmaal op het scherm (of tik op de melding **Tik op het scherm om audio in te schakelen**) bij het openen van de pagina. Zodra Race Coordinator 2 is geactiveerd, wordt een actieve audiosessie behouden, zodat u slechts één keer hoeft te tikken voor continue TTS-aankondigingen tijdens de hele race.
 *   **Fysieke stilschakelaar (iOS / iPhone)**: iPhones sturen Web Speech via het omgevingsaudiokanaal van het apparaat. Als uw iPhone een fysieke Bel/Stil-schakelaar heeft, zorg er dan voor dat deze is uitgeschakeld (niet in stille modus), anders wordt de spraakuitvoer gedempt.

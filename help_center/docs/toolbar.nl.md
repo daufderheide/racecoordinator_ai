@@ -1,6 +1,6 @@
 # Werkbalkacties
 
-De **Editor Werkbalk** biedt een gestandaardiseerde bediening over alle beheerschermen in Race Coordinator AI (Coureurs, Teams, Banen, Races, Lay-outs, Thema's en Databases).
+De **Editor Werkbalk** biedt een gestandaardiseerde bediening over alle beheerschermen in Race Coordinator 2 (Coureurs, Teams, Banen, Races, Lay-outs, Thema's en Databases).
 
 ## Overzicht {: #overview }
 

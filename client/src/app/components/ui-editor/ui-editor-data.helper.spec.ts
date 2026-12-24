@@ -47,7 +47,7 @@ describe("ui-editor-data.helper", () => {
     ];
     normalizeLoadedCustomUis(uis);
     expect(uis.length).toBe(1);
-    expect(uis[0].name).toBe("RC AI");
+    expect(uis[0].name).toBe("RC2");
     expect(
       uis.some((u) => u.entity_id === "practice_ui_layout_rc_ai"),
     ).toBeFalse();
@@ -84,13 +84,13 @@ describe("ui-editor-data.helper", () => {
     ensureDefaultCustomUis(uis, settings);
     expect(
       uis.find((u) => u.entity_id === "default_ui_layout_rc_ai")?.name,
-    ).toBe("RC AI");
+    ).toBe("RC2");
     expect(
       uis.find((u) => u.entity_id === "practice_ui_layout_rc_ai")?.name,
-    ).toBe("RC AI (Practice)");
+    ).toBe("RC2 (Practice)");
     expect(
       uis.find((u) => u.entity_id === "default_fuel_ui_layout_rc_ai")?.name,
-    ).toBe("RC AI (Fuel)");
+    ).toBe("RC2 (Fuel)");
     expect(uis.find((u) => u.entity_id === "custom_ui_1")?.name).toBe(
       "My Custom Layout",
     );
@@ -151,7 +151,7 @@ describe("ui-editor-data.helper", () => {
       (u) => u.entity_id === "default_fuel_ui_layout_rc_ai",
     );
     expect(fuelUi).toBeDefined();
-    expect(fuelUi?.name).toBe("RC AI (Fuel)");
+    expect(fuelUi?.name).toBe("RC2 (Fuel)");
     expect(uis.some((u) => u.entity_id === "2")).toBeFalse();
   });
 
@@ -177,7 +177,7 @@ describe("ui-editor-data.helper", () => {
       (u) => u.entity_id === "default_fuel_ui_layout_rc_ai",
     );
     expect(fuelUi).toBeDefined();
-    expect(fuelUi?.name).toBe("RC AI (Fuel)");
+    expect(fuelUi?.name).toBe("RC2 (Fuel)");
   });
 
   it("should process loaded editor data and ensure default custom UIs", () => {

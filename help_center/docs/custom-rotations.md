@@ -2,7 +2,7 @@
 
 ## Overview {: #overview }
 
-The **Custom Rotation Set Editor** allows you to design, edit, and organize bespoke heat rotation schemes for your track. While Race Coordinator AI provides standard algorithmic rotations—such as **Round Robin**, **European Round Robin**, **Single Heat**, and **Step Up** races—custom rotation sets give race directors complete, lane-by-lane manual control over driver scheduling, heat order, and lane assignments.
+The **Custom Rotation Set Editor** allows you to design, edit, and organize bespoke heat rotation schemes for your track. While Race Coordinator 2 provides standard algorithmic rotations—such as **Round Robin**, **European Round Robin**, **Single Heat**, and **Step Up** races—custom rotation sets give race directors complete, lane-by-lane manual control over driver scheduling, heat order, and lane assignments.
 
 A **Custom Rotation Set Asset** represents a collection of individual rotation configurations specifically tailored to a track's physical lane count (such as 2, 4, 6, or 8 lanes). Within a single custom rotation set asset, you can define multiple rotation patterns optimized for different numbers of participants.
 
@@ -37,7 +37,7 @@ For example, a single "4-Lane Club Sprint" custom rotation set asset might conta
 
 ### Rotation Selection Algorithm {: #rotation-selection-algorithm }
 
-When a race configured with a custom rotation format begins (or when the race editor generates the live heat preview), Race Coordinator AI automatically determines which rotation from the custom rotation set to use.
+When a race configured with a custom rotation format begins (or when the race editor generates the live heat preview), Race Coordinator 2 automatically determines which rotation from the custom rotation set to use.
 
 The system counts the number of active, participating drivers (`driverCount`) and selects the optimal rotation using a strict **three-tier prioritization strategy**:
 
@@ -70,7 +70,7 @@ $$\min(\text{driverCount} - \text{numDrivers})$$
 
 ### Selection Examples in Practice {: #selection-examples }
 
-Assume you have a custom rotation set asset with three rotations defined: **4 Drivers**, **6 Drivers**, and **8 Drivers**. The table below illustrates which rotation Race Coordinator AI selects based on participant count:
+Assume you have a custom rotation set asset with three rotations defined: **4 Drivers**, **6 Drivers**, and **8 Drivers**. The table below illustrates which rotation Race Coordinator 2 selects based on participant count:
 
 | Registered Drivers | Available in Set | Selected Rotation | Selection Rule | Empty Lane & Field Behavior |
 | :---: | :---: | :---: | :---: | :--- |
@@ -151,7 +151,7 @@ Each heat row has a **Group** number box next to the drag handle:
 
 ### Lane Equality Validation {: #lane-equality-validation }
 
-Fairness is vital in slot car racing. Race Coordinator AI checks the lane distribution of every rotation while you edit:
+Fairness is vital in slot car racing. Race Coordinator 2 checks the lane distribution of every rotation while you edit:
 
 - **Tab icon:** each rotation tab shows a green check when every driver runs each lane equally often, and an orange warning when not.
 - **Lane balance:** the panel at the top right shows how many times each driver runs each lane. Green is an even share, orange is too few (often 0), red is too many (2 or more). Above the table it says whether every driver runs each lane equally, or how many drivers do not.
@@ -179,7 +179,7 @@ This is the same rule as the [Rotation Selection Algorithm](#rotation-selection-
 
 ## Step Up Races & Progression Ladders {: #step-up-races }
 
-Race Coordinator AI fully supports **Step Up races** (also known as ladder, main-event progression, or bump-up races) within custom rotation sets. In a step up format, racing is organized into ascending tiers or rounds—such as **D-Main $\rightarrow$ C-Main $\rightarrow$ B-Main $\rightarrow$ A-Main**. Lower-seeded participants compete in earlier steps, and the top-finishing drivers advance ("step up") into subsequent rounds to face higher-seeded drivers waiting in higher tiers.
+Race Coordinator 2 fully supports **Step Up races** (also known as ladder, main-event progression, or bump-up races) within custom rotation sets. In a step up format, racing is organized into ascending tiers or rounds—such as **D-Main $\rightarrow$ C-Main $\rightarrow$ B-Main $\rightarrow$ A-Main**. Lower-seeded participants compete in earlier steps, and the top-finishing drivers advance ("step up") into subsequent rounds to face higher-seeded drivers waiting in higher tiers.
 
 ### Step-Up Driver Pool {: #step-up-driver-pool }
 
@@ -238,5 +238,5 @@ Once your custom rotation set asset is saved:
 4. Adjust race settings as desired:
    - **Heat Times Through:** Repeats the entire custom rotation sequence $N$ times (disabled when step-ups are present).
    - **Reverse Heats:** Inverts the heat order so drivers race the schedule in reverse sequence (disabled when step-ups are present).
-5. **Step Up Integration:** If your custom rotation set contains step-up boundaries and step-up drivers, Race Coordinator AI automatically manages driver promotion between steps throughout the race. In the **Live Heat Preview**, initial steps show assigned drivers while higher steps display placeholder step-up badges that populate dynamically during race day.
+5. **Step Up Integration:** If your custom rotation set contains step-up boundaries and step-up drivers, Race Coordinator 2 automatically manages driver promotion between steps throughout the race. In the **Live Heat Preview**, initial steps show assigned drivers while higher steps display placeholder step-up badges that populate dynamically during race day.
 6. Use the **Driver Count Preview** slider and inspect the **Live Heat Preview** on the right panel to verify how the rotation selection algorithm schedules heats for varying field sizes before race day.

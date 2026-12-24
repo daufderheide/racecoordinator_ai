@@ -1,6 +1,6 @@
 # Actions de la Barre d'Outils
 
-La **Barre d'Outils de l'Éditeur** propose des contrôles harmonisés et standardisés sur tous les écrans d'administration de Race Coordinator AI (Pilotes, Équipes, Pistes, Courses, Dispositions, Thèmes et Bases de données).
+La **Barre d'Outils de l'Éditeur** propose des contrôles harmonisés et standardisés sur tous les écrans d'administration de Race Coordinator 2 (Pilotes, Équipes, Pistes, Courses, Dispositions, Thèmes et Bases de données).
 
 ## Aperçu {: #overview }
 

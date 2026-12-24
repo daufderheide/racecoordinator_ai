@@ -260,8 +260,12 @@ public class CustomUITest {
     assertTrue(CustomUI.isLegacyDefaultName("raceday ui layout"));
     assertTrue(CustomUI.isLegacyDefaultName("RaceCoordinator AI"));
     assertTrue(CustomUI.isLegacyDefaultName("RaceCoordinator AI (Default)"));
+    assertTrue(CustomUI.isLegacyDefaultName("Race Coordinator 2"));
+    assertTrue(CustomUI.isLegacyDefaultName("Race Coordinator 2 (Default)"));
     assertTrue(CustomUI.isLegacyDefaultName("RC AI"));
     assertTrue(CustomUI.isLegacyDefaultName("RC AI (Default)"));
+    assertTrue(CustomUI.isLegacyDefaultName("RC2"));
+    assertTrue(CustomUI.isLegacyDefaultName("RC2 (Default)"));
     assertFalse(CustomUI.isLegacyDefaultName("Custom Leaderboard"));
 
     assertTrue(CustomUI.isLegacyPracticeName(null));
@@ -271,7 +275,9 @@ public class CustomUITest {
     assertTrue(CustomUI.isLegacyPracticeName("Practice UI Layout"));
     assertTrue(CustomUI.isLegacyPracticeName("default practice ui layout"));
     assertTrue(CustomUI.isLegacyPracticeName("RaceCoordinator AI (Practice)"));
+    assertTrue(CustomUI.isLegacyPracticeName("Race Coordinator 2 (Practice)"));
     assertTrue(CustomUI.isLegacyPracticeName("RC AI (Practice)"));
+    assertTrue(CustomUI.isLegacyPracticeName("RC2 (Practice)"));
     assertFalse(CustomUI.isLegacyPracticeName("Custom Leaderboard"));
 
     assertTrue(CustomUI.isLegacyFuelName(null));
@@ -281,7 +287,9 @@ public class CustomUITest {
     assertTrue(CustomUI.isLegacyFuelName("Fuel UI Layout"));
     assertTrue(CustomUI.isLegacyFuelName("default fuel ui layout"));
     assertTrue(CustomUI.isLegacyFuelName("RaceCoordinator AI (Fuel)"));
+    assertTrue(CustomUI.isLegacyFuelName("Race Coordinator 2 (Fuel)"));
     assertTrue(CustomUI.isLegacyFuelName("RC AI (Fuel)"));
+    assertTrue(CustomUI.isLegacyFuelName("RC2 (Fuel)"));
     assertFalse(CustomUI.isLegacyFuelName("Custom Leaderboard"));
 
     assertTrue(CustomUI.isLegacyDriverStationName(null));
@@ -291,7 +299,9 @@ public class CustomUITest {
     assertTrue(CustomUI.isLegacyDriverStationName("driver station layout"));
     assertTrue(CustomUI.isLegacyDriverStationName("default driver station ui layout"));
     assertTrue(CustomUI.isLegacyDriverStationName("RaceCoordinator AI (Driver Station)"));
+    assertTrue(CustomUI.isLegacyDriverStationName("Race Coordinator 2 (Driver Station)"));
     assertTrue(CustomUI.isLegacyDriverStationName("RC AI (Driver Station)"));
+    assertTrue(CustomUI.isLegacyDriverStationName("RC2 (Driver Station)"));
     assertFalse(CustomUI.isLegacyDriverStationName("Custom Leaderboard"));
   }
 

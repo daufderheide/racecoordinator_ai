@@ -4,7 +4,7 @@
   "nameKey": "UE_WIDGET_SAMPLE_LAP_DELTA",
   "version": "1.0.0",
   "description": "Displays real-time lap time deltas and intervals between top race competitors",
-  "author": "Race Coordinator AI",
+  "author": "Race Coordinator 2",
   "defaultWidth": 350,
   "defaultHeight": 200,
   "minWidth": 200,

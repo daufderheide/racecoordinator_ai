@@ -55,7 +55,7 @@ Specifies a local folder used to override built-in application templates and sto
 
 ### Custom Widgets Directory
 
-Configures the root directory where Race Coordinator AI searches for modular [Custom Widgets](custom-widgets.md):
+Configures the root directory where Race Coordinator 2 searches for modular [Custom Widgets](custom-widgets.md):
 
 - **Directory Path**: Displays the selected custom widget folder name and path.
 - **Select Directory**: Opens a folder picker to choose a local folder containing custom widget packages.
@@ -77,7 +77,7 @@ Manages the custom Microsoft Excel (`.xlsx`) template used when exporting race r
 - **Reset to Default**: Reverts to the built-in standard Excel export template.
 
 > [!TIP]
-> If you edit your Excel template file externally in Microsoft Excel or another spreadsheet program, be sure to re-upload it using **Select Template** so the updated workbook is saved into Race Coordinator AI. For complete template token details, see the [Custom XLS Export Guide](custom-xls-export.md).
+> If you edit your Excel template file externally in Microsoft Excel or another spreadsheet program, be sure to re-upload it using **Select Template** so the updated workbook is saved into Race Coordinator 2. For complete template token details, see the [Custom XLS Export Guide](custom-xls-export.md).
 
 ### Page Transitions
 
@@ -97,7 +97,7 @@ The **Audio** card manages system-wide master volume levels, dispatcher queue be
 
 ### Master Volume
 
-Controls the overall master volume level (0% to 100%) for all audio output in Race Coordinator AI. Adjusting this slider scales all sound effects, countdown beeps, warning horns, and voice announcements simultaneously.
+Controls the overall master volume level (0% to 100%) for all audio output in Race Coordinator 2. Adjusting this slider scales all sound effects, countdown beeps, warning horns, and voice announcements simultaneously.
 
 ### Urgent Queue Timeout
 

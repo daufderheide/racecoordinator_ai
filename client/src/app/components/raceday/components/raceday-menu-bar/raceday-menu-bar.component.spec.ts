@@ -899,15 +899,15 @@ describe("RacedayMenuBarComponent", () => {
     });
   });
 
-  describe("RC AI Branding", () => {
-    it("should render RaceCoordinator AI branding on the menu bar", () => {
+  describe("RC2 Branding", () => {
+    it("should render Race Coordinator 2 branding on the menu bar", () => {
       fixture.detectChanges();
       const brandingEl = fixture.nativeElement.querySelector(
         '[data-testid="raceday-menu-bar-branding"]',
       );
       expect(brandingEl).toBeTruthy();
       expect(brandingEl.textContent.trim()).toMatch(
-        /RaceCoordinator AI|GEN_APP_BRANDING/,
+        /Race Coordinator 2|GEN_APP_BRANDING/,
       );
       expect(brandingEl.classList.contains("rc-ai-branding")).toBeTrue();
     });

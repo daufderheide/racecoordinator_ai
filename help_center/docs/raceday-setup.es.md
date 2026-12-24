@@ -1,6 +1,6 @@
 # Configuración del Día de Carrera
 
-La pantalla de **Configuración del Día de Carrera** es el punto de partida de todas las competencias en Race Coordinator AI. Desde aquí se configuran los pilotos participantes, se seleccionan los formatos de carrera y temporadas, se revisan las rotaciones y se inician las carreras oficiales o de demostración.
+La pantalla de **Configuración del Día de Carrera** es el punto de partida de todas las competencias en Race Coordinator 2. Desde aquí se configuran los pilotos participantes, se seleccionan los formatos de carrera y temporadas, se revisan las rotaciones y se inician las carreras oficiales o de demostración.
 
 ## Resumen {: #overview }
 
@@ -64,6 +64,6 @@ La barra de menú superior agrupa todo según lo que quiera hacer. La pantalla d
 
 - **Inicio**: Reanudar una carrera guardada, abrir el Historial de carreras o el Explorador ELO, o salir de la aplicación.
 - **Preparación de carrera**: Todo lo que forma parte de una carrera: Pilotos, Equipos, Coches de slot, Pistas, Carrera, Eventos y Temporadas, además de Configurar carrera demo.
-- **Personalización**: El aspecto de Race Coordinator: el Editor de diseños, el Editor de temas, Personalizar UI y la biblioteca de Recursos.
+- **Personalización**: El aspecto de Race Coordinator 2: el Editor de diseños, el Editor de temas, Personalizar UI y la biblioteca de Recursos.
 - **Configuración**: Idioma, Servidor, Bases de datos, actualizaciones de software, Exportar ajustes e Importar ajustes (una copia de seguridad de su configuración en JSON), y los Niveles de log del cliente y del servidor.
 - **Ayuda**: Abrir el Centro de ayuda o el diálogo Acerca de.

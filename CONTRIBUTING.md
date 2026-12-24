@@ -1,6 +1,6 @@
-# Contributing to Race Coordinator AI
+# Contributing to Race Coordinator 2
 
-Welcome! Thank you for your interest in contributing to Race Coordinator AI. We use a **Shared Repository Model** for our development workflow. This means that approved contributors push their branches directly to this repository rather than using forks.
+Welcome! Thank you for your interest in contributing to Race Coordinator 2. We use a **Shared Repository Model** for our development workflow. This means that approved contributors push their branches directly to this repository rather than using forks.
 
 ## How to Get Access
 

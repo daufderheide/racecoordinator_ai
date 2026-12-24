@@ -1,4 +1,4 @@
-# Race Coordinator AI: WebSocket API Reference
+# Race Coordinator 2: WebSocket API Reference
 
 Date reviewed: 08/01/2026
 

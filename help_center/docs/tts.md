@@ -1,6 +1,6 @@
 # Text-to-Speech (TTS) Variable Interpolation
 
-Race Coordinator AI supports dynamic variable substitution in Text-to-Speech strings. This allows you to create personalized callouts for drivers, lap times, and race statistics.
+Race Coordinator 2 supports dynamic variable substitution in Text-to-Speech strings. This allows you to create personalized callouts for drivers, lap times, and race statistics.
 
 ## Syntax
 
@@ -50,7 +50,7 @@ The interpolation logic is handled on the client side using the browser's Web Sp
 
 ## Audio System Integration
 
-Text-to-Speech callouts are managed by Race Coordinator AI's centralized [Audio System](audio.md):
+Text-to-Speech callouts are managed by Race Coordinator 2's centralized [Audio System](audio.md):
 
 *   **Voice, Speed & Pitch**: Configure your preferred browser speech voice, playback rate (`0.1x`–`2.0x`), pitch, and volume in the **UI Editor -> Audio Settings** panel.
 *   **Priority Tiers**: Spoken callouts are prioritized so that urgent safety alerts (e.g. Yellow Flags, Heat Over) preempt routine commentary, while simultaneous announcements never talk over each other.
@@ -60,6 +60,6 @@ Text-to-Speech callouts are managed by Race Coordinator AI's centralized [Audio 
 
 When viewing a driver station or race day display on a mobile phone or tablet (e.g. scanning the driver station QR code with an iPhone or Android device):
 
-*   **First-Tap Activation**: Mobile operating systems (iOS and Android) require a physical screen interaction before allowing web audio or text-to-speech to play. Tap the screen once (or tap the **Tap anywhere to enable audio** prompt) when opening the page. Race Coordinator AI maintains an active audio session once activated, so you only need to tap once for continuous TTS announcements throughout the race.
+*   **First-Tap Activation**: Mobile operating systems (iOS and Android) require a physical screen interaction before allowing web audio or text-to-speech to play. Tap the screen once (or tap the **Tap anywhere to enable audio** prompt) when opening the page. Race Coordinator 2 maintains an active audio session once activated, so you only need to tap once for continuous TTS announcements throughout the race.
 *   **Hardware Silent Switch (iOS / iPhone)**: iPhones route Web Speech through the device ambient audio channel. If your iPhone has a physical Ring/Silent switch, ensure it is switched off (not in Silent mode), or speech output will be muted.
 

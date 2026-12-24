@@ -37,7 +37,7 @@ Cada PC da a sus pilotos su propio **ID de Club Sync**, así que la misma person
 
 ## Quitar un club del sitio web {: #remove }
 
-El hub oficial lo gestiona el equipo de Race Coordinator AI. Para quitar tu club del sitio web, desactiva **Activar Hub en Nube** y pídelo en la [página de GitHub de Race Coordinator AI](https://github.com/daufderheide/racecoordinator_ai/issues).
+El hub oficial lo gestiona el equipo de Race Coordinator 2. Para quitar tu club del sitio web, desactiva **Activar Hub en Nube** y pídelo en la [página de GitHub de Race Coordinator 2](https://github.com/daufderheide/racecoordinator_ai/issues).
 
 ## Tu propio hub {: #own-hub }
 

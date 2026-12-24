@@ -2,7 +2,7 @@
 
 O **Editor de Pistas** é a interface central de configuração para modelar a sua pista de slot car física, personalizar as dimensões e cores das calhas e estabelecer a comunicação com o hardware de cronometragem, relés de corte de corrente, sensores e sistemas de iluminação visual.
 
-O Race Coordinator AI integra uma avançada arquitetura multi-interface que permite a execução simultânea de múltiplos controladores de cronometragem e gestão (como Arduino, Trackmate, Phidget ou BART) numa única pista.
+O Race Coordinator 2 integra uma avançada arquitetura multi-interface que permite a execução simultânea de múltiplos controladores de cronometragem e gestão (como Arduino, Trackmate, Phidget ou BART) numa única pista.
 
 ---
 
@@ -39,7 +39,7 @@ Todas as alterações efetuadas no Editor de Pistas são **automaticamente valid
 O nome da pista no topo da coluna da esquerda e o cartão **Geral** definem as propriedades fundamentais do seu circuito:
 
 ### Nome da Pista (Track Name)
-O identificador exclusivo da sua pista na base de dados do Race Coordinator AI. Cada pista deve ter um nome distinto.
+O identificador exclusivo da sua pista na base de dados do Race Coordinator 2. Cada pista deve ter um nome distinto.
 
 ### Número de Seções de Pista (Number of Track Sections)
 Define o número de segmentos em que a pista é dividida. Desempenha duas funções essenciais:
@@ -60,7 +60,7 @@ Selecione a escala física da pista no menu pendente:
 - **Escala 1:64 (HO)** (Slot cars escala HO, AFX, Auto World, Tyco)
 
 !!! info "Telemetria de Velocidade à Escala"
-    O Race Coordinator AI utiliza a **Escala da Pista** em conjunto com o **Comprimento de cada Calha** para calcular velocidades à escala autênticas (em km/h ou mph) apresentadas nas tabelas de classificação, ecrãs de posto de piloto e exportações XLS.
+    O Race Coordinator 2 utiliza a **Escala da Pista** em conjunto com o **Comprimento de cada Calha** para calcular velocidades à escala autênticas (em km/h ou mph) apresentadas nas tabelas de classificação, ecrãs de posto de piloto e exportações XLS.
 
 ---
 
@@ -102,12 +102,12 @@ Cada calha possui dois seletores de cor:
 
 ## Arquitetura de Interfaces de Hardware {: #hardware-interfaces }
 
-O Race Coordinator AI permite ligar vários equipamentos de cronometragem em simultâneo.
+O Race Coordinator 2 permite ligar vários equipamentos de cronometragem em simultâneo.
 
 ### Suporte Multi-Interface
 Pode combinar diferentes controladores na mesma pista:
 - Usar uma placa **Trackmate** para deteção ótica de voltas e corte geral de corrente.
-- Ligar em simultâneo um **Arduino** com o sketch do Race Coordinator AI para semáforos de partida FastLED RGB, gráficos de abastecimento nas boxes e avisos de bandeira amarela.
+- Ligar em simultâneo um **Arduino** com o sketch do Race Coordinator 2 para semáforos de partida FastLED RGB, gráficos de abastecimento nas boxes e avisos de bandeira amarela.
 - Adicionar um módulo digital **Phidget** para botões de pausa dos pilotos ou sensores de tempo intermédio.
 
 ### Adicionar Interfaces & Navegação Rápida
@@ -138,7 +138,7 @@ A interface **Arduino** é a solução mais flexível e extensível. Com um Ardu
 - **Porta COM Série**: Porta USB atribuída pelo seu sistema operativo.
 - **Velocidade**: `115200` bauds recomendado.
 - **Compatibilidade com Sketches**:
-    - **Sketch Race Coordinator AI (`v2.1.0.x`)**: Compatível com iluminação FastLED RGB, divisores de tensão e telemetria avançada.
+    - **Sketch Race Coordinator 2 (`v2.1.0.x`)**: Compatível com iluminação FastLED RGB, divisores de tensão e telemetria avançada.
     - **Sketch Legado Race Coordinator 1.0 (`v1.0.0.x`)**: Totalmente retrocompatível para voltas, relés e botões. As opções LED RGB ficam desativadas com um aviso informativo.
 
 #### Filtro Antirressalto / Debounce ($\mu\text{s}$)
@@ -238,16 +238,16 @@ A interface **DS** fornece integração nativa para caixas de cronometragem come
   - **DS-200B**: Comunica a 57600 baud através de pacotes telemétricos de 21 bytes.
   - **DS-300**: Comunica a 57600 baud com eliminação de pacotes repetidos em rajadas triplas.
   - **DS-300RC**: Comunica a 57600 baud com filtragem de pacotes.
-- **Gestão de Corrida Controlada por Hardware**: Ao contrário das interfaces controladas por software, as caixas de cronometragem DS controlam o início, a pausa e o reinício das baterias diretamente a partir dos seus botões físicos. Quando uma interface DS está ativa numa pista, o Race Coordinator AI bloqueia os controlos manuais de início, pausa e reinício por software e segue rigorosamente as transições de estado do controlador DS.
+- **Gestão de Corrida Controlada por Hardware**: Ao contrário das interfaces controladas por software, as caixas de cronometragem DS controlam o início, a pausa e o reinício das baterias diretamente a partir dos seus botões físicos. Quando uma interface DS está ativa numa pista, o Race Coordinator 2 bloqueia os controlos manuais de início, pausa e reinício por software e segue rigorosamente as transições de estado do controlador DS.
 - **Indicadores de Calha em Tempo Real**: Uma grelha para 8 calhas proporciona a verificação instantânea da atividade dos sensores. Ao passar um carro pela meta, o indicador da calha correspondente acende a verde durante 1 segundo antes de voltar a cinzento.
 - **Reconexão Automática por Taxa de Transmissão**: A taxa de transmissão é gerida automaticamente para o modelo DS selecionado. Mudar entre modelos de 4800 baud (DS-030, DS-200) e modelos de 57600 baud (DS-200B, DS-300, DS-300RC) fecha e volta a abrir automaticamente a ligação serial com a velocidade correta.
 
 #### Configuração de Prova Recomendada com Hardware DS
-Como as caixas de cronometragem DS funcionam como diretores de corrida autónomos, com os seus próprios temporizadores decrescentes, semáforos de partida e buzinas de fim de bateria, a configuração recomendada no Race Coordinator AI é:
+Como as caixas de cronometragem DS funcionam como diretores de corrida autónomos, com os seus próprios temporizadores decrescentes, semáforos de partida e buzinas de fim de bateria, a configuração recomendada no Race Coordinator 2 é:
 
-1. **Duração da Bateria Infinita (Infinite Time)**: No Editor de Provas, em **Método de Fim**, configure a bateria como **Por Tempo** com **Tempo Infinito** (ou duração ilimitada / 0). Isto impede que o temporizador por software do Race Coordinator AI finalize a bateria antes do tempo, permitindo que o sinal de fim de bateria do hardware DS (`END_HEAT`) termine a sessão com plena autoridade.
-2. **Avanço de Bateria por Hardware**: Quando a unidade DS conclui a bateria e emite o sinal de bateria terminada, o Race Coordinator AI passa para o estado de bateria concluída. Pressionar o botão físico **START** na consola DS avança então o evento para a bateria seguinte da rotação.
-3. **Pausas e Interrupções por Hardware**: Pressionar o botão físico **STOP** na caixa DS pausa imediatamente a corrida no Race Coordinator AI. Pressionar o botão físico **RESET** reinicia a bateria atual ou cancela uma contagem decrescente de partida em curso.
+1. **Duração da Bateria Infinita (Infinite Time)**: No Editor de Provas, em **Método de Fim**, configure a bateria como **Por Tempo** com **Tempo Infinito** (ou duração ilimitada / 0). Isto impede que o temporizador por software do Race Coordinator 2 finalize a bateria antes do tempo, permitindo que o sinal de fim de bateria do hardware DS (`END_HEAT`) termine a sessão com plena autoridade.
+2. **Avanço de Bateria por Hardware**: Quando a unidade DS conclui a bateria e emite o sinal de bateria terminada, o Race Coordinator 2 passa para o estado de bateria concluída. Pressionar o botão físico **START** na consola DS avança então o evento para a bateria seguinte da rotação.
+3. **Pausas e Interrupções por Hardware**: Pressionar o botão físico **STOP** na caixa DS pausa imediatamente a corrida no Race Coordinator 2. Pressionar o botão físico **RESET** reinicia a bateria atual ou cancela uma contagem decrescente de partida em curso.
 
 ---
 

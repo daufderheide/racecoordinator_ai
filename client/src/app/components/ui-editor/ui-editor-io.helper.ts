@@ -771,7 +771,9 @@ export function restorePreMigrationLayout(
     if (
       ui.entity_id === "default_ui_layout_rc_ai" ||
       (ui.name && ui.name.trim().toLowerCase() === "racecoordinator ai") ||
-      (ui.name && ui.name.trim().toLowerCase() === "rc ai")
+      (ui.name && ui.name.trim().toLowerCase() === "race coordinator 2") ||
+      (ui.name && ui.name.trim().toLowerCase() === "rc ai") ||
+      (ui.name && ui.name.trim().toLowerCase() === "rc2")
     ) {
       layoutToRestore = JSON.parse(
         JSON.stringify(Settings.LEGACY_DEFAULT_LAYOUT),

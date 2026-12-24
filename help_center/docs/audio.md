@@ -1,6 +1,6 @@
 # Audio System
 
-Race Coordinator AI features an intelligent, dual-channel audio engine designed to deliver rich sound effects, dynamic voice commentary, and critical race control announcements without chaotic overlapping or missed cues.
+Race Coordinator 2 features an intelligent, dual-channel audio engine designed to deliver rich sound effects, dynamic voice commentary, and critical race control announcements without chaotic overlapping or missed cues.
 
 ---
 
@@ -42,7 +42,7 @@ The audio engine separates sound into two distinct channels:
 
 ## The Priority System & Playback Engine
 
-Because races generate numerous simultaneous events (multiple cars finishing laps, leader changes, yellow flags, time announcements), Race Coordinator AI uses a 5-tier priority hierarchy to resolve voice collisions cleanly.
+Because races generate numerous simultaneous events (multiple cars finishing laps, leader changes, yellow flags, time announcements), Race Coordinator 2 uses a 5-tier priority hierarchy to resolve voice collisions cleanly.
 
 ### Priority Tiers
 
@@ -102,7 +102,7 @@ Global audio parameters can be adjusted in the **UI Editor** under the **Audio S
 
 ## Text-to-Speech (TTS) Configuration
 
-Race Coordinator AI integrates with the native Web Speech API built into modern web browsers, providing zero-latency, client-side speech synthesis without requiring third-party cloud services or internet access during races.
+Race Coordinator 2 integrates with the native Web Speech API built into modern web browsers, providing zero-latency, client-side speech synthesis without requiring third-party cloud services or internet access during races.
 
 ### TTS Voice Parameters
 
@@ -114,7 +114,7 @@ All TTS voice parameters are configurable in the **UI Editor -> Audio Settings**
 | **Speech Speed (Rate)** | `0.1x` to `2.0x` | `1.0x` | Controls speaking speed. Setting a slightly faster rate (`1.1x`–`1.3x`) can help announcers keep pace on tracks with very short lap times. |
 | **Speech Pitch** | `0.0x` to `2.0x` | `1.0x` | Adjusts voice pitch/frequency (lower values produce a deeper tone; higher values produce a higher pitch). |
 | **Voice Volume** | `0%` to `100%` | `100%` | Adjusts TTS speech volume independently before being scaled by the Master Volume (`masterVolume * ttsVolume`). |
-| **Test Voice Button** | Button | — | Plays an instant preview phrase ("Race Coordinator AI speech test") with your currently selected voice, rate, pitch, and volume. |
+| **Test Voice Button** | Button | — | Plays an instant preview phrase ("Race Coordinator 2 speech test") with your currently selected voice, rate, pitch, and volume. |
 
 ### Dynamic TTS Variable Interpolation
 
@@ -132,7 +132,7 @@ For a full reference of available variables and syntax examples, see the [Text-t
 
 ## Audio Relevance & Multi-Display Filtering
 
-In professional or club racing environments, Race Coordinator AI often drives multiple screens simultaneously:
+In professional or club racing environments, Race Coordinator 2 often drives multiple screens simultaneously:
 - A large primary overhead projector or TV showing the overall leaderboard.
 - Dedicated driver station tablets or monitors at each lane station.
 - Practice or pit monitors.
@@ -159,7 +159,7 @@ If every screen played every sound, the room would quickly become chaotic. **Aud
 ```
 
 ### 1. Audio Associations
-Whenever Race Coordinator AI dispatches an audio cue, it attaches an `AudioAssociation` payload:
+Whenever Race Coordinator 2 dispatches an audio cue, it attaches an `AudioAssociation` payload:
 - **`widgetType`**: Identifies the functional domain (`'lane-view'`, `'countdown'`, `'timer'`, `'flag'`).
 - **`laneIndex`**: The 0-indexed lane number associated with the event (e.g. Lane 0, Lane 1).
 - **`driverId`**: The specific driver entity ID.
@@ -177,7 +177,7 @@ When a driver station display is opened (e.g. `/driver-station/1` for Lane 2):
 - Only audio belonging to that specific lane or driver is permitted to play (their routine lap tone, personal best lap, pit-in alert, and fuel warning).
 - Audio from other lanes is filtered out and silently ignored, preventing drivers from being distracted by their competitors' lap beeps.
 - General race control events (countdown start beeps, yellow flag sirens, heat over) remain active so the driver stays aware of race status.
-- **Mobile Device Audio Activation**: On mobile phones and tablets (such as scanning the driver station QR code with an iPhone or Android phone), mobile browser security requires an initial screen tap to enable audio and speech. A subtle floating prompt (**Tap anywhere to enable audio**) appears until tapped. Once tapped, Race Coordinator AI maintains an active audio session so that all subsequent lap announcements play without needing further interaction. On iPhones, ensure the physical silent switch is turned off.
+- **Mobile Device Audio Activation**: On mobile phones and tablets (such as scanning the driver station QR code with an iPhone or Android phone), mobile browser security requires an initial screen tap to enable audio and speech. A subtle floating prompt (**Tap anywhere to enable audio**) appears until tapped. Once tapped, Race Coordinator 2 maintains an active audio session so that all subsequent lap announcements play without needing further interaction. On iPhones, ensure the physical silent switch is turned off.
 
 ### 4. Per-Page Audio Engine Isolation
 Each browser tab and client page runs its own dedicated `AudioService` instance (`providers: [AudioService]`).
@@ -188,7 +188,7 @@ Each browser tab and client page runs its own dedicated `AudioService` instance 
 
 ## Complete Audio Resource Catalog
 
-The following reference tables detail all audio events in Race Coordinator AI, their sound classification (non-verbal SFX vs. verbal Voice Callout), priority tier, and display relevance scope.
+The following reference tables detail all audio events in Race Coordinator 2, their sound classification (non-verbal SFX vs. verbal Voice Callout), priority tier, and display relevance scope.
 
 ### Driver Audio Events (Configured in Driver Editor)
 
@@ -244,7 +244,7 @@ Each entry in an Audio Set defines a **Trigger Mode**:
 *   **Elapsed (Count Up):** Triggers as the race progresses forward from the start (e.g. 10 laps completed, 30 seconds elapsed into the heat).
 
 ### Dual Cues with Identical Numeric Values
-Race Coordinator AI supports configuring two entries in the same Audio Set with the exact same numeric value (e.g., value `10`):
+Race Coordinator 2 supports configuring two entries in the same Audio Set with the exact same numeric value (e.g., value `10`):
 - An entry configured as **Elapsed** will play as the heat progresses past that milestone (e.g. at 10 laps completed).
 - An entry configured as **Remaining** will play as the race nears completion (e.g. when 10 laps remain).
 
@@ -257,7 +257,7 @@ When previewing an Audio Set in the Asset Manager or Race Audio Selector, entrie
 
 ## Where Audio is Configured
 
-Here is a quick summary of where different audio features are configured across Race Coordinator AI:
+Here is a quick summary of where different audio features are configured across Race Coordinator 2:
 
 | Configuration Area | What You Can Configure |
 | :--- | :--- |

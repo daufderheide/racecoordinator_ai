@@ -1,6 +1,6 @@
 # Éditeur d'Événements
 
-L'**Éditeur d'Événements** vous permet de concevoir, configurer et gérer des événements multi-courses. Dans Race Coordinator AI, un événement relie plusieurs configurations de courses distinctes au sein d'une progression séquentielle (telles que des manches qualificatives menant aux demi-finales et à la finale, ou des tournois à élimination directe).
+L'**Éditeur d'Événements** vous permet de concevoir, configurer et gérer des événements multi-courses. Dans Race Coordinator 2, un événement relie plusieurs configurations de courses distinctes au sein d'une progression séquentielle (telles que des manches qualificatives menant aux demi-finales et à la finale, ou des tournois à élimination directe).
 
 ## Présentation
 

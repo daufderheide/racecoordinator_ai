@@ -1,4 +1,4 @@
-# Race Coordinator AI - Driver Import Test Samples
+# Race Coordinator 2 - Driver Import Test Samples
 
 This directory contains test files designed to test and verify the driver import engine across formats (`.csv`, `.xlsx`, `.json`, `.zip`), directives, collision resolution strategies, and automatic media asset importing.
 
@@ -62,7 +62,7 @@ Contains `drivers.csv` together with 4 companion binary assets:
 
 ## How to Test in the Web UI
 
-1. Open the Race Coordinator AI client in your browser (e.g. `http://localhost:4200`).
+1. Open the Race Coordinator 2 client in your browser (e.g. `http://localhost:4200`).
 2. Navigate to the **Drivers** editor page from the sidebar menu.
 3. In the top action bar, click the **Import** button (or press `Alt+I`).
 4. Drag and drop any of the sample files above directly into the dashed dropzone, or click **Choose File** to browse.

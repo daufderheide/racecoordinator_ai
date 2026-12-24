@@ -80,16 +80,16 @@ El expansor de Ajustes generales controla la presentación, los filtros de tiemp
 
 En el slot racing, los coches son impulsados por voltaje eléctrico suministrado a través de rieles metálicos en la pista. Cuando la alimentación eléctrica se interrumpe (como durante una pausa por bandera amarilla, al concluir una manga o al finalizar la carrera), los coches no se detienen de forma instantánea a velocidad cero. Debido a la inercia física, la masa, los imanes del motor y la fricción de la pista, los coches continúan rodando hacia adelante por inercia residual tras cortarse la corriente.
 
-En Race Coordinator AI y en la jerga de slot cars, este desplazamiento por inercia sin corriente se denomina **"deriva"** o **"drift"**.
+En Race Coordinator 2 y en la jerga de slot cars, este desplazamiento por inercia sin corriente se denomina **"deriva"** o **"drift"**.
 
 !!! note "Definición de Drift en Slot Cars"
     En las carreras de slot cars, "drift" o "deriva" **no** se refiere a derrapar de lado, trompos o maniobras acrobáticas. Se refiere estrictamente al rodar por inercia hacia adelante de un coche impulsado por su movimiento residual tras haberse apagado la corriente de la pista.
 
-Cuando un coche se aproxima a la línea de meta o al sensor justo en el instante en que se corta la corriente, su inercia hacia adelante puede llevarlo a cruzar el sensor antes de detenerse por completo. Race Coordinator AI ofrece un control de cronometraje por hardware y opciones de carrera precisas para gestionar estas situaciones con total justicia deportiva.
+Cuando un coche se aproxima a la línea de meta o al sensor justo en el instante en que se corta la corriente, su inercia hacia adelante puede llevarlo a cruzar el sensor antes de detenerse por completo. Race Coordinator 2 ofrece un control de cronometraje por hardware y opciones de carrera precisas para gestionar estas situaciones con total justicia deportiva.
 
 #### La Distinción Crucial: "Vuelta de Deriva" vs. "Vuelta con Deriva Involucrada"
 
-Existe una distinción fundamental en Race Coordinator AI entre una **Vuelta de Deriva** (`isDrift = true`) y una **Vuelta con Deriva Involucrada** (`driftInvolved = true`):
+Existe una distinción fundamental en Race Coordinator 2 entre una **Vuelta de Deriva** (`isDrift = true`) y una **Vuelta con Deriva Involucrada** (`driftInvolved = true`):
 
 ##### 1. Una "Vuelta de Deriva" (`isDrift = true`)
 Una **Vuelta de Deriva** es una vuelta que se registra y contabiliza físicamente cuando un coche cruza la línea de meta o sensor **MIENTRAS la corriente de la pista está APAGADA** (específicamente durante los estados `Paused` / bandera amarilla, `HeatOver` o `RaceOver`), dentro de la ventana de **Tiempo de deriva** configurada.
@@ -112,7 +112,7 @@ Una **Vuelta con Deriva Involucrada** es una vuelta completada y registrada en *
 
 #### Las Dos Opciones de Configuración de Carrera
 
-En el expansor de **Ajustes generales**, Race Coordinator AI proporciona dos opciones específicas para controlar la deriva y la validez de los récords:
+En el expansor de **Ajustes generales**, Race Coordinator 2 proporciona dos opciones específicas para controlar la deriva y la validez de los récords:
 
 ```
 +---------------------------------------------------------------------------------+
@@ -224,7 +224,7 @@ El expansor de Opciones de tanda configura los tiempos automatizados, los ciclos
 
 ### Carreras en Escalera (Step-Up)
 
-Cuando **Ascenso (Step-Up)** se configura con un entero positivo ($S > 0$), Race Coordinator AI reorganiza las tandas y clasificaciones en una escalera progresiva:
+Cuando **Ascenso (Step-Up)** se configura con un entero positivo ($S > 0$), Race Coordinator 2 reorganiza las tandas y clasificaciones en una escalera progresiva:
 
 - **Escalones de la escalera**: Los pilotos se asignan a escalones según su posición inicial. Los pilotos de menor posición compiten en el Escalón 1 (el inferior).
 - **Distribución de pilotos**:
@@ -241,7 +241,7 @@ Cuando **Ascenso (Step-Up)** se configura con un entero positivo ($S > 0$), Race
 
 La opción **Permitir llegada** define cómo concluyen los coches una tanda cuando se alcanza la condición principal de finalización: ya sea cuando el líder completa el número de vueltas programado (en carreras **por vueltas**) o cuando el temporizador llega a cero (en carreras **por tiempo**).
 
-En el slot racing, los distintos reglamentos y clubes gestionan el final de tanda de maneras diversas. Algunos cortan la corriente de pista de inmediato, dejando los coches donde se detienen. Otros permiten a los coches rezagados completar su vuelta actual, o asignan fracciones de vuelta según segmentos físicos marcados en la pista (como en las carreras comerciales por segmentos). Race Coordinator AI admite cinco modos distintos de **Permitir llegada**, incluidos dos modos avanzados que **calculan segmentos fraccionarios automáticamente sin necesidad de inspeccionar la pista a pie**:
+En el slot racing, los distintos reglamentos y clubes gestionan el final de tanda de maneras diversas. Algunos cortan la corriente de pista de inmediato, dejando los coches donde se detienen. Otros permiten a los coches rezagados completar su vuelta actual, o asignan fracciones de vuelta según segmentos físicos marcados en la pista (como en las carreras comerciales por segmentos). Race Coordinator 2 admite cinco modos distintos de **Permitir llegada**, incluidos dos modos avanzados que **calculan segmentos fraccionarios automáticamente sin necesidad de inspeccionar la pista a pie**:
 
 ```
 +---------------------------------------------------------------------------------+
@@ -286,7 +286,7 @@ En el slot racing, los distintos reglamentos y clubes gestionan el final de tand
 
 ##### 5. Permitir llegada (vuelta única) (segmentos automáticos) (`SingleLapAutoSegments`)
 - **Concepto clave**: ¡La combinación óptima! Elimina las inspecciones manuales a pie de pista y permite que los coches lleguen ordenadamente a la meta con tracción eléctrica:
-  1. En el instante exacto en que se cumple la condición de finalización (expiración del tiempo o victoria del líder), Race Coordinator AI **congela y captura el tiempo parcial transcurrido** de cada piloto activo en pista.
+  1. En el instante exacto en que se cumple la condición de finalización (expiración del tiempo o victoria del líder), Race Coordinator 2 **congela y captura el tiempo parcial transcurrido** de cada piloto activo en pista.
   2. La corriente principal de la pista **permanece encendida (ON)**.
   3. Los pilotos continúan rodando con corriente durante **una vuelta final de enfriamiento y llegada** de regreso a la línea de meta.
   4. Cuando cada piloto cruza el sensor de meta:
@@ -309,7 +309,7 @@ En competiciones con puntuación por segmentos, la marca final de un piloto se c
 
 ##### Fórmula matemática
 
-Race Coordinator AI calcula el crédito de segmentos en el servidor:
+Race Coordinator 2 calcula el crédito de segmentos en el servidor:
 
 $$\text{Auto-Calculated Laps} = \frac{\text{Tiempo parcial}}{\text{Tiempo de vuelta mediana}}$$
 
@@ -321,7 +321,7 @@ Donde:
 
 ##### ¿Por qué la vuelta mediana? (Inmunidad ante anomalías)
 
-Race Coordinator AI utiliza la **mediana** en lugar del promedio o la mejor vuelta:
+Race Coordinator 2 utiliza la **mediana** en lugar del promedio o la mejor vuelta:
 - **Inmune a salidas de pista e interrupciones**: Una salida de 15 segundos inflaría artificialmente el promedio, subestimando la distancia recorrida.
 - **Inmune a vueltas pico**: La vuelta *rápida* representa un récord momentáneo que no refleja el ritmo constante.
 - **Ritmo de crucero real**: La mediana refleja con fidelidad el ritmo real del piloto en ese carril, ofreciendo una estimación precisa de su posición física en la pista.
@@ -415,7 +415,7 @@ El expansor de Grupos y etapas separa a los pilotos en grupos diferenciados que 
 
 Active **Bandera amarilla en marcha** para iniciar una neutralización con el botón principal, cualquier botón de carril, el widget Track Call o la barra espaciadora. El reloj y el recuento de vueltas continúan. Use el botón principal, el widget o la barra espaciadora para volver a verde. Use **Pausar** en el menú Control de carrera para cortar la alimentación. La pista sigue con alimentación durante la neutralización y los pilotos reducen la velocidad por sí mismos.
 
-Al terminar la bandera amarilla, RC AI hace primero una cuenta atrás hasta el verde. El banner muestra los segundos restantes, las banderas amarillas siguen y la tanda continúa. Ajuste la duración en **Cuenta atrás hasta verde (s)**; con `0` se pasa directamente a verde. Una llamada de pista durante la cuenta atrás mantiene la amarilla.
+Al terminar la bandera amarilla, RC2 hace primero una cuenta atrás hasta el verde. El banner muestra los segundos restantes, las banderas amarillas siguen y la tanda continúa. Ajuste la duración en **Cuenta atrás hasta verde (s)**; con `0` se pasa directamente a verde. Una llamada de pista durante la cuenta atrás mantiene la amarilla.
 
 El expansor de Métodos de salida configura el inicio de las tandas, la posición de los coches en la pista y las penalizaciones:
 
@@ -474,7 +474,7 @@ El combustible analógico simula el consumo **por vuelta**. Dado que las pistas 
 
 #### Paradas en boxes y tiempo de carrera en combustible analógico
 
-Para evitar que el tiempo detenido en boxes se interprete como una vuelta anormalmente lenta (lo que reduciría erróneamente el consumo calculado), Race Coordinator AI contabiliza el **tiempo acumulado de repostaje**. Todo el tiempo estacionado en el carril de boxes se descuenta de la duración de la vuelta antes de calcular el combustible:
+Para evitar que el tiempo detenido en boxes se interprete como una vuelta anormalmente lenta (lo que reduciría erróneamente el consumo calculado), Race Coordinator 2 contabiliza el **tiempo acumulado de repostaje**. Todo el tiempo estacionado en el carril de boxes se descuenta de la duración de la vuelta antes de calcular el combustible:
 
 $$\text{Tiempo de carrera} = \text{Tiempo de vuelta} - \text{Tiempo acumulado de repostaje}$$
 

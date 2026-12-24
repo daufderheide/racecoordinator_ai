@@ -2,13 +2,13 @@
 
 ## Übersicht {: #overview }
 
-Der **Asset Manager** ermöglicht das Hochladen, Organisieren und Verwalten all Ihrer digitalen Rennressourcen, einschließlich Audiodateien, benutzerdefinierten Bildern, Bilderserien und Rotationsschemata in Race Coordinator AI.
+Der **Asset Manager** ermöglicht das Hochladen, Organisieren und Verwalten all Ihrer digitalen Rennressourcen, einschließlich Audiodateien, benutzerdefinierten Bildern, Bilderserien und Rotationsschemata in Race Coordinator 2.
 
 Assets sind anpassbare Ressourcen, mit denen das Rennerlebnis personalisiert wird:
 
 - **Sounddateien:** Benutzerdefinierte Audioansagen, Startsignale, Zielhörner und Kommentarausschnitte.
 - **Audiosets:** Gruppierte Sammlungen von Audiodateien oder Text-to-Speech (TTS)-Ansagen, die bestimmten Schwellenwerten zugeordnet sind (Zeit in Sekunden, verbleibende Runden oder Kraftstoffprozentsatz).
-- **Bilder:** Fahrzeuggrafiken, Fahrer-Avatare, Flaggen, Sponsorenlogos und Hintergrundbilder. RC AI enthält wehende Flaggen und drei zusätzliche Sätze Startlampen (**Neon**, **Panel**, **Dial**). Sie wählen sie pro Rennen im Renneditor im Bereich für Bilder.
+- **Bilder:** Fahrzeuggrafiken, Fahrer-Avatare, Flaggen, Sponsorenlogos und Hintergrundbilder. RC2 enthält wehende Flaggen und drei zusätzliche Sätze Startlampen (**Neon**, **Panel**, **Dial**). Sie wählen sie pro Rennen im Renneditor im Bereich für Bilder.
 - **Bilderserien:** Sammlungen aufeinanderfolgender Bilder (z. B. für Kraftstoffanzeigen oder Countdown-Sequenzen).
 - **Benutzerdefinierte Rotationssets:** Benutzerdefinierte Heat-Rotationssets für spezielle Rennformate.
 

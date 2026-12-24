@@ -1,6 +1,6 @@
 # Gap Calculations & Gap Widgets
 
-Race Coordinator AI features an automated server-side gap calculation engine (`GapCalculator`) that determines real-time time differentials and lap intervals between competitors. All calculations are performed continuously on the server and synchronized to client displays, custom UI widgets, audio callouts, and spreadsheet exports.
+Race Coordinator 2 features an automated server-side gap calculation engine (`GapCalculator`) that determines real-time time differentials and lap intervals between competitors. All calculations are performed continuously on the server and synchronized to client displays, custom UI widgets, audio callouts, and spreadsheet exports.
 
 ---
 
@@ -13,7 +13,7 @@ Whenever race standings update, the engine sorts all competitors by their curren
 
 ### Data Scopes: Heat Gaps vs. Overall Gaps
 
-Race Coordinator AI supports gap evaluation across two distinct data scopes:
+Race Coordinator 2 supports gap evaluation across two distinct data scopes:
 
 | Scope | Column Key | Description | Target Use Case |
 | :--- | :--- | :--- | :--- |
@@ -27,7 +27,7 @@ Race Coordinator AI supports gap evaluation across two distinct data scopes:
 
 ## The 2 Configurable Gap Widgets
 
-Race Coordinator AI provides **2 configurable gap widgets** (available as grid columns, standalone lane column cards, and custom insets):
+Race Coordinator 2 provides **2 configurable gap widgets** (available as grid columns, standalone lane column cards, and custom insets):
 
 ```
                           ┌──────────────────────────────────────────────┐
@@ -215,7 +215,7 @@ Gap metrics can be embedded directly as sub-badges inside other lane cards:
 
 ## Integration with TTS, Audio & Exporting
 
-Gap metrics are fully integrated across all Race Coordinator AI subsystems:
+Gap metrics are fully integrated across all Race Coordinator 2 subsystems:
 
 - **Text-to-Speech (TTS)**: Announce live intervals through dynamic speech interpolation:
   - `{driver.gapLeader}`: Spoken time gap to leader in seconds (e.g. *"Leader gap is one point two four seconds"*).

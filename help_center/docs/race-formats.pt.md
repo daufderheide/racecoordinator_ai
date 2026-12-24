@@ -5,7 +5,7 @@
 
 ## Sistemas de pontuação
 
-O Race Coordinator AI oferece regras de pontuação flexíveis para corridas sprint, baterias por tempo e corridas por segmentos:
+O Race Coordinator 2 oferece regras de pontuação flexíveis para corridas sprint, baterias por tempo e corridas por segmentos:
 
 - **Métodos de classificação da bateria**: Classifique os pilotos por **Mais voltas**, **Volta mais rápida** ou **Tempo total mais rápido** com critérios de desempate personalizáveis.
 - **Métodos de término**: Encerramento por **Contagem de voltas** (distância fixa) ou **Tempo de contagem regressiva** (duração fixa).
