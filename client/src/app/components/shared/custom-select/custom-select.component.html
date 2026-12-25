@@ -120,6 +120,15 @@
             ></span>
           }
           <span class="custom-select-option-text">{{ option.label }}</span>
+          @if (option.badgeIcon()) {
+            <span
+              class="custom-select-option-badge"
+              [class]="option.badgeClass()"
+              [title]="option.badgeTitle()"
+            >
+              <span class="material-icons">{{ option.badgeIcon() }}</span>
+            </span>
+          }
         </div>
         @if (option.hasSeparator) {
           <div class="custom-select-separator" role="separator"></div>

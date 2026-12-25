@@ -594,4 +594,87 @@ describe("Race Day layout parts", () => {
       expect(host2.setPreRaceProjectionsActive).toHaveBeenCalledWith(true);
     });
   });
+
+  describe("Incompatible and degraded race controls", () => {
+    it("marks incompatible and degraded races in the dropdown and header", () => {
+      const incompat = race("r_incompat", {
+        compatibility: {
+          status: "INCOMPATIBLE",
+          can_run: false,
+          is_read_only: true,
+        },
+      });
+      const degraded = race("r_degraded", {
+        compatibility: {
+          status: "DEGRADED",
+          can_run: true,
+          is_read_only: false,
+        },
+      });
+      const host = makeHost({
+        races: [incompat, degraded, race("r1")],
+        selectedRace: incompat,
+      });
+      const f = create(RdlRaceBoxComponent, host);
+
+      const headerBadge = f.nativeElement.querySelector(".rdl-compat-badge");
+      expect(headerBadge).not.toBeNull();
+      expect(headerBadge.classList.contains("badge-danger")).toBeTrue();
+      expect(headerBadge.textContent).toContain("RD_BADGE_READ_ONLY");
+
+      const select = f.debugElement.query(
+        By.css("app-custom-select[aria-labelledby='rdl-race-select-label']"),
+      ).componentInstance as CustomSelectComponent;
+      select.toggleOpen();
+      f.detectChanges();
+
+      const badges = f.nativeElement.querySelectorAll(
+        ".custom-select-option-badge",
+      );
+      expect(badges.length).toBe(2);
+      expect(badges[0].classList.contains("badge-danger")).toBeTrue();
+      expect(badges[0].textContent.trim()).toBe("lock");
+      expect(badges[1].classList.contains("badge-warning")).toBeTrue();
+      expect(badges[1].textContent.trim()).toBe("warning_amber");
+    });
+
+    it("shows Duplicate to Run button when selected race cannot run", () => {
+      const duplicateSpy = jasmine.createSpy("duplicateSelectedRace");
+      const incompat = race("r_incompat", {
+        compatibility: {
+          status: "INCOMPATIBLE",
+          can_run: false,
+          is_read_only: true,
+        },
+      });
+      const host = makeHost({
+        selectedParticipants: [{ entity_id: "d1", name: "Ann" }],
+        selectedRace: incompat,
+        duplicateSelectedRace: duplicateSpy,
+      });
+      const f = create(RdlStartComponent, host);
+
+      const dupBtn = f.nativeElement.querySelector(
+        "#duplicate-to-run-btn",
+      ) as HTMLButtonElement;
+      expect(dupBtn).not.toBeNull();
+      expect(dupBtn.textContent).toContain("RD_BTN_DUPLICATE_TO_RUN");
+      expect(
+        (f.nativeElement.querySelector("#start-race-btn") as HTMLButtonElement)
+          .disabled,
+      ).toBeTrue();
+
+      dupBtn.click();
+      expect(duplicateSpy).toHaveBeenCalled();
+
+      const normalHost = makeHost({
+        selectedParticipants: [{ entity_id: "d1", name: "Ann" }],
+        selectedRace: race("r1"),
+      });
+      const fNormal = create(RdlStartComponent, normalHost);
+      expect(
+        fNormal.nativeElement.querySelector("#duplicate-to-run-btn"),
+      ).toBeNull();
+    });
+  });
 });

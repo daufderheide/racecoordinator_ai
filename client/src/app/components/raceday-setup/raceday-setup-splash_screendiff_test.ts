@@ -157,9 +157,11 @@ test.describe("Splash Screen Server Config Modal", () => {
     await page.evaluate(() => document.fonts.ready);
     await page.evaluate(() => new Promise((f) => requestAnimationFrame(f)));
 
-    await expect(page).toHaveScreenshot("server-config-modal.png", {
-      maxDiffPixels: 500,
-      animations: "disabled",
-    });
+    await expect(page.locator(".server-config-modal")).toHaveScreenshot(
+      "server-config-modal.png",
+      {
+        animations: "disabled",
+      },
+    );
   });
 });

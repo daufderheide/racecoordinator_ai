@@ -98,6 +98,31 @@ export class RdlSeasonSelectComponent {
           <span class="rdl-label" id="rdl-race-select-label">{{
             "RDL_RACE_OR_EVENT" | translate
           }}</span>
+          @if (
+            !isEventSelected() &&
+            host().selectedRace?.compatibility?.is_read_only
+          ) {
+            <span
+              class="rdl-compat-badge badge-danger"
+              [title]="'RE_BANNER_READ_ONLY_DESC' | translate"
+            >
+              <span class="material-icons" aria-hidden="true">lock</span>
+              {{ "RD_BADGE_READ_ONLY" | translate }}
+            </span>
+          } @else if (
+            !isEventSelected() &&
+            host().selectedRace?.compatibility?.status === "DEGRADED"
+          ) {
+            <span
+              class="rdl-compat-badge badge-warning"
+              [title]="'RE_BANNER_DEGRADED_DESC' | translate"
+            >
+              <span class="material-icons" aria-hidden="true"
+                >warning_amber</span
+              >
+              {{ "RD_BADGE_IGNORED_SETTINGS" | translate }}
+            </span>
+          }
           @if (canEdit()) {
             <button
               type="button"
@@ -125,9 +150,13 @@ export class RdlSeasonSelectComponent {
           (change)="pick($event)"
         >
           @for (race of host().races; track race.entity_id) {
-            <app-custom-option [value]="'race:' + race.entity_id">{{
-              race.name
-            }}</app-custom-option>
+            <app-custom-option
+              [value]="'race:' + race.entity_id"
+              [badgeIcon]="raceBadgeIcon(race)"
+              [badgeClass]="raceBadgeClass(race)"
+              [badgeTitle]="raceBadgeTitle(race)"
+              >{{ race.name }}</app-custom-option
+            >
           }
           @for (ev of host().events ?? []; track ev.entity_id) {
             <app-custom-option [value]="'event:' + ev.entity_id"
@@ -219,6 +248,31 @@ export class RdlRaceBoxComponent {
       if (ev) h.selectEvent?.(ev);
     }
   }
+
+  raceBadgeIcon(race: Race): string | undefined {
+    const compat = (race as any)?.compatibility;
+    if (compat?.is_read_only) return "lock";
+    if (compat?.status === "DEGRADED") return "warning_amber";
+    return undefined;
+  }
+
+  raceBadgeClass(race: Race): string {
+    const compat = (race as any)?.compatibility;
+    if (compat?.is_read_only) return "badge-danger";
+    if (compat?.status === "DEGRADED") return "badge-warning";
+    return "";
+  }
+
+  raceBadgeTitle(race: Race): string {
+    const compat = (race as any)?.compatibility;
+    if (compat?.is_read_only) {
+      return this.t.translate("RE_BANNER_READ_ONLY_DESC");
+    }
+    if (compat?.status === "DEGRADED") {
+      return this.t.translate("RE_BANNER_DEGRADED_DESC");
+    }
+    return "";
+  }
 }
 
 /**
@@ -242,6 +296,18 @@ export class RdlRaceBoxComponent {
   imports: [TranslatePipe],
   template: `
     <p class="rdl-why" aria-live="polite">{{ reason() }}</p>
+    @if (canDuplicateToRun()) {
+      <button
+        type="button"
+        class="rdl-duplicate"
+        id="duplicate-to-run-btn"
+        [title]="'RD_BTN_DUPLICATE_TO_RUN' | translate"
+        (click)="host().duplicateSelectedRace?.()"
+      >
+        <span class="material-icons" aria-hidden="true">content_copy</span>
+        {{ "RD_BTN_DUPLICATE_TO_RUN" | translate }}
+      </button>
+    }
     <div class="rdl-start-row">
       @if (host().isRaceRunning) {
         <button type="button" class="rdl-go" (click)="host().joinRace()">
@@ -300,6 +366,15 @@ export class RdlStartComponent {
   /** The reason to show; none while a race runs (then it's Join / End). */
   reason(): string {
     return this.host().isRaceRunning ? "" : this.blocker();
+  }
+
+  canDuplicateToRun(): boolean {
+    const h = this.host();
+    return (
+      !h.isRaceRunning &&
+      !h.isEventMode &&
+      (h.selectedRace as any)?.compatibility?.can_run === false
+    );
   }
 }
 

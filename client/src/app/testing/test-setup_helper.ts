@@ -3205,4 +3205,45 @@ export class TestSetupHelper {
       "app-editor-section-nav",
     ]);
   }
+
+  /**
+   * Computes a clamped viewport `clip` rectangle covering the union bounding box
+   * of all provided visible locators plus optional padding.
+   */
+  static async getClipForLocators(
+    page: Page,
+    locators: Locator[],
+    padding = 8,
+  ): Promise<{ x: number; y: number; width: number; height: number }> {
+    const boxes: Array<{
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    }> = [];
+    for (const loc of locators) {
+      const box = await loc.boundingBox();
+      if (box) boxes.push(box);
+    }
+    if (boxes.length === 0) {
+      throw new Error(
+        "getClipForLocators: no visible bounding boxes found for locators",
+      );
+    }
+    const minX = Math.min(...boxes.map((b) => b.x));
+    const minY = Math.min(...boxes.map((b) => b.y));
+    const maxX = Math.max(...boxes.map((b) => b.x + b.width));
+    const maxY = Math.max(...boxes.map((b) => b.y + b.height));
+    const viewport = page.viewportSize() ?? { width: 1280, height: 720 };
+    const x = Math.max(0, Math.floor(minX - padding));
+    const y = Math.max(0, Math.floor(minY - padding));
+    const right = Math.min(viewport.width, Math.ceil(maxX + padding));
+    const bottom = Math.min(viewport.height, Math.ceil(maxY + padding));
+    return {
+      x,
+      y,
+      width: Math.max(1, right - x),
+      height: Math.max(1, bottom - y),
+    };
+  }
 }

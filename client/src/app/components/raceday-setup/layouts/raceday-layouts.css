@@ -451,6 +451,63 @@
   display: none;
 }
 
+.rdl-duplicate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  font: 700 13px var(--app-font-family);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.rdl-duplicate:hover,
+.rdl-duplicate:focus-visible {
+  background: rgba(245, 158, 11, 0.26);
+  border-color: #fbbf24;
+  outline: none;
+}
+
+.rdl-duplicate .material-icons {
+  font-size: 17px;
+}
+
+.rdl-compat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font: 600 10px var(--app-font-family);
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.rdl-compat-badge .material-icons {
+  font-size: 12px;
+}
+
+.rdl-compat-badge.badge-danger {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
+.rdl-compat-badge.badge-warning {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
 /* Season / ELO mini cards keep their own look */
 .rdl-standings {
   margin-top: 14px;

@@ -27,6 +27,9 @@ export class CustomOptionComponent {
   separator = input(false, { transform: booleanAttribute });
   divider = input(false, { transform: booleanAttribute });
   color = input<string | undefined>(undefined);
+  badgeIcon = input<string | undefined>(undefined);
+  badgeClass = input<string>("");
+  badgeTitle = input<string>("");
   constructor(public elementRef: ElementRef<HTMLElement>) {}
 
   get hasSeparator(): boolean {

@@ -70,8 +70,13 @@ test.describe("Raceday Setup Driver Labels Visuals", () => {
     await page.mouse.move(0, 0);
     await TestSetupHelper.disableAnimations(page);
 
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      page.locator("#rdl-step-available"),
+      page.locator("#rdl-step-drivers"),
+    ]);
+
     await expect(page).toHaveScreenshot("raceday-setup-labels-overview.png", {
-      maxDiffPixelRatio: 0.05,
+      clip,
       animations: "disabled",
       timeout: 10000,
     });
@@ -92,11 +97,13 @@ test.describe("Raceday Setup Driver Labels Visuals", () => {
     await page.mouse.move(0, 0);
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(page).toHaveScreenshot("raceday-setup-labels-filtered.png", {
-      maxDiffPixelRatio: 0.05,
-      animations: "disabled",
-      timeout: 10000,
-    });
+    await expect(page.locator("#rdl-step-available")).toHaveScreenshot(
+      "raceday-setup-labels-filtered.png",
+      {
+        animations: "disabled",
+        timeout: 10000,
+      },
+    );
   });
 
   test("should display open multi-select label dropdown with checkboxes", async ({
@@ -110,10 +117,9 @@ test.describe("Raceday Setup Driver Labels Visuals", () => {
     await page.mouse.move(0, 0);
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(page).toHaveScreenshot(
+    await expect(page.locator("#rdl-step-available")).toHaveScreenshot(
       "raceday-setup-labels-dropdown-open.png",
       {
-        maxDiffPixelRatio: 0.05,
         animations: "disabled",
         timeout: 10000,
       },
@@ -137,11 +143,13 @@ test.describe("Raceday Setup Driver Labels Visuals", () => {
     await page.mouse.move(0, 0);
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(page).toHaveScreenshot("raceday-setup-teams-with-labels.png", {
-      maxDiffPixelRatio: 0.05,
-      animations: "disabled",
-      timeout: 10000,
-    });
+    await expect(page.locator("#rdl-step-drivers")).toHaveScreenshot(
+      "raceday-setup-teams-with-labels.png",
+      {
+        animations: "disabled",
+        timeout: 10000,
+      },
+    );
   });
 
   test("should display driver cards with multi-label overflow shrunk to dots", async ({
@@ -222,10 +230,15 @@ test.describe("Raceday Setup Driver Labels Visuals", () => {
     await page.mouse.move(0, 0);
     await TestSetupHelper.disableAnimations(page);
 
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      page.locator("#rdl-step-available"),
+      page.locator("#rdl-step-drivers"),
+    ]);
+
     await expect(page).toHaveScreenshot(
       "raceday-setup-labels-overflow-dots.png",
       {
-        maxDiffPixelRatio: 0.05,
+        clip,
         animations: "disabled",
         timeout: 10000,
       },
@@ -303,10 +316,15 @@ test.describe("Raceday Setup Driver Labels Visuals", () => {
     await page.mouse.move(0, 0);
     await TestSetupHelper.disableAnimations(page);
 
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      page.locator("#rdl-step-available"),
+      page.locator("#rdl-step-drivers"),
+    ]);
+
     await expect(page).toHaveScreenshot(
       "raceday-setup-driver-label-dot-prevents-truncation.png",
       {
-        maxDiffPixelRatio: 0.05,
+        clip,
         animations: "disabled",
         timeout: 10000,
       },
@@ -393,10 +411,15 @@ test.describe("Raceday Setup Driver Labels Visuals", () => {
     await page.mouse.move(0, 0);
     await TestSetupHelper.disableAnimations(page);
 
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      page.locator("#rdl-step-available"),
+      page.locator("#rdl-step-drivers"),
+    ]);
+
     await expect(page).toHaveScreenshot(
       "raceday-setup-team-label-dot-prevents-truncation.png",
       {
-        maxDiffPixelRatio: 0.05,
+        clip,
         animations: "disabled",
         timeout: 10000,
       },

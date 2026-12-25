@@ -69,13 +69,27 @@ export class InspectorKitHarnessE2e {
 
   /** Blurs the focused control, clears hover and scrolls the given element to the top of the panel. */
   async settle(scrollTo?: string): Promise<void> {
-    await this.page.evaluate((sel) => {
+    await this.page.evaluate(async (sel) => {
       (document.activeElement as HTMLElement)?.blur();
-      if (sel) {
-        document
-          .querySelector(sel)
-          ?.scrollIntoView({ block: "start", inline: "nearest" });
+      try {
+        await document.fonts.ready;
+      } catch {
+        // Ignore font check errors
       }
+      if (sel) {
+        const target = document.querySelector(sel) as HTMLElement | null;
+        const body = document.querySelector(
+          "app-inspector-shell .kit-body",
+        ) as HTMLElement | null;
+        if (target && body && body.contains(target)) {
+          body.scrollTop = Math.max(0, target.offsetTop - body.offsetTop - 10);
+        } else {
+          target?.scrollIntoView({ block: "start", inline: "nearest" });
+        }
+      }
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
     }, scrollTo ?? null);
     await this.page.mouse.move(0, 0);
   }

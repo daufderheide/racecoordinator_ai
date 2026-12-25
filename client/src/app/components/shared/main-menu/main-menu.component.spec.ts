@@ -210,6 +210,23 @@ describe("MainMenuComponent", () => {
     expect(component.openMenu).toBe("help");
   });
 
+  it("keeps a single dropdown open when clicking another top menu and does not snap shut after hover", () => {
+    open("home");
+    expect(el().querySelectorAll(".setup-menu-dropdown").length).toBe(1);
+    open("racers");
+    expect(component.openMenu).toBe("racers");
+    expect(el().querySelectorAll(".setup-menu-dropdown").length).toBe(1);
+
+    component.onMenuItemHover("settings");
+    expect(component.openMenu).toBe("settings");
+    // Clicking immediately after hovering keeps the menu open.
+    open("settings");
+    expect(component.openMenu).toBe("settings");
+    // A subsequent click toggles it closed.
+    open("settings");
+    expect(component.openMenu).toBeNull();
+  });
+
   it("opens the Help Center from the help menu and the logo", () => {
     open("help");
     (

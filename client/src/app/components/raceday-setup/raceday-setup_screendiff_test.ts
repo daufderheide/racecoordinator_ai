@@ -110,11 +110,13 @@ test.describe("Raceday Setup Functional - en", () => {
 
     await expect(page.locator("#rdl-step-race")).toBeVisible();
 
-    await expect(page).toHaveScreenshot(`no-drivers-en.png`, {
-      maxDiffPixelRatio: 0.05,
-      animations: "disabled",
-      timeout: 10000,
-    });
+    await expect(page.locator("#rdl-step-drivers")).toHaveScreenshot(
+      `no-drivers-en.png`,
+      {
+        animations: "disabled",
+        timeout: 10000,
+      },
+    );
   });
 
   test("Race selection dropdown size", async ({ page }) => {
@@ -127,11 +129,13 @@ test.describe("Raceday Setup Functional - en", () => {
     );
     await expect(dropdownMenu).toBeVisible();
 
-    await expect(page).toHaveScreenshot(`race-selector-open-size-en.png`, {
-      maxDiffPixelRatio: 0.05,
-      animations: "disabled",
-      timeout: 10000,
-    });
+    await expect(page.locator("#rdl-step-race")).toHaveScreenshot(
+      `race-selector-open-size-en.png`,
+      {
+        animations: "disabled",
+        timeout: 10000,
+      },
+    );
   });
 
   test("Adding drivers", async ({ page }) => {
@@ -142,11 +146,13 @@ test.describe("Raceday Setup Functional - en", () => {
 
     await expect(page.locator("#rdl-step-race")).toBeVisible();
 
-    await expect(page).toHaveScreenshot(`driver-added-en.png`, {
-      maxDiffPixelRatio: 0.05,
-      animations: "disabled",
-      timeout: 10000,
-    });
+    await expect(page.locator("#rdl-step-drivers")).toHaveScreenshot(
+      `driver-added-en.png`,
+      {
+        animations: "disabled",
+        timeout: 10000,
+      },
+    );
   });
 
   test("Localization menu", async ({ page }) => {
@@ -161,8 +167,15 @@ test.describe("Raceday Setup Functional - en", () => {
       page.locator('[data-testid="submenu-localization"]'),
     ).toBeVisible();
 
+    await TestSetupHelper.hideElements(page, ["#raceday-steps-layout"]);
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      page.locator("app-main-menu"),
+      page.locator(".setup-menu-dropdown"),
+      page.locator('[data-testid="submenu-localization"]'),
+    ]);
+
     await expect(page).toHaveScreenshot(`localization-menu-en.png`, {
-      maxDiffPixelRatio: 0.05,
+      clip,
       animations: "disabled",
       timeout: 10000,
     });
@@ -180,8 +193,15 @@ test.describe("Raceday Setup Functional - en", () => {
       page.locator('[data-testid="submenu-automatic-updates"]'),
     ).toBeVisible();
 
+    await TestSetupHelper.hideElements(page, ["#raceday-steps-layout"]);
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      page.locator("app-main-menu"),
+      page.locator(".setup-menu-dropdown"),
+      page.locator('[data-testid="submenu-automatic-updates"]'),
+    ]);
+
     await expect(page).toHaveScreenshot(`automatic-updates-menu-en.png`, {
-      maxDiffPixelRatio: 0.05,
+      clip,
       animations: "disabled",
       timeout: 10000,
     });
@@ -244,11 +264,13 @@ test.describe("Raceday Setup Functional - en", () => {
     await expect(eventItem).toBeVisible();
     await eventItem.click();
 
-    await expect(page).toHaveScreenshot(`event-selected-en.png`, {
-      maxDiffPixelRatio: 0.05,
-      animations: "disabled",
-      timeout: 10000,
-    });
+    await expect(page.locator(".rdl-race-col")).toHaveScreenshot(
+      `event-selected-en.png`,
+      {
+        animations: "disabled",
+        timeout: 10000,
+      },
+    );
   });
 
   test("Load saved race modal", async ({ page }) => {
@@ -313,8 +335,14 @@ test.describe("Raceday Setup Functional - en", () => {
     const eloCard = page.locator("app-elo-summary");
     await eloCard.locator(".standings-wrapper").waitFor({ state: "visible" });
 
+    await TestSetupHelper.hideElements(page, ["#rdl-race-box", ".rdl-finish"]);
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      page.locator("#rdl-step-drivers"),
+      page.locator("#rdl-season-box"),
+    ]);
+
     await expect(page).toHaveScreenshot("sorted-by-ranking-elo-card-en.png", {
-      maxDiffPixelRatio: 0.05,
+      clip,
       animations: "disabled",
       timeout: 10000,
     });
@@ -332,10 +360,9 @@ test.describe("Raceday Setup Functional - en", () => {
       .locator(".standings-wrapper")
       .waitFor({ state: "visible" });
 
-    await expect(page).toHaveScreenshot(
+    await expect(page.locator("#rdl-season-box")).toHaveScreenshot(
       "season-selected-with-standings-en.png",
       {
-        maxDiffPixelRatio: 0.05,
         animations: "disabled",
         timeout: 10000,
       },
@@ -437,10 +464,9 @@ test.describe("Raceday Setup Downgraded Race Compatibility - en", () => {
     );
     await expect(dropdownMenu).toBeVisible();
 
-    await expect(page).toHaveScreenshot(
+    await expect(page.locator("#rdl-step-race")).toHaveScreenshot(
       "race-selector-open-with-unavailable-races-en.png",
       {
-        maxDiffPixelRatio: 0.05,
         animations: "disabled",
         timeout: 10000,
       },
@@ -453,10 +479,12 @@ test.describe("Raceday Setup Downgraded Race Compatibility - en", () => {
     await expect(page.locator("#start-race-btn")).toBeDisabled();
     await expect(page.locator(".rdl-why")).toBeVisible();
 
-    await expect(page).toHaveScreenshot("unavailable-race-selected-en.png", {
-      maxDiffPixelRatio: 0.05,
-      animations: "disabled",
-      timeout: 10000,
-    });
+    await expect(page.locator(".rdl-race-col")).toHaveScreenshot(
+      "unavailable-race-selected-en.png",
+      {
+        animations: "disabled",
+        timeout: 10000,
+      },
+    );
   });
 });

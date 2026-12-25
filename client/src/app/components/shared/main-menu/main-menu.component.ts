@@ -122,6 +122,7 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   private resizeObserver: ResizeObserver | null = null;
 
   openMenu: MainMenuId | null = null;
+  private hoverOpenedMenu: MainMenuId | null = null;
   isLogDropdownOpen = false;
   isClientLogOpen = false;
   isServerLogOpen = false;
@@ -213,6 +214,12 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
 
   toggleMenu(id: MainMenuId, event: Event): void {
     event.stopPropagation();
+    // Hovering onto another top menu already opened it; clicking right after
+    // landing should keep it open rather than immediately toggling it shut.
+    if (this.hoverOpenedMenu === id && this.openMenu === id) {
+      this.hoverOpenedMenu = null;
+      return;
+    }
     const wasOpen = this.openMenu === id;
     this.closeAll();
     if (!wasOpen) this.openMenu = id;
@@ -224,11 +231,13 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     if (this.openMenu === null || this.openMenu === id) return;
     this.closeAll();
     this.openMenu = id;
+    this.hoverOpenedMenu = id;
     this.cdr.detectChanges();
   }
 
   closeAll(): void {
     this.openMenu = null;
+    this.hoverOpenedMenu = null;
     this.isLogDropdownOpen = false;
     this.isClientLogOpen = false;
     this.isServerLogOpen = false;

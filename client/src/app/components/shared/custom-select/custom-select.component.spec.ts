@@ -1100,3 +1100,54 @@ describe("CustomSelectComponent (searchable)", () => {
     expect(optionTexts()).toEqual(["Alice", "Bob", "Alfred"]);
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [CustomSelectComponent, CustomOptionComponent],
+  template: `
+    <app-custom-select [value]="'r_incompat'">
+      <app-custom-option
+        value="r_incompat"
+        badgeIcon="lock"
+        badgeClass="badge-danger"
+        badgeTitle="Locked race"
+        >Championship 2027</app-custom-option
+      >
+      <app-custom-option
+        value="r_degraded"
+        badgeIcon="warning_amber"
+        badgeClass="badge-warning"
+        badgeTitle="Ignored settings"
+        >Club Race 2027</app-custom-option
+      >
+    </app-custom-select>
+  `,
+})
+class BadgeOptionHostComponent {}
+
+describe("CustomSelectComponent option badges", () => {
+  it("renders option badge icons without polluting selectedLabel", async () => {
+    await TestBed.configureTestingModule({
+      imports: [BadgeOptionHostComponent],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(BadgeOptionHostComponent);
+    fixture.detectChanges();
+
+    const select = fixture.debugElement.children[0]
+      .componentInstance as CustomSelectComponent;
+    expect(select.selectedLabel).toBe("Championship 2027");
+
+    select.toggleOpen();
+    fixture.detectChanges();
+
+    const badges = fixture.nativeElement.querySelectorAll(
+      ".custom-select-option-badge",
+    );
+    expect(badges.length).toBe(2);
+    expect(badges[0].classList.contains("badge-danger")).toBeTrue();
+    expect(badges[0].textContent.trim()).toBe("lock");
+    expect(badges[0].getAttribute("title")).toBe("Locked race");
+    expect(badges[1].classList.contains("badge-warning")).toBeTrue();
+    expect(badges[1].textContent.trim()).toBe("warning_amber");
+  });
+});
