@@ -28,7 +28,6 @@
 }
 
 #rdl-step-drivers {
-  container-type: inline-size;
   background: rgba(24, 36, 62, 0.6);
   border-color: rgba(96, 165, 250, 0.24);
   box-shadow: 0 4px 16px rgba(2, 6, 23, 0.22);
@@ -152,9 +151,8 @@
  */
 .rdl-lanes {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 4px 8px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
   border-radius: 8px;
 }
 
@@ -261,26 +259,6 @@
   width: var(--rdl-first-width, 0px);
   visibility: hidden;
   pointer-events: none;
-}
-
-.rdl-first-short {
-  display: none;
-}
-
-/* Two narrow columns: "H1" instead of "Heat 1", so the names fit */
-@container (max-width: 700px) {
-  .two .rdl-first-heat {
-    display: none;
-  }
-
-  .two .rdl-first-short {
-    display: inline;
-  }
-
-  .two .rdl-lane {
-    gap: 5px;
-    font-size: 14px;
-  }
 }
 
 .rdl-first-lane {

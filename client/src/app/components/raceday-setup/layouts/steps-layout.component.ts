@@ -85,10 +85,6 @@ export class StepsLayoutComponent
   /** The available drivers grid container. */
   private readonly driverPool =
     viewChild<ElementRef<HTMLElement>>("driverPool");
-  /** Whether everyone racing fits in one column without scrolling. */
-  private readonly oneColumnFits = signal(true);
-  /** Whether the racing list is wide enough for 2 columns without clipping any driver name. */
-  private readonly twoColumnsFit = signal(true);
   /** Number of equal columns that fit across the available drivers pool. */
   private readonly poolColumnCount = signal(1);
   /** Max rendered width across `.rdl-first` badges so car icons align across rows. */
@@ -97,10 +93,8 @@ export class StepsLayoutComponent
   readonly firstLaneWidth = signal(0);
   private resizeObserver?: ResizeObserver;
   private lastLayoutKey = "";
-  private failedListWidth = 0;
-  private requiredListWidth = 0;
+  private lastPoolWidth = 0;
   private fitCheckScheduled = false;
-  private resetPending = false;
 
   search = "";
   /** Whether the "Find a driver" box has the keyboard. */
@@ -114,29 +108,25 @@ export class StepsLayoutComponent
   );
 
   ngAfterViewInit(): void {
-    const el = this.racingList()?.nativeElement;
-    if (el && typeof ResizeObserver !== "undefined") {
+    const pool = this.driverPool()?.nativeElement;
+    if (pool && typeof ResizeObserver !== "undefined") {
       this.resizeObserver = new ResizeObserver(() => {
-        this.ngZone.run(() => this.fitColumns());
+        this.ngZone.run(() => this.measurePoolColumns());
       });
-      this.resizeObserver.observe(el);
-      const box = this.racingBox()?.nativeElement;
-      if (box) this.resizeObserver.observe(box);
-      const pool = this.driverPool()?.nativeElement;
-      if (pool) this.resizeObserver.observe(pool);
+      this.resizeObserver.observe(pool);
     }
     this.scheduleFitCheck();
   }
 
   ngAfterViewChecked(): void {
     const key = this.buildLayoutKey();
-    if (key !== this.lastLayoutKey) {
+    const pool = this.driverPool()?.nativeElement;
+    const poolW = pool?.clientWidth ?? 0;
+
+    if (key !== this.lastLayoutKey || poolW !== this.lastPoolWidth) {
       this.lastLayoutKey = key;
-      this.failedListWidth = 0;
-      this.requiredListWidth = 0;
-      this.scheduleFitCheck(true);
-    } else {
-      this.scheduleFitCheck(false);
+      this.lastPoolWidth = poolW;
+      this.scheduleFitCheck();
     }
   }
 
@@ -144,17 +134,6 @@ export class StepsLayoutComponent
     this.drag.end();
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
-  }
-
-  /** One column while it fits; two (if all names fit) rather than scrolling. */
-  columns(): number {
-    return !this.oneColumnFits() && this.twoColumnsFit() ? 2 : 1;
-  }
-
-  /** Fills the list downwards, so the seeds read top to bottom. */
-  gridRows(): string {
-    const n = this.host().selectedParticipants.length;
-    return `repeat(${Math.max(1, Math.ceil(n / this.columns()))}, auto)`;
   }
 
   /** Number of columns currently displayed in the available drivers pool. */
@@ -177,58 +156,10 @@ export class StepsLayoutComponent
     return `repeat(${rows}, max-content)`;
   }
 
-  /** Drops to 1 column if any driver name clips in 2-column layout; restores 2 when room returns. */
+  /** Sizes the available driver pool columns and aligns racing lane heat badges. */
   fitColumns(): void {
     this.measurePoolColumns();
     this.measureFirstHeatWidth();
-    this.measureOneColumn();
-    if (this.oneColumnFits()) {
-      this.failedListWidth = 0;
-      this.requiredListWidth = 0;
-      if (!this.twoColumnsFit()) {
-        this.twoColumnsFit.set(true);
-        this.cdr.markForCheck();
-      }
-      return;
-    }
-
-    const listEl = this.racingList()?.nativeElement;
-    if (!listEl) return;
-    const listWidth = listEl.clientWidth;
-    if (listWidth <= 0) return;
-
-    if (this.columns() === 2) {
-      const lanes = Array.from(
-        listEl.querySelectorAll<HTMLElement>(".rdl-lane"),
-      );
-      const anyTruncated = lanes.some((lane) => {
-        const nameEl = lane.querySelector<HTMLElement>(".rdl-name");
-        if (!nameEl) return false;
-        return (
-          nameEl.scrollWidth > nameEl.clientWidth + 1 ||
-          lane.scrollWidth > lane.clientWidth + 1
-        );
-      });
-      if (anyTruncated) {
-        this.failedListWidth = listWidth;
-        this.requiredListWidth = this.computeRequiredListWidth(
-          listEl,
-          listWidth,
-          lanes,
-        );
-        this.twoColumnsFit.set(false);
-        this.cdr.markForCheck();
-      }
-      return;
-    }
-
-    if (
-      listWidth > this.failedListWidth &&
-      listWidth >= this.requiredListWidth
-    ) {
-      this.twoColumnsFit.set(true);
-      this.cdr.markForCheck();
-    }
   }
 
   /** Aligns `.rdl-car` icons across rows by sizing all `.rdl-first` badges to the widest one. */
@@ -267,6 +198,7 @@ export class StepsLayoutComponent
       const w = Math.ceil(badge.getBoundingClientRect().width);
       if (w > maxFirst) maxFirst = w;
     }
+    maxFirst = Math.max(maxFirst, this.measureTwoDigitHeatWidth(badges[0]));
 
     if (maxFirst > 0) {
       listEl.style.setProperty("--rdl-first-width", `${maxFirst}px`);
@@ -284,6 +216,17 @@ export class StepsLayoutComponent
     }
   }
 
+  /** Reserves at least two-digit heat width so crossing from 9 to 10+ heats never shifts rows. */
+  private measureTwoDigitHeatWidth(sampleBadge: HTMLElement): number {
+    const heatEl = sampleBadge.querySelector<HTMLElement>(".rdl-first-heat");
+    if (!heatEl) return 0;
+    const origText = heatEl.textContent;
+    heatEl.textContent = this.t.translate("RDL_FIRST_HEAT", { heat: 88 });
+    const w = Math.ceil(sampleBadge.getBoundingClientRect().width);
+    heatEl.textContent = origText;
+    return w;
+  }
+
   /** Computes how many 190px-min columns fit across the available drivers pool. */
   private measurePoolColumns(): void {
     const pool = this.driverPool()?.nativeElement;
@@ -299,37 +242,11 @@ export class StepsLayoutComponent
     this.cdr.markForCheck();
   }
 
-  /** Would all rows below each other fit the list's window? */
-  private measureOneColumn(): void {
-    const list = this.racingList()?.nativeElement;
-    const box = this.racingBox()?.nativeElement;
-    if (!list || !box || box.clientHeight <= 0) return;
-    const rows = Array.from(list.querySelectorAll<HTMLElement>(".rdl-lane"));
-    const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
-    const needed =
-      rows.reduce((sum, row) => sum + row.offsetHeight, 0) +
-      gap * Math.max(0, rows.length - 1);
-    const fits = needed <= box.clientHeight;
-    if (fits === this.oneColumnFits()) return;
-    this.oneColumnFits.set(fits);
-    this.cdr.markForCheck();
-  }
-
-  private scheduleFitCheck(resetToTwo = false): void {
-    if (resetToTwo) {
-      this.resetPending = true;
-    }
+  private scheduleFitCheck(): void {
     if (this.fitCheckScheduled) return;
     this.fitCheckScheduled = true;
     const run = () => {
       this.fitCheckScheduled = false;
-      const shouldReset = this.resetPending;
-      this.resetPending = false;
-      if (shouldReset && !this.twoColumnsFit() && !this.oneColumnFits()) {
-        this.twoColumnsFit.set(true);
-        this.cdr.markForCheck();
-        return;
-      }
       this.fitColumns();
     };
     if (typeof queueMicrotask !== "undefined") {
@@ -350,46 +267,6 @@ export class StepsLayoutComponent
         return `${idOf(p)}|${this.racingLabel(p)}|${car}|${heat}`;
       })
       .join(";");
-  }
-
-  private computeRequiredListWidth(
-    listEl: HTMLElement,
-    listWidth: number,
-    lanes: HTMLElement[],
-  ): number {
-    const colGap = parseFloat(getComputedStyle(listEl).columnGap) || 8;
-    const colWidth = (listWidth - colGap) / 2;
-    let maxNeededColWidth = colWidth;
-
-    for (const lane of lanes) {
-      const nameEl = lane.querySelector<HTMLElement>(".rdl-name");
-      if (!nameEl) continue;
-      const nameDeficit = Math.max(
-        0,
-        Math.ceil(nameEl.scrollWidth - nameEl.clientWidth),
-      );
-      const laneOverflow = Math.max(
-        0,
-        Math.ceil(lane.scrollWidth - lane.clientWidth),
-      );
-      if (nameDeficit === 0 && laneOverflow === 0) continue;
-
-      const carEl = lane.querySelector<HTMLElement>(".rdl-car");
-      let extraNeeded = nameDeficit + laneOverflow;
-      if (carEl && carEl.scrollWidth > carEl.clientWidth + 1) {
-        // .rdl-car is capped at 45% of column width and absorbs part of width growth.
-        const carDeficit = Math.ceil(carEl.scrollWidth - carEl.clientWidth);
-        extraNeeded =
-          laneOverflow +
-          Math.min(nameDeficit + carDeficit, Math.ceil(nameDeficit / 0.55));
-      }
-      const neededCol = colWidth + extraNeeded + 2;
-      if (neededCol > maxNeededColWidth) {
-        maxNeededColWidth = neededCol;
-      }
-    }
-
-    return Math.max(listWidth + 1, Math.ceil(2 * maxNeededColWidth + colGap));
   }
 
   /** A lane's colour on the selected race's track. */

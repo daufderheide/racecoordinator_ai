@@ -77,6 +77,8 @@ export class DriverLabelsOverflowDirective
   private cdr = inject(ChangeDetectorRef);
   private resizeObserver?: ResizeObserver;
   private cachedChipsWidth?: number;
+  private failedRowWidth = 0;
+  private failedDetailsWidth = 0;
   private lastLabelIdsKey = "";
 
   @HostBinding("class.dots-mode")
@@ -91,6 +93,8 @@ export class DriverLabelsOverflowDirective
       return;
     }
     this.lastLabelIdsKey = newKey;
+    this.failedRowWidth = 0;
+    this.failedDetailsWidth = 0;
 
     if (list.length === 0) {
       this.updateDotsMode(false);
@@ -133,6 +137,10 @@ export class DriverLabelsOverflowDirective
   }
 
   private updateDotsMode(val: boolean): void {
+    if (!val) {
+      this.failedRowWidth = 0;
+      this.failedDetailsWidth = 0;
+    }
     if (this.isDotsMode() !== val) {
       this.isDotsMode.set(val);
       this.cdr.markForCheck();
@@ -183,11 +191,18 @@ export class DriverLabelsOverflowDirective
         if (chipsEl.offsetWidth > 0) {
           this.cachedChipsWidth = chipsEl.offsetWidth;
         }
+        this.failedDetailsWidth = detailsEl ? detailsEl.clientWidth : 0;
         this.updateDotsMode(true);
       }
     } else {
       // Currently dots mode: check if it can fit with chips
       const currentDetailsWidth = detailsEl ? detailsEl.clientWidth : 0;
+      if (
+        this.failedDetailsWidth > 0 &&
+        currentDetailsWidth <= this.failedDetailsWidth
+      ) {
+        return;
+      }
       const currentDotsWidth = chipsEl.offsetWidth || 8;
       const chipsWidth =
         this.cachedChipsWidth || estimateChipsContainerWidth(list);
@@ -238,11 +253,15 @@ export class DriverLabelsOverflowDirective
         chipsEl.querySelectorAll(".driver-label-chip"),
       ).some((el) => el.scrollWidth > el.clientWidth + 0.5);
       if (containerOverflows || chipOverflows) {
+        this.failedRowWidth = availableWidth;
         this.updateDotsMode(true);
       }
       return;
     }
 
+    if (this.failedRowWidth > 0 && availableWidth <= this.failedRowWidth) {
+      return;
+    }
     const neededWidth = estimateChipsRowWidth(list);
     if (neededWidth + 4 <= availableWidth + 0.5) {
       this.updateDotsMode(false);

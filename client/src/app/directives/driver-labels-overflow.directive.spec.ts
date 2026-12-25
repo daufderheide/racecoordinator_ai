@@ -294,6 +294,62 @@ describe("DriverLabelsOverflowDirective", () => {
 
     expect(estimateChipsContainerWidth([])).toBe(0);
   });
+
+  it("should not oscillate back to chips in beside mode at the failed details width", () => {
+    host.labels.set([{ entity_id: "l1", name: "Club", color: "#f00" }]);
+    host.driverName.set("Short");
+    host.driverNickname.set("Short");
+    fixture.detectChanges();
+
+    const detailsEl = fixture.nativeElement.querySelector(".driver-details");
+    const chipsEl = fixture.nativeElement.querySelector(".driver-labels-chips");
+    const nameEl = fixture.nativeElement.querySelector(".driver-name");
+    const metaEl = fixture.nativeElement.querySelector(".driver-meta");
+
+    Object.defineProperty(detailsEl, "clientWidth", {
+      value: 100,
+      configurable: true,
+    });
+    Object.defineProperty(chipsEl, "offsetWidth", {
+      value: 8,
+      configurable: true,
+    });
+    Object.defineProperty(nameEl, "clientWidth", {
+      value: 60,
+      configurable: true,
+    });
+    Object.defineProperty(nameEl, "scrollWidth", {
+      value: 120,
+      configurable: true,
+    });
+    Object.defineProperty(metaEl, "clientWidth", {
+      value: 60,
+      configurable: true,
+    });
+    Object.defineProperty(metaEl, "scrollWidth", {
+      value: 30,
+      configurable: true,
+    });
+
+    directive.checkOverflow();
+    expect(directive.isDotsMode()).toBeTrue();
+
+    // Even if Range measures small text, staying at the same details width stays in dots mode.
+    spyOn(document, "createRange").and.returnValue({
+      selectNodeContents: () => {},
+      getBoundingClientRect: () => ({ width: 20 }) as DOMRect,
+    } as unknown as Range);
+    directive.checkOverflow();
+    expect(directive.isDotsMode()).toBeTrue();
+
+    // Expanding past failedDetailsWidth allows switching back to chips.
+    Object.defineProperty(detailsEl, "clientWidth", {
+      value: 150,
+      configurable: true,
+    });
+    directive.checkOverflow();
+    expect(directive.isDotsMode()).toBeFalse();
+  });
 });
 
 @Component({
@@ -445,5 +501,42 @@ describe("DriverLabelsOverflowDirective (row layout)", () => {
     directive.checkOverflow();
     expect(directive.isDotsMode()).toBeFalse();
     expect(estimateChipsRowWidth([])).toBe(0);
+  });
+
+  it("should not oscillate back to chips at the same row width even if canvas estimate is smaller", () => {
+    const labels = [
+      { entity_id: "l1", name: "Club", color: "#f00" },
+      { entity_id: "l2", name: "Pro", color: "#0f0" },
+    ];
+    host.labels.set(labels);
+    fixture.detectChanges();
+
+    const chipsEl = fixture.nativeElement.querySelector(".driver-labels-chips");
+    const needed = estimateChipsRowWidth(labels);
+    const tightWidth = needed + 10;
+    Object.defineProperty(chipsEl, "clientWidth", {
+      value: tightWidth,
+      configurable: true,
+    });
+    Object.defineProperty(chipsEl, "scrollWidth", {
+      value: tightWidth + 12,
+      configurable: true,
+    });
+
+    // Overflow detected in DOM -> switches to dots mode and latches failed width.
+    directive.checkOverflow();
+    expect(directive.isDotsMode()).toBeTrue();
+
+    // Subsequent check at the exact same width must stay in dots mode.
+    directive.checkOverflow();
+    expect(directive.isDotsMode()).toBeTrue();
+
+    // Expanding past failedRowWidth allows restoring chips mode.
+    Object.defineProperty(chipsEl, "clientWidth", {
+      value: tightWidth + 20,
+      configurable: true,
+    });
+    directive.checkOverflow();
+    expect(directive.isDotsMode()).toBeFalse();
   });
 });
