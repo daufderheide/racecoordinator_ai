@@ -11,11 +11,16 @@ async function openResultsWindow(
   page: Page,
   routePath: string,
   readySelector: string,
+  locale = "en",
 ): Promise<void> {
-  await TestSetupHelper.waitForLocalization(page, "en", page.goto(routePath));
+  if (locale !== "en") {
+    await TestSetupHelper.setupSettings(page, { language: locale });
+  }
+  await TestSetupHelper.waitForLocalization(page, locale, page.goto(routePath));
   await TestSetupHelper.mockRaceData(page, buildRichResultsRaceData());
   await page.locator(readySelector).first().waitFor({ state: "visible" });
   await TestSetupHelper.waitForImagesLoaded(page.locator(".dashboard-wrapper"));
+  await TestSetupHelper.disableAnimations(page);
   await page.evaluate(() => new Promise(requestAnimationFrame));
   await page.mouse.move(0, 0);
 }
@@ -120,6 +125,21 @@ test.describe("Default Results & Data Windows Visuals", () => {
       "app-raceday-driver-heat-participations",
     );
     await expect(page).toHaveScreenshot("driver-results-window.png", {
+      maxDiffPixelRatio: 0.05,
+      maxDiffPixels: 5000,
+    });
+  });
+
+  test("should render Heat Results default window in French stress locale", async ({
+    page,
+  }) => {
+    await openResultsWindow(
+      page,
+      "/heat-results",
+      "app-raceday-lap-bar-chart",
+      "fr",
+    );
+    await expect(page).toHaveScreenshot("heat-results-window-fr.png", {
       maxDiffPixelRatio: 0.05,
       maxDiffPixels: 5000,
     });
