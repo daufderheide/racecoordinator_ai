@@ -37,6 +37,7 @@ public class HeatOver implements IRaceState {
 
   private ScheduledExecutorService scheduler;
   private ScheduledFuture<?> timerHandle;
+  private volatile Thread tickerThread;
   private Race race;
   private long heatOverStartTimeMillis;
 
@@ -175,6 +176,7 @@ public class HeatOver implements IRaceState {
             r -> {
               Thread t = new Thread(r, "HeatOverTicker");
               t.setDaemon(true);
+              tickerThread = t;
               return t;
             });
     final Runnable ticker = createTicker(race);
@@ -196,14 +198,13 @@ public class HeatOver implements IRaceState {
   }
 
   private void stopTimer() {
-    if (timerHandle != null) {
-      timerHandle.cancel(false);
-      timerHandle = null;
-    }
-    if (scheduler != null) {
-      scheduler.shutdown();
-      scheduler = null;
-    }
+    ScheduledFuture<?> handle = timerHandle;
+    ScheduledExecutorService exec = scheduler;
+    Thread activeTicker = tickerThread;
+    timerHandle = null;
+    scheduler = null;
+    tickerThread = null;
+    Common.shutdownTimer(handle, exec, activeTicker);
   }
 
   private void broadcastTime(Race race) {

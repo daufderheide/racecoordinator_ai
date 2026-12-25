@@ -14,6 +14,9 @@ import com.antigravity.race.RaceParticipant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -187,6 +190,9 @@ public class Common {
               race.broadcast(race.createSnapshot());
             }
 
+            if (race.isStopped() || race.isStateTransitionInProgress()) {
+              return;
+            }
             race.syncRaceState(protoState, currentFlag, remaining);
             race.broadcastTime();
           }
@@ -257,6 +263,29 @@ public class Common {
       ClientSubscriptionManager.getInstance().autoSave(race);
     } else {
       race.changeState(new RaceOver());
+    }
+  }
+
+  /**
+   * Cancels a state ticker handle and shuts down its executor, awaiting termination when called
+   * from outside the ticker thread so no in-flight tick can outlive a state exit or race stop.
+   */
+  public static void shutdownTimer(
+      ScheduledFuture<?> timerHandle, ScheduledExecutorService exec, Thread activeTicker) {
+    if (timerHandle != null) {
+      timerHandle.cancel(false);
+    }
+    if (exec != null) {
+      exec.shutdown();
+      if (Thread.currentThread() != activeTicker) {
+        try {
+          if (!exec.awaitTermination(500, TimeUnit.MILLISECONDS)) {
+            exec.shutdownNow();
+          }
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+        }
+      }
     }
   }
 }

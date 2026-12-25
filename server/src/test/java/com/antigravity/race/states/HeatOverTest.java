@@ -38,6 +38,7 @@ public class HeatOverTest {
     if (heatOver != null && race != null) {
       heatOver.exit(race);
     }
+    com.antigravity.race.ClientSubscriptionManager.setInstance(null);
   }
 
   @Test

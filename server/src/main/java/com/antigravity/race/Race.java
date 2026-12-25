@@ -1761,6 +1761,11 @@ public class Race implements ProtocolListener {
   /** Only for testing! */
   public void injectProtocols(ProtocolDelegate protocols) {
     if (hardwareManager != null) {
+      ProtocolDelegate previous = hardwareManager.getProtocols();
+      if (previous != null && previous != protocols) {
+        previous.setListener(null);
+        previous.close();
+      }
       hardwareManager.setProtocols(protocols);
     }
   }
