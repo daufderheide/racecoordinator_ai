@@ -5674,5 +5674,12 @@
   "RE_INFINITE_TIMES_THROUGH": "Passaggi infiniti",
   "RE_HINT_INFINITE_TIMES_THROUGH": "Ripete le manche finché non termini la gara.",
   "RE_SUM_INFINITE_HEATS": "∞ manche",
-  "RE_HINT_TIMED_OPEN_PRACTICE": "0 = prove libere (continua finché non viene fermato)"
+  "RE_HINT_TIMED_OPEN_PRACTICE": "0 = prove libere (continua finché non viene fermato)",
+  "RD_RESTORE_BLOCKED_MSG": "{{count}} finestra/e salvata/e bloccata/e dal blocco popup del browser.",
+  "RD_RESTORE_BLOCKED_BTN": "Ripristina finestre",
+  "RD_MULTISCREEN_UNAVAILABLE_MSG": "Il posizionamento sul monitor secondario non è disponibile in questo browser. Sposta manualmente la finestra o usa Chrome/Edge con l'autorizzazione di gestione delle finestre.",
+  "RDS_VIEWER_SAVED_DRIVER_STATION": "Vista salvata: Postazione pilota (Corsia {{lane}})",
+  "RDS_VIEWER_SAVED_DRIVER_VIEW": "Vista salvata: Vista pilota",
+  "RDS_VIEWER_SAVED_CUSTOM_VIEW": "Vista salvata: Vista personalizzata",
+  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Cancella vista salvata"
 }

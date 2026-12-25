@@ -5674,5 +5674,12 @@
   "RE_INFINITE_TIMES_THROUGH": "Oneindig aantal keren",
   "RE_HINT_INFINITE_TIMES_THROUGH": "Herhaalt de heats totdat je de race beëindigt.",
   "RE_SUM_INFINITE_HEATS": "∞ heats",
-  "RE_HINT_TIMED_OPEN_PRACTICE": "0 = vrije training (loopt tot je stopt)"
+  "RE_HINT_TIMED_OPEN_PRACTICE": "0 = vrije training (loopt tot je stopt)",
+  "RD_RESTORE_BLOCKED_MSG": "{{count}} opgeslagen venster(s) geblokkeerd door de pop-upblokkering van je browser.",
+  "RD_RESTORE_BLOCKED_BTN": "Vensters herstellen",
+  "RD_MULTISCREEN_UNAVAILABLE_MSG": "Plaatsing op een tweede scherm is niet beschikbaar in deze browser. Verplaats het venster handmatig of gebruik Chrome/Edge met toestemming voor vensterbeheer.",
+  "RDS_VIEWER_SAVED_DRIVER_STATION": "Opgeslagen weergave: Coureursstation (Baan {{lane}})",
+  "RDS_VIEWER_SAVED_DRIVER_VIEW": "Opgeslagen weergave: Coureursweergave",
+  "RDS_VIEWER_SAVED_CUSTOM_VIEW": "Opgeslagen weergave: Aangepaste weergave",
+  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Opgeslagen weergave wissen"
 }

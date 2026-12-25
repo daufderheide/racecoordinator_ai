@@ -152,6 +152,9 @@ export class SettingsService {
       selectedCarChoices: { ...(settings.selectedCarChoices || {}) },
       selectedLaneCars: { ...(settings.selectedLaneCars || {}) },
       lastStartIsDemo: Boolean(settings.lastStartIsDemo),
+      raceWindowStates: JSON.parse(
+        JSON.stringify(settings.raceWindowStates || {}),
+      ),
       heatResultsLayoutId: settings.heatResultsLayoutId,
       raceResultsLayoutId: settings.raceResultsLayoutId,
       driverResultsLayoutId: settings.driverResultsLayoutId,
@@ -173,6 +176,9 @@ export class SettingsService {
     target.selectedCarChoices = { ...(source.selectedCarChoices || {}) };
     target.selectedLaneCars = { ...(source.selectedLaneCars || {}) };
     target.lastStartIsDemo = Boolean(source.lastStartIsDemo);
+    target.raceWindowStates = JSON.parse(
+      JSON.stringify(source.raceWindowStates || {}),
+    );
     target.heatResultsLayoutId = source.heatResultsLayoutId;
     target.raceResultsLayoutId = source.raceResultsLayoutId;
     target.driverResultsLayoutId = source.driverResultsLayoutId;

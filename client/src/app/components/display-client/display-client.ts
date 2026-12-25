@@ -10,6 +10,7 @@ import { DataService } from "@app/data.service";
 import { CustomUI } from "@app/models/custom-ui";
 import { DEFAULT_CUSTOM_UI_ID } from "@app/models/race-media";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { ChildWindowManagerService } from "@app/services/child-window-manager.service";
 import { CustomUiService } from "@app/services/custom-ui.service";
 
 @Component({
@@ -135,6 +136,9 @@ import { CustomUiService } from "@app/services/custom-ui.service";
 export class DisplayClient implements OnInit {
   layouts: CustomUI[] = [];
   selectedLayoutId: string = "";
+  private childWindowManager = inject(ChildWindowManagerService, {
+    optional: true,
+  });
 
   constructor(
     private customUiService: CustomUiService,
@@ -151,6 +155,16 @@ export class DisplayClient implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
+    if (
+      typeof window !== "undefined" &&
+      window.opener &&
+      window.opener !== window
+    ) {
+      this.childWindowManager?.announceAsChildWindow(
+        "DISPLAY_CLIENT",
+        this.router?.url || "/display-client",
+      );
+    }
     await this.loadLayouts();
   }
 

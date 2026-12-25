@@ -60,6 +60,7 @@ import {
   PredictionSnapshot,
   RacePredictionService,
 } from "@app/services/race-prediction.service";
+import { RaceWindowStateService } from "@app/services/race-window-state.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { UpdateChannel } from "@app/services/update.service";
@@ -159,6 +160,9 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   private unregisterMainMenu: (() => void) | null = null;
   private eloRankingsService = inject(EloRankingsService);
   private racePredictionService = inject(RacePredictionService, {
+    optional: true,
+  });
+  protected raceWindowStateService = inject(RaceWindowStateService, {
     optional: true,
   });
 

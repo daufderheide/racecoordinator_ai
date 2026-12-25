@@ -5674,5 +5674,12 @@
   "RE_INFINITE_TIMES_THROUGH": "Vezes infinitas",
   "RE_HINT_INFINITE_TIMES_THROUGH": "Repete as baterias até você encerrar a corrida.",
   "RE_SUM_INFINITE_HEATS": "∞ baterias",
-  "RE_HINT_TIMED_OPEN_PRACTICE": "0 = treino livre (continua até parar)"
+  "RE_HINT_TIMED_OPEN_PRACTICE": "0 = treino livre (continua até parar)",
+  "RD_RESTORE_BLOCKED_MSG": "{{count}} janela(s) salva(s) foram bloqueadas pelo bloqueador de pop-ups do navegador.",
+  "RD_RESTORE_BLOCKED_BTN": "Restaurar janelas",
+  "RD_MULTISCREEN_UNAVAILABLE_MSG": "O posicionamento em monitor secundário não está disponível neste navegador. Mova a janela manualmente ou use o Chrome/Edge com permissão de gerenciamento de janelas.",
+  "RDS_VIEWER_SAVED_DRIVER_STATION": "Visualização salva: Estação do piloto (Pista {{lane}})",
+  "RDS_VIEWER_SAVED_DRIVER_VIEW": "Visualização salva: Visão do piloto",
+  "RDS_VIEWER_SAVED_CUSTOM_VIEW": "Visualização salva: Visão personalizada",
+  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Limpar visualização salva"
 }

@@ -1,6 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 
 import { ChildWindowManagerService } from "./child-window-manager.service";
+import { RaceWindowStateService } from "./race-window-state.service";
 
 describe("ChildWindowManagerService", () => {
   let service: ChildWindowManagerService;
@@ -222,6 +223,99 @@ describe("ChildWindowManagerService", () => {
       expect(service.isRacePreservingRoute("/driver-manager")).toBeTrue();
       expect(service.isRacePreservingRoute("/driver-results/123")).toBeTrue();
       expect(service.isRacePreservingRoute("/prediction-results")).toBeTrue();
+    });
+  });
+
+  describe("window state capture and restore", () => {
+    it("should snapshot open windows with geometry before closeAllWindows", () => {
+      const stateService = TestBed.inject(RaceWindowStateService);
+      localStorage.clear();
+      stateService.setActiveRaceKey("race:r99");
+
+      const popupWin: any = {
+        closed: false,
+        close: jasmine.createSpy("close"),
+        screenX: 1600,
+        screenY: 50,
+        outerWidth: 900,
+        outerHeight: 700,
+        innerWidth: 880,
+        innerHeight: 640,
+        location: { pathname: "/race-results", search: "" },
+      };
+      const closedWin: any = {
+        closed: true,
+        close: jasmine.createSpy("closeClosed"),
+      };
+      let call = 0;
+      spyOn(window, "open").and.callFake(() => {
+        call++;
+        return call === 1 ? popupWin : closedWin;
+      });
+
+      service.openWindow("RACE_RESULTS", "/race-results");
+      service.openWindow("HEAT_RESULTS", "/heat-results");
+
+      service.closeAllWindows();
+
+      expect(popupWin.close).toHaveBeenCalled();
+      const saved = stateService.getSavedState("race:r99");
+      expect(saved?.childWindows.length).toBe(1);
+      expect(saved?.childWindows[0]).toEqual({
+        action: "RACE_RESULTS",
+        url: "/race-results",
+        mode: "popup",
+        left: 1600,
+        top: 50,
+        width: 880,
+        height: 640,
+      });
+      localStorage.clear();
+    });
+
+    it("should restore saved tabs and popups and track blocked windows", async () => {
+      const stateService = TestBed.inject(RaceWindowStateService);
+      localStorage.clear();
+      stateService.saveState("event:e5", {
+        mainRoute: "/raceday",
+        childWindows: [
+          { action: "HEAT_RESULTS", url: "/heat-results", mode: "tab" },
+          {
+            action: "LAYOUT",
+            url: "/default-raceday?layoutId=l1",
+            title: "TV View",
+            mode: "popup",
+            left: 100,
+            top: 100,
+            width: 800,
+            height: 600,
+          },
+        ],
+        updatedAt: Date.now(),
+      });
+
+      const openedWin: any = {
+        closed: false,
+        close: jasmine.createSpy("close"),
+        moveTo: jasmine.createSpy("moveTo"),
+      };
+      const openSpy = spyOn(window, "open").and.returnValues(openedWin, null);
+
+      const res = await service.restoreWindowsForRace("event:e5");
+      expect(openSpy.calls.argsFor(0)).toEqual(["/heat-results", "_blank"]);
+      expect(openSpy.calls.argsFor(1)).toEqual([
+        "/default-raceday?layoutId=l1",
+        "_blank",
+        "popup=yes,left=100,top=100,width=800,height=600",
+      ]);
+      expect(res.opened).toBe(1);
+      expect(res.blocked.length).toBe(1);
+
+      openSpy.and.returnValue(openedWin);
+      const retryRes = await service.restoreBlockedWindows();
+      expect(retryRes.opened).toBe(1);
+      expect(retryRes.blocked.length).toBe(0);
+      localStorage.clear();
     });
   });
 });

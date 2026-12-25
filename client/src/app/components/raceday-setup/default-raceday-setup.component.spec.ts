@@ -4313,5 +4313,29 @@ describe("DefaultRacedaySetupComponent", () => {
       flush();
       expect(mockSettingsService.getSettings().lastStartIsDemo).toBeFalse();
     }));
+
+    it("should restore saved mainRoute and arm child window restore on race start", fakeAsync(() => {
+      mockDataService.getSavedRaces.and.returnValue(of([]));
+      const stateService = (component as any).raceWindowStateService;
+      if (stateService) {
+        stateService.saveState("race:r1", {
+          mainRoute: "/driver-station/1",
+          childWindows: [
+            { action: "RACE_RESULTS", url: "/race-results", mode: "tab" },
+          ],
+          updatedAt: Date.now(),
+        });
+      }
+
+      component.startRace(false);
+      flush();
+
+      if (stateService) {
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith(
+          "/driver-station/1",
+        );
+        expect(stateService.consumePendingRestoreKey()).toBe("race:r1");
+      }
+    }));
   });
 });

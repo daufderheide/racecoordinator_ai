@@ -287,6 +287,43 @@
   text-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
 }
 
+.viewer-saved-route-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.viewer-saved-route-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.viewer-saved-route-clear-btn:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.viewer-saved-route-clear-btn .material-icons {
+  font-size: 16px;
+}
+
 @keyframes slideInFade {
   from {
     opacity: 0;

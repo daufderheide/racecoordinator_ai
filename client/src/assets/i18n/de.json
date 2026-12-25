@@ -5674,5 +5674,12 @@
   "RE_INFINITE_TIMES_THROUGH": "Unendliche Durchgänge",
   "RE_HINT_INFINITE_TIMES_THROUGH": "Wiederholt die Läufe, bis Sie das Rennen beenden.",
   "RE_SUM_INFINITE_HEATS": "∞ Läufe",
-  "RE_HINT_TIMED_OPEN_PRACTICE": "0 = freies Training (läuft bis zum Stopp)"
+  "RE_HINT_TIMED_OPEN_PRACTICE": "0 = freies Training (läuft bis zum Stopp)",
+  "RD_RESTORE_BLOCKED_MSG": "{{count}} gespeicherte(s) Fenster wurden vom Popup-Blocker Ihres Browsers blockiert.",
+  "RD_RESTORE_BLOCKED_BTN": "Fenster wiederherstellen",
+  "RD_MULTISCREEN_UNAVAILABLE_MSG": "Die Platzierung auf einem zweiten Monitor wird von diesem Browser nicht unterstützt. Verschieben Sie das Fenster manuell oder verwenden Sie Chrome/Edge mit Fensterverwaltungsberechtigung.",
+  "RDS_VIEWER_SAVED_DRIVER_STATION": "Gespeicherte Ansicht: Fahrerstation (Spur {{lane}})",
+  "RDS_VIEWER_SAVED_DRIVER_VIEW": "Gespeicherte Ansicht: Fahreransicht",
+  "RDS_VIEWER_SAVED_CUSTOM_VIEW": "Gespeicherte Ansicht: Benutzerdefinierte Ansicht",
+  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Gespeicherte Ansicht löschen"
 }

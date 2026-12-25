@@ -1468,6 +1468,77 @@ app-default-raceday.driver-view-host.has-custom-bg:not(.driver-station-host) {
   color: #e2e8f0;
   font: 600 13px/1.4 var(--app-font-family);
 }
+.window-restore-banner {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(92vw, 720px);
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  color: #e2e8f0;
+  font: 500 13px/1.35 var(--app-font-family);
+  backdrop-filter: blur(8px);
+}
+
+.window-restore-icon {
+  font-size: 18px;
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+.window-restore-text {
+  line-height: 1.35;
+}
+
+.window-restore-btn {
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.6);
+  background: rgba(56, 189, 248, 0.2);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.window-restore-btn:hover {
+  background: rgba(56, 189, 248, 0.35);
+}
+
+.window-restore-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.window-restore-close-btn:hover {
+  background: rgba(56, 189, 248, 0.15);
+  color: #f8fafc;
+}
+
+.window-restore-close-btn .material-icons {
+  font-size: 18px;
+}
+
 .racing-yellow-banner {
   position: absolute;
   z-index: 60;

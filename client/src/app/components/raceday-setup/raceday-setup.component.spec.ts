@@ -53,7 +53,7 @@ describe("RacedaySetupComponent", () => {
 
   beforeEach(() => {
     sessionStorage.clear();
-    mockRouter = jasmine.createSpyObj("Router", ["navigate"]);
+    mockRouter = jasmine.createSpyObj("Router", ["navigate", "navigateByUrl"]);
     mockActivatedRoute = {
       snapshot: {
         queryParamMap: {
@@ -843,6 +843,52 @@ describe("RacedaySetupComponent", () => {
       systemStateSubject.next({ resourceLockState: "RACE_RUNNING" });
       tick();
 
+      expect(mockRouter.navigate).toHaveBeenCalledWith(["/raceday"]);
+    }));
+
+    it("should navigate viewer to sticky viewerPreferredRoute when RACE_RUNNING starts", fakeAsync(() => {
+      const settings = new Settings();
+      settings.viewerPreferredRoute = "/driver-station/2";
+      mockSettingsService.getSettings.and.returnValue(settings);
+      spyOnProperty(mockAuthService, "currentRole", "get").and.returnValue(
+        Role.VIEWER,
+      );
+
+      component.ngOnInit();
+      tick(6000);
+      expect(component.viewerSavedRouteLabel).toEqual({
+        key: "RDS_VIEWER_SAVED_DRIVER_STATION",
+        params: { lane: "2" },
+      });
+
+      systemStateSubject.next({
+        resourceLockState: "RACE_RUNNING",
+        activeRaceId: "race-1",
+      });
+      tick();
+
+      expect(mockRouter.navigateByUrl).toHaveBeenCalledWith(
+        "/driver-station/2",
+      );
+    }));
+
+    it("should clear sticky viewerPreferredRoute when clearViewerPreferredRoute is called", fakeAsync(() => {
+      const settings = new Settings();
+      settings.viewerPreferredRoute = "/driver-station/3";
+      mockSettingsService.getSettings.and.returnValue(settings);
+      spyOnProperty(mockAuthService, "currentRole", "get").and.returnValue(
+        Role.VIEWER,
+      );
+
+      component.ngOnInit();
+      tick(6000);
+      expect(component.viewerSavedRouteLabel).not.toBeNull();
+
+      component.clearViewerPreferredRoute();
+      expect(component.viewerSavedRouteLabel).toBeNull();
+
+      systemStateSubject.next({ resourceLockState: "RACE_RUNNING" });
+      tick();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/raceday"]);
     }));
   });

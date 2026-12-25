@@ -127,6 +127,11 @@ export class RacedayInitSetupHelper {
       destUrl = currentNav.extractedUrl.toString();
     }
     const isNavigatingToSetup = destUrl.includes("raceday-setup");
+    const isPreservingRoute =
+      host.childWindowManagerService.isRacePreservingRoute(destUrl);
+    if (!isPreservingRoute) {
+      host.raceWindowStateService?.markExitingRace?.(true);
+    }
     if (
       isNavigatingToSetup &&
       !host.raceHasEnded &&
@@ -139,7 +144,7 @@ export class RacedayInitSetupHelper {
     host.subscriptions.forEach((sub: any) => sub.unsubscribe());
     host.subscriptions = [];
 
-    if (!host.childWindowManagerService.isRacePreservingRoute(destUrl)) {
+    if (!isPreservingRoute) {
       host.childWindowManagerService.closeAllWindows();
     }
   }
