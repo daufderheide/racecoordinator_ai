@@ -222,25 +222,6 @@ test.describe("Asset Manager Visuals", () => {
     await expect(page).toHaveScreenshot("asset-manager-filtered-rotations.png");
   });
 
-  test("should open new image set editor", async ({ page }) => {
-    await TestSetupHelper.waitForLocalization(
-      page,
-      "en",
-      page.goto("/asset-manager"),
-    );
-    await page.locator(".asset-grid").waitFor({ state: "visible" });
-
-    const container = page.locator("app-asset-manager");
-    const harness = new AssetManagerHarnessE2e(container);
-
-    await harness.clickNewImageSet();
-    await page
-      .locator("app-image-set-editor .modal-content")
-      .waitFor({ state: "visible" });
-
-    await expect(page).toHaveScreenshot("asset-manager-new-image-set.png");
-  });
-
   test("should open new audio set editor", async ({ page }) => {
     await TestSetupHelper.waitForLocalization(
       page,

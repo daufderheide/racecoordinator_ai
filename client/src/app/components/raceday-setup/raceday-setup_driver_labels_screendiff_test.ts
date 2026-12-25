@@ -99,32 +99,6 @@ test.describe("Raceday Setup Driver Labels Visuals", () => {
     });
   });
 
-  // Racing driver list filter (#racing-label-filter) is not rendered in steps-layout.
-  test.skip("should filter racing drivers by label", async ({ page }) => {
-    await page.waitForSelector("#rdl-step-drivers");
-
-    await page.locator("#racing-label-filter .custom-select-trigger").click();
-    await page
-      .locator(
-        "#racing-label-filter .custom-select-option[data-value='lbl-pro']",
-      )
-      .click();
-    await page.locator("#racing-label-filter .custom-select-trigger").click();
-
-    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
-    await page.mouse.move(0, 0);
-    await TestSetupHelper.disableAnimations(page);
-
-    await expect(page).toHaveScreenshot(
-      "raceday-setup-racing-labels-filtered.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-        timeout: 10000,
-      },
-    );
-  });
-
   test("should display open multi-select label dropdown with checkboxes", async ({
     page,
   }) => {

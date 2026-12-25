@@ -3182,4 +3182,27 @@ export class TestSetupHelper {
         }),
     );
   }
+
+  /**
+   * Hides unrelated UI regions using `visibility: hidden` (preserving flex/grid layout geometry)
+   * so sub-state screenshots do not break when shared sibling chrome changes.
+   */
+  static async hideElements(page: Page, selectors: string[]): Promise<void> {
+    if (selectors.length === 0) return;
+    const rule = `${selectors.join(", ")} { visibility: hidden !important; pointer-events: none !important; }`;
+    await page.addStyleTag({ content: rule });
+  }
+
+  /**
+   * Hides shared editor shell chrome (toolbar, title, saved-items sidebar, section nav)
+   * without triggering reflow, isolating the editor content area for sub-state tests.
+   */
+  static async hideEditorChrome(page: Page): Promise<void> {
+    await this.hideElements(page, [
+      "app-toolbar",
+      "app-editor-title",
+      "app-editor-saved-list",
+      "app-editor-section-nav",
+    ]);
+  }
 }

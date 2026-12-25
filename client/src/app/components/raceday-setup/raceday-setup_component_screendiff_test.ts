@@ -4,9 +4,10 @@ import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 import { DefaultRacedaySetupHarnessE2e } from "./testing/default-raceday-setup.harness.e2e";
 
-const allLanguages = ["en", "de", "es", "fr", "it", "nl", "pt"];
+// French (`fr`) has the longest translated strings in i18n, serving as the stress locale for layout fit.
+const initialStateLanguages = ["en", "fr"];
 
-for (const lang of allLanguages) {
+for (const lang of initialStateLanguages) {
   test.describe(`Raceday Setup Initial State - ${lang}`, () => {
     test.use({ locale: lang });
 
