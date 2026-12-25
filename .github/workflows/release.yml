@@ -21,8 +21,6 @@ on:
       - "help_center/**"
       - ".agent/**"
       - ".github/**"
-  schedule:
-    - cron: '15 6 * * *' # 2:15 AM EDT (6:15 AM UTC)
   workflow_dispatch:
     inputs:
       version:
