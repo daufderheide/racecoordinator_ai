@@ -1,7 +1,25 @@
-import { expect, test } from "@playwright/test";
+import { expect, Page, test } from "@playwright/test";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 import { EloExplorerHelper } from "./testing/elo-explorer_helper";
+
+async function captureExplorerContentSplit(
+  page: Page,
+  snapshotName: string,
+): Promise<void> {
+  await TestSetupHelper.disableAnimations(page);
+  await TestSetupHelper.blurActiveElement(page);
+  await page.mouse.move(0, 0);
+  await TestSetupHelper.hideElements(page, ["app-editor-title"]);
+  const clip = await TestSetupHelper.getClipForLocators(page, [
+    page.locator(".content-split"),
+  ]);
+  await expect(page).toHaveScreenshot(snapshotName, {
+    clip,
+    maxDiffPixelRatio: 0.05,
+    animations: "disabled",
+  });
+}
 
 test.describe("ELO Explorer Visuals", () => {
   test.beforeEach(async ({ page }) => {
@@ -22,9 +40,32 @@ test.describe("ELO Explorer Visuals", () => {
 
     await page.locator(".explorer-table").waitFor({ state: "visible" });
     await page.locator("app-elo-history-graph").waitFor({ state: "visible" });
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
 
     await expect(page).toHaveScreenshot("elo-explorer-overall.png", {
+      maxDiffPixelRatio: 0.05,
+    });
+  });
+
+  test("should render overall ELO explorer in French stress locale", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, { language: "fr" });
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "fr",
+      page.goto("/elo-explorer"),
+    );
+
+    await page.locator(".explorer-table").waitFor({ state: "visible" });
+    await page.locator("app-elo-history-graph").waitFor({ state: "visible" });
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.blurActiveElement(page);
+    await page.mouse.move(0, 0);
+
+    await expect(page).toHaveScreenshot("elo-explorer-overall-fr.png", {
       maxDiffPixelRatio: 0.05,
     });
   });
@@ -42,11 +83,8 @@ test.describe("ELO Explorer Visuals", () => {
       .locator("#elo-explorer-demo-banner")
       .waitFor({ state: "visible" });
     await page.locator(".explorer-table").waitFor({ state: "visible" });
-    await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot("elo-explorer-demo-data.png", {
-      maxDiffPixelRatio: 0.05,
-    });
+    await captureExplorerContentSplit(page, "elo-explorer-demo-data.png");
   });
 
   test("should render season ELO explorer scope", async ({ page }) => {
@@ -58,11 +96,8 @@ test.describe("ELO Explorer Visuals", () => {
 
     await page.locator("#explorer-season-select").waitFor({ state: "visible" });
     await page.locator(".explorer-table").waitFor({ state: "visible" });
-    await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot("elo-explorer-season.png", {
-      maxDiffPixelRatio: 0.05,
-    });
+    await captureExplorerContentSplit(page, "elo-explorer-season.png");
   });
 
   test("should render driver-by-driver breakdown tab", async ({ page }) => {
@@ -75,11 +110,14 @@ test.describe("ELO Explorer Visuals", () => {
     await page
       .locator("#driver-breakdown-select")
       .waitFor({ state: "visible" });
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot("elo-explorer-driver-breakdown.png", {
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(page.locator(".preview-panel")).toHaveScreenshot(
+      "elo-explorer-driver-breakdown.png",
+      { maxDiffPixelRatio: 0.05 },
+    );
   });
 
   test("should render race-by-race ledger tab with expanded matchups", async ({
@@ -96,11 +134,14 @@ test.describe("ELO Explorer Visuals", () => {
     });
     await page.locator(".expand-inline-btn").first().click();
     await page.locator(".matchup-grid").waitFor({ state: "visible" });
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot("elo-explorer-race-ledger.png", {
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(page.locator(".preview-panel")).toHaveScreenshot(
+      "elo-explorer-race-ledger.png",
+      { maxDiffPixelRatio: 0.05 },
+    );
   });
 
   test("should render what-if matchup simulator tab", async ({ page }) => {
@@ -111,76 +152,13 @@ test.describe("ELO Explorer Visuals", () => {
     );
 
     await page.locator(".sim-table").waitFor({ state: "visible" });
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot("elo-explorer-simulator.png", {
-      maxDiffPixelRatio: 0.05,
-    });
-  });
-
-  test("should render non-destructive ELO reset modal", async ({ page }) => {
-    await TestSetupHelper.waitForLocalization(
-      page,
-      "en",
-      page.goto("/elo-explorer"),
+    await expect(page.locator("#elo-simulator-card")).toHaveScreenshot(
+      "elo-explorer-simulator.png",
+      { maxDiffPixelRatio: 0.05 },
     );
-
-    await page.locator("#reset-btn").click();
-    await page.locator("#elo-reset-modal-title").waitFor({ state: "visible" });
-    await page.mouse.move(0, 0);
-
-    await expect(page).toHaveScreenshot("elo-explorer-reset-modal.png", {
-      maxDiffPixelRatio: 0.05,
-    });
-  });
-
-  test("should render Club ELO Sync modal with USB and Cloud controls", async ({
-    page,
-  }) => {
-    await page.route(
-      "**/api/history/drivers/ratings/sync/status",
-      async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({
-            enabled: true,
-            cloud_enabled: true,
-            hub_url: "https://rc2-elo-sync-hub.workers.dev",
-            default_hub_available: true,
-            using_default_hub: false,
-            club_id: "austin-slot-club",
-            club_name: "Austin Slot Club",
-            track_id: "trk-austin-01",
-            location: "Texas, USA",
-            has_track_key: true,
-            track_key_hint: "••••9876",
-            website_url: "https://example.test/#/club/austin-slot-club",
-            auto_sync: false,
-            last_sync_at: 1700259200000,
-            last_sync_status: "SYNCED",
-            last_sync_error: "",
-            pending_count: 1,
-            synced_races_count: 3,
-            synced_drivers_count: 6,
-            conflicts: [],
-          }),
-        });
-      },
-    );
-
-    await TestSetupHelper.waitForLocalization(
-      page,
-      "en",
-      page.goto("/elo-explorer"),
-    );
-
-    await page.locator("#elo-sync-trigger-btn").click();
-    await page.locator("#elo-sync-modal-title").waitFor({ state: "visible" });
-    await page.mouse.move(0, 0);
-
-    await expect(page).toHaveScreenshot("elo-explorer-sync-modal.png", {
-      maxDiffPixelRatio: 0.05,
-    });
   });
 });

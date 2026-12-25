@@ -115,11 +115,13 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
 
   /**
    * Narrow windows: the logo hides first, so the menu never runs into the
-   * page's buttons. A long title shortens with "…" only after that.
+   * page's buttons. A long title shrinks its font size after that so it fits
+   * without truncating.
    */
   readonly compact = signal(false);
   private logoSpace = 0;
   private resizeObserver: ResizeObserver | null = null;
+  private titleObserver: MutationObserver | null = null;
 
   openMenu: MainMenuId | null = null;
   private hoverOpenedMenu: MainMenuId | null = null;
@@ -149,23 +151,36 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    if (typeof ResizeObserver === "undefined") return;
     const host = this.elementRef.nativeElement as HTMLElement;
     const row = host.parentElement;
     if (!row) return;
-    this.resizeObserver = new ResizeObserver(() => this.fit());
-    this.resizeObserver.observe(row);
-    host
-      .querySelectorAll(".setup-menu-item")
-      .forEach((el) => this.resizeObserver!.observe(el));
+    if (typeof ResizeObserver !== "undefined") {
+      this.resizeObserver = new ResizeObserver(() => this.fit());
+      this.resizeObserver.observe(row);
+      host
+        .querySelectorAll(".setup-menu-item")
+        .forEach((el) => this.resizeObserver!.observe(el));
+    }
     const title = this.titleElement();
-    if (title) this.resizeObserver.observe(title);
+    if (title) {
+      this.resizeObserver?.observe(title);
+      if (typeof MutationObserver !== "undefined") {
+        this.titleObserver = new MutationObserver(() => this.fit());
+        this.titleObserver.observe(title, {
+          characterData: true,
+          childList: true,
+          subtree: true,
+        });
+      }
+    }
     this.fit();
   }
 
   ngOnDestroy(): void {
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
+    this.titleObserver?.disconnect();
+    this.titleObserver = null;
   }
 
   /** The page title next to this menu (it gives way after the logo). */
@@ -175,27 +190,59 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
       row?.querySelector(".page-title")) as HTMLElement | null;
   }
 
-  /** Hides the logo when the row is too narrow, and brings it back when not. */
+  /** Hides the logo when the row is too narrow, and shrinks the title font size if needed. */
   fit(): void {
     const host = this.elementRef.nativeElement as HTMLElement;
     const title = this.titleElement();
     const nav = host.querySelector(".setup-menu-bar") as HTMLElement | null;
     if (!title || !nav) return;
-    const titleCut = title.scrollWidth > title.clientWidth + 1;
+
+    title.style.removeProperty("font-size");
+    const naturalTitleCut =
+      title.clientWidth > 0 && title.scrollWidth > title.clientWidth + 1;
+
     if (!this.compact()) {
       const logo = host.querySelector(".rc2-branding") as HTMLElement | null;
-      const navOverflow = nav.scrollWidth > nav.clientWidth + 1;
-      if (titleCut || navOverflow) {
+      const navOverflow =
+        nav.clientWidth > 0 && nav.scrollWidth > nav.clientWidth + 1;
+      if (naturalTitleCut || navOverflow) {
         this.logoSpace = (logo?.offsetWidth ?? 0) + 32;
         this.compact.set(true);
+        this.fitTitleFontSize(title);
       }
       return;
     }
+
     const items = host.querySelectorAll(".setup-menu-item-wrapper");
     const last = items[items.length - 1] as HTMLElement | undefined;
     const used = last ? last.offsetLeft + last.offsetWidth : 0;
     const spare = nav.clientWidth - used;
-    if (!titleCut && spare >= this.logoSpace) this.compact.set(false);
+    if (!naturalTitleCut && spare >= this.logoSpace) {
+      this.compact.set(false);
+      return;
+    }
+    if (naturalTitleCut) {
+      this.fitTitleFontSize(title);
+    }
+  }
+
+  private fitTitleFontSize(title: HTMLElement): void {
+    if (title.clientWidth <= 0 || title.scrollWidth <= title.clientWidth + 1) {
+      return;
+    }
+    const basePx = parseFloat(getComputedStyle(title).fontSize);
+    if (!Number.isFinite(basePx) || basePx <= 0) return;
+
+    const minPx = 16;
+    let nextPx = Math.max(
+      minPx,
+      Math.floor((basePx * title.clientWidth) / title.scrollWidth),
+    );
+    title.style.fontSize = `${nextPx}px`;
+    while (title.scrollWidth > title.clientWidth + 1 && nextPx > minPx) {
+      nextPx -= 1;
+      title.style.fontSize = `${nextPx}px`;
+    }
   }
 
   /** True for the top menu that holds the current page. */
