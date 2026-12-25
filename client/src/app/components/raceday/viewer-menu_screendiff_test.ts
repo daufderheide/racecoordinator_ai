@@ -113,14 +113,26 @@ test.describe("Viewer Race Director Menu", () => {
     const dropdown = page.locator(".menu-dropdown").first();
     await expect(dropdown).toBeVisible();
 
-    // 3. Take a screenshot to verify disabled options and the enabled login option
+    // 3. Take a screenshot of the menu bar and dropdown only
+    const menuBar = page.locator("app-raceday-menu-bar");
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.blurActiveElement(page);
+    await page.mouse.move(0, 0);
+    await TestSetupHelper.hideElements(page, [
+      ".raceday-grid-container",
+      "app-raceday-absolute-widget:not(:has(app-raceday-menu-bar))",
+    ]);
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      menuBar,
+      dropdown,
+    ]);
     await expect(page).toHaveScreenshot("raceday-viewer-menu.png", {
-      maxDiffPixelRatio: 0.001,
-      maxDiffPixels: 0,
+      clip,
+      animations: "disabled",
     });
   });
 
-  test("should display disabled save option in file menu for viewer", async ({
+  test("should display disabled save option in Home menu for viewer", async ({
     page,
   }) => {
     await TestSetupHelper.waitForLocalization(
@@ -184,7 +196,7 @@ test.describe("Viewer Race Director Menu", () => {
       .first()
       .waitFor({ state: "visible" });
 
-    // 1. Open the File menu dropdown (the first top-level menu button)
+    // 1. Open the Home menu dropdown (the first top-level menu button)
     const fileMenuButton = page.locator(".menu-button-top").first();
     await expect(fileMenuButton).toBeVisible();
     await fileMenuButton.dispatchEvent("click");
@@ -193,13 +205,26 @@ test.describe("Viewer Race Director Menu", () => {
     const dropdown = page.locator(".menu-dropdown").first();
     await expect(dropdown).toBeVisible();
 
-    // 3. Take a screenshot to verify disabled Save option
-    await expect(page).toHaveScreenshot("raceday-viewer-file-menu.png", {
-      maxDiffPixelRatio: 0.05, // Adjusted slightly for layout additions
+    // 3. Take a screenshot of the menu bar and dropdown only
+    const menuBar = page.locator("app-raceday-menu-bar");
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.blurActiveElement(page);
+    await page.mouse.move(0, 0);
+    await TestSetupHelper.hideElements(page, [
+      ".raceday-grid-container",
+      "app-raceday-absolute-widget:not(:has(app-raceday-menu-bar))",
+    ]);
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      menuBar,
+      dropdown,
+    ]);
+    await expect(page).toHaveScreenshot("raceday-viewer-home-menu.png", {
+      clip,
+      animations: "disabled",
     });
   });
 
-  test("should display localization submenu in options menu and open it", async ({
+  test("should display localization submenu in Settings menu and open it", async ({
     page,
   }) => {
     await TestSetupHelper.waitForLocalization(
@@ -239,7 +264,7 @@ test.describe("Viewer Race Director Menu", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    // 1. Open the Options menu dropdown
+    // 1. Open the Settings menu dropdown
     const optionsMenuButton = page.locator("#options-menu-button");
     await expect(optionsMenuButton).toBeVisible();
     await optionsMenuButton.dispatchEvent("click");
@@ -257,9 +282,23 @@ test.describe("Viewer Race Director Menu", () => {
     const submenu = page.locator('[data-testid="submenu-localization"]');
     await expect(submenu).toBeVisible();
 
-    // 5. Take a screenshot to verify visual rendering of the submenu
+    // 5. Take a screenshot of the menu bar, dropdown, and localization submenu
+    const menuBar = page.locator("app-raceday-menu-bar");
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.blurActiveElement(page);
+    await page.mouse.move(0, 0);
+    await TestSetupHelper.hideElements(page, [
+      ".raceday-grid-container",
+      "app-raceday-absolute-widget:not(:has(app-raceday-menu-bar))",
+    ]);
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      menuBar,
+      dropdown,
+      submenu,
+    ]);
     await expect(page).toHaveScreenshot("raceday-localization-submenu.png", {
-      maxDiffPixelRatio: 0.05,
+      clip,
+      animations: "disabled",
     });
   });
 });

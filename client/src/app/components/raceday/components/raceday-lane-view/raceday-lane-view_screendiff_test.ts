@@ -972,4 +972,151 @@ test.describe("Raceday Lane View Visuals", () => {
       },
     );
   });
+
+  test("should show Empty Lane and hide numeric stats for unassigned lanes in lane grid", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, {
+      racedayColumns: [
+        "driver.name",
+        "driver.nickname",
+        "seed",
+        "rankHeat",
+        "rankOverall",
+        "lapCount",
+        "participant.fuelLevel",
+      ],
+      columnLayouts: {
+        "driver.name": { CenterCenter: "driver.name" },
+        "driver.nickname": { CenterCenter: "driver.nickname" },
+        seed: { CenterCenter: "seed" },
+        rankHeat: { CenterCenter: "rankHeat" },
+        rankOverall: { CenterCenter: "rankOverall" },
+        lapCount: { CenterCenter: "lapCount" },
+        "participant.fuelLevel": { CenterCenter: "participant.fuelLevel" },
+      },
+      columnAnchors: {
+        "driver.name": "Center",
+        "driver.nickname": "Center",
+        seed: "Center",
+        rankHeat: "Center",
+        rankOverall: "Center",
+        lapCount: "Center",
+        "participant.fuelLevel": "Center",
+      },
+      columnWidths: {
+        "driver.name": 200,
+        "driver.nickname": 200,
+        seed: 80,
+        rankHeat: 80,
+        rankOverall: 80,
+        lapCount: 80,
+        "participant.fuelLevel": 80,
+      },
+      columnVisibility: {},
+    });
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/default-raceday"),
+    );
+    await page.locator(".scalable-content").waitFor({ state: "visible" });
+
+    const raceData = {
+      race: {
+        race: {
+          model: { entityId: "r1" },
+          name: "Empty Lane Test GP",
+          track: {
+            model: { entityId: "t1" },
+            name: "Test Track",
+            lanes: [
+              {
+                objectId: "l1",
+                length: 10,
+                backgroundColor: "#550000",
+                foregroundColor: "#ffffff",
+              },
+              {
+                objectId: "l2",
+                length: 10,
+                backgroundColor: "#005500",
+                foregroundColor: "#ffffff",
+              },
+            ],
+          },
+        },
+        drivers: [
+          {
+            objectId: "rp1",
+            seed: 5,
+            rank: 10,
+            driver: {
+              model: { entityId: "d1" },
+              name: "Real Driver",
+              nickname: "Speedy",
+            },
+          },
+          {
+            objectId: "rp_empty",
+            seed: 0,
+            driver: {
+              model: { entityId: "" },
+              name: "Empty",
+              nickname: "Empty",
+            },
+          },
+        ],
+        currentHeat: {
+          objectId: "h1",
+          heatNumber: 1,
+          heatDrivers: [
+            {
+              objectId: "hd1",
+              laneIndex: 0,
+              driver: {
+                objectId: "rp1",
+                seed: 5,
+                driver: {
+                  model: { entityId: "d1" },
+                  name: "Real Driver",
+                  nickname: "Speedy",
+                },
+              },
+            },
+            {
+              objectId: "hd2",
+              laneIndex: 1,
+              driver: {
+                objectId: "rp_empty",
+                seed: 0,
+                driver: {
+                  model: { entityId: "" },
+                  name: "Empty",
+                  nickname: "Empty",
+                },
+              },
+            },
+          ],
+        },
+      },
+    };
+
+    await TestSetupHelper.mockRaceData(page, raceData);
+    await page
+      .locator(".raceday-lane-column-card, .table-row")
+      .nth(1)
+      .waitFor({ state: "visible" });
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    const laneView = page.locator(".raceday-grid-container").first();
+    await TestSetupHelper.waitForImagesLoaded(laneView);
+    await TestSetupHelper.disableAnimations(page);
+    await expect(laneView).toHaveScreenshot(
+      "raceday-lane-view-empty-lane.png",
+      {
+        animations: "disabled",
+      },
+    );
+  });
 });

@@ -2,6 +2,29 @@ import { expect, test } from "@playwright/test";
 import { RaceState } from "@app/proto/antigravity";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
+async function captureMenuBarScreenshot(
+  page: any,
+  menuBar: any,
+  locators: any[],
+  snapshotName: string,
+) {
+  await TestSetupHelper.disableAnimations(page);
+  await TestSetupHelper.blurActiveElement(page);
+  await page.mouse.move(0, 0);
+  await TestSetupHelper.hideElements(page, [
+    ".raceday-grid-container",
+    "app-raceday-absolute-widget:not(:has(app-raceday-menu-bar))",
+  ]);
+  const clip = await TestSetupHelper.getClipForLocators(page, [
+    menuBar,
+    ...locators,
+  ]);
+  await expect(page).toHaveScreenshot(snapshotName, {
+    clip,
+    animations: "disabled",
+  });
+}
+
 test.describe("Raceday Menu Bar Visuals", () => {
   test.beforeEach(async ({ page }) => {
     await TestSetupHelper.setupStandardMocks(page);
@@ -75,10 +98,15 @@ test.describe("Raceday Menu Bar Visuals", () => {
     const menuBar = page.locator("app-raceday-menu-bar");
     await expect(menuBar).toBeVisible();
 
-    await expect(page).toHaveScreenshot("raceday-menu-bar-closed.png");
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.blurActiveElement(page);
+    await page.mouse.move(0, 0);
+    await expect(menuBar).toHaveScreenshot("raceday-menu-bar-closed.png", {
+      animations: "disabled",
+    });
   });
 
-  test("should display menu bar with Options dropdown open", async ({
+  test("should display menu bar with Settings dropdown open", async ({
     page,
   }) => {
     await TestSetupHelper.waitForLocalization(
@@ -150,7 +178,12 @@ test.describe("Raceday Menu Bar Visuals", () => {
     const dropdown = menuBar.locator(".menu-dropdown");
     await expect(dropdown).toBeVisible();
 
-    await expect(page).toHaveScreenshot("raceday-menu-bar-options-open.png");
+    await captureMenuBarScreenshot(
+      page,
+      menuBar,
+      [dropdown],
+      "raceday-menu-bar-settings-open.png",
+    );
   });
   test("should display menu bar with Driver View dropdown open", async ({
     page,
@@ -277,12 +310,15 @@ test.describe("Raceday Menu Bar Visuals", () => {
     const subDropdown = dropdown.locator(".menu-dropdown.submenu");
     await expect(subDropdown).toBeVisible();
 
-    await expect(page).toHaveScreenshot(
+    await captureMenuBarScreenshot(
+      page,
+      menuBar,
+      [dropdown, subDropdown],
       "raceday-menu-bar-driver-view-open.png",
     );
   });
 
-  test("should display menu bar with File dropdown open", async ({ page }) => {
+  test("should display menu bar with Home dropdown open", async ({ page }) => {
     await page.addInitScript(() => {
       window.history.replaceState({ appHistoryIndex: 1 }, "");
     });
@@ -304,11 +340,16 @@ test.describe("Raceday Menu Bar Visuals", () => {
     const dropdown = menuBar.locator(".menu-dropdown");
     await expect(dropdown).toBeVisible();
 
-    await expect(page).toHaveScreenshot("raceday-menu-bar-file-open.png");
+    await captureMenuBarScreenshot(
+      page,
+      menuBar,
+      [dropdown],
+      "raceday-menu-bar-home-open.png",
+    );
   });
 
   // https://github.com/daufderheide/racecoordinator2/issues/679
-  test("should display menu bar with File dropdown open and Race Again enabled when the race is over", async ({
+  test("should display menu bar with Home dropdown open and Race Again enabled when the race is over", async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -336,13 +377,16 @@ test.describe("Raceday Menu Bar Visuals", () => {
       /disabled/,
     );
 
-    await expect(page).toHaveScreenshot(
-      "raceday-menu-bar-file-open-race-over.png",
+    await captureMenuBarScreenshot(
+      page,
+      menuBar,
+      [dropdown],
+      "raceday-menu-bar-home-open-race-over.png",
     );
   });
 
   // https://github.com/daufderheide/racecoordinator2/issues/679
-  test("should display menu bar with File dropdown open and Race Again disabled before the last race of an event", async ({
+  test("should display menu bar with Home dropdown open and Race Again disabled before the last race of an event", async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -385,12 +429,15 @@ test.describe("Raceday Menu Bar Visuals", () => {
     await expect(dropdown).toBeVisible();
     await expect(dropdown.locator(".race-again-item")).toHaveClass(/disabled/);
 
-    await expect(page).toHaveScreenshot(
-      "raceday-menu-bar-file-open-event-mid.png",
+    await captureMenuBarScreenshot(
+      page,
+      menuBar,
+      [dropdown],
+      "raceday-menu-bar-home-open-event-mid.png",
     );
   });
 
-  test("should display menu bar with File dropdown open and back disabled", async ({
+  test("should display menu bar with Home dropdown open and back disabled", async ({
     page,
   }) => {
     await TestSetupHelper.waitForLocalization(
@@ -410,8 +457,11 @@ test.describe("Raceday Menu Bar Visuals", () => {
     const dropdown = menuBar.locator(".menu-dropdown");
     await expect(dropdown).toBeVisible();
 
-    await expect(page).toHaveScreenshot(
-      "raceday-menu-bar-file-open-back-disabled.png",
+    await captureMenuBarScreenshot(
+      page,
+      menuBar,
+      [dropdown],
+      "raceday-menu-bar-home-open-back-disabled.png",
     );
   });
 });
