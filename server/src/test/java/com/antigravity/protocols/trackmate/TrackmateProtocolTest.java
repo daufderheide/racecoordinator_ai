@@ -810,27 +810,85 @@ public class TrackmateProtocolTest {
   }
 
   @Test
-  public void testSendTimeReset_DeactivatesActivePitSensorAndNotifiesPitManager() {
+  public void testSendTimeReset_PreservesActiveSensorAndPitStateAcrossRepeatPulses() {
     config.lapPinPitBehavior =
         com.antigravity.protocols.arduino.ArduinoConfig.LapPinPitBehavior.PIT_IN_OUT;
     protocol = new TestableTrackmateProtocol(config, 2, scheduler, serialConnection);
     protocol.setListener(listener);
     protocol.open();
 
-    // Activate Lane 0 sensor -> enters pits
+    // Activate Lane 0 sensor -> counts initial lap and enters pits
     protocol.currentTime = 1000;
     serialConnection.injectData(new byte[] {0x41});
+    assertEquals(1, listener.lapCount);
     assertTrue("Car should enter pits on sensor trigger", listener.laneInPits[0]);
 
-    // Timer reset (e.g. Starting -> Racing) before the 500ms timeout must notify PitManager
+    // Timer reset (e.g. Starting -> Racing after yellow flag) while car stays parked on sensor
     protocol.currentTime = 1100;
     protocol.startTimer();
-    assertFalse("Car should leave pits when timer resets active sensor", listener.laneInPits[0]);
+    assertTrue(
+        "Car should remain in pits across timer reset while sensor is active",
+        listener.laneInPits[0]);
+
+    // Subsequent ~256ms hardware repeat pulses must NOT emit a phantom lap or re-trigger pit entry
+    protocol.currentTime = 1200;
+    serialConnection.injectData(new byte[] {0x35, 0x36, 0x0A, 0x0D, 0x41});
+    assertEquals("Parked car repeat pulse must not count a phantom lap", 1, listener.lapCount);
+    assertTrue("Car should remain in pits on repeat pulse", listener.laneInPits[0]);
+
+    // Once the car leaves (>500ms without pulse), the LF heartbeat deactivates the sensor
+    protocol.currentTime = 1800;
+    serialConnection.injectData(new byte[] {0x0A});
+    assertFalse("Car should leave pits 500ms after repeat pulses stop", listener.laneInPits[0]);
     assertEquals(1, listener.lastDigitalPinEvent.getState());
 
-    // Sensor can immediately re-enter pits afterwards
-    protocol.currentTime = 1400;
+    // Next pass counts a real lap and re-enters pits
+    protocol.currentTime = 2000;
     serialConnection.injectData(new byte[] {0x41});
-    assertTrue("Car should re-enter pits after timer reset", listener.laneInPits[0]);
+    assertEquals(2, listener.lapCount);
+    assertTrue("Car should re-enter pits on next pass", listener.laneInPits[0]);
+  }
+
+  @Test
+  public void testInitializeHardwareState_ResyncsActivePitSensorWithoutPhantomLap() {
+    config.lapPinPitBehavior =
+        com.antigravity.protocols.arduino.ArduinoConfig.LapPinPitBehavior.PIT_IN_OUT;
+    protocol = new TestableTrackmateProtocol(config, 2, scheduler, serialConnection);
+    protocol.setListener(listener);
+    protocol.open();
+
+    // Car is parked on Lane 0 sensor
+    protocol.currentTime = 1000;
+    serialConnection.injectData(new byte[] {0x41});
+    assertEquals(1, listener.lapCount);
+    assertTrue(listener.laneInPits[0]);
+
+    // NotStarted.enter() resets PitManager via initializeHardwareState(); active sensor stays
+    // synced
+    protocol.initializeHardwareState();
+    assertTrue(
+        "Active pit sensor should stay synced in PitManager after initializeHardwareState",
+        listener.laneInPits[0]);
+
+    // Repeat pulse from still-parked car must not count a phantom lap
+    protocol.currentTime = 1200;
+    serialConnection.injectData(new byte[] {0x41});
+    assertEquals(1, listener.lapCount);
+  }
+
+  @Test
+  public void testClose_DeactivatesActivePitSensor() {
+    config.lapPinPitBehavior =
+        com.antigravity.protocols.arduino.ArduinoConfig.LapPinPitBehavior.PIT_IN_OUT;
+    protocol = new TestableTrackmateProtocol(config, 2, scheduler, serialConnection);
+    protocol.setListener(listener);
+    protocol.open();
+
+    protocol.currentTime = 1000;
+    serialConnection.injectData(new byte[] {0x41});
+    assertTrue(listener.laneInPits[0]);
+
+    protocol.close();
+    assertFalse("Closing protocol should clear active pit state", listener.laneInPits[0]);
   }
 }
