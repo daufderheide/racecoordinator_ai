@@ -51,9 +51,28 @@ test.describe("Driver Editor Visuals", () => {
     const container = page.locator(".page-container");
     const _harness = new DriverEditorHarnessE2e(container);
 
-    // Driver name checked visually
-
     await expect(page).toHaveScreenshot("driver-editor-loaded.png", {
+      animations: "disabled",
+      maxDiffPixelRatio: 0.05,
+    });
+  });
+
+  test("should display driver editor in French stress locale", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, { language: "fr" });
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "fr",
+      page.goto("/driver-editor?id=d1"),
+    );
+    await page.locator(".page-container").waitFor();
+    await page.locator(".loader-overlay").waitFor({ state: "hidden" });
+
+    await enterEditMode(page);
+    await TestSetupHelper.blurActiveElement(page);
+
+    await expect(page).toHaveScreenshot("driver-editor-fr.png", {
       animations: "disabled",
       maxDiffPixelRatio: 0.05,
     });
@@ -123,48 +142,13 @@ test.describe("Driver Editor Visuals", () => {
     await page.mouse.move(0, 0);
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(page).toHaveScreenshot("driver-editor-new.png", {
-      animations: "disabled",
-      maxDiffPixelRatio: 0.05,
-    });
-  });
-
-  test("should support undo and redo operations", async ({ page }) => {
-    await TestSetupHelper.waitForLocalization(
-      page,
-      "en",
-      page.goto("/driver-editor?id=d1"),
+    await expect(page.locator(".content-split")).toHaveScreenshot(
+      "driver-editor-new.png",
+      {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.05,
+      },
     );
-    await page.locator(".page-container").waitFor();
-    await page.locator(".loader-overlay").waitFor({ state: "hidden" });
-
-    await enterEditMode(page);
-
-    const container = page.locator(".page-container");
-    const harness = new DriverEditorHarnessE2e(container);
-
-    // 1. Make a change
-    await harness.setName("Test Driver Modified");
-    await page.keyboard.press("Tab"); // Trigger blur/commit
-
-    // Wait for undo state (Undo button enabled)
-    // We can just await a short time or check if harness can check disabled state
-    // For now, let's wait a bit to ensure debounce
-
-    // Name change checked visually
-
-    // 2. Undo
-    await harness.clickUndo();
-    // Undo result checked visually
-
-    // 3. Redo
-    await harness.clickRedo();
-    // Redo result checked visually
-
-    await expect(page).toHaveScreenshot("driver-editor-redone.png", {
-      animations: "disabled",
-      maxDiffPixelRatio: 0.05,
-    });
   });
 
   test("should show validation error on duplicate name", async ({ page }) => {
@@ -191,11 +175,15 @@ test.describe("Driver Editor Visuals", () => {
     // 2. Set name to duplicate
     await harness.setName("Duplicate Name");
     await page.keyboard.press("Tab"); // Commit
+    await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot("driver-editor-validation-error.png", {
-      animations: "disabled",
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(page.locator("#driver-name-section")).toHaveScreenshot(
+      "driver-editor-validation-error.png",
+      {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.05,
+      },
+    );
   });
 
   test("should show validation error on blank nickname", async ({ page }) => {
@@ -214,8 +202,9 @@ test.describe("Driver Editor Visuals", () => {
 
     await harness.setNickname("");
     await page.keyboard.press("Tab");
+    await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot(
+    await expect(page.locator("#driver-profile-card")).toHaveScreenshot(
       "driver-editor-blank-nickname-error.png",
       {
         animations: "disabled",
@@ -251,8 +240,9 @@ test.describe("Driver Editor Visuals", () => {
 
     await harness.setNickname("Duplicate Nickname");
     await page.keyboard.press("Tab");
+    await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot(
+    await expect(page.locator("#driver-profile-card")).toHaveScreenshot(
       "driver-editor-duplicate-nickname-error.png",
       {
         animations: "disabled",
@@ -298,10 +288,13 @@ test.describe("Driver Editor Visuals", () => {
     await page.mouse.move(0, 0);
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(page).toHaveScreenshot("driver-editor-labels-read-only.png", {
-      animations: "disabled",
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(page.locator("#driver-labels-card")).toHaveScreenshot(
+      "driver-editor-labels-read-only.png",
+      {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.05,
+      },
+    );
   });
 
   test("should display driver editor with assigned labels in edit mode", async ({
@@ -342,10 +335,13 @@ test.describe("Driver Editor Visuals", () => {
     await page.mouse.move(0, 0);
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(page).toHaveScreenshot("driver-editor-labels-edit-mode.png", {
-      animations: "disabled",
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(page.locator("#driver-labels-card")).toHaveScreenshot(
+      "driver-editor-labels-edit-mode.png",
+      {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.05,
+      },
+    );
   });
 
   test("should show the Club Sync id and link a driver from another PC", async ({

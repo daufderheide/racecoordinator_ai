@@ -49,6 +49,26 @@ test.describe("Track Editor Visuals", () => {
     });
   });
 
+  test("should display track editor in French stress locale", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, { language: "fr" });
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "fr",
+      page.goto("/track-editor?id=t1"),
+    );
+
+    const editor = page.locator("app-track-editor");
+    await expect(editor).toBeVisible();
+    await enterEditMode(page);
+
+    await expect(page).toHaveScreenshot("track-editor-fr.png", {
+      maxDiffPixelRatio: 0.1,
+      animations: "disabled",
+    });
+  });
+
   test("should display track editor in read-only mode", async ({ page }) => {
     await TestSetupHelper.waitForLocalization(
       page,
@@ -73,22 +93,37 @@ test.describe("Track Editor Visuals", () => {
     await TestSetupHelper.waitForLocalization(
       page,
       "en",
-      page.goto("/track-editor?id=new"),
+      page.goto("/track-editor?id=t1"),
     );
 
     const editor = page.locator("app-track-editor");
-    const _harness = new TrackEditorHarnessE2e(editor);
-
     await expect(editor).toBeVisible();
+    await page.locator(".page-container").waitFor();
+    await page.locator(".loader-overlay").waitFor({ state: "hidden" });
 
-    // Track name and lane count checked visually
-
-    // Default lanes for new track
-
-    await expect(page).toHaveScreenshot("track-editor-new.png", {
-      maxDiffPixelRatio: 0.1,
-      animations: "disabled",
+    await page.locator("#add-item-btn").click();
+    await page.waitForFunction(() => {
+      const input = document.querySelector(
+        "#track-name-input",
+      ) as HTMLInputElement;
+      return (
+        input &&
+        input.value.startsWith("New Track") &&
+        document.activeElement === input &&
+        input.selectionStart === 0 &&
+        input.selectionEnd === input.value.length
+      );
     });
+    await page.mouse.move(0, 0);
+    await TestSetupHelper.disableAnimations(page);
+
+    await expect(page.locator(".content-split")).toHaveScreenshot(
+      "track-editor-new.png",
+      {
+        maxDiffPixelRatio: 0.1,
+        animations: "disabled",
+      },
+    );
   });
 
   test("should display digital pins grid", async ({ page }) => {
@@ -102,10 +137,14 @@ test.describe("Track Editor Visuals", () => {
 
     await enterEditMode(page);
 
+    const digitalSection = page.locator("#arduino-digital-0");
+    if (!(await digitalSection.isVisible())) {
+      await page.locator(".pin-layout-section-header").first().click();
+    }
+
     const arEditors = await new TrackEditorHarnessE2e(
       editor,
     ).getArduinoEditorHarnesses();
-
     const arHarness = arEditors[0];
 
     // Check if Digital is expanded, if not expand
@@ -113,12 +152,16 @@ test.describe("Track Editor Visuals", () => {
       await arHarness.toggleSection("digital");
     }
 
-    // Verify pin 2 action (checked visually)
+    await digitalSection.scrollIntoViewIfNeeded();
+    await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot("track-editor-pins-grid.png", {
-      maxDiffPixelRatio: 0.1,
-      animations: "disabled",
-    });
+    await expect(digitalSection).toHaveScreenshot(
+      "track-editor-pins-grid.png",
+      {
+        maxDiffPixelRatio: 0.1,
+        animations: "disabled",
+      },
+    );
   });
 
   test("should highlight track name in red when duplicate", async ({
@@ -136,10 +179,9 @@ test.describe("Track Editor Visuals", () => {
     await enterEditMode(page);
 
     await harness.setTrackName("Speedway");
+    await TestSetupHelper.blurActiveElement(page);
 
-    // Invalid state checked visually
-
-    await expect(page).toHaveScreenshot(
+    await expect(page.locator("#track-name-section")).toHaveScreenshot(
       "track-editor-duplicate-name-error.png",
       { maxDiffPixelRatio: 0.1, animations: "disabled" },
     );

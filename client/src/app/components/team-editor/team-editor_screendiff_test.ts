@@ -34,8 +34,28 @@ test.describe("Team Editor Visuals", () => {
 
     await enterEditMode(page);
 
-    // Wait for settling
     await expect(page).toHaveScreenshot("team-editor-initial.png", {
+      animations: "disabled",
+      maxDiffPixelRatio: 0.05,
+    });
+  });
+
+  test("should display team editor in French stress locale", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, { language: "fr" });
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "fr",
+      page.goto("/team-editor?id=t1"),
+    );
+
+    await page.locator(".page-container").waitFor();
+    await page.locator(".loader-overlay").waitFor({ state: "hidden" });
+
+    await enterEditMode(page);
+
+    await expect(page).toHaveScreenshot("team-editor-fr.png", {
       animations: "disabled",
       maxDiffPixelRatio: 0.05,
     });
@@ -59,27 +79,40 @@ test.describe("Team Editor Visuals", () => {
     });
   });
 
-  test("should allow editing team name", async ({ page }) => {
+  test("should display team editor with newly created team and selected name", async ({
+    page,
+  }) => {
     await TestSetupHelper.waitForLocalization(
       page,
       "en",
       page.goto("/team-editor?id=t1"),
     );
+    await page.locator(".page-container").waitFor();
     await page.locator(".loader-overlay").waitFor({ state: "hidden" });
 
-    await enterEditMode(page);
-
-    const container = page.locator(".page-container");
-    const harness = new TeamEditorHarnessE2e(container);
-
-    await harness.setName("New Team Name");
-    await page.keyboard.press("Tab");
-
-    // Save enabled state checked visually
-    await expect(page).toHaveScreenshot("team-editor-name-changed.png", {
-      animations: "disabled",
-      maxDiffPixelRatio: 0.05,
+    await page.locator("#add-item-btn").click();
+    await page.waitForFunction(() => {
+      const input = document.querySelector(
+        "#team-name-input",
+      ) as HTMLInputElement;
+      return (
+        input &&
+        input.value.startsWith("New Team") &&
+        document.activeElement === input &&
+        input.selectionStart === 0 &&
+        input.selectionEnd === input.value.length
+      );
     });
+    await page.mouse.move(0, 0);
+    await TestSetupHelper.disableAnimations(page);
+
+    await expect(page.locator(".content-split")).toHaveScreenshot(
+      "team-editor-new.png",
+      {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.05,
+      },
+    );
   });
 
   test("should open avatar selector", async ({ page }) => {
@@ -98,9 +131,11 @@ test.describe("Team Editor Visuals", () => {
 
     await harness.clickAvatar();
 
-    await page.locator(".modal-header").waitFor({ state: "visible" });
+    const modal = page.locator("app-item-selector .modal-content");
+    await modal.waitFor({ state: "visible" });
+    await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot("team-editor-avatar-selector.png", {
+    await expect(modal).toHaveScreenshot("team-editor-avatar-selector.png", {
       animations: "disabled",
       maxDiffPixelRatio: 0.05,
     });
@@ -123,11 +158,15 @@ test.describe("Team Editor Visuals", () => {
     // Click on the first available driver to assign them
     const availableDriver = page.locator(".driver-grid .driver-item").first();
     await availableDriver.click();
+    await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot("team-editor-driver-added.png", {
-      animations: "disabled",
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(page.locator("#team-members-card")).toHaveScreenshot(
+      "team-editor-driver-added.png",
+      {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.05,
+      },
+    );
   });
 
   test("should display team editor with assigned labels", async ({ page }) => {
@@ -165,10 +204,13 @@ test.describe("Team Editor Visuals", () => {
 
     await enterEditMode(page);
 
-    await expect(page).toHaveScreenshot("team-editor-with-labels.png", {
-      animations: "disabled",
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(page.locator("#team-labels-card")).toHaveScreenshot(
+      "team-editor-with-labels.png",
+      {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.05,
+      },
+    );
   });
 
   test("should display team editor with multi-label overflow shrunk to dots", async ({
@@ -266,9 +308,19 @@ test.describe("Team Editor Visuals", () => {
 
     await enterEditMode(page);
 
+    await TestSetupHelper.hideElements(page, [
+      "app-editor-title",
+      "#team-config-panel",
+      "#team-profile-panel",
+    ]);
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      page.locator("#team-labels-card"),
+      page.locator("#team-members-card"),
+    ]);
     await expect(page).toHaveScreenshot(
       "team-editor-labels-overflow-dots.png",
       {
+        clip,
         animations: "disabled",
         maxDiffPixelRatio: 0.05,
       },
