@@ -363,4 +363,57 @@ describe("MainMenuComponent", () => {
       styleEl.remove();
     }
   });
+
+  it("defers ResizeObserver-triggered fit via requestAnimationFrame and cancels pending frame on destroy", () => {
+    const originalRO = window.ResizeObserver;
+    let observerCallback: ResizeObserverCallback | null = null;
+    class MockResizeObserver {
+      constructor(cb: ResizeObserverCallback) {
+        observerCallback = cb;
+      }
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    }
+
+    let rafCallback: FrameRequestCallback | null = null;
+    const rafSpy = spyOn(window, "requestAnimationFrame").and.callFake(
+      (cb: FrameRequestCallback) => {
+        rafCallback = cb;
+        return 42;
+      },
+    );
+    const cancelSpy = spyOn(window, "cancelAnimationFrame");
+    const fitSpy = spyOn(component, "fit").and.callThrough();
+
+    (window as any).ResizeObserver = MockResizeObserver;
+    try {
+      component.ngAfterViewInit();
+      // Initial layout runs synchronously once during ngAfterViewInit.
+      expect(fitSpy).toHaveBeenCalledTimes(1);
+      fitSpy.calls.reset();
+
+      expect(observerCallback).toBeTruthy();
+      observerCallback!([], {} as ResizeObserver);
+
+      // Must NOT run fit() synchronously inside the ResizeObserver callback.
+      expect(fitSpy).not.toHaveBeenCalled();
+      expect(rafSpy).toHaveBeenCalledTimes(1);
+
+      rafCallback!(16);
+      expect(fitSpy).toHaveBeenCalledTimes(1);
+
+      // Trigger another resize and destroy before the scheduled frame fires.
+      observerCallback!([], {} as ResizeObserver);
+      component.ngOnDestroy();
+      expect(cancelSpy).toHaveBeenCalledWith(42);
+
+      // Even if the frame callback fires afterward, destroyed guard skips fit().
+      fitSpy.calls.reset();
+      rafCallback!(32);
+      expect(fitSpy).not.toHaveBeenCalled();
+    } finally {
+      (window as any).ResizeObserver = originalRO;
+    }
+  });
 });
