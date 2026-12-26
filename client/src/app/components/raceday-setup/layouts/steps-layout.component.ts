@@ -67,6 +67,7 @@ export class StepsLayoutComponent
   readonly drag = new RdlDrag(
     () => this.host(),
     () => this.racingBox()?.nativeElement ?? null,
+    () => this.cdr.markForCheck(),
   );
   /** A practice can start without drivers (#471). */
   readonly canStartEmpty = () =>
@@ -119,6 +120,7 @@ export class StepsLayoutComponent
   }
 
   ngAfterViewChecked(): void {
+    this.drag.flushPendingScroll(this.racingBox()?.nativeElement ?? null);
     const key = this.buildLayoutKey();
     const pool = this.driverPool()?.nativeElement;
     const poolW = pool?.clientWidth ?? 0;
@@ -231,11 +233,17 @@ export class StepsLayoutComponent
   private measurePoolColumns(): void {
     const pool = this.driverPool()?.nativeElement;
     if (!pool || pool.clientWidth <= 0) return;
-    const colGap = parseFloat(getComputedStyle(pool).columnGap) || 8;
+    const style = getComputedStyle(pool);
+    const contentWidth =
+      pool.clientWidth -
+      (parseFloat(style.paddingLeft) || 0) -
+      (parseFloat(style.paddingRight) || 0);
+    if (contentWidth <= 0) return;
+    const colGap = parseFloat(style.columnGap) || 8;
     const minTileWidth = 190;
     const cols = Math.max(
       1,
-      Math.floor((pool.clientWidth + colGap) / (minTileWidth + colGap)),
+      Math.floor((contentWidth + colGap) / (minTileWidth + colGap)),
     );
     if (cols === this.poolColumnCount()) return;
     this.poolColumnCount.set(cols);

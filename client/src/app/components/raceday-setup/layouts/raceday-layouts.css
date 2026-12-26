@@ -36,8 +36,6 @@
   flex: 1 1 0;
   min-height: 96px;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
 }
 
 .rdl-panel {

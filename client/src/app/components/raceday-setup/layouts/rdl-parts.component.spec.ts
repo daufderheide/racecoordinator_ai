@@ -593,6 +593,17 @@ describe("Race Day layout parts", () => {
       expect(f2.componentInstance.tab()).toBe("projections");
       expect(host2.setPreRaceProjectionsActive).toHaveBeenCalledWith(true);
     });
+
+    it("keeps the standings/rankings/projections scrollbar in place without overriding app scrollbar styling", () => {
+      const f = create(RdlStandingsComponent, makeHost());
+      const body = f.nativeElement.querySelector(
+        ".rdl-tab-body.rdl-scroll",
+      ) as HTMLElement;
+      const styles = getComputedStyle(body);
+      expect(styles.marginRight).toBe("0px");
+      expect(styles.paddingRight).toBe("0px");
+      expect(styles.scrollbarWidth).not.toBe("thin");
+    });
   });
 
   describe("Incompatible and degraded race controls", () => {

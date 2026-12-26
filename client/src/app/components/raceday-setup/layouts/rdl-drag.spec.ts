@@ -164,6 +164,121 @@ describe("RdlDrag", () => {
       expect(drag.overSlot).toBe(-1);
       expect(drag.dropEdge).toBeNull();
     });
+
+    it("resolves gaps between lanes, above the first lane, and below the last lane by pointer Y", () => {
+      const container = document.createElement("div");
+      const makeLane = (idx: number, top: number, bottom: number) => {
+        const el = document.createElement("div");
+        el.setAttribute("data-rdl-lane", String(idx));
+        spyOn(el, "getBoundingClientRect").and.returnValue({
+          top,
+          bottom,
+          height: bottom - top,
+        } as DOMRect);
+        container.appendChild(el);
+        return el;
+      };
+      makeLane(0, 100, 134);
+      makeLane(1, 138, 172);
+      makeLane(2, 176, 210);
+
+      const overContainerAt = (clientY: number, altKey = false) => {
+        const ev = new DragEvent("dragover", {
+          clientX: 50,
+          clientY,
+          altKey,
+          cancelable: true,
+        });
+        Object.defineProperty(ev, "currentTarget", { value: container });
+        return ev;
+      };
+
+      drag.pool(dragEvent(), newcomer as any);
+
+      // Above first lane -> top of list
+      drag.over(overContainerAt(90), 3);
+      expect(drag.overSlot).toBe(0);
+      expect(drag.dropEdge).toBe("before");
+
+      // Upper half of 4px gap between lane 0 (134) and lane 1 (138) -> after lane 0
+      drag.over(overContainerAt(135), 3);
+      expect(drag.overSlot).toBe(0);
+      expect(drag.dropEdge).toBe("after");
+
+      // Lower half of 4px gap between lane 0 and lane 1 -> before lane 1
+      drag.over(overContainerAt(137), 3);
+      expect(drag.overSlot).toBe(1);
+      expect(drag.dropEdge).toBe("before");
+
+      // Below last lane -> bottom of list
+      drag.over(overContainerAt(240), 3);
+      expect(drag.overSlot).toBe(2);
+      expect(drag.dropEdge).toBe("after");
+
+      // Alt-hover in gap between lane 0 and lane 1 swaps with closer lane
+      drag.slot(dragEvent(), 2);
+      drag.over(overContainerAt(135, true), 3);
+      expect(drag.overSlot).toBe(0);
+      expect(drag.dropEdge).toBe("swap");
+      drag.over(overContainerAt(137, true), 3);
+      expect(drag.overSlot).toBe(1);
+      expect(drag.dropEdge).toBe("swap");
+    });
+
+    it("keeps highlight when dragleave stays inside the container and clears when leaving it", () => {
+      const box = document.createElement("div");
+      const lane = document.createElement("div");
+      const child = document.createElement("span");
+      const outside = document.createElement("div");
+      lane.appendChild(child);
+      box.appendChild(lane);
+      spyOn(box, "getBoundingClientRect").and.returnValue({
+        left: 0,
+        right: 300,
+        top: 100,
+        bottom: 300,
+        width: 300,
+        height: 200,
+      } as DOMRect);
+
+      const scopedDrag = new RdlDrag(
+        () => host as unknown as RacedayLayoutHost,
+        () => box,
+      );
+      scopedDrag.pool(dragEvent(), newcomer as any);
+      scopedDrag.over(dragEvent(), 1);
+
+      // Moving to a child inside the container does not clear highlight
+      const toChild = new DragEvent("dragleave", {
+        clientX: 50,
+        clientY: 150,
+      });
+      Object.defineProperty(toChild, "relatedTarget", { value: child });
+      Object.defineProperty(toChild, "currentTarget", { value: lane });
+      scopedDrag.leave(1, toChild);
+      expect(scopedDrag.overSlot).toBe(1);
+      expect(scopedDrag.dropEdge).toBe("before");
+
+      // Null relatedTarget but coordinates still inside container keeps highlight
+      const nullInside = new DragEvent("dragleave", {
+        clientX: 50,
+        clientY: 150,
+      });
+      Object.defineProperty(nullInside, "currentTarget", { value: lane });
+      scopedDrag.leave(1, nullInside);
+      expect(scopedDrag.overSlot).toBe(1);
+
+      // Leaving to an element outside the container clears highlight
+      const toOutside = new DragEvent("dragleave", {
+        clientX: 50,
+        clientY: 50,
+      });
+      Object.defineProperty(toOutside, "relatedTarget", { value: outside });
+      Object.defineProperty(toOutside, "currentTarget", { value: box });
+      scopedDrag.leaveContainer(toOutside);
+      expect(scopedDrag.overSlot).toBe(-1);
+      expect(scopedDrag.dropEdge).toBeNull();
+    });
   });
 
   describe("dropping on a lane", () => {
@@ -292,6 +407,59 @@ describe("RdlDrag", () => {
       drag.drop(dragEvent(), 2);
       expect(drag.overSlot).toBe(-1);
       expect(drag.dropEdge).toBeNull();
+    });
+
+    it("scrolls the dropped lane into view after pool drop, slot move, and slot swap", async () => {
+      const box = document.createElement("div");
+      const laneElements = [0, 1, 2, 3].map((idx) => {
+        const el = document.createElement("div");
+        el.setAttribute("data-rdl-lane", String(idx));
+        spyOn(el, "scrollIntoView");
+        box.appendChild(el);
+        return el;
+      });
+
+      const scopedDrag = new RdlDrag(
+        () => host as unknown as RacedayLayoutHost,
+        () => box,
+      );
+
+      // Pool drop at the end (index 3)
+      scopedDrag.pool(dragEvent(), newcomer as any);
+      scopedDrag.drop(dragEvent(), 3);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(laneElements[3].scrollIntoView).toHaveBeenCalledWith({
+        block: "nearest",
+      });
+
+      // Slot move to index 0 (top) with onScrollNeeded + flushPendingScroll
+      const onScrollNeeded = jasmine.createSpy("onScrollNeeded");
+      const deferredDrag = new RdlDrag(
+        () => host as unknown as RacedayLayoutHost,
+        () => box,
+        onScrollNeeded,
+      );
+      (laneElements[0].scrollIntoView as jasmine.Spy).calls.reset();
+      deferredDrag.slot(dragEvent(), 2);
+      deferredDrag.drop(dragEvent(), 0);
+      expect(onScrollNeeded).toHaveBeenCalled();
+      expect(laneElements[0].scrollIntoView).not.toHaveBeenCalled();
+      deferredDrag.flushPendingScroll();
+      expect(laneElements[0].scrollIntoView).toHaveBeenCalledWith({
+        block: "nearest",
+      });
+
+      // Alt-swap with lane 2 scrolls lane 2 into view
+      (laneElements[2].scrollIntoView as jasmine.Spy).calls.reset();
+      deferredDrag.slot(dragEvent(), 0);
+      deferredDrag.drop(
+        new DragEvent("drop", { altKey: true, cancelable: true }),
+        2,
+      );
+      deferredDrag.flushPendingScroll();
+      expect(laneElements[2].scrollIntoView).toHaveBeenCalledWith({
+        block: "nearest",
+      });
     });
   });
 
