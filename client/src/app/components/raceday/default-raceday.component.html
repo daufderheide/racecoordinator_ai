@@ -1121,9 +1121,12 @@
               <span class="material-icons drag-indicator-icon"
                 >drag_indicator</span
               >
-              <span class="toolbox-title-text">{{
-                "UE_LABEL_LAYOUT_EDITOR" | translate
-              }}</span>
+              <span
+                class="toolbox-title-text"
+                appFitText
+                [appFitTextMin]="8.5"
+                >{{ "UE_LABEL_LAYOUT_EDITOR" | translate }}</span
+              >
             </div>
             <div class="toolbox-title-actions">
               <button
@@ -1226,7 +1229,11 @@
                     <span class="material-icons toolbox-folder-icon">
                       {{ group.expanded ? "folder_open" : "folder" }}
                     </span>
-                    <span class="toolbox-group-title">
+                    <span
+                      class="toolbox-group-title"
+                      appFitText
+                      [appFitTextMin]="8.5"
+                    >
                       {{
                         group.isBuiltIn || group.id === "custom-root"
                           ? (group.nameKey | translate)
@@ -1252,7 +1259,11 @@
                               : (w.labelKey | translate)
                           "
                         >
-                          <span class="toolbox-widget-label">
+                          <span
+                            class="toolbox-widget-label"
+                            appFitText
+                            [appFitTextMin]="8.5"
+                          >
                             {{
                               w.type.startsWith("custom:")
                                 ? w.labelKey
@@ -1275,7 +1286,11 @@
                             >
                               {{ sg.expanded ? "folder_open" : "folder" }}
                             </span>
-                            <span class="toolbox-subgroup-title">
+                            <span
+                              class="toolbox-subgroup-title"
+                              appFitText
+                              [appFitTextMin]="8.5"
+                            >
                               {{
                                 group.isBuiltIn
                                   ? (sg.nameKey | translate)
@@ -1355,7 +1370,11 @@
                                                 : (w.labelKey | translate)
                                             "
                                           >
-                                            <span class="toolbox-widget-label">
+                                            <span
+                                              class="toolbox-widget-label"
+                                              appFitText
+                                              [appFitTextMin]="8.5"
+                                            >
                                               {{
                                                 w.type.startsWith("custom:")
                                                   ? w.labelKey
@@ -1384,7 +1403,11 @@
                                       : (w.labelKey | translate)
                                   "
                                 >
-                                  <span class="toolbox-widget-label">
+                                  <span
+                                    class="toolbox-widget-label"
+                                    appFitText
+                                    [appFitTextMin]="8.5"
+                                  >
                                     {{
                                       w.type.startsWith("custom:")
                                         ? w.labelKey

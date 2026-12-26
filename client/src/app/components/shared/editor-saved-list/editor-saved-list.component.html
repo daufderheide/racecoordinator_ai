@@ -11,7 +11,14 @@
   </span>
   <span class="nav-bar-titles">
     <span class="nav-bar-title-row">
-      <span class="nav-bar-title">{{ titleKey() | translate }}</span>
+      <span
+        class="nav-bar-title"
+        appFitText
+        [appFitTextMin]="11"
+        [appFitTextMinLetterSpacing]="0.4"
+        appFitTextAllowWrap
+        >{{ titleKey() | translate }}</span
+      >
       <span class="nav-bar-count">{{ items().length }}</span>
     </span>
     @if (selectedName()) {

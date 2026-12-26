@@ -205,7 +205,11 @@
 }
 
 .nav-bar-title {
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font: 700 15px/1.15 var(--app-font-family);
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -213,6 +217,7 @@
 }
 
 .nav-bar-count {
+  flex-shrink: 0;
   font-size: 12px;
   font-weight: 400;
   color: #7c8aa0;

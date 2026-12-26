@@ -44,6 +44,34 @@ test.describe("UI Editor Visuals", () => {
     });
   });
 
+  test("should display UI editor page in French stress locale", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, {
+      language: "fr",
+      uiEditorHelpShown: true,
+      layoutEditorHelpShown: true,
+    });
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "fr",
+      page.goto("/ui-editor"),
+    );
+    const editor = page.locator(".ue-container");
+    await editor.waitFor({ state: "visible" });
+
+    await TestSetupHelper.waitForImagesLoaded(editor);
+    await TestSetupHelper.blurActiveElement(page);
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await page.mouse.move(0, 0);
+
+    await expect(page).toHaveScreenshot("ui-editor-fr.png", {
+      maxDiffPixelRatio: 0.05,
+      maxDiffPixels: 15000,
+      animations: "disabled",
+    });
+  });
+
   test("should display custom ui layouts navigation section correctly", async ({
     page,
   }) => {

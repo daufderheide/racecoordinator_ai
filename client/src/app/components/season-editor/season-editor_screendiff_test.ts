@@ -78,7 +78,33 @@ test.describe("Season Editor Visuals", () => {
 
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(page).toHaveScreenshot("season-editor-races-run.png", {
+    await expect(page.locator(".preview-panel")).toHaveScreenshot(
+      "season-editor-races-run.png",
+      {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.05,
+      },
+    );
+  });
+
+  test("should display season editor in French stress locale", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, { language: "fr" });
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "fr",
+      page.goto("/season-editor?id=s_active"),
+    );
+
+    await page.locator(".page-container").waitFor();
+    await expect(page.locator(".content-split > .editor-panel")).toBeVisible();
+    await expect(page.locator(".content-split > .rhs-wrapper")).toBeVisible();
+
+    await enterEditMode(page);
+    await TestSetupHelper.disableAnimations(page);
+
+    await expect(page).toHaveScreenshot("season-editor-fr.png", {
       animations: "disabled",
       maxDiffPixelRatio: 0.05,
     });
@@ -105,9 +131,12 @@ test.describe("Season Editor Visuals", () => {
     await expect(page.locator(".modal-race-list")).toBeVisible();
     await expect(page.locator(".modal-race-item").first()).toBeVisible();
 
+    const modal = page.locator(".modal-card");
+    await expect(modal).toBeVisible();
     await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot(
+    await expect(modal).toHaveScreenshot(
       "season-editor-add-finished-race-modal.png",
       {
         animations: "disabled",

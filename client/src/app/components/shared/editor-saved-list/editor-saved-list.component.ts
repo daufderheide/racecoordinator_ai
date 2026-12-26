@@ -6,6 +6,7 @@ import {
   output,
   signal,
 } from "@angular/core";
+import { FitTextDirective } from "@app/directives/fit-text.directive";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 
 /** One saved item in the list, such as a theme. */
@@ -31,7 +32,7 @@ export const SAVED_LIST_FILTER_THRESHOLD = 6;
     "../editor-section-nav/editor-section-nav.component.css",
     "./editor-saved-list.component.css",
   ],
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, FitTextDirective],
 })
 export class EditorSavedListComponent {
   readonly items = input<EditorSavedItem[]>([]);

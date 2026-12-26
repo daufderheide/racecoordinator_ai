@@ -50,10 +50,13 @@ test.describe("Car Stats Visuals", () => {
     });
   });
 
-  async function open(page: any) {
+  async function open(page: any, locale: "en" | "fr" = "en") {
+    if (locale !== "en") {
+      await TestSetupHelper.setupSettings(page, { language: locale });
+    }
     await TestSetupHelper.waitForLocalization(
       page,
-      "en",
+      locale,
       page.goto("/car-stats"),
     );
     await page.locator("#car-stats-table").waitFor();
@@ -66,6 +69,18 @@ test.describe("Car Stats Visuals", () => {
     await expect(page.locator(".cs-row")).toHaveCount(2);
 
     await expect(page).toHaveScreenshot("car-stats-per-car.png", {
+      animations: "disabled",
+      maxDiffPixelRatio: 0.05,
+    });
+  });
+
+  test("shows the results per car in French stress locale", async ({
+    page,
+  }) => {
+    await open(page, "fr");
+    await expect(page.locator(".cs-row")).toHaveCount(2);
+
+    await expect(page).toHaveScreenshot("car-stats-fr.png", {
       animations: "disabled",
       maxDiffPixelRatio: 0.05,
     });

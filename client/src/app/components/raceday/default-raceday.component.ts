@@ -46,6 +46,7 @@ import { InputDialogComponent } from "@app/components/shared/input-dialog/input-
 import { LayoutBackgroundComponent } from "@app/components/shared/layout-background/layout-background.component";
 import { PdfExportDialogComponent } from "@app/components/shared/pdf-export-dialog/pdf-export-dialog.component";
 import { DataService } from "@app/data.service";
+import { FitTextDirective } from "@app/directives/fit-text.directive";
 import { CanComponentDeactivate } from "@app/guards/raceday.guard";
 import { Car } from "@app/models/car";
 import { CustomUI } from "@app/models/custom-ui";
@@ -152,6 +153,7 @@ export type { LapDisplayInfo } from "./helpers/raceday-column-layout.helper";
     BrowserNavigationComponent,
     RacedaySlotcarsDialogComponent,
     LayoutBackgroundComponent,
+    FitTextDirective,
   ],
 })
 export class DefaultRacedayComponent

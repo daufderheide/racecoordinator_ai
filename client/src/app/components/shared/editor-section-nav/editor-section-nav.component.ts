@@ -11,6 +11,7 @@ import {
   ViewChild,
 } from "@angular/core";
 import { EditorNavScroll } from "@app/components/shared/editor-section-nav/editor-nav-scroll";
+import { FitTextDirective } from "@app/directives/fit-text.directive";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 
 /** A group of sections in the editor menu, such as "Points". */
@@ -62,7 +63,7 @@ export interface EditorNavOptionGroup {
   selector: "app-editor-section-nav",
   templateUrl: "./editor-section-nav.component.html",
   styleUrls: ["./editor-section-nav.component.css"],
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, FitTextDirective],
 })
 export class EditorSectionNavComponent {
   readonly groups = input<EditorNavGroup[]>([]);

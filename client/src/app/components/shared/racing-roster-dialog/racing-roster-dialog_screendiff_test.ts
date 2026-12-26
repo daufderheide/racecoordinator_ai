@@ -158,19 +158,50 @@ test.describe("Racing Roster Dialog Visuals", () => {
     await expect(page.getByText("Team Redline")).toBeVisible();
   }
 
-  test("should display racing roster dialog with selected drivers", async ({
+  test("should display racing roster dialog with drivers on the roster", async ({
     page,
   }) => {
     await openRosterDialog(page);
+    await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot("racing-roster-dialog-drivers.png", {
+    await expect(
+      page.locator("app-racing-roster-dialog .roster-dialog-container"),
+    ).toHaveScreenshot("racing-roster-dialog-drivers.png", {
       maxDiffPixelRatio: 0.05,
       animations: "disabled",
       timeout: 10000,
     });
   });
 
-  test("should display empty racing roster dialog when no drivers selected", async ({
+  test("should display racing roster dialog in French stress locale", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, {
+      recentRaceIds: ["r1", "r2"],
+      selectedDriverIds: ["d1", "d2"],
+      racedaySetupWalkthroughSeen: true,
+      language: "fr",
+    });
+    await TestSetupHelper.waitForLocalization(page, "fr", page.goto("/"));
+    await expect(page.locator(".setup-container")).toBeVisible({
+      timeout: 15000,
+    });
+    await TestSetupHelper.disableAnimations(page);
+    await expect(page.getByText("The Rocket").first()).toBeVisible();
+
+    await openRosterDialog(page);
+    await TestSetupHelper.blurActiveElement(page);
+
+    await expect(
+      page.locator("app-racing-roster-dialog .roster-dialog-container"),
+    ).toHaveScreenshot("racing-roster-dialog-fr.png", {
+      maxDiffPixelRatio: 0.05,
+      animations: "disabled",
+      timeout: 10000,
+    });
+  });
+
+  test("should display empty racing roster dialog when roster is empty", async ({
     page,
   }) => {
     const container = page.locator(".setup-container");
@@ -178,8 +209,11 @@ test.describe("Racing Roster Dialog Visuals", () => {
     await setupHarness.clickRemoveAll();
 
     await openRosterDialog(page);
+    await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot("racing-roster-dialog-empty.png", {
+    await expect(
+      page.locator("app-racing-roster-dialog .roster-dialog-container"),
+    ).toHaveScreenshot("racing-roster-dialog-empty.png", {
       maxDiffPixelRatio: 0.05,
       animations: "disabled",
       timeout: 10000,
@@ -193,16 +227,16 @@ test.describe("Racing Roster Dialog Visuals", () => {
 
     const rosterHarness = await openRosterDialog(page);
     await rosterHarness.clickSortBySeed();
+    await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot(
-      "racing-roster-dialog-all-drivers.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-        timeout: 10000,
-      },
-    );
+    await expect(
+      page.locator("app-racing-roster-dialog .roster-dialog-container"),
+    ).toHaveScreenshot("racing-roster-dialog-all-drivers.png", {
+      maxDiffPixelRatio: 0.05,
+      animations: "disabled",
+      timeout: 10000,
+    });
   });
 
   test("should display racing roster dialog with all drivers sorted alphabetically", async ({
@@ -211,16 +245,16 @@ test.describe("Racing Roster Dialog Visuals", () => {
     await setupLargeRoster(page);
     const rosterHarness = await openRosterDialog(page);
     await rosterHarness.clickSortByNickname();
+    await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot(
-      "racing-roster-dialog-all-drivers-alphabetical.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-        timeout: 10000,
-      },
-    );
+    await expect(
+      page.locator("app-racing-roster-dialog .roster-dialog-container"),
+    ).toHaveScreenshot("racing-roster-dialog-all-drivers-alphabetical.png", {
+      maxDiffPixelRatio: 0.05,
+      animations: "disabled",
+      timeout: 10000,
+    });
   });
 
   test("should display racing roster dialog with all drivers sorted by driver name", async ({
@@ -229,16 +263,16 @@ test.describe("Racing Roster Dialog Visuals", () => {
     await setupLargeRoster(page);
     const rosterHarness = await openRosterDialog(page);
     await rosterHarness.clickSortByDriver();
+    await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot(
-      "racing-roster-dialog-all-drivers-driver-name.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-        timeout: 10000,
-      },
-    );
+    await expect(
+      page.locator("app-racing-roster-dialog .roster-dialog-container"),
+    ).toHaveScreenshot("racing-roster-dialog-all-drivers-driver-name.png", {
+      maxDiffPixelRatio: 0.05,
+      animations: "disabled",
+      timeout: 10000,
+    });
   });
 
   test("should display racing roster dialog with team containing labels", async ({
@@ -259,15 +293,15 @@ test.describe("Racing Roster Dialog Visuals", () => {
     await expect(page.getByText("Team Alpha")).toBeVisible();
 
     await openRosterDialog(page);
+    await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot(
-      "racing-roster-dialog-team-labels.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-        timeout: 10000,
-      },
-    );
+    await expect(
+      page.locator("app-racing-roster-dialog .roster-dialog-container"),
+    ).toHaveScreenshot("racing-roster-dialog-team-labels.png", {
+      maxDiffPixelRatio: 0.05,
+      animations: "disabled",
+      timeout: 10000,
+    });
   });
 
   test("should display racing roster dialog with multi-label overflow shrunk to dots", async ({
@@ -343,14 +377,14 @@ test.describe("Racing Roster Dialog Visuals", () => {
     await expect(page.getByText("The Rocket").first()).toBeVisible();
 
     await openRosterDialog(page);
+    await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot(
-      "racing-roster-dialog-labels-overflow-dots.png",
-      {
-        maxDiffPixelRatio: 0.05,
-        animations: "disabled",
-        timeout: 10000,
-      },
-    );
+    await expect(
+      page.locator("app-racing-roster-dialog .roster-dialog-container"),
+    ).toHaveScreenshot("racing-roster-dialog-labels-overflow-dots.png", {
+      maxDiffPixelRatio: 0.05,
+      animations: "disabled",
+      timeout: 10000,
+    });
   });
 });

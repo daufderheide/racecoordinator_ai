@@ -785,6 +785,7 @@ app-raceday-absolute-widget:has(.custom-select-container.open),
 
 .toolbox-group-title {
   flex: 1;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -872,6 +873,7 @@ app-raceday-absolute-widget:has(.custom-select-container.open),
 
 .toolbox-subgroup-title {
   flex: 1;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1017,6 +1019,8 @@ app-raceday-absolute-widget:has(.custom-select-container.open),
 }
 
 .toolbox-widget-label {
+  flex: 1;
+  min-width: 0;
   font-size: 13px;
   font-weight: 600;
   text-transform: uppercase;

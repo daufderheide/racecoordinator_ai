@@ -1151,3 +1151,37 @@ describe("CustomSelectComponent option badges", () => {
     expect(badges[1].textContent.trim()).toBe("warning_amber");
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [CustomSelectComponent, CustomOptionComponent],
+  template: `
+    <div style="width: 130px; font-size: 14px;">
+      <app-custom-select [value]="'stretch'" fitText>
+        <app-custom-option value="stretch"
+          >Étirer pour remplir</app-custom-option
+        >
+      </app-custom-select>
+    </div>
+  `,
+})
+class FitTextSelectHostComponent {}
+
+describe("CustomSelectComponent fitText", () => {
+  it("reduces font size on selected text when constrained", async () => {
+    await TestBed.configureTestingModule({
+      imports: [FitTextSelectHostComponent],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(FitTextSelectHostComponent);
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    const selected = fixture.nativeElement.querySelector(
+      ".selected-text",
+    ) as HTMLElement;
+    expect(selected.textContent?.trim()).toBe("Étirer pour remplir");
+    expect(selected.style.fontSize).not.toBe("");
+    expect(parseFloat(selected.style.fontSize)).toBeLessThan(14);
+    expect(selected.scrollWidth).toBeLessThanOrEqual(selected.clientWidth + 1);
+  });
+});

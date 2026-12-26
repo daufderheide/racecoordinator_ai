@@ -89,7 +89,7 @@ app-editor-title:has(.custom-select-container.open) {
 .control-select-scale-mode {
   flex: 1 1 106px;
   min-width: 106px;
-  max-width: 175px;
+  max-width: 220px;
   width: 106px;
 }
 

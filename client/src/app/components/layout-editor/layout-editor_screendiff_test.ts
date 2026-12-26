@@ -78,6 +78,41 @@ test.describe("Layout Editor Visuals", () => {
     });
   });
 
+  test("should display layout editor in French stress locale", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, {
+      language: "fr",
+      layoutEditorHelpShown: true,
+      uiEditorHelpShown: true,
+    });
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "fr",
+      page.goto("/layout-editor"),
+    );
+    const container = page.locator(".layout-editor-content");
+    await container.waitFor({ state: "visible" });
+
+    const editBtn = page.locator("#edit-track-btn");
+    await editBtn.waitFor({ state: "visible" });
+    await editBtn.click();
+
+    await page
+      .locator(".layout-customizer-toolbox")
+      .waitFor({ state: "visible" });
+    await TestSetupHelper.waitForImagesLoaded(container);
+    await TestSetupHelper.blurActiveElement(page);
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await page.mouse.move(0, 0);
+
+    await expect(page).toHaveScreenshot("layout-editor-fr.png", {
+      maxDiffPixelRatio: 0.05,
+      maxDiffPixels: 15000,
+      animations: "disabled",
+    });
+  });
+
   test("should display practice layout in view mode", async ({ page }) => {
     await TestSetupHelper.waitForLocalization(
       page,
@@ -95,11 +130,14 @@ test.describe("Layout Editor Visuals", () => {
     await page.evaluate(() => new Promise(requestAnimationFrame));
     await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot("layout-editor-practice-layout.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 15000,
-      animations: "disabled",
-    });
+    await expect(container).toHaveScreenshot(
+      "layout-editor-practice-layout.png",
+      {
+        maxDiffPixelRatio: 0.05,
+        maxDiffPixels: 15000,
+        animations: "disabled",
+      },
+    );
   });
 
   test("should display driver station layout in view mode", async ({
@@ -121,7 +159,7 @@ test.describe("Layout Editor Visuals", () => {
     await page.evaluate(() => new Promise(requestAnimationFrame));
     await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot(
+    await expect(container).toHaveScreenshot(
       "layout-editor-driver-station-layout.png",
       {
         maxDiffPixelRatio: 0.05,
@@ -160,11 +198,14 @@ test.describe("Layout Editor Visuals", () => {
     await page.evaluate(() => new Promise(requestAnimationFrame));
     await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot("layout-editor-widget-inspector.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 15000,
-      animations: "disabled",
-    });
+    await expect(container).toHaveScreenshot(
+      "layout-editor-widget-inspector.png",
+      {
+        maxDiffPixelRatio: 0.05,
+        maxDiffPixels: 15000,
+        animations: "disabled",
+      },
+    );
   });
 
   test("should display Record options for a bound Label", async ({ page }) => {
@@ -281,7 +322,7 @@ test.describe("Layout Editor Visuals", () => {
     await page.evaluate(() => new Promise(requestAnimationFrame));
     await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot("layout-editor-dark-panels.png", {
+    await expect(container).toHaveScreenshot("layout-editor-dark-panels.png", {
       maxDiffPixelRatio: 0.05,
       maxDiffPixels: 15000,
       animations: "disabled",

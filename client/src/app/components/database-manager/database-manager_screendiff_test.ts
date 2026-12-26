@@ -166,6 +166,25 @@ test.describe("Database Manager Visuals", () => {
     await expect(page).toHaveScreenshot("database-manager-initial.png");
   });
 
+  test("should display database manager in French stress locale", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, { language: "fr" });
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "fr",
+      page.goto("/database-manager"),
+    );
+
+    await page
+      .locator("button.saved-list-item")
+      .first()
+      .waitFor({ state: "visible" });
+    await TestSetupHelper.blurActiveElement(page);
+
+    await expect(page).toHaveScreenshot("database-manager-fr.png");
+  });
+
   // 'should handle database creation' and 'should handle database switching' tests removed:
   // They had no screenshots and are fully covered by unit tests.
 
@@ -192,9 +211,11 @@ test.describe("Database Manager Visuals", () => {
 
     // Trigger duplicate name error visually
     await harness.setInputModalValue("db1");
-    // Error and disabled state checked visually
+    await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot("database-manager-import-error.png");
+    await expect(
+      page.locator("app-database-manager > .modal-backdrop .modal-content"),
+    ).toHaveScreenshot("database-manager-import-error.png");
   });
 
   test("should handle database copy visuals", async ({ page }) => {
@@ -216,8 +237,11 @@ test.describe("Database Manager Visuals", () => {
     await page.locator("#copy-item-btn").waitFor({ state: "visible" });
     await harness.clickCopyDatabase();
     await harness.waitForInputModalVisible(5000);
+    await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot("database-manager-copy-modal.png");
+    await expect(
+      page.locator("app-database-manager > .modal-backdrop .modal-content"),
+    ).toHaveScreenshot("database-manager-copy-modal.png");
   });
 
   test("should handle database reset visuals", async ({ page }) => {
@@ -239,11 +263,13 @@ test.describe("Database Manager Visuals", () => {
     await page.locator("#reset-btn").waitFor({ state: "visible" });
     await harness.clickResetDatabase();
     // Wait for confirmation modal content to be rendered
-    await page
-      .locator("#confirmation-modal-content")
-      .waitFor({ state: "visible" });
+    const confirmModal = page.locator("#confirmation-modal-content");
+    await confirmModal.waitFor({ state: "visible" });
+    await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot("database-manager-reset-confirm.png");
+    await expect(confirmModal).toHaveScreenshot(
+      "database-manager-reset-confirm.png",
+    );
   });
 
   test("should handle database delete visuals", async ({ page }) => {
@@ -266,10 +292,12 @@ test.describe("Database Manager Visuals", () => {
     await page.locator("#delete-track-btn").waitFor({ state: "visible" });
     await harness.clickDeleteDatabase();
     // Wait for confirmation modal content to be rendered
-    await page
-      .locator("#confirmation-modal-content")
-      .waitFor({ state: "visible" });
+    const confirmModal = page.locator("#confirmation-modal-content");
+    await confirmModal.waitFor({ state: "visible" });
+    await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot("database-manager-delete-confirm.png");
+    await expect(confirmModal).toHaveScreenshot(
+      "database-manager-delete-confirm.png",
+    );
   });
 });
