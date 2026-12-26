@@ -54,15 +54,22 @@ describe("LoginDialogComponent", () => {
     expect(component.close.emit).toHaveBeenCalled(); // onClose is called
   });
 
-  it("should set errorMessage on submit (failure)", () => {
+  it("should set errorMessage and mark view for check on submit (failure)", () => {
+    const cdr = (component as any).cdr;
+    const markSpy = spyOn(cdr, "markForCheck").and.callThrough();
     spyOn(component.close, "emit");
     mockAuthService.loginAsDirector.and.returnValue(of(false));
     component.password = "wrong";
 
     component.onSubmit();
+    fixture.detectChanges();
 
     expect(mockAuthService.loginAsDirector).toHaveBeenCalledWith("wrong");
     expect(component.errorMessage).toBe("Invalid password.");
+    expect(markSpy).toHaveBeenCalled();
+    expect(
+      fixture.nativeElement.querySelector(".error-message")?.textContent,
+    ).toContain("Invalid password.");
     expect(component.close.emit).not.toHaveBeenCalled();
   });
 });

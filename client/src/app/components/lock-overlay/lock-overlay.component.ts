@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, inject, OnInit } from "@angular/core";
+import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { DataService } from "@app/data.service";
 import { Role } from "@app/models/role";
 import { AuthService } from "@app/services/auth.service";
@@ -103,10 +103,12 @@ export class LockOverlayComponent implements OnInit {
 
   dataService = inject(DataService);
   authService = inject(AuthService);
+  private cdr = inject(ChangeDetectorRef);
 
   ngOnInit() {
     this.authService.currentRole$.subscribe((role) => {
       this.isAdmin = role === Role.ADMIN;
+      this.cdr.markForCheck();
     });
 
     this.dataService.getSystemState().subscribe((state) => {
@@ -118,6 +120,7 @@ export class LockOverlayComponent implements OnInit {
       // If idle, unlock
       if (!resourceLockState || resourceLockState === "IDLE") {
         this.isLocked = false;
+        this.cdr.markForCheck();
         return;
       }
 
@@ -125,6 +128,7 @@ export class LockOverlayComponent implements OnInit {
       // Only lock out for TRACK_EDITOR or RACE_EDITOR
       if (resourceLockState === "RACE_RUNNING") {
         this.isLocked = false;
+        this.cdr.markForCheck();
         return;
       }
 
@@ -140,10 +144,12 @@ export class LockOverlayComponent implements OnInit {
       } else {
         this.lockStateString = resourceLockState;
       }
+      this.cdr.markForCheck();
     });
   }
 
   dismissLock() {
     this.isLocked = false;
+    this.cdr.markForCheck();
   }
 }
