@@ -60,6 +60,13 @@ test.describe("Car Stats Visuals", () => {
       page.goto("/car-stats"),
     );
     await page.locator("#car-stats-table").waitFor();
+    await page.evaluate(() => document.fonts?.ready);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
     await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
   }
