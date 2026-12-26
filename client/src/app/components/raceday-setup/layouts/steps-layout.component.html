@@ -99,9 +99,11 @@
     <!-- Seed order, single column -->
     <div
       class="rdl-lanes-fit"
+      [class.empty]="host().selectedParticipants.length === 0"
       #racingBox
-      (dragover)="drag.autoScroll($event)"
-      (dragleave)="drag.leaveScroll($event)"
+      (dragover)="drag.over($event, host().selectedParticipants.length)"
+      (dragleave)="drag.leaveContainer($event)"
+      (drop)="drag.drop($event, host().selectedParticipants.length)"
     >
       <div
         #racingList
@@ -113,15 +115,6 @@
         "
         [style.--rdl-first-width.px]="firstHeatWidth() || null"
         [style.--rdl-first-lane-width.px]="firstLaneWidth() || null"
-        (dragover)="drag.over($event, host().selectedParticipants.length)"
-        (dragleave)="
-          drag.leave(
-            host().selectedParticipants.length > 0
-              ? host().selectedParticipants.length - 1
-              : 0
-          )
-        "
-        (drop)="drag.drop($event, host().selectedParticipants.length)"
       >
         @for (p of host().selectedParticipants; track idOf(p); let i = $index) {
           <div
@@ -144,7 +137,7 @@
             (dragstart)="drag.slot($event, i)"
             (dragend)="drag.end()"
             (dragover)="drag.over($event, i); $event.stopPropagation()"
-            (dragleave)="drag.leave(i); $event.stopPropagation()"
+            (dragleave)="drag.leave(i, $event); $event.stopPropagation()"
             (drop)="drag.drop($event, i); $event.stopPropagation()"
           >
             <span class="rdl-lane-n">{{ i + 1 }}</span>

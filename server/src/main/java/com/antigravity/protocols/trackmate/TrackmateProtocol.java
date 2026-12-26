@@ -65,6 +65,7 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
     logger.info("Connected to {}. Initializing hardware.", config.commPort);
     // A message cut off by the disconnect must not spoil the first clock step after it.
     resetTimeMessage();
+    clearSensorStates();
     initializeHardware();
   }
 
@@ -75,6 +76,7 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
 
   @Override
   public void close() {
+    clearSensorStates();
     super.close();
   }
 
@@ -278,20 +280,24 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
     }
   }
 
-  @Override
-  protected void sendTimeReset() {
-    // For Trackmate, we reset local timer variables when starting
-    for (int i = 0; i < getNumLanes(); i++) {
-      hwLapTime[i].reset();
-      hwSegmentTime[i].reset();
-    }
-    // Reset sensor states and notify PitManager/listeners if any sensor was still active
-    // so pit state does not remain orphaned in IN_PITS across timer resets.
+  private void clearSensorStates() {
     for (int i = 0; i < 8; i++) {
       if (isSensorActive[i]) {
         deactivateSensorPin(i);
       }
       lastHitTimeMs[i] = 0;
+    }
+  }
+
+  @Override
+  protected void sendTimeReset() {
+    // For Trackmate, we reset local timer variables when starting.
+    // Preserve isSensorActive/lastHitTimeMs across timer resets (such as yellow-flag
+    // restarts): a parked car keeps emitting its lane byte every ~256ms, so clearing
+    // isSensorActive here causes a false OUT_PITS and a phantom lap on the next repeat.
+    for (int i = 0; i < getNumLanes(); i++) {
+      hwLapTime[i].reset();
+      hwSegmentTime[i].reset();
     }
   }
 
@@ -426,9 +432,41 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
     return config.lapPinBehaviors.contains(pitIn) || config.lapPinBehaviors.contains(pitInOut);
   }
 
+  private void syncActivePinsToPitManager() {
+    if (config == null || config.lapPinBehaviors == null || pitManager == null) {
+      return;
+    }
+    ArduinoConfig.LapPinPitBehavior pitBehavior = getLapPinPitBehavior();
+    for (int i = 0; i < Math.min(8, config.lapPinBehaviors.size()); i++) {
+      if (!isSensorActive[i]) {
+        continue;
+      }
+      Integer behavior = config.lapPinBehaviors.get(i);
+      if (behavior == null) {
+        continue;
+      }
+      if (behavior >= PinBehavior.BEHAVIOR_LAP_BASE_VALUE
+          && behavior < PinBehavior.BEHAVIOR_SEGMENT_BASE_VALUE) {
+        if (pitBehavior != null && pitBehavior != ArduinoConfig.LapPinPitBehavior.NONE) {
+          int lane = behavior - PinBehavior.BEHAVIOR_LAP_BASE_VALUE;
+          pitManager.handleLapPinPit(lane, pitBehavior, true);
+        }
+      } else if (behavior >= PinBehavior.BEHAVIOR_PIT_IN_BASE_VALUE
+          && behavior < PinBehavior.BEHAVIOR_PIT_OUT_BASE_VALUE) {
+        int lane = behavior - PinBehavior.BEHAVIOR_PIT_IN_BASE_VALUE;
+        pitManager.handlePitIn(lane, true);
+      } else if (behavior >= PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE
+          && behavior < PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE + 1000) {
+        int lane = behavior - PinBehavior.BEHAVIOR_PIT_IN_OUT_BASE_VALUE;
+        pitManager.handlePitInOut(lane, true);
+      }
+    }
+  }
+
   @Override
   public void initializeHardwareState() {
     super.initializeHardwareState();
+    syncActivePinsToPitManager();
     if (config != null && config.hasPerLaneRelays) {
       byte command = config.normallyClosedRelays ? MAIN_POWER_ON_COMMAND : MAIN_POWER_OFF_COMMAND;
       writeData(new byte[] {command, TERMINATOR_LF});

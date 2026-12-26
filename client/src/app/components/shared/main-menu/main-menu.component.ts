@@ -7,6 +7,7 @@ import {
   ElementRef,
   HostListener,
   inject,
+  NgZone,
   OnDestroy,
   signal,
 } from "@angular/core";
@@ -65,6 +66,7 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   private readonly menu = inject(MainMenuService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly elementRef = inject(ElementRef);
+  private readonly ngZone = inject(NgZone);
   private readonly settingsService = inject(SettingsService);
   private readonly dataService = inject(DataService);
   private readonly logger = inject(LoggerService);
@@ -122,6 +124,8 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   private logoSpace = 0;
   private resizeObserver: ResizeObserver | null = null;
   private titleObserver: MutationObserver | null = null;
+  private rafId: number | null = null;
+  private destroyed = false;
 
   openMenu: MainMenuId | null = null;
   private hoverOpenedMenu: MainMenuId | null = null;
@@ -154,33 +158,57 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     const host = this.elementRef.nativeElement as HTMLElement;
     const row = host.parentElement;
     if (!row) return;
-    if (typeof ResizeObserver !== "undefined") {
-      this.resizeObserver = new ResizeObserver(() => this.fit());
-      this.resizeObserver.observe(row);
-      host
-        .querySelectorAll(".setup-menu-item")
-        .forEach((el) => this.resizeObserver!.observe(el));
-    }
+    this.fit();
     const title = this.titleElement();
-    if (title) {
-      this.resizeObserver?.observe(title);
-      if (typeof MutationObserver !== "undefined") {
-        this.titleObserver = new MutationObserver(() => this.fit());
+    this.ngZone.runOutsideAngular(() => {
+      if (typeof ResizeObserver !== "undefined") {
+        this.resizeObserver = new ResizeObserver(() => this.scheduleFit());
+        this.resizeObserver.observe(row);
+        host
+          .querySelectorAll(".setup-menu-item")
+          .forEach((el) => this.resizeObserver!.observe(el));
+        if (title) {
+          this.resizeObserver.observe(title);
+        }
+      }
+      if (title && typeof MutationObserver !== "undefined") {
+        this.titleObserver = new MutationObserver(() => this.scheduleFit());
         this.titleObserver.observe(title, {
           characterData: true,
           childList: true,
           subtree: true,
         });
       }
-    }
-    this.fit();
+    });
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
+    if (this.rafId !== null && typeof cancelAnimationFrame !== "undefined") {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
     this.titleObserver?.disconnect();
     this.titleObserver = null;
+  }
+
+  private scheduleFit(): void {
+    if (this.destroyed) return;
+    if (typeof requestAnimationFrame === "undefined") {
+      this.fit();
+      return;
+    }
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+    }
+    this.rafId = requestAnimationFrame(() => {
+      this.rafId = null;
+      if (!this.destroyed) {
+        this.fit();
+      }
+    });
   }
 
   /** The page title next to this menu (it gives way after the logo). */

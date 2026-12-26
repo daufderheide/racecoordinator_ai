@@ -65,11 +65,15 @@
 
 .rdl-steps .rdl-pool {
   align-content: start;
+  margin-right: -10px;
+  padding-right: 10px;
 }
 
 .rdl-steps .rdl-pool.empty {
   align-content: center;
   justify-items: center;
+  margin-right: 0;
+  padding-right: 0;
 }
 
 /* Step 3 in two rows: the race, then the season, which takes what is left. */
@@ -160,8 +164,14 @@
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
+  margin-right: -10px;
+  padding-right: 10px;
   border-radius: 8px;
-  scrollbar-width: thin;
+}
+
+.rdl-lanes-fit.empty {
+  margin-right: 0;
+  padding-right: 0;
 }
 
 .rdl-lanes.empty {

@@ -596,6 +596,196 @@ describe("StepsLayoutComponent", () => {
       expect(host.toggleParticipantSelection).toHaveBeenCalledWith(ann, true);
     });
 
+    it("inserts at the hovered gap instead of jumping to the bottom when dragging between lanes", () => {
+      const cam = driver("d3", "Cam");
+      const dan = driver("d4", "Dan");
+      render({
+        selectedParticipants: [ann, bob, cam],
+        unselectedParticipants: [dan],
+      });
+      const panel = fixture.nativeElement.querySelector(
+        "#rdl-step-drivers",
+      ) as HTMLElement;
+      panel.style.height = "500px";
+      fixture.detectChanges();
+
+      const lanes = all(fixture, ".rdl-lane");
+      const r0 = lanes[0].getBoundingClientRect();
+      const r1 = lanes[1].getBoundingClientRect();
+      const r2 = lanes[2].getBoundingClientRect();
+      const gapY = (r0.bottom + r1.top) / 2;
+      const list = fixture.nativeElement.querySelector(
+        "#rdl-racing-list",
+      ) as HTMLElement;
+      const box = fixture.nativeElement.querySelector(
+        ".rdl-lanes-fit",
+      ) as HTMLElement;
+
+      fixture.nativeElement
+        .querySelector(".rdl-pool .rdl-drv")
+        .dispatchEvent(
+          new DragEvent("dragstart", { dataTransfer: new DataTransfer() }),
+        );
+
+      // Leave lane 0 into the gap between lane 0 and lane 1: must stay between 0 and 1
+      const leaveToGap = new DragEvent("dragleave", {
+        clientX: r0.left + 10,
+        clientY: gapY,
+        cancelable: true,
+        bubbles: true,
+      });
+      Object.defineProperty(leaveToGap, "relatedTarget", { value: list });
+      lanes[0].dispatchEvent(leaveToGap);
+      list.dispatchEvent(
+        new DragEvent("dragover", {
+          clientX: r0.left + 10,
+          clientY: gapY,
+          cancelable: true,
+          bubbles: true,
+        }),
+      );
+      fixture.detectChanges();
+
+      expect(lanes[2].classList).not.toContain("rdl-drop-after");
+      expect(
+        lanes[0].classList.contains("rdl-drop-after") ||
+          lanes[1].classList.contains("rdl-drop-before"),
+      ).toBeTrue();
+
+      // Dropping in that gap inserts at index 1 (between Ann and Bob)
+      list.dispatchEvent(
+        new DragEvent("drop", {
+          clientX: r0.left + 10,
+          clientY: gapY,
+          cancelable: true,
+          bubbles: true,
+        }),
+      );
+      expect(host.toggleParticipantSelection).toHaveBeenCalledWith(dan, false);
+      expect(host.moveParticipant).toHaveBeenCalledWith(3, 1);
+
+      // Dragging below the last lane in the scroll box targets the bottom
+      host.moveParticipant.calls.reset();
+      fixture.nativeElement
+        .querySelector(".rdl-pool .rdl-drv")
+        .dispatchEvent(
+          new DragEvent("dragstart", { dataTransfer: new DataTransfer() }),
+        );
+      box.dispatchEvent(
+        new DragEvent("dragover", {
+          clientX: r2.left + 10,
+          clientY: r2.bottom + 20,
+          cancelable: true,
+        }),
+      );
+      fixture.detectChanges();
+      expect(lanes[2].classList).toContain("rdl-drop-after");
+
+      // Leaving the scroll box clears the bottom highlight
+      box.dispatchEvent(
+        new DragEvent("dragleave", {
+          clientX: -10,
+          clientY: -10,
+          cancelable: true,
+        }),
+      );
+      fixture.detectChanges();
+      expect(lanes[2].classList).not.toContain("rdl-drop-after");
+    });
+
+    it("scrolls the dropped driver into view when dropped at the bottom or top of a scrollable list", async () => {
+      const twelve = many(12);
+      const newcomer = driver("d12", "Newcomer");
+      render({
+        selectedParticipants: twelve,
+        unselectedParticipants: [newcomer],
+        moveParticipant: jasmine
+          .createSpy("moveParticipant")
+          .and.callFake((from: number, to: number) => {
+            const list = [...host.selectedParticipants];
+            const [item] = list.splice(from, 1);
+            list.splice(to, 0, item);
+            host.selectedParticipants = list;
+          }),
+      });
+      await sizeRacing(400, 200);
+
+      const box = fixture.nativeElement.querySelector(
+        ".rdl-lanes-fit",
+      ) as HTMLElement;
+      expect(box.scrollHeight).toBeGreaterThan(box.clientHeight);
+
+      // Scroll to the bottom, then drop a driver from the pool below the last lane
+      box.scrollTop = box.scrollHeight - box.clientHeight;
+      const lastRect = all(fixture, ".rdl-lane")[11].getBoundingClientRect();
+      fixture.nativeElement
+        .querySelector(".rdl-pool .rdl-drv")
+        .dispatchEvent(
+          new DragEvent("dragstart", { dataTransfer: new DataTransfer() }),
+        );
+      box.dispatchEvent(
+        new DragEvent("drop", {
+          clientX: lastRect.left + 10,
+          clientY: lastRect.bottom + 10,
+          cancelable: true,
+        }),
+      );
+      fixture.detectChanges();
+
+      const boxRect = box.getBoundingClientRect();
+      const addedBottomRect = all(
+        fixture,
+        ".rdl-lane",
+      )[12].getBoundingClientRect();
+      expect(addedBottomRect.bottom).toBeLessThanOrEqual(boxRect.bottom + 1);
+      expect(addedBottomRect.top).toBeGreaterThanOrEqual(boxRect.top - 1);
+
+      // Scroll down slightly so lane 0 is clipped at the top, then drop lane 12 to the top
+      box.scrollTop = 20;
+      const firstLane = all(fixture, ".rdl-lane")[0];
+      const firstRect = firstLane.getBoundingClientRect();
+      all(fixture, ".rdl-lane")[12].dispatchEvent(
+        new DragEvent("dragstart", { dataTransfer: new DataTransfer() }),
+      );
+      firstLane.dispatchEvent(
+        new DragEvent("drop", {
+          clientX: firstRect.left + 10,
+          clientY: firstRect.top + 2,
+          cancelable: true,
+        }),
+      );
+      fixture.detectChanges();
+
+      const updatedBoxRect = box.getBoundingClientRect();
+      const movedTopRect = all(fixture, ".rdl-lane")[0].getBoundingClientRect();
+      expect(movedTopRect.top).toBeGreaterThanOrEqual(updatedBoxRect.top - 1);
+      expect(movedTopRect.bottom).toBeLessThanOrEqual(
+        updatedBoxRect.bottom + 1,
+      );
+    });
+
+    it("offsets the racing scrollbar to the right without overriding app scrollbar styling", () => {
+      render({ selectedParticipants: [ann, bob] });
+      const box = fixture.nativeElement.querySelector(
+        ".rdl-lanes-fit",
+      ) as HTMLElement;
+      const styles = getComputedStyle(box);
+      expect(styles.marginRight).toBe("-10px");
+      expect(styles.paddingRight).toBe("10px");
+      expect(styles.scrollbarWidth).not.toBe("thin");
+    });
+
+    it("offsets the available driver scrollbar to the right without overriding app scrollbar styling", () => {
+      render({ unselectedParticipants: [ann, bob] });
+      const pool = fixture.nativeElement.querySelector(
+        "#rdl-driver-pool",
+      ) as HTMLElement;
+      const styles = getComputedStyle(pool);
+      expect(styles.marginRight).toBe("-10px");
+      expect(styles.paddingRight).toBe("10px");
+      expect(styles.scrollbarWidth).not.toBe("thin");
+    });
+
     it("renders driver labels as a third row with names when they fit in lanes and pool", async () => {
       const labelA = { entity_id: "l1", name: "Pro", color: "#ef4444" };
       const labelB = { entity_id: "l2", name: "Club", color: "#22c55e" };

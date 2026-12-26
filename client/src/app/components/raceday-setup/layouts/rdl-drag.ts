@@ -30,10 +30,13 @@ export class RdlDrag {
   private scrollBox: HTMLElement | null = null;
   private scrollSpeed = 0;
   private rafId: number | null = null;
+  private pendingScrollSlot = -1;
+  private pendingScrollBox: HTMLElement | null = null;
 
   constructor(
     private readonly host: () => RacedayLayoutHost,
     private readonly scrollContainer?: () => HTMLElement | null,
+    private readonly onScrollNeeded?: () => void,
   ) {}
 
   get dragging(): boolean {
@@ -59,11 +62,24 @@ export class RdlDrag {
     this.autoScroll(event);
   }
 
-  leave(index: number): void {
+  leave(index: number, event?: DragEvent): void {
+    if (event && this.isPointerInsideContainer(event)) return;
     if (this.overSlot === index) {
       this.overSlot = -1;
       this.dropEdge = null;
     }
+    if (event) this.leaveScroll(event);
+  }
+
+  /**
+   * Clears the drop target highlight and stops auto-scrolling when the pointer
+   * actually leaves the racing list container.
+   */
+  leaveContainer(event: DragEvent): void {
+    if (this.isPointerInsideContainer(event)) return;
+    this.overSlot = -1;
+    this.dropEdge = null;
+    this.stopAutoScroll();
   }
 
   /**
@@ -117,19 +133,7 @@ export class RdlDrag {
 
   leaveScroll(event: DragEvent): void {
     const box = this.resolveScrollBox(event);
-    if (!box) {
-      this.stopAutoScroll();
-      return;
-    }
-    const related = event.relatedTarget as Node | null;
-    if (related && box.contains(related)) return;
-    const rect = box.getBoundingClientRect();
-    if (
-      event.clientX <= rect.left ||
-      event.clientX >= rect.right ||
-      event.clientY <= rect.top ||
-      event.clientY >= rect.bottom
-    ) {
+    if (!box || !this.isPointerInsideElement(box, event)) {
       this.stopAutoScroll();
     }
   }
@@ -139,32 +143,42 @@ export class RdlDrag {
     const from = this.from;
     const h = this.host();
     const n = h.selectedParticipants.length;
-    const { edge, insertAt } = from
+    const box = this.resolveScrollBox(event);
+    const { slot, edge, insertAt } = from
       ? this.resolveInsertTarget(event, index, n)
-      : { edge: "before" as DropEdge, insertAt: index };
+      : { slot: index, edge: "before" as DropEdge, insertAt: index };
     this.end();
     if (!from) return;
 
     if (from.kind === "pool") {
       h.toggleParticipantSelection(from.p, false);
       const at = h.selectedParticipants.indexOf(from.p);
-      if (at >= 0 && insertAt < at) h.moveParticipant(at, insertAt);
+      if (at >= 0) {
+        if (insertAt < at) h.moveParticipant(at, insertAt);
+        this.scheduleScrollIntoView(box, insertAt < at ? insertAt : at);
+      }
       return;
     }
 
-    if (edge === "swap" && index < n) {
-      if (from.index !== index) h.swapParticipants(from.index, index);
+    if (edge === "swap" && slot < n) {
+      if (from.index !== slot) {
+        h.swapParticipants(from.index, slot);
+        this.scheduleScrollIntoView(box, slot);
+      }
       return;
     }
 
     if (insertAt === from.index || insertAt === from.index + 1) return;
     const to = from.index < insertAt ? insertAt - 1 : insertAt;
     h.moveParticipant(from.index, to);
+    this.scheduleScrollIntoView(box, to);
   }
 
   /** A lane dragged over the driver list: dropping takes the driver out. */
   overList(event: DragEvent): void {
     this.stopAutoScroll();
+    this.overSlot = -1;
+    this.dropEdge = null;
     if (this.from?.kind !== "slot") return;
     event.preventDefault();
     this.overPool = true;
@@ -188,7 +202,45 @@ export class RdlDrag {
     this.overSlot = -1;
     this.dropEdge = null;
     this.overPool = false;
+    this.pendingScrollSlot = -1;
+    this.pendingScrollBox = null;
     this.stopAutoScroll();
+  }
+
+  /**
+   * Scrolls the most recently dropped lane into view once rendered.
+   */
+  flushPendingScroll(explicitBox?: HTMLElement | null): void {
+    if (this.pendingScrollSlot < 0) return;
+    const index = this.pendingScrollSlot;
+    if (index >= this.host().selectedParticipants.length) {
+      this.pendingScrollSlot = -1;
+      this.pendingScrollBox = null;
+      return;
+    }
+    const box =
+      explicitBox ?? this.pendingScrollBox ?? this.scrollContainer?.() ?? null;
+    if (!box) {
+      this.pendingScrollSlot = -1;
+      this.pendingScrollBox = null;
+      return;
+    }
+    const lane = box.querySelector<HTMLElement>(`[data-rdl-lane="${index}"]`);
+    if (!lane) return;
+    this.pendingScrollSlot = -1;
+    this.pendingScrollBox = null;
+    lane.scrollIntoView?.({ block: "nearest" });
+  }
+
+  private scheduleScrollIntoView(box: HTMLElement | null, index: number): void {
+    if (!box && !this.scrollContainer) return;
+    this.pendingScrollSlot = index;
+    this.pendingScrollBox = box;
+    if (this.onScrollNeeded) {
+      this.onScrollNeeded();
+      return;
+    }
+    setTimeout(() => this.flushPendingScroll(), 0);
   }
 
   private resolveInsertTarget(
@@ -197,9 +249,23 @@ export class RdlDrag {
     n: number,
   ): { slot: number; edge: DropEdge; insertAt: number } {
     if (index >= n) {
-      return n > 0
-        ? { slot: n - 1, edge: "after", insertAt: n }
-        : { slot: 0, edge: "before", insertAt: 0 };
+      if (n <= 0) {
+        return { slot: 0, edge: "before", insertAt: 0 };
+      }
+      if (event.clientX !== 0 || event.clientY !== 0) {
+        const container =
+          (event.currentTarget as Element | null) ??
+          this.resolveScrollBox(event);
+        const lanes = container
+          ? Array.from(
+              container.querySelectorAll<HTMLElement>("[data-rdl-lane]"),
+            )
+          : [];
+        if (lanes.length > 0) {
+          return this.resolveTargetFromLanes(event, lanes, n);
+        }
+      }
+      return { slot: n - 1, edge: "after", insertAt: n };
     }
     if (event.altKey && this.from?.kind === "slot") {
       return { slot: index, edge: "swap", insertAt: index };
@@ -222,6 +288,83 @@ export class RdlDrag {
       edge,
       insertAt: edge === "after" ? index + 1 : index,
     };
+  }
+
+  private resolveTargetFromLanes(
+    event: DragEvent,
+    lanes: HTMLElement[],
+    n: number,
+  ): { slot: number; edge: DropEdge; insertAt: number } {
+    const canSwap = event.altKey && this.from?.kind === "slot";
+    const rects = lanes.map((lane) => lane.getBoundingClientRect());
+    if (!rects.some((r) => r.height > 0)) {
+      return { slot: n - 1, edge: "after", insertAt: n };
+    }
+
+    if (event.clientY < rects[0].top) {
+      return { slot: 0, edge: "before", insertAt: 0 };
+    }
+
+    for (let i = 0; i < rects.length; i++) {
+      const rect = rects[i];
+      if (event.clientY <= rect.bottom) {
+        if (canSwap) {
+          return { slot: i, edge: "swap", insertAt: i };
+        }
+        const edge: "before" | "after" =
+          rect.height > 0 && event.clientY >= rect.top + rect.height / 2
+            ? "after"
+            : "before";
+        return {
+          slot: i,
+          edge,
+          insertAt: edge === "after" ? i + 1 : i,
+        };
+      }
+      if (i < rects.length - 1) {
+        const nextRect = rects[i + 1];
+        if (event.clientY < nextRect.top) {
+          const gapMid = (rect.bottom + nextRect.top) / 2;
+          const closerToPrev = event.clientY < gapMid;
+          if (canSwap) {
+            const slot = closerToPrev ? i : i + 1;
+            return { slot, edge: "swap", insertAt: slot };
+          }
+          return closerToPrev
+            ? { slot: i, edge: "after", insertAt: i + 1 }
+            : { slot: i + 1, edge: "before", insertAt: i + 1 };
+        }
+      }
+    }
+
+    const last = Math.min(n - 1, rects.length - 1);
+    return { slot: last, edge: "after", insertAt: n };
+  }
+
+  private isPointerInsideContainer(event: DragEvent): boolean {
+    const box =
+      this.resolveScrollBox(event) ?? (event.currentTarget as Element | null);
+    return box ? this.isPointerInsideElement(box, event) : false;
+  }
+
+  private isPointerInsideElement(el: Element, event: DragEvent): boolean {
+    const related = event.relatedTarget as Node | null;
+    if (related) {
+      return el.contains(related);
+    }
+    if (event.clientX === 0 && event.clientY === 0) {
+      return false;
+    }
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      return false;
+    }
+    return (
+      event.clientX > rect.left &&
+      event.clientX < rect.right &&
+      event.clientY > rect.top &&
+      event.clientY < rect.bottom
+    );
   }
 
   private updateHoverTarget(event: DragEvent, index: number): void {
