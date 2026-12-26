@@ -37,6 +37,29 @@ test.describe("Event Editor Visuals", () => {
     });
   });
 
+  test("should display event editor in French stress locale", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, { language: "fr" });
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "fr",
+      page.goto("/event-editor?id=evt_1&driverCount=4"),
+    );
+
+    await page.locator(".page-container").waitFor();
+    await expect(page.locator(".content-split > .editor-panel")).toBeVisible();
+    await expect(page.locator(".content-split > .rhs-wrapper")).toBeVisible();
+
+    await enterEditMode(page);
+    await TestSetupHelper.disableAnimations(page);
+
+    await expect(page).toHaveScreenshot("event-editor-fr.png", {
+      animations: "disabled",
+      maxDiffPixelRatio: 0.05,
+    });
+  });
+
   test("should display event editor in read-only mode", async ({ page }) => {
     await TestSetupHelper.waitForLocalization(
       page,
@@ -72,12 +95,13 @@ test.describe("Event Editor Visuals", () => {
     await expect(addRaceBtn).toBeVisible();
     await addRaceBtn.click();
 
-    await expect(page.locator(".modal-overlay")).toBeVisible();
-    await expect(page.locator(".modal-card")).toBeVisible();
+    const modal = page.locator(".modal-card");
+    await expect(modal).toBeVisible();
 
     await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.blurActiveElement(page);
 
-    await expect(page).toHaveScreenshot("event-editor-add-race-modal.png", {
+    await expect(modal).toHaveScreenshot("event-editor-add-race-modal.png", {
       animations: "disabled",
       maxDiffPixelRatio: 0.05,
     });

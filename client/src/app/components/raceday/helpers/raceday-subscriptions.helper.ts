@@ -3,20 +3,15 @@ import * as QRCode from "qrcode";
 import { distinctUntilChanged } from "rxjs";
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
 import { RACE_SLOT_KEYS } from "@app/models/race-media";
-import { HighlightLapStyle } from "@app/models/settings";
 import { LapType, RaceFlag, RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
-import { AudioAssociation } from "@app/services/audio.service";
 import { RaceConnectionUtils } from "@app/services/race-connection.utils";
-import { createTTSContext, getEffectiveDriver } from "@app/utils/audio";
 import { DriverMatchingUtils } from "@app/utils/driver-matching.utils";
 import {
-  arbitrateLapAudioCandidates,
-  LapAudioCandidate,
-} from "@app/utils/lap-audio-arbitrator";
-import { isRacingState } from "@app/utils/race-state.utils";
+  isRacingState,
+  supportsRaceOverCooldown,
+} from "@app/utils/race-state.utils";
 
-import { RacedayActiveLayoutHelper } from "./raceday-active-layout.helper";
 import { RacedayCountdownClockHelper } from "./raceday-countdown-clock.helper";
 import { RacedayDriverLaneSelectionHelper } from "./raceday-driver-lane-selection.helper";
 import { RacedayWindowContextHelper } from "./raceday-window-context.helper";
@@ -226,7 +221,15 @@ export class RacedaySubscriptionsHelper {
   }
 
   public static handleRaceTimeUpdate(host: any, raceTime: any): void {
-    if (host.raceHasEnded || host.raceState === RaceState.RACE_OVER) {
+    const race = host.race || host.raceService?.getRace?.();
+    const canKeepCooldown =
+      host.raceState === RaceState.RACE_OVER &&
+      supportsRaceOverCooldown(race) &&
+      (raceTime?.autoAdvanceRemaining ?? 0) > 0;
+    if (
+      (host.raceHasEnded || host.raceState === RaceState.RACE_OVER) &&
+      !canKeepCooldown
+    ) {
       host.autoStartRemaining = 0;
       host.autoAdvanceRemaining = 0;
       host.allowFinishDnfRemaining = 0;
@@ -234,6 +237,9 @@ export class RacedaySubscriptionsHelper {
       host.previousTime = 0;
       host.previousActualRaceTime = 0;
       host.timeFormat = "1.0-0";
+      host.playedAutoAdvance?.clear();
+      host.playedAutoAdvanceElapsed?.clear();
+      host.previousAutoAdvanceRemaining = 0;
       if (!host.isDestroyed) {
         host.cdr.markForCheck();
       }
@@ -242,6 +248,8 @@ export class RacedaySubscriptionsHelper {
 
     const prevAutoStart = host.previousAutoStartRemaining;
     const prevAutoAdvance = host.previousAutoAdvanceRemaining;
+    const prevCooldown = Boolean(host.isCooldown);
+    const prevWarmup = Boolean(host.isWarmup);
     const prevAllowFinish = host.allowFinishDnfRemaining ?? 0;
     const prevRacingYellowRestart = host.racingYellowRestartRemaining ?? 0;
     const prevActualTime =
@@ -290,11 +298,15 @@ export class RacedaySubscriptionsHelper {
       (host.previousCountdownOnCount !== prevCountdownOnCount ||
         host.countdownText !== prevCountdownText);
     const timeFinished = time <= 0 && prevActualTime > 0;
+    const cooldownOrWarmupChanged =
+      Boolean(host.isCooldown) !== prevCooldown ||
+      Boolean(host.isWarmup) !== prevWarmup;
 
     const shouldMarkCheck =
       countdownChanged ||
       autoStartChanged ||
       autoAdvanceChanged ||
+      cooldownOrWarmupChanged ||
       allowFinishChanged ||
       racingYellowRestartChanged ||
       timeFinished;
@@ -345,8 +357,12 @@ export class RacedaySubscriptionsHelper {
     }
     host.previousAutoStartRemaining = host.autoStartRemaining;
 
+    const race = host.race || host.raceService?.getRace?.();
+    const isRaceOverCooldown =
+      host.raceState === RaceState.RACE_OVER && supportsRaceOverCooldown(race);
     if (
       host.raceState === RaceState.HEAT_OVER ||
+      isRaceOverCooldown ||
       host.raceState === RaceState.UNKNOWN_STATE
     ) {
       host.autoAdvanceRemaining =
@@ -360,6 +376,7 @@ export class RacedaySubscriptionsHelper {
     const prevAutoAdvance = host.previousAutoAdvanceRemaining;
     if (
       (host.raceState === RaceState.HEAT_OVER ||
+        isRaceOverCooldown ||
         host.raceState === RaceState.UNKNOWN_STATE) &&
       host.autoAdvanceRemaining > 0
     ) {
@@ -389,6 +406,7 @@ export class RacedaySubscriptionsHelper {
       time = host.autoStartRemaining;
     } else if (
       (host.raceState === RaceState.HEAT_OVER ||
+        host.raceState === RaceState.RACE_OVER ||
         host.raceState === RaceState.UNKNOWN_STATE) &&
       host.autoAdvanceRemaining > 0
     ) {
@@ -626,237 +644,6 @@ export class RacedaySubscriptionsHelper {
         }
       }
     }
-  }
-
-  public static handleLapEvent(
-    host: any,
-    lap: any,
-    driverData: DriverHeatData,
-  ): void {
-    if (!host.isDestroyed) {
-      host.livePredictionSubject.next();
-    }
-
-    const rawDriver =
-      driverData?.actualDriver ||
-      driverData?.participant?.driver ||
-      (driverData?.driver as any)?.driver ||
-      driverData?.driver;
-    const activeOverrides =
-      RacedayActiveLayoutHelper.resolveDriverAudioOverrides(host);
-    const driver = getEffectiveDriver(rawDriver, activeOverrides);
-    const isBestLap = lap.lapTime === lap.bestLapTime;
-    const ttsContext = createTTSContext(driver as any, driverData as any);
-
-    const hd =
-      driverData ||
-      host.heat?.heatDrivers?.find(
-        (d: any) =>
-          d.objectId === lap.objectId ||
-          d.driver?.entity_id === driver?.entity_id ||
-          d.laneIndex === lap.lane,
-      );
-    const association: AudioAssociation = {
-      widgetType: "lane-view",
-      laneIndex: hd?.laneIndex,
-      driverId:
-        driver?.entity_id || (driver as any)?.id || (driver as any)?.objectId,
-    };
-
-    if (
-      host.handleSpecialLapAudio(
-        lap,
-        driverData,
-        driver,
-        ttsContext,
-        association,
-      )
-    ) {
-      return;
-    }
-
-    const candidates = RacedaySubscriptionsHelper.collectLapCandidates(
-      host,
-      lap,
-      driverData,
-      driver,
-      isBestLap,
-      ttsContext,
-      association,
-    );
-
-    const lapNum = lap?.lapNumber ?? driverData?.lapCount ?? 0;
-    if (lapNum > host.leaderLaps) {
-      host.leaderLaps = lapNum;
-    }
-
-    const arbitration = arbitrateLapAudioCandidates(candidates);
-
-    let played = false;
-    if (arbitration.winner) {
-      played = host.dispatchLapCandidate(arbitration.winner, false);
-      for (const queued of arbitration.toQueue) {
-        host.dispatchLapCandidate(queued, true);
-      }
-    }
-
-    if (!played) {
-      host.dispatchLapFallbackSfx(
-        driver,
-        isBestLap,
-        ttsContext,
-        association,
-        arbitration.winner?.id === "milestone"
-          ? arbitration.winner.config
-          : undefined,
-      );
-    }
-
-    host.handleLapHighlight(lap, driverData);
-  }
-
-  private static collectLapCandidates(
-    host: any,
-    lap: any,
-    driverData: DriverHeatData,
-    driver: any,
-    isBestLap: boolean,
-    ttsContext: any,
-    association: AudioAssociation,
-  ): (LapAudioCandidate | null)[] {
-    const candidates: (LapAudioCandidate | null)[] = [];
-
-    const milestoneCandidate = host.resolveLapMilestoneCandidate(
-      lap,
-      driver,
-      isBestLap,
-      ttsContext,
-      association,
-    );
-    if (milestoneCandidate) {
-      candidates.push(milestoneCandidate);
-    }
-
-    const lapsLeftCandidate = host.resolveLapsLeftCandidate(lap, driverData);
-    if (lapsLeftCandidate) {
-      candidates.push(lapsLeftCandidate);
-    }
-
-    const halfwayCandidate = host.resolveHalfwayCandidate(lap, driverData);
-    if (halfwayCandidate) {
-      candidates.push(halfwayCandidate);
-    }
-
-    return candidates;
-  }
-
-  public static handleLapHighlight(
-    host: any,
-    lap: any,
-    driverData?: DriverHeatData,
-  ): void {
-    const idsToHighlight: string[] = [];
-    if (lap?.objectId) idsToHighlight.push(lap.objectId);
-    if (driverData?.objectId && !idsToHighlight.includes(driverData.objectId)) {
-      idsToHighlight.push(driverData.objectId);
-    }
-    if (
-      driverData?.participant?.objectId &&
-      !idsToHighlight.includes(driverData.participant.objectId)
-    ) {
-      idsToHighlight.push(driverData.participant.objectId);
-    }
-    if (lap?.driverId && !idsToHighlight.includes(lap.driverId)) {
-      idsToHighlight.push(lap.driverId);
-    }
-    if (idsToHighlight.length === 0) return;
-
-    const laneWidgets =
-      host.currentRacedayLayout?.widgets?.filter(
-        (w: any) =>
-          w.widgetType === "lane-view" ||
-          w.widgetType === "lane-column" ||
-          w.widgetType === "progress-gauge" ||
-          w.widgetType === "flag" ||
-          Boolean(w.widgetType?.startsWith("custom:")),
-      ) || [];
-    const settings = host.settingsService.getSettings();
-    const fallbackEnabled = host.isPracticeLayout
-      ? settings?.highlightPracticeRowOnLap !== false
-      : settings?.highlightRowOnLap !== false;
-
-    const shouldHighlight =
-      laneWidgets.length > 0
-        ? laneWidgets.some((w: any) => {
-            if (!fallbackEnabled) return false;
-            if (w.customSettings?.["highlightRowOnLap"] === false) return false;
-            const style = w.customSettings?.["highlightLapStyle"];
-            if (style === "none") return false;
-            return true;
-          })
-        : fallbackEnabled;
-
-    if (shouldHighlight) {
-      RacedaySubscriptionsHelper.applyLapHighlightTimer(host, idsToHighlight);
-    }
-  }
-
-  private static applyLapHighlightTimer(
-    host: any,
-    idsToHighlight: string[],
-  ): void {
-    for (const id of idsToHighlight) {
-      const existingTimer = host.lapHighlightTimers.get(id);
-      if (existingTimer) {
-        clearTimeout(existingTimer);
-        host.lapHighlightTimers.delete(id);
-      }
-      host.highlightedDrivers.add(id);
-    }
-    if (!host.isDestroyed) {
-      host.cdr.markForCheck();
-    }
-    const timer = setTimeout(() => {
-      for (const id of idsToHighlight) {
-        host.lapHighlightTimers.delete(id);
-        host.highlightedDrivers.delete(id);
-      }
-      if (!host.isDestroyed) {
-        host.cdr.markForCheck();
-      }
-    }, 400);
-    for (const id of idsToHighlight) {
-      host.lapHighlightTimers.set(id, timer);
-    }
-  }
-
-  public static getHighlightLapStyle(host: any): HighlightLapStyle {
-    const laneWidgets =
-      host.currentRacedayLayout?.widgets?.filter(
-        (w: any) =>
-          w.widgetType === "lane-view" ||
-          w.widgetType === "lane-column" ||
-          w.widgetType === "progress-gauge" ||
-          w.widgetType === "flag" ||
-          Boolean(w.widgetType?.startsWith("custom:")),
-      ) || [];
-    for (const w of laneWidgets) {
-      const customStyle = w.customSettings?.["highlightLapStyle"];
-      if (customStyle) {
-        return customStyle;
-      }
-      if (w.customSettings?.["highlightRowOnLap"] === false) {
-        return "none";
-      }
-      if (w.customSettings?.["highlightRowOnLap"] === true) {
-        return "classic";
-      }
-    }
-    const settings = host.settingsService?.getSettings();
-    if (host.isPracticeLayout && settings?.highlightPracticeLapStyle) {
-      return settings.highlightPracticeLapStyle;
-    }
-    return settings?.highlightLapStyle || "classic";
   }
 
   public static hasSegmentColumns(host: any): boolean {

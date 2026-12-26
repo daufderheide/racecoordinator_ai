@@ -171,6 +171,7 @@
               <app-custom-select
                 [value]="getLayoutAspectRatio()"
                 [disabled]="!isEditMode"
+                fitText
                 (change)="setLayoutAspectRatio($event)"
               >
                 @for (
@@ -197,6 +198,7 @@
               <app-custom-select
                 [value]="getLayoutScaleMode()"
                 [disabled]="!isEditMode"
+                fitText
                 (change)="setLayoutScaleMode($event)"
               >
                 <app-custom-option value="letterbox">
@@ -221,6 +223,7 @@
               <app-custom-select
                 [value]="isEditMode ? getSelectedWidgetId() : ''"
                 [disabled]="!isEditMode"
+                fitText
                 (change)="onWidgetDropdownSelect($event)"
               >
                 <app-custom-option value="">

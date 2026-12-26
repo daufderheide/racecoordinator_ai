@@ -46,6 +46,7 @@ import { InputDialogComponent } from "@app/components/shared/input-dialog/input-
 import { LayoutBackgroundComponent } from "@app/components/shared/layout-background/layout-background.component";
 import { PdfExportDialogComponent } from "@app/components/shared/pdf-export-dialog/pdf-export-dialog.component";
 import { DataService } from "@app/data.service";
+import { FitTextDirective } from "@app/directives/fit-text.directive";
 import { CanComponentDeactivate } from "@app/guards/raceday.guard";
 import { Car } from "@app/models/car";
 import { CustomUI } from "@app/models/custom-ui";
@@ -56,6 +57,7 @@ import { Season, SeasonStandingItem } from "@app/models/season";
 import {
   LayoutBackgroundConfig,
   LayoutConfig,
+  SavedChildWindowState,
   Settings,
 } from "@app/models/settings";
 import { Track } from "@app/models/track";
@@ -88,6 +90,7 @@ import {
   RacePredictionService,
 } from "@app/services/race-prediction.service";
 import { RaceTimeService } from "@app/services/race-time.service";
+import { RaceWindowStateService } from "@app/services/race-window-state.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { FuelAudioTracker } from "@app/utils/fuel-audio-tracker";
@@ -113,6 +116,7 @@ import {
   RacedayWindowContextHelper,
   WindowRole,
 } from "./helpers/raceday-window-context.helper";
+import { RacedayWindowSyncHelper } from "./helpers/raceday-window-sync.helper";
 import {
   LaneGridBounds,
   LaneGridReplicationHelper,
@@ -149,6 +153,7 @@ export type { LapDisplayInfo } from "./helpers/raceday-column-layout.helper";
     BrowserNavigationComponent,
     RacedaySlotcarsDialogComponent,
     LayoutBackgroundComponent,
+    FitTextDirective,
   ],
 })
 export class DefaultRacedayComponent
@@ -423,6 +428,10 @@ export class DefaultRacedayComponent
     inject(DomSanitizer, { optional: true }) ?? undefined;
   eloRankingsService =
     inject(EloRankingsService, { optional: true }) ?? undefined;
+  protected raceWindowStateService =
+    inject(RaceWindowStateService, { optional: true }) ?? undefined;
+  blockedRestoreWindows: SavedChildWindowState[] = [];
+  multiScreenUnavailableNotice = false;
 
   constructor(
     private el: ElementRef,
@@ -914,6 +923,29 @@ export class DefaultRacedayComponent
 
     this.initLayoutAndTranslationSubscriptions();
     RacedayWindowContextHelper.startInitialDataSafetyTimer(this);
+    RacedayWindowSyncHelper.initWindowStateSync(this);
+  }
+
+  isSecondaryChildWindow(): boolean {
+    return RacedayWindowSyncHelper.isSecondaryChildWindow(this);
+  }
+
+  syncRaceWindowState(race: any): void {
+    RacedayWindowSyncHelper.syncRaceWindowState(this, race);
+  }
+
+  restoreBlockedWindows(): void {
+    void RacedayWindowSyncHelper.restoreBlockedWindows(this);
+  }
+
+  dismissBlockedRestoreBanner(): void {
+    this.raceWindowStateService?.clearBlockedWindows();
+    this.cdr.markForCheck();
+  }
+
+  dismissMultiScreenNotice(): void {
+    this.multiScreenUnavailableNotice = false;
+    this.cdr.markForCheck();
   }
 
   ngAfterViewInit(): void {
@@ -1058,11 +1090,7 @@ export class DefaultRacedayComponent
 
   @HostListener("window:pagehide", ["$event"])
   onPageHide(_event: any) {
-    if (this.isUIEditorMode()) {
-      return;
-    }
-    this.raceConnectionService.disconnect();
-    this.childWindowManagerService.closeAllWindows();
+    RacedayWindowSyncHelper.onPageHide(this);
   }
 
   @HostListener("window:keyup", ["$event"])
@@ -1078,6 +1106,7 @@ export class DefaultRacedayComponent
   @HostListener("window:resize")
   override onResize() {
     super.onResize();
+    RacedayWindowSyncHelper.onResize(this);
   }
 
   @HostListener("document:click", ["$event"])

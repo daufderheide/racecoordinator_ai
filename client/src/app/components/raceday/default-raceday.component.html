@@ -94,6 +94,57 @@
     >
     </app-raceday-modals>
 
+    @if (
+      !isUIEditorMode() &&
+      (blockedRestoreWindows.length > 0 || multiScreenUnavailableNotice)
+    ) {
+      <div class="window-restore-banner no-print" role="status">
+        @if (blockedRestoreWindows.length > 0) {
+          <span class="material-icons window-restore-icon" aria-hidden="true"
+            >open_in_new</span
+          >
+          <span class="window-restore-text">
+            {{
+              "RD_RESTORE_BLOCKED_MSG"
+                | translate: { count: blockedRestoreWindows.length }
+            }}
+          </span>
+          <button
+            type="button"
+            class="window-restore-btn"
+            (click)="restoreBlockedWindows()"
+          >
+            {{ "RD_RESTORE_BLOCKED_BTN" | translate }}
+          </button>
+          <button
+            type="button"
+            class="window-restore-close-btn"
+            [title]="'COMMON_CLOSE' | translate"
+            [attr.aria-label]="'COMMON_CLOSE' | translate"
+            (click)="dismissBlockedRestoreBanner()"
+          >
+            <span class="material-icons" aria-hidden="true">close</span>
+          </button>
+        } @else if (multiScreenUnavailableNotice) {
+          <span class="material-icons window-restore-icon" aria-hidden="true"
+            >desktop_windows</span
+          >
+          <span class="window-restore-text">
+            {{ "RD_MULTISCREEN_UNAVAILABLE_MSG" | translate }}
+          </span>
+          <button
+            type="button"
+            class="window-restore-close-btn"
+            [title]="'COMMON_CLOSE' | translate"
+            [attr.aria-label]="'COMMON_CLOSE' | translate"
+            (click)="dismissMultiScreenNotice()"
+          >
+            <span class="material-icons" aria-hidden="true">close</span>
+          </button>
+        }
+      </div>
+    }
+
     @if (isRacingYellow && !isUIEditorMode()) {
       <div class="racing-yellow-banner no-print" role="status">
         <span class="material-icons" aria-hidden="true">flag</span>
@@ -1070,9 +1121,12 @@
               <span class="material-icons drag-indicator-icon"
                 >drag_indicator</span
               >
-              <span class="toolbox-title-text">{{
-                "UE_LABEL_LAYOUT_EDITOR" | translate
-              }}</span>
+              <span
+                class="toolbox-title-text"
+                appFitText
+                [appFitTextMin]="8.5"
+                >{{ "UE_LABEL_LAYOUT_EDITOR" | translate }}</span
+              >
             </div>
             <div class="toolbox-title-actions">
               <button
@@ -1175,7 +1229,11 @@
                     <span class="material-icons toolbox-folder-icon">
                       {{ group.expanded ? "folder_open" : "folder" }}
                     </span>
-                    <span class="toolbox-group-title">
+                    <span
+                      class="toolbox-group-title"
+                      appFitText
+                      [appFitTextMin]="8.5"
+                    >
                       {{
                         group.isBuiltIn || group.id === "custom-root"
                           ? (group.nameKey | translate)
@@ -1201,7 +1259,11 @@
                               : (w.labelKey | translate)
                           "
                         >
-                          <span class="toolbox-widget-label">
+                          <span
+                            class="toolbox-widget-label"
+                            appFitText
+                            [appFitTextMin]="8.5"
+                          >
                             {{
                               w.type.startsWith("custom:")
                                 ? w.labelKey
@@ -1224,7 +1286,11 @@
                             >
                               {{ sg.expanded ? "folder_open" : "folder" }}
                             </span>
-                            <span class="toolbox-subgroup-title">
+                            <span
+                              class="toolbox-subgroup-title"
+                              appFitText
+                              [appFitTextMin]="8.5"
+                            >
                               {{
                                 group.isBuiltIn
                                   ? (sg.nameKey | translate)
@@ -1304,7 +1370,11 @@
                                                 : (w.labelKey | translate)
                                             "
                                           >
-                                            <span class="toolbox-widget-label">
+                                            <span
+                                              class="toolbox-widget-label"
+                                              appFitText
+                                              [appFitTextMin]="8.5"
+                                            >
                                               {{
                                                 w.type.startsWith("custom:")
                                                   ? w.labelKey
@@ -1333,7 +1403,11 @@
                                       : (w.labelKey | translate)
                                   "
                                 >
-                                  <span class="toolbox-widget-label">
+                                  <span
+                                    class="toolbox-widget-label"
+                                    appFitText
+                                    [appFitTextMin]="8.5"
+                                  >
                                     {{
                                       w.type.startsWith("custom:")
                                         ? w.labelKey

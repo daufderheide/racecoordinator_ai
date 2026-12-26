@@ -504,6 +504,25 @@ export interface LayoutConfig {
   preserveLegacyHeatView?: boolean;
 }
 
+export type SavedWindowMode = "tab" | "popup";
+
+export interface SavedChildWindowState {
+  action: string;
+  url: string;
+  title?: string;
+  mode: SavedWindowMode;
+  left?: number;
+  top?: number;
+  width?: number;
+  height?: number;
+}
+
+export interface SavedRaceWindowState {
+  mainRoute: string;
+  childWindows: SavedChildWindowState[];
+  updatedAt: number;
+}
+
 export class Settings {
   static readonly DEFAULT_COLUMNS = [
     "driver.nickname",
@@ -542,6 +561,10 @@ export class Settings {
   demoConfig?: IDemoConfig;
   /** Whether the last race started from Race Day Setup was a demo race (used by "Race Again"). */
   lastStartIsDemo: boolean = false;
+  /** Saved window & page layout per race or event, keyed by "race:<id>" or "event:<id>" (DB-scoped). */
+  raceWindowStates: Record<string, SavedRaceWindowState> = {};
+  /** Sticky route for remote viewer devices (e.g. "/driver-station/2") so a station tablet restores its lane. */
+  viewerPreferredRoute?: string;
 
   serverIp: string = "";
   serverPort: number = 7070;

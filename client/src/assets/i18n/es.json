@@ -5674,5 +5674,12 @@
   "RE_INFINITE_TIMES_THROUGH": "Veces infinitas",
   "RE_HINT_INFINITE_TIMES_THROUGH": "Repite las mangas hasta que finalices la carrera.",
   "RE_SUM_INFINITE_HEATS": "∞ mangas",
-  "RE_HINT_TIMED_OPEN_PRACTICE": "0 = práctica abierta (continúa hasta detenerse)"
+  "RE_HINT_TIMED_OPEN_PRACTICE": "0 = práctica abierta (continúa hasta detenerse)",
+  "RD_RESTORE_BLOCKED_MSG": "{{count}} ventana(s) guardada(s) fueron bloqueadas por el bloqueador de ventanas emergentes del navegador.",
+  "RD_RESTORE_BLOCKED_BTN": "Restaurar ventanas",
+  "RD_MULTISCREEN_UNAVAILABLE_MSG": "La ubicación en un monitor secundario no está disponible en este navegador. Mueva la ventana manualmente o use Chrome/Edge con permiso de gestión de ventanas.",
+  "RDS_VIEWER_SAVED_DRIVER_STATION": "Vista guardada: Estación de piloto (Carril {{lane}})",
+  "RDS_VIEWER_SAVED_DRIVER_VIEW": "Vista guardada: Vista de piloto",
+  "RDS_VIEWER_SAVED_CUSTOM_VIEW": "Vista guardada: Vista personalizada",
+  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Borrar vista guardada"
 }

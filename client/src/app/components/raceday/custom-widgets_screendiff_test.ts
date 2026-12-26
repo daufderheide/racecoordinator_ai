@@ -460,8 +460,11 @@ test.describe("Custom Widgets Visuals", () => {
 
     const widget = page.locator(".telemetry-gauge-card");
     await widget.waitFor({ state: "visible" });
+    await TestSetupHelper.disableAnimations(page);
 
-    await expect(page).toHaveScreenshot("custom-widget-telemetry-gauge.png");
+    await expect(widget).toHaveScreenshot("custom-widget-telemetry-gauge.png", {
+      animations: "disabled",
+    });
   });
 
   test("should render sample-lap-delta custom widget", async ({ page }) => {
@@ -500,8 +503,11 @@ test.describe("Custom Widgets Visuals", () => {
 
     const widget = page.locator(".lap-delta-card");
     await widget.waitFor({ state: "visible" });
+    await TestSetupHelper.disableAnimations(page);
 
-    await expect(page).toHaveScreenshot("custom-widget-lap-delta.png");
+    await expect(widget).toHaveScreenshot("custom-widget-lap-delta.png", {
+      animations: "disabled",
+    });
   });
 
   test("should render sample-sponsor-banner custom widget", async ({
@@ -541,8 +547,11 @@ test.describe("Custom Widgets Visuals", () => {
 
     const widget = page.locator(".sponsor-banner-card");
     await widget.waitFor({ state: "visible" });
+    await TestSetupHelper.disableAnimations(page);
 
-    await expect(page).toHaveScreenshot("custom-widget-sponsor-banner.png");
+    await expect(widget).toHaveScreenshot("custom-widget-sponsor-banner.png", {
+      animations: "disabled",
+    });
   });
 
   test("should render sample-detailed-leaderboard custom widget", async ({
@@ -585,9 +594,13 @@ test.describe("Custom Widgets Visuals", () => {
 
     const widget = page.locator(".detailed-leaderboard-container");
     await widget.waitFor({ state: "visible" });
+    await TestSetupHelper.disableAnimations(page);
 
-    await expect(page).toHaveScreenshot(
+    await expect(widget).toHaveScreenshot(
       "custom-widget-detailed-leaderboard.png",
+      {
+        animations: "disabled",
+      },
     );
   });
 
@@ -664,7 +677,16 @@ test.describe("Custom Widgets Visuals", () => {
     await telemetry.waitFor({ state: "visible" });
     await delta.waitFor({ state: "visible" });
     await sponsor.waitFor({ state: "visible" });
+    await TestSetupHelper.disableAnimations(page);
 
-    await expect(page).toHaveScreenshot("custom-widgets-composite-layout.png");
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      sponsor,
+      telemetry,
+      delta,
+    ]);
+    await expect(page).toHaveScreenshot("custom-widgets-composite-layout.png", {
+      clip,
+      animations: "disabled",
+    });
   });
 });

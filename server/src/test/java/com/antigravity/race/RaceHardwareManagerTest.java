@@ -1029,4 +1029,38 @@ public class RaceHardwareManagerTest {
     assertTrue(
         "Expected OFF command 'E\\n' on subsequent race init", serial2.written.contains("E\n"));
   }
+
+  @Test
+  public void testRaceOverCooldown_KeepsMainAndLanePowerOnThenTurnsOffWhenExpired() {
+    IProtocol mockProtocol = mock(IProtocol.class);
+    com.antigravity.race.Race testRace =
+        createRaceWithRealPowerManager(mockProtocol, true, true, false, 0.0, 5.0);
+
+    testRace.changeState(
+        new RaceOver() {
+          @Override
+          public void enter(com.antigravity.race.Race r) {}
+
+          @Override
+          public void exit(com.antigravity.race.Race r) {}
+        });
+    testRace.setAutoAdvanceFired(false);
+    testRace.setAutoAdvanceRemaining(4.0);
+    testRace.updatePower();
+
+    assertTrue("RaceOver cooldown should be active", testRace.isPowerWarmupActive());
+    assertTrue("RaceOver cooldown should keep main power ON", testRace.isMainPower());
+    assertTrue("RaceOver cooldown should keep lane 0 power ON", testRace.isLanePower(0));
+    assertTrue("RaceOver cooldown should keep lane 1 power ON", testRace.isLanePower(1));
+
+    testRace.setAutoAdvanceRemaining(0.0);
+    testRace.setAutoAdvanceFired(true);
+    testRace.updatePower();
+
+    assertFalse(
+        "RaceOver cooldown should be inactive after expiry", testRace.isPowerWarmupActive());
+    assertFalse("Main power must turn OFF after cooldown expires", testRace.isMainPower());
+    assertFalse("Lane 0 power must turn OFF after cooldown expires", testRace.isLanePower(0));
+    assertFalse("Lane 1 power must turn OFF after cooldown expires", testRace.isLanePower(1));
+  }
 }

@@ -21,18 +21,7 @@ public class HeatOver implements IRaceState {
 
   public boolean isWarmupActive(Race race) {
     Race targetRace = race != null ? race : this.race;
-    if (targetRace == null || targetRace.getRaceModel() == null) {
-      return false;
-    }
-    if (targetRace.isAutoAdvanceFired()) {
-      return false;
-    }
-    double warmupTime = targetRace.getRaceModel().getAutoAdvanceWarmupTime();
-    if (warmupTime <= 0) {
-      return false;
-    }
-    double remaining = targetRace.getAutoAdvanceRemaining();
-    return remaining > 0 && remaining <= warmupTime;
+    return Common.isAutoAdvanceWarmupActive(targetRace);
   }
 
   @Override
@@ -48,6 +37,7 @@ public class HeatOver implements IRaceState {
 
   private ScheduledExecutorService scheduler;
   private ScheduledFuture<?> timerHandle;
+  private volatile Thread tickerThread;
   private Race race;
   private long heatOverStartTimeMillis;
 
@@ -186,6 +176,7 @@ public class HeatOver implements IRaceState {
             r -> {
               Thread t = new Thread(r, "HeatOverTicker");
               t.setDaemon(true);
+              tickerThread = t;
               return t;
             });
     final Runnable ticker = createTicker(race);
@@ -193,71 +184,27 @@ public class HeatOver implements IRaceState {
   }
 
   Runnable createTicker(final Race race) {
-    return new Runnable() {
-      long lastTime = 0;
-      RaceFlag lastFlag = getFlagType(race);
-      boolean lastWarmup = isWarmupActive(race);
-
-      @Override
-      public void run() {
-        try {
-          if (race == null || race.isStopped() || race.isStateTransitionInProgress()) {
-            return;
-          }
-          long now = System.nanoTime();
-          if (lastTime == 0) {
-            lastTime = now;
-            return;
-          }
-
-          double delta = (now - lastTime) / 1_000_000_000.0;
-          lastTime = now;
-
-          double remaining = race.getAutoAdvanceRemaining() - delta;
-          if (remaining <= 0) {
-            stopTimer();
-            race.setAutoAdvanceRemaining(0);
-            race.setAutoAdvanceFired(true);
-            race.moveToNextHeat();
-          } else {
-            race.setAutoAdvanceRemaining(remaining);
-
-            boolean currentWarmup = isWarmupActive(race);
-            RaceFlag currentFlag = getFlagType(race);
-            if (currentWarmup != lastWarmup || currentFlag != lastFlag) {
-              if (currentWarmup != lastWarmup) {
-                logger.info("Auto-advance warmup changed to: {}", currentWarmup);
-              }
-              if (currentFlag != lastFlag) {
-                logger.info("Auto-advance flag changed to: {}", currentFlag);
-              }
-              lastWarmup = currentWarmup;
-              lastFlag = currentFlag;
-              race.broadcastFlag(currentFlag);
-              race.updatePower();
-              syncDriverFlags(race);
-              race.broadcast(race.createSnapshot());
-            }
-
-            race.syncRaceState(RaceState.HEAT_OVER, currentFlag, remaining);
-            broadcastTime(race);
-          }
-        } catch (Exception e) {
-          logger.error("Error in auto-advance ticker", e);
-        }
-      }
-    };
+    return Common.createAutoAdvanceTicker(
+        race,
+        this,
+        RaceState.HEAT_OVER,
+        this::isWarmupActive,
+        () -> {
+          stopTimer();
+          race.setAutoAdvanceRemaining(0);
+          race.setAutoAdvanceFired(true);
+          race.moveToNextHeat();
+        });
   }
 
   private void stopTimer() {
-    if (timerHandle != null) {
-      timerHandle.cancel(false);
-      timerHandle = null;
-    }
-    if (scheduler != null) {
-      scheduler.shutdown();
-      scheduler = null;
-    }
+    ScheduledFuture<?> handle = timerHandle;
+    ScheduledExecutorService exec = scheduler;
+    Thread activeTicker = tickerThread;
+    timerHandle = null;
+    scheduler = null;
+    tickerThread = null;
+    Common.shutdownTimer(handle, exec, activeTicker);
   }
 
   private void broadcastTime(Race race) {

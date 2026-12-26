@@ -5674,5 +5674,12 @@
   "RE_INFINITE_TIMES_THROUGH": "Passages infinis",
   "RE_HINT_INFINITE_TIMES_THROUGH": "Répète les manches jusqu'à ce que vous terminiez la course.",
   "RE_SUM_INFINITE_HEATS": "∞ manches",
-  "RE_HINT_TIMED_OPEN_PRACTICE": "0 = entraînement libre (continue jusqu'à l'arrêt)"
+  "RE_HINT_TIMED_OPEN_PRACTICE": "0 = entraînement libre (continue jusqu'à l'arrêt)",
+  "RD_RESTORE_BLOCKED_MSG": "{{count}} fenêtre(s) enregistrée(s) ont été bloquées par le bloqueur de fenêtres contextuelles de votre navigateur.",
+  "RD_RESTORE_BLOCKED_BTN": "Restaurer les fenêtres",
+  "RD_MULTISCREEN_UNAVAILABLE_MSG": "Le placement sur un écran secondaire n'est pas disponible dans ce navigateur. Déplacez la fenêtre manuellement ou utilisez Chrome/Edge avec l'autorisation de gestion des fenêtres.",
+  "RDS_VIEWER_SAVED_DRIVER_STATION": "Vue enregistrée : Poste pilote (Voie {{lane}})",
+  "RDS_VIEWER_SAVED_DRIVER_VIEW": "Vue enregistrée : Vue pilote",
+  "RDS_VIEWER_SAVED_CUSTOM_VIEW": "Vue enregistrée : Vue personnalisée",
+  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Effacer la vue enregistrée"
 }

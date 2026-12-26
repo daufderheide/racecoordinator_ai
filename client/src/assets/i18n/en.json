@@ -5674,5 +5674,12 @@
   "RE_INFINITE_TIMES_THROUGH": "Infinite Times Through",
   "RE_HINT_INFINITE_TIMES_THROUGH": "Repeat heats until you end the race.",
   "RE_SUM_INFINITE_HEATS": "∞ heats",
-  "RE_HINT_TIMED_OPEN_PRACTICE": "0 = open practice (runs until stopped)"
+  "RE_HINT_TIMED_OPEN_PRACTICE": "0 = open practice (runs until stopped)",
+  "RD_RESTORE_BLOCKED_MSG": "{{count}} saved window(s) were blocked by your browser's popup blocker.",
+  "RD_RESTORE_BLOCKED_BTN": "Restore Windows",
+  "RD_MULTISCREEN_UNAVAILABLE_MSG": "Secondary monitor placement is unavailable in this browser. Move the restored window manually, or use Chrome/Edge with Window Management permission.",
+  "RDS_VIEWER_SAVED_DRIVER_STATION": "Saved view: Driver Station (Lane {{lane}})",
+  "RDS_VIEWER_SAVED_DRIVER_VIEW": "Saved view: Driver View",
+  "RDS_VIEWER_SAVED_CUSTOM_VIEW": "Saved view: Custom View",
+  "RDS_VIEWER_CLEAR_SAVED_VIEW": "Clear saved view"
 }

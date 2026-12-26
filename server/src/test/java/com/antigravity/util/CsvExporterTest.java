@@ -85,9 +85,9 @@ public class CsvExporterTest {
 
   @After
   public void tearDown() {
-    if (race != null && race.getState() != null) {
+    if (race != null) {
       try {
-        race.getState().exit(race);
+        race.stop();
       } catch (Exception ignored) {
       }
     }
@@ -124,9 +124,13 @@ public class CsvExporterTest {
             .isDemoMode(true)
             .build();
 
-    String emptyCsv = CsvExporter.export(emptyRace);
-    assertNotNull(emptyCsv);
-    assertTrue(emptyCsv.contains("#Section,Overall Standings"));
+    try {
+      String emptyCsv = CsvExporter.export(emptyRace);
+      assertNotNull(emptyCsv);
+      assertTrue(emptyCsv.contains("#Section,Overall Standings"));
+    } finally {
+      emptyRace.stop();
+    }
   }
 
   @Test
@@ -165,8 +169,12 @@ public class CsvExporterTest {
             .isDemoMode(true)
             .build();
 
-    String csv = CsvExporter.export(teamRace);
-    assertTrue(csv.contains("Red Bull Racing"));
+    try {
+      String csv = CsvExporter.export(teamRace);
+      assertTrue(csv.contains("Red Bull Racing"));
+    } finally {
+      teamRace.stop();
+    }
   }
 
   @Test
@@ -221,9 +229,13 @@ public class CsvExporterTest {
             .isDemoMode(true)
             .build();
 
-    String csv = CsvExporter.export(specialRace);
-    assertNotNull(csv);
-    assertTrue(csv.contains("\"Driver, with \"\"Quotes\"\"\nAnd Newline\""));
+    try {
+      String csv = CsvExporter.export(specialRace);
+      assertNotNull(csv);
+      assertTrue(csv.contains("\"Driver, with \"\"Quotes\"\"\nAnd Newline\""));
+    } finally {
+      specialRace.stop();
+    }
   }
 
   @Test
@@ -297,13 +309,18 @@ public class CsvExporterTest {
             .isDemoMode(true)
             .build();
 
-    String csv = CsvExporter.export(customRace);
-    assertNotNull(csv);
-    org.junit.Assert.assertFalse(
-        "CSV must not contain custom_rotation_asset_id", csv.contains("custom_rotation_asset_id"));
-    org.junit.Assert.assertFalse(
-        "CSV must not contain the asset id string",
-        csv.contains("82c1bfa2-4c74-480b-af39-36b677ec62c4"));
+    try {
+      String csv = CsvExporter.export(customRace);
+      assertNotNull(csv);
+      org.junit.Assert.assertFalse(
+          "CSV must not contain custom_rotation_asset_id",
+          csv.contains("custom_rotation_asset_id"));
+      org.junit.Assert.assertFalse(
+          "CSV must not contain the asset id string",
+          csv.contains("82c1bfa2-4c74-480b-af39-36b677ec62c4"));
+    } finally {
+      customRace.stop();
+    }
   }
 
   @Test
@@ -327,11 +344,17 @@ public class CsvExporterTest {
             .isDemoMode(true)
             .build();
 
-    String csv = CsvExporter.export(customRace);
-    assertNotNull(csv);
-    org.junit.Assert.assertFalse(
-        "CSV must not contain custom_rotation_asset_id", csv.contains("custom_rotation_asset_id"));
-    assertTrue("CSV must contain custom_rotations header", csv.contains("custom_rotations"));
-    assertTrue("CSV must contain custom rotation asset name", csv.contains("Practice Single Heat"));
+    try {
+      String csv = CsvExporter.export(customRace);
+      assertNotNull(csv);
+      org.junit.Assert.assertFalse(
+          "CSV must not contain custom_rotation_asset_id",
+          csv.contains("custom_rotation_asset_id"));
+      assertTrue("CSV must contain custom_rotations header", csv.contains("custom_rotations"));
+      assertTrue(
+          "CSV must contain custom rotation asset name", csv.contains("Practice Single Heat"));
+    } finally {
+      customRace.stop();
+    }
   }
 }

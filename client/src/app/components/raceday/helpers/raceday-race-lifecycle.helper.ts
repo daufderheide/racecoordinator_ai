@@ -3,6 +3,7 @@ import { FinishMethod, RaceState } from "@app/proto/antigravity";
 import {
   isRacingState,
   isRacingYellowState,
+  supportsRaceOverCooldown,
 } from "@app/utils/race-state.utils";
 
 import { RacedayCountdownClockHelper } from "./raceday-countdown-clock.helper";
@@ -28,16 +29,43 @@ export class RacedayRaceLifecycleHelper {
   }
 
   public static handleRaceEndedState(host: any): void {
+    const wasAlreadyRaceOver = host.raceState === RaceState.RACE_OVER;
     host.raceHasEnded = true;
     host.raceState = RaceState.RACE_OVER;
     host.autoStartRemaining = 0;
-    host.autoAdvanceRemaining = 0;
     host.allowFinishDnfRemaining = 0;
-    host.time = 0;
-    host.previousTime = 0;
+
+    const race = host.raceService?.getRace?.() || host.race;
+    if (!(host.autoAdvanceRemaining > 0)) {
+      const autoAdvance =
+        supportsRaceOverCooldown(race) &&
+        !wasAlreadyRaceOver &&
+        !(race as any)?.auto_advance_fired
+          ? (race as any)?.auto_advance_remaining_seconds ||
+            (race as any)?.auto_advance_time ||
+            (race as any)?.autoAdvanceTime ||
+            0
+          : 0;
+      if (autoAdvance > 0) {
+        host.autoAdvanceRemaining = autoAdvance;
+        host.time = autoAdvance;
+        host.previousTime = autoAdvance;
+      } else {
+        host.autoAdvanceRemaining = 0;
+        host.time = 0;
+        host.previousTime = 0;
+      }
+    } else if (!supportsRaceOverCooldown(race)) {
+      host.autoAdvanceRemaining = 0;
+      host.time = 0;
+      host.previousTime = 0;
+    }
+
     host.timeFormat = "1.0-0";
-    host.resetRaceAudioTracking();
-    host.raceService?.resetLaneSelectionTracking();
+    if (!wasAlreadyRaceOver) {
+      host.resetRaceAudioTracking();
+      host.raceService?.resetLaneSelectionTracking();
+    }
   }
 
   public static syncNewRaceTimers(host: any, race: any): void {
@@ -271,10 +299,28 @@ export class RacedayRaceLifecycleHelper {
     if (state === RaceState.RACE_OVER) {
       host.raceHasEnded = true;
       host.autoStartRemaining = 0;
-      host.autoAdvanceRemaining = 0;
       host.allowFinishDnfRemaining = 0;
-      host.time = 0;
-      host.previousTime = 0;
+      const race = host.raceService?.getRace?.() || host.race;
+      if (
+        supportsRaceOverCooldown(race) &&
+        !(race as any)?.auto_advance_fired
+      ) {
+        const autoAdvance =
+          (host.autoAdvanceRemaining > 0 ? host.autoAdvanceRemaining : 0) ||
+          (race as any)?.auto_advance_remaining_seconds ||
+          (race as any)?.auto_advance_time ||
+          (race as any)?.autoAdvanceTime ||
+          0;
+        if (autoAdvance > 0) {
+          host.autoAdvanceRemaining = autoAdvance;
+          host.time = autoAdvance;
+          host.previousTime = autoAdvance;
+        }
+      } else {
+        host.autoAdvanceRemaining = 0;
+        host.time = 0;
+        host.previousTime = 0;
+      }
       host.timeFormat = "1.0-0";
     } else if (state !== RaceState.UNKNOWN_STATE) {
       host.raceHasEnded = false;
@@ -287,7 +333,7 @@ export class RacedayRaceLifecycleHelper {
     ) {
       host.autoStartRemaining = 0;
     }
-    if (state !== RaceState.HEAT_OVER) {
+    if (state !== RaceState.HEAT_OVER && state !== RaceState.RACE_OVER) {
       host.autoAdvanceRemaining = 0;
     }
     if (!isRacingState(state) && state !== RaceState.PAUSED) {

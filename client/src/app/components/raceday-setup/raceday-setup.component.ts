@@ -31,6 +31,10 @@ import { FileSystemService } from "@app/services/file-system.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
+import {
+  RaceWindowStateService,
+  ViewerRouteLabel,
+} from "@app/services/race-window-state.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import {
@@ -100,6 +104,10 @@ export class RacedaySetupComponent implements OnInit, OnDestroy {
   private systemStateSubscription?: Subscription;
   private route = inject(ActivatedRoute, { optional: true });
   private helpLinkService = inject(HelpLinkService, { optional: true });
+  private raceWindowStateService = inject(RaceWindowStateService, {
+    optional: true,
+  });
+  public viewerSavedRouteLabel: ViewerRouteLabel | null = null;
 
   private updateCoordinator: RacedayUpdateCoordinator;
 
@@ -592,6 +600,7 @@ export class RacedaySetupComponent implements OnInit, OnDestroy {
       if (skipIntro) {
         this.showSplash = true; // Always show splash for viewer
       }
+      this.refreshViewerSavedRouteLabel();
       this.cdr.detectChanges();
 
       // Subscribe to system state to know when race starts
@@ -600,11 +609,40 @@ export class RacedaySetupComponent implements OnInit, OnDestroy {
         .subscribe((state) => {
           this.systemState = state;
           if (state && state.resourceLockState === "RACE_RUNNING") {
-            this.router.navigate(["/raceday"]);
+            const raceKey =
+              this.raceWindowStateService?.resolveKeyFromSystemState(state) ??
+              null;
+            if (raceKey) {
+              this.raceWindowStateService?.armRestore(raceKey);
+            }
+            const targetRoute =
+              this.raceWindowStateService?.resolveViewerTargetRoute(raceKey) ||
+              "/raceday";
+            if (
+              targetRoute === "/raceday" ||
+              typeof this.router.navigateByUrl !== "function"
+            ) {
+              this.router.navigate(["/raceday"]);
+            } else {
+              this.router.navigateByUrl(targetRoute);
+            }
           }
           this.cdr.detectChanges();
         });
     }
+  }
+
+  public clearViewerPreferredRoute(): void {
+    this.raceWindowStateService?.clearViewerPreferredRoute();
+    this.viewerSavedRouteLabel = null;
+    this.cdr.detectChanges();
+  }
+
+  private refreshViewerSavedRouteLabel(): void {
+    const preferred = this.raceWindowStateService?.getViewerPreferredRoute();
+    this.viewerSavedRouteLabel = preferred
+      ? (this.raceWindowStateService?.formatViewerRouteLabel(preferred) ?? null)
+      : null;
   }
 
   ngOnDestroy() {

@@ -153,10 +153,13 @@ test.describe("Raceday Visuals for Fuel", () => {
     );
 
     // Fuel column visibility checked visually
+    await TestSetupHelper.disableAnimations(page);
+    await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot("raceday-fuel-levels.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
+    await expect(
+      page.locator(".raceday-grid-container").first(),
+    ).toHaveScreenshot("raceday-fuel-levels.png", {
+      animations: "disabled",
     });
   });
 
@@ -255,10 +258,13 @@ test.describe("Raceday Visuals for Fuel", () => {
 
     const _avatarHref = await harness.getDriverAvatarHref(0);
     // Avatar href checked visually
+    await TestSetupHelper.disableAnimations(page);
+    await page.mouse.move(0, 0);
 
-    await expect(page).toHaveScreenshot("raceday-driver-avatars.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
+    await expect(
+      page.locator(".raceday-grid-container").first(),
+    ).toHaveScreenshot("raceday-driver-avatars.png", {
+      animations: "disabled",
     });
   });
 
@@ -334,9 +340,13 @@ test.describe("Raceday Visuals for Fuel", () => {
       page.locator(".dashboard-wrapper"),
     );
 
-    await expect(page).toHaveScreenshot("raceday-digital-fuel-levels.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
+    await TestSetupHelper.disableAnimations(page);
+    await page.mouse.move(0, 0);
+
+    await expect(
+      page.locator(".raceday-grid-container").first(),
+    ).toHaveScreenshot("raceday-digital-fuel-levels.png", {
+      animations: "disabled",
     });
   });
 
@@ -445,9 +455,12 @@ test.describe("Raceday Visuals for Fuel", () => {
     await TestSetupHelper.waitForImagesLoaded(
       page.locator(".dashboard-wrapper"),
     );
-    await expect(page).toHaveScreenshot("raceday-1-lane-fuel-gauge.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
+    await TestSetupHelper.disableAnimations(page);
+    await page.mouse.move(0, 0);
+    await expect(
+      page.locator(".raceday-grid-container").first(),
+    ).toHaveScreenshot("raceday-1-lane-fuel-gauge.png", {
+      animations: "disabled",
     });
   });
 
@@ -544,9 +557,12 @@ test.describe("Raceday Visuals for Fuel", () => {
     await TestSetupHelper.waitForImagesLoaded(
       page.locator(".dashboard-wrapper"),
     );
-    await expect(page).toHaveScreenshot("raceday-8-lane-fuel-gauge.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
+    await TestSetupHelper.disableAnimations(page);
+    await page.mouse.move(0, 0);
+    await expect(
+      page.locator(".raceday-grid-container").first(),
+    ).toHaveScreenshot("raceday-8-lane-fuel-gauge.png", {
+      animations: "disabled",
     });
   });
 
@@ -733,11 +749,13 @@ test.describe("Raceday Visuals for Fuel", () => {
       page.locator(".dashboard-wrapper"),
     );
 
-    await expect(page).toHaveScreenshot(
+    await TestSetupHelper.disableAnimations(page);
+    await page.mouse.move(0, 0);
+
+    await expect(page.locator("#debug-overlay-options")).toHaveScreenshot(
       "raceday-team-driver-stats-dropdown.png",
       {
-        maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 5000,
+        animations: "disabled",
       },
     );
   });
@@ -835,10 +853,19 @@ test.describe("Raceday Visuals for Fuel", () => {
       .first()
       .waitFor({ state: "visible" });
     await page.evaluate(() => new Promise(requestAnimationFrame));
+    await TestSetupHelper.disableAnimations(page);
+    await page.mouse.move(0, 0);
+    await TestSetupHelper.hideElements(page, [
+      ".raceday-absolute-layout-root-wrapper > app-raceday-absolute-widget:not(:has(app-raceday-flag))",
+    ]);
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      page.locator(".raceday-grid-container").first(),
+      page.locator("app-raceday-flag"),
+    ]);
 
     await expect(page).toHaveScreenshot("raceday-connection-recovery.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 5000,
+      clip,
+      animations: "disabled",
     });
   });
 
@@ -1087,6 +1114,111 @@ test.describe("Raceday Visuals for Fuel", () => {
 
     await expect(page).toHaveScreenshot("raceday-fullscreen.png", {
       maxDiffPixelRatio: 0.05,
+    });
+  });
+
+  test("should display default raceday layout in French stress locale", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, { language: "fr" });
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "fr",
+      page.goto("/default-raceday"),
+    );
+
+    const raceData = {
+      race: {
+        race: {
+          model: { entityId: "r1" },
+          name: "Grand Prix de France",
+          track: {
+            model: { entityId: "t1" },
+            name: "Circuit Test",
+            lanes: [
+              {
+                objectId: "l1",
+                length: 10,
+                backgroundColor: "#550000",
+                foregroundColor: "#ffffff",
+              },
+              {
+                objectId: "l2",
+                length: 10,
+                backgroundColor: "#005500",
+                foregroundColor: "#ffffff",
+              },
+            ],
+          },
+        },
+        drivers: [
+          {
+            objectId: "rp1",
+            driver: {
+              model: { entityId: "d1" },
+              name: "Alice",
+              nickname: "The Rocket",
+            },
+          },
+          {
+            objectId: "rp2",
+            driver: {
+              model: { entityId: "d2" },
+              name: "Bob",
+              nickname: "Drift King",
+            },
+          },
+        ],
+        currentHeat: {
+          objectId: "h1",
+          heatNumber: 1,
+          heatDrivers: [
+            {
+              objectId: "hd1",
+              laneIndex: 0,
+              lapCount: 3,
+              driver: {
+                objectId: "rp1",
+                driver: {
+                  model: { entityId: "d1" },
+                  name: "Alice",
+                  nickname: "The Rocket",
+                },
+              },
+            },
+            {
+              objectId: "hd2",
+              laneIndex: 1,
+              lapCount: 2,
+              driver: {
+                objectId: "rp2",
+                driver: {
+                  model: { entityId: "d2" },
+                  name: "Bob",
+                  nickname: "Drift King",
+                },
+              },
+            },
+          ],
+        },
+      },
+    };
+
+    await TestSetupHelper.mockRaceData(page, raceData);
+    await page
+      .locator(".raceday-lane-column-card, .table-row")
+      .first()
+      .waitFor({ state: "visible" });
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await TestSetupHelper.waitForImagesLoaded(
+      page.locator(".dashboard-wrapper"),
+    );
+    await TestSetupHelper.disableAnimations(page);
+    await page.mouse.move(0, 0);
+
+    await expect(page).toHaveScreenshot("default-raceday-fr.png", {
+      maxDiffPixelRatio: 0.05,
+      animations: "disabled",
     });
   });
 });

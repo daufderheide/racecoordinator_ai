@@ -3,6 +3,7 @@ package com.antigravity.race.states;
 import com.antigravity.converters.HeatConverter;
 import com.antigravity.proto.RaceData;
 import com.antigravity.proto.RaceFlag;
+import com.antigravity.proto.RaceState;
 import com.antigravity.protocols.CarData;
 import com.antigravity.race.ClientSubscriptionManager;
 import com.antigravity.race.DriverHeatData;
@@ -13,6 +14,9 @@ import com.antigravity.race.RaceParticipant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -122,6 +126,83 @@ public class Common {
     return -1;
   }
 
+  public static boolean isAutoAdvanceWarmupActive(Race race) {
+    if (race == null || race.getRaceModel() == null) {
+      return false;
+    }
+    if (race.isAutoAdvanceFired()) {
+      return false;
+    }
+    double warmupTime = race.getRaceModel().getAutoAdvanceWarmupTime();
+    if (warmupTime <= 0) {
+      return false;
+    }
+    double remaining = race.getAutoAdvanceRemaining();
+    return remaining > 0 && remaining <= warmupTime;
+  }
+
+  public static Runnable createAutoAdvanceTicker(
+      final Race race,
+      final IRaceState state,
+      final RaceState protoState,
+      final java.util.function.Predicate<Race> warmupCheck,
+      final Runnable onExpire) {
+    return new Runnable() {
+      long lastTime = 0;
+      RaceFlag lastFlag = state.getFlagType(race);
+      boolean lastWarmup = warmupCheck.test(race);
+
+      @Override
+      public void run() {
+        try {
+          if (race == null || race.isStopped() || race.isStateTransitionInProgress()) {
+            return;
+          }
+          long now = System.nanoTime();
+          if (lastTime == 0) {
+            lastTime = now;
+            return;
+          }
+
+          double delta = (now - lastTime) / 1_000_000_000.0;
+          lastTime = now;
+
+          double remaining = race.getAutoAdvanceRemaining() - delta;
+          if (remaining <= 0) {
+            onExpire.run();
+          } else {
+            race.setAutoAdvanceRemaining(remaining);
+
+            boolean currentWarmup = warmupCheck.test(race);
+            RaceFlag currentFlag = state.getFlagType(race);
+            if (currentWarmup != lastWarmup || currentFlag != lastFlag) {
+              if (currentWarmup != lastWarmup) {
+                logger.info("Auto-advance warmup/cooldown changed to: {}", currentWarmup);
+              }
+              if (currentFlag != lastFlag) {
+                logger.info("Auto-advance flag changed to: {}", currentFlag);
+              }
+              lastWarmup = currentWarmup;
+              lastFlag = currentFlag;
+              state.syncDriverFlags(race);
+              race.broadcastFlag(currentFlag);
+              race.updatePower();
+              race.broadcast(race.createSnapshot());
+            }
+
+            if (race.isStopped() || race.isStateTransitionInProgress()) {
+              return;
+            }
+            race.syncRaceState(protoState, currentFlag, remaining);
+            race.broadcastTime();
+          }
+        } catch (Exception e) {
+          logger.error("Error in auto-advance ticker", e);
+        }
+      }
+    };
+  }
+
   public static void resetAndEnterNotStarted(Race race) {
     // Reset heat data and auto-timer flags before re-entering NotStarted so
     // NotStarted.enter() initializes hardware and arms auto-start from clean state.
@@ -182,6 +263,29 @@ public class Common {
       ClientSubscriptionManager.getInstance().autoSave(race);
     } else {
       race.changeState(new RaceOver());
+    }
+  }
+
+  /**
+   * Cancels a state ticker handle and shuts down its executor, awaiting termination when called
+   * from outside the ticker thread so no in-flight tick can outlive a state exit or race stop.
+   */
+  public static void shutdownTimer(
+      ScheduledFuture<?> timerHandle, ScheduledExecutorService exec, Thread activeTicker) {
+    if (timerHandle != null) {
+      timerHandle.cancel(false);
+    }
+    if (exec != null) {
+      exec.shutdown();
+      if (Thread.currentThread() != activeTicker) {
+        try {
+          if (!exec.awaitTermination(500, TimeUnit.MILLISECONDS)) {
+            exec.shutdownNow();
+          }
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+        }
+      }
     }
   }
 }

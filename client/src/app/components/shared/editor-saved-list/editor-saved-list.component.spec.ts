@@ -149,4 +149,26 @@ describe("EditorSavedListComponent", () => {
       }
     }
   });
+
+  it("shrinks long localized header titles to floor font and wraps cleanly beside count and chevron", () => {
+    el().style.display = "block";
+    el().style.width = "290px";
+    fixture.componentRef.setInput("titleKey", "BASES DE DONNÉES ENREGISTRÉES");
+    render(items(2));
+
+    const titleEl = el().querySelector(".nav-bar-title") as HTMLElement;
+    const countEl = el().querySelector(".nav-bar-count") as HTMLElement;
+    const chevronEl = el().querySelector(".nav-bar-chevron") as HTMLElement;
+    const fontPx = parseFloat(titleEl.style.fontSize);
+    expect(fontPx).toBe(11);
+    expect(fontPx).toBeLessThan(15);
+    expect(getComputedStyle(titleEl).whiteSpace).toBe("normal");
+    expect(titleEl.scrollWidth).toBeLessThanOrEqual(titleEl.clientWidth + 1);
+    expect(titleEl.getBoundingClientRect().right).toBeLessThanOrEqual(
+      countEl.getBoundingClientRect().left + 1,
+    );
+    expect(countEl.getBoundingClientRect().right).toBeLessThanOrEqual(
+      chevronEl.getBoundingClientRect().left + 1,
+    );
+  });
 });

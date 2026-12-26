@@ -15,7 +15,12 @@
           resolvedWidestLabel
         }}</span>
       }
-      <span class="selected-text" [title]="selectedLabel || ''">
+      <span
+        class="selected-text"
+        [appFitText]="fitText()"
+        [appFitTextMin]="9"
+        [title]="selectedLabel || ''"
+      >
         @if (multiple() && hasMultipleSelectedOptions) {
           <span class="custom-select-trigger-selection">
             @if (selectedOptions.length === 1) {
@@ -120,6 +125,15 @@
             ></span>
           }
           <span class="custom-select-option-text">{{ option.label }}</span>
+          @if (option.badgeIcon()) {
+            <span
+              class="custom-select-option-badge"
+              [class]="option.badgeClass()"
+              [title]="option.badgeTitle()"
+            >
+              <span class="material-icons">{{ option.badgeIcon() }}</span>
+            </span>
+          }
         </div>
         @if (option.hasSeparator) {
           <div class="custom-select-separator" role="separator"></div>

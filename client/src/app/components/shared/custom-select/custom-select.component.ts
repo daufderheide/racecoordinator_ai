@@ -15,6 +15,7 @@ import {
   QueryList,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
+import { FitTextDirective } from "@app/directives/fit-text.directive";
 
 @Component({
   standalone: true,
@@ -27,6 +28,9 @@ export class CustomOptionComponent {
   separator = input(false, { transform: booleanAttribute });
   divider = input(false, { transform: booleanAttribute });
   color = input<string | undefined>(undefined);
+  badgeIcon = input<string | undefined>(undefined);
+  badgeClass = input<string>("");
+  badgeTitle = input<string>("");
   constructor(public elementRef: ElementRef<HTMLElement>) {}
 
   get hasSeparator(): boolean {
@@ -45,6 +49,7 @@ export class CustomOptionComponent {
 @Component({
   standalone: true,
   selector: "app-custom-select",
+  imports: [FitTextDirective],
   templateUrl: "./custom-select.component.html",
   styleUrls: ["./custom-select.component.css"],
   host: {
@@ -76,6 +81,7 @@ export class CustomSelectComponent
   extendToPageBottom = input(false, { transform: booleanAttribute });
   maxDropdownHeight = input<number | string | undefined>(undefined);
   fitWidestOption = input(false, { transform: booleanAttribute });
+  fitText = input(false, { transform: booleanAttribute });
   widestLabel = input<string>("");
   /** A box at the top of the open list to find an option by typing. */
   searchable = input(false, { transform: booleanAttribute });

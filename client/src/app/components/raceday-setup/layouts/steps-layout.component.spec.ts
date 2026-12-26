@@ -184,53 +184,121 @@ describe("StepsLayoutComponent", () => {
     const many = (n: number, name = "D") =>
       Array.from({ length: n }, (_, i) => driver(`d${i}`, `${name}${i}`));
 
-    it("stays in one column while everyone fits, then uses two in seed order", async () => {
+    it("always lays out selected drivers in a single column in seed order regardless of width or height", async () => {
       render({ selectedParticipants: many(8) });
-      await sizeRacing(600, 480);
-      expect(component.columns()).toBe(1);
-      expect(component.gridRows()).toBe("repeat(8, auto)");
-
-      await sizeRacing(600, 260);
-      expect(component.columns()).toBe(2);
-      expect(component.gridRows()).toBe("repeat(4, auto)");
-      const box = all(fixture, ".rdl-lane").map((r) =>
-        r.getBoundingClientRect(),
-      );
-      // Seed 2 sits under seed 1; seed 5 starts the second column.
-      expect(box[1].top).toBeGreaterThan(box[0].top);
-      expect(box[1].left).toBe(box[0].left);
-      expect(box[4].top).toBe(box[0].top);
-      expect(box[4].left).toBeGreaterThan(box[0].left);
-
-      await sizeRacing(600, 480);
-      expect(component.columns()).toBe(1);
-    });
-
-    it("rather scrolls than cut off names, until there is room for both", async () => {
-      render({ selectedParticipants: many(10, "Christopher Driver ") });
-      await sizeRacing(400, 260);
-      expect(component.columns()).toBe(1);
-      for (const name of all(fixture, ".rdl-lane .rdl-name")) {
-        expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth + 1);
+      for (const [w, h] of [
+        [520, 480],
+        [520, 220],
+        [800, 260],
+      ]) {
+        await sizeRacing(w, h);
+        const list = fixture.nativeElement.querySelector(
+          "#rdl-racing-list",
+        ) as HTMLElement;
+        expect(list.classList).not.toContain("two");
+        const box = all(fixture, ".rdl-lane").map((r) =>
+          r.getBoundingClientRect(),
+        );
+        for (let i = 1; i < box.length; i++) {
+          expect(box[i].left).toBe(box[0].left);
+          expect(box[i].top).toBeGreaterThan(box[i - 1].top);
+        }
       }
-      await sizeRacing(1000, 260);
-      expect(component.columns()).toBe(2);
     });
 
-    it("tries two columns again when the long name leaves", async () => {
-      const short = many(9);
+    it("keeps single-column layout stable across driver count, labels, long names, and repeated fit checks", async () => {
+      const labelA = { entity_id: "l1", name: "Pro Class", color: "#ef4444" };
+      const labelB = {
+        entity_id: "l2",
+        name: "Club Member",
+        color: "#22c55e",
+      };
+      const makeLabeled = (n: number) =>
+        Array.from({ length: n }, (_, i) => ({
+          ...driver(`c${i}`, `Very Long Driver Name ${i}`),
+          labelIds: ["l1", "l2"],
+        }));
+
       render({
-        selectedParticipants: [
-          driver("long", "Very Long Driver Name That Really Clips"),
-          ...short,
-        ],
+        selectedParticipants: makeLabeled(2),
+        allDrivers: makeLabeled(15),
+        driverLabels: [labelA, labelB],
       });
-      await sizeRacing(460, 260);
-      expect(component.columns()).toBe(1);
-      host.selectedParticipants = short;
+
+      await sizeRacing(800, 460);
+      for (const count of [2, 11, 12, 13]) {
+        host.selectedParticipants = makeLabeled(count);
+        fixture.detectChanges();
+        await Promise.resolve();
+        fixture.detectChanges();
+        const rects = all(fixture, ".rdl-lane").map((r) =>
+          r.getBoundingClientRect(),
+        );
+        expect(rects.length).toBe(count);
+        for (let i = 1; i < rects.length; i++) {
+          expect(rects[i].left).toBe(rects[0].left);
+          expect(rects[i].top).toBeGreaterThanOrEqual(rects[i - 1].bottom);
+        }
+      }
+    });
+
+    it("does not schedule fit checks on idle ngAfterViewChecked calls", async () => {
+      render({ selectedParticipants: [ann, bob] });
+      await Promise.resolve();
       fixture.detectChanges();
-      await sizeRacing(460, 260);
-      expect(component.columns()).toBe(2);
+      await Promise.resolve();
+      const fitSpy = spyOn(component, "fitColumns").and.callThrough();
+
+      // Idle check with unchanged layout key and container dimensions.
+      fixture.detectChanges();
+      await Promise.resolve();
+      expect(fitSpy).not.toHaveBeenCalled();
+    });
+
+    it("reserves double-digit heat width even when all heats are single digits", async () => {
+      const origTranslate = translations.translate;
+      translations.translate = (
+        key: string,
+        params?: Record<string, unknown>,
+      ) => {
+        if (key === "RDL_FIRST_HEAT") return `Heat ${params?.["heat"]}`;
+        return origTranslate(key, params);
+      };
+      try {
+        const drivers = Array.from({ length: 12 }, (_, i) =>
+          driver(`dd${i}`, `Driver ${21 + i}`),
+        );
+        const singleDigitHeats: Record<number, { heat: number; lane: number }> =
+          {};
+        for (let i = 1; i <= 12; i++) {
+          singleDigitHeats[i] = {
+            heat: i <= 4 ? 1 : 13 - i,
+            lane: ((i - 1) % 4) + 1,
+          };
+        }
+
+        render({
+          selectedParticipants: drivers,
+          firstHeats: singleDigitHeats,
+        });
+        await sizeRacing(640, 240);
+        const widthBeforeTen = component.firstHeatWidth();
+        expect(widthBeforeTen).toBeGreaterThan(0);
+
+        // Adding a 13th driver that introduces Heat 10 must not widen firstHeatWidth.
+        host.selectedParticipants = [...drivers, driver("dd12", "Driver 33")];
+        host.firstHeats = {
+          ...singleDigitHeats,
+          5: { heat: 10, lane: 1 },
+          13: { heat: 2, lane: 1 },
+        };
+        fixture.detectChanges();
+        await Promise.resolve();
+        fixture.detectChanges();
+        expect(component.firstHeatWidth()).toBe(widthBeforeTen);
+      } finally {
+        translations.translate = origTranslate;
+      }
     });
 
     it("shows each seed's real first heat and lane, in the lane's colour", () => {
@@ -261,13 +329,12 @@ describe("StepsLayoutComponent", () => {
       expect(rows[2].querySelector(".rdl-first")).not.toBeNull();
     });
 
-    it("aligns car icons and lane badges across rows in 1-column and 2-column layouts", async () => {
+    it("aligns car icons and lane badges across rows", async () => {
       const origTranslate = translations.translate;
       translations.translate = (
         key: string,
         params?: Record<string, unknown>,
       ) => {
-        if (key === "RDL_FIRST_HEAT_SHORT") return `H${params?.["heat"]}`;
         if (key === "RDL_FIRST_HEAT") return `Heat ${params?.["heat"]}`;
         return origTranslate(key, params);
       };
@@ -297,9 +364,7 @@ describe("StepsLayoutComponent", () => {
           },
         });
 
-        // 1-column layout
-        await sizeRacing(600, 480);
-        expect(component.columns()).toBe(1);
+        await sizeRacing(560, 480);
         const carsOneCol = all(fixture, ".rdl-car").map((c) =>
           c.getBoundingClientRect(),
         );
@@ -316,27 +381,6 @@ describe("StepsLayoutComponent", () => {
             Math.round(badgesOneCol[0].width),
           );
         }
-
-        // 2-column layout (height small enough that 6 rows need 2 columns of 3)
-        await sizeRacing(640, 210);
-        expect(component.columns()).toBe(2);
-        const carsTwoCol = all(fixture, ".rdl-car").map((c) =>
-          c.getBoundingClientRect(),
-        );
-        // Column 1: rows 0, 1, 2
-        expect(Math.round(carsTwoCol[1].left)).toBe(
-          Math.round(carsTwoCol[0].left),
-        );
-        expect(Math.round(carsTwoCol[2].left)).toBe(
-          Math.round(carsTwoCol[0].left),
-        );
-        // Column 2: rows 3, 4, 5 (including row 3 with no firstHeat badge)
-        expect(Math.round(carsTwoCol[4].left)).toBe(
-          Math.round(carsTwoCol[3].left),
-        );
-        expect(Math.round(carsTwoCol[5].left)).toBe(
-          Math.round(carsTwoCol[3].left),
-        );
       } finally {
         translations.translate = origTranslate;
         style.remove();
@@ -614,10 +658,7 @@ describe("StepsLayoutComponent", () => {
       );
 
       // Verify 1-column overflowed scrolling also keeps labeled rows non-overlapping.
-      const listEl = fixture.nativeElement.querySelector(
-        "#rdl-racing-list",
-      ) as HTMLElement;
-      listEl.style.width = "220px";
+      panel.style.width = "250px";
       host.selectedParticipants = Array.from({ length: 14 }, (_, i) => ({
         ...driver(`w${i}`, `Driver ${i}`, `Long Driver Nickname ${i}`),
         labelIds: i === 0 || i >= 11 ? ["l1"] : [],
@@ -628,7 +669,6 @@ describe("StepsLayoutComponent", () => {
       await Promise.resolve();
       fixture.detectChanges();
 
-      expect(fixture.componentInstance.columns()).toBe(1);
       const oneColLanes = all(fixture, ".rdl-lane");
       for (let i = 1; i < oneColLanes.length; i++) {
         expect(

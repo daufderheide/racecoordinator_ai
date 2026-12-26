@@ -30,6 +30,7 @@ import com.antigravity.proto.SkipHeatResponse;
 import com.antigravity.proto.SkipRaceResponse;
 import com.antigravity.proto.StartRaceResponse;
 import com.antigravity.race.ClientSubscriptionManager;
+import com.antigravity.race.EventExecutionManager;
 import com.antigravity.race.Heat;
 import com.antigravity.race.RaceGraphCalculator;
 import com.antigravity.race.RaceHardwareEventHandler;
@@ -620,10 +621,16 @@ public class RaceControlHandler {
         return;
       }
 
-      race.clearAutoTimers();
-      if (race.getState() != null && !(race.getState() instanceof RaceOver)) {
+      if (race.getState() != null
+          && (!(race.getState() instanceof RaceOver)
+              || race.getAutoAdvanceRemaining() > 0
+              || EventExecutionManager.getInstance().getAutoAdvanceRemainingSeconds() > 0)) {
+        if (!(race.getState() instanceof RaceOver)) {
+          race.clearAutoTimers();
+        }
         race.pauseRace();
       } else {
+        race.clearAutoTimers();
         race.broadcast(race.createSnapshot());
       }
 

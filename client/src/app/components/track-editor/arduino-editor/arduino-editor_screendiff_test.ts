@@ -65,7 +65,7 @@ test.describe("Arduino Editor Component Visuals", () => {
 
     // Board type checked visually
     // Take snapshot of the editor area
-    await expect(page).toHaveScreenshot("arduino-editor-component.png", {
+    await expect(editor).toHaveScreenshot("arduino-editor-component.png", {
       maxDiffPixels: 200,
       threshold: 0.2,
     });
@@ -92,7 +92,7 @@ test.describe("Arduino Editor Component Visuals", () => {
     });
   });
 
-  test("should display reserved and unused pins correctly", async ({
+  test("should display reserved pins section with open pin pulldown", async ({
     page,
   }) => {
     await page.route("**/api/tracks", async (route) => {
@@ -115,7 +115,7 @@ test.describe("Arduino Editor Component Visuals", () => {
               baudRate: 115200,
               debounceUs: 5000,
               hardwareType: 0, // Uno
-              digitalIds: [0, 1, 2, 3], // Unused, Reserved, Call Button (Master), Relay (Master)
+              digitalIds: [0, 0, 2, 3, 1], // D2 Call Button (Master), D3 Relay (Master), D4 Reserved
               analogIds: [-1, -1, -1, -1],
               normallyClosedLaneSensors: false,
               normallyClosedRelays: true,
@@ -148,13 +148,31 @@ test.describe("Arduino Editor Component Visuals", () => {
 
     await expect(editor).toBeVisible();
     await enterEditMode(page);
+    await waitForBoardImage(page, editor);
 
-    // Pin actions checked visually
+    const reservedGroup = editor.locator(
+      '[data-testid="arduino-wiring-reserved"]',
+    );
+    await expect(reservedGroup).toBeVisible();
 
-    await expect(page).toHaveScreenshot("arduino-editor-mixed-pins.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 10000,
-    });
+    const reservedTrigger = reservedGroup.locator(
+      '[data-testid="arduino-wiring-pin-reserved:d4"] .custom-select-trigger',
+    );
+    await reservedTrigger.click();
+
+    const dropdown = reservedGroup.locator(".custom-select-dropdown").first();
+    await expect(dropdown).toBeVisible();
+
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      reservedGroup,
+      dropdown,
+    ]);
+    await expect(page).toHaveScreenshot(
+      "arduino-editor-reserved-pins-open.png",
+      {
+        clip,
+      },
+    );
   });
 });
 

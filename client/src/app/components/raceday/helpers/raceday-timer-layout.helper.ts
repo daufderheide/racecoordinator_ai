@@ -3,7 +3,10 @@ import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout
 import { FinishMethod } from "@app/models/heat_scoring";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { RaceState } from "@app/proto/antigravity";
-import { isRacingState } from "@app/utils/race-state.utils";
+import {
+  isRacingState,
+  supportsRaceOverCooldown,
+} from "@app/utils/race-state.utils";
 import {
   formatTimerDisplay,
   TimerFormatOptions,
@@ -12,8 +15,6 @@ import {
 export class RacedayTimerLayoutHelper {
   static getAutoStatusLabel(host: any): string {
     if (
-      host.raceHasEnded ||
-      host.raceState === RaceState.RACE_OVER ||
       host.raceState === RaceState.PAUSED ||
       isRacingState(host.raceState) ||
       host.raceState === RaceState.STARTING
@@ -21,6 +22,7 @@ export class RacedayTimerLayoutHelper {
       return "";
     }
     if (
+      !host.raceHasEnded &&
       (host.raceState === RaceState.NOT_STARTED ||
         host.raceState === RaceState.UNKNOWN_STATE) &&
       host.autoStartRemaining > 0
@@ -29,7 +31,9 @@ export class RacedayTimerLayoutHelper {
     }
     if (
       (host.raceState === RaceState.HEAT_OVER ||
-        host.raceState === RaceState.UNKNOWN_STATE) &&
+        (host.raceState === RaceState.RACE_OVER &&
+          supportsRaceOverCooldown(host.race)) ||
+        (!host.raceHasEnded && host.raceState === RaceState.UNKNOWN_STATE)) &&
       host.autoAdvanceRemaining > 0
     ) {
       return "RD_AUTO_ADVANCING";
@@ -215,8 +219,6 @@ export class RacedayTimerLayoutHelper {
 
   static isCooldown(host: any): boolean {
     if (
-      host.raceHasEnded ||
-      host.raceState === RaceState.RACE_OVER ||
       host.raceState === RaceState.PAUSED ||
       isRacingState(host.raceState) ||
       host.raceState === RaceState.STARTING
@@ -225,12 +227,18 @@ export class RacedayTimerLayoutHelper {
     }
     if (
       (host.raceState === RaceState.HEAT_OVER ||
-        host.raceState === RaceState.UNKNOWN_STATE) &&
+        (host.raceState === RaceState.RACE_OVER &&
+          supportsRaceOverCooldown(host.race)) ||
+        (!host.raceHasEnded && host.raceState === RaceState.UNKNOWN_STATE)) &&
       host.autoAdvanceRemaining > 0 &&
       host.race
     ) {
-      const warmupTime = host.race.auto_advance_warmup_time || 0;
-      const totalTime = host.race.auto_advance_time || 0;
+      const warmupTime =
+        host.race.auto_advance_warmup_time ??
+        (host.race as any).autoAdvanceWarmupTime ??
+        0;
+      const totalTime =
+        host.race.auto_advance_time ?? (host.race as any).autoAdvanceTime ?? 0;
       if (warmupTime > 0 && totalTime > 0) {
         return host.autoAdvanceRemaining <= warmupTime;
       }

@@ -114,6 +114,9 @@ export class RacedayHeatDriverReorderHelper {
 
       host.race = race;
       host.track = race.track;
+      if (!host.isUIEditorMode?.()) {
+        host.syncRaceWindowState?.(race);
+      }
       if (isNewRace || !host.hasPreloadedCountdownAudio) {
         host.preloadCountdownAudio();
         host.hasPreloadedCountdownAudio = true;

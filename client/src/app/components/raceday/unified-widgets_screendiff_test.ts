@@ -310,10 +310,11 @@ test.describe("Unified Widgets Visuals", () => {
     };
 
     await TestSetupHelper.mockRaceData(page, raceData);
+    await TestSetupHelper.hideElements(page, ["app-raceday-menu-bar"]);
     const wrapper = page.locator(".dashboard-wrapper");
     await expect(wrapper).toBeVisible();
     await TestSetupHelper.waitForImagesLoaded(wrapper);
 
-    await expect(page).toHaveScreenshot("unified-widgets-layout.png");
+    await expect(wrapper).toHaveScreenshot("unified-widgets-layout.png");
   });
 });

@@ -210,6 +210,23 @@ describe("MainMenuComponent", () => {
     expect(component.openMenu).toBe("help");
   });
 
+  it("keeps a single dropdown open when clicking another top menu and does not snap shut after hover", () => {
+    open("home");
+    expect(el().querySelectorAll(".setup-menu-dropdown").length).toBe(1);
+    open("racers");
+    expect(component.openMenu).toBe("racers");
+    expect(el().querySelectorAll(".setup-menu-dropdown").length).toBe(1);
+
+    component.onMenuItemHover("settings");
+    expect(component.openMenu).toBe("settings");
+    // Clicking immediately after hovering keeps the menu open.
+    open("settings");
+    expect(component.openMenu).toBe("settings");
+    // A subsequent click toggles it closed.
+    open("settings");
+    expect(component.openMenu).toBeNull();
+  });
+
   it("opens the Help Center from the help menu and the logo", () => {
     open("help");
     (
@@ -294,5 +311,56 @@ describe("MainMenuComponent", () => {
   it("reads the log levels from the settings", () => {
     expect(component.currentClientLogLevel).toBe("WARN");
     expect(component.currentServerLogLevel).toBe("INFO");
+  });
+
+  it("shrinks the title font size when compacting is not enough and restores it when space frees up", () => {
+    const host = el();
+    const row = host.parentElement!;
+    const styleEl = document.createElement("style");
+    styleEl.textContent = "h1.page-title { font-size: 40px; }";
+    document.head.appendChild(styleEl);
+
+    const title = document.createElement("h1");
+    title.className = "page-title";
+    title.textContent = "GESTIONNAIRE D'ASSETS";
+    row.prepend(title);
+
+    const nav = host.querySelector(".setup-menu-bar") as HTMLElement;
+    let navClientWidth = 600;
+    spyOnProperty(nav, "clientWidth", "get").and.callFake(() => navClientWidth);
+    spyOnProperty(nav, "scrollWidth", "get").and.returnValue(580);
+
+    let titleClientWidth = 300;
+    spyOnProperty(title, "clientWidth", "get").and.callFake(
+      () => titleClientWidth,
+    );
+    // Simulate linear width scaling with font size so shrinking past 25px fits.
+    spyOnProperty(title, "scrollWidth", "get").and.callFake(() => {
+      const px = parseFloat(title.style.fontSize || "40");
+      return Math.round(px * 12);
+    });
+
+    try {
+      component.fit();
+      expect(component.compact()).toBeTrue();
+      const shrunkPx = parseFloat(title.style.fontSize);
+      expect(shrunkPx).toBeLessThanOrEqual(25);
+      expect(shrunkPx).toBeGreaterThanOrEqual(16);
+
+      // Re-run fit in compact mode while still narrow keeps the shrunk font size.
+      component.fit();
+      expect(component.compact()).toBeTrue();
+      expect(parseFloat(title.style.fontSize)).toBeLessThanOrEqual(25);
+
+      // Widen available nav and title space so logo and natural 40px title fit again.
+      navClientWidth = 1200;
+      titleClientWidth = 520;
+      component.fit();
+      expect(component.compact()).toBeFalse();
+      expect(title.style.fontSize).toBe("");
+    } finally {
+      title.remove();
+      styleEl.remove();
+    }
   });
 });

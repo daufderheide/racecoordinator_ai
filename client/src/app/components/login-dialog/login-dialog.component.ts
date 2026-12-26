@@ -1,4 +1,10 @@
-import { Component, inject, input, output } from "@angular/core";
+import {
+  ChangeDetectorRef,
+  Component,
+  inject,
+  input,
+  output,
+} from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { AuthService } from "@app/services/auth.service";
 
@@ -124,6 +130,7 @@ import { AuthService } from "@app/services/auth.service";
 })
 export class LoginDialogComponent {
   private authService = inject(AuthService);
+  private cdr = inject(ChangeDetectorRef);
 
   visible = input(false);
   close = output<void>();
@@ -134,16 +141,19 @@ export class LoginDialogComponent {
   onClose() {
     this.password = "";
     this.errorMessage = "";
+    this.cdr.markForCheck();
     this.close.emit();
   }
 
   onSubmit() {
     this.errorMessage = "";
+    this.cdr.markForCheck();
     this.authService.loginAsDirector(this.password).subscribe((success) => {
       if (success) {
         this.onClose();
       } else {
         this.errorMessage = "Invalid password.";
+        this.cdr.markForCheck();
       }
     });
   }

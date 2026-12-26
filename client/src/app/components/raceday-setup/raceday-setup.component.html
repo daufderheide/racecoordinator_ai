@@ -179,6 +179,29 @@
                 <div class="splash-status-message viewer-wait">
                   {{ "RDS_SPLASH_WAIT_RACE" | translate }}
                 </div>
+                @if (viewerSavedRouteLabel) {
+                  <div class="viewer-saved-route-pill">
+                    <span>
+                      {{
+                        viewerSavedRouteLabel.key
+                          | translate: viewerSavedRouteLabel.params || {}
+                      }}
+                    </span>
+                    <button
+                      type="button"
+                      class="viewer-saved-route-clear-btn"
+                      [title]="'RDS_VIEWER_CLEAR_SAVED_VIEW' | translate"
+                      [attr.aria-label]="
+                        'RDS_VIEWER_CLEAR_SAVED_VIEW' | translate
+                      "
+                      (click)="clearViewerPreferredRoute()"
+                    >
+                      <span class="material-icons" aria-hidden="true"
+                        >close</span
+                      >
+                    </button>
+                  </div>
+                }
               }
             }
           </div>

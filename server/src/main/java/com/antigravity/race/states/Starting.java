@@ -30,6 +30,7 @@ public class Starting implements IRaceState {
 
   private ScheduledExecutorService scheduler;
   private ScheduledFuture<?> timerHandle;
+  private volatile Thread tickerThread;
   private Race race;
   private volatile boolean active = false;
   private final java.util.Set<Integer> falseStartedLanes = new HashSet<>();
@@ -84,6 +85,7 @@ public class Starting implements IRaceState {
             r -> {
               Thread t = new Thread(r, "StartingTicker");
               t.setDaemon(true);
+              tickerThread = t;
               return t;
             });
 
@@ -196,14 +198,13 @@ public class Starting implements IRaceState {
   }
 
   private void stopTimer() {
-    if (timerHandle != null) {
-      timerHandle.cancel(false);
-      timerHandle = null;
-    }
-    if (scheduler != null) {
-      scheduler.shutdown();
-      scheduler = null;
-    }
+    ScheduledFuture<?> handle = timerHandle;
+    ScheduledExecutorService exec = scheduler;
+    Thread activeTicker = tickerThread;
+    timerHandle = null;
+    scheduler = null;
+    tickerThread = null;
+    Common.shutdownTimer(handle, exec, activeTicker);
   }
 
   @Override

@@ -124,8 +124,13 @@ test.describe("Anchor Scaling Visuals", () => {
       .first()
       .waitFor({ state: "visible" });
 
-    await expect(page).toHaveScreenshot("raceday-anchor-scaling-corners.png", {
-      maxDiffPixelRatio: 0.1,
-    });
+    const laneView = page.locator(
+      ".raceday-grid-container, app-raceday-lane-view",
+    );
+    await expect(laneView).toBeVisible();
+
+    await expect(laneView).toHaveScreenshot(
+      "raceday-anchor-scaling-corners.png",
+    );
   });
 });

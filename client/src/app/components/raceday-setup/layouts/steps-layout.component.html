@@ -96,7 +96,7 @@
       }}</span>
       <app-rdl-lineup-tools [host]="host()"></app-rdl-lineup-tools>
     </h2>
-    <!-- In seed order: down the first column, then the second -->
+    <!-- Seed order, single column -->
     <div
       class="rdl-lanes-fit"
       #racingBox
@@ -108,13 +108,11 @@
         class="rdl-lanes"
         id="rdl-racing-list"
         [class.empty]="host().selectedParticipants.length === 0"
-        [class.two]="columns() === 2"
         [class.rdl-drop-over]="
           host().selectedParticipants.length === 0 && drag.overSlot === 0
         "
         [style.--rdl-first-width.px]="firstHeatWidth() || null"
         [style.--rdl-first-lane-width.px]="firstLaneWidth() || null"
-        [style.grid-template-rows]="gridRows()"
         (dragover)="drag.over($event, host().selectedParticipants.length)"
         (dragleave)="
           drag.leave(
@@ -202,9 +200,6 @@
               >
                 <span class="rdl-first-heat">{{
                   "RDL_FIRST_HEAT" | translate: first
-                }}</span>
-                <span class="rdl-first-short">{{
-                  "RDL_FIRST_HEAT_SHORT" | translate: first
                 }}</span>
                 <span
                   class="rdl-first-lane"

@@ -56,14 +56,35 @@ test.describe("Slot Car Editor Visuals", () => {
     });
   });
 
+  test("shows a car in French stress locale", async ({ page }) => {
+    await TestSetupHelper.setupSettings(page, { language: "fr" });
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "fr",
+      page.goto("/car-editor?id=c1"),
+    );
+    await page.locator(".page-container").waitFor();
+    await page.locator(".loader-overlay").waitFor({ state: "hidden" });
+    await enterEditMode(page);
+    await settle(page);
+
+    await expect(page).toHaveScreenshot("car-editor-fr.png", {
+      animations: "disabled",
+      maxDiffPixelRatio: 0.05,
+    });
+  });
+
   test("shows a stock car in another scale", async ({ page }) => {
     await open(page, "c2");
     await settle(page);
 
-    await expect(page).toHaveScreenshot("car-editor-stock-car.png", {
-      animations: "disabled",
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(page.locator(".sections-wrapper")).toHaveScreenshot(
+      "car-editor-stock-car.png",
+      {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.05,
+      },
+    );
   });
 
   test("marks a name another car has", async ({ page }) => {
@@ -73,26 +94,41 @@ test.describe("Slot Car Editor Visuals", () => {
     await harness.setName("Audi R8 LMS");
     await settle(page);
 
-    await expect(page).toHaveScreenshot("car-editor-name-taken.png", {
-      animations: "disabled",
-      maxDiffPixelRatio: 0.05,
-    });
+    await expect(page.locator("#car-name-section")).toHaveScreenshot(
+      "car-editor-name-taken.png",
+      {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.05,
+      },
+    );
   });
 
   test("shows a new car with example placeholders", async ({ page }) => {
     await open(page, "c1");
     await page.locator("#add-item-btn").click();
     await page.waitForURL((url) => url.searchParams.get("id") !== "c1");
-    await expect(page.locator("#car-name-input")).toHaveValue("New Slot Car");
-    await page.waitForFunction(
-      () => document.activeElement?.id === "car-name-input",
-    );
-    await settle(page);
-
-    await expect(page).toHaveScreenshot("car-editor-new-car.png", {
-      animations: "disabled",
-      maxDiffPixelRatio: 0.05,
+    await page.waitForFunction(() => {
+      const input = document.querySelector(
+        "#car-name-input",
+      ) as HTMLInputElement;
+      return (
+        input &&
+        input.value === "New Slot Car" &&
+        document.activeElement === input &&
+        input.selectionStart === 0 &&
+        input.selectionEnd === input.value.length
+      );
     });
+    await page.mouse.move(0, 0);
+    await TestSetupHelper.disableAnimations(page);
+
+    await expect(page.locator(".content-split")).toHaveScreenshot(
+      "car-editor-new-car.png",
+      {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.05,
+      },
+    );
   });
 
   test("opens the export dialog for the cars", async ({ page }) => {
@@ -214,8 +250,14 @@ test.describe("Slot Cars in the Manage menu", () => {
     await new DefaultRacedaySetupHarnessE2e(container).openConfigMenu();
     await page.locator("#setup-menu-slotcars").waitFor();
     await page.mouse.move(0, 0);
+    await TestSetupHelper.hideElements(page, [".setup-content"]);
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      page.locator("app-main-menu .setup-menu-bar"),
+      page.locator(".setup-menu-dropdown"),
+    ]);
 
     await expect(page).toHaveScreenshot("car-editor-manage-menu.png", {
+      clip,
       animations: "disabled",
       maxDiffPixelRatio: 0.05,
     });

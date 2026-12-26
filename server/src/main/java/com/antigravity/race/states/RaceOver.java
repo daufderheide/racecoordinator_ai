@@ -6,6 +6,7 @@ import com.antigravity.models.HeatScoring.AllowFinish;
 import com.antigravity.models.RacePredictionRecord.DriverProjection;
 import com.antigravity.models.SeasonRaceRecord.SeasonDriverResult;
 import com.antigravity.proto.RaceFlag;
+import com.antigravity.proto.RaceState;
 import com.antigravity.protocols.CarData;
 import com.antigravity.race.ClientSubscriptionManager;
 import com.antigravity.race.EventExecutionManager;
@@ -20,17 +21,35 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class RaceOver implements IRaceState {
   private static final Logger logger = LoggerFactory.getLogger(RaceOver.class);
+  private ScheduledExecutorService scheduler;
+  private ScheduledFuture<?> timerHandle;
+  private volatile Thread tickerThread;
   private Race race;
-  private long raceOverStartTimeMillis;
+
+  public boolean isWarmupActive(Race race) {
+    Race targetRace = race != null ? race : this.race;
+    if (EventExecutionManager.getInstance().isEventActive()
+        && EventExecutionManager.getInstance().getAutoAdvanceRemainingSeconds() > 0) {
+      return false;
+    }
+    return Common.isAutoAdvanceWarmupActive(targetRace);
+  }
 
   @Override
   public RaceFlag getFlagType(Race race) {
     if (race == null) return RaceFlag.CHECKERED;
+    if (isWarmupActive(race)) {
+      return IRaceState.resolveRaceFlag(race, "flag.warmup", RaceFlag.GREEN_YELLOW);
+    }
     return IRaceState.resolveRaceFlag(race, "flag.race_over", RaceFlag.CHECKERED);
   }
 
@@ -38,7 +57,6 @@ public class RaceOver implements IRaceState {
   public void enter(Race race) {
     logger.info("RaceOver state entered.");
     this.race = race;
-    this.raceOverStartTimeMillis = System.currentTimeMillis();
 
     HeatScoring scoring = race.getRaceModel() != null ? race.getRaceModel().getHeatScoring() : null;
     if (race.getHeatExecutionManager() != null) {
@@ -49,9 +67,6 @@ public class RaceOver implements IRaceState {
         race.getHeatExecutionManager().applyEndHeatAutoSegments();
       }
     }
-
-    race.broadcastFlag(getFlagType(race));
-    syncDriverFlags(race);
 
     race.getStatistics().setEndTime(OffsetDateTime.now().toString());
     long raceStart = race.getStatistics().getStartMillis();
@@ -73,9 +88,12 @@ public class RaceOver implements IRaceState {
       }
     }
 
-    race.broadcast(race.createSnapshot());
-
     if (race.getHistoryRecordId() != null && !race.getHistoryRecordId().isEmpty()) {
+      race.setAutoAdvanceRemaining(0);
+      RaceFlag initialFlag = getFlagType(race);
+      race.broadcastFlag(initialFlag);
+      syncDriverFlags(race);
+      race.broadcast(race.createSnapshot());
       return;
     }
 
@@ -84,6 +102,37 @@ public class RaceOver implements IRaceState {
       EventExecutionManager.getInstance().onRaceOver(race);
     } catch (Exception e) {
       logger.error("Error notifying EventExecutionManager on race over", e);
+    }
+
+    boolean eventAutoAdvanceActive =
+        EventExecutionManager.getInstance().isEventActive()
+            && EventExecutionManager.getInstance().getAutoAdvanceRemainingSeconds() > 0;
+    double autoAdvanceTime =
+        race.getRaceModel() != null ? race.getRaceModel().getAutoAdvanceTime() : 0;
+    double cooldownTime =
+        race.getRaceModel() != null ? race.getRaceModel().getAutoAdvanceWarmupTime() : 0;
+    boolean hasActiveHeat = race.getCurrentHeat() == null || !race.getCurrentHeat().isEmpty();
+    boolean hasCooldownAutoAdvance =
+        !eventAutoAdvanceActive
+            && hasActiveHeat
+            && autoAdvanceTime > 0
+            && cooldownTime > 0
+            && !race.isAutoAdvanceFired();
+
+    if (hasCooldownAutoAdvance) {
+      race.setAutoAdvanceRemaining(autoAdvanceTime);
+    } else {
+      race.setAutoAdvanceRemaining(0);
+    }
+
+    RaceFlag initialFlag = getFlagType(race);
+    race.broadcastFlag(initialFlag);
+    syncDriverFlags(race);
+    race.broadcast(race.createSnapshot());
+    race.broadcastTime();
+
+    if (hasCooldownAutoAdvance) {
+      startAutoAdvanceTimer(race);
     }
 
     savePostRaceData(race);
@@ -175,6 +224,8 @@ public class RaceOver implements IRaceState {
   @Override
   public void exit(Race race) {
     logger.info("RaceOver state exited.");
+    stopTimer();
+    race.setAutoAdvanceRemaining(0);
   }
 
   @Override
@@ -208,6 +259,11 @@ public class RaceOver implements IRaceState {
       race.broadcast(race.createSnapshot());
       return;
     }
+    if (race != null && (race.getAutoAdvanceRemaining() > 0 || timerHandle != null)) {
+      logger.info("RaceOver.pause() called. Terminating auto-advance cooldown timer.");
+      stopAutoAdvanceAndResetFlags(race);
+      return;
+    }
     throw new IllegalStateException("Cannot pause race: Race is not in Starting or Racing state.");
   }
 
@@ -231,19 +287,8 @@ public class RaceOver implements IRaceState {
 
   @Override
   public boolean onLap(int lane, double lapTime, int interfaceId, boolean isDrift) {
-    return Common.handleDriftLap(
-        race,
-        raceOverStartTimeMillis,
-        "RaceOver",
-        lane,
-        lapTime,
-        interfaceId,
-        () -> {
-          race.updateAndBroadcastOverallStandings();
-          race.updateScoreRecords();
-          race.broadcast(race.createSnapshot());
-          savePostRaceData(race);
-        });
+    logger.debug("RaceOver: Ignoring lap on lane {} - race is over.", lane);
+    return false;
   }
 
   @Override
@@ -254,6 +299,55 @@ public class RaceOver implements IRaceState {
 
   @Override
   public void onCallbutton(Race race, int lane) {
-    logger.info("RaceOver: Ignored onCallbutton - Race is over");
+    if (race != null && (race.getAutoAdvanceRemaining() > 0 || timerHandle != null)) {
+      logger.info("RaceOver.onCallbutton() called. Aborting auto-advance timer.");
+      pause(race);
+    } else {
+      logger.info("RaceOver: Ignored onCallbutton - Race is over");
+    }
+  }
+
+  private void startAutoAdvanceTimer(final Race race) {
+    stopTimer();
+    scheduler =
+        Executors.newSingleThreadScheduledExecutor(
+            r -> {
+              Thread t = new Thread(r, "RaceOverTicker");
+              t.setDaemon(true);
+              tickerThread = t;
+              return t;
+            });
+    timerHandle = scheduler.scheduleAtFixedRate(createTicker(race), 0, 100, TimeUnit.MILLISECONDS);
+  }
+
+  Runnable createTicker(final Race race) {
+    return Common.createAutoAdvanceTicker(
+        race,
+        this,
+        RaceState.RACE_OVER,
+        this::isWarmupActive,
+        () -> stopAutoAdvanceAndResetFlags(race));
+  }
+
+  private void stopAutoAdvanceAndResetFlags(Race race) {
+    stopTimer();
+    race.setAutoAdvanceRemaining(0);
+    race.setAutoAdvanceFired(true);
+    race.clearAutoTimers();
+    RaceFlag raceOverFlag = getFlagType(race);
+    syncDriverFlags(race);
+    race.broadcastFlag(raceOverFlag);
+    race.setRaceState(RaceState.RACE_OVER, raceOverFlag, 0);
+    race.broadcastTime();
+  }
+
+  private void stopTimer() {
+    ScheduledFuture<?> handle = timerHandle;
+    ScheduledExecutorService exec = scheduler;
+    Thread activeTicker = tickerThread;
+    timerHandle = null;
+    scheduler = null;
+    tickerThread = null;
+    Common.shutdownTimer(handle, exec, activeTicker);
   }
 }

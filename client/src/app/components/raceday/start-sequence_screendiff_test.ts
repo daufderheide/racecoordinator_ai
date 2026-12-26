@@ -13,7 +13,9 @@ test.describe("Raceday Start Sequence Visuals", () => {
     await page.waitForLoadState("networkidle");
   });
 
-  test("should show 5 dim lamps when starting a new race", async ({ page }) => {
+  test("should show 1 red and 4 dim lamps at start of 5s countdown", async ({
+    page,
+  }) => {
     await TestSetupHelper.waitForLocalization(
       page,
       "en",
@@ -59,9 +61,14 @@ test.describe("Raceday Start Sequence Visuals", () => {
       .nth(4)
       .waitFor({ state: "attached" });
     await TestSetupHelper.waitForImagesLoaded(overlay);
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.hideElements(page, [
+      ".raceday-grid-container",
+      "app-raceday-absolute-widget:not(:has(app-raceday-countdown))",
+    ]);
 
-    // All 5 lamps should be dim initially (time=5.0)
-    await expect(page).toHaveScreenshot("start-sequence-5-dim.png");
+    // First lamp illuminates immediately at T=5.0s (1 red, 4 dim)
+    await expect(page).toHaveScreenshot("start-sequence-5s-1-red.png");
   });
 
   test("should show 3 red lamps when countdown is at 2.5s", async ({
@@ -113,6 +120,11 @@ test.describe("Raceday Start Sequence Visuals", () => {
       .nth(2)
       .waitFor({ state: "attached" });
     await TestSetupHelper.waitForImagesLoaded(overlay);
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.hideElements(page, [
+      ".raceday-grid-container",
+      "app-raceday-absolute-widget:not(:has(app-raceday-countdown))",
+    ]);
     await expect(page).toHaveScreenshot("start-sequence-3-red.png");
   });
 
@@ -163,6 +175,11 @@ test.describe("Raceday Start Sequence Visuals", () => {
       .nth(4)
       .waitFor({ state: "attached" });
     await TestSetupHelper.waitForImagesLoaded(overlay);
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.hideElements(page, [
+      ".raceday-grid-container",
+      "app-raceday-absolute-widget:not(:has(app-raceday-countdown))",
+    ]);
     await expect(page).toHaveScreenshot("start-sequence-all-green.png");
   });
 
@@ -224,12 +241,17 @@ test.describe("Raceday Start Sequence Visuals", () => {
       .nth(4)
       .waitFor({ state: "attached" });
     await TestSetupHelper.waitForImagesLoaded(overlay);
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.hideElements(page, [
+      ".raceday-grid-container",
+      "app-raceday-absolute-widget:not(:has(app-raceday-countdown))",
+    ]);
     await expect(page).toHaveScreenshot(
       "start-sequence-stay-green-late-msg.png",
     );
   });
 
-  test("should show only 3 lamps when start_time is set to 3s", async ({
+  test("should show 3 lamps (1 red and 2 dim) when start_time is set to 3s", async ({
     page,
   }) => {
     await TestSetupHelper.waitForLocalization(
@@ -278,12 +300,17 @@ test.describe("Raceday Start Sequence Visuals", () => {
       .nth(2)
       .waitFor({ state: "attached" });
     await TestSetupHelper.waitForImagesLoaded(overlay);
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.hideElements(page, [
+      ".raceday-grid-container",
+      "app-raceday-absolute-widget:not(:has(app-raceday-countdown))",
+    ]);
 
     // Verify the visual state with exactly 3 lamps
     await expect(page).toHaveScreenshot("start-sequence-3-lamps-total.png");
   });
 
-  test("should show restart duration when resuming from pause", async ({
+  test("should show 2 lamps (1 red and 1 dim) when resuming from pause with 2s restart duration", async ({
     page,
   }) => {
     await TestSetupHelper.waitForLocalization(
@@ -339,6 +366,11 @@ test.describe("Raceday Start Sequence Visuals", () => {
       .nth(1)
       .waitFor({ state: "attached" });
     await TestSetupHelper.waitForImagesLoaded(overlay);
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.hideElements(page, [
+      ".raceday-grid-container",
+      "app-raceday-absolute-widget:not(:has(app-raceday-countdown))",
+    ]);
 
     // Verify the visual state with exactly 2 lamps (restart_time = 2.0)
     await expect(page).toHaveScreenshot("start-sequence-restart-2-lamps.png");
@@ -443,6 +475,11 @@ test.describe("Raceday Start Sequence Visuals", () => {
       .nth(0)
       .waitFor({ state: "attached" });
     await TestSetupHelper.waitForImagesLoaded(overlay);
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.hideElements(page, [
+      ".raceday-grid-container",
+      "app-raceday-absolute-widget:not(:has(app-raceday-countdown))",
+    ]);
 
     await expect(page).toHaveScreenshot(
       "start-sequence-portrait-5s-initial.png",
@@ -525,6 +562,11 @@ test.describe("Raceday Start Sequence Visuals", () => {
       .nth(2)
       .waitFor({ state: "attached" });
     await TestSetupHelper.waitForImagesLoaded(overlay);
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.hideElements(page, [
+      ".raceday-grid-container",
+      "app-raceday-absolute-widget:not(:has(app-raceday-countdown))",
+    ]);
 
     await expect(page).toHaveScreenshot("start-sequence-portrait-3-red.png");
   });
@@ -606,6 +648,11 @@ test.describe("Raceday Start Sequence Visuals", () => {
       .nth(4)
       .waitFor({ state: "attached" });
     await TestSetupHelper.waitForImagesLoaded(overlay);
+    await TestSetupHelper.disableAnimations(page);
+    await TestSetupHelper.hideElements(page, [
+      ".raceday-grid-container",
+      "app-raceday-absolute-widget:not(:has(app-raceday-countdown))",
+    ]);
 
     await expect(page).toHaveScreenshot(
       "start-sequence-portrait-all-green.png",

@@ -482,7 +482,11 @@ export class RacedayActionsMenuHelper {
       const url = host.router.serializeUrl(
         host.router.createUrlTree(["/display-client"]),
       );
-      window.open(url, "_blank");
+      if (host.childWindowManagerService?.openWindow) {
+        host.childWindowManagerService.openWindow("DISPLAY_CLIENT", url);
+      } else {
+        window.open(url, "_blank");
+      }
     } else if (action.startsWith("LAYOUT:")) {
       const layoutId = action.substring("LAYOUT:".length);
       if (host.onLayoutMenuSelect) {
@@ -713,6 +717,7 @@ export class RacedayActionsMenuHelper {
     host.cdr?.markForCheck();
     host.cdr?.detectChanges();
     if (host.raceHasEnded && isRaceEndedModal) {
+      host.raceWindowStateService?.markExitingRace?.(true);
       host.forceExit = true;
       const returnUrl =
         host.route?.snapshot?.queryParamMap?.get("returnUrl") ||

@@ -82,4 +82,19 @@ describe("LockOverlayComponent", () => {
     roleSubject.next(Role.VIEWER);
     expect(component.isAdmin).toBeFalse();
   });
+
+  it("marks view for check and renders overlay dialog when locked", () => {
+    const cdr = (component as any).cdr;
+    const markSpy = spyOn(cdr, "markForCheck").and.callThrough();
+
+    roleSubject.next(Role.ADMIN);
+    stateSubject.next({ resourceLockState: "TRACK_EDITOR", ownerId: "Dave" });
+    fixture.detectChanges();
+
+    expect(markSpy).toHaveBeenCalled();
+    expect(
+      fixture.nativeElement.querySelector(".dialog h2")?.textContent,
+    ).toContain("System Locked");
+    expect(fixture.nativeElement.querySelector(".btn-dismiss")).toBeTruthy();
+  });
 });

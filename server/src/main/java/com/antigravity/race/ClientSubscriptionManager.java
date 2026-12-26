@@ -2,6 +2,7 @@ package com.antigravity.race;
 
 import com.antigravity.auth.AuthService;
 import com.antigravity.context.DatabaseContext;
+import com.antigravity.models.Event;
 import com.antigravity.proto.InterfaceEvent;
 import com.antigravity.proto.InterfaceStatus;
 import com.antigravity.proto.InterfaceStatusEvent;
@@ -955,6 +956,18 @@ public class ClientSubscriptionManager {
     stateBuilder.setCanManualStart(canManualStart);
     stateBuilder.setCanManualPause(canManualPause);
     stateBuilder.setCanManualRestart(canManualRestart);
+
+    if (this.currentRace != null
+        && this.currentRace.getRaceModel() != null
+        && this.currentRace.getRaceModel().getEntityId() != null) {
+      stateBuilder.setActiveRaceId(this.currentRace.getRaceModel().getEntityId());
+    }
+    if (this.currentRace != null && EventExecutionManager.getInstance().isEventActive()) {
+      Event activeEvent = EventExecutionManager.getInstance().getActiveEvent();
+      if (activeEvent != null && activeEvent.getEntityId() != null) {
+        stateBuilder.setActiveEventId(activeEvent.getEntityId());
+      }
+    }
 
     return stateBuilder.build();
   }

@@ -366,7 +366,11 @@ export class RacedaySetupLaunchHelper {
     initializeObservable.subscribe({
       next: (response: any) => {
         if (response.success) {
-          host.router.navigate(["/raceday"]);
+          RacedaySetupLaunchHelper.navigateToRestoredRaceRoute(
+            host,
+            raceId,
+            eventId,
+          );
         } else {
           host.handleInitializeRaceError(response);
         }
@@ -395,10 +399,19 @@ export class RacedaySetupLaunchHelper {
     host.showAutoSavePrompt = false;
     host.saveSettings(true);
     if (host.autoSaveFileToLoad) {
+      const raceId = host.isEventMode ? "" : host.selectedRace?.entity_id || "";
+      const eventId = host.isEventMode
+        ? host.selectedEvent?.entity_id || ""
+        : undefined;
       host.dataService
         .loadRace(host.autoSaveFileToLoad, host.pendingIsDemo)
         .subscribe({
-          next: () => host.router.navigate(["/raceday"]),
+          next: () =>
+            RacedaySetupLaunchHelper.navigateToRestoredRaceRoute(
+              host,
+              raceId,
+              eventId,
+            ),
           error: (err: any) =>
             host.logger.error("Failed to load auto-save:", err),
         });
@@ -416,6 +429,34 @@ export class RacedaySetupLaunchHelper {
         });
     }
     host.proceedWithStart(host.pendingIsDemo);
+  }
+
+  static navigateToRestoredRaceRoute(
+    host: any,
+    raceId?: string,
+    eventId?: string,
+  ): void {
+    const stateService = host.raceWindowStateService;
+    if (stateService) {
+      const raceKey = stateService.buildRaceKey(
+        raceId,
+        eventId,
+        Boolean(host.isEventMode),
+      );
+      if (raceKey) {
+        stateService.armRestore(raceKey);
+        const saved = stateService.getSavedState(raceKey);
+        if (
+          saved?.mainRoute &&
+          saved.mainRoute !== "/raceday" &&
+          typeof host.router?.navigateByUrl === "function"
+        ) {
+          host.router.navigateByUrl(saved.mainRoute);
+          return;
+        }
+      }
+    }
+    host.router.navigate(["/raceday"]);
   }
 
   static handleRaceAgainRequest(host: any): void {

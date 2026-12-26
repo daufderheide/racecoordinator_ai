@@ -323,6 +323,20 @@ describe("SettingsService", () => {
       dbASettings.masterVolume = 75;
       dbASettings.selectedRaceId = "race-1";
       dbASettings.selectedDriverIds = ["d_1", "d_2"];
+      dbASettings.raceWindowStates = {
+        "race:race-1": {
+          mainRoute: "/raceday",
+          childWindows: [
+            {
+              action: "RACE_RESULTS",
+              url: "/race-results",
+              mode: "tab",
+            },
+          ],
+          updatedAt: 1000,
+        },
+      };
+      dbASettings.viewerPreferredRoute = "/driver-station/2";
       dbASettings.heatResultsLayoutId = "ui-heat-1";
       dbASettings.layoutEditorWidgetLibraryVisible = false;
       dbASettings.layoutEditorWidgetConfigVisible = false;
@@ -342,6 +356,8 @@ describe("SettingsService", () => {
       expect(afterSwitchToB.layoutEditorCountdownPreview).toEqual({});
       expect(afterSwitchToB.selectedRaceId).toBe("");
       expect(afterSwitchToB.selectedDriverIds).toEqual([]);
+      expect(afterSwitchToB.raceWindowStates).toEqual({});
+      expect(afterSwitchToB.viewerPreferredRoute).toBe("/driver-station/2");
       expect(afterSwitchToB.heatResultsLayoutId).toBeUndefined();
       expect(localStorage.getItem("rc.last_edited_layout_id")).toBeNull();
       expect(localStorage.getItem("rc.last_edited_layout_widgets")).toBeNull();
@@ -355,6 +371,9 @@ describe("SettingsService", () => {
       const backToA = service.getSettings();
       expect(backToA.selectedRaceId).toBe("race-1");
       expect(backToA.selectedDriverIds).toEqual(["d_1", "d_2"]);
+      expect(backToA.raceWindowStates["race:race-1"]?.childWindows.length).toBe(
+        1,
+      );
       expect(backToA.layoutEditorCountdownPreview).toEqual({
         "ui-heat-1": true,
       });

@@ -1100,3 +1100,88 @@ describe("CustomSelectComponent (searchable)", () => {
     expect(optionTexts()).toEqual(["Alice", "Bob", "Alfred"]);
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [CustomSelectComponent, CustomOptionComponent],
+  template: `
+    <app-custom-select [value]="'r_incompat'">
+      <app-custom-option
+        value="r_incompat"
+        badgeIcon="lock"
+        badgeClass="badge-danger"
+        badgeTitle="Locked race"
+        >Championship 2027</app-custom-option
+      >
+      <app-custom-option
+        value="r_degraded"
+        badgeIcon="warning_amber"
+        badgeClass="badge-warning"
+        badgeTitle="Ignored settings"
+        >Club Race 2027</app-custom-option
+      >
+    </app-custom-select>
+  `,
+})
+class BadgeOptionHostComponent {}
+
+describe("CustomSelectComponent option badges", () => {
+  it("renders option badge icons without polluting selectedLabel", async () => {
+    await TestBed.configureTestingModule({
+      imports: [BadgeOptionHostComponent],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(BadgeOptionHostComponent);
+    fixture.detectChanges();
+
+    const select = fixture.debugElement.children[0]
+      .componentInstance as CustomSelectComponent;
+    expect(select.selectedLabel).toBe("Championship 2027");
+
+    select.toggleOpen();
+    fixture.detectChanges();
+
+    const badges = fixture.nativeElement.querySelectorAll(
+      ".custom-select-option-badge",
+    );
+    expect(badges.length).toBe(2);
+    expect(badges[0].classList.contains("badge-danger")).toBeTrue();
+    expect(badges[0].textContent.trim()).toBe("lock");
+    expect(badges[0].getAttribute("title")).toBe("Locked race");
+    expect(badges[1].classList.contains("badge-warning")).toBeTrue();
+    expect(badges[1].textContent.trim()).toBe("warning_amber");
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [CustomSelectComponent, CustomOptionComponent],
+  template: `
+    <div style="width: 130px; font-size: 14px;">
+      <app-custom-select [value]="'stretch'" fitText>
+        <app-custom-option value="stretch"
+          >Étirer pour remplir</app-custom-option
+        >
+      </app-custom-select>
+    </div>
+  `,
+})
+class FitTextSelectHostComponent {}
+
+describe("CustomSelectComponent fitText", () => {
+  it("reduces font size on selected text when constrained", async () => {
+    await TestBed.configureTestingModule({
+      imports: [FitTextSelectHostComponent],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(FitTextSelectHostComponent);
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    const selected = fixture.nativeElement.querySelector(
+      ".selected-text",
+    ) as HTMLElement;
+    expect(selected.textContent?.trim()).toBe("Étirer pour remplir");
+    expect(selected.style.fontSize).not.toBe("");
+    expect(parseFloat(selected.style.fontSize)).toBeLessThan(14);
+    expect(selected.scrollWidth).toBeLessThanOrEqual(selected.clientWidth + 1);
+  });
+});

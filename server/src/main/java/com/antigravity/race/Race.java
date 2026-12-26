@@ -278,7 +278,7 @@ public class Race implements ProtocolListener {
       recordsManager.resetHeatRecords();
     } else {
       this.heats = new ArrayList<>(builder.heats);
-      linkDriverReferences();
+      HeatBuilder.linkDriverReferences(this.drivers, this.heats);
 
       for (Heat heat : this.heats) {
         if (heat.getHeatStandings() == null) {
@@ -291,29 +291,6 @@ public class Race implements ProtocolListener {
         this.currentHeat = this.heats.get(builder.currentHeatIndex);
       } else if (!this.heats.isEmpty()) {
         this.currentHeat = this.heats.get(0);
-      }
-    }
-  }
-
-  private void linkDriverReferences() {
-    // Link the DriverHeatData's driver references to the master driver list in
-    // this.drivers.
-    // This is crucial because JSON/SQLite deserialization creates separate
-    // instances,
-    // causing overall
-    // standings updates to not propagate to the heat's driver objects.
-    java.util.Map<String, RaceParticipant> masterDrivers = new java.util.HashMap<>();
-    for (RaceParticipant rp : this.drivers) {
-      masterDrivers.put(rp.getStableId(), rp);
-    }
-    for (Heat heat : this.heats) {
-      for (DriverHeatData dhd : heat.getDrivers()) {
-        if (dhd.getDriver() != null) {
-          RaceParticipant master = masterDrivers.get(dhd.getDriver().getStableId());
-          if (master != null) {
-            dhd.setDriver(master);
-          }
-        }
       }
     }
   }
@@ -775,16 +752,21 @@ public class Race implements ProtocolListener {
   }
 
   public double getAutoAdvanceRemaining() {
-    if (state instanceof RaceOver || state instanceof Paused || state instanceof Racing) {
-      EventExecutionManager eventMgr = EventExecutionManager.getInstance();
-      if (eventMgr.isEventActive() && eventMgr.getAutoAdvanceRemainingSeconds() > 0) {
-        return eventMgr.getAutoAdvanceRemainingSeconds();
-      }
-      return 0.0;
-    }
     EventExecutionManager eventMgr = EventExecutionManager.getInstance();
     if (eventMgr.isEventActive() && eventMgr.getAutoAdvanceRemainingSeconds() > 0) {
       return eventMgr.getAutoAdvanceRemainingSeconds();
+    }
+    if (state instanceof Paused || state instanceof Racing) {
+      return 0.0;
+    }
+    if (state instanceof RaceOver) {
+      if (model != null
+          && model.getAutoAdvanceTime() > 0
+          && model.getAutoAdvanceWarmupTime() > 0
+          && !autoAdvanceFired) {
+        return autoAdvanceRemaining;
+      }
+      return 0.0;
     }
     return autoAdvanceRemaining;
   }
@@ -1239,6 +1221,8 @@ public class Race implements ProtocolListener {
         executionManager.removePauseAutoSegments();
       }
     }
+    clearAutoTimers();
+    setAutoAdvanceFired(true);
     changeState(new RaceOver());
   }
 
@@ -1719,12 +1703,13 @@ public class Race implements ProtocolListener {
   }
 
   /**
-   * True whenever track power should stay on for warmup (either pre-race auto-start warmup or
-   * inter-heat auto-advance warmup).
+   * True whenever track power should stay on for warmup/cooldown (pre-race auto-start warmup,
+   * inter-heat auto-advance cooldown, or end-of-race auto-advance cooldown).
    */
   public boolean isPowerWarmupActive() {
     return (state instanceof NotStarted && ((NotStarted) state).isWarmupActive(this))
-        || (state instanceof HeatOver && ((HeatOver) state).isWarmupActive(this));
+        || (state instanceof HeatOver && ((HeatOver) state).isWarmupActive(this))
+        || (state instanceof RaceOver && ((RaceOver) state).isWarmupActive(this));
   }
 
   @Override
@@ -1776,6 +1761,11 @@ public class Race implements ProtocolListener {
   /** Only for testing! */
   public void injectProtocols(ProtocolDelegate protocols) {
     if (hardwareManager != null) {
+      ProtocolDelegate previous = hardwareManager.getProtocols();
+      if (previous != null && previous != protocols) {
+        previous.setListener(null);
+        previous.close();
+      }
       hardwareManager.setProtocols(protocols);
     }
   }

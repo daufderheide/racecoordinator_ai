@@ -183,26 +183,13 @@ public class Racing implements IRaceState {
   }
 
   private void stopTimer() {
-    if (timerHandle != null) {
-      timerHandle.cancel(false);
-      timerHandle = null;
-    }
+    ScheduledFuture<?> handle = timerHandle;
     ScheduledExecutorService exec = scheduler;
     Thread activeTicker = tickerThread;
+    timerHandle = null;
     scheduler = null;
     tickerThread = null;
-    if (exec != null) {
-      exec.shutdown();
-      if (Thread.currentThread() != activeTicker) {
-        try {
-          if (!exec.awaitTermination(500, TimeUnit.MILLISECONDS)) {
-            exec.shutdownNow();
-          }
-        } catch (InterruptedException e) {
-          Thread.currentThread().interrupt();
-        }
-      }
-    }
+    Common.shutdownTimer(handle, exec, activeTicker);
   }
 
   private Runnable createTicker() {

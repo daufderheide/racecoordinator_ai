@@ -115,78 +115,41 @@ test.describe("Driver View Visuals", () => {
     });
   });
 
-  test("should display driver view racing screen when in current heat", async ({
-    page,
-  }) => {
-    await TestSetupHelper.waitForLocalization(
-      page,
-      "en",
-      page.goto("/driver-view/d1"),
-    );
-
-    const raceData = {
+  const buildRacingDriverViewRaceData = () => ({
+    race: {
       race: {
-        race: {
-          model: { entityId: "r1" },
-          name: "Championship Race",
-          heatScoring: { finishMethod: 0, finishValue: 10 },
-          fuelOptions: { enabled: false },
-          track: {
-            model: { entityId: "t1" },
-            name: "Test Track",
-            lanes: [
-              {
-                objectId: "l1",
-                length: 10,
-                backgroundColor: "#dc2626",
-                foregroundColor: "#ffffff",
-              },
-            ],
+        model: { entityId: "r1" },
+        name: "Championship Race",
+        heatScoring: { finishMethod: 0, finishValue: 10 },
+        fuelOptions: { enabled: false },
+        track: {
+          model: { entityId: "t1" },
+          name: "Test Track",
+          lanes: [
+            {
+              objectId: "l1",
+              length: 10,
+              backgroundColor: "#dc2626",
+              foregroundColor: "#ffffff",
+            },
+          ],
+        },
+      },
+      drivers: [
+        {
+          objectId: "rp1",
+          rank: 1,
+          totalLaps: 15,
+          bestLapTime: 2.123,
+          driver: {
+            model: { entityId: "d1" },
+            name: "Driver 1",
+            nickname: "Apex",
           },
         },
-        drivers: [
-          {
-            objectId: "rp1",
-            rank: 1,
-            totalLaps: 15,
-            bestLapTime: 2.123,
-            driver: {
-              model: { entityId: "d1" },
-              name: "Driver 1",
-              nickname: "Apex",
-            },
-          },
-        ],
-        heats: [
-          {
-            objectId: "h1",
-            heatNumber: 1,
-            heatDrivers: [
-              {
-                objectId: "hd1",
-                laneIndex: 0,
-                lapCount: 8,
-                lastLapTime: 2.345,
-                bestLapTime: 2.123,
-                gapLeader: 0,
-                laps: [
-                  { lapTime: 2.45 },
-                  { lapTime: 2.345 },
-                  { lapTime: 2.123 },
-                ],
-                driver: {
-                  objectId: "rp1",
-                  driver: {
-                    model: { entityId: "d1" },
-                    name: "Driver 1",
-                    nickname: "Apex",
-                  },
-                },
-              },
-            ],
-          },
-        ],
-        currentHeat: {
+      ],
+      heats: [
+        {
           objectId: "h1",
           heatNumber: 1,
           heatDrivers: [
@@ -208,18 +171,72 @@ test.describe("Driver View Visuals", () => {
               },
             },
           ],
-          standings: ["hd1"],
         },
+      ],
+      currentHeat: {
+        objectId: "h1",
+        heatNumber: 1,
+        heatDrivers: [
+          {
+            objectId: "hd1",
+            laneIndex: 0,
+            lapCount: 8,
+            lastLapTime: 2.345,
+            bestLapTime: 2.123,
+            gapLeader: 0,
+            laps: [{ lapTime: 2.45 }, { lapTime: 2.345 }, { lapTime: 2.123 }],
+            driver: {
+              objectId: "rp1",
+              driver: {
+                model: { entityId: "d1" },
+                name: "Driver 1",
+                nickname: "Apex",
+              },
+            },
+          },
+        ],
+        standings: ["hd1"],
       },
-    };
+    },
+  });
 
-    await TestSetupHelper.mockRaceData(page, raceData);
+  test("should display driver view racing screen when in current heat", async ({
+    page,
+  }) => {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/driver-view/d1"),
+    );
+
+    await TestSetupHelper.mockRaceData(page, buildRacingDriverViewRaceData());
 
     await expect(async () => {
       expect(await page.locator(".scalable-content").isVisible()).toBe(true);
     }).toPass();
 
     await expect(page).toHaveScreenshot("driver-view-racing.png", {
+      maxDiffPixelRatio: 0.1,
+    });
+  });
+
+  test("should display driver view racing screen in French stress locale", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, { language: "fr" });
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "fr",
+      page.goto("/driver-view/d1"),
+    );
+
+    await TestSetupHelper.mockRaceData(page, buildRacingDriverViewRaceData());
+
+    await expect(async () => {
+      expect(await page.locator(".scalable-content").isVisible()).toBe(true);
+    }).toPass();
+
+    await expect(page).toHaveScreenshot("driver-view-racing-fr.png", {
       maxDiffPixelRatio: 0.1,
     });
   });

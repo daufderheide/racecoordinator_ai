@@ -12,7 +12,14 @@
     </span>
     <span class="nav-bar-titles">
       <span class="nav-bar-title-row">
-        <span class="nav-bar-title">{{ "EDITOR_NAV_TITLE" | translate }}</span>
+        <span
+          class="nav-bar-title"
+          appFitText
+          [appFitTextMin]="11"
+          [appFitTextMinLetterSpacing]="0.4"
+          appFitTextAllowWrap
+          >{{ "EDITOR_NAV_TITLE" | translate }}</span
+        >
         <span class="nav-bar-count">{{ sectionCount() }}</span>
       </span>
       @if (activeLabel()) {

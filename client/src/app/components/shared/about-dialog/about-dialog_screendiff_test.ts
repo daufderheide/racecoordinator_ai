@@ -28,7 +28,18 @@ test.describe("About Dialog", () => {
     // 6. Extra stabilization wait
   });
 
-  async function openAboutDialog(page: Page): Promise<AboutDialogHarnessE2e> {
+  async function openAboutDialog(
+    page: Page,
+    lang = "en",
+  ): Promise<AboutDialogHarnessE2e> {
+    if (lang !== "en") {
+      await TestSetupHelper.setupSettings(page, { language: lang });
+      await TestSetupHelper.waitForLocalization(page, lang, page.goto("/"));
+      await expect(page.locator(".setup-menu-item").first()).toBeVisible({
+        timeout: 10000,
+      });
+    }
+
     // 1. Open Help Menu
     const helpMenu = page.locator(".help-menu-container .setup-menu-item");
     await expect(helpMenu).toBeVisible();
@@ -56,10 +67,19 @@ test.describe("About Dialog", () => {
   test("should display info tab on open", async ({ page }) => {
     await openAboutDialog(page);
 
-    await expect(page).toHaveScreenshot("about-dialog.png", {
-      mask: [page.locator(".quote-container"), page.locator(".spinner")],
-      maxDiffPixelRatio: 0.1,
-      threshold: 0.2,
+    const modal = page.locator("app-about-dialog .modal-content");
+    await expect(modal).toHaveScreenshot("about-dialog.png", {
+      mask: [modal.locator(".quote-container"), modal.locator(".spinner")],
+      animations: "disabled",
+    });
+  });
+
+  test("should display info tab in French stress locale", async ({ page }) => {
+    await openAboutDialog(page, "fr");
+
+    const modal = page.locator("app-about-dialog .modal-content");
+    await expect(modal).toHaveScreenshot("about-dialog-fr.png", {
+      mask: [modal.locator(".quote-container"), modal.locator(".spinner")],
       animations: "disabled",
     });
   });
@@ -72,10 +92,9 @@ test.describe("About Dialog", () => {
       expect(await harness.isCharityTabVisible()).toBe(true);
     }).toPass();
 
-    await expect(page).toHaveScreenshot("about-dialog-charity-tab.png", {
-      mask: [page.locator(".quote-container"), page.locator(".spinner")],
-      maxDiffPixelRatio: 0.1,
-      threshold: 0.2,
+    const modal = page.locator("app-about-dialog .modal-content");
+    await expect(modal).toHaveScreenshot("about-dialog-charity-tab.png", {
+      mask: [modal.locator(".quote-container"), modal.locator(".spinner")],
       animations: "disabled",
     });
   });
@@ -99,10 +118,9 @@ test.describe("About Dialog", () => {
       }
     });
 
-    await expect(page).toHaveScreenshot("about-dialog-credits-tab.png", {
-      mask: [page.locator(".quote-container"), page.locator(".spinner")],
-      maxDiffPixelRatio: 0.1,
-      threshold: 0.2,
+    const modal = page.locator("app-about-dialog .modal-content");
+    await expect(modal).toHaveScreenshot("about-dialog-credits-tab.png", {
+      mask: [modal.locator(".quote-container"), modal.locator(".spinner")],
       animations: "disabled",
     });
   });

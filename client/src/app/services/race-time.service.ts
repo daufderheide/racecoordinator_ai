@@ -2,7 +2,10 @@ import { Injectable, NgZone, OnDestroy, Optional } from "@angular/core";
 import { BehaviorSubject, Observable, Subscription } from "rxjs";
 import { FinishMethod } from "@app/models/heat_scoring";
 import { IRaceTime, RaceState } from "@app/proto/antigravity";
-import { isRacingState } from "@app/utils/race-state.utils";
+import {
+  isRacingState,
+  supportsRaceOverCooldown,
+} from "@app/utils/race-state.utils";
 import {
   formatTimerDisplay,
   TimerFormatOptions,
@@ -231,7 +234,12 @@ export class RaceTimeService implements OnDestroy {
   handleRaceTimeUpdate(raceTime: IRaceTime): void {
     if (!raceTime) return;
 
-    if (this._raceState === RaceState.RACE_OVER) {
+    const race = this.raceService?.getRace();
+    const canKeepCooldown =
+      supportsRaceOverCooldown(race) &&
+      (raceTime.autoAdvanceRemaining ?? 0) > 0;
+    if (this._raceState === RaceState.RACE_OVER && !canKeepCooldown) {
+      this.stopInterpolationLoop();
       this._autoStartRemaining = 0;
       this._autoAdvanceRemaining = 0;
       this._allowFinishDnfRemaining = 0;
@@ -291,6 +299,8 @@ export class RaceTimeService implements OnDestroy {
     const race = this.raceService?.getRace();
     if (
       this._raceState === RaceState.HEAT_OVER ||
+      (this._raceState === RaceState.RACE_OVER &&
+        supportsRaceOverCooldown(race)) ||
       this._raceState === RaceState.UNKNOWN_STATE
     ) {
       this._autoAdvanceRemaining =
@@ -323,6 +333,7 @@ export class RaceTimeService implements OnDestroy {
   private isAutoAdvanceDisplayActive(): boolean {
     return (
       (this._raceState === RaceState.HEAT_OVER ||
+        this._raceState === RaceState.RACE_OVER ||
         this._raceState === RaceState.UNKNOWN_STATE) &&
       this._autoAdvanceRemaining > 0
     );
@@ -388,15 +399,19 @@ export class RaceTimeService implements OnDestroy {
       this.countdownOverlayTimeout = null;
     }
 
-    if (state === RaceState.RACE_OVER) {
-      this._autoStartRemaining = 0;
-      this._autoAdvanceRemaining = 0;
-      this._allowFinishDnfRemaining = 0;
-      this._time = 0;
-      this.previousTime = 0;
-      this._timeFormat = "1.0-0";
+    this.clearInactiveStateTimers(state);
+    this.seedStateEntryTimers(state, previousState);
+
+    if (this.shouldInterpolate) {
+      this.startInterpolationLoop();
+    } else {
+      this.stopInterpolationLoop();
     }
 
+    this.notifySubscribers();
+  }
+
+  private clearInactiveStateTimers(state: RaceState): void {
     if (
       state !== RaceState.NOT_STARTED &&
       state !== RaceState.UNKNOWN_STATE &&
@@ -404,7 +419,11 @@ export class RaceTimeService implements OnDestroy {
     ) {
       this._autoStartRemaining = 0;
     }
-    if (state !== RaceState.HEAT_OVER && state !== RaceState.UNKNOWN_STATE) {
+    if (
+      state !== RaceState.HEAT_OVER &&
+      state !== RaceState.RACE_OVER &&
+      state !== RaceState.UNKNOWN_STATE
+    ) {
       this._autoAdvanceRemaining = 0;
     }
     if (!isRacingState(state) && state !== RaceState.PAUSED) {
@@ -420,23 +439,51 @@ export class RaceTimeService implements OnDestroy {
     ) {
       this._showCountdownOverlay = false;
     }
+  }
+
+  private seedAutoAdvanceTimer(race: any): void {
+    const autoAdvance =
+      race?.auto_advance_remaining_seconds ||
+      race?.auto_advance_time ||
+      race?.autoAdvanceTime ||
+      0;
+    if (autoAdvance > 0 && !race?.auto_advance_fired) {
+      this._autoAdvanceRemaining = autoAdvance;
+      this._time = autoAdvance;
+      this.lastServerTime = autoAdvance;
+      this.lastServerTimestamp = performance.now();
+    }
+  }
+
+  private seedStateEntryTimers(
+    state: RaceState,
+    previousState: RaceState,
+  ): void {
+    const race = this.raceService?.getRace();
+
+    if (state === RaceState.RACE_OVER) {
+      this._autoStartRemaining = 0;
+      this._allowFinishDnfRemaining = 0;
+      if (
+        supportsRaceOverCooldown(race) &&
+        !(race as any)?.auto_advance_fired
+      ) {
+        this.seedAutoAdvanceTimer(race);
+      } else {
+        this._autoAdvanceRemaining = 0;
+        this._time = 0;
+        this.previousTime = 0;
+        this._timeFormat = "1.0-0";
+      }
+      return;
+    }
 
     if (state === RaceState.HEAT_OVER) {
-      const race = this.raceService?.getRace();
-      const autoAdvance =
-        (race as any)?.auto_advance_remaining_seconds ||
-        (race as any)?.auto_advance_time ||
-        0;
-      if (autoAdvance > 0 && !(race as any)?.auto_advance_fired) {
-        this._autoAdvanceRemaining = autoAdvance;
-        this._time = autoAdvance;
-        this.lastServerTime = autoAdvance;
-        this.lastServerTimestamp = performance.now();
-      }
+      this.seedAutoAdvanceTimer(race);
+      return;
     }
 
     if (state === RaceState.NOT_STARTED) {
-      const race = this.raceService?.getRace();
       const autoStart =
         (race as any)?.auto_start_remaining_seconds ||
         (race as any)?.auto_start_time ||
@@ -447,6 +494,7 @@ export class RaceTimeService implements OnDestroy {
         this.lastServerTime = autoStart;
         this.lastServerTimestamp = performance.now();
       }
+      return;
     }
 
     if (state === RaceState.STARTING) {
@@ -457,11 +505,11 @@ export class RaceTimeService implements OnDestroy {
       }
       this._showCountdownOverlay = true;
       this._autoAdvanceRemaining = 0;
+      return;
     }
 
     if (isRacingState(state)) {
       if (previousState === RaceState.STARTING && !this._isRestarting) {
-        const race = this.raceService?.getRace();
         const scoring = race?.heat_scoring;
         if (scoring?.finishMethod === FinishMethod.Timed) {
           this._time = scoring.finishValue;
@@ -478,14 +526,6 @@ export class RaceTimeService implements OnDestroy {
         }
       }, 1000);
     }
-
-    if (this.shouldInterpolate) {
-      this.startInterpolationLoop();
-    } else {
-      this.stopInterpolationLoop();
-    }
-
-    this.notifySubscribers();
   }
 
   private get shouldInterpolate(): boolean {
@@ -509,6 +549,7 @@ export class RaceTimeService implements OnDestroy {
     }
     if (
       (this._raceState === RaceState.HEAT_OVER ||
+        this._raceState === RaceState.RACE_OVER ||
         this._raceState === RaceState.UNKNOWN_STATE) &&
       this._autoAdvanceRemaining > 0
     ) {
@@ -535,6 +576,7 @@ export class RaceTimeService implements OnDestroy {
     }
     if (
       (this._raceState === RaceState.HEAT_OVER ||
+        this._raceState === RaceState.RACE_OVER ||
         this._raceState === RaceState.UNKNOWN_STATE) &&
       this._autoAdvanceRemaining > 0
     ) {
@@ -644,6 +686,7 @@ export class RaceTimeService implements OnDestroy {
       this._autoStartRemaining = currentTime;
     } else if (
       (this._raceState === RaceState.HEAT_OVER ||
+        this._raceState === RaceState.RACE_OVER ||
         this._raceState === RaceState.UNKNOWN_STATE) &&
       this._autoAdvanceRemaining > 0
     ) {
@@ -702,7 +745,6 @@ export class RaceTimeService implements OnDestroy {
 
   get autoStatusLabel(): string {
     if (
-      this._raceState === RaceState.RACE_OVER ||
       this._raceState === RaceState.PAUSED ||
       isRacingState(this._raceState) ||
       this._raceState === RaceState.STARTING
@@ -717,7 +759,9 @@ export class RaceTimeService implements OnDestroy {
       return "RD_AUTO_STARTING";
     }
     if (
-      this._raceState === RaceState.HEAT_OVER &&
+      (this._raceState === RaceState.HEAT_OVER ||
+        (this._raceState === RaceState.RACE_OVER &&
+          supportsRaceOverCooldown(this.raceService?.getRace()))) &&
       this._autoAdvanceRemaining > 0
     ) {
       return "RD_AUTO_ADVANCING";
@@ -752,7 +796,6 @@ export class RaceTimeService implements OnDestroy {
 
   get isCooldown(): boolean {
     if (
-      this._raceState === RaceState.RACE_OVER ||
       this._raceState === RaceState.PAUSED ||
       isRacingState(this._raceState) ||
       this._raceState === RaceState.STARTING
@@ -761,12 +804,18 @@ export class RaceTimeService implements OnDestroy {
     }
     const race = this.raceService?.getRace();
     if (
-      this._raceState === RaceState.HEAT_OVER &&
+      (this._raceState === RaceState.HEAT_OVER ||
+        (this._raceState === RaceState.RACE_OVER &&
+          supportsRaceOverCooldown(race))) &&
       this._autoAdvanceRemaining > 0 &&
       race
     ) {
-      const warmupTime = race.auto_advance_warmup_time || 0;
-      const totalTime = race.auto_advance_time || 0;
+      const warmupTime =
+        race.auto_advance_warmup_time ??
+        (race as any).autoAdvanceWarmupTime ??
+        0;
+      const totalTime =
+        race.auto_advance_time ?? (race as any).autoAdvanceTime ?? 0;
       if (warmupTime > 0 && totalTime > 0) {
         return this._autoAdvanceRemaining <= warmupTime;
       }

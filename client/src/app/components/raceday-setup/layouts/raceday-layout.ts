@@ -94,6 +94,7 @@ export interface RacedayLayoutHost {
   joinRace(): void;
   promptEndRace(): void;
   editSelectedRace(): void;
+  duplicateSelectedRace?(): void;
   editSelectedEvent?(): void;
   editSelectedSeason(): void;
   openEloExplorer(): void;
