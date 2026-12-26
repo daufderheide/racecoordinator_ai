@@ -73,8 +73,57 @@ test.describe("Update Selector Visuals", () => {
     );
     await expect(updateSubMenu).toBeVisible();
 
-    await expect(page).toHaveScreenshot("update-selector-options-enabled.png", {
-      maxDiffPixelRatio: 0.05,
+    await expect(updateSubMenu).toHaveScreenshot(
+      "update-selector-options-enabled.png",
+      {
+        animations: "disabled",
+        timeout: 10000,
+      },
+    );
+  });
+
+  test("should display automatic updates panel in French stress locale", async ({
+    page,
+  }) => {
+    await page.route("**/api/auth/role", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ role: "ADMIN" }),
+      });
+    });
+
+    await TestSetupHelper.setupSettings(page, {
+      recentRaceIds: ["r1", "r2"],
+      selectedDriverIds: ["d1", "d2"],
+      racedaySetupWalkthroughSeen: true,
+      language: "fr",
+    });
+
+    await TestSetupHelper.waitForLocalization(page, "fr", page.goto("/"));
+    await expect(page.locator(".setup-container")).toBeVisible({
+      timeout: 15000,
+    });
+
+    const splashScreen = page.locator(".splash-screen");
+    if ((await splashScreen.count()) > 0) {
+      await expect(splashScreen).not.toBeVisible({ timeout: 10000 });
+    }
+
+    await TestSetupHelper.disableAnimations(page);
+
+    const container = page.locator(".setup-container");
+    const harness = new DefaultRacedaySetupHarnessE2e(container);
+    await harness.openOptionsMenu();
+    await expect(page.locator(".setup-menu-dropdown")).toBeVisible();
+
+    await harness.openAutomaticUpdatesSubMenu();
+    const updateSubMenu = page.locator(
+      '[data-testid="submenu-automatic-updates"]',
+    );
+    await expect(updateSubMenu).toBeVisible();
+
+    await expect(updateSubMenu).toHaveScreenshot("update-selector-fr.png", {
       animations: "disabled",
       timeout: 10000,
     });
@@ -123,10 +172,9 @@ test.describe("Update Selector Visuals", () => {
     );
     await expect(updateSubMenu).toBeVisible();
 
-    await expect(page).toHaveScreenshot(
+    await expect(updateSubMenu).toHaveScreenshot(
       "update-selector-options-disabled.png",
       {
-        maxDiffPixelRatio: 0.05,
         animations: "disabled",
         timeout: 10000,
       },

@@ -145,9 +145,12 @@ test.describe("Raceday Grid Lane Color Configuration", () => {
       .first()
       .waitFor({ state: "visible" });
 
-    // Single screenshot assertion per test, with a modest diff tolerance.
-    await expect(page).toHaveScreenshot("raceday-lane-color-config.png", {
-      maxDiffPixelRatio: 0.1,
+    const laneView = page.locator(
+      ".raceday-grid-container, app-raceday-lane-view",
+    );
+    await expect(laneView).toBeVisible();
+
+    await expect(laneView).toHaveScreenshot("raceday-lane-color-config.png", {
       animations: "disabled",
     });
   });

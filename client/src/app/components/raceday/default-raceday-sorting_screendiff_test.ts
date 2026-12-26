@@ -121,10 +121,13 @@ test.describe("Raceday Visuals for Sorting", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
+    const laneView = page.locator(
+      ".raceday-grid-container, app-raceday-lane-view",
+    );
+    await expect(laneView).toBeVisible();
+
     // Verify visually that Driver 2 is listed first
     // Screenshot will show the visual order
-    await expect(page).toHaveScreenshot("raceday-sorted-by-standings.png", {
-      maxDiffPixelRatio: 0.1,
-    });
+    await expect(laneView).toHaveScreenshot("raceday-sorted-by-standings.png");
   });
 });

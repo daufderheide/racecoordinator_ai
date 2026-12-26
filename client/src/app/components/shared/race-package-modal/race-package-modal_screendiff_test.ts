@@ -143,6 +143,29 @@ test.describe("Race Package Import Dialog Visuals", () => {
     });
   });
 
+  test("should show a race from another club in French stress locale", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, { language: "fr" });
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "fr",
+      page.goto("/raceday-setup"),
+    );
+    await TestSetupHelper.disableAnimations(page);
+    await expect(page.locator(".setup-container")).toBeVisible({
+      timeout: 15000,
+    });
+
+    const dialog = await openImportDialog(page, NEW_RACE_PREVIEW);
+    await expect(dialog.locator(".rpm-driver-row")).toHaveCount(4);
+
+    await expect(dialog).toHaveScreenshot("race-package-modal-fr.png", {
+      maxDiffPixelRatio: 0.05,
+      animations: "disabled",
+    });
+  });
+
   test("should grey out local drivers that are already used", async ({
     page,
   }) => {
@@ -151,14 +174,19 @@ test.describe("Race Package Import Dialog Visuals", () => {
       .locator(".rpm-driver-row", { hasText: "Mick" })
       .locator(".custom-select-trigger")
       .click();
-    const alice = page
+    const dropdown = page.locator(".custom-select-dropdown").first();
+    const alice = dropdown
       .locator(".custom-select-option", { hasText: "Alice" })
       .first();
     await expect(alice).toHaveClass(/disabled/);
 
+    const clip = await TestSetupHelper.getClipForLocators(page, [
+      dialog,
+      dropdown,
+    ]);
     await expect(page).toHaveScreenshot(
       "race-package-modal-driver-picker.png",
-      { maxDiffPixelRatio: 0.05, animations: "disabled" },
+      { clip, maxDiffPixelRatio: 0.05, animations: "disabled" },
     );
   });
 
